@@ -151,6 +151,8 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val enableReleaseBinaryCache by booleanOption()
 
+    val enableHair by booleanOption()
+
     // a replacement for Apple's libtool to workaround KT-89897
     val useLlvmLibtoolDarwin by booleanOption()
 }
