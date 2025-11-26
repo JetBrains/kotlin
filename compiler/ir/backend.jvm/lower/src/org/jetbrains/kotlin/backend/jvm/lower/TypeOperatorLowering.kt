@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.*
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrVariable
@@ -20,14 +21,12 @@ import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.IrCompositeImpl
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.util.erasedUpperBound
+import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.getArrayElementType
 import org.jetbrains.kotlin.ir.util.isBoxedArray
 import org.jetbrains.kotlin.ir.util.isNullable
-import org.jetbrains.kotlin.ir.util.isReifiedTypeParameter
 import org.jetbrains.kotlin.ir.util.isSubtypeOf
 import org.jetbrains.kotlin.ir.util.isSubtypeOfClass
-import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.StringUtilsKt
 
@@ -78,9 +77,24 @@ internal class TypeOperatorLowering(private val backendContext: JvmBackendContex
                 argument
             type.isNullable() || argument.isDefinitelyNotNull() ->
                 builder.irAs(argument, type)
-            else -> {
-                with(builder) {
-                    irLetS(argument, irType = context.irBuiltIns.anyNType) { tmp ->
+            else -> with(builder) {
+                val inInlineScope =
+                    (scope.scopeOwnerSymbol.owner as? IrDeclaration)?.inlineScopeVisibility != null
+                val symbols = backendContext.symbols
+                irLetS(argument, irType = context.irBuiltIns.anyNType) { tmp ->
+                    if (backendContext.config.useOptimizedNullCastMessages(inInlineScope)) {
+                        irBlock(resultType = type) {
+                            +irCall(symbols.checkNotNullInCast).apply {
+                                arguments[0] = irGet(tmp.owner)
+                                arguments[1] = irGet(
+                                    symbols.javaLangClass.starProjectedType, receiver = null, symbols.kClassJavaObjectTypeGetter.symbol,
+                                ).apply {
+                                    arguments[0] = kClassReference(type.eraseIfTypeParameter())
+                                }
+                            }
+                            +irAs(irGet(tmp.owner), type.makeNullable())
+                        }
+                    } else {
                         val message = irString("null cannot be cast to non-null type ${type.render()}")
                         if (backendContext.config.unifiedNullChecks) {
                             // Avoid branching to improve code coverage (KT-27427).
@@ -88,7 +102,7 @@ internal class TypeOperatorLowering(private val backendContext: JvmBackendContex
                             // it can be uninitialized value, which is 'null' for reference types in JMM.
                             // Most of such null checks will never actually throw, but we can't do anything about it.
                             irBlock(resultType = type) {
-                                +irCall(backendContext.symbols.checkNotNullWithMessage).apply {
+                                +irCall(symbols.checkNotNullWithMessage).apply {
                                     arguments[0] = irGet(tmp.owner)
                                     arguments[1] = message
                                 }
