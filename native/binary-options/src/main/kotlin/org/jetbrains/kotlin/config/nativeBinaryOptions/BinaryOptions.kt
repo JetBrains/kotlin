@@ -153,6 +153,8 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val enableHair by booleanOption()
 
+    val dumpHairTo by stringOption()
+
     // a replacement for Apple's libtool to workaround KT-89897
     val useLlvmLibtoolDarwin by booleanOption()
 }
