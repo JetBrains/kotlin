@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.api.compile
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 
@@ -107,8 +108,11 @@ public sealed class KaCodeFragmentCapturedValue(
 
     /** Represents an externally provided value. */
     @KaExperimentalApi
-    public class ForeignValue @KaImplementationDetail public constructor(
+    public class ForeignValue @KaImplementationDetail @KaPlatformInterface public constructor(
         name: Name,
+        /** The descriptor that the foreign value provider gave for this value. */
+        @property:KaPlatformInterface
+        public val descriptor: KaJvmForeignValueDescriptor,
         isCrossingInlineBounds: Boolean,
         depthRelativeToCurrentFrame: Int
     ) : KaCodeFragmentCapturedValue(name.asString(), isMutated = false, isCrossingInlineBounds, depthRelativeToCurrentFrame)

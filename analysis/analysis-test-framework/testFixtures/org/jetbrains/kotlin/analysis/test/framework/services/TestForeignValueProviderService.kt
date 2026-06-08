@@ -6,24 +6,25 @@
 package org.jetbrains.kotlin.analysis.test.framework.services
 
 import com.intellij.openapi.util.Key
+import org.jetbrains.kotlin.analysis.api.compile.KaJvmForeignValueDescriptor
 import org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinForeignValueProviderService
 import org.jetbrains.kotlin.psi.KtCodeFragment
 
-class TestForeignValue(val name: String, val internalType: String)
+class TestForeignValue(val name: String, override val typeSignature: String) : KaJvmForeignValueDescriptor {
+    override fun toString(): String = "TestForeignValue[name: $name; typeSignature: $typeSignature]"
+}
 
 class TestForeignValueProviderService : KotlinForeignValueProviderService {
-    override fun getForeignValues(codeFragment: KtCodeFragment): Map<String, String> {
+    override fun getForeignValueDescriptors(codeFragment: KtCodeFragment): Map<String, KaJvmForeignValueDescriptor> {
         return codeFragment.getUserData(FOREIGN_VALUES_KEY) ?: emptyMap()
     }
 
     companion object {
-        private val FOREIGN_VALUES_KEY = Key<Map<String, String>>("TestForeignValues")
+        private val FOREIGN_VALUES_KEY = Key<Map<String, KaJvmForeignValueDescriptor>>("TestForeignValues")
 
         fun submitForeignValues(codeFragment: KtCodeFragment, values: List<TestForeignValue>) {
             require(codeFragment.getUserData(FOREIGN_VALUES_KEY) == null)
-
-            val map = values.map { Pair(it.name, it.internalType) }.toMap()
-            codeFragment.putUserData(FOREIGN_VALUES_KEY, map)
+            codeFragment.putUserData(FOREIGN_VALUES_KEY, values.associateBy { it.name })
         }
     }
 }
