@@ -26,9 +26,7 @@ org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDirectInheritorsPr
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinDirectInheritorsProvider.Companion.getInstance(Project)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinEmptyDeclarationProvider
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinFileBasedDeclarationProvider
-org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinForeignValueProviderService
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinForeignValueProviderService.Companion.getInstance()
-org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinForeignValueProviderService.getForeignValues(KtCodeFragment)
 org.jetbrains.kotlin.analysis.api.platform.declarations.KotlinForwardDeclarationProviderFactory.Companion.getInstance(Project)
 org.jetbrains.kotlin.analysis.api.platform.declarations.createAnnotationResolver(GlobalSearchScope)
 org.jetbrains.kotlin.analysis.api.platform.declarations.mergeDeclarationProviders(List<KotlinDeclarationProvider>)
