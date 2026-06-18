@@ -24,6 +24,7 @@ fun ObjCExportContext.translateToObjCProtocol(symbol: KaClassSymbol): ObjCProtoc
     val name = getObjCClassOrProtocolName(symbol)
 
     val members = getCallableSymbolsForObjCMemberTranslation(symbol, session = analysisSession)
+        .flatMap { context(analysisSession) { getPropertyAccessorsIfNeeded(it) } }
         .filter { isObjCBaseCallable(it, session = analysisSession) }
         .sortedWith(getStableCallableOrder(session = analysisSession))
         .flatMap { translateToObjCExportStub(it) }

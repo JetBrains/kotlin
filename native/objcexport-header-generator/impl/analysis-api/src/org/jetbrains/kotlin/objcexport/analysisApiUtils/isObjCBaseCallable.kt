@@ -6,7 +6,10 @@
 package org.jetbrains.kotlin.objcexport.analysisApiUtils
 
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.export.utilities.getPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySetterSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
 
 /**
@@ -27,6 +30,11 @@ import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
  */
 context(session: KaSession)
 fun isObjCBaseCallable(symbol: KaCallableSymbol): Boolean {
+    if (symbol is KaPropertySetterSymbol) {
+        return getPropertySymbol(symbol).allOverriddenSymbols.none { overriddenSymbol ->
+            (overriddenSymbol as? KaPropertySymbol)?.setter != null && isVisibleInObjC(overriddenSymbol)
+        }
+    }
     return symbol.allOverriddenSymbols.none { overriddenSymbol ->
         isVisibleInObjC(overriddenSymbol)
     }

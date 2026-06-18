@@ -47,7 +47,7 @@ import org.jetbrains.kotlin.objcexport.analysisApiUtils.getDefaultSuperClassOrPr
 fun ObjCExportContext.translateToObjCTopLevelFacade(file: KtResolvedObjCExportFile): ObjCInterface? {
     val topLevelCallables = file.callableSymbols
         .filter { getClassIfCategory(it, session = analysisSession) == null }
-        .toList()
+        .flatMap { context(analysisSession) { getPropertyAccessorsIfNeeded(it) } }
         .sortedWith(getStableCallableOrder(session = analysisSession))
         .flatMap { translateToObjCExportStub(it) }
 

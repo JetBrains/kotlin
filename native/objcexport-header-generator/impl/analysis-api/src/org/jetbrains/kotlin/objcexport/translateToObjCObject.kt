@@ -36,6 +36,7 @@ fun ObjCExportContext.translateToObjCObject(symbol: KaClassSymbol): ObjCClass? =
     objectMembers += getDefaultMembers(symbol, objectMembers)
     objectMembers += context(analysisSession) {
         symbol.declaredMemberScope.callables
+            .flatMap { getPropertyAccessorsIfNeeded(it) }
             .sortedWith(getStableCallableOrder())
             .flatMap { translateToObjCExportStub(it) }
     }

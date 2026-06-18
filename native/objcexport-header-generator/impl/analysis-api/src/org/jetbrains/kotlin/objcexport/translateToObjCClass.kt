@@ -51,6 +51,7 @@ fun ObjCExportContext.translateToObjCClass(symbol: KaClassSymbol): ObjCExportTra
         }
 
         this += getCallableSymbolsForObjCMemberTranslation(symbol, session = analysisSession)
+            .flatMap { context(analysisSession) { getPropertyAccessorsIfNeeded(it) } }
             .sortedWith(getStableCallableOrder(session = analysisSession))
             .flatMap { translateToObjCExportStub(it) }
 
@@ -94,7 +95,7 @@ fun ObjCExportContext.translateToObjCClass(symbol: KaClassSymbol): ObjCExportTra
 }
 
 /**
- * Resolves all [KtCallableSymbol] symbols that are to be translated to ObjC for the [symbol] class.
+ * Resolves all [KtCallableSymbol] symbols that are to be translated to ObjC for [this] [KaClassSymbol].
  * Note: This will return only 'declared' members (aka members written on this class/interface/object) and 'synthetic'/'generated' members.
  *
  * ## Example regular class

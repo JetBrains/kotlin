@@ -7,10 +7,15 @@ package org.jetbrains.kotlin.objcexport.analysisApiUtils
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.export.utilities.getPropertySymbol
+import org.jetbrains.kotlin.analysis.api.symbols.*
+import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.KaTypeParameterType
+import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.name
 import org.jetbrains.kotlin.analysis.api.symbols.receiverType
 import org.jetbrains.kotlin.analysis.api.types.*
+import org.jetbrains.kotlin.objcexport.getCallableSortName
 
 /**
  * Returns function signature.
@@ -27,11 +32,12 @@ import org.jetbrains.kotlin.analysis.api.types.*
 @OptIn(KaExperimentalApi::class)
 context(session: KaSession)
 internal fun getStringSignature(symbol: KaFunctionSymbol): String {
+    val callable = if (symbol is KaPropertyAccessorSymbol) getPropertySymbol(symbol) else symbol
     return buildString {
-        append(symbol.name)
+        append(getCallableSortName(symbol))
 
-        if (symbol.isExtension) {
-            val receiverClassId = symbol.receiverType?.symbol?.classId
+        if (callable.isExtension) {
+            val receiverClassId = callable.receiverType?.symbol?.classId
             append("@" + receiverClassId?.packageFqName?.asString() + "." + receiverClassId?.shortClassName)
         }
 
@@ -40,7 +46,7 @@ internal fun getStringSignature(symbol: KaFunctionSymbol): String {
         symbol.valueParameters.joinTo(this, separator = ";", transform = { parameter ->
             val type = parameter.returnType
             if (type is KaTypeParameterType) {
-                "0:${symbol.typeParameters.indexOf(type.symbol)}"
+                "0:${callable.typeParameters.indexOf(type.symbol)}"
             } else {
                 if (parameter.isVararg) {
                     if (type.classId in KaStandardTypeClassIds.PRIMITIVES) {
@@ -58,8 +64,8 @@ internal fun getStringSignature(symbol: KaFunctionSymbol): String {
         /** Translate body */
         append('{')
         append(
-            symbol.typeParameters.indices.joinToString(separator = ";", transform = { i ->
-                val upperBounds = symbol.typeParameters[i].upperBounds
+            callable.typeParameters.indices.joinToString(separator = ";", transform = { i ->
+                val upperBounds = callable.typeParameters[i].upperBounds
                 if (upperBounds.isEmpty()) {
                     "$i§<${Any::class.qualifiedName}?>"
                 } else {
