@@ -270,11 +270,17 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
 
             val incrementalMetricNames = setOf(
                 "Run compilation",
+                "Start time of \"Run compilation\"",
                 "Run compilation -> Sources compilation round",
+                "Start time of \"Run compilation -> Sources compilation round\"",
                 "Run compilation -> Generate compiler reference index",
+                "Start time of \"Run compilation -> Generate compiler reference index\"",
                 "Run compilation -> Store build info",
+                "Start time of \"Run compilation -> Store build info\"",
                 "Run compilation -> Update caches",
+                "Start time of \"Run compilation -> Update caches\"",
                 "Calculate output size",
+                "Start time of \"Calculate output size\"",
                 "Total size of the cache directory",
                 "Total size of the cache directory -> ABI snapshot size",
                 "Total compiler iteration",
@@ -305,13 +311,21 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
                 "Number of times classpath snapshot is shrunk and saved after compilation -> Size of shrunk classpath snapshot",
                 "Number of times classpath snapshot is shrunk and saved after compilation",
                 "Calculate output size",
+                "Start time of \"Calculate output size\"",
                 "Run compilation -> Generate compiler reference index",
+                "Start time of \"Run compilation -> Generate compiler reference index\"",
                 "Run compilation -> Shrink and save current classpath snapshot after compilation -> Save shrunk current classpath snapshot",
+                "Start time of \"Run compilation -> Shrink and save current classpath snapshot after compilation -> Save shrunk current classpath snapshot\"",
                 "Run compilation -> Shrink and save current classpath snapshot after compilation",
+                "Start time of \"Run compilation -> Shrink and save current classpath snapshot after compilation\"",
                 "Run compilation -> Sources compilation round",
+                "Start time of \"Run compilation -> Sources compilation round\"",
                 "Run compilation -> Store build info",
+                "Start time of \"Run compilation -> Store build info\"",
                 "Run compilation -> Update caches",
+                "Start time of \"Run compilation -> Update caches\"",
                 "Run compilation",
+                "Start time of \"Run compilation\"",
                 "Total size of the cache directory -> ABI snapshot size",
                 "Total size of the cache directory",
             )
@@ -319,29 +333,48 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             val incrementalRecompilationMetricNames = incrementalBaseMetricNames + setOf(
                 "Unknown inputs changes (Rebuild reason)",
                 "Run compilation -> Clear outputs on rebuild",
+                "Start time of \"Run compilation -> Clear outputs on rebuild\"",
                 "Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally -> Load current classpath snapshot -> Remove duplicate classes",
+                "Start time of \"Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally -> Load current classpath snapshot -> Remove duplicate classes\"",
                 "Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally -> Load current classpath snapshot",
+                "Start time of \"Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally -> Load current classpath snapshot\"",
                 "Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally",
+                "Start time of \"Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally\"",
             )
 
             val incrementalCompilationMetricNames = incrementalBaseMetricNames + setOf(
                 "Run compilation -> Calculate initial dirty sources set",
                 "Number of times classpath changes are computed",
                 "Run compilation -> Calculate initial dirty sources set -> Analyze Android layouts",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Analyze Android layouts\"",
                 "Run compilation -> Calculate initial dirty sources set -> Analyze Java file changes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Analyze Java file changes\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set -> Compute class changes -> Compute Java class changes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set -> Compute class changes -> Compute Java class changes\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set -> Compute class changes -> Compute Kotlin class changes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set -> Compute class changes -> Compute Kotlin class changes\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set -> Compute class changes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set -> Compute class changes\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Compute changed and impacted set\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Load current classpath snapshot -> Remove duplicate classes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Load current classpath snapshot -> Remove duplicate classes\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Load current classpath snapshot",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Load current classpath snapshot\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Load shrunk previous classpath snapshot",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Load shrunk previous classpath snapshot\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot -> Find referenced classes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot -> Find referenced classes\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot -> Find transitively referenced classes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot -> Find transitively referenced classes\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot -> Get lookup symbols",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot -> Get lookup symbols\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes -> Shrink current classpath snapshot\"",
                 "Run compilation -> Calculate initial dirty sources set -> Compute classpath changes",
-                "Run compilation -> Calculate initial dirty sources set -> Detect removed classes"
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Compute classpath changes\"",
+                "Run compilation -> Calculate initial dirty sources set -> Detect removed classes",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Detect removed classes\"",
             )
         }
 
@@ -374,17 +407,21 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
 
             val incrementalMetricNames = Common.incrementalMetricNames + nonIncrementalMetricNames + setOf(
                 "Run compilation -> Write history file",
+                "Start time of \"Run compilation -> Write history file\"",
             )
 
             val incrementalRecompilationMetricNames = incrementalMetricNames + setOf(
                 "Unknown inputs changes (Rebuild reason)",
                 "Run compilation -> Clear outputs on rebuild",
+                "Start time of \"Run compilation -> Clear outputs on rebuild\"",
             )
 
             val crossModuleIncrementalMetricNames = incrementalMetricNames + setOf(
                 "Run compilation -> Calculate initial dirty sources set",
                 "Run compilation -> Calculate initial dirty sources set -> Analyze dependency changes -> Find history files",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Analyze dependency changes -> Find history files\"",
                 "Run compilation -> Calculate initial dirty sources set -> Analyze dependency changes -> Analyze history files",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set -> Analyze dependency changes -> Analyze history files\"",
             )
         }
 

@@ -11,9 +11,11 @@ import org.gradle.tooling.events.task.TaskFinishEvent
 import org.gradle.tooling.events.task.TaskOperationDescriptor
 import org.gradle.tooling.events.task.TaskOperationResult
 import org.jetbrains.kotlin.build.report.metrics.*
+import org.jetbrains.kotlin.build.report.statistics.BuildStartParameters
 import org.jetbrains.kotlin.build.report.statistics.StatTag
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.gradle.report.TaskRecord
+import org.jetbrains.kotlin.gradle.report.data.BuildExecutionData
 import org.jetbrains.kotlin.gradle.report.prepareData
 import org.junit.jupiter.api.Disabled
 import kotlin.test.Test
@@ -145,6 +147,55 @@ class ReportDataTest {
         assertEquals(startTaskAction - startGradleTask, statisticData.getBuildTimesMetrics()[GRADLE_TASK_PREPARATION])
         assertEquals(1, statisticData.getBuildTimesMetrics()[TASK_FINISH_LISTENER_NOTIFICATION]?.sign)
         assertEquals(startWorker - callWorker, statisticData.getBuildTimesMetrics()[RUN_WORKER_DELAY])
+    }
+
+    @Test
+    fun testBuildTimeMeasurementsAreNotSummedUpPerTask() {
+        val reporter = BuildMetricsReporterImpl<BuildTimeMetric, BuildPerformanceMetric>()
+        reporter.measure(COMPILATION_ROUND) {}
+        reporter.measure(COMPILATION_ROUND) {}
+        reporter.addTimeMetricNs(RUN_COMPILATION, 5_000_000)
+
+        val taskMetrics = BuildMetrics<BuildTimeMetric, BuildPerformanceMetric>()
+        taskMetrics.addAll(reporter.getMetrics())
+
+        val measurements = taskMetrics.buildTimes.measurements()
+        val compilationRounds = measurements.getValue(COMPILATION_ROUND)
+        assertEquals(2, compilationRounds.size)
+        assertTrue(compilationRounds.all { it.startTimeMs != null })
+        assertEquals(listOf(BuildTimeMeasurement(startTimeMs = null, durationNs = 5_000_000)), measurements[RUN_COMPILATION])
+        assertEquals(
+            compilationRounds.sumOf { it.durationNs } / 1_000_000,
+            taskMetrics.buildTimes.buildTimesMapMs()[COMPILATION_ROUND]
+        )
+    }
+
+    @Test
+    fun testAggregatedBuildTimeMetricsHaveNoStartTime() {
+        fun taskMetrics(vararg measurements: Pair<Long, Long>) = BuildMetrics<BuildTimeMetric, BuildPerformanceMetric>().also {
+            measurements.forEach { (startTimeMs, durationMs) -> it.buildTimes.addTimeMs(COMPILATION_ROUND, durationMs, startTimeMs) }
+        }
+
+        val buildExecutionData = BuildExecutionData(
+            metrics = emptyList(),
+            startParameters = BuildStartParameters(tasks = emptyList()),
+            failureMessages = emptyList(),
+            buildOperationRecord = listOf(
+                taskRecord(taskMetrics(100L to 10L, 200L to 20L)),
+                taskRecord(taskMetrics(300L to 30L)),
+            ),
+        )
+
+        assertEquals(
+            mapOf<BuildTimeMetric, List<BuildTimeMeasurement>>(COMPILATION_ROUND to listOf(BuildTimeMeasurement(startTimeMs = null, durationNs = 60_000_000))),
+            buildExecutionData.aggregatedMetrics.buildTimes.measurements()
+        )
+        // records of the tasks are not affected by the aggregation
+        assertEquals(
+            listOf<Long?>(100L, 200L),
+            buildExecutionData.buildOperationRecord.first().buildMetrics.buildTimes.measurements().getValue(COMPILATION_ROUND)
+                .map { it.startTimeMs }
+        )
     }
 
     private fun taskFinishEvent(startTime: Long = 1L, endTime: Long = 10L) = object : TaskFinishEvent {
