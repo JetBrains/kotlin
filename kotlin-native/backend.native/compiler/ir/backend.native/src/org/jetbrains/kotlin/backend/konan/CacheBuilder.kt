@@ -73,7 +73,7 @@ class CacheBuilder(
 
     fun needToBuild() = config.ignoreCacheReason == null
             && (config.isFinalBinary || config.produce.isFullCache)
-            && (autoCacheableFrom.isNotEmpty() || icEnabled || config.compilationScheme == CompilationScheme.SPLIT_HOST)
+            && (autoCacheableFrom.isNotEmpty() || icEnabled)
 
     // Note: It's not totally clear, but likely the libraries in `uniqueNameToLibrary` should be in the reverse topo-order.
     private val uniqueNameToLibrary by lazy { config.klibDag.librariesReverseTopoSorted.associateBy { it.uniqueName } }
@@ -899,7 +899,7 @@ class CacheBuilder(
             val fileContent = if (lastRebuiltArchives.isEmpty())
                 ""
             else
-                lastRebuiltArchives.joinToString("\n") { it.absolutePathString() } + "\n"
+                lastRebuiltArchives.joinToString("\n") { it.normalize().absolutePathString() } + "\n"
             rebuiltArchivesFile.writeText(fileContent)
         }
     }
