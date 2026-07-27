@@ -735,14 +735,22 @@ private fun ObjCExportCodeGenerator.emitSpecialClassesConvertions() {
 }
 
 internal val NativeBackendContext.objCCollectionConverters: Map<IrClass, String>
-    get() = mapOf(
-            irBuiltIns.listClass.owner to "Kotlin_Interop_CreateRetainedNSArrayFromKList",
-            irBuiltIns.mutableListClass.owner to "Kotlin_Interop_CreateRetainedNSMutableArrayFromKList",
-            irBuiltIns.setClass.owner to "Kotlin_Interop_CreateRetainedNSSetFromKSet",
-            irBuiltIns.mutableSetClass.owner to "Kotlin_Interop_CreateRetainedKotlinMutableSetFromKSet",
-            irBuiltIns.mapClass.owner to "Kotlin_Interop_CreateRetainedNSDictionaryFromKMap",
-            irBuiltIns.mutableMapClass.owner to "Kotlin_Interop_CreateRetainedKotlinMutableDictionaryFromKMap",
-    )
+    get() {
+        val collectionClasses = mapOf(
+                "kotlin.collections.List" to irBuiltIns.listClass.owner,
+                "kotlin.collections.MutableList" to irBuiltIns.mutableListClass.owner,
+                "kotlin.collections.Set" to irBuiltIns.setClass.owner,
+                "kotlin.collections.MutableSet" to irBuiltIns.mutableSetClass.owner,
+                "kotlin.collections.Map" to irBuiltIns.mapClass.owner,
+                "kotlin.collections.MutableMap" to irBuiltIns.mutableMapClass.owner,
+        )
+        return buildMap {
+            for ((kotlinFqName, converterFunctionName) in ObjCExportConverterConstants.standardConverters) {
+                val irClass = collectionClasses[kotlinFqName] ?: continue
+                put(irClass, converterFunctionName)
+            }
+        }
+    }
 
 internal fun CodeGenerator.importObjCCollectionConverter(name: String): ConstPointer =
         llvm.externalNativeRuntimeFunction(name, kotlinToObjCFunctionType).toConstPointer()
