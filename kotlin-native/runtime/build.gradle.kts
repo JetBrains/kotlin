@@ -23,6 +23,9 @@ plugins {
     id("compile-to-bitcode")
 }
 
+val nativeDependencies = extensions.getByType<NativeDependenciesExtension>()
+val llvmHeaders = file(nativeDependencies.llvmPath).resolve("include")
+
 val breakpad = configurations.dependencyScope("breakpad")
 val breakpadClasspath = configurations.resolvable("breakpadClasspath") {
     extendsFrom(breakpad.get())
@@ -177,7 +180,7 @@ bitcode {
 
         testsGroup("runtime_test") {
             testedModules.addAll("runtime")
-            testSupportModules.addAll("noop_externalCallsChecker", "custom_alloc", "noop_gc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll("noop_externalCallsChecker", "custom_alloc", "noop_gc", "manual_gcScheduler", "objc", "noop_crashHandler", "noop_hot_reload")
         }
 
         // Headers from here get reused by Swift Export, so this module should not depend on anything in the runtime
@@ -307,11 +310,19 @@ bitcode {
 
         module("hot_reload") {
             srcRoot.set(layout.projectDirectory.dir("src/hot_reload/impl"))
-            headersDirs.from(files("src/main/cpp"))
+            headersDirs.from(files("src/main/cpp", llvmHeaders))
             sourceSets {
                 main { }
             }
             onlyIf { it.family.isAppleFamily }
+        }
+
+        module("noop_hot_reload") {
+            srcRoot.set(layout.projectDirectory.dir("src/hot_reload/noop"))
+            headersDirs.from(files("src/main/cpp"))
+            sourceSets {
+                main {}
+            }
         }
 
         module("debug") {
