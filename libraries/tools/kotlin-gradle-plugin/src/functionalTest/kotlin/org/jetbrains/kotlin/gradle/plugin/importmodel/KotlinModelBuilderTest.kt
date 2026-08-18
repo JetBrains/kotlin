@@ -76,6 +76,46 @@ class KotlinModelBuilderTest {
     }
 
     @Test
+    fun `returns empty source artifacts for a requested compilation`() {
+        val project = projectWithJvm()
+        val compilationId = KotlinImportModelProvider(project).projectInformation().compilationUnitIdsList.first()
+        val parameters = SourceArtifactsModelKt.parameters { compilationUnitId = compilationId }
+
+        val result = builder.buildResult(KotlinImportModelIds.SOURCE_ARTIFACTS, project, parameters.toByteArray())
+        val model = result.model.unpack(SourceArtifactsModel::class.java)
+
+        assertEquals(KotlinImportModelIds.SOURCE_ARTIFACTS, model.id)
+        assertEquals(parameters, model.parameters)
+        assertEquals(emptyList(), model.entriesList)
+    }
+
+    @Test
+    fun `reports invalid source artifact requests`() {
+        val project = projectWithJvm()
+        val knownCompilationId = KotlinImportModelProvider(project).projectInformation().compilationUnitIdsList.first()
+        val unknownCompilationParameters = SourceArtifactsModelKt.parameters {
+            compilationUnitId = compilationUnitId { value = "unknown" }
+        }
+        val staleBinaryParameters = SourceArtifactsModelKt.parameters {
+            compilationUnitId = knownCompilationId
+            binaryDependencies += binaryDependency { artifactPath = "/missing.jar" }
+        }
+
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS,
+            builder.buildResult(KotlinImportModelIds.SOURCE_ARTIFACTS, project, byteArrayOf(1)).error.errorType,
+        )
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            builder.buildResult(KotlinImportModelIds.SOURCE_ARTIFACTS, project, unknownCompilationParameters.toByteArray()).error.errorType,
+        )
+        assertEquals(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            builder.buildResult(KotlinImportModelIds.SOURCE_ARTIFACTS, project, staleBinaryParameters.toByteArray()).error.errorType,
+        )
+    }
+
+    @Test
     fun `reports invalid import model requests`() {
         val project = projectWithJvm()
         assertEquals(

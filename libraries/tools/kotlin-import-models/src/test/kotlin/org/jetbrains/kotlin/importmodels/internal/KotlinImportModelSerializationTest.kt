@@ -7,11 +7,32 @@ package org.jetbrains.kotlin.importmodels.internal
 
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
+import org.jetbrains.kotlin.importmodels.proto.SourceArtifactsModelKt
+import org.jetbrains.kotlin.importmodels.proto.binaryDependency
 import org.jetbrains.kotlin.importmodels.proto.compilationUnitId
+import org.jetbrains.kotlin.importmodels.proto.mavenCoordinates
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class KotlinImportModelSerializationTest {
+    @Test
+    fun `parses source artifact parameters with selected binary dependencies`() {
+        val compilationId = compilationUnitId { value = ":|:|jvm|main" }
+        val parameters = SourceArtifactsModelKt.parameters {
+            compilationUnitId = compilationId
+            binaryDependencies += binaryDependency {
+                coordinates = mavenCoordinates {
+                    group = "test"
+                    module = "fixture"
+                    version = "1.0"
+                }
+                artifactPath = "/repo/test/fixture/1.0/fixture-1.0.jar"
+            }
+        }
+
+        assertEquals(parameters, KotlinImportModelSerialization.parseSourceArtifactsParameters(parameters.toByteArray()))
+    }
+
     @Test
     fun `parses dependency parameters with compilation scope and coverage`() {
         val compilationId = compilationUnitId { value = ":|:|jvm|main" }

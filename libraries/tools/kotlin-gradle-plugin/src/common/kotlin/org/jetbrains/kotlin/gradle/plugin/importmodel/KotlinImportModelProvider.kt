@@ -11,6 +11,8 @@ import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.internal.resolve.ModuleVersionResolveException
+import org.gradle.jvm.JvmLibrary
+import org.gradle.language.base.artifact.SourcesArtifact
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
@@ -69,15 +71,48 @@ internal class KotlinImportModelProvider(
 
     fun dependencies(parameters: DependenciesModel.Parameters): DependenciesModel {
         val compilation = compilation(parameters.compilationUnitId)
-        val artifacts = compilation.internal.configurations.compileDependencyConfiguration.lenientArtifactsView
+        val artifacts = dependencyArtifacts(compilation)
 
         return dependenciesModel {
             id = KotlinImportModelIds.DEPENDENCIES
             this.parameters = parameters
-            val artifactsByFile = artifacts.artifacts.associateBy { it.file }
-            binaryDependencies += artifacts.artifactFiles.files.mapNotNull { artifactsByFile[it]?.toBinaryDependency() }
+            binaryDependencies += artifacts.resolved.map(ResolvedDependency::dependency)
             unresolvedDependencies += artifacts.failures.mapNotNull(::toUnresolvedDependency)
             sourceDependencies += sourceDependencies(compilation)
+        }
+    }
+
+    fun sourceArtifacts(parameters: SourceArtifactsModel.Parameters): SourceArtifactsModel {
+        val resolvedDependencies = dependencyArtifacts(compilation(parameters.compilationUnitId)).resolved
+        val resolvedDependenciesByBinary = resolvedDependencies.associateBy(ResolvedDependency::dependency)
+        val selectedDependencies = parameters.binaryDependenciesList.map { binary ->
+            resolvedDependenciesByBinary[binary]
+                ?: throw UnsupportedImportModelParametersException("Unsupported binary dependency")
+        }
+        val componentByBinary = selectedDependencies.mapNotNull { selected ->
+            val component = selected.artifact.id.componentIdentifier as? ModuleComponentIdentifier
+                ?: return@mapNotNull null
+            selected.dependency to component
+        }.toMap()
+        val sourcePathsByComponent = sourcePathsByComponent(componentByBinary.values.distinct())
+
+        return sourceArtifactsModel {
+            id = KotlinImportModelIds.SOURCE_ARTIFACTS
+            this.parameters = parameters
+            entries += parameters.binaryDependenciesList.mapNotNull { binary ->
+                val component = componentByBinary[binary] ?: return@mapNotNull null
+                val artifactPaths = sourcePathsByComponent[component]
+                    .orEmpty()
+                    .map { it.toPath().invariantSeparatorsPathString }
+                    .distinct()
+                    .sorted()
+                if (artifactPaths.isEmpty()) return@mapNotNull null
+
+                SourceArtifactsModelKt.entry {
+                    binaryDependency = binary
+                    this.artifactPaths += artifactPaths
+                }
+            }
         }
     }
 
@@ -101,6 +136,31 @@ internal class KotlinImportModelProvider(
                     targetCompilationUnitId = compilationUnitId(associatedCompilation.name)
                 }
             }
+    }
+
+    private fun dependencyArtifacts(compilation: KotlinCompilation<*>): DependencyArtifacts {
+        val artifacts = compilation.internal.configurations.compileDependencyConfiguration.lenientArtifactsView
+        val artifactsByFile = artifacts.artifacts.associateBy(ResolvedArtifactResult::getFile)
+        val resolved = artifacts.artifactFiles.files.mapNotNull { file ->
+            artifactsByFile[file]?.let { artifact ->
+                artifact.toBinaryDependency()?.let { dependency -> ResolvedDependency(dependency, artifact) }
+            }
+        }
+        return DependencyArtifacts(resolved, artifacts.failures)
+    }
+
+    private fun sourcePathsByComponent(components: List<ModuleComponentIdentifier>): Map<ModuleComponentIdentifier, List<File>> {
+        if (components.isEmpty()) return emptyMap()
+        return project.dependencies.createArtifactResolutionQuery()
+            .forComponents(components)
+            .withArtifacts(JvmLibrary::class.java, SourcesArtifact::class.java)
+            .execute()
+            .resolvedComponents
+            .flatMap { component -> component.getArtifacts(SourcesArtifact::class.java).filterIsInstance<ResolvedArtifactResult>() }
+            .mapNotNull { artifact ->
+                (artifact.id.componentIdentifier as? ModuleComponentIdentifier)?.let { component -> component to artifact.file }
+            }
+            .groupBy({ (component, _) -> component }, { (_, file) -> file })
     }
 
     private fun ResolvedArtifactResult.toBinaryDependency(): BinaryDependency? = when (val component = id.componentIdentifier) {
@@ -199,3 +259,13 @@ private fun KotlinToolingVersion.toImportModelVersion(): Version = version {
     patch = this@toImportModelVersion.patch
     this@toImportModelVersion.classifier?.let { classifier = it }
 }
+
+private data class DependencyArtifacts(
+    val resolved: List<ResolvedDependency>,
+    val failures: Collection<Throwable>,
+)
+
+private data class ResolvedDependency(
+    val dependency: BinaryDependency,
+    val artifact: ResolvedArtifactResult,
+)

@@ -11,4 +11,5 @@ public object KotlinImportModelIds {
     public const val COMPILATION_UNIT: String = "compilationUnit"
     public const val COMPILER_ARGUMENTS: String = "compilerArguments"
     public const val DEPENDENCIES: String = "dependencies"
+    public const val SOURCE_ARTIFACTS: String = "sourceArtifacts"
 }

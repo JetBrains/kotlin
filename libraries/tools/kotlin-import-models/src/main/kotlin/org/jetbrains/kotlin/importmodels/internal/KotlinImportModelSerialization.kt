@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.importmodels.proto.CompilerArgumentsModel
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitId
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.Error
+import org.jetbrains.kotlin.importmodels.proto.SourceArtifactsModel
 import org.jetbrains.kotlin.importmodels.proto.error as importModelError
 import org.jetbrains.kotlin.importmodels.proto.result as resultModel
 
@@ -39,6 +40,10 @@ object KotlinImportModelSerialization {
 
     fun parseDependenciesParameters(bytes: ByteArray): DependenciesModel.Parameters? =
         parseParameters(bytes, DependenciesModel.Parameters::parseFrom)
+            ?.takeIf { it.hasCompilationUnitId() && it.compilationUnitId.value.isNotEmpty() }
+
+    fun parseSourceArtifactsParameters(bytes: ByteArray): SourceArtifactsModel.Parameters? =
+        parseParameters(bytes, SourceArtifactsModel.Parameters::parseFrom)
             ?.takeIf { it.hasCompilationUnitId() && it.compilationUnitId.value.isNotEmpty() }
 
     private fun <P> parseParameters(bytes: ByteArray, parser: (ByteArray) -> P): P? = try {

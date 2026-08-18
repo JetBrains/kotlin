@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.SourceRoot
+import org.jetbrains.kotlin.importmodels.proto.SourceArtifactsModel
 import org.jetbrains.kotlin.importmodels.proto.Action
 import org.jetbrains.kotlin.importmodels.proto.action as actionModel
 import org.jetbrains.kotlin.importmodels.proto.ActionKt.gradleTask as gradleTaskModel
@@ -72,13 +73,27 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
             parseCompilerArguments(root.resolve("compiler-arguments/$name.json"))
         }
         val dependencies = listOf("main", "test").map { name -> parseDependencies(root.resolve("dependencies/$name.json")) }
+        val sourceArtifacts = listOf("main", "test").map { name ->
+            parseSourceArtifacts(root.resolve("source-artifacts/$name.json"))
+        }
         assertEquals(KotlinImportModelIds.PROJECT_INFORMATION, project.id)
         assertEquals(listOf("main", "test"), units.map { it.name })
         assertEquals(project.compilationUnitIdsList, units.map { it.parameters.compilationUnitId })
         assertEquals(project.compilationUnitIdsList, compilerArguments.map { it.parameters.compilationUnitId })
         assertEquals(project.compilationUnitIdsList, dependencies.map { it.parameters.compilationUnitId })
+        assertEquals(project.compilationUnitIdsList, sourceArtifacts.map { it.parameters.compilationUnitId })
         assertEquals(listOf(KotlinImportModelIds.COMPILER_ARGUMENTS, KotlinImportModelIds.COMPILER_ARGUMENTS), compilerArguments.map { it.id })
         assertEquals(listOf(KotlinImportModelIds.DEPENDENCIES, KotlinImportModelIds.DEPENDENCIES), dependencies.map { it.id })
+        assertEquals(
+            listOf(KotlinImportModelIds.SOURCE_ARTIFACTS, KotlinImportModelIds.SOURCE_ARTIFACTS),
+            sourceArtifacts.map { it.id },
+        )
+        sourceArtifacts.indices.forEach { index ->
+            val artifacts = sourceArtifacts[index]
+            val compilationDependencies = dependencies[index]
+            assertEquals(compilationDependencies.binaryDependenciesList, artifacts.parameters.binaryDependenciesList)
+            assertTrue(artifacts.entriesList.all { it.binaryDependency in compilationDependencies.binaryDependenciesList })
+        }
         assertTrue("-Xdebug" in compilerArguments.first().argumentsList)
         assertTrue("-opt-in my.custom.OptInAnnotation" in compilerArguments.first().argumentsList.joinToString(" "))
         assertTrue(dependencies.all { it.binaryDependenciesList.isNotEmpty() })
@@ -151,3 +166,6 @@ private fun parseCompilerArguments(file: File): CompilerArgumentsModel =
 
 private fun parseDependencies(file: File): DependenciesModel =
     DependenciesModel.newBuilder().also { JsonFormat.parser().merge(file.readText(), it) }.build()
+
+private fun parseSourceArtifacts(file: File): SourceArtifactsModel =
+    SourceArtifactsModel.newBuilder().also { JsonFormat.parser().merge(file.readText(), it) }.build()

@@ -51,8 +51,11 @@ internal class KotlinModelBuilder : ParameterizedToolingModelBuilder<ModelReques
             KotlinImportModelIds.COMPILATION_UNIT -> compilationUnitModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
             KotlinImportModelIds.COMPILER_ARGUMENTS -> compilerArgumentsModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
             KotlinImportModelIds.DEPENDENCIES -> dependenciesModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
+            KotlinImportModelIds.SOURCE_ARTIFACTS -> sourceArtifactsModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
             else -> result(Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID, "Unknown Kotlin import model '${parameter.kotlinModelId}'")
         }
+    } catch (failure: UnsupportedImportModelParametersException) {
+        result(Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS, failure.message ?: "Unsupported Kotlin import model parameters")
     } catch (failure: Exception) {
         result(Error.Type.ERROR_TYPE_INTERNAL_ERROR, "Failed to produce Kotlin import model: ${failure.message}")
     }
@@ -87,6 +90,15 @@ internal class KotlinModelBuilder : ParameterizedToolingModelBuilder<ModelReques
         return KotlinGradleModelResult(KotlinImportModelSerialization.modelResult(provider.dependencies(request)))
     }
 
+    private fun sourceArtifactsModel(parameters: ByteArray, provider: KotlinImportModelProvider): KotlinGradleModel {
+        val request = KotlinImportModelSerialization.parseSourceArtifactsParameters(parameters)
+            ?: return result(Error.Type.ERROR_TYPE_UNKNOWN_MODEL_PARAMS, "Source artifacts model parameters are required")
+        if (request.compilationUnitId !in provider.projectInformation().compilationUnitIdsList) {
+            return result(Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS, "Unsupported compilation unit ID")
+        }
+        return KotlinGradleModelResult(KotlinImportModelSerialization.modelResult(provider.sourceArtifacts(request)))
+    }
+
     private fun compilationScopedModel(
         parameters: ByteArray,
         provider: KotlinImportModelProvider,
@@ -109,3 +121,5 @@ internal class KotlinModelBuilder : ParameterizedToolingModelBuilder<ModelReques
 private class KotlinGradleModelResult(
     override val kotlinModelResult: ByteArray,
 ) : KotlinGradleModel
+
+internal class UnsupportedImportModelParametersException(message: String) : RuntimeException(message)

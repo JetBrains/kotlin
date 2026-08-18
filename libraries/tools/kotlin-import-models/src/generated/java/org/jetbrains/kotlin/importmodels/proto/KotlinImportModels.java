@@ -125,6 +125,21 @@ public final class KotlinImportModels {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_org_jetbrains_kotlin_importmodels_proto_DependenciesModel_Parameters_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Parameters_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Parameters_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Entry_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Entry_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -235,8 +250,21 @@ public final class KotlinImportModels {
       "ED\020\000\022\"\n\036SOURCE_DEPENDENCY_KIND_REGULAR\020\001" +
       "\022!\n\035SOURCE_DEPENDENCY_KIND_FRIEND\020\002\022%\n!S" +
       "OURCE_DEPENDENCY_KIND_DEPENDS_ON\020\003\022\"\n\036SO" +
-      "URCE_DEPENDENCY_KIND_VISIBLE\020\004B\002P\001b\010edit" +
-      "ionsp\350\007"
+      "URCE_DEPENDENCY_KIND_VISIBLE\020\004\"\215\004\n\024Sourc" +
+      "eArtifactsModel\022\n\n\002id\030\001 \001(\t\022\\\n\nparameter" +
+      "s\030\002 \001(\0132H.org.jetbrains.kotlin.importmod" +
+      "els.proto.SourceArtifactsModel.Parameter" +
+      "s\022T\n\007entries\030\003 \003(\0132C.org.jetbrains.kotli" +
+      "n.importmodels.proto.SourceArtifactsMode" +
+      "l.Entry\032\275\001\n\nParameters\022W\n\023compilation_un" +
+      "it_id\030\001 \001(\0132:.org.jetbrains.kotlin.impor" +
+      "tmodels.proto.CompilationUnitId\022V\n\023binar" +
+      "y_dependencies\030\002 \003(\01329.org.jetbrains.kot" +
+      "lin.importmodels.proto.BinaryDependency\032" +
+      "u\n\005Entry\022T\n\021binary_dependency\030\001 \001(\01329.or" +
+      "g.jetbrains.kotlin.importmodels.proto.Bi" +
+      "naryDependency\022\026\n\016artifact_paths\030\002 \003(\tB\002" +
+      "P\001b\010editionsp\350\007"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -363,6 +391,24 @@ public final class KotlinImportModels {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_org_jetbrains_kotlin_importmodels_proto_DependenciesModel_Parameters_descriptor,
         new java.lang.String[] { "CompilationUnitId", "Scope", "Coverage", });
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_descriptor =
+      getDescriptor().getMessageTypes().get(13);
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_descriptor,
+        new java.lang.String[] { "Id", "Parameters", "Entries", });
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Parameters_descriptor =
+      internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_descriptor.getNestedTypes().get(0);
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Parameters_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Parameters_descriptor,
+        new java.lang.String[] { "CompilationUnitId", "BinaryDependencies", });
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Entry_descriptor =
+      internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_descriptor.getNestedTypes().get(1);
+    internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Entry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_org_jetbrains_kotlin_importmodels_proto_SourceArtifactsModel_Entry_descriptor,
+        new java.lang.String[] { "BinaryDependency", "ArtifactPaths", });
     descriptor.resolveAllFeaturesImmutable();
     com.google.protobuf.AnyProto.getDescriptor();
   }

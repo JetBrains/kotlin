@@ -5,10 +5,14 @@
 
 package org.jetbrains.kotlin.gradle
 
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.tooling.BuildController
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.uklibs.PublisherConfiguration
+import org.jetbrains.kotlin.gradle.uklibs.addPublishedProjectToRepositories
+import org.jetbrains.kotlin.gradle.uklibs.publishJava
 import org.jetbrains.kotlin.importmodels.KotlinGradleModel
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.ModelRequest
@@ -17,24 +21,62 @@ import org.jetbrains.kotlin.importmodels.proto.action as actionModel
 import org.jetbrains.kotlin.importmodels.proto.ActionKt.gradleTask as gradleTaskModel
 import org.jetbrains.kotlin.importmodels.proto.sourceRoot as sourceRootModel
 import java.io.Serializable
+import kotlin.io.path.exists
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @JvmGradlePluginTests
 class KotlinImportModelsToolingApiIT : KGPBaseTest() {
+    // Configuration Cache and Isolated Projects compatibility is part of the Tooling API contract
+    override val defaultBuildOptions = super.defaultBuildOptions.copy(
+        configurationCache = BuildOptions.ConfigurationCacheValue.ENABLED,
+        isolatedProjects = BuildOptions.IsolatedProjectsMode.ENABLED,
+    )
+
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.G_9_0)
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    fun `Tooling API resolves sources for selected JVM binary dependencies`(gradleVersion: GradleVersion) {
+        val producer = project("base-kotlin-jvm-library", gradleVersion) {
+            buildScriptInjection {
+                kotlinJvm.sourceSets.getByName("main").compileSource("class SourceArtifactFixture")
+                java.withSourcesJar()
+            }
+        }.publishJava(PublisherConfiguration(group = "test.source.artifact", version = "1.0"))
+
+        project("empty", gradleVersion) {
+            addPublishedProjectToRepositories(producer)
+            plugins {
+                kotlin("jvm")
+            }
+            buildScriptInjection {
+                project.dependencies.add("implementation", producer.rootCoordinate)
+            }
+
+            val sourceArtifacts = Result.parseFrom(
+                runBuildAction(KotlinImportSourceArtifactsBuildAction(producer.rootCoordinate))
+            ).model.unpack(SourceArtifactsModel::class.java)
+            val entry = sourceArtifacts.entriesList.single()
+
+            assertEquals(
+                producer.rootCoordinate,
+                entry.binaryDependency.coordinates.run { "$group:$module:$version" },
+            )
+            assertEquals(entry.binaryDependency, sourceArtifacts.parameters.binaryDependenciesList.single())
+            assertEquals(
+                listOf("${producer.name}-${producer.version}-sources.jar"),
+                entry.artifactPathsList.map { path -> path.substringAfterLast('/') },
+            )
+            assertFalse(projectPath.resolve("build/classes/kotlin/main").exists())
+        }
+    }
+
     @GradleTest
     @GradleTestVersions(minVersion = TestVersions.Gradle.G_9_0)
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     fun `Tooling API returns stable basic JVM import models`(gradleVersion: GradleVersion) {
-        project(
-            projectName = "simpleProject",
-            gradleVersion = gradleVersion,
-            buildOptions = defaultBuildOptions.copy(
-                configurationCache = BuildOptions.ConfigurationCacheValue.ENABLED,
-                isolatedProjects = BuildOptions.IsolatedProjectsMode.ENABLED,
-            ),
-        ) {
+        project("simpleProject", gradleVersion) {
             buildScriptInjection {
                 kotlinJvm.compilerOptions {
                     optIn.add("my.custom.OptInAnnotation")
@@ -169,6 +211,41 @@ private class KotlinImportModelsBuildAction : org.gradle.tooling.BuildAction<Kot
             )
         }
         return KotlinImportModelsBuildActionResult(base, projectInformation, compilationUnits, compilerArguments, dependencies)
+    }
+}
+
+private class KotlinImportSourceArtifactsBuildAction(
+    private val coordinate: String,
+) : org.gradle.tooling.BuildAction<ByteArray> {
+    override fun execute(controller: BuildController): ByteArray {
+        fun request(modelId: String, parameters: ByteArray? = null): ByteArray = controller.getModel(
+            KotlinGradleModel::class.java,
+            ModelRequest::class.java,
+        ) { request ->
+            request.kotlinModelId = modelId
+            request.kotlinModelParameters = parameters
+        }.kotlinModelResult
+
+        val project = Result.parseFrom(request(KotlinImportModelIds.PROJECT_INFORMATION)).model.unpack(ProjectModel::class.java)
+        val mainCompilationUnitId = project.compilationUnitIdsList.first()
+        val dependencies = Result.parseFrom(
+            request(
+                KotlinImportModelIds.DEPENDENCIES,
+                DependenciesModelKt.parameters {
+                    compilationUnitId = mainCompilationUnitId
+                    scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE
+                    coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+                }.toByteArray(),
+            )
+        ).model.unpack(DependenciesModel::class.java)
+        val selectedBinary = dependencies.binaryDependenciesList.singleOrNull { binary ->
+            binary.coordinates.run { "$group:$module:$version" == coordinate }
+        } ?: error("Published dependency '$coordinate' was not resolved: ${dependencies.unresolvedDependenciesList.joinToString { it.failureMessage }}")
+        val parameters = SourceArtifactsModelKt.parameters {
+            compilationUnitId = mainCompilationUnitId
+            binaryDependencies += selectedBinary
+        }
+        return request(KotlinImportModelIds.SOURCE_ARTIFACTS, parameters.toByteArray())
     }
 }
 

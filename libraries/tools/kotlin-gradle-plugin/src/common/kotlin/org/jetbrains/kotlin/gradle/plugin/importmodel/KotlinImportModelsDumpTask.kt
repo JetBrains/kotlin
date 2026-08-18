@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.CompilerArgumentsModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt
+import org.jetbrains.kotlin.importmodels.proto.SourceArtifactsModel
+import org.jetbrains.kotlin.importmodels.proto.SourceArtifactsModelKt
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -50,6 +52,7 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
         val compilationUnit: CompilationUnitModel,
         val compilerArguments: CompilerArgumentsModel,
         val dependencies: DependenciesModel,
+        val sourceArtifacts: SourceArtifactsModel,
     )
 
     @TaskAction
@@ -71,12 +74,20 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
                     }
                 )
             }
-            CompilationModels(compilationUnit, compilerArguments, dependencies)
+            val sourceArtifacts = produce("sourceArtifacts[${id.value}]") {
+                modelProvider.sourceArtifacts(
+                    SourceArtifactsModelKt.parameters {
+                        compilationUnitId = id
+                        binaryDependencies += dependencies.binaryDependenciesList
+                    }
+                )
+            }
+            CompilationModels(compilationUnit, compilerArguments, dependencies, sourceArtifacts)
         }
 
         write("base", outputRoot.resolve("base.json"), KotlinImportModelSerialization.toJson(base))
         write("projectInformation", outputRoot.resolve("project.json"), KotlinImportModelSerialization.toJson(projectModel))
-        compilationModels.forEach { (compilationUnit, compilerArguments, dependencies) ->
+        compilationModels.forEach { (compilationUnit, compilerArguments, dependencies, sourceArtifacts) ->
             write(
                 "compilationUnit[${compilationUnit.parameters.compilationUnitId.value}]",
                 outputRoot.resolve("compilation-units/${compilationUnit.name}.json"),
@@ -91,6 +102,11 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
                 "dependencies[${dependencies.parameters.compilationUnitId.value}]",
                 outputRoot.resolve("dependencies/${compilationUnit.name}.json"),
                 KotlinImportModelSerialization.toJson(dependencies),
+            )
+            write(
+                "sourceArtifacts[${sourceArtifacts.parameters.compilationUnitId.value}]",
+                outputRoot.resolve("source-artifacts/${compilationUnit.name}.json"),
+                KotlinImportModelSerialization.toJson(sourceArtifacts),
             )
         }
     }

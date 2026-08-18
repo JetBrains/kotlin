@@ -168,3 +168,19 @@ message DependenciesModel {
   repeated Unresolved unresolved_dependencies = 4;
   repeated SourceDependency source_dependencies = 5;
 }
+
+message SourceArtifactsModel {
+  message Parameters {
+    CompilationUnitId compilation_unit_id = 1;
+    repeated BinaryDependency binary_dependencies = 2;
+  }
+
+  message Entry {
+    BinaryDependency binary_dependency = 1;
+    repeated string artifact_paths = 2;
+  }
+
+  string id = 1;
+  Parameters parameters = 2;
+  repeated Entry entries = 3;
+}
