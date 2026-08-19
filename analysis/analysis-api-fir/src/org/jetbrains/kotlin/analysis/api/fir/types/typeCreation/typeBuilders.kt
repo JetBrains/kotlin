@@ -15,11 +15,15 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.Variance
 
 internal abstract class KaFirTypeBuilderWithAnnotations : KaTypeBuilderWithAnnotations {
-    val backingAnnotations = mutableListOf<ClassId>()
+    private val backingAnnotations = mutableListOf<ClassId>()
 
-    override val annotations: List<ClassId>
-        get() = withValidityAssertion {
-            backingAnnotations
+    override var annotations: List<ClassId>
+        get() = withValidityAssertion { backingAnnotations.toList() }
+        set(value) {
+            withValidityAssertion {
+                backingAnnotations.clear()
+                backingAnnotations += value
+            }
         }
 
     override fun annotation(annotationClassId: ClassId) = withValidityAssertion {
@@ -51,8 +55,14 @@ internal class KaFirClassTypeBuilder(typeCreatorDelegate: KaTypeCreator) : KaCla
             }
         }
 
-    override val typeArguments: List<KaTypeProjection>
-        get() = withValidityAssertion { backingTypeArguments }
+    override var typeArguments: List<KaTypeProjection>
+        get() = withValidityAssertion { backingTypeArguments.toList() }
+        set(value) {
+            withValidityAssertion {
+                backingTypeArguments.clear()
+                backingTypeArguments += value
+            }
+        }
 
     override fun typeArgument(argument: KaTypeProjection) = withValidityAssertion {
         backingTypeArguments += argument
@@ -152,7 +162,14 @@ internal class KaFirIntersectionTypeBuilder(
 
     private fun KaType.unwrapConjunct(): List<KaType> = (this as? KaIntersectionType)?.conjuncts ?: listOf(this)
 
-    override val conjuncts: Set<KaType> get() = withValidityAssertion { backingConjuncts }
+    override var conjuncts: Set<KaType>
+        get() = withValidityAssertion { backingConjuncts.toSet() }
+        set(value) {
+            withValidityAssertion {
+                backingConjuncts.clear()
+                backingConjuncts += value.flatMap { it.unwrapConjunct() }
+            }
+        }
 
     override fun conjunct(conjunct: KaType): Unit = withValidityAssertion {
         backingConjuncts += conjunct.unwrapConjunct()
@@ -202,8 +219,14 @@ internal class KaFirFunctionTypeBuilder(
 
     private val backingContextParameters: MutableList<KaType> = mutableListOf()
 
-    override val contextParameters: List<KaType>
-        get() = withValidityAssertion { backingContextParameters }
+    override var contextParameters: List<KaType>
+        get() = withValidityAssertion { backingContextParameters.toList() }
+        set(value) {
+            withValidityAssertion {
+                backingContextParameters.clear()
+                backingContextParameters += value
+            }
+        }
 
     override fun contextParameter(contextParameter: KaType) = withValidityAssertion {
         backingContextParameters += contextParameter
@@ -213,12 +236,17 @@ internal class KaFirFunctionTypeBuilder(
 
     private val backingValueParameters: MutableList<KaFunctionValueParameter> = mutableListOf()
 
-    override val valueParameters: List<KaFunctionValueParameter>
-        get() = withValidityAssertion { backingValueParameters }
+    override var valueParameters: List<KaFunctionValueParameter>
+        get() = withValidityAssertion { backingValueParameters.toList() }
+        set(value) {
+            withValidityAssertion {
+                backingValueParameters.clear()
+                backingValueParameters += value
+            }
+        }
 
     override fun valueParameter(name: Name?, type: KaType) = withValidityAssertion {
-        val valueParameter = KaFirFunctionValueParameter(name, type)
-        backingValueParameters += valueParameter
+        backingValueParameters += KaFirFunctionValueParameter(name, type)
     }
 
     override fun valueParameter(name: Name?, type: () -> KaType) = valueParameter(name, type())

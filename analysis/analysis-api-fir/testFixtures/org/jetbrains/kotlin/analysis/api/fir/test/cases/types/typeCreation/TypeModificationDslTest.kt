@@ -14,11 +14,13 @@ import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiExec
 import org.jetbrains.kotlin.analysis.test.framework.base.AnalysisApiExecutionTestEnvironment
 import org.jetbrains.kotlin.analysis.test.framework.base.AnalysisApiTestEnvironmentStorage
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.services.assertions
 import org.jetbrains.kotlin.test.services.testInfo
+import org.jetbrains.kotlin.types.Variance
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import kotlin.test.fail
@@ -111,6 +113,86 @@ abstract class AbstractTypeModificationDslTest : AbstractTypeModificationDslTest
     }
 
     @Test
+    @TestMetadata("classType/boxedArrayWithStringTypeArgument.kt")
+    fun `classType boxedArrayWithStringTypeArgument +replaceTypeArgument`() = test<KaClassType> { type ->
+        type.copy {
+            typeArguments = listOf(typeCreator.typeProjection(Variance.INVARIANT, builtinTypes.int))
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/boxedArrayWithStringTypeArgument.kt")
+    fun `classType boxedArrayWithStringTypeArgument +clearTypeArguments`() = test<KaClassType> { type ->
+        type.copy {
+            typeArguments = emptyList()
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/boxedArrayWithStringTypeArgument.kt")
+    fun `classType boxedArrayWithStringTypeArgument +assignedCollectionIsCopied`() = test<KaClassType> { type ->
+        type.copy {
+            val arguments = mutableListOf<KaTypeProjection>(typeCreator.typeProjection(Variance.INVARIANT, builtinTypes.int))
+            typeArguments = arguments
+
+            // Should not affect the resulting type as the assigned collection is copied
+            arguments.clear()
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/boxedArrayWithStringTypeArgument.kt")
+    fun `classType boxedArrayWithStringTypeArgument +selfReassignedTypeArguments`() = test<KaClassType> { type ->
+        type.copy {
+            typeArguments = typeArguments
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/boxedArrayWithStringTypeArgument.kt")
+    fun `classType boxedArrayWithStringTypeArgument +restoreSavedTypeArguments`() = test<KaClassType> { type ->
+        type.copy {
+            val savedTypeArguments = typeArguments
+            typeArguments = emptyList()
+            typeArguments = savedTypeArguments
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/userTypeWithAnnotations.kt")
+    fun `classType userTypeWithAnnotations +replaceAnnotations`() = test<KaClassType> { type ->
+        type.copy {
+            annotations = listOf(ClassId.fromString("MyAnno4"))
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/userTypeWithAnnotations.kt")
+    fun `classType userTypeWithAnnotations +clearAnnotations`() = test<KaClassType> { type ->
+        type.copy {
+            annotations = emptyList()
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/userTypeWithAnnotations.kt")
+    fun `classType userTypeWithAnnotations +reverseAnnotations`() = test<KaClassType> { type ->
+        type.copy {
+            annotations = annotations.asReversed()
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/userTypeWithAnnotations.kt")
+    fun `classType userTypeWithAnnotations +restoreSavedAnnotations`() = test<KaClassType> { type ->
+        type.copy {
+            val savedAnnotations = annotations
+            annotations = emptyList()
+            annotations = savedAnnotations
+        }
+    }
+
+    @Test
     @TestMetadata("classType/typeAlias.kt")
     fun `classType typeAlias +markNullable`() = test<KaClassType> { type ->
         type.copy {
@@ -139,6 +221,14 @@ abstract class AbstractTypeModificationDslTest : AbstractTypeModificationDslTest
     fun `classType innerClassWithOuterTypeArguments +markNullable`() = test<KaUsualClassType> { type ->
         type.copy {
             isMarkedNullable = true
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/innerClassWithOuterTypeArguments.kt")
+    fun `classType innerClassWithOuterTypeArguments +reverseTypeArguments`() = test<KaUsualClassType> { type ->
+        type.copy {
+            typeArguments = typeArguments.asReversed()
         }
     }
 
@@ -268,6 +358,23 @@ abstract class AbstractTypeModificationDslTest : AbstractTypeModificationDslTest
     }
 
     @Test
+    @TestMetadata("functionType/fourIntValueParameters.kt")
+    fun `functionType fourIntValueParameters +replaceValueParameters`() = test<KaFunctionType> { type ->
+        type.copy {
+            valueParameters = emptyList()
+            valueParameter(Name.identifier("str"), typeCreator.classType(StandardClassIds.String))
+        }
+    }
+
+    @Test
+    @TestMetadata("functionType/fourIntValueParameters.kt")
+    fun `functionType fourIntValueParameters +reverseValueParameters`() = test<KaFunctionType> { type ->
+        type.copy {
+            valueParameters = valueParameters.asReversed()
+        }
+    }
+
+    @Test
     @TestMetadata("functionType/functionWithMaxArity.kt")
     fun `functionType functionWithMaxArity +makeSuspend`() = test<KaFunctionType> { type ->
         type.copy {
@@ -280,6 +387,35 @@ abstract class AbstractTypeModificationDslTest : AbstractTypeModificationDslTest
     fun `functionType functionWithMaxArity +addReceiver`() = test<KaFunctionType> { type ->
         type.copy {
             receiverType = typeCreator.classType(StandardClassIds.String)
+        }
+    }
+
+    @Test
+    @TestMetadata("functionType/withContextParameterReceiverAndValueParameter.kt")
+    fun `functionType withContextParameterReceiverAndValueParameter +clearContextParameters`() = test<KaFunctionType> { type ->
+        type.copy {
+            contextParameters = emptyList()
+        }
+    }
+
+    @Test
+    @TestMetadata("functionType/withContextParameterReceiverAndValueParameter.kt")
+    fun `functionType withContextParameterReceiverAndValueParameter +selfReassignedContextParameters`() = test<KaFunctionType> { type ->
+        type.copy {
+            contextParameters = contextParameters
+        }
+    }
+
+    @Test
+    @TestMetadata("functionType/withContextParameterReceiverAndValueParameter.kt")
+    fun `functionType withContextParameterReceiverAndValueParameter +restoreSavedParameters`() = test<KaFunctionType> { type ->
+        type.copy {
+            val savedContextParameters = contextParameters
+            val savedValueParameters = valueParameters
+            contextParameters = emptyList()
+            valueParameters = emptyList()
+            contextParameters = savedContextParameters
+            valueParameters = savedValueParameters
         }
     }
 
