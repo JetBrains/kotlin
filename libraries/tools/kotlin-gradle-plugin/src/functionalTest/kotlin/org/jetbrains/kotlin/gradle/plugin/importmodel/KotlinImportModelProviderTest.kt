@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.internal
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithJvm
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
@@ -477,6 +478,115 @@ class KotlinImportModelProviderTest {
 
     @Test
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    fun `produces default KMP JVM main and test executions without resolving runtime configurations`() {
+        val project = buildProjectWithMPP {
+            kotlin {
+                jvm()
+            }
+        }
+        project.evaluate()
+        val target = project.multiplatformExtension.targets.getByName("jvm") as KotlinJvmTarget
+        val main = target.compilations.getByName("main")
+        val test = target.compilations.getByName("test")
+        main.internal.configurations.runtimeDependencyConfiguration!!.incoming.beforeResolve {
+            error("runtime resolution must not run while executions are requested")
+        }
+        test.internal.configurations.runtimeDependencyConfiguration!!.incoming.beforeResolve {
+            error("runtime resolution must not run while executions are requested")
+        }
+        val provider = KotlinImportModelProvider(project)
+        val mainId = compilationUnitId { value = ":|:|jvm|main" }
+        val testId = compilationUnitId { value = ":|:|jvm|test" }
+
+        assertEquals(
+            listOf(
+                expectedExecution(
+                    id = ":%7C:%7Cjvm%7Cmain|EXECUTION_TYPE_RUN|:jvmRun",
+                    type = ExecutionsModel.Type.EXECUTION_TYPE_RUN,
+                    taskPath = ":jvmRun",
+                    compilationUnitIds = listOf(mainId),
+                ),
+            ),
+            provider.executions(mainId).executionsList,
+        )
+        assertEquals(
+            listOf(
+                expectedExecution(
+                    id = ":%7C:%7Cjvm%7Ctest|EXECUTION_TYPE_TEST|:jvmTest",
+                    type = ExecutionsModel.Type.EXECUTION_TYPE_TEST,
+                    taskPath = ":jvmTest",
+                    compilationUnitIds = listOf(testId, mainId),
+                ),
+            ),
+            provider.executions(testId).executionsList,
+        )
+    }
+
+    @Test
+    fun `produces the standard Kotlin JVM default test execution`() {
+        val project = buildProjectWithJvm { }
+        project.evaluate()
+        val mainId = compilationUnitId { value = ":|:|jvm|main" }
+        val testId = compilationUnitId { value = ":|:|jvm|test" }
+
+        assertEquals(
+            listOf(
+                expectedExecution(
+                    id = ":%7C:%7Cjvm%7Ctest|EXECUTION_TYPE_TEST|:test",
+                    type = ExecutionsModel.Type.EXECUTION_TYPE_TEST,
+                    taskPath = ":test",
+                    compilationUnitIds = listOf(testId, mainId),
+                ),
+            ),
+            KotlinImportModelProvider(project).executions(testId).executionsList,
+        )
+    }
+
+    @Test
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    fun `does not include direct main run classpath files in JVM runtime dependencies`() {
+        val directRunClasspathFile = "main-run-only.jar"
+        val project = buildProjectWithMPP {
+            kotlin {
+                jvm("") {
+                    mainRun {
+                        classpath(file(directRunClasspathFile))
+                    }
+                }
+            }
+        }
+        project.evaluate()
+        val mainId = compilationUnitId { value = ":|:||main" }
+
+        val model = KotlinImportModelProvider(project).dependencies(DependenciesModelKt.parameters {
+            compilationUnitId = mainId
+            scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME
+            coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+        })
+
+        assertFalse(
+            model.classpathEntriesList.any { entry ->
+                entry.hasBinary() && entry.binary.artifactPath == project.file(directRunClasspathFile).absolutePath
+            },
+        )
+    }
+
+    @Test
+    fun `does not produce a main execution for a pre-registered run task`() {
+        val project = buildProjectWithMPP {
+            kotlin {
+                jvm("")
+            }
+            tasks.register("run")
+        }
+        project.evaluate()
+        val mainId = compilationUnitId { value = ":|:||main" }
+
+        assertEquals(emptyList(), KotlinImportModelProvider(project).executions(mainId).executionsList)
+    }
+
+    @Test
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     fun `produces stable main and test JVM models`() {
         val project = buildProjectWithJvm {
             extraProperties.set("kotlin.compiler.runViaBuildToolsApi", true)
@@ -658,6 +768,18 @@ class KotlinImportModelProviderTest {
 
     private fun gradleAction(taskPath: String): Action = action {
         gradleAction = ActionKt.gradleTask { this.taskPath = taskPath }
+    }
+
+    private fun expectedExecution(
+        id: String,
+        type: ExecutionsModel.Type,
+        taskPath: String,
+        compilationUnitIds: List<CompilationUnitId>,
+    ): ExecutionsModel.Execution = ExecutionsModelKt.execution {
+        this.id = id
+        this.type = type
+        actions += gradleAction(taskPath)
+        this.compilationUnitIds += compilationUnitIds
     }
 
     private fun compilationRelation(targetCompilationUnitId: CompilationUnitId): DependenciesModel.CompilationRelation =

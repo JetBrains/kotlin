@@ -136,6 +136,26 @@ message CompilerArgumentsModel {
   repeated string arguments = 3;
 }
 
+message ExecutionsModel {
+  enum Type {
+    EXECUTION_TYPE_UNSPECIFIED = 0;
+    EXECUTION_TYPE_RUN = 1;
+    EXECUTION_TYPE_TEST = 2;
+  }
+  message Execution {
+    string id = 1;
+    Type type = 2;
+    repeated Action actions = 3;
+    repeated CompilationUnitId compilation_unit_ids = 4;
+  }
+  message Parameters {
+    CompilationUnitId compilation_unit_id = 1;
+  }
+  string id = 1;
+  Parameters parameters = 2;
+  repeated Execution executions = 3;
+}
+
 message MavenCoordinates {
   string group = 1;
   string module = 2;
@@ -151,7 +171,7 @@ message DependenciesModel {
   enum Scope {
     DEPENDENCY_SCOPE_UNSPECIFIED = 0;
     DEPENDENCY_SCOPE_COMPILE = 1;
-    // TODO: Support RUNTIME dependency scope
+    // Supported only for JVM compilation units with ALL coverage.
     DEPENDENCY_SCOPE_RUNTIME = 2;
     DEPENDENCY_SCOPE_COMPILER_PLUGIN = 3;
   }

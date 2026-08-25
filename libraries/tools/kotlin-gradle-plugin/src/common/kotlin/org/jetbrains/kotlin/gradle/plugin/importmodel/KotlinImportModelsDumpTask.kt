@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.CompilerArgumentsModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt
+import org.jetbrains.kotlin.importmodels.proto.ExecutionsModel
 import java.nio.file.Path
 import java.util.Locale
 import kotlin.io.path.createDirectories
@@ -53,6 +54,8 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
         val compilerArguments: CompilerArgumentsModel,
         val dependencies: DependenciesModel,
         val compilerPluginDependencies: DependenciesModel,
+        val executions: ExecutionsModel?,
+        val runtimeDependencies: DependenciesModel?,
     )
 
     @TaskAction
@@ -73,12 +76,16 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
                     coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
                 })
             }
+
+            val isJvm = compilationUnit.platform == CompilationUnitModel.Platform.PLATFORM_JVM
             CompilationModels(
                 dumpFileName,
                 compilationUnit,
                 compilerArguments,
                 dependencies(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE),
                 dependencies(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN),
+                if (isJvm) produce("executions[${id.value}]") { modelProvider.executions(id) } else null,
+                if (isJvm) dependencies(DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME) else null,
             )
         }
 
@@ -107,6 +114,20 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
                 outputRoot.resolve("compiler-plugin-dependencies/$fileName"),
                 KotlinImportModelSerialization.toJson(compilerPluginDependencies),
             )
+            models.executions?.let { executions ->
+                write(
+                    "executions[${executions.parameters.compilationUnitId.value}]",
+                    outputRoot.resolve("executions/$fileName"),
+                    KotlinImportModelSerialization.toJson(executions),
+                )
+            }
+            models.runtimeDependencies?.let { runtimeDependencies ->
+                write(
+                    "runtimeDependencies[${runtimeDependencies.parameters.compilationUnitId.value}]",
+                    outputRoot.resolve("runtime-dependencies/$fileName"),
+                    KotlinImportModelSerialization.toJson(runtimeDependencies),
+                )
+            }
         }
     }
 

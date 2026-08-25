@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.importmodels.proto.BaseModel
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.Error
+import org.jetbrains.kotlin.importmodels.proto.ExecutionsModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -74,6 +75,13 @@ class ImportModelEnumCompatibilityTest {
         assertEquals(1, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE.number)
         assertEquals(2, DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME.number)
         assertEquals(3, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN.number)
+    }
+
+    @Test
+    fun `execution type and compilation unit field match the RFC contract`() {
+        assertEquals(1, ExecutionsModel.Type.EXECUTION_TYPE_RUN.number)
+        assertEquals(2, ExecutionsModel.Type.EXECUTION_TYPE_TEST.number)
+        assertEquals("compilation_unit_ids", ExecutionsModel.Execution.getDescriptor().findFieldByNumber(4).name)
     }
 
     @Test

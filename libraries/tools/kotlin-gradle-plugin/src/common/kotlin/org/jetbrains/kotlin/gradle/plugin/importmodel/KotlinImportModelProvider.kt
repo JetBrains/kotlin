@@ -21,19 +21,23 @@ import org.jetbrains.kotlin.gradle.dsl.multiplatformExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
+import org.jetbrains.kotlin.gradle.plugin.KotlinTargetWithTests
 import org.jetbrains.kotlin.gradle.plugin.internal.compatAccessor
 import org.jetbrains.kotlin.gradle.plugin.ide.IdeCompilerArgumentsResolver
 import org.jetbrains.kotlin.gradle.plugin.kotlinToolingVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinCommonCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.internal
 import org.jetbrains.kotlin.gradle.plugin.mpp.isMain
 import org.jetbrains.kotlin.gradle.plugin.mpp.isTest
+import org.jetbrains.kotlin.gradle.plugin.testTaskName
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget
+import org.jetbrains.kotlin.gradle.tasks.locateTask
 import org.jetbrains.kotlin.gradle.utils.currentBuildId
 import org.jetbrains.kotlin.gradle.utils.invariantSeparatorsPathString
 import org.jetbrains.kotlin.gradle.utils.lenientArtifactsView
@@ -93,12 +97,65 @@ internal class KotlinImportModelProvider(
         }
     }
 
+    fun executions(id: CompilationUnitId): ExecutionsModel {
+        val descriptor = compilation(id)
+        return executionsModel {
+            this.id = KotlinImportModelIds.EXECUTIONS
+            parameters = ExecutionsModelKt.parameters { compilationUnitId = id }
+            if (descriptor.platform != CompilationUnitModel.Platform.PLATFORM_JVM) return@executionsModel
+
+            val executions = when (val target = descriptor.compilation.target) {
+                is KotlinJvmTarget -> when (descriptor.purpose) {
+                    CompilationUnitModel.Purpose.COMPILATION_PURPOSE_MAIN -> target.mainRun.getOrThrow()
+                        ?.task
+                        ?.get()
+                        ?.let { task ->
+                            listOf(execution(id, ExecutionsModel.Type.EXECUTION_TYPE_RUN, task.path, listOf(id)))
+                        }
+                        .orEmpty()
+                    CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST -> {
+                        val mainId = associatedMainCompilationUnitId(descriptor, id)
+                        val testTask = target.testRuns
+                            .getByName(KotlinTargetWithTests.DEFAULT_TEST_RUN_NAME)
+                            .executionTask
+                            .get()
+                        listOf(execution(id, ExecutionsModel.Type.EXECUTION_TYPE_TEST, testTask.path, listOf(id, mainId)))
+                    }
+                    else -> emptyList()
+                }
+                is KotlinWithJavaTarget<*, *> -> when (descriptor.purpose) {
+                    CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST -> project.tasks
+                        .locateTask<Task>(target.testTaskName)
+                        ?.get()
+                        ?.let { testTask ->
+                            listOf(
+                                execution(
+                                    id,
+                                    ExecutionsModel.Type.EXECUTION_TYPE_TEST,
+                                    testTask.path,
+                                    listOf(id, associatedMainCompilationUnitId(descriptor, id)),
+                                ),
+                            )
+                        }
+                        .orEmpty()
+                    else -> emptyList()
+                }
+                else -> emptyList()
+            }
+            this.executions += executions.sortedBy(ExecutionsModel.Execution::getId)
+        }
+    }
+
     fun dependencies(parameters: DependenciesModel.Parameters): DependenciesModel {
         val descriptor = compilation(parameters.compilationUnitId)
         val compilation = descriptor.compilation
         val configuration = when (parameters.scope) {
             DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE ->
                 compilation.internal.configurations.compileDependencyConfiguration
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME ->
+                requireNotNull(compilation.internal.configurations.runtimeDependencyConfiguration) {
+                    "Runtime dependencies are unavailable for Kotlin import compilation '${parameters.compilationUnitId.value}'"
+                }
             DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN ->
                 compilation.internal.configurations.pluginConfiguration
             else -> error("Unsupported dependency scope")
@@ -219,6 +276,22 @@ internal class KotlinImportModelProvider(
                     targetCompilationUnitId = compilationUnitId(associatedCompilation)
                 }
             }
+    }
+
+    private fun associatedMainCompilationUnitId(
+        descriptor: ImportCompilationDescriptor,
+        id: CompilationUnitId,
+    ): CompilationUnitId {
+        val mainCompilation = requireNotNull(
+            descriptor.compilation.associatedCompilations.singleOrNull { it.isMain() }
+        ) {
+            "Test Kotlin import compilation '${id.value}' has no directly associated main compilation"
+        }
+        return compilationUnitId(
+            requireNotNull(supportedCompilations().singleOrNull { it.compilation == mainCompilation }) {
+                "Associated main compilation is not supported for Kotlin import compilation '${id.value}'"
+            },
+        )
     }
 
     private fun compilationOutputs(compileTask: KotlinCompile): List<CompilationUnitModel.Output> {
@@ -352,6 +425,18 @@ internal class KotlinImportModelProvider(
         gradleAction = ActionKt.gradleTask { this.taskPath = taskPath }
     }
 
+    private fun execution(
+        compilationUnitId: CompilationUnitId,
+        type: ExecutionsModel.Type,
+        taskPath: String,
+        compilationUnitIds: List<CompilationUnitId>,
+    ): ExecutionsModel.Execution = ExecutionsModelKt.execution {
+        id = executionIdValue(compilationUnitId.value, type.name, taskPath)
+        this.type = type
+        actions += gradleAction(taskPath)
+        this.compilationUnitIds += compilationUnitIds
+    }
+
     // Not using TaskDependency.getDependencies() because it can trigger configuration-cache warnings
     private fun TaskDependency.getDependenciesForInternalUse(): Set<Task> {
         val getDependenciesForInternalUse = try {
@@ -403,6 +488,13 @@ internal fun compilationUnitIdValue(
     targetKey: String,
     compilationName: String,
 ): String = listOf(buildPath, projectPath, targetKey, compilationName)
+    .joinToString("|") { it.replace("%", "%25").replace("|", "%7C") }
+
+private fun executionIdValue(
+    compilationUnitId: String,
+    executionType: String,
+    taskPath: String,
+): String = listOf(compilationUnitId, executionType, taskPath)
     .joinToString("|") { it.replace("%", "%25").replace("|", "%7C") }
 
 private fun KotlinToolingVersion.toImportModelVersion(): Version = version {

@@ -18,12 +18,14 @@ import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt
 import org.jetbrains.kotlin.importmodels.proto.CompilerArgumentsModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt
+import org.jetbrains.kotlin.importmodels.proto.ExecutionsModel
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.SourceRoot
 import org.jetbrains.kotlin.importmodels.proto.Action
 import org.jetbrains.kotlin.importmodels.proto.action as actionModel
 import org.jetbrains.kotlin.importmodels.proto.ActionKt.gradleTask as gradleTaskModel
 import org.jetbrains.kotlin.importmodels.proto.sourceRoot as sourceRootModel
+import org.jetbrains.kotlin.importmodels.proto.compilationUnitId
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -63,6 +65,8 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
                     ":compileTestKotlin",
                     ":compileDeployJava",
                     ":compileDeployKotlin",
+                    ":run",
+                    ":test",
                 )
             }
             val firstIds = assertDump()
@@ -75,6 +79,7 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
 
     @GradleTest
     @MppGradlePluginTests
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     fun `dump task writes distinct ordered KMP JSON models including test compilations without compilation`(gradleVersion: GradleVersion) {
         val producer = project("empty", gradleVersion) {
             plugins {
@@ -96,7 +101,11 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
             }
             include(producer, "producer")
             buildScriptInjection {
-                kotlinMultiplatform.jvm()
+                kotlinMultiplatform.jvm {
+                    mainRun {
+                        mainClass.set("sample.MainKt")
+                    }
+                }
                 kotlinMultiplatform.linuxX64()
                 kotlinMultiplatform.sourceSets.getByName("commonMain").dependencies {
                     implementation(project(":producer"))
@@ -114,6 +123,8 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
                     ":producer:compileProducerJvmKotlin",
                     ":producer:compileKotlinProducerLinuxX64",
                     ":producer:compileKotlinProducerLinuxArm64",
+                    ":jvmRun",
+                    ":jvmTest",
                 )
             }
             assertKmpDump(producer)
@@ -131,8 +142,13 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
         val compilerArguments = parseDumpModels(root, "compiler-arguments", ::parseCompilerArguments)
         val dependencies = parseDumpModels(root, "dependencies", ::parseDependencies)
         val compilerPluginDependencies = parseDumpModels(root, "compiler-plugin-dependencies", ::parseDependencies)
+        val executions = parseDumpModels(root, "executions", ::parseExecutions)
+        val runtimeDependencies = parseDumpModels(root, "runtime-dependencies", ::parseDependencies)
         assertEquals(KotlinImportModelIds.PROJECT_INFORMATION, project.id)
         assertDumpFileNames(root, listOf("000-jvm-main.json", "001-jvm-test.json"))
+        val expectedJvmIds = project.compilationUnitIdsList.map(CompilationUnitId::getValue)
+        assertJvmDumpModels(root, "executions", expectedJvmIds, ::parseExecutions) { it.parameters.compilationUnitId.value }
+        assertJvmDumpModels(root, "runtime-dependencies", expectedJvmIds, ::parseDependencies) { it.parameters.compilationUnitId.value }
         assertEquals(listOf("main", "test"), units.map { it.name })
         assertEquals(
             listOf(
@@ -154,6 +170,8 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
         assertEquals(project.compilationUnitIdsList, compilerArguments.map { it.parameters.compilationUnitId })
         assertEquals(project.compilationUnitIdsList, dependencies.map { it.parameters.compilationUnitId })
         assertEquals(project.compilationUnitIdsList, compilerPluginDependencies.map { it.parameters.compilationUnitId })
+        assertEquals(project.compilationUnitIdsList, executions.map { it.parameters.compilationUnitId })
+        assertEquals(project.compilationUnitIdsList, runtimeDependencies.map { it.parameters.compilationUnitId })
         assertTrue(compilerPluginDependencies.all {
             it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN &&
                     it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
@@ -163,6 +181,13 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
             listOf(KotlinImportModelIds.COMPILER_ARGUMENTS, KotlinImportModelIds.COMPILER_ARGUMENTS),
             compilerArguments.map { it.id })
         assertEquals(listOf(KotlinImportModelIds.DEPENDENCIES, KotlinImportModelIds.DEPENDENCIES), dependencies.map { it.id })
+        assertEquals(listOf(KotlinImportModelIds.EXECUTIONS, KotlinImportModelIds.EXECUTIONS), executions.map { it.id })
+        assertTrue(runtimeDependencies.all { it.id == KotlinImportModelIds.DEPENDENCIES })
+        assertTrue(runtimeDependencies.all {
+            it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME &&
+                    it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+        })
+        assertTrue(runtimeDependencies.all { it.compilationRelationsList.isEmpty() })
         assertTrue("-Xdebug" in compilerArguments.first().argumentsList)
         assertTrue("-opt-in my.custom.OptInAnnotation" in compilerArguments.first().argumentsList.joinToString(" "))
         assertTrue(dependencies.all { it.classpathEntriesList.isNotEmpty() })
@@ -210,6 +235,13 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
             ),
             units.last().outputsList,
         )
+        assertEquals(0, executions.first().executionsCount)
+        assertExecution(
+            executions.last(),
+            ExecutionsModel.Type.EXECUTION_TYPE_TEST,
+            ":test",
+            listOf(units.last().parameters.compilationUnitId, units.first().parameters.compilationUnitId),
+        )
         return project.compilationUnitIdsList
     }
 
@@ -244,6 +276,29 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
         assertKmpDumpModels(root, "compiler-plugin-dependencies", expectedIds, ::parseDependencies) {
             it.parameters.compilationUnitId.value
         }
+        val jvmIds = expectedIds.take(2)
+        assertJvmDumpModels(root, "executions", jvmIds, ::parseExecutions) { it.parameters.compilationUnitId.value }
+        assertJvmDumpModels(root, "runtime-dependencies", jvmIds, ::parseDependencies) { it.parameters.compilationUnitId.value }
+        val executions = parseDumpModels(root, "executions", ::parseExecutions)
+        val runtimeDependencies = parseDumpModels(root, "runtime-dependencies", ::parseDependencies)
+        assertExecution(
+            executions.first(),
+            ExecutionsModel.Type.EXECUTION_TYPE_RUN,
+            ":jvmRun",
+            listOf(compilationUnitId { value = jvmIds.first() }),
+        )
+        assertExecution(
+            executions.last(),
+            ExecutionsModel.Type.EXECUTION_TYPE_TEST,
+            ":jvmTest",
+            listOf(compilationUnitId { value = jvmIds[1] }, compilationUnitId { value = jvmIds[0] }),
+        )
+        assertTrue(runtimeDependencies.all { it.id == KotlinImportModelIds.DEPENDENCIES })
+        assertTrue(runtimeDependencies.all {
+            it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME &&
+                    it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+        })
+        assertTrue(runtimeDependencies.all { it.compilationRelationsList.isEmpty() })
         assertFalse(producer.projectPath.resolve("build/classes").toFile().exists())
     }
 
@@ -265,6 +320,18 @@ class KotlinImportModelsDumpIT : KGPBaseTest() {
     ) {
         val files = dumpJsonFiles(root, directory)
         assertEquals(expectedIds.indices.map { "%03d-".format(it) }, files.map { it.name.take(4) })
+        assertEquals(expectedIds, files.map(parser).map(id))
+    }
+
+    private fun <T> assertJvmDumpModels(
+        root: File,
+        directory: String,
+        expectedIds: List<String>,
+        parser: (File) -> T,
+        id: (T) -> String,
+    ) {
+        val files = dumpJsonFiles(root, directory)
+        assertEquals(listOf("000-jvm-main.json", "001-jvm-test.json"), files.map(File::getName))
         assertEquals(expectedIds, files.map(parser).map(id))
     }
 }
@@ -311,3 +378,19 @@ private fun parseCompilerArguments(file: File): CompilerArgumentsModel =
 
 private fun parseDependencies(file: File): DependenciesModel =
     DependenciesModel.newBuilder().also { JsonFormat.parser().merge(file.readText(), it) }.build()
+
+private fun parseExecutions(file: File): ExecutionsModel =
+    ExecutionsModel.newBuilder().also { JsonFormat.parser().merge(file.readText(), it) }.build()
+
+private fun assertExecution(
+    executions: ExecutionsModel,
+    type: ExecutionsModel.Type,
+    taskPath: String,
+    compilationUnitIds: List<CompilationUnitId>,
+) {
+    assertEquals(1, executions.executionsCount)
+    val execution = executions.getExecutions(0)
+    assertEquals(type, execution.type)
+    assertEquals(listOf(gradleAction(taskPath)), execution.actionsList)
+    assertEquals(compilationUnitIds, execution.compilationUnitIdsList)
+}

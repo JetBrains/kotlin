@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.ModelRequest
 import org.jetbrains.kotlin.importmodels.internal.KotlinImportModelSerialization
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitId
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 import javax.inject.Inject
@@ -50,6 +51,7 @@ internal class KotlinModelBuilder : ParameterizedToolingModelBuilder<ModelReques
             }
             KotlinImportModelIds.COMPILATION_UNIT -> compilationUnitModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
             KotlinImportModelIds.COMPILER_ARGUMENTS -> compilerArgumentsModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
+            KotlinImportModelIds.EXECUTIONS -> executionsModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
             KotlinImportModelIds.DEPENDENCIES -> dependenciesModel(parameter.kotlinModelParameters ?: byteArrayOf(), provider)
             else -> result(Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID, "Unknown Kotlin import model '${parameter.kotlinModelId}'")
         }
@@ -67,9 +69,18 @@ internal class KotlinModelBuilder : ParameterizedToolingModelBuilder<ModelReques
         }
 
     private fun compilerArgumentsModel(parameters: ByteArray, provider: KotlinImportModelProvider): KotlinGradleModel =
-        compilationScopedModel(parameters, provider, KotlinImportModelSerialization::parseCompilerArgumentsCompilationUnitId) { compilationUnitId ->
-            KotlinImportModelSerialization.modelResult(provider.compilerArguments(compilationUnitId))
-        }
+        compilationScopedModel(
+            parameters,
+            provider,
+            KotlinImportModelSerialization::parseCompilerArgumentsCompilationUnitId,
+        ) { compilationUnitId -> KotlinImportModelSerialization.modelResult(provider.compilerArguments(compilationUnitId)) }
+
+    private fun executionsModel(parameters: ByteArray, provider: KotlinImportModelProvider): KotlinGradleModel =
+        compilationScopedModel(
+            parameters,
+            provider,
+            KotlinImportModelSerialization::parseExecutionsCompilationUnitId,
+        ) { compilationUnitId -> KotlinImportModelSerialization.modelResult(provider.executions(compilationUnitId)) }
 
     private fun dependenciesModel(parameters: ByteArray, provider: KotlinImportModelProvider): KotlinGradleModel {
         val request = KotlinImportModelSerialization.parseDependenciesParameters(parameters)
@@ -80,6 +91,7 @@ internal class KotlinModelBuilder : ParameterizedToolingModelBuilder<ModelReques
         if (
             request.scope !in setOf(
                 DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+                DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME,
                 DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
             )
         ) {
@@ -88,6 +100,12 @@ internal class KotlinModelBuilder : ParameterizedToolingModelBuilder<ModelReques
         if (request.coverage != DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL) {
             // TODO: Support LOCAL dependency coverage without triggering Gradle resolution
             return result(Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS, "Unsupported dependency coverage")
+        }
+        if (
+            request.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME &&
+            provider.compilationUnit(request.compilationUnitId).platform != CompilationUnitModel.Platform.PLATFORM_JVM
+        ) {
+            return result(Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS, "Unsupported dependency scope")
         }
         return KotlinGradleModelResult(KotlinImportModelSerialization.modelResult(provider.dependencies(request)))
     }

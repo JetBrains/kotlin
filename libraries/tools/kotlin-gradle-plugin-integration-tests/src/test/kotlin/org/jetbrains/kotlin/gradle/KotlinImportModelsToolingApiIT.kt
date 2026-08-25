@@ -49,6 +49,9 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
                     it.doLast { error("generated-source producer must not execute during import-model retrieval") }
                 }
                 kotlinJvm.sourceSets.getByName("main").generatedKotlin.srcDir(generateImportModelSources)
+                project.tasks.matching { it.name in setOf("run", "test", "compileKotlin", "compileTestKotlin") }.configureEach { task ->
+                    task.doFirst { error("import-model retrieval must not execute ${task.path}") }
+                }
             }
             val first = runBuildAction(KotlinImportModelsBuildAction()).toModels()
             val second = runBuildAction(KotlinImportModelsBuildAction()).toModels()
@@ -58,6 +61,8 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             val compilerArguments = first.compilerArguments.map { it.model.unpack(CompilerArgumentsModel::class.java) }
             val dependencies = first.dependencies.map { it.model.unpack(DependenciesModel::class.java) }
             val compilerPluginDependencies = first.compilerPluginDependencies.map { it.model.unpack(DependenciesModel::class.java) }
+            val executions = first.executions.map { it.model.unpack(ExecutionsModel::class.java) }
+            val runtimeDependencies = first.runtimeDependencies.map { it.model.unpack(DependenciesModel::class.java) }
             val main = units.single { it.name == "main" }
             val test = units.single { it.name == "test" }
             val mainDependencies = dependencies.single { it.parameters.compilationUnitId == main.parameters.compilationUnitId }
@@ -79,6 +84,8 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             assertEquals(project.compilationUnitIdsList, compilerArguments.map { it.parameters.compilationUnitId })
             assertEquals(project.compilationUnitIdsList, dependencies.map { it.parameters.compilationUnitId })
             assertEquals(project.compilationUnitIdsList, compilerPluginDependencies.map { it.parameters.compilationUnitId })
+            assertEquals(project.compilationUnitIdsList, executions.map { it.parameters.compilationUnitId })
+            assertEquals(project.compilationUnitIdsList, runtimeDependencies.map { it.parameters.compilationUnitId })
             assertTrue(compilerPluginDependencies.all { it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN })
             assertTrue(compilerPluginDependencies.all { it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL })
             assertTrue(compilerPluginDependencies.all { it.compilationRelationsList.isEmpty() })
@@ -87,6 +94,13 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             assertTrue(dependencies.all { it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE })
             assertTrue(dependencies.all { it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL })
             assertTrue(dependencies.all { it.classpathEntriesList.isNotEmpty() })
+            assertTrue(executions.all { it.id == KotlinImportModelIds.EXECUTIONS })
+            assertTrue(runtimeDependencies.all { it.id == KotlinImportModelIds.DEPENDENCIES })
+            assertTrue(runtimeDependencies.all {
+                it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME &&
+                        it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+            })
+            assertTrue(runtimeDependencies.all { it.compilationRelationsList.isEmpty() })
             assertEquals(emptyList(), mainDependencies.compilationRelationsList)
             assertEquals(
                 listOf(
@@ -136,9 +150,18 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
                 sourceRoots(sourceRoot("src/test/java"), sourceRoot("src/test/kotlin")),
                 units.last().sourceRootsList,
             )
+            assertEquals(0, executions.first().executionsCount)
+            assertExecution(
+                executions.last(),
+                ExecutionsModel.Type.EXECUTION_TYPE_TEST,
+                ":test",
+                listOf(test.parameters.compilationUnitId, main.parameters.compilationUnitId),
+            )
             assertEquals(project.compilationUnitIdsList, second.project.model.unpack(ProjectModel::class.java).compilationUnitIdsList)
             assertEquals(first.compilationUnits, second.compilationUnits)
             assertEquals(first.dependencies, second.dependencies)
+            assertEquals(first.executions, second.executions)
+            assertEquals(first.runtimeDependencies, second.runtimeDependencies)
             assertFalse(projectPath.resolve("build/classes/kotlin/main").exists())
             assertFalse(projectPath.resolve("build/kotlin/compileKotlin/cacheable/cri").exists())
         }
@@ -147,6 +170,7 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
     @GradleTest
     @GradleTestVersions(minVersion = TestVersions.Gradle.G_9_0)
     @MppGradlePluginTests
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     fun `Tooling API returns KMP import models including test compilations without materializing outputs`(gradleVersion: GradleVersion) {
         val producer = project("empty", gradleVersion) {
             plugins {
@@ -173,10 +197,19 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             }
             include(producer, "producer")
             buildScriptInjection {
-                kotlinMultiplatform.jvm()
+                kotlinMultiplatform.jvm {
+                    mainRun {
+                        mainClass.set("sample.MainKt")
+                    }
+                }
                 kotlinMultiplatform.linuxX64()
                 kotlinMultiplatform.sourceSets.getByName("commonMain").dependencies {
                     implementation(project(":producer"))
+                }
+                project.tasks.matching {
+                    it.name in setOf("jvmRun", "jvmTest", "compileKotlinJvm", "compileTestKotlinJvm")
+                }.configureEach { task ->
+                    task.doFirst { error("import-model retrieval must not execute ${task.path}") }
                 }
             }
 
@@ -187,6 +220,8 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             val compilerArguments = models.compilerArguments.map { it.model.unpack(CompilerArgumentsModel::class.java) }
             val dependencies = models.dependencies.map { it.model.unpack(DependenciesModel::class.java) }
             val compilerPluginDependencies = models.compilerPluginDependencies.map { it.model.unpack(DependenciesModel::class.java) }
+            val executions = models.executions.map { it.model.unpack(ExecutionsModel::class.java) }
+            val runtimeDependencies = models.runtimeDependencies.map { it.model.unpack(DependenciesModel::class.java) }
             val metadata = units.single { it.platform == CompilationUnitModel.Platform.PLATFORM_METADATA }
             val jvm = units.single { it.platform == CompilationUnitModel.Platform.PLATFORM_JVM && it.name == "main" }
             val jvmTest = units.single { it.platform == CompilationUnitModel.Platform.PLATFORM_JVM && it.name == "test" }
@@ -213,9 +248,17 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             assertEquals(project.compilationUnitIdsList, compilerArguments.map { it.parameters.compilationUnitId })
             assertEquals(project.compilationUnitIdsList, dependencies.map { it.parameters.compilationUnitId })
             assertEquals(project.compilationUnitIdsList, compilerPluginDependencies.map { it.parameters.compilationUnitId })
+            assertEquals(listOf(jvm.parameters.compilationUnitId, jvmTest.parameters.compilationUnitId), executions.map { it.parameters.compilationUnitId })
+            assertEquals(listOf(jvm.parameters.compilationUnitId, jvmTest.parameters.compilationUnitId), runtimeDependencies.map { it.parameters.compilationUnitId })
             assertTrue(compilerPluginDependencies.all { it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN })
             assertTrue(compilerPluginDependencies.all { it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL })
             assertTrue(compilerPluginDependencies.all { it.compilationRelationsList.isEmpty() })
+            assertTrue(runtimeDependencies.all { it.id == KotlinImportModelIds.DEPENDENCIES })
+            assertTrue(runtimeDependencies.all {
+                it.parameters.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME &&
+                        it.parameters.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+            })
+            assertTrue(runtimeDependencies.all { it.compilationRelationsList.isEmpty() })
             assertEquals("commonMain", metadata.name)
             assertEquals(
                 listOf(
@@ -232,6 +275,13 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             assertEquals(CompilationUnitModel.Purpose.COMPILATION_PURPOSE_TEST, nativeTest.purpose)
             assertEquals("linuxX64", nativeTest.targetName)
             assertTrue(nativeTest.outputsList.all { it.kind == CompilationUnitModel.Output.Kind.OUTPUT_KIND_KLIB })
+            assertExecution(executions.first(), ExecutionsModel.Type.EXECUTION_TYPE_RUN, ":jvmRun", listOf(jvm.parameters.compilationUnitId))
+            assertExecution(
+                executions.last(),
+                ExecutionsModel.Type.EXECUTION_TYPE_TEST,
+                ":jvmTest",
+                listOf(jvmTest.parameters.compilationUnitId, jvm.parameters.compilationUnitId),
+            )
             assertEquals(
                 listOf(compilationRelation(jvm.parameters.compilationUnitId)),
                 dependenciesByCompilationId.getValue(jvmTest.parameters.compilationUnitId).compilationRelationsList,
@@ -305,6 +355,19 @@ private fun compilationRelation(targetCompilationUnitId: CompilationUnitId): Dep
         this.targetCompilationUnitId = targetCompilationUnitId
     }
 
+private fun assertExecution(
+    executions: ExecutionsModel,
+    type: ExecutionsModel.Type,
+    taskPath: String,
+    compilationUnitIds: List<CompilationUnitId>,
+) {
+    assertEquals(1, executions.executionsCount)
+    val execution = executions.getExecutions(0)
+    assertEquals(type, execution.type)
+    assertEquals(listOf(gradleAction(taskPath)), execution.actionsList)
+    assertEquals(compilationUnitIds, execution.compilationUnitIdsList)
+}
+
 private class KotlinImportModelsBuildAction : org.gradle.tooling.BuildAction<KotlinImportModelsBuildActionResult> {
     override fun execute(controller: BuildController): KotlinImportModelsBuildActionResult {
         fun request(modelId: String, parameters: ByteArray? = null): ByteArray = controller.getModel(
@@ -330,12 +393,31 @@ private class KotlinImportModelsBuildAction : org.gradle.tooling.BuildAction<Kot
                 CompilerArgumentsModelKt.parameters { this.compilationUnitId = compilationUnitId }.toByteArray(),
             )
         }
+        val jvmCompilationUnitIds = compilationUnits.map { Result.parseFrom(it).model.unpack(CompilationUnitModel::class.java) }
+            .filter { it.platform == CompilationUnitModel.Platform.PLATFORM_JVM }
+            .map { it.parameters.compilationUnitId }
+        val executions = jvmCompilationUnitIds.map { compilationUnitId ->
+            request(
+                KotlinImportModelIds.EXECUTIONS,
+                ExecutionsModelKt.parameters { this.compilationUnitId = compilationUnitId }.toByteArray(),
+            )
+        }
         fun dependencies(scope: DependenciesModel.Scope) = project.compilationUnitIdsList.map { compilationUnitId ->
             request(
                 KotlinImportModelIds.DEPENDENCIES,
                 DependenciesModelKt.parameters {
                     this.compilationUnitId = compilationUnitId
                     this.scope = scope
+                    coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
+                }.toByteArray(),
+            )
+        }
+        fun runtimeDependencies() = jvmCompilationUnitIds.map { compilationUnitId ->
+            request(
+                KotlinImportModelIds.DEPENDENCIES,
+                DependenciesModelKt.parameters {
+                    this.compilationUnitId = compilationUnitId
+                    this.scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME
                     coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
                 }.toByteArray(),
             )
@@ -347,6 +429,8 @@ private class KotlinImportModelsBuildAction : org.gradle.tooling.BuildAction<Kot
             compilerArguments,
             dependencies(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE),
             dependencies(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN),
+            executions,
+            runtimeDependencies(),
         )
     }
 }
@@ -358,6 +442,8 @@ private data class KotlinImportModelsBuildActionResult(
     val compilerArguments: List<ByteArray>,
     val dependencies: List<ByteArray>,
     val compilerPluginDependencies: List<ByteArray>,
+    val executions: List<ByteArray>,
+    val runtimeDependencies: List<ByteArray>,
 ) : Serializable
 
 private data class KotlinImportModelsModels(
@@ -367,6 +453,8 @@ private data class KotlinImportModelsModels(
     val compilerArguments: List<Result>,
     val dependencies: List<Result>,
     val compilerPluginDependencies: List<Result>,
+    val executions: List<Result>,
+    val runtimeDependencies: List<Result>,
 )
 
 private fun KotlinImportModelsBuildActionResult.toModels(): KotlinImportModelsModels = KotlinImportModelsModels(
@@ -376,4 +464,6 @@ private fun KotlinImportModelsBuildActionResult.toModels(): KotlinImportModelsMo
     compilerArguments = compilerArguments.map(Result::parseFrom),
     dependencies = dependencies.map(Result::parseFrom),
     compilerPluginDependencies = compilerPluginDependencies.map(Result::parseFrom),
+    executions = executions.map(Result::parseFrom),
+    runtimeDependencies = runtimeDependencies.map(Result::parseFrom),
 )
