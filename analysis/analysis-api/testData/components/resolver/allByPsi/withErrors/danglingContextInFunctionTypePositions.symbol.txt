@@ -1108,7 +1108,6 @@ KtLiteralStringTemplateEntry(777,778): '1'
 KtOperationReferenceExpression(780,781): '+'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/String.plus(<dispatch receiver>: kotlin.String, other: kotlin.Any?): kotlin.String
@@ -4513,7 +4512,6 @@ KtNameReferenceExpression(2992,2993): 'a'
 KtOperationReferenceExpression(2994,2996): 'as'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   null
 
 KtTypeReference(2997,3015): '@Anno context(Int)'
@@ -4603,7 +4601,6 @@ KtNameReferenceExpression(3037,3038): 'a'
 KtOperationReferenceExpression(3039,3041): 'is'
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   null
 
 KtTypeReference(3042,3060): '@Anno context(Int)'
