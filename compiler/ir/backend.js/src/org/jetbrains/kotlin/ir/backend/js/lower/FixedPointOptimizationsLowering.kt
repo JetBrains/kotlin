@@ -37,6 +37,7 @@ class FixedPointOptimizationsLowering(context: JsIrOptimizationContext) : BodyLo
     val loop: List<ChangeAwareBodyLoweringPass> = listOfNotNull(
         WhileConditionFoldingLowering(context),
         runIf(context.configuration.useEs6DefaultArgs) { JsDefaultArgumentOptimizationLowering(context) },
+        TemporaryVariableEliminationLowering(context),
     )
 
     override fun lower(irBody: IrBody, container: IrDeclaration) {

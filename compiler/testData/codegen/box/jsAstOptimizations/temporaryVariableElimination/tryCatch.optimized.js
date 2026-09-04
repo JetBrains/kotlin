@@ -1,5 +1,5 @@
 function foo() {
-  throw Exception.c('foo');
+  throw Exception$Exception_init_$Create$_0('foo');
 }
 function bar() {
   var tmp = foo();
@@ -7,7 +7,6 @@ function bar() {
     return 'result: ' + tmp;
   } catch ($p) {
     if ($p instanceof Exception) {
-      var e = $p;
       return 'error';
     } else {
       throw $p;
