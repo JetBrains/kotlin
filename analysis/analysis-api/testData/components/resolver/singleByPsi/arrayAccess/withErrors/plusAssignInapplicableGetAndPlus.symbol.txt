@@ -1,7 +1,6 @@
 KtOperationReferenceExpression(170,172): '+='
   isImplicitReferenceToCompanion: false
   contextSensitiveResolutionStatus: NotAvailable
-  lookupLocally: false
   KaCompoundSymbolResolutionError:
     simpleAttempts = [
       KaSimpleSymbolResolutionSuccess:
