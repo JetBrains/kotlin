@@ -280,7 +280,11 @@ internal class KaFirExpressionTypeProvider(
         return firFunction.constructFunctionType(firFunction.specialFunctionTypeKind(resolutionFacade.useSiteFirSession)).asKaType()
     }
 
-    override fun expectedType(element: PsiElement): KaType? = entryPointImplementation(element) {
+    // Shares the implementation with 'inferredExpectedType' until 'expectedType' is reworked
+    // to only report declaration-based expectations (KT-87415).
+    override fun expectedType(element: PsiElement): KaType? = inferredExpectedType(element)
+
+    override fun inferredExpectedType(element: PsiElement): KaType? = entryPointImplementation(element) {
         computeExpectedType(element)
     }
 
