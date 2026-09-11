@@ -68,7 +68,7 @@ private fun getExpectedTypeOfCollectionLiteralElement(expression: PsiElement): K
         currentExpression in collectionLiteral.getInnerExpressions()
     } ?: return null
 
-    val collectionLiteralType = expressionTypeProvider.expectedType(collectionLiteral) ?: return null
+    val collectionLiteralType = expressionTypeProvider.inferredExpectedType(collectionLiteral) ?: return null
     return collectionLiteralType.arrayElementType
 }
 
@@ -93,7 +93,7 @@ private fun getExpectedTypeOfArrayOfCallElement(expression: PsiElement): KaType?
     val call = expression.getFunctionCallAsWithThisAsParameter()?.call ?: return null
     if (call.getOrBuildFir(resolutionFacade)?.unwrapSafeCall() !is FirCollectionLiteral) return null
 
-    val arrayType = expressionTypeProvider.expectedType(call) ?: return null
+    val arrayType = expressionTypeProvider.inferredExpectedType(call) ?: return null
     return arrayType.arrayElementType
 }
 
@@ -312,10 +312,10 @@ private fun getExpectedTypeOfLastStatementInBlock(expression: PsiElement): KaTyp
 
     val functionLiteral = blockExpression.parent as? KtFunctionLiteral
     return if (functionLiteral != null) {
-        val functionType = expressionTypeProvider.expectedType(functionLiteral) as? KaFunctionType
+        val functionType = expressionTypeProvider.inferredExpectedType(functionLiteral) as? KaFunctionType
         functionType?.returnType
     } else {
-        expressionTypeProvider.expectedType(blockExpression)
+        expressionTypeProvider.inferredExpectedType(blockExpression)
     }
 }
 
@@ -324,7 +324,7 @@ private fun getExpectedTypeByIfExpression(expression: PsiElement): KaType? {
     val ifExpression = expression.unwrapQualified<KtIfExpression> { ifExpression, currentExpression ->
         currentExpression == ifExpression.then || currentExpression == ifExpression.`else`
     } ?: return null
-    expressionTypeProvider.expectedType(ifExpression)?.let { return it }
+    expressionTypeProvider.inferredExpectedType(ifExpression)?.let { return it }
 
     // if `KtIfExpression` doesn't have an expected type, get the expected type of the current branch from the other branch
     val otherBranch = (if (expression == ifExpression.then) ifExpression.`else` else ifExpression.then) ?: return null
@@ -337,7 +337,7 @@ private fun getExpectedTypeOfWhenEntryExpression(expression: PsiElement): KaType
         currentExpression == whenEntry.expression
     } ?: return null
     val whenExpression = whenEntry.parent as? KtWhenExpression ?: return null
-    expressionTypeProvider.expectedType(whenExpression)?.let { return it }
+    expressionTypeProvider.inferredExpectedType(whenExpression)?.let { return it }
 
     // if `KtWhenExpression` doesn't have an expected type, get the expected type of the current entry from the other entries
     val entryExpressions = whenExpression.entries
@@ -352,7 +352,7 @@ private fun getExpectedTypeByTryExpression(expression: PsiElement): KaType? {
     val tryExpression = expression.unwrapQualified<KtTryExpression> { tryExpression, currentExpression ->
         currentExpression == tryExpression.tryBlock
     } ?: return null
-    return expressionTypeProvider.expectedType(tryExpression)
+    return expressionTypeProvider.inferredExpectedType(tryExpression)
 }
 
 context(expressionTypeProvider: KaFirExpressionTypeProvider, analysisSession: KaFirSession)
@@ -361,7 +361,8 @@ private fun getExpectedTypeOfElvisOperand(expression: PsiElement): KaType? {
         binaryExpression.operationToken == KtTokens.ELVIS && (operand == binaryExpression.left || operand == binaryExpression.right)
     } ?: return null
     if (expression !is KtExpression) return null
-    val type = expressionTypeProvider.expectedType(binaryExpression) ?: getElvisOperandExpectedTypeByOtherOperand(expression, binaryExpression)
+    val type = expressionTypeProvider.inferredExpectedType(binaryExpression)
+        ?: getElvisOperandExpectedTypeByOtherOperand(expression, binaryExpression)
 
     return type?.applyIf(expression == binaryExpression.left) { withNullability(nullable = true) }
 }
