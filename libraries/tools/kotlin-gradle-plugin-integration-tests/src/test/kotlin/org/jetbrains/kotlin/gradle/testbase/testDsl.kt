@@ -448,8 +448,10 @@ fun <T> TestProject.runBuildAction(
         gradleVersion = gradleVersion,
         kotlinDaemonDebugPort = kotlinDaemonDebugPort,
     )
+    // Same Gradle user home as `build()` so that both share daemons and resolve artifacts to the same paths
     val connector = GradleConnector.newConnector()
         .forProjectDirectory(gradleRunner.projectDir)
+        .useGradleUserHomeDir(getGradleUserHome())
         .useDistribution(gradleDistributionUri(gradleVersion))
 
     try {

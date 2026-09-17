@@ -5,19 +5,15 @@
 
 package org.jetbrains.kotlin.gradle
 
-import org.gradle.tooling.BuildController
 import org.gradle.util.GradleVersion
 import org.gradle.kotlin.dsl.kotlin
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.include
-import org.jetbrains.kotlin.importmodels.KotlinGradleModel
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
-import org.jetbrains.kotlin.importmodels.ModelRequest
 import org.jetbrains.kotlin.importmodels.proto.*
 import org.jetbrains.kotlin.importmodels.proto.action as actionModel
 import org.jetbrains.kotlin.importmodels.proto.ActionKt.gradleTask as gradleTaskModel
 import org.jetbrains.kotlin.importmodels.proto.sourceRoot as sourceRootModel
-import java.io.Serializable
 import kotlin.io.path.exists
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -367,103 +363,3 @@ private fun assertExecution(
     assertEquals(listOf(gradleAction(taskPath)), execution.actionsList)
     assertEquals(compilationUnitIds, execution.compilationUnitIdsList)
 }
-
-private class KotlinImportModelsBuildAction : org.gradle.tooling.BuildAction<KotlinImportModelsBuildActionResult> {
-    override fun execute(controller: BuildController): KotlinImportModelsBuildActionResult {
-        fun request(modelId: String, parameters: ByteArray? = null): ByteArray = controller.getModel(
-            KotlinGradleModel::class.java,
-            ModelRequest::class.java,
-        ) { request ->
-            request.kotlinModelId = modelId
-            request.kotlinModelParameters = parameters
-        }.kotlinModelResult
-
-        val base = request(KotlinImportModelIds.BASE)
-        val projectInformation = request(KotlinImportModelIds.PROJECT_INFORMATION)
-        val project = Result.parseFrom(projectInformation).model.unpack(ProjectModel::class.java)
-        val compilationUnits = project.compilationUnitIdsList.map { compilationUnitId ->
-            request(
-                KotlinImportModelIds.COMPILATION_UNIT,
-                CompilationUnitModelKt.parameters { this.compilationUnitId = compilationUnitId }.toByteArray(),
-            )
-        }
-        val compilerArguments = project.compilationUnitIdsList.map { compilationUnitId ->
-            request(
-                KotlinImportModelIds.COMPILER_ARGUMENTS,
-                CompilerArgumentsModelKt.parameters { this.compilationUnitId = compilationUnitId }.toByteArray(),
-            )
-        }
-        val jvmCompilationUnitIds = compilationUnits.map { Result.parseFrom(it).model.unpack(CompilationUnitModel::class.java) }
-            .filter { it.platform == CompilationUnitModel.Platform.PLATFORM_JVM }
-            .map { it.parameters.compilationUnitId }
-        val executions = jvmCompilationUnitIds.map { compilationUnitId ->
-            request(
-                KotlinImportModelIds.EXECUTIONS,
-                ExecutionsModelKt.parameters { this.compilationUnitId = compilationUnitId }.toByteArray(),
-            )
-        }
-        fun dependencies(scope: DependenciesModel.Scope) = project.compilationUnitIdsList.map { compilationUnitId ->
-            request(
-                KotlinImportModelIds.DEPENDENCIES,
-                DependenciesModelKt.parameters {
-                    this.compilationUnitId = compilationUnitId
-                    this.scope = scope
-                    coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
-                }.toByteArray(),
-            )
-        }
-        fun runtimeDependencies() = jvmCompilationUnitIds.map { compilationUnitId ->
-            request(
-                KotlinImportModelIds.DEPENDENCIES,
-                DependenciesModelKt.parameters {
-                    this.compilationUnitId = compilationUnitId
-                    this.scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME
-                    coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
-                }.toByteArray(),
-            )
-        }
-        return KotlinImportModelsBuildActionResult(
-            base,
-            projectInformation,
-            compilationUnits,
-            compilerArguments,
-            dependencies(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE),
-            dependencies(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN),
-            executions,
-            runtimeDependencies(),
-        )
-    }
-}
-
-private data class KotlinImportModelsBuildActionResult(
-    val base: ByteArray,
-    val project: ByteArray,
-    val compilationUnits: List<ByteArray>,
-    val compilerArguments: List<ByteArray>,
-    val dependencies: List<ByteArray>,
-    val compilerPluginDependencies: List<ByteArray>,
-    val executions: List<ByteArray>,
-    val runtimeDependencies: List<ByteArray>,
-) : Serializable
-
-private data class KotlinImportModelsModels(
-    val base: Result,
-    val project: Result,
-    val compilationUnits: List<Result>,
-    val compilerArguments: List<Result>,
-    val dependencies: List<Result>,
-    val compilerPluginDependencies: List<Result>,
-    val executions: List<Result>,
-    val runtimeDependencies: List<Result>,
-)
-
-private fun KotlinImportModelsBuildActionResult.toModels(): KotlinImportModelsModels = KotlinImportModelsModels(
-    base = Result.parseFrom(base),
-    project = Result.parseFrom(project),
-    compilationUnits = compilationUnits.map(Result::parseFrom),
-    compilerArguments = compilerArguments.map(Result::parseFrom),
-    dependencies = dependencies.map(Result::parseFrom),
-    compilerPluginDependencies = compilerPluginDependencies.map(Result::parseFrom),
-    executions = executions.map(Result::parseFrom),
-    runtimeDependencies = runtimeDependencies.map(Result::parseFrom),
-)

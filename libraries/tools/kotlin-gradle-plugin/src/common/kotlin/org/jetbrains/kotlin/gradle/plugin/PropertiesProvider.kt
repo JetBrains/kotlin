@@ -556,6 +556,13 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val suppressBuildToolsApiVersionConsistencyChecks: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_SUPPRESS_BUILD_TOOLS_API_VERSION_CONSISTENCY_CHECKS) ?: false
 
+    /**
+     * POC: serve Kotlin import models from the outputs of `generateKotlinImportModels` tasks
+     * instead of computing them inside the tooling model builder.
+     */
+    val importModelsTaskBacked: Boolean
+        get() = booleanProperty(PropertyNames.KOTLIN_IMPORT_MODELS_TASK_BACKED) ?: false
+
     private val propertiesBuildService = PropertiesBuildService.registerIfAbsent(project).get()
 
     internal fun property(propertyName: String): Provider<String> = propertiesBuildService.property(propertyName, project)
@@ -879,6 +886,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_DISABLE_SWIFTPM_IMPORT = property("kotlin.disableSwiftPMImport")
 
         val KOTLIN_WASM_COMPILATION_MODE = property("kotlin.wasm.compilationMode")
+        val KOTLIN_IMPORT_MODELS_TASK_BACKED = property("kotlin.importModels.taskBacked")
 
         /**
          * Internal properties: builds get big non-suppressible warning when such properties are used

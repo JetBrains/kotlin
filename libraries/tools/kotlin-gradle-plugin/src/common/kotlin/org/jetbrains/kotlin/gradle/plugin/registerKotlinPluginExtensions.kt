@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.checkers.*
 import org.jetbrains.kotlin.gradle.plugin.ide.IdeMultiplatformImportActionSetupAction
 import org.jetbrains.kotlin.gradle.plugin.ide.IdeMultiplatformImportSetupAction
 import org.jetbrains.kotlin.gradle.plugin.ide.IdeResolveDependenciesTaskSetupAction
+import org.jetbrains.kotlin.gradle.plugin.importmodel.KotlinImportModelTasksSetupAction
 import org.jetbrains.kotlin.gradle.plugin.importmodel.KotlinImportModelsDumpTaskSetupAction
 import org.jetbrains.kotlin.gradle.plugin.importmodel.KotlinModelBuilderSetupAction
 import org.jetbrains.kotlin.gradle.plugin.importmodel.KotlinImportModelVariantIdentitySideEffect
@@ -81,6 +82,7 @@ internal fun Project.registerKotlinPluginExtensions() {
 
         if (isJvm || isMultiplatform) {
             register(project, KotlinImportModelsDumpTaskSetupAction)
+            register(project, KotlinImportModelTasksSetupAction)
             register(project, KotlinModelBuilderSetupAction)
         }
 

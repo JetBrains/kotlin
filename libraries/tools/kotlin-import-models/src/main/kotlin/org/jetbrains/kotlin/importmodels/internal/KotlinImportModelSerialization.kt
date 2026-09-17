@@ -57,4 +57,7 @@ object KotlinImportModelSerialization {
         .preservingProtoFieldNames()
         .alwaysPrintFieldsWithNoPresence()
         .print(model)
+
+    fun modelResultFromJson(json: String, builder: Message.Builder): ByteArray =
+        modelResult(builder.also { JsonFormat.parser().merge(json, it) }.build())
 }

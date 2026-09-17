@@ -41,6 +41,7 @@ import org.jetbrains.kotlin.gradle.tasks.locateTask
 import org.jetbrains.kotlin.gradle.utils.currentBuildId
 import org.jetbrains.kotlin.gradle.utils.invariantSeparatorsPathString
 import org.jetbrains.kotlin.gradle.utils.lenientArtifactsView
+import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.proto.*
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
@@ -84,6 +85,12 @@ internal class KotlinImportModelProvider(
     fun compilationUnitDumpFileName(id: CompilationUnitId): String = compilation(id).let { descriptor ->
         "${descriptor.targetKey}-${descriptor.compilation.name}"
     }
+
+    fun compilationUnitTaskName(id: CompilationUnitId): String = compilation(id).let { descriptor ->
+        lowerCamelCaseName(GENERATE_KOTLIN_IMPORT_MODEL_TASK_PREFIX, descriptor.targetKey, descriptor.compilation.name)
+    }
+
+    fun compilationUnitPlatform(id: CompilationUnitId): CompilationUnitModel.Platform = compilation(id).platform
 
     fun compilerArguments(id: CompilationUnitId): CompilerArgumentsModel {
         val compilation = compilation(id).compilation
