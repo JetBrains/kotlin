@@ -153,9 +153,9 @@ private fun CFGNode<*>.unwrap(): CFGNode<*> {
 
 private fun CFGNode<*>.isExitNode(): Boolean {
     return when (this) {
-        is ExitNodeMarker, is ExitValueParameterNode, is WhenSubjectExpressionExitNode, is AnonymousObjectExpressionExitNode,
+        is ExitNodeMarker, is ExitValueParameterNode, is WhenSubjectExpressionExitNode,
         is SmartCastExpressionExitNode, is PostponedLambdaExitNode, is DelegateExpressionExitNode, is WhenBranchResultExitNode,
-        is ElvisExitNode, is ExitSafeCallNode, is LocalClassExitNode, is ElvisLhsExitNode,
+        is ElvisExitNode, is ExitSafeCallNode, is ElvisLhsExitNode,
             -> {
             true
         }
