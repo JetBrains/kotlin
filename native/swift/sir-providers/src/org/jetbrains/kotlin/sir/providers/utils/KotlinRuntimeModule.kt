@@ -122,16 +122,50 @@ public object KotlinRuntimeSupportModule : SirModule() {
         protocols.add(kotlinBridgeable)
     }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
 
+    public val collection: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "Collection"
+        visibility = SirVisibility.PUBLIC
+        protocols.add(SirSwiftModule.sequence)
+    }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
+
+    public val typedCollection: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "TypedCollection"
+        visibility = SirVisibility.PUBLIC
+        protocols.add(collection)
+    }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
+
+    public val list: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "List"
+        visibility = SirVisibility.PUBLIC
+        protocols.add(collection)
+        protocols.add(SirSwiftModule.randomAccessCollection)
+    }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
+
     public val typedList: SirProtocol = buildProtocol {
         origin = KotlinRuntimeElement()
         name = "TypedList"
         visibility = SirVisibility.PUBLIC
+        protocols.add(list)
+        protocols.add(typedCollection)
+    }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
+
+    public val mutableList: SirProtocol = buildProtocol {
+        origin = KotlinRuntimeElement()
+        name = "MutableList"
+        visibility = SirVisibility.PUBLIC
+        protocols.add(list)
+        protocols.add(SirSwiftModule.mutableCollection)
     }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
 
     public val typedMutableList: SirProtocol = buildProtocol {
         origin = KotlinRuntimeElement()
         name = "TypedMutableList"
         visibility = SirVisibility.PUBLIC
+        protocols.add(typedList)
+        protocols.add(mutableList)
     }.initializeParentForSelfAndChildren(KotlinRuntimeSupportModule)
 }
 

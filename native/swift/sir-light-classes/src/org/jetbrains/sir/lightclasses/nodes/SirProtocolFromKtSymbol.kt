@@ -59,10 +59,7 @@ internal open class SirProtocolFromKtSymbol(
     override val protocols: List<SirProtocol> by lazyWithSessions {
         buildList {
             addAll(translatedProtocols)
-            val typedListDeclarations = typedListDeclarations
-            if (typedListDeclarations is SirTypedListDeclarations.Concrete) {
-                addAll(typedListDeclarations.typedListProtocols)
-            }
+            addAll((typedListDeclarations as? SirTypedListDeclarations.Concrete)?.typedListProtocols.orEmpty())
             if (!isUnavailable) add(existentialMarker)
         }
     }
@@ -98,7 +95,6 @@ internal open class SirProtocolFromKtSymbol(
                 it !is SirOperatorAuxiliaryDeclaration // FIXME: rectify where auxiliary declarations should go.
             })
             addAll(sealedTypeFunctions)
-            addIfNotNull((typedListDeclarations as? SirTypedListDeclarations.Concrete)?.elementTypeAlias)
         }
     }
 
@@ -430,7 +426,19 @@ internal open class SirExistentialProtocolImplementationFromKtSymbol(
         get() = SirNominalType(KotlinRuntimeSupportModule.kotlinExistential)
 
     override open val protocols: List<SirProtocol>
-        get() = listOf(targetProtocol, targetProtocol.implementationMarker)
+        get() = listOf(targetProtocol, targetProtocol.implementationMarker) + targetProtocol.inheritedProtocols
+
+    private val SirProtocol.inheritedProtocols: List<SirProtocol>
+        get() = buildSet { collectInheritedProtocols() }.toList()
+
+    context(builder: MutableSet<SirProtocol>)
+    private fun SirProtocol.collectInheritedProtocols() {
+        for (protocol in protocols) {
+            if (protocol is SirFromKtSymbol<*>) continue
+            builder.add(protocol)
+            protocol.collectInheritedProtocols()
+        }
+    }
 
     override val constraints: List<SirTypeConstraint> by lazy {
         listOf(
