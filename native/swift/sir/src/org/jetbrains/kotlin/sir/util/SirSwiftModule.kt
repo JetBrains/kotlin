@@ -61,6 +61,11 @@ object SirSwiftModule : SirModule() {
     val losslessStringConvertible = protocol("LosslessStringConvertible")
     val rawRepresentable = protocol("RawRepresentable")
     val anyClass = protocol("AnyClass")
+    val sequence = protocol("Sequence")
+    val collection = protocol("Collection", sequence)
+    val mutableCollection = protocol("MutableCollection", collection)
+    val bidirectionalCollection = protocol("BidirectionalCollection", collection)
+    val randomAccessCollection = protocol("RandomAccessCollection", bidirectionalCollection)
 }
 
 object SirSwiftConcurrencyModule : SirModule() { // Some swift standard library definitions are actually re-exported from other modules
@@ -86,11 +91,15 @@ private fun SirMutableDeclarationContainer.enumStub(typeName: String) = addChild
     )
 }
 
-private fun SirMutableDeclarationContainer.protocol(typeName: String) = addChild {
+private fun SirMutableDeclarationContainer.protocol(
+    typeName: String,
+    vararg protocols: SirProtocol
+) = addChild {
     buildProtocol {
         origin = externallyDefined(typeName)
         visibility = SirVisibility.PUBLIC
         name = typeName
+        this.protocols.addAll(protocols)
     }
 }
 
