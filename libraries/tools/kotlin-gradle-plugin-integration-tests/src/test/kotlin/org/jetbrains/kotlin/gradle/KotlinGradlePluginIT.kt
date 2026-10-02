@@ -91,6 +91,23 @@ class KotlinGradleIT : KGPBaseTest() {
         }
     }
 
+    /**
+     * See: [org.jetbrains.kotlin.gradle.plugin.diagnostics.DefaultCompilerDiagnosticsProblemsReporter.reportCompilerMessage]
+     */
+    @TestMetadata("simpleProject")
+    @DisplayName("Compiler errors include a use-site preview")
+    @GradleTest
+    fun testCompilerErrorUseSitePreview(gradleVersion: GradleVersion) {
+        project("simpleProject", gradleVersion) {
+            val sourceLine = "fun main() { val text: String = 42 }"
+            kotlinSourcesDir().resolve("helloWorld.kt").writeText(sourceLine)
+
+            buildAndFail("compileKotlin") {
+                assertOutputContains(sourceLine)
+            }
+        }
+    }
+
     @TestMetadata("simpleProject")
     @DisplayName("Logs contain memory usage entries on LIFECYCLE log level")
     @GradleTest

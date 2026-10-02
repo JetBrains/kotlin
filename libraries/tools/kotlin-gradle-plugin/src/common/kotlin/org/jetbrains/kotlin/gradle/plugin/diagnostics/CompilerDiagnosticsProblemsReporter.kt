@@ -14,6 +14,8 @@ import org.gradle.api.problems.ProblemReporter
 import org.gradle.api.problems.ProblemSpec
 import org.gradle.api.problems.Problems
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer
+import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocationWithRange
+import org.jetbrains.kotlin.cli.common.messages.GradleStyleMessageRenderer
 import org.jetbrains.kotlin.gradle.plugin.VariantImplementationFactories
 import org.jetbrains.kotlin.gradle.tasks.CompilationErrorException
 import org.jetbrains.kotlin.gradle.utils.newInstance
@@ -75,7 +77,16 @@ internal abstract class DefaultCompilerDiagnosticsProblemsReporter @Inject const
     )
 
     private fun ProblemSpec.populateSpec(diagnostic: CompilerDiagnostic) = contextualLabel(diagnostic.severity.toDisplayName())
-        .details(diagnostic.message)
+        .details(diagnostic.message + GradleStyleMessageRenderer().renderUseSitePreview(
+            diagnostic.location?.let {
+                CompilerMessageLocationWithRange.create(
+                    it.path,
+                    it.line, it.column,
+                    it.lineEnd, it.columnEnd,
+                    it.lineContent,
+                )
+            }
+        ))
         .applySourceLocation(diagnostic.location)
         .additionalData(KotlinCompilerDiagnosticAdditionalData::class.java) { data ->
             data.severity.value(diagnostic.severity).finalizeValue()

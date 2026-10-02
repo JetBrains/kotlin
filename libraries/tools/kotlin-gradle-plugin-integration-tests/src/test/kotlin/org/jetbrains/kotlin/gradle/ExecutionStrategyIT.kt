@@ -250,6 +250,8 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
                         Problem found: Kotlin compiler: DEPRECATION (id: kotlin:compiler:warning:DEPRECATION)
                           Kotlin compiler warning
                             'constructor(): A' is deprecated. deprecated for test.
+                                A()
+                                ^
                             Location: ${mainKt.toRealPath().absolutePathString().normalizePath()}
                         """.trimIndent().normalizeLineEndings()
                     )
