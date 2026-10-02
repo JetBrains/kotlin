@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2019 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -7,9 +7,8 @@ package org.jetbrains.kotlin.cli.common.messages
 
 import java.io.File
 
-class GradleStyleMessageRenderer : MessageRenderer {
-
-    override fun render(severity: CompilerMessageSeverity, message: String, location: CompilerMessageSourceLocation?): String {
+class GradleStyleMessageRenderer : PlainTextMessageRenderer.PlainTextRelativePathMessageRenderer() {
+    override fun renderSeverityAndLocation(severity: CompilerMessageSeverity, location: CompilerMessageSourceLocation?): String {
         val prefix = when (severity) {
             CompilerMessageSeverity.WARNING, CompilerMessageSeverity.STRONG_WARNING, CompilerMessageSeverity.FIXED_WARNING -> "w"
             CompilerMessageSeverity.ERROR, CompilerMessageSeverity.EXCEPTION -> "e"
@@ -28,16 +27,8 @@ class GradleStyleMessageRenderer : MessageRenderer {
                 }
                 append(' ')
             }
-
-            append(message)
         }
     }
-
-    override fun renderPreamble() = ""
-
-    override fun renderUsage(usage: String) = usage
-
-    override fun renderConclusion() = ""
 
     override fun getName() = "GradleStyle"
 }
