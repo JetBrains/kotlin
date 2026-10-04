@@ -29,6 +29,8 @@ abstract class InventNamesForLocalClasses(private val shouldIncludeVariableName:
     /** Makes it possible to do customizations for [IrClass] */
     protected open fun customizeNameInventorData(clazz: IrClass, data: NameBuilder): NameBuilder = data
 
+    protected open fun disambiguateLocalClassName(clazz: IrClass, data: NameBuilder, localClassName: String): NameBuilder = data
+
     protected abstract fun putLocalClassName(declaration: IrElement, localClassName: String)
 
     override fun lower(irFile: IrFile) {
@@ -36,6 +38,7 @@ abstract class InventNamesForLocalClasses(private val shouldIncludeVariableName:
     }
 
     /**
+     * @property classDeclaration the class represented by this name segment, if any
      * @property isLocal true if the next declaration to be encountered in the IR tree is local
      * @property processingInlinedFunction true if inside scope of `IrInlinedFunctionBlock`
      * @property nameBelongToVariable true if `currentName` is the name of a variable
@@ -45,27 +48,31 @@ abstract class InventNamesForLocalClasses(private val shouldIncludeVariableName:
         val currentName: String,
         val isLocal: Boolean = parent?.isLocal ?: false,
         val processingInlinedFunction: Boolean = parent?.processingInlinedFunction ?: false,
-        private val nameBelongToVariable: Boolean = false
+        private val nameBelongToVariable: Boolean = false,
+        val classDeclaration: IrClass? = null,
     ) {
         companion object {
             val EMPTY = NameBuilder(parent = null, currentName = "")
         }
 
-        fun append(namePart: String): NameBuilder {
-            return NameBuilder(parent = this, currentName = namePart)
+        fun append(namePart: String, classDeclaration: IrClass? = null): NameBuilder {
+            return NameBuilder(parent = this, currentName = namePart, classDeclaration = classDeclaration)
         }
 
         fun copy(
+            parent: NameBuilder? = this.parent,
+            currentName: String = this.currentName,
             isLocal: Boolean = this.isLocal,
             processingInlinedFunction: Boolean = this.processingInlinedFunction,
             nameBelongToVariable: Boolean = this.nameBelongToVariable,
         ): NameBuilder {
             return NameBuilder(
-                parent = this.parent,
-                currentName = this.currentName,
+                parent = parent,
+                currentName = currentName,
                 isLocal = isLocal,
                 processingInlinedFunction = processingInlinedFunction,
                 nameBelongToVariable = nameBelongToVariable,
+                classDeclaration = classDeclaration,
             )
         }
 
@@ -114,13 +121,15 @@ abstract class InventNamesForLocalClasses(private val shouldIncludeVariableName:
                 // This is not a local class, so we need not invent a name for it, the type mapper will correctly compute it
                 // by navigating through its containers.
                 val internalName = if (data.parent != null) declaration.name.asString() else computeTopLevelClassName(declaration)
-                val newData = data.append(internalName)
+                val newData = data.append(internalName, declaration)
                 declaration.acceptChildren(this, newData)
                 return
             }
 
-            val newData = data.appendName(declaration)
-            putLocalClassName(declaration, newData.buildAndSanitize())
+            val originalData = data.appendName(declaration)
+            val originalName = originalData.buildAndSanitize()
+            val newData = disambiguateLocalClassName(declaration, originalData, originalName)
+            putLocalClassName(declaration, if (newData === originalData) originalName else newData.buildAndSanitize())
 
             // Old backend doesn't add the anonymous object name to the stack when traversing its super constructor arguments.
             // E.g. a lambda in the super call of an object literal "foo$1" will get the name "foo$2", not "foo$1$1".
@@ -290,7 +299,7 @@ abstract class InventNamesForLocalClasses(private val shouldIncludeVariableName:
                 name.toString()
             }
 
-            return append(simpleName)
+            return append(simpleName, declaration as? IrClass)
         }
 
         private fun NameBuilder.buildAndSanitize(): String {
