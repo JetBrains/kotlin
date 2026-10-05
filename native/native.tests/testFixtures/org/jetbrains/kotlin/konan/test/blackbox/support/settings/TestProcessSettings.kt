@@ -273,11 +273,11 @@ sealed class CacheMode {
             if (debuggable) append("-g")
             if (optimized) append("-opt")
             append(cacheKind)
-            if (sanitizer != null) append("-sanitizer$sanitizer")
-            if (checkStateAtExternalCalls) append("-check_state_at_external_calls")
-            if (stackProtector != null) append("-stack_protector$stackProtector")
             append("-user")
             append("-pl")
+            if (sanitizer != null) append("-sanitizer=$sanitizer")
+            if (checkStateAtExternalCalls) append("-checkStateAtExternalCalls=true")
+            if (stackProtector != null) append("-stackProtector=$stackProtector")
         }
     }
 }
