@@ -783,6 +783,7 @@ open class PsiRawFirBuilder(
                     annotations = annotationsFromProperty.toMutableList(),
                     returnTypeRef = propertyReturnType.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.BackingField),
                     isVar = property.isVar,
+                    symbol = FirBackingFieldSymbol(),
                     propertySymbol = propertySymbol,
                     status = status,
                 )
@@ -913,6 +914,7 @@ open class PsiRawFirBuilder(
                         }.toMutableList(),
                         returnTypeRef = returnTypeRef.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.BackingField),
                         isVar = isVar,
+                        symbol = FirBackingFieldSymbol(),
                         propertySymbol = symbol,
                         status = status.copy(isLateInit = false),
                     ).also {
@@ -929,6 +931,7 @@ open class PsiRawFirBuilder(
                         origin = FirDeclarationOrigin.Source,
                         propertyTypeRef = returnTypeRef.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.Getter),
                         visibility = status.visibility,
+                        symbol = FirPropertyAccessorSymbol(),
                         propertySymbol = symbol,
                         modality = status.modality,
                         isInline = hasModifier(INLINE_KEYWORD),
@@ -944,6 +947,7 @@ open class PsiRawFirBuilder(
                         origin = FirDeclarationOrigin.Source,
                         propertyTypeRef = returnTypeRef.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.Setter),
                         visibility = status.visibility,
+                        propertyAccessorSymbol = FirPropertyAccessorSymbol(),
                         propertySymbol = symbol,
                         modality = status.modality,
                         parameterAnnotations = parameterAnnotations.filterUseSiteTarget(SETTER_PARAMETER),
@@ -1379,6 +1383,7 @@ open class PsiRawFirBuilder(
 
             val psiSourceFile = KtPsiSourceFile(file)
             return buildFile {
+                symbol = FirFileSymbol()
                 source = file.toFirSourceElement()
                 moduleData = baseModuleData
                 origin = FirDeclarationOrigin.Source
@@ -2706,6 +2711,7 @@ open class PsiRawFirBuilder(
             allowLazyBody: Boolean = true,
             isLocal: Boolean = false,
         ): FirAnonymousInitializer = buildAnonymousInitializer {
+            symbol = FirAnonymousInitializerSymbol()
             this@PsiRawFirBuilder.context.withContainerSymbol(symbol, isLocal) {
                 source = initializer.toFirSourceElement()
                 moduleData = baseModuleData
