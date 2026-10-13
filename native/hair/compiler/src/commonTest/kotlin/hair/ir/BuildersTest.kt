@@ -9,7 +9,9 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotSame
 import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class BuildersTest : IrTest {
@@ -111,6 +113,71 @@ class BuildersTest : IrTest {
         val call = bodyCall
         assertIs<Throwing>(call)
         assertNotNull(call.unwind, "the call built through the captured context got no exception edge")
+        assertEquals(1, allNodes<Catch>().count())
+    }
+
+    /** `try { try { f() } catch (c1) {} ; g() } catch (c2) {}` */
+    @Test
+    fun testNestedTryCatch() = withTestSession {
+        val f = Fun("f")
+        val g = Fun("g")
+        val innerCatchType = object : HairClass {}
+        val outerCatchType = object : HairClass {}
+
+        lateinit var innerCall: Node
+        lateinit var outerCall: Node
+
+        buildInitialIR {
+            tryCatch(
+                tryBody = {
+                    tryCatch(
+                        tryBody = { InvokeStatic(f)(callArgs = arrayOf<Node>()).also { innerCall = it } },
+                        catches = listOf(innerCatchType to { Use(it) }),
+                    )
+                    InvokeStatic(g)(callArgs = arrayOf<Node>()).also { outerCall = it }
+                },
+                catches = listOf(outerCatchType to { Use(it) }),
+            )
+            ReturnVoid()
+        }
+
+        val innerThrower = assertIs<Throwing>(innerCall)
+        val outerThrower = assertIs<Throwing>(outerCall)
+        val innerUnwind = assertNotNull(innerThrower.unwind)
+        val outerUnwind = assertNotNull(outerThrower.unwind)
+
+        assertNotSame(innerUnwind.handler, outerUnwind.handler)
+        assertEquals(2, allNodes<Catch>().count(), "both tryCatch levels must have a catch")
+    }
+
+    /** `try { try { f() }; g() } catch (c) {}` */
+    @Test
+    fun testTryCatchInTryWithoutCatches() = withTestSession {
+        val f = Fun("f")
+        val g = Fun("g")
+        val catchType = object : HairClass {}
+
+        lateinit var innerCall: Node
+        lateinit var outerCall: Node
+
+        buildInitialIR {
+            tryCatch(
+                tryBody = {
+                    tryCatch(
+                        tryBody = { InvokeStatic(f)(callArgs = arrayOf<Node>()).also { innerCall = it } },
+                        catches = emptyList(),
+                    )
+                    InvokeStatic(g)(callArgs = arrayOf<Node>()).also { outerCall = it }
+                },
+                catches = listOf(catchType to { Use(it) }),
+            )
+            ReturnVoid()
+        }
+
+        val innerUnwind = assertNotNull(assertIs<Throwing>(innerCall).unwind)
+        val outerUnwind = assertNotNull(assertIs<Throwing>(outerCall).unwind)
+
+        assertSame(outerUnwind.handler, innerUnwind.handler)
         assertEquals(1, allNodes<Catch>().count())
     }
 }
