@@ -137,6 +137,8 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val cCallMode by option<CCallMode>(CachePolicy.AFFECTS_CODEGEN)
 
+    val compressedRefs by booleanOption(CachePolicy.AFFECTS_CODEGEN)
+
     /**
      * Generate a macOS Catalyst binary for the given architecture
      */

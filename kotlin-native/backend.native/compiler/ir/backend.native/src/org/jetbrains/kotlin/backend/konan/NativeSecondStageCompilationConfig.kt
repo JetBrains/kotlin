@@ -553,6 +553,16 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         } ?: true
     }
 
+    val compressedRefs: Boolean by lazy {
+        val compressedRefs = configuration.get(BinaryOptions.compressedRefs) ?: false
+        if (compressedRefs && (target.pointerBits() != 64 || gc != GC.CONCURRENT_MARK_AND_SWEEP || allocationMode != AllocationMode.CUSTOM)) {
+            configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "Compressed references require a 64-bit target, CMS GC and the custom allocator")
+            false
+        } else {
+            compressedRefs
+        }
+    }
+
     val enableReleaseBinaryCache: Boolean
         get() = configuration.get(BinaryOptions.enableReleaseBinaryCache) ?: false
 
@@ -664,6 +674,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         option(BinaryOptions.minidumpLocation, minidumpLocation, default = null) { "enabled" }
         // Only whether the logging is enabled matters for the caches, the levels are used by the final binary.
         option(NativeConfigurationKeys.RUNTIME_LOGS, configuration.runtimeLogs, default = null) { "enabled" }
+        option(BinaryOptions.compressedRefs, compressedRefs, default = false)
     }
 
     private val systemCacheFlavorString = cacheBuildOptions.flavor("system") { it.affectsSystemFlavor }
