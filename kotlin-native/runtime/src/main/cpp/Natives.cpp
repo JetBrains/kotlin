@@ -152,7 +152,7 @@ void Kotlin_interop_copyMemoryChunk(KNativePtr dest, KNativePtr src, KLong byteC
     copyInteropChunk(dest, src, byteCount, bytesDone, chunkBytes);
 }
 
-RUNTIME_NOTHROW RUNTIME_PURE KRef* Kotlin_arrayGetElementAddress(KRef array, KInt index) {
+RUNTIME_NOTHROW RUNTIME_PURE mm::HeapRefSlot* Kotlin_arrayGetElementAddress(KRef array, KInt index) {
     ArrayHeader* arr = array->array();
     RuntimeAssert(index >= 0 && static_cast<uint32_t>(index) < arr->count_, "Index %" PRId32 " must be in [0, %" PRIu32 ")", index, arr->count_); 
     return ArrayAddressOfElementAt(arr, index);
