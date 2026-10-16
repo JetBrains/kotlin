@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.backend.konan.llvm.CodegenLlvmHelpers
 import org.jetbrains.kotlin.backend.konan.llvm.alignTo
 import org.jetbrains.kotlin.backend.konan.llvm.computeFunctionName
 import org.jetbrains.kotlin.backend.konan.llvm.localHash
+import org.jetbrains.kotlin.backend.konan.llvm.toFieldLLVMType
 import org.jetbrains.kotlin.backend.konan.llvm.toLLVMType
 import org.jetbrains.kotlin.backend.konan.lower.bridgeTarget
 import org.jetbrains.kotlin.descriptors.Modality
@@ -269,7 +270,7 @@ internal class GlobalHierarchyAnalysis(val context: NativeBackendContext, val ir
 }
 
 internal fun IrField.requiredAlignment(llvm: CodegenLlvmHelpers): Int {
-    val llvmType = type.toLLVMType(llvm)
+    val llvmType = if (isStatic) type.toLLVMType(llvm) else type.toFieldLLVMType(llvm)
     val abiAlignment = if (llvmType == llvm.vector128Type) {
         8 // over-aligned objects are not supported now, and this worked somehow, so let's keep it as it for now
     } else {
@@ -541,7 +542,7 @@ internal class ClassLayoutBuilder(val irClass: IrClass, val context: NativeBacke
             return superFields + declaredFields
         }
         val fields = superFields + declaredFields.sortedByDescending {
-            with(llvm) { LLVMStoreSizeOfType(runtime.targetData, it.type.toLLVMType(this)) }
+            with(llvm) { LLVMStoreSizeOfType(runtime.targetData, it.type.toFieldLLVMType(this)) }
         }
         // When packFields is disabled, reorder only the fields inside the current class.
         if (!context.config.packFields) {
@@ -585,7 +586,7 @@ internal class ClassLayoutBuilder(val irClass: IrClass, val context: NativeBacke
 
         val packedFields = mutableListOf<IndexedField>()
         for (field in fields) {
-            val size = LLVMStoreSizeOfType(llvm.runtime.targetData, field.type.toLLVMType(llvm))
+            val size = LLVMStoreSizeOfType(llvm.runtime.targetData, field.type.toFieldLLVMType(llvm))
             check(size == 1L || size == 2L || size == 4L || size % 8 == 0L)
             check(min(size, 8L) % field.alignment == 0L)
             val offset = nextOffset(size)
