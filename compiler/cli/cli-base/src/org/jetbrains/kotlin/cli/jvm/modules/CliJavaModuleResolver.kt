@@ -18,6 +18,7 @@ package org.jetbrains.kotlin.cli.jvm.modules
 
 import com.intellij.ide.highlighter.JavaClassFileType
 import com.intellij.ide.highlighter.JavaFileType
+import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
@@ -31,6 +32,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.isValidJavaFqName
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
+import java.io.File
 
 
 internal const val ALL_UNNAMED = "ALL-UNNAMED"
@@ -63,6 +65,29 @@ fun parseJavaModuleAccessOption(value: String, isExports: Boolean): JavaModuleAc
 
 private fun isValidTarget(name: String): Boolean = name == ALL_UNNAMED || isValidJavaFqName(name)
 
+private val PATCH_MODULE_VALUE = Regex("([^/]+)=(,*[^,].*)")
+
+/**
+ * Parses a value of `-Xpatch-module` (`<module>=<path>(<path-separator><path>)*`) the way javac parses `--patch-module` into the module
+ * name and the paths, or returns `null` if the value is malformed.
+ */
+fun parseJavaModulePatch(value: String): Pair<String, List<String>>? {
+    if (!PATCH_MODULE_VALUE.matches(value)) return null
+    return value.substringBefore('=') to value.substringAfter('=').split(File.pathSeparatorChar).filter(String::isNotEmpty)
+}
+
+/**
+ * A predicate for whether a source is in one of the [patchPaths] given with `-Xpatch-module` for a module, comparing normalized absolute
+ * paths.
+ */
+fun isInJavaModulePatchPaths(patchPaths: List<File>): (File) -> Boolean {
+    val normalizedPatchPaths = patchPaths.map { it.absoluteFile.normalize() }
+    return { source ->
+        val file = source.absoluteFile.normalize()
+        normalizedPatchPaths.any { FileUtil.isAncestor(it, file, true) }
+    }
+}
+
 /**
  * @param classpathFinder Finds the file declaring a class anywhere on the classpath, to tell which module owns the class.
  */
@@ -78,13 +103,27 @@ class CliJavaModuleResolver(
     private val javaModulesFromClasspath: Set<String> = emptySet(),
 ) : JavaModuleResolver {
 
+    // JDK modules by their roots given with -Xpatch-module, which are the roots outside the runtime image and ct.sym. Like javac, the
+    // classes in such a root are members of the JDK module, even when the root is also a user module.
+    private val systemModulesByPatchRoot: Map<JvmClasspathRootId, JavaModule.Explicit> = buildMap {
+        for (module in systemModules) {
+            for (root in module.moduleRoots) {
+                if (!root.isBinarySignature && root.file.fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
+                    putIfAbsent(root.id, module)
+                }
+            }
+        }
+    }
+
     init {
         assert(userModules.count(JavaModule::isSourceModule) <= 1) {
             "Modules computed by ClasspathRootsResolver cannot have more than one source module: $userModules"
         }
         // `findJavaModule(rootId)` takes the first module owning a root, which is only correct if the modules sharing a root have
-        // the same name: one module which is both a system and a user module.
-        val systemModuleNames = systemModules.flatMap { module -> module.moduleRoots.map { root -> root.id to module.name } }.toMap()
+        // the same name: one module which is both a system and a user module. The patch roots of a system module are left out, since they
+        // are looked up in that module first.
+        val systemModuleNames = systemModules.flatMap { module -> module.moduleRoots.map { root -> root.id to module.name } }.toMap() -
+                systemModulesByPatchRoot.keys
         for (module in userModules) {
             for (root in module.moduleRoots) {
                 val systemModuleName = systemModuleNames[root.id] ?: continue
@@ -112,7 +151,9 @@ class CliJavaModuleResolver(
 
         return when (file.fileType) {
             KotlinFileType.INSTANCE, JavaFileType.INSTANCE -> sourceModule
-            JavaClassFileType.INSTANCE -> userModules.firstOrNull { module -> file in module }
+            JavaClassFileType.INSTANCE ->
+                systemModulesByPatchRoot.values.firstOrNull { module -> file in module }
+                    ?: userModules.firstOrNull { module -> file in module }
             else -> null
         }
     }
@@ -120,9 +161,11 @@ class CliJavaModuleResolver(
     private operator fun JavaModule.contains(file: VirtualFile): Boolean =
         moduleRoots.any { (val root = file, val isBinary) -> isBinary && VfsUtilCore.isAncestor(root, file, false) }
 
-    /** The module owning the binary classpath root [rootId], looked up in the user modules first. */
+    /** The module that the binary classpath root [rootId] belongs to, looked up in the patched system modules first. */
     private fun findJavaModule(rootId: JvmClasspathRootId): JavaModule? =
-        userModules.firstOrNull { module -> rootId in module } ?: systemModules.firstOrNull { module -> rootId in module }
+        systemModulesByPatchRoot[rootId]
+            ?: userModules.firstOrNull { module -> rootId in module }
+            ?: systemModules.firstOrNull { module -> rootId in module }
 
     private operator fun JavaModule.contains(rootId: JvmClasspathRootId): Boolean =
         moduleRoots.any { root -> root.isBinary && root.id == rootId }
@@ -144,6 +187,8 @@ class CliJavaModuleResolver(
         if (ourModule?.name == theirModule?.name) return null
 
         if (theirModule == null) {
+            // An automatic module reads the unnamed module, which matters for an automatic module patched with sources.
+            if (ourModule is JavaModule.Automatic) return null
             if (ourModule != null && moduleGraph.readsAdditionally(additionalReads, ourModule.name, ALL_UNNAMED)) return null
             return JavaModuleResolver.AccessError.ModuleDoesNotReadUnnamedModule
         }
