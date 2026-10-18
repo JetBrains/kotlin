@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleInfoSourceReader
 import org.jetbrains.kotlin.cli.jvm.modules.parseJavaModuleAccessOption
+import org.jetbrains.kotlin.cli.jvm.modules.parseJavaModulePatch
 import org.jetbrains.kotlin.cli.jvm.modules.putJavaModuleInfoSourceReader
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.cli.reportInfo
@@ -152,6 +153,7 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
     addJavaModuleAccessOptions(
         JVMConfigurationKeys.ADDITIONAL_JAVA_MODULE_EXPORTS, "-Xadd-exports", arguments.additionalJavaModuleExports, isExports = true,
     )
+    addJavaModulePatches(arguments.javaModulePatches)
 
     put(JVMConfigurationKeys.IGNORED_ANNOTATIONS_FOR_BRIDGES, arguments.ignoredAnnotationsForBridges?.toList().orEmpty())
 
@@ -183,6 +185,23 @@ private fun CompilerConfiguration.reportJavaModuleOptionBelowRelease9(flag: Stri
     val jdkRelease = get(JVMConfigurationKeys.JDK_RELEASE) ?: return
     if (jdkRelease < 9 && values.isNotEmpty()) {
         this.report(COMPILER_ARGUMENTS_ERROR, "`$flag` is not allowed with `-Xjdk-release=$jdkRelease`")
+    }
+}
+
+private fun CompilerConfiguration.addJavaModulePatches(values: Array<String>) {
+    reportJavaModuleOptionBelowRelease9("-Xpatch-module", values)
+    val patchedModules = HashSet<String>()
+    for (value in values) {
+        val moduleName = parseJavaModulePatch(value)?.first
+        if (moduleName == null) {
+            this.report(
+                COMPILER_ARGUMENTS_ERROR, "Bad value for `-Xpatch-module`: '$value'\nExpected: <module>=<path>(<path-separator><path>)*"
+            )
+        } else if (!patchedModules.add(moduleName)) {
+            this.report(COMPILER_ARGUMENTS_ERROR, "`-Xpatch-module` is specified more than once for module $moduleName")
+        } else {
+            add(JVMConfigurationKeys.JAVA_MODULE_PATCHES, value)
+        }
     }
 }
 
