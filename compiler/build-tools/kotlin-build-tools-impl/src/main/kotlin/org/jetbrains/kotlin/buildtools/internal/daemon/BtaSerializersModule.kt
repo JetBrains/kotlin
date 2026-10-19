@@ -9,6 +9,7 @@ import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.contextual
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
+import org.jetbrains.kotlin.buildtools.api.CompilationResult
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEvent
 import org.jetbrains.kotlin.buildtools.internal.jvm.JvmSnapshotBasedIncrementalCompilationConfigurationImpl
@@ -28,4 +29,5 @@ internal val btaSerializersModule: SerializersModule = SerializersModule {
     }
     contextual<CompilerMessageSourceLocation>(CompilerMessageSourceLocationSerializer)
     contextual<IcEvent>(IcEventSerializer)
+    contextual<CompilationResult>(CompilationResultSerializer)
 }

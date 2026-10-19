@@ -14,7 +14,7 @@ import java.io.Serializable
 import kotlin.reflect.KType
 
 @OptIn(ExperimentalSerializationApi::class)
-internal object ProtoBufFormat : SerializationFormat {
+internal class ProtoBufFormat : SerializationFormat {
 
     val format = ProtoBuf { serializersModule = btaSerializersModule }
 
