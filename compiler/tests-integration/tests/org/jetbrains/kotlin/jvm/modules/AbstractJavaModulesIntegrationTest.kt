@@ -882,6 +882,27 @@ class ModulesIntegrationTest : AbstractKotlinCompilerIntegrationTest() {
     }
 
     @Test
+    fun testPatchModuleSourceOverPatchClass() {
+        // Like javac, a Java source being compiled takes precedence over a class of the same name in a patch path.
+        val lib = module("lib")
+        val sources = File(testDataDirectory, "patch")
+        val patch = File(tmpdir, "patch")
+
+        @Suppress("DEPRECATION")
+        val modulePath = lib.path + File.pathSeparator + ForTestCompileRuntime.runtimeJarFromDistForTests().path
+        compileJavaFiles(
+            listOf(File(sources, "p/C.java")),
+            listOf("-d", patch.path, "--patch-module", "lib=${sources.path}", "--module-path", modulePath),
+            jdkHome,
+        ).assertSuccessful()
+        val paths = File(testDataDirectory, "test").path + File.pathSeparator + patch.path
+        module(
+            "test", listOf(lib), additionalKotlinArguments = listOf("-Xpatch-module=lib=$paths"),
+            additionalJavaArguments = listOf("--patch-module", "lib=$paths"),
+        )
+    }
+
+    @Test
     fun testPatchModuleSourceFile() {
         // Like javac, a source file given as the patch path is not in it, since a patch path is a directory or a jar.
         val lib = module("lib")
