@@ -57,6 +57,9 @@ internal class Runtime(
 
     val initNodeType = getStructType("InitNode")
 
+    val permanentRefFixupType = getStructType("PermanentRefFixup")
+    val permanentRefFixupNodeType = getStructType("PermanentRefFixupNode")
+
     val dataLayout = LLVMGetDataLayout(llvmModule)!!.toKString()
 
     val targetData = LLVMCreateTargetData(dataLayout)!!
