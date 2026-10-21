@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaBackingFieldSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaBackingFieldSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaBackingFieldSymbolRenderer {

@@ -18,6 +18,10 @@ import org.jetbrains.kotlin.psi.KtDeclarationWithReturnType
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFunction
 
+/**
+ * The session component which provides the [types of expressions][expressionType], the [return types][returnType] of declarations,
+ * and the [expected types][expectedType] of positions.
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,

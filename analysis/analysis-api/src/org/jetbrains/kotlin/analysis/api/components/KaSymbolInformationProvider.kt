@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.name.FqName
 
+/**
+ * The session component which provides additional information about symbols, such as their [deprecation].
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,

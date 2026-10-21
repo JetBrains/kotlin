@@ -10,6 +10,9 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
+/**
+ * A string builder with support for indentation and prefixes, used by the renderers to produce formatted text.
+ */
 @KaExperimentalApi
 @OptIn(ExperimentalContracts::class)
 public class PrettyPrinter(public val indentSize: Int = 2) : Appendable {
@@ -204,10 +207,16 @@ public class PrettyPrinter(public val indentSize: Int = 2) : Appendable {
     }
 }
 
+/**
+ * Builds a string with a fresh [PrettyPrinter].
+ */
 @KaExperimentalApi
 public inline fun prettyPrint(body: PrettyPrinter.() -> Unit): String =
     PrettyPrinter().apply(body).toString()
 
+/**
+ * Builds a string with a [PrettyPrinter] configured like [other].
+ */
 @KaExperimentalApi
 @OptIn(ExperimentalContracts::class)
 public inline fun prettyPrintWithSettingsFrom(other: PrettyPrinter, body: PrettyPrinter.() -> Unit): String {

@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRend
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaValueParameterSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaValueParameterSymbolRenderer {

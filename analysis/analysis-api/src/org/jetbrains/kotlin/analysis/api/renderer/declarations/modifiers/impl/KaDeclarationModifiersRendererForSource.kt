@@ -10,6 +10,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.base.KaKeywordsRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.modifiers.KaDeclarationModifiersRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.modifiers.renderers.*
 
+/**
+ * The [KaDeclarationModifiersRenderer]s which render modifiers as in source code.
+ */
 @KaExperimentalApi
 public object KaDeclarationModifiersRendererForSource {
     public val NO_IMPLICIT_MODIFIERS: KaDeclarationModifiersRenderer = KaDeclarationModifiersRenderer {

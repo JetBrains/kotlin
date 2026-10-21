@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.classId
 
+/**
+ * Decides whether the return type of a callable is rendered.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaCallableReturnTypeFilter {

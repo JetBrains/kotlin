@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotated
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 
+/**
+ * Renders a single keyword of a declaration or type.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaKeywordRenderer {

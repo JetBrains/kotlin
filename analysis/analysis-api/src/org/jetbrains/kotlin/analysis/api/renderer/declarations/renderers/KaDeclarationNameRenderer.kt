@@ -17,6 +17,9 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.render
 
+/**
+ * Renders the name of a declaration.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaDeclarationNameRenderer {

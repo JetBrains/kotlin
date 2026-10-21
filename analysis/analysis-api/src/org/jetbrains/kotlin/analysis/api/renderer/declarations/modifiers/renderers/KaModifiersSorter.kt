@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.psi.addRemoveModifier.sortModifiers
 
+/**
+ * Orders the modifiers of a declaration before they are rendered.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaModifiersSorter {

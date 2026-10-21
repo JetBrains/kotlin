@@ -15,6 +15,9 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
+/**
+ * Renders a [KaFlexibleType].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaFlexibleTypeRenderer {

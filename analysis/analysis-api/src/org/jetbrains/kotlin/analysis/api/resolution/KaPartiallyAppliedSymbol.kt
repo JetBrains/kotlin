@@ -62,6 +62,9 @@ public interface KaPartiallyAppliedSymbol<out S : KaCallableSymbol, out C : KaCa
 )
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaPartiallyAppliedSymbol<S, C>.symbol: S get() = signature.symbol
 
+/**
+ * A [KaPartiallyAppliedSymbol] of a function symbol with its [KaFunctionSignature].
+ */
 @Deprecated(
     message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
             " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
@@ -69,6 +72,9 @@ public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaPartiallyApplied
 )
 public typealias KaPartiallyAppliedFunctionSymbol<S> = KaPartiallyAppliedSymbol<S, KaFunctionSignature<S>>
 
+/**
+ * A [KaPartiallyAppliedSymbol] of a variable symbol with its [KaVariableSignature].
+ */
 @Deprecated(
     message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
             " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",

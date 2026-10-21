@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.psi.KtDeclaration
 
+/**
+ * The session component which provides source information about symbols, such as the [name of the klib source file][klibSourceFileName].
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,

@@ -20,6 +20,10 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.KaTypeMappingMode
 
+/**
+ * The session component for Java interoperability:
+ * it maps Kotlin types and symbols to their Java PSI and JVM counterparts, such as [asPsiType].
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,

@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the value parameters of a callable.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaCallableParameterRenderer {

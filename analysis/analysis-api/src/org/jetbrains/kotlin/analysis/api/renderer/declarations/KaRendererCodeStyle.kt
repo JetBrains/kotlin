@@ -15,11 +15,17 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 
+/**
+ * The code style of rendered declarations: the indentation and the separators between annotations, modifiers, and members.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererCodeStyle {
     public fun getIndentSize(analysisSession: KaSession): Int
 
+    /**
+     * The separator between the context parameters of a declaration and the rest of it.
+     */
     public fun getSeparatorAfterContextParameters(analysisSession: KaSession): String
 
     public fun getSeparatorBetweenAnnotationAndOwner(analysisSession: KaSession, symbol: KaAnnotated): String
@@ -35,6 +41,9 @@ public interface KaRendererCodeStyle {
     ): String
 }
 
+/**
+ * The code style recommended for rendering declarations.
+ */
 @KaExperimentalApi
 public object KaRecommendedRendererCodeStyle : KaRendererCodeStyle {
     override fun getIndentSize(analysisSession: KaSession): Int = 4

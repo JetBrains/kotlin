@@ -17,6 +17,10 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtWhenExpression
 
+/**
+ * The session component which provides information about expressions, such as whether an expression
+ * [is used as an expression][isUsedAsExpression] or which cases a `when` expression [is missing][computeMissingCases].
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,

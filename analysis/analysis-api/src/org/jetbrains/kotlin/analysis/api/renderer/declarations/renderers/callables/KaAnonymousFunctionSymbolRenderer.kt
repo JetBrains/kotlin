@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaAnonymousFunctionSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaAnonymousFunctionSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaAnonymousFunctionSymbolRenderer {

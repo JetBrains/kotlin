@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaSyntheticJavaPropertySymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaSyntheticJavaPropertySymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaSyntheticJavaPropertySymbolRenderer {

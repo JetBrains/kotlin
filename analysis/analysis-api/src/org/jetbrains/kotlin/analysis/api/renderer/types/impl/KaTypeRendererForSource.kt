@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.types.KaExpandedTypeRenderingM
 import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.types.renderers.*
 
+/**
+ * The [KaTypeRenderer]s which render types as in source code, with [qualified][WITH_QUALIFIED_NAMES] or [short][WITH_SHORT_NAMES] names.
+ */
 @KaExperimentalApi
 public object KaTypeRendererForSource {
     public val WITH_QUALIFIED_NAMES: KaTypeRenderer = KaTypeRenderer {
@@ -35,6 +38,9 @@ public object KaTypeRendererForSource {
         keywordsRenderer = KaKeywordsRenderer.AS_WORD
     }
 
+    /**
+     * [WITH_QUALIFIED_NAMES] without the parameter names of function types.
+     */
     public val WITH_QUALIFIED_NAMES_WITHOUT_PARAMETER_NAMES: KaTypeRenderer = WITH_QUALIFIED_NAMES.with {
         functionalTypeRenderer = KaFunctionalTypeRenderer.AS_CLASS_TYPE_FOR_REFLECTION_TYPES
     }
@@ -44,6 +50,9 @@ public object KaTypeRendererForSource {
         annotationsRenderer = KaAnnotationRendererForSource.WITH_SHORT_NAMES
     }
 
+    /**
+     * [WITH_SHORT_NAMES] without the parameter names of function types.
+     */
     public val WITH_SHORT_NAMES_WITHOUT_PARAMETER_NAMES: KaTypeRenderer = WITH_SHORT_NAMES.with {
         functionalTypeRenderer = KaFunctionalTypeRenderer.AS_CLASS_TYPE_FOR_REFLECTION_TYPES
     }

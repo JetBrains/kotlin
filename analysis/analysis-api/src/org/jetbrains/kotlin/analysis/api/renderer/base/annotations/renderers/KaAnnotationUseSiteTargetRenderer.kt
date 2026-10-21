@@ -15,6 +15,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 
+/**
+ * Renders the use-site target of an annotation, such as `get:` or `field:`.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaAnnotationUseSiteTargetRenderer {

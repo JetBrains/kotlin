@@ -27,6 +27,9 @@ public inline fun <R> forbidAnalysis(description: String, action: () -> R): R {
     }
 }
 
+/**
+ * The opt-in marker of [allowAnalysisOnEdt].
+ */
 @RequiresOptIn("Analysis should not be allowed to be run from the EDT, as otherwise it may cause IDE freezes.")
 public annotation class KaAllowAnalysisOnEdt
 
@@ -49,6 +52,9 @@ public inline fun <T> allowAnalysisOnEdt(action: () -> T): T {
     }
 }
 
+/**
+ * The opt-in marker of [allowAnalysisFromWriteAction].
+ */
 @RequiresOptIn("Analysis should not be allowed to be run from a write action, as otherwise it may cause incorrect behavior and IDE freezes.")
 public annotation class KaAllowAnalysisFromWriteAction
 

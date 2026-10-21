@@ -11,6 +11,10 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.name.Name
 
+/**
+ * A scope-like container which can tell
+ * which [callable][getPossibleCallableNames] and [classifier][getPossibleClassifierNames] names it may contain.
+ */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaScopeLike : KaLifetimeOwner {

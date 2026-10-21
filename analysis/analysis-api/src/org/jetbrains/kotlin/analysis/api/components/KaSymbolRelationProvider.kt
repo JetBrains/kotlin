@@ -13,6 +13,10 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.platform.TargetPlatform
 
+/**
+ * The session component which provides the relations between symbols,
+ * such as the [containing declaration][containingDeclaration] of a symbol, the overridden members, and the inheritors.
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,

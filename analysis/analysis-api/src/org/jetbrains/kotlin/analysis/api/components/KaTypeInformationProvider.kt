@@ -13,6 +13,10 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.name.ClassId
 
+/**
+ * The session component which provides information about types,
+ * such as whether a type [is denotable][isDenotable] or [is a function type][isFunctionType].
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -799,6 +803,9 @@ public object KaStandardTypeClassIds {
     public val PRIMITIVES: Set<ClassId> get() = org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds.PRIMITIVES
 }
 
+/**
+ * The [ClassId]s of the standard library types.
+ */
 @Deprecated("Use `KaStandardTypeClassIds` instead", ReplaceWith("KaStandardTypeClassIds"), level = DeprecationLevel.HIDDEN)
 @Suppress("DEPRECATION_ERROR")
 public object DefaultTypeClassIds {

@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypeArgumentWithVariance
 import org.jetbrains.kotlin.analysis.api.types.KaTypeProjection
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaTypeProjection], i.e., a type argument with its variance.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaTypeProjectionRenderer {

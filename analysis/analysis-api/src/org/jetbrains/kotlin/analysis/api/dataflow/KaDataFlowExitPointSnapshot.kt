@@ -11,6 +11,10 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtReturnExpression
 
+/**
+ * A snapshot of the exit points of a list of statements:
+ * the default expression, the valued return expressions, the jumps, and the reassigned local variables.
+ */
 @KaNonPublicApi
 public class KaDataFlowExitPointSnapshot(
     /**

@@ -15,6 +15,9 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.types.Variance
 
+/**
+ * Renders the type parameters of a declaration and their bounds.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaTypeParametersRenderer {
@@ -49,6 +52,9 @@ public interface KaTypeParametersRenderer {
         ) {}
     }
 
+    /**
+     * Renders the type parameters without their bounds.
+     */
     @KaExperimentalApi
     public object WITHOUT_BOUNDS : KaTypeParametersRenderer {
         override fun renderTypeParameters(

@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypeParameterType
 import org.jetbrains.kotlin.analysis.api.types.isMarkedNullable
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaTypeParameterType].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaTypeParameterTypeRenderer {

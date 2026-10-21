@@ -19,6 +19,9 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.analysis.utils.printer.prettyPrintWithSettingsFrom
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders the body of a classifier.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaClassifierBodyRenderer {
@@ -66,6 +69,9 @@ public interface KaClassifierBodyRenderer {
     }
 }
 
+/**
+ * A [KaClassifierBodyRenderer] which renders the members of the classifier inside braces.
+ */
 @KaSpi
 @KaExperimentalApi
 public abstract class KaClassifierBodyWithMembersRenderer : KaClassifierBodyRenderer {

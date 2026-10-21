@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 import org.jetbrains.kotlin.analysis.api.types.isMarkedNullable
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaUsualClassType].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaUsualClassTypeRenderer {

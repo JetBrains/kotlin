@@ -15,6 +15,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 
+/**
+ * Renders the signature of a callable: its keyword, receiver, name, parameters, and return type.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaCallableSignatureRenderer {

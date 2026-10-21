@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.types.KaErrorType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaErrorType].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaErrorTypeRenderer {

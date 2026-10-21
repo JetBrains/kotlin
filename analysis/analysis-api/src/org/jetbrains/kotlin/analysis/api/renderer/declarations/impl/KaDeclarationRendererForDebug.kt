@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderers.callabl
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderers.classifiers.KaSingleTypeParameterSymbolRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.types.impl.KaTypeRendererForDebug
 
+/**
+ * The [KaDeclarationRenderer]s used for debug output and test data.
+ */
 @KaExperimentalApi
 public object KaDeclarationRendererForDebug {
     public val WITH_QUALIFIED_NAMES: KaDeclarationRenderer = KaDeclarationRendererForSource.WITH_QUALIFIED_NAMES.with {

@@ -20,6 +20,9 @@ import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 
+/**
+ * The session component which creates [KaCompletionExtensionCandidateChecker]s for code completion.
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -58,6 +61,9 @@ public interface KaCompletionCandidateChecker : KaLifetimeOwner {
     ): KaCompletionExtensionCandidateChecker
 }
 
+/**
+ * Checks whether extension callables are applicable as completion candidates at the position the checker was created for.
+ */
 @KaIdeApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompletionExtensionCandidateChecker : KaLifetimeOwner {

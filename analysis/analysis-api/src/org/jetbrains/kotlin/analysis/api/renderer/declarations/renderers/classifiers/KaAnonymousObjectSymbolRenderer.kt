@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaAnonymousObjectSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaAnonymousObjectSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaAnonymousObjectSymbolRenderer {

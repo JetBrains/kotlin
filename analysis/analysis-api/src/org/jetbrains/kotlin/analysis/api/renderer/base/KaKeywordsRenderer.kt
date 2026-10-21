@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.modifiers.rendere
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 
+/**
+ * Renders keywords through the [keyword renderer][keywordRenderer], skipping the ones rejected by the [keyword filter][keywordFilter].
+ */
 @KaExperimentalApi
 public class KaKeywordsRenderer private constructor(
     public val keywordRenderer: KaKeywordRenderer,

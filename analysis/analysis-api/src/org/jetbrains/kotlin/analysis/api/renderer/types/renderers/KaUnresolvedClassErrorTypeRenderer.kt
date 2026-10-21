@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.types.KaClassErrorType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaClassErrorType], i.e., the error type of an unresolved class.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaUnresolvedClassErrorTypeRenderer {

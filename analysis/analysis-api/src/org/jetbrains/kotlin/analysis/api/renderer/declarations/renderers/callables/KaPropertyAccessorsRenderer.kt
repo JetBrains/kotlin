@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySetterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the accessors of a property.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaPropertyAccessorsRenderer {

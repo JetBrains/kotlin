@@ -16,6 +16,9 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.render
 
+/**
+ * Renders a [KaConstructorSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaConstructorSymbolRenderer {

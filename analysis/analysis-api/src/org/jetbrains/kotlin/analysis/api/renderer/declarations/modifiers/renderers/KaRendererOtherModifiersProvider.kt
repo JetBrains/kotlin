@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.types.Variance
 
+/**
+ * Provides the modifiers other than modality and visibility (`override`, `inline`, `suspend`, and so on) to render for a declaration.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererOtherModifiersProvider {

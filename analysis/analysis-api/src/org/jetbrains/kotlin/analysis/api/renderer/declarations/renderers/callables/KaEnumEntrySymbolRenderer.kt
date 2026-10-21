@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderAnnotations
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaEnumEntrySymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaEnumEntrySymbolRenderer {

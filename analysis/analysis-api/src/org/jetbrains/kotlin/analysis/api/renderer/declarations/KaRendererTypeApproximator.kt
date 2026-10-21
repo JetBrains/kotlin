@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.types.approximateToDenotableSupertypeOr
 import org.jetbrains.kotlin.analysis.api.types.augmentedByWarningLevelAnnotations
 import org.jetbrains.kotlin.types.Variance
 
+/**
+ * Approximates types before rendering, for example to denotable types.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererTypeApproximator {

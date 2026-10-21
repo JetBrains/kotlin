@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaNamedFunctionSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaNamedFunctionSymbolRenderer {

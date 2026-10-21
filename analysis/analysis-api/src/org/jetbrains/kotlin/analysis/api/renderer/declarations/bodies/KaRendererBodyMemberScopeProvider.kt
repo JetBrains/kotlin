@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 
+/**
+ * Provides the members rendered in the body of a declaration container.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererBodyMemberScopeProvider {

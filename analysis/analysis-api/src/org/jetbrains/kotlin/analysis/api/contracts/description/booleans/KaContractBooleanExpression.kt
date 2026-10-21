@@ -26,6 +26,9 @@ public sealed interface KaContractBooleanExpression : KaLifetimeOwner
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaContractBooleanValueParameterExpression : KaContractBooleanExpression {
+    /**
+     * The parameter whose boolean value the expression refers to.
+     */
     public val parameterSymbol: KaContractParameterValue
 }
 

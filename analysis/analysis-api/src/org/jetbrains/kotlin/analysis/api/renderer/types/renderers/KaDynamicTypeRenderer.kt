@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaDynamicType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaDynamicType].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaDynamicTypeRenderer {

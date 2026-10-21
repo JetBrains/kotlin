@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaVariableSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the initializer of a variable.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaVariableInitializerRenderer {

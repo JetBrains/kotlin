@@ -42,12 +42,18 @@ public abstract class KaLifetimeToken {
     public abstract fun getInaccessibilityReason(): String
 }
 
+/**
+ * Throws if the token is no longer [valid][assertIsValid] or not [accessible][assertIsAccessible].
+ */
 @Suppress("NOTHING_TO_INLINE")
 public inline fun KaLifetimeToken.assertIsValidAndAccessible() {
     assertIsValid()
     assertIsAccessible()
 }
 
+/**
+ * Throws [KaInvalidLifetimeOwnerAccessException] if the token is no longer [valid][KaLifetimeToken.isValid].
+ */
 @OptIn(KaImplementationDetail::class)
 @Suppress("NOTHING_TO_INLINE")
 public inline fun KaLifetimeToken.assertIsValid() {
@@ -56,6 +62,10 @@ public inline fun KaLifetimeToken.assertIsValid() {
     }
 }
 
+/**
+ * Throws [KaInaccessibleLifetimeOwnerAccessException]
+ * if the token is not [accessible][KaLifetimeToken.isAccessible] in the current context.
+ */
 @OptIn(KaImplementationDetail::class)
 @Suppress("NOTHING_TO_INLINE")
 public inline fun KaLifetimeToken.assertIsAccessible() {

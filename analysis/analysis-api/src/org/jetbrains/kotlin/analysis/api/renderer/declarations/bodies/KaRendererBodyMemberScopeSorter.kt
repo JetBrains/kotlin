@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 
+/**
+ * Sorts the members rendered in the body of a declaration container.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererBodyMemberScopeSorter {

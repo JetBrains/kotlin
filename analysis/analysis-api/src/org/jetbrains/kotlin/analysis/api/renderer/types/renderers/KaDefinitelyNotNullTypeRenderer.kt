@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaDefinitelyNotNullType
 import org.jetbrains.kotlin.analysis.api.types.builtinTypes
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaDefinitelyNotNullType].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaDefinitelyNotNullTypeRenderer {

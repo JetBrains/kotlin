@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.render
 
+/**
+ * Renders a name within a type, such as the name of a class or a type parameter.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaTypeNameRenderer {

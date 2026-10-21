@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 
+/**
+ * Renders the modifiers of a declaration as a list.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaModifierListRenderer {

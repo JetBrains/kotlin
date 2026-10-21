@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 
+/**
+ * Decides which type parameters are rendered.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaTypeParameterRendererFilter {

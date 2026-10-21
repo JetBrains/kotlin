@@ -11,6 +11,9 @@ import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertyAccessorSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the body of a property accessor.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaPropertyAccessorBodyRenderer {

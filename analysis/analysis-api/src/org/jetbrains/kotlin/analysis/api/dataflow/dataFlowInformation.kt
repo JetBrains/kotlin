@@ -44,6 +44,9 @@ public val KtExpression.implicitReceiverSmartCasts: Collection<KaImplicitReceive
         return internals.dataFlowProvider.implicitReceiverSmartCasts(this)
     }
 
+/**
+ * Computes the [exit point snapshot][KaDataFlowExitPointSnapshot] of the given [statements].
+ */
 @KaNonPublicApi
 context(session: KaSession)
 public fun computeExitPointSnapshot(statements: List<KtExpression>): KaDataFlowExitPointSnapshot {

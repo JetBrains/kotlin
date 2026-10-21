@@ -20,6 +20,9 @@ import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import java.util.*
 
+/**
+ * The session component which provides the [scopes][KaScope] of declaration containers, types, files, and positions.
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -653,6 +656,9 @@ public interface KaImplicitReceiver : KaScopeImplicitReceiverValue {
     public val label: String?
 }
 
+/**
+ * The kind of a scope in the scope tower of a position, together with its [index in the tower][indexInTower].
+ */
 public sealed interface KaScopeKind {
     /**
      * An index in the scope tower. The lower the index, the closer the scope is to the context position.
@@ -737,6 +743,9 @@ public sealed interface KaScopeKind {
     public interface ScriptMemberScope : NonLocalScope
 }
 
+/**
+ * The default implementations of the [KaScopeKind]s.
+ */
 @KaIdeApi
 @OptIn(KaImplementationDetail::class)
 public object KaScopeKinds {
@@ -787,6 +796,9 @@ public interface KaScopeWithKind : KaLifetimeOwner {
     public val kind: KaScopeKind
 }
 
+/**
+ * The default implementation of [KaScopeWithKind].
+ */
 @KaIdeApi
 @OptIn(KaImplementationDetail::class)
 public class KaScopeWithKindImpl(

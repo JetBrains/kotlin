@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaPropertyGetterSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaPropertyGetterSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaPropertyGetterSymbolRenderer {

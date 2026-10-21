@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaTypeAliasSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaTypeAliasSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaTypeAliasSymbolRenderer {

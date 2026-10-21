@@ -17,6 +17,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaNamedClassSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaNamedClassSymbolRenderer {

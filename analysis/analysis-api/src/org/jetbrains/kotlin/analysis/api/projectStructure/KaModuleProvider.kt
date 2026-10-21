@@ -10,6 +10,9 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 
+/**
+ * The project service which determines the [module][KaModule] an element belongs to.
+ */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaModuleProvider {
     /**

@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
 import org.jetbrains.kotlin.analysis.api.types.KaCapturedType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaCapturedType].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaCapturedTypeRenderer {

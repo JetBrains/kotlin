@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRend
 import org.jetbrains.kotlin.analysis.api.symbols.KaSamConstructorSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaSamConstructorSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaSamConstructorSymbolRenderer {

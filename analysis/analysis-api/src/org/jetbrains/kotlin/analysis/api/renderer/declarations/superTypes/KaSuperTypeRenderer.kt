@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.types.Variance
 
+/**
+ * Renders a single supertype of a class.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaSuperTypeRenderer {

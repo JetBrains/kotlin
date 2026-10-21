@@ -16,6 +16,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.classId
 import org.jetbrains.kotlin.name.StandardClassIds
 
+/**
+ * Decides which supertypes are rendered.
+ */
 @KaSpi
 @KaExperimentalApi
 public fun interface KaSuperTypesFilter {

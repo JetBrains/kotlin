@@ -21,6 +21,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypeProjection
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.types.Variance
 
+/**
+ * The session component which [builds][buildClassType] types from class IDs, symbols, and other types.
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -110,6 +113,9 @@ public interface KaTypeCreator : KaLifetimeOwner {
     public fun buildStarTypeProjection(): KaStarTypeProjection
 }
 
+/**
+ * The base interface of the builders which configure the types created by [KaTypeCreator].
+ */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
     level = DeprecationLevel.WARNING,

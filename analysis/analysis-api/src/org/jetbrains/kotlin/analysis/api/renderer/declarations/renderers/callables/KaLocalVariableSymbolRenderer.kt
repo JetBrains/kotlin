@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaLocalVariableSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Renders a [KaLocalVariableSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaLocalVariableSymbolRenderer {

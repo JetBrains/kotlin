@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.expandedSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the constructor call arguments of a supertype, if any.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaSuperTypesCallArgumentsRenderer {

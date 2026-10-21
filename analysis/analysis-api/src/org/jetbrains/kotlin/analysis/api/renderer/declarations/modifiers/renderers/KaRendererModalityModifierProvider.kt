@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 
+/**
+ * Provides the modality modifier (`abstract`, `open`, `final`, or `sealed`) to render for a declaration, if any.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererModalityModifierProvider {

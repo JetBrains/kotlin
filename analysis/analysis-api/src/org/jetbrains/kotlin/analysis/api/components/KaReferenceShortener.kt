@@ -24,6 +24,10 @@ import org.jetbrains.kotlin.kdoc.psi.impl.KDocName
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.*
 
+/**
+ * The session component which [collects][collectPossibleReferenceShortenings] the references of a file
+ * that can be shortened, if necessary by adding imports.
+ */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
     level = DeprecationLevel.WARNING,
@@ -91,6 +95,11 @@ public interface KaReferenceShortener : KaLifetimeOwner {
 }
 
 /**
+ * Options which enable additional kinds of shortening
+ * in [collectPossibleReferenceShortenings][KaReferenceShortener.collectPossibleReferenceShortenings],
+ * such as the removal of redundant `this` qualifiers.
+ * All of them are disabled in [DEFAULT] and enabled in [ALL_ENABLED].
+ *
  * @property removeThis If set to `true`, reference shortener will detect redundant `this` qualifiers
  * and will collect them to [ShortenCommand.listOfQualifierToShortenInfo].
  *
@@ -123,6 +132,9 @@ public data class ShortenOptions(
     }
 }
 
+/**
+ * How a reference should be shortened: not at all, only if its target is already imported, or by adding an import or a star import.
+ */
 @KaIdeApi
 public enum class ShortenStrategy {
     /** Skip shortening references to this symbol. */
@@ -240,6 +252,10 @@ public data class ThisLabelToShortenInfo(
     val labelToShorten: SmartPsiElementPointer<KtThisExpression>,
 )
 
+/**
+ * The result of [collectPossibleReferenceShortenings][KaReferenceShortener.collectPossibleReferenceShortenings]:
+ * the imports to add to the [target file][targetFile] and the references to shorten in it.
+ */
 @KaIdeApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface ShortenCommand {

@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRend
 import org.jetbrains.kotlin.analysis.api.symbols.KaScriptSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders a [KaScriptSymbol].
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaScriptSymbolRenderer {

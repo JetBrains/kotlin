@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotated
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 
+/**
+ * Decides which keywords are rendered.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaRendererKeywordFilter {

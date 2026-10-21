@@ -11,6 +11,9 @@ import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
+/**
+ * Renders the body of a function-like declaration.
+ */
 @KaSpi
 @KaExperimentalApi
 public interface KaFunctionLikeBodyRenderer {
