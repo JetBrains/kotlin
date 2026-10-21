@@ -21,20 +21,10 @@ import org.jetbrains.kotlin.buildtools.api.js.JsIncrementalCompilationConfigurat
 import org.jetbrains.kotlin.buildtools.api.js.JsSnapshotBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.internal.*
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.BACKUP_CLASSES
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.KEEP_IC_CACHES_IN_MEMORY
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.MODULE_BUILD_DIR
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.OUTPUT_DIRS
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.ROOT_PROJECT_DIR
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.TRACK_CONFIGURATION_INPUTS
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM
 import org.jetbrains.kotlin.buildtools.internal.arguments.CompilerPhase
 import org.jetbrains.kotlin.buildtools.internal.arguments.JsArgumentsImpl
 import org.jetbrains.kotlin.buildtools.internal.arguments.absolutePathStringOrThrow
 import org.jetbrains.kotlin.buildtools.internal.js.JsHistoryBasedIncrementalCompilationConfigurationImpl
-import org.jetbrains.kotlin.buildtools.internal.js.JsHistoryBasedIncrementalCompilationConfigurationImpl.Companion.HISTORY_FILE_DIR
-import org.jetbrains.kotlin.buildtools.internal.js.JsHistoryBasedIncrementalCompilationConfigurationImpl.Companion.ROOT_PROJECT_BUILD_DIR
 import org.jetbrains.kotlin.buildtools.internal.js.JsSnapshotBasedIncrementalCompilationConfigurationImpl
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
 import org.jetbrains.kotlin.cli.common.CLICompiler
@@ -88,7 +78,9 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
         sourcesChanges: SourcesChanges,
         modulesInformation: List<IncrementalModule>,
     ): JsHistoryBasedIncrementalCompilationConfiguration.Builder {
-        return JsHistoryBasedIncrementalCompilationConfigurationImpl(rootProjectDir, workingDirectory, sourcesChanges, modulesInformation)
+        return JsHistoryBasedIncrementalCompilationConfigurationImpl(workingDirectory, sourcesChanges, modulesInformation).also {
+            it.rootProjectDir = rootProjectDir
+        }
     }
 
     override fun snapshotBasedIcConfigurationBuilder(
@@ -125,7 +117,7 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
     class Option<V>(id: String, default: V) : BaseOptionWithDefault<V>(id, defaultValue = default)
 
     override fun getRootProjectDir(): Path? {
-        return (get(INCREMENTAL_COMPILATION) as? BaseIncrementalCompilationConfigurationImpl)?.get(ROOT_PROJECT_DIR)
+        return (get(INCREMENTAL_COMPILATION) as? BaseIncrementalCompilationConfigurationImpl)?.rootProjectDir
     }
 
     override val compilerPhase: CompilerPhase get() = CompilerPhase.KLIB_COMPILATION
@@ -157,16 +149,16 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
                     reportCategories = reportCategories,
                     reportSeverity = reportSeverity,
                     requestedCompilationResults = requestedCompilationResults,
-                    outputFiles = aggregatedIcConfiguration[OUTPUT_DIRS]?.map { it.toFile() },
+                    outputFiles = aggregatedIcConfiguration.outputDirs?.map { it.toFile() },
                     multiModuleICSettings = MultiModuleICSettings(
                         aggregatedIcConfiguration.historyFile.toFile(),
                         false
                     ),
                     modulesInfo = aggregatedIcConfiguration.modulesInformation.toIncrementalModuleInfo(
-                        aggregatedIcConfiguration[ROOT_PROJECT_BUILD_DIR]
+                        aggregatedIcConfiguration.rootProjectBuildDir
                     ),
-                    rootProjectDir = aggregatedIcConfiguration[ROOT_PROJECT_DIR]?.toFile(),
-                    buildDir = aggregatedIcConfiguration[MODULE_BUILD_DIR]?.toFile(),
+                    rootProjectDir = aggregatedIcConfiguration.rootProjectDir?.toFile(),
+                    buildDir = aggregatedIcConfiguration.moduleBuildDir?.toFile(),
                     icFeatures = aggregatedIcConfiguration.extractIncrementalCompilationFeatures(),
                     useJvmFirRunner = false,
                     configurationInputs = makeConfigurationInputs(aggregatedIcConfiguration)
@@ -182,11 +174,11 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
                     reportCategories = reportCategories,
                     reportSeverity = reportSeverity,
                     requestedCompilationResults = requestedCompilationResults,
-                    outputFiles = aggregatedIcConfiguration[OUTPUT_DIRS]?.map { it.toFile() },
+                    outputFiles = aggregatedIcConfiguration.outputDirs?.map { it.toFile() },
                     multiModuleICSettings = null,
                     modulesInfo = null,
-                    rootProjectDir = aggregatedIcConfiguration[ROOT_PROJECT_DIR]?.toFile(),
-                    buildDir = aggregatedIcConfiguration[MODULE_BUILD_DIR]?.toFile(),
+                    rootProjectDir = aggregatedIcConfiguration.rootProjectDir?.toFile(),
+                    buildDir = aggregatedIcConfiguration.moduleBuildDir?.toFile(),
                     icFeatures = aggregatedIcConfiguration.extractIncrementalCompilationFeatures(),
                     useJvmFirRunner = false,
                     configurationInputs = makeConfigurationInputs(aggregatedIcConfiguration)
@@ -200,21 +192,21 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
     private fun makeConfigurationInputs(
         icConfiguration: BaseIncrementalCompilationConfigurationImpl,
     ): ConfigurationInputs? {
-        return if (icConfiguration[TRACK_CONFIGURATION_INPUTS]) {
+        return if (icConfiguration.trackConfigurationInputs) {
             ConfigurationInputs(
                 buildMap {
                     if (icConfiguration is JsHistoryBasedIncrementalCompilationConfigurationImpl) {
-                        put("rootProjectBuildDir", "${icConfiguration[ROOT_PROJECT_BUILD_DIR]}")
-                        put("historyFileDir", "${icConfiguration[HISTORY_FILE_DIR]}")
+                        put("rootProjectBuildDir", "${icConfiguration.rootProjectBuildDir}")
+                        put("historyFileDir", "${icConfiguration.historyFileDir}")
                     }
-                    put("rootProjectDir", "${icConfiguration[ROOT_PROJECT_DIR]}")
-                    put("moduleBuildDir", "${icConfiguration[MODULE_BUILD_DIR]}")
-                    put("outputDirs", "${icConfiguration[OUTPUT_DIRS]}")
+                    put("rootProjectDir", "${icConfiguration.rootProjectDir}")
+                    put("moduleBuildDir", "${icConfiguration.moduleBuildDir}")
+                    put("outputDirs", "${icConfiguration.outputDirs}")
                     put(
                         "unsafeIncrementalCompilationForMultiplatform",
-                        "${icConfiguration[UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM]}"
+                        "${icConfiguration.unsafeIncrementalCompilationForMultiplatform}"
                     )
-                    put("monotonousIncrementalCompileSetExpansion", "${icConfiguration[MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION]}")
+                    put("monotonousIncrementalCompileSetExpansion", "${icConfiguration.monotonousIncrementalCompileSetExpansion}")
                     put("kotlinVersion", compilerVersion)
                 },
                 compilerArguments.toCompilationInputs(),
@@ -257,8 +249,8 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
         requireNotNull(icConfiguration) { "Missing INCREMENTAL_COMPILATION option." }
         check(icConfiguration is BaseIncrementalCompilationConfigurationImpl) { unexpectedIcConfigurationMessage(icConfiguration) }
 
-        val projectDir = icConfiguration[ROOT_PROJECT_DIR]?.toFile()
-        val buildDir = icConfiguration[MODULE_BUILD_DIR]?.toFile()
+        val projectDir = icConfiguration.rootProjectDir?.toFile()
+        val buildDir = icConfiguration.moduleBuildDir?.toFile()
 
         @Suppress("DEPRECATION")
         check(
@@ -289,9 +281,9 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
                     buildReporter,
                     icConfiguration.historyFile.toFile(),
                     ModulesApiHistoryJs(
-                        (icConfiguration[ROOT_PROJECT_DIR] ?: icConfiguration.workingDirectory).toFile(),
+                        (icConfiguration.rootProjectDir ?: icConfiguration.workingDirectory).toFile(),
                         icConfiguration.modulesInformation.toIncrementalModuleInfo(
-                            icConfiguration[ROOT_PROJECT_BUILD_DIR]
+                            icConfiguration.rootProjectBuildDir
                         )
                     ),
                     icFeatures,
@@ -345,10 +337,10 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
     private fun BaseIncrementalCompilationConfigurationImpl.extractIncrementalCompilationFeatures(): IncrementalCompilationFeatures {
         return IncrementalCompilationFeatures(
             usePreciseJavaTracking = false,
-            preciseCompilationResultsBackup = this[BACKUP_CLASSES],
-            keepIncrementalCompilationCachesInMemory = this[KEEP_IC_CACHES_IN_MEMORY],
-            enableUnsafeIncrementalCompilationForMultiplatform = this[UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM],
-            enableMonotonousIncrementalCompileSetExpansion = this[MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION],
+            preciseCompilationResultsBackup = this.backupClasses,
+            keepIncrementalCompilationCachesInMemory = this.keepIcCachesInMemory,
+            enableUnsafeIncrementalCompilationForMultiplatform = this.unsafeIncrementalCompilationForMultiplatform,
+            enableMonotonousIncrementalCompileSetExpansion = this.monotonousIncrementalCompileSetExpansion,
             enableErrorRecoveryRound = false,
         )
     }

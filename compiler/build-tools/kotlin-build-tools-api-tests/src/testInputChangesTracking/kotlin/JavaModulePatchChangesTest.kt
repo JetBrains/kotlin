@@ -126,7 +126,7 @@ class JavaModulePatchChangesTest : BaseCompilationTest() {
         replaceFileWithVersion("patch/lib/internal/A.kt", "modified")
         compile {
             assertLogDoesNotContainPatterns(
-                expectedLogLevelForRebuildReason(strategyConfig),
+                contextOf<ScenarioModule>().expectedLogLevelForRebuildReason(strategyConfig),
                 ".*Non-incremental compilation will be performed.*".toRegex(),
             )
             assertCompiledSources("patch/lib/internal/A.kt")
@@ -138,7 +138,7 @@ class JavaModulePatchChangesTest : BaseCompilationTest() {
         compile {
             expectFail()
             assertLogContainsPatterns(
-                expectedLogLevelForRebuildReason(strategyConfig),
+                contextOf<ScenarioModule>().expectedLogLevelForRebuildReason(strategyConfig),
                 ".*Non-incremental compilation will be performed: ${BuildAttribute.JAVA_MODULE_PATCH_CHANGED.readableString}".toRegex(),
             )
             // C.kt is compiled in the unnamed module, as in a clean build.
@@ -155,7 +155,7 @@ class JavaModulePatchChangesTest : BaseCompilationTest() {
         compile {
             val reason = BuildAttribute.JAVA_MODULE_PATCH_WITH_SOURCES_OUTSIDE.readableString
             assertLogContainsPatterns(
-                expectedLogLevelForRebuildReason(strategyConfig),
+                contextOf<ScenarioModule>().expectedLogLevelForRebuildReason(strategyConfig),
                 ".*Non-incremental compilation will be performed: $reason".toRegex(),
             )
             // C.kt uses lib.internal, which only the members of lib can access.

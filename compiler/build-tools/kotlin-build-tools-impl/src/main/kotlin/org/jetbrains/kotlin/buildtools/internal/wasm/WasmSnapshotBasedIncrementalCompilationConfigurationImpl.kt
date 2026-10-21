@@ -5,20 +5,15 @@
 
 package org.jetbrains.kotlin.buildtools.internal.wasm
 
+import kotlinx.serialization.Serializable
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmSnapshotBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.internal.DeepCopyable
-import org.jetbrains.kotlin.buildtools.internal.Options
-import org.jetbrains.kotlin.buildtools.internal.initializeOptions
 import org.jetbrains.kotlin.buildtools.internal.klib.KlibSnapshotBasedIncrementalCompilationConfigurationImpl
 import java.nio.file.Path
 
-internal class WasmSnapshotBasedIncrementalCompilationConfigurationImpl private constructor(
-    workingDirectory: Path,
-    sourcesChanges: SourcesChanges,
-    dependenciesSnapshotFiles: List<Path>,
-    options: Options,
-) : KlibSnapshotBasedIncrementalCompilationConfigurationImpl(workingDirectory, sourcesChanges, dependenciesSnapshotFiles, options),
+@Serializable
+internal class WasmSnapshotBasedIncrementalCompilationConfigurationImpl : KlibSnapshotBasedIncrementalCompilationConfigurationImpl,
     WasmSnapshotBasedIncrementalCompilationConfiguration,
     WasmSnapshotBasedIncrementalCompilationConfiguration.Builder,
     DeepCopyable<WasmSnapshotBasedIncrementalCompilationConfigurationImpl> {
@@ -27,24 +22,18 @@ internal class WasmSnapshotBasedIncrementalCompilationConfigurationImpl private 
         workingDirectory: Path,
         sourcesChanges: SourcesChanges,
         dependenciesSnapshotFiles: List<Path>,
-    ) : this(
+    ) : super(
         workingDirectory,
         sourcesChanges,
         dependenciesSnapshotFiles,
-        Options(WasmSnapshotBasedIncrementalCompilationConfiguration::class)
-    ) {
-        initializeOptions(this::class, options)
-    }
+    )
+
+    private constructor(other: WasmSnapshotBasedIncrementalCompilationConfigurationImpl) : super(other)
 
     override fun build(): WasmSnapshotBasedIncrementalCompilationConfiguration = deepCopy()
 
     override fun toBuilder(): WasmSnapshotBasedIncrementalCompilationConfiguration.Builder = deepCopy()
 
     override fun deepCopy(): WasmSnapshotBasedIncrementalCompilationConfigurationImpl =
-        WasmSnapshotBasedIncrementalCompilationConfigurationImpl(
-            workingDirectory,
-            sourcesChanges,
-            dependenciesSnapshotFiles.toList(),
-            options.deepCopy()
-        )
+        WasmSnapshotBasedIncrementalCompilationConfigurationImpl(this)
 }
