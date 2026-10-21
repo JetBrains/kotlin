@@ -20,15 +20,16 @@ import org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmTarget
 import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogDoesNotContainPatterns
+import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.expectedLogLevelForRebuildReason
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.AbstractProject
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaV2StrategyAgnosticCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaV2StrategyAndPlatformAgnosticCompilationTest
-import org.jetbrains.kotlin.buildtools.tests.compilation.model.JvmProject
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.LogLevel
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.MetadataProject
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.ProjectCreator
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.jvmProject
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.DisplayName
 
@@ -46,7 +47,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 icOptionsConfigAction = { it[TRACK_CONFIGURATION_INPUTS] = true },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.UNKNOWN_CHANGES_IN_GRADLE_INPUTS.readableString}".toRegex(),
                 )
             }
@@ -70,7 +71,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -93,7 +94,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 compilationConfigAction = { it.compilerArguments[JvmCompilerArguments.JVM_TARGET] = JvmTarget.JVM_11 },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.COMPILER_ARGS_CHANGED.readableString}".toRegex(),
                 )
             }
@@ -117,7 +118,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 compilationConfigAction = { it.compilerArguments[JvmCompilerArguments.JVM_TARGET] = JvmTarget.JVM_17 },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.COMPILER_ARGS_CHANGED.readableString}".toRegex(),
                 )
             }
@@ -173,7 +174,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 compilationConfigAction = { it.compilerArguments[argument] = listOf(changedValue) },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.COMPILER_ARGS_CHANGED.readableString}".toRegex(),
                 )
             }
@@ -197,7 +198,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 icOptionsConfigAction = { it[TRACK_CONFIGURATION_INPUTS] = true },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.COMPILER_ARGS_CHANGED.readableString}".toRegex(),
                 )
             }
@@ -222,7 +223,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -248,7 +249,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -273,7 +274,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -300,7 +301,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.INCREMENTAL_COMPILATION_CONFIGURATION_CHANGED.readableString}".toRegex(),
                 )
             }
@@ -330,7 +331,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.INCREMENTAL_COMPILATION_CONFIGURATION_CHANGED.readableString}".toRegex(),
                 )
             }
@@ -357,7 +358,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 icOptionsConfigAction = { it[TRACK_CONFIGURATION_INPUTS] = true },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.INCREMENTAL_COMPILATION_CONFIGURATION_CHANGED.readableString}".toRegex(),
                 )
             }
@@ -384,7 +385,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -414,7 +415,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -441,7 +442,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -472,7 +473,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 compilationConfigAction = { it.compilerArguments[JvmCompilerArguments.JVM_TARGET] = JvmTarget.JVM_17 },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.INCREMENTAL_COMPILATION_CONFIGURATION_CHANGED.readableString}".toRegex()
                 )
             }
@@ -503,7 +504,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -529,7 +530,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -555,7 +556,7 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
             ) {
                 assertLogContainsPatterns(LogLevel.DEBUG, ".*Incremental compilation completed".toRegex())
                 assertLogDoesNotContainPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed.*".toRegex(),
                 )
             }
@@ -585,15 +586,12 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
                 },
             ) {
                 assertLogContainsPatterns(
-                    expectedLogLevel(),
+                    expectedLogLevelForRebuildReason(kotlinToolchain to defaultStrategyConfig),
                     ".*Non-incremental compilation will be performed: ${BuildAttribute.UNKNOWN_CHANGES_IN_GRADLE_INPUTS.readableString}".toRegex(),
                 )
             }
         }
     }
-
-    private fun AbstractProject<*, *, *>.expectedLogLevel(): LogLevel =
-        if (defaultStrategyConfig is ExecutionPolicy.WithDaemon && this !is JvmProject) LogLevel.DEBUG else LogLevel.INFO // TODO: KT-85024
 
     private fun AbstractProject<*, *, *>.assumeNotMetadata() {
         assumeFalse(this is MetadataProject)
