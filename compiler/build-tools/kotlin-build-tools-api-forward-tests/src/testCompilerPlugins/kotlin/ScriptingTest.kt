@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.buildtools.forward.tests.compilation
 
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
-import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.Companion.COMPILER_PLUGINS
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain.Companion.jvm
@@ -20,7 +19,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.assertThrows
 import java.nio.file.Paths
 import kotlin.io.path.copyToRecursively
 import kotlin.io.path.createDirectories
@@ -185,22 +183,6 @@ class ScriptingTest : BaseCompilationTest() {
         val result = executeDiscovery(strategyConfig, listOf(workingDirectory))
 
         assertTrue(result.isEmpty(), "Expected empty list when class is missing")
-    }
-
-    // TODO: Remove this test and add daemon execution support when KT-84096 is implemented
-    @BtaVersionsOnlyCompilationTest
-    @DisplayName("Script extension discovery fails with daemon execution policy")
-    fun discoverScriptExtensionsFailsWithDaemon(toolchain: KotlinToolchains) {
-        val classpath = listOf(workingDirectory.resolve("greet-script-template"))
-        val operation = toolchain.jvm.discoverScriptExtensionsOperationBuilder(classpath).build()
-        val daemonPolicy = toolchain.daemonExecutionPolicyBuilder().build()
-
-        val exception = assertThrows<IllegalStateException> {
-            toolchain.createBuildSession().use { session ->
-                session.executeOperation(operation, daemonPolicy, TestKotlinLogger())
-            }
-        }
-        assertEquals("Only in-process execution policy is supported for this operation.", exception.message)
     }
 
     private fun assumeInProcess(strategyConfig: CompilerExecutionStrategyConfiguration) {
