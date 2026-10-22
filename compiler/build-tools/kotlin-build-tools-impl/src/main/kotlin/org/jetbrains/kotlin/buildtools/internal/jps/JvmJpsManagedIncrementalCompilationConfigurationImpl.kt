@@ -3,23 +3,32 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(InternalBuildToolsApi::class)
+
 package org.jetbrains.kotlin.buildtools.internal.jps
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import org.jetbrains.kotlin.buildtools.api.DelicateBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.KotlinLogger
 import org.jetbrains.kotlin.buildtools.api.jps.InternalBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.jps.jvm.JvmJpsManagedIncrementalCompilationConfiguration
+import org.jetbrains.kotlin.buildtools.api.jps.jvm.incremental.CompilerIncrementalCache
 import org.jetbrains.kotlin.buildtools.api.jps.jvm.incremental.CompilerIncrementalCompilationComponents
+import org.jetbrains.kotlin.buildtools.api.jps.jvm.incremental.CompilerTargetId
 import org.jetbrains.kotlin.buildtools.api.jps.jvm.incremental.trackers.*
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.trackers.CompilerLookupTracker
 import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.buildtools.internal.cri.CompilerReferenceIndexCollector
-import org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl.Companion.ENUM_WHEN_TRACKER
-import org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl.Companion.FILE_MAPPING_TRACKER
-import org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl.Companion.IMPORT_TRACKER
-import org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl.Companion.INLINE_CONST_TRACKER
-import org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl.Companion.LOOKUP_TRACKER
+import org.jetbrains.kotlin.buildtools.internal.daemon.EnumWhenVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.FileMappingVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.ImportVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.InlineConstVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.LookupMessageVisitor
+import org.jetbrains.kotlin.buildtools.internal.daemon.cast
+import org.jetbrains.kotlin.buildtools.internal.daemon.throwPropertyNotFound
+import org.jetbrains.kotlin.buildtools.internal.jps.incremental.CompilerIncrementalCompilationComponentsAdapter
 import org.jetbrains.kotlin.buildtools.internal.jps.incremental.IncrementalCompilationComponentsAdapter
 import org.jetbrains.kotlin.buildtools.internal.jps.incremental.trackers.*
 import org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl
@@ -28,11 +37,17 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.daemon.common.CompilationOptions
 import org.jetbrains.kotlin.daemon.common.CompileService
+import org.jetbrains.kotlin.daemon.common.CompilerCallbackServicesFacade
 import org.jetbrains.kotlin.daemon.common.CompilerMode
 import org.jetbrains.kotlin.daemon.common.CompilerServicesFacadeBase
+import org.jetbrains.kotlin.daemon.common.RemoteIncrementalCompilationComponentsClient
+import org.jetbrains.kotlin.daemon.common.serialization.HasSerializationHooks
+import org.jetbrains.kotlin.daemon.common.serialization.Message
+import org.jetbrains.kotlin.daemon.common.serialization.MessageVisitor
 import org.jetbrains.kotlin.incremental.components.*
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCompilationComponents
 import org.jetbrains.kotlin.progress.CompilationCanceledStatus
+import java.nio.file.Path
 
 /**
  * Marks a client-managed incremental compilation configuration, so that it can be recognized without mentioning any
@@ -76,7 +91,7 @@ internal fun JvmClientManagedIncrementalCompilationConfiguration.createCompilerS
         "Unexpected JPS incremental compilation configuration: ${this::class}. It must be an instance of JvmJpsManagedIncrementalCompilationConfigurationImpl."
     }
 
-    val lookupTracker = this[LOOKUP_TRACKER]?.let { tracker ->
+    val lookupTracker = lookupTracker?.let { tracker ->
         if (operation.lookupTracker != null) {
             logger.warn(
                 "A lookup tracker is set both as BaseCompilationOperation.LOOKUP_TRACKER and as " +
@@ -87,16 +102,16 @@ internal fun JvmClientManagedIncrementalCompilationConfiguration.createCompilerS
 
         LookupTrackerAdapter(tracker)
     } ?: operation.lookupTracker?.let(::LookupTrackerAdapter)
-    val fileMappingTracker = this[FILE_MAPPING_TRACKER]?.let(::FileMappingTrackerAdapter)
+    val fileMappingTracker = fileMappingTracker?.let(::FileMappingTrackerAdapter)
     val compilerReferenceIndexCollector = createCompilerReferenceIndexCollector(lookupTracker, fileMappingTracker)
 
     return JpsManagedCompilerServicesWithResultsFacade(
         messageCollector,
         incrementalCompilationComponents = IncrementalCompilationComponentsAdapter(incrementalCompilationComponents),
         lookupTracker = compilerReferenceIndexCollector?.lookupTracker ?: lookupTracker,
-        inlineConstTracker = this[INLINE_CONST_TRACKER]?.let(::InlineConstTrackerAdapter),
-        enumWhenTracker = this[ENUM_WHEN_TRACKER]?.let(::EnumWhenTrackerAdapter),
-        importTracker = this[IMPORT_TRACKER]?.let(::ImportTrackerAdapter),
+        inlineConstTracker = inlineConstTracker?.let(::InlineConstTrackerAdapter),
+        enumWhenTracker = enumWhenTracker?.let(::EnumWhenTrackerAdapter),
+        importTracker = importTracker?.let(::ImportTrackerAdapter),
         icFileMappingTracker = compilerReferenceIndexCollector?.fileMappingTracker ?: fileMappingTracker,
         compilationCanceledStatus = compilationCanceledStatus,
         compilerReferenceIndexCollector = compilerReferenceIndexCollector,
@@ -115,7 +130,7 @@ internal fun JvmClientManagedIncrementalCompilationConfiguration.registerPlatfor
         IncrementalCompilationComponentsAdapter(this.incrementalCompilationComponents),
     )
 
-    val lookupTracker = this[LOOKUP_TRACKER]?.let { tracker ->
+    val lookupTracker = lookupTracker?.let { tracker ->
         if (operation.lookupTracker != null) {
             logger.warn(
                 "A lookup tracker is set both as BaseCompilationOperation.LOOKUP_TRACKER and as " +
@@ -125,7 +140,7 @@ internal fun JvmClientManagedIncrementalCompilationConfiguration.registerPlatfor
 
         LookupTrackerAdapter(tracker)
     }
-    val fileMappingTracker = this[FILE_MAPPING_TRACKER]?.let(::FileMappingTrackerAdapter)
+    val fileMappingTracker = fileMappingTracker?.let(::FileMappingTrackerAdapter)
     val compilerReferenceIndexCollector = createCompilerReferenceIndexCollector(
         lookupTracker ?: operation.lookupTracker?.let(::LookupTrackerAdapter),
         fileMappingTracker,
@@ -143,13 +158,13 @@ internal fun JvmClientManagedIncrementalCompilationConfiguration.registerPlatfor
         serviceBuilder.register(CompilerReferenceIndexCollector::class.java, collector)
     }
 
-    this[IMPORT_TRACKER]?.let { tracker ->
+    importTracker?.let { tracker ->
         serviceBuilder.register(ImportTracker::class.java, ImportTrackerAdapter(tracker))
     }
-    this[ENUM_WHEN_TRACKER]?.let { tracker ->
+    enumWhenTracker?.let { tracker ->
         serviceBuilder.register(EnumWhenTracker::class.java, EnumWhenTrackerAdapter(tracker))
     }
-    this[INLINE_CONST_TRACKER]?.let { tracker ->
+    inlineConstTracker?.let { tracker ->
         serviceBuilder.register(InlineConstTracker::class.java, InlineConstTrackerAdapter(tracker))
     }
 }
@@ -167,21 +182,69 @@ private fun createCompilerReferenceIndexCollector(
     )
 }
 
+private object CompilerIncrementalCompilationComponentsPlaceholder : CompilerIncrementalCompilationComponents {
+    override fun getIncrementalCache(target: CompilerTargetId): CompilerIncrementalCache {
+        error("Placeholder only for serialization")
+    }
+}
+
 @DelicateBuildToolsApi
 @OptIn(InternalBuildToolsApi::class)
-internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private constructor(
-    override val incrementalCompilationComponents: CompilerIncrementalCompilationComponents,
-    private val options: Options,
-) : JvmJpsManagedIncrementalCompilationConfiguration,
+@Serializable
+internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private constructor() :
+    JvmJpsManagedIncrementalCompilationConfiguration,
     JvmJpsManagedIncrementalCompilationConfiguration.Builder,
     JvmClientManagedIncrementalCompilationConfiguration,
-    DeepCopyable<JvmJpsManagedIncrementalCompilationConfigurationImpl> {
+    DeepCopyable<JvmJpsManagedIncrementalCompilationConfigurationImpl>,
+    HasSerializationHooks {
 
-    constructor(incrementalCompilationComponents: CompilerIncrementalCompilationComponents) : this(
-        incrementalCompilationComponents,
-        Options(JvmJpsManagedIncrementalCompilationConfiguration::class),
-    ) {
-        initializeOptions(this::class, options)
+    @Transient
+    override var incrementalCompilationComponents: CompilerIncrementalCompilationComponents =
+        CompilerIncrementalCompilationComponentsPlaceholder
+
+    constructor(incrementalCompilationComponents: CompilerIncrementalCompilationComponents) : this() {
+        this.incrementalCompilationComponents = incrementalCompilationComponents
+    }
+
+    private constructor(other: JvmJpsManagedIncrementalCompilationConfigurationImpl) : this(other.incrementalCompilationComponents) {
+        lookupTracker = other.lookupTracker
+        fileMappingTracker = other.fileMappingTracker
+        enumWhenTracker = other.enumWhenTracker
+        importTracker = other.importTracker
+        inlineConstTracker = other.inlineConstTracker
+    }
+
+    override fun beforeSerialization(logger: KotlinLogger): List<MessageVisitor> {
+        val messageVisitors = mutableListOf<MessageVisitor>()
+        lookupTracker?.let { messageVisitors.add(LookupMessageVisitor(it)) }
+        fileMappingTracker?.let { messageVisitors.add(FileMappingVisitor(it)) }
+        enumWhenTracker?.let { messageVisitors.add(EnumWhenVisitor(it)) }
+        importTracker?.let { messageVisitors.add(ImportVisitor(it)) }
+        inlineConstTracker?.let { messageVisitors.add(InlineConstVisitor(it)) }
+        return messageVisitors
+    }
+
+    override fun afterDeserialization(messageReporter: (Message) -> Unit, compilerFacade: CompilerServicesFacadeBase?) {
+        if (hasLookupTracker) {
+            lookupTracker = MessageReportingCompilerLookupTracker(messageReporter)
+        }
+        if (hasFileMappingTracker) {
+            fileMappingTracker = MessageReportingCompilerFileMappingTracker(messageReporter)
+        }
+        if (hasEnumWhenTracker) {
+            enumWhenTracker = MessageReportingCompilerEnumWhenTracker(messageReporter)
+        }
+        if (hasImportTracker) {
+            importTracker = MessageReportingCompilerImportTracker(messageReporter)
+        }
+        if (hasInlineConstTracker) {
+            inlineConstTracker = MessageReportingCompilerInlineConstTracker(messageReporter)
+        }
+        @Suppress("DEPRECATION")
+        if (compilerFacade is CompilerCallbackServicesFacade) {
+            incrementalCompilationComponents =
+                CompilerIncrementalCompilationComponentsAdapter(RemoteIncrementalCompilationComponentsClient(compilerFacade))
+        }
     }
 
     override fun build(): JvmJpsManagedIncrementalCompilationConfiguration = deepCopy()
@@ -189,30 +252,132 @@ internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private cons
     override fun toBuilder(): JvmJpsManagedIncrementalCompilationConfiguration.Builder = deepCopy()
 
     override fun deepCopy(): JvmJpsManagedIncrementalCompilationConfigurationImpl =
-        JvmJpsManagedIncrementalCompilationConfigurationImpl(incrementalCompilationComponents, options.deepCopy())
+        JvmJpsManagedIncrementalCompilationConfigurationImpl(this)
 
+    @Suppress("UNCHECKED_CAST")
     @UseFromImplModuleRestricted
-    override fun <V> get(key: JvmJpsManagedIncrementalCompilationConfiguration.Option<V>): V = options[key]
+    override fun <V> get(key: JvmJpsManagedIncrementalCompilationConfiguration.Option<V>): V = when (key.id) {
+        "LOOKUP_TRACKER" -> lookupTracker
+        "FILE_MAPPING_TRACKER" -> fileMappingTracker
+        "ENUM_WHEN_TRACKER" -> enumWhenTracker
+        "IMPORT_TRACKER" -> importTracker
+        "INLINE_CONST_TRACKER" -> inlineConstTracker
+        else -> throwPropertyNotFound(key.id)
+    } as V
 
     @UseFromImplModuleRestricted
     override fun <V> set(key: JvmJpsManagedIncrementalCompilationConfiguration.Option<V>, value: V) {
         checkOptionIsAvailableForVersion(key)
-        options[key] = value
+        when (key.id) {
+            "LOOKUP_TRACKER" -> lookupTracker = value.cast()
+            "FILE_MAPPING_TRACKER" -> fileMappingTracker = value.cast()
+            "ENUM_WHEN_TRACKER" -> enumWhenTracker = value.cast()
+            "IMPORT_TRACKER" -> importTracker = value.cast()
+            "INLINE_CONST_TRACKER" -> inlineConstTracker = value.cast()
+            else -> throwPropertyNotFound(key.id)
+        }
     }
 
-    operator fun <V> get(key: Option<V>): V = options[key]
+    @Transient
+    var lookupTracker: CompilerLookupTracker? = null
+        set(value) {
+            hasLookupTracker = value != null
+            field = value
+        }
 
-    class Option<V>(id: String, default: V) : BaseOptionWithDefault<V>(id, defaultValue = default)
+    private var hasLookupTracker: Boolean = false
 
-    companion object {
-        val LOOKUP_TRACKER: Option<CompilerLookupTracker?> = Option("LOOKUP_TRACKER", null)
+    @Transient
+    var fileMappingTracker: CompilerFileMappingTracker? = null
+        set(value) {
+            hasFileMappingTracker = value != null
+            field = value
+        }
 
-        val FILE_MAPPING_TRACKER: Option<CompilerFileMappingTracker?> = Option("FILE_MAPPING_TRACKER", null)
+    private var hasFileMappingTracker: Boolean = false
 
-        val ENUM_WHEN_TRACKER: Option<CompilerEnumWhenTracker?> = Option("ENUM_WHEN_TRACKER", null)
+    @Transient
+    var enumWhenTracker: CompilerEnumWhenTracker? = null
+        set(value) {
+            hasEnumWhenTracker = value != null
+            field = value
+        }
 
-        val IMPORT_TRACKER: Option<CompilerImportTracker?> = Option("IMPORT_TRACKER", null)
+    private var hasEnumWhenTracker: Boolean = false
 
-        val INLINE_CONST_TRACKER: Option<CompilerInlineConstTracker?> = Option("INLINE_CONST_TRACKER", null)
+    @Transient
+    var importTracker: CompilerImportTracker? = null
+        set(value) {
+            hasImportTracker = value != null
+            field = value
+        }
+
+    private var hasImportTracker: Boolean = false
+
+    @Transient
+    var inlineConstTracker: CompilerInlineConstTracker? = null
+        set(value) {
+            hasInlineConstTracker = value != null
+            field = value
+        }
+
+    private var hasInlineConstTracker: Boolean = false
+}
+
+private class MessageReportingCompilerFileMappingTracker(private val messageReporter: (Message) -> Unit) : CompilerFileMappingTracker {
+    override fun recordSourceFilesToOutputFileMapping(
+        sourceFilePaths: Collection<Path>,
+        outputFilePath: Path,
+    ) {
+        messageReporter(
+            Message.FileMappingTracker.RecordSourceFilesToOutputFileMapping(sourceFilePaths.toList(), outputFilePath)
+        )
+    }
+
+    override fun recordSourceReferencedByCompilerPlugin(sourceFilePath: Path) {
+        messageReporter(
+            Message.FileMappingTracker.RecordSourceReferencedByCompilerPlugin(sourceFilePath)
+        )
+    }
+
+    override fun recordOutputFileGeneratedForPlugin(outputFilePath: Path) {
+        messageReporter(
+            Message.FileMappingTracker.RecordOutputFileGeneratedForPlugin(outputFilePath)
+        )
+    }
+
+    override fun recordSourceFileGeneratedForPlugin(sourceFilePath: Path) {
+        messageReporter(
+            Message.FileMappingTracker.RecordSourceFileGeneratedForPlugin(sourceFilePath)
+        )
+    }
+}
+
+private class MessageReportingCompilerEnumWhenTracker(private val messageReporter: (Message) -> Unit) : CompilerEnumWhenTracker {
+    override fun report(whenExpressionFilePath: Path, enumClassFqName: String) {
+        messageReporter(
+            Message.EnumWhenTracker.Report(whenExpressionFilePath, enumClassFqName)
+        )
+    }
+}
+
+private class MessageReportingCompilerImportTracker(private val messageReporter: (Message) -> Unit) : CompilerImportTracker {
+    override fun report(filePath: Path, importedFqName: String) {
+        messageReporter(
+            Message.ImportTracker.Report(filePath, importedFqName)
+        )
+    }
+}
+
+private class MessageReportingCompilerInlineConstTracker(private val messageReporter: (Message) -> Unit) : CompilerInlineConstTracker {
+    override fun report(
+        filePath: Path,
+        owner: String,
+        name: String,
+        constType: String,
+    ) {
+        messageReporter(
+            Message.InlineConstTracker.Report(filePath, owner, name, constType)
+        )
     }
 }
