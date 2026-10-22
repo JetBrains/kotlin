@@ -26,6 +26,8 @@ import org.jetbrains.kotlin.daemon.common.serialization.Message
 import org.jetbrains.kotlin.daemon.common.serialization.MessageVisitor
 import org.jetbrains.kotlin.daemon.common.serialization.PathAsStringSerializer
 import org.jetbrains.kotlin.daemon.common.serialization.SupportsNewDaemonMode
+import org.jetbrains.kotlin.daemon.common.serialization.deserialize
+import org.jetbrains.kotlin.daemon.common.serialization.serialize
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.reporter
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionsFromClasspathDiscoverySource
 import java.nio.file.Path
@@ -56,8 +58,12 @@ internal class DiscoverScriptExtensionsOperationImpl : BuildOperationImpl<Collec
     @Transient
     private var compilerMessageCollector: MessageCollectorWithDiagnosticId? = null
 
-    override fun afterDeserialization(messageReporter: (Message) -> Unit, compilerFacade: CompilerServicesFacadeBase?) {
-        super.afterDeserialization(messageReporter, compilerFacade)
+    override fun afterDeserialization(
+        messageReporter: (Message) -> Unit,
+        compilerFacade: CompilerServicesFacadeBase?,
+        onCompilationFinished: (action: () -> Unit) -> Unit
+    ) {
+        super.afterDeserialization(messageReporter, compilerFacade, onCompilationFinished)
         compilerMessageCollector = MessageReportingMessageCollectorWithDiagnosticId(messageReporter)
     }
 
@@ -91,11 +97,11 @@ internal class DiscoverScriptExtensionsOperationImpl : BuildOperationImpl<Collec
     }
 
     override fun serializeResult(result: Collection<String>): SerializedDataContainer {
-        return KotlinToolchainsImpl.serializer.serialize(ListSerializer(String.serializer()), result.toList())
+        return KotlinToolchainsImpl.serializer.serialize(result.toList())
     }
 
     override fun deserializeResult(serializedData: SerializedDataContainer): Collection<String> {
-        return KotlinToolchainsImpl.serializer.deserialize(ListSerializer(String.serializer()), serializedData)
+        return KotlinToolchainsImpl.serializer.deserialize<List<String>>(serializedData)
     }
 
     override fun toBuilder(): DiscoverScriptExtensionsOperation.Builder = deepCopy()

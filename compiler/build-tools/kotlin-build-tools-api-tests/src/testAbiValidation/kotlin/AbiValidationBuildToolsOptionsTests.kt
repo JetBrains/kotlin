@@ -6,12 +6,8 @@
 package org.jetbrains.kotlin.buildtools.tests
 
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
-import org.jetbrains.kotlin.buildtools.api.abi.AbiFilters
+import org.jetbrains.kotlin.buildtools.api.abi.*
 import org.jetbrains.kotlin.buildtools.api.abi.AbiValidationToolchain.Companion.abiValidation
-import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetId
-import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetType
-import org.jetbrains.kotlin.buildtools.api.abi.dumpJvmAbiToStringOperation
-import org.jetbrains.kotlin.buildtools.api.abi.dumpKlibAbiToStringOperation
 import org.jetbrains.kotlin.buildtools.api.abi.operations.DumpJvmAbiToStringOperation
 import org.jetbrains.kotlin.buildtools.api.abi.operations.DumpKlibAbiToStringOperation
 import org.jetbrains.kotlin.buildtools.api.abi.operations.filters

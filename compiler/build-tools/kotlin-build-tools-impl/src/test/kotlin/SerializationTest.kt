@@ -5,6 +5,8 @@
 
 import kotlinx.serialization.Serializable
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
+import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetId
+import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetType
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEvent
 import org.jetbrains.kotlin.buildtools.internal.*
@@ -195,6 +197,14 @@ class SerializationTest {
         withDaemon.jvmArguments = listOf("abc")
         val withDaemon2 = serializer.serializeAndDeserialize<DaemonExecutionPolicyImpl>(withDaemon)
         assertEquals(withDaemon, withDaemon2)
+    }
+
+    @Test
+    @DisplayName("KlibTargetId is serialized correctly")
+    fun klibTargetId() {
+        val targetId = KlibTargetId(KlibTargetType.IOS_ARM64, "iosArm64Custom")
+        val deserialized = serializer.serializeAndDeserialize(targetId)
+        assertEquals(targetId, deserialized)
     }
 
     @Test
