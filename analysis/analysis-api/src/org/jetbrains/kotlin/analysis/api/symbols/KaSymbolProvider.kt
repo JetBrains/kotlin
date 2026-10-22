@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.psi.*
  * **Important**: Symbols can be created only for elements which are a part of the current [KaSession][org.jetbrains.kotlin.analysis.api.KaSession].
  *
  * @see org.jetbrains.kotlin.analysis.api.KaSession
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -186,6 +188,8 @@ public interface KaSymbolProvider : KaLifetimeOwner {
 
     /**
      * A [KaBackingFieldSymbol] for the given [KtBackingField].
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.symbol' from the context-parameter API instead.",
@@ -416,6 +420,8 @@ public interface KaSymbolProvider : KaLifetimeOwner {
      * Returns a [KaClassLikeSymbol] for the specified [ClassId], or `null` if such a symbol cannot be found.
      *
      * The function combines both class search (see [findClass]) and type alias search (see [findTypeAlias]).
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.findClassLike' from the context-parameter API instead.",

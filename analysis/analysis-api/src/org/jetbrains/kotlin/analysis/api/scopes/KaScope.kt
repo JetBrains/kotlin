@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.name.Name
  * file, or package, such as classes, type aliases, functions, properties, and constructors.
  *
  * To retrieve a scope for a particular declaration, use the various functions available in [KaScopeProvider][org.jetbrains.kotlin.analysis.api.components.KaScopeProvider].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -45,6 +47,8 @@ public interface KaScope : KaScopeLike {
      *
      * @see callables
      * @see classifiers
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @KaExperimentalApi
     public fun declarations(nameFilter: (Name) -> Boolean): Sequence<KaDeclarationSymbol>
@@ -60,6 +64,8 @@ public interface KaScope : KaScopeLike {
      *
      * @see callables
      * @see classifiers
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @KaExperimentalApi
     public fun declarations(names: Collection<Name>): Sequence<KaDeclarationSymbol>
@@ -75,6 +81,8 @@ public interface KaScope : KaScopeLike {
      *
      * @see callables
      * @see classifiers
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @KaExperimentalApi
     public fun declarations(vararg names: Name): Sequence<KaDeclarationSymbol>

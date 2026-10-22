@@ -22,6 +22,8 @@ import org.jetbrains.kotlin.name.Name
  *
  * @see KaSymbolProvider
  * @see org.jetbrains.kotlin.analysis.api.components.KaSymbolRelationProvider
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSymbol : KaLifetimeOwner {
@@ -85,6 +87,8 @@ public interface KaSymbol : KaLifetimeOwner {
      * [realPsi] is `null` for it.
      *
      * @see anchorPsi
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val realPsi: PsiElement?
 
@@ -113,6 +117,8 @@ public interface KaSymbol : KaLifetimeOwner {
      * An alternative can be getting [realPsi] or the containing declaration instead for more predictable behavior.
      *
      * @see realPsi
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val anchorPsi: PsiElement?
 
@@ -125,6 +131,8 @@ public interface KaSymbol : KaLifetimeOwner {
 
 /**
  * The name of the [KaSymbol] if it has one.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public val KaSymbol.name: Name?
     get() = if (this is KaNamedSymbol) name else null
@@ -136,6 +144,8 @@ public val KaSymbol.name: Name?
  *
  * @see realPsi
  * @see anchorPsi
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public inline fun <reified PSI : PsiElement> KaSymbol.psi(): PSI =
     psi as PSI
@@ -147,6 +157,8 @@ public inline fun <reified PSI : PsiElement> KaSymbol.psi(): PSI =
  *
  * @see realPsi
  * @see anchorPsi
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public inline fun <reified PSI : PsiElement> KaSymbol.psiSafe(): PSI? =
     psi as? PSI
@@ -159,6 +171,8 @@ public inline fun <reified PSI : PsiElement> KaSymbol.psiSafe(): PSI? =
  *
  * @see realPsi
  * @see anchorPsi
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public inline fun <reified PSI : PsiElement> KaSymbol.sourcePsi(): PSI? {
     // TODO: support Java sources after KT-53669
@@ -175,6 +189,8 @@ public inline fun <reified PSI : PsiElement> KaSymbol.sourcePsi(): PSI? {
  *
  * @see realPsi
  * @see anchorPsi
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public inline fun <reified PSI : PsiElement> KaSymbol.sourcePsiSafe(): PSI? {
     if (origin != KaSymbolOrigin.SOURCE && origin != KaSymbolOrigin.JAVA_SOURCE) return null
@@ -189,6 +205,8 @@ public inline fun <reified PSI : PsiElement> KaSymbol.sourcePsiSafe(): PSI? {
  * In cases where the origin is a generated declaration (e.g. [SAM_CONSTRUCTOR], [DELEGATED], [JAVA_SYNTHETIC_PROPERTY]), not only the
  * generated declaration itself will have this origin, but all declarations contained in it as well. For example, while
  * [KaSamConstructorSymbol] has a [SAM_CONSTRUCTOR] origin, its value parameters also share the same [SAM_CONSTRUCTOR] origin.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaSymbolOrigin {
     /**
@@ -226,6 +244,8 @@ public enum class KaSymbolOrigin {
 
     /**
      * A declaration from a plugin-generated Java source code.
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     JAVA_PLUGIN,
 
@@ -252,6 +272,8 @@ public enum class KaSymbolOrigin {
      *   MyTypeAlias() // <-- this reference points to a typealiased constructor symbol
      * }
      * ```
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     TYPEALIASED_CONSTRUCTOR,
 
@@ -355,6 +377,8 @@ public enum class KaSymbolOrigin {
 
     /**
      * Java source/library/plugin-generated declaration origin.
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     public val isFromJava: Boolean
         get() = when (this) {

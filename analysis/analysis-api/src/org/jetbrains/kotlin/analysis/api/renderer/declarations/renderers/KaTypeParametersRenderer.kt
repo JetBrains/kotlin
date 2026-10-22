@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.types.Variance
 
 /**
  * Renders the type parameters of a declaration and their bounds.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi
@@ -54,6 +56,8 @@ public interface KaTypeParametersRenderer {
 
     /**
      * Renders the type parameters without their bounds.
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @KaExperimentalApi
     public object WITHOUT_BOUNDS : KaTypeParametersRenderer {

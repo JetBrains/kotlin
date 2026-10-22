@@ -12,6 +12,8 @@ package org.jetbrains.kotlin.analysis.api.diagnostics
  * [KaDiagnostics.withCheckers] to select the kinds to run.
  *
  * All instances are provided by the [Companion], so instances can be compared by identity.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 public class KaDiagnosticCheckerKind private constructor(
     /**

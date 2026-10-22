@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.name.ClassId
 /**
  * The session component which provides information about types,
  * such as whether a type [is denotable][isDenotable] or [is a function type][isFunctionType].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -66,6 +68,8 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
      * a [org.jetbrains.kotlin.analysis.api.types.KaFunctionType] (e.g., for a type alias of a function type).
      *
      * @see KaBuiltinFunctionTypeFamilies
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.functionTypeFamily' from the context-parameter API instead.",
@@ -164,6 +168,8 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
      *
      * A public value of type `T : Any?` can potentially be `null`. But one cannot assign `null` to such a variable because the instantiated
      * type may not be nullable.
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.isNullable' from the context-parameter API instead.",
@@ -624,6 +630,8 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
 
     /**
      * Provides access to the built-in [function type families][KaFunctionTypeFamily].
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies' from the context-parameter API instead.",
@@ -650,6 +658,8 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
  *
  * @see KaTypeInformationProvider.functionTypeFamily
  * @see KaBuiltinFunctionTypeFamilies
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaFunctionTypeFamily' instead.",
@@ -712,6 +722,8 @@ public interface KaFunctionTypeFamily : org.jetbrains.kotlin.analysis.api.types.
  * Provides access to the four built-in [function type families][KaFunctionTypeFamily].
  *
  * @see KaTypeInformationProvider.builtinFunctionTypeFamilies
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaBuiltinFunctionTypeFamilies' instead.",
@@ -753,6 +765,8 @@ public interface KaBuiltinFunctionTypeFamilies : org.jetbrains.kotlin.analysis.a
 
 /**
  * The object contains [ClassId]s of well known Kotlin types.
+ *
+ * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds' instead.",
@@ -805,6 +819,8 @@ public object KaStandardTypeClassIds {
 
 /**
  * The [ClassId]s of the standard library types.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated("Use `KaStandardTypeClassIds` instead", ReplaceWith("KaStandardTypeClassIds"), level = DeprecationLevel.HIDDEN)
 @Suppress("DEPRECATION_ERROR")
@@ -855,6 +871,8 @@ public object DefaultTypeClassIds {
 /**
  * Whether the [KaType] is denotable. A [denotable type](https://kotlinlang.org/spec/type-system.html#type-kinds) can be expressed in
  * Kotlin code, as opposed to being only constructible via compiler type operations (such as type inference).
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -869,6 +887,8 @@ public val KaType.isDenotable: Boolean
 /**
  * Whether the [KaType] is a [functional interface type](https://kotlinlang.org/docs/fun-interfaces.html), such as [Runnable]. Such
  * types are also known as SAM types.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -882,6 +902,8 @@ public val KaType.isFunctionalInterface: Boolean
 
 /**
  * Whether the [KaType] is a [kotlin.Function] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'functionTypeFamily' instead.",
@@ -901,6 +923,8 @@ public val KaType.isFunctionType: Boolean
 
 /**
  * Whether the [KaType] is a [kotlin.reflect.KFunction] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'functionTypeFamily' instead.",
@@ -921,6 +945,8 @@ public val KaType.isKFunctionType: Boolean
 /**
  * Whether the [KaType] is a [suspend function](https://kotlinlang.org/spec/asynchronous-programming-with-coroutines.html#suspending-functions)
  * type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'functionTypeFamily' instead.",
@@ -940,6 +966,8 @@ public val KaType.isSuspendFunctionType: Boolean
 
 /**
  * Whether the [KaType] is a `KSuspendFunction` type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'functionTypeFamily' instead.",
@@ -967,6 +995,8 @@ public val KaType.isKSuspendFunctionType: Boolean
  *
  * A public value of type `T : Any?` can potentially be `null`. But one cannot assign `null` to such a variable because the instantiated
  * type may not be nullable.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -995,6 +1025,8 @@ public val KaType.isNullable: Boolean
  * The type of `x` is `NonMarkedNullableAlias`, which is not marked as nullable. However, it still represents a nullable type and can hold `null` and can be assigned with that.
  *
  * To explicitly check whether a type can potentially hold `null`, use [isNullable].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -1012,6 +1044,8 @@ public val KaType.isMarkedNullable: Boolean
  *
  * Note that a flexible / dynamic type has a flexible nullability when the lower bound is non-nullable and the upper bound is nullable.
  * E.g. `T!` has `T` as the lower bound and `T?` as the upper bound, hence it has a flexible nullability.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -1025,6 +1059,8 @@ public val KaType.hasFlexibleNullability: Boolean
 
 /**
  * Whether the [KaType] is a [Unit] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1044,6 +1080,8 @@ public val KaType.isUnitType: Boolean
 
 /**
  * Whether the [KaType] is an [Int] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1063,6 +1101,8 @@ public val KaType.isIntType: Boolean
 
 /**
  * Whether the [KaType] is a [Long] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1082,6 +1122,8 @@ public val KaType.isLongType: Boolean
 
 /**
  * Whether the [KaType] is a [Short] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1101,6 +1143,8 @@ public val KaType.isShortType: Boolean
 
 /**
  * Whether the [KaType] is a [Byte] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1120,6 +1164,8 @@ public val KaType.isByteType: Boolean
 
 /**
  * Whether the [KaType] is a [Float] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1139,6 +1185,8 @@ public val KaType.isFloatType: Boolean
 
 /**
  * Whether the [KaType] is a [Double] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1158,6 +1206,8 @@ public val KaType.isDoubleType: Boolean
 
 /**
  * Whether the [KaType] is a [Char] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1177,6 +1227,8 @@ public val KaType.isCharType: Boolean
 
 /**
  * Whether the [KaType] is a [Boolean] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1196,6 +1248,8 @@ public val KaType.isBooleanType: Boolean
 
 /**
  * Whether the [KaType] is a [String] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1215,6 +1269,8 @@ public val KaType.isStringType: Boolean
 
 /**
  * Whether the [KaType] is a [CharSequence] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1234,6 +1290,8 @@ public val KaType.isCharSequenceType: Boolean
 
 /**
  * Whether the [KaType] is an [Any] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1253,6 +1311,8 @@ public val KaType.isAnyType: Boolean
 
 /**
  * Whether the [KaType] is a [Nothing] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1272,6 +1332,8 @@ public val KaType.isNothingType: Boolean
 
 /**
  * Whether the [KaType] is a [UInt] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1291,6 +1353,8 @@ public val KaType.isUIntType: Boolean
 
 /**
  * Whether the [KaType] is a [ULong] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1310,6 +1374,8 @@ public val KaType.isULongType: Boolean
 
 /**
  * Whether the [KaType] is a [UShort] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1329,6 +1395,8 @@ public val KaType.isUShortType: Boolean
 
 /**
  * Whether the [KaType] is a [UByte] type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1348,6 +1416,8 @@ public val KaType.isUByteType: Boolean
 
 /**
  * The class symbol backing the given [KaType], if available.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -1380,6 +1450,8 @@ public val KaType.expandedSymbol: KaClassSymbol?
  * The return type of `foo()` will be `@Anno3 @Anno2 @Anno1 Base` instead of `@Anno3 SecondAlias`
  *
  * @see KaType.abbreviation
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -1393,6 +1465,8 @@ public val KaType.fullyExpandedType: KaType
 
 /**
  * Whether the [KaType] is an array or a primitive array type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -1406,6 +1480,8 @@ public val KaType.isArrayOrPrimitiveArray: Boolean
 
 /**
  * Whether the [KaType] is an array or a primitive array type, and its element is also an array type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -1419,6 +1495,8 @@ public val KaType.isNestedArray: Boolean
 
 /**
  * Checks whether the given [KaType] is a class type with the given [ClassId].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",
@@ -1440,6 +1518,8 @@ public fun KaType.isClassType(classId: ClassId): Boolean {
 
 /**
  * Whether the [KaType] is a primitive type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'classId' instead.",

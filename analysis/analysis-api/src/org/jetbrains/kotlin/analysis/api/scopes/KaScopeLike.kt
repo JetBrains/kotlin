@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.name.Name
 /**
  * A scope-like container which can tell
  * which [callable][getPossibleCallableNames] and [classifier][getPossibleClassifierNames] names it may contain.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

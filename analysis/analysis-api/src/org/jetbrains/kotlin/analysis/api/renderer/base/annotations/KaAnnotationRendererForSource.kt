@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.renderers.KaA
 
 /**
  * The [KaAnnotationRenderer]s which render annotations as in source code, with [qualified][WITH_QUALIFIED_NAMES] or short names.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public object KaAnnotationRendererForSource {

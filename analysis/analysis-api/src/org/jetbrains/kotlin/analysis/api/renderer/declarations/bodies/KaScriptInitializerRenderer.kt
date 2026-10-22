@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
 /**
  * Renders the initializer of a script, i.e., its top-level statements.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

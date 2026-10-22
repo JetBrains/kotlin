@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 
 /**
  * The project service which determines the [module][KaModule] an element belongs to.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaModuleProvider {
@@ -81,6 +83,8 @@ public interface KaModuleProvider {
      * As there might be cross-references between the outsider file and other files in the module, they need to be analyzed as a single
      * synthetic module. Inside an analysis session for such a module (which would be the [useSiteModule]), sources that originally
      * belong to a source module should be treated rather as a part of the synthetic one.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     public fun module(element: PsiElement, useSiteModule: KaModule?): KaModule
 

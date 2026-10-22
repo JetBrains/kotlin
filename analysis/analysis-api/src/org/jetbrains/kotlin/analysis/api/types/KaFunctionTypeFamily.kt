@@ -24,6 +24,8 @@ import org.jetbrains.kotlin.name.ClassId
  *
  * @see functionTypeFamily
  * @see KaBuiltinFunctionTypeFamilies
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaFunctionTypeFamily {
@@ -67,6 +69,8 @@ public interface KaFunctionTypeFamily {
      *
      * `null` if types of this family are rendered without a prefix, which is the case for the `Function` family and for all reflection
      * families.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val typeRenderingPrefix: String?
 
@@ -75,6 +79,8 @@ public interface KaFunctionTypeFamily {
      * `androidx.compose.runtime.Composable`.
      *
      * Families provided by a compiler plugin always have such an annotation, while built-in families have none.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public val markerAnnotationClassId: ClassId?
 

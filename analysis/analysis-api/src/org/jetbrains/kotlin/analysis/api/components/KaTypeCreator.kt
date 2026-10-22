@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.types.Variance
 
 /**
  * The session component which [builds][buildClassType] types from class IDs, symbols, and other types.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -74,6 +76,8 @@ public interface KaTypeCreator : KaLifetimeOwner {
 
     /**
      * Builds a boxed / primitive (depending on the [init] block) array type from the given [elementType].
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -85,6 +89,8 @@ public interface KaTypeCreator : KaLifetimeOwner {
     /**
      * Builds the underlying array type of [vararg](https://kotlinlang.org/docs/functions.html#variable-number-of-arguments-varargs)
      * function parameter with the given [elementType].
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -115,6 +121,8 @@ public interface KaTypeCreator : KaLifetimeOwner {
 
 /**
  * The base interface of the builders which configure the types created by [KaTypeCreator].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -128,6 +136,8 @@ public interface KaTypeBuilder : KaLifetimeOwner
  * A builder for class types.
  *
  * @see KaTypeCreator.buildClassType
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -142,6 +152,8 @@ public interface KaClassTypeBuilder : KaTypeBuilder {
      * Default value: `false`.
      *
      * @see KaTypeInformationProvider.isMarkedNullable
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     public var isMarkedNullable: Boolean
 
@@ -162,6 +174,8 @@ public interface KaClassTypeBuilder : KaTypeBuilder {
  * A builder for type parameter types.
  *
  * @see KaTypeCreator.buildTypeParameterType
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -176,6 +190,8 @@ public interface KaTypeParameterTypeBuilder : KaTypeBuilder {
      * Default value: `false`.
      *
      * @see KaTypeInformationProvider.isMarkedNullable
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     public var isMarkedNullable: Boolean
 }
@@ -184,6 +200,8 @@ public interface KaTypeParameterTypeBuilder : KaTypeBuilder {
  * A builder for array types.
  *
  * @see KaTypeCreator.buildTypeParameterType
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -238,6 +256,8 @@ public interface KaArrayTypeBuilder : KaTypeBuilder {
  *     argument(buildClassType(ClassId.fromString("kotlin/String")))
  * }
  * ```
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -265,6 +285,8 @@ public fun buildClassType(classId: ClassId, init: KaClassTypeBuilder.() -> Unit 
  * ```kotlin
  * buildClassType(builtinTypes.string)
  * ```
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -283,6 +305,8 @@ public fun buildClassType(symbol: KaClassLikeSymbol, init: KaClassTypeBuilder.()
 
 /**
  * Builds a boxed / primitive (depending on the [init] block) array type from the given [elementType].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -303,6 +327,8 @@ public fun buildArrayType(elementType: KaType, init: KaArrayTypeBuilder.() -> Un
 /**
  * Builds the underlying array type of [vararg](https://kotlinlang.org/docs/functions.html#variable-number-of-arguments-varargs)
  * function parameter with the given [elementType].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -321,6 +347,8 @@ public fun buildVarargArrayType(elementType: KaType): KaType {
 
 /**
  * Builds a [KaTypeParameterType] with the given type parameter symbol.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",
@@ -339,6 +367,8 @@ public fun buildTypeParameterType(symbol: KaTypeParameterSymbol, init: KaTypePar
 
 /**
  * Builds a [KaStarTypeProjection] (`*`).
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator' from the context-parameter API instead.",

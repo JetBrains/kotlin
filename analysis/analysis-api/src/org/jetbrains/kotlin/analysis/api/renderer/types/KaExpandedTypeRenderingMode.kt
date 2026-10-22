@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 /**
  * [KaExpandedTypeRenderingMode] controls how [KaTypeRenderer] renders expanded types (with an associated abbreviated type) and type aliases
  * which can still be expanded.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public enum class KaExpandedTypeRenderingMode {

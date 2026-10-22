@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 
 /**
  * The code style of rendered declarations: the indentation and the separators between annotations, modifiers, and members.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi
@@ -25,6 +27,8 @@ public interface KaRendererCodeStyle {
 
     /**
      * The separator between the context parameters of a declaration and the rest of it.
+     *
+     * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
      */
     public fun getSeparatorAfterContextParameters(analysisSession: KaSession): String
 
@@ -43,6 +47,8 @@ public interface KaRendererCodeStyle {
 
 /**
  * The code style recommended for rendering declarations.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public object KaRecommendedRendererCodeStyle : KaRendererCodeStyle {

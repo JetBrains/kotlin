@@ -21,6 +21,8 @@ import org.jetbrains.kotlin.psi.KtFunction
 /**
  * The session component which provides the [types of expressions][expressionType], the [return types][returnType] of declarations,
  * and the [expected types][expectedType] of positions.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -75,6 +77,8 @@ public interface KaExpressionTypeProvider : KaLifetimeOwner {
      * At the same time, [KtDeclaration.returnType][org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.returnType]
      * from [KaExpressionTypeProvider][org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.returnType] represents a
      * use-site perspective, which has to desugar `vararg` parameters because they are consumed as array types.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.returnType' from the context-parameter API instead.",
@@ -215,6 +219,8 @@ public interface KaExpressionTypeProvider : KaLifetimeOwner {
  *
  * The expected type represents the type that is expected for an expression at a specific location in the code. This is determined by
  * the context in which the expression appears, such as a variable type for its initializer, or a parameter type for a function call.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
@@ -240,6 +246,8 @@ public val KtExpression.expressionType: KaType?
  * At the same time, [KtDeclaration.returnType][org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.returnType]
  * from [KaExpressionTypeProvider][org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.returnType] represents a
  * use-site perspective, which has to desugar `vararg` parameters because they are consumed as array types.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
@@ -255,6 +263,8 @@ public val KtDeclarationWithReturnType.returnType: KaType
  *
  * Note: this property throws an exception if the declaration _can't_ have a return type
  * (i.e., it is not a [KtDeclarationWithReturnType]).
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated("Use `KtDeclarationWithReturnType.returnType` overload instead", level = DeprecationLevel.HIDDEN)
 @KaContextParameterApi
@@ -273,6 +283,8 @@ public val KtDeclaration.returnType: KaType
  *
  * Depending on the function's attributes, such as `suspend` or reflective access, a different functional type such as
  * `SuspendFunction`, `KFunction`, or `KSuspendFunction` will be constructed.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
@@ -289,6 +301,8 @@ public val KtFunction.functionType: KaType
  * The expected type represents the type that is expected for an expression at a specific location in the code.
  *
  * See [expressionType] for a discussion about the expression type vs. the expected type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
@@ -325,6 +339,8 @@ public val PsiElement.expectedType: KaType?
  *     ns!!  // From this point on: ns.isDefinitelyNull() == false && ns.isDefinitelyNotNull() == true
  *   }
  * ```
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
@@ -340,6 +356,8 @@ public val KtExpression.isDefinitelyNull: Boolean
  * Whether this expression is *definitely not null*.
  *
  * @see isDefinitelyNull
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",

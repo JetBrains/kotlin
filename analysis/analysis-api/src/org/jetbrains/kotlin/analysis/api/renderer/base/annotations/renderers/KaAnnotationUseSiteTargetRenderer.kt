@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 
 /**
  * Renders the use-site target of an annotation, such as `get:` or `field:`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.psi.addRemoveModifier.sortModifiers
 
 /**
  * Orders the modifiers of a declaration before they are rendered.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

@@ -22,6 +22,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerS
  * a scope which contains synthetic properties, please refer to [syntheticJavaPropertiesScope].
  *
  * @see staticMemberScope
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.memberScope: KaScope
@@ -113,6 +115,8 @@ public val KaDeclarationContainerSymbol.memberScope: KaScope
  * ```
  *
  * @see memberScope
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.staticMemberScope: KaScope
@@ -123,6 +127,8 @@ public val KaDeclarationContainerSymbol.staticMemberScope: KaScope
 
 /**
  * A [KaScope] containing *all* members from [memberScope] and [staticMemberScope].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.combinedMemberScope: KaScope
@@ -140,6 +146,8 @@ public val KaDeclarationContainerSymbol.combinedMemberScope: KaScope
  * [staticDeclaredMemberScope].
  *
  * @see staticDeclaredMemberScope
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.declaredMemberScope: KaScope
@@ -199,6 +207,8 @@ public val KaDeclarationContainerSymbol.declaredMemberScope: KaScope
  * ```
  *
  * @see declaredMemberScope
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.staticDeclaredMemberScope: KaScope
@@ -211,6 +221,8 @@ public val KaDeclarationContainerSymbol.staticDeclaredMemberScope: KaScope
  * A [KaScope] containing *all* members explicitly declared in the given [KaDeclarationContainerSymbol].
  *
  * In contrast to [declaredMemberScope] and [staticDeclaredMemberScope], this scope contains both static and non-static members.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.combinedDeclaredMemberScope: KaScope
@@ -247,6 +259,8 @@ public val KaDeclarationContainerSymbol.combinedDeclaredMemberScope: KaScope
  * ```
  *
  * `regularProperty` is not contained in the delegated member scope because it is not a delegated property.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.delegatedMemberScope: KaScope
@@ -257,6 +271,8 @@ public val KaDeclarationContainerSymbol.delegatedMemberScope: KaScope
 
 /**
  * A [KaScope] containing the top-level declarations (such as classes, functions and properties) in the given [KaFileSymbol].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaFileSymbol.fileScope: KaScope
@@ -267,6 +283,8 @@ public val KaFileSymbol.fileScope: KaScope
 
 /**
  * A [KaScope] containing all members of the package represented by the given [KaPackageSymbol], not including members of subpackages.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaPackageSymbol.packageScope: KaScope

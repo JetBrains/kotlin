@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 
 /**
  * Represents the kind of implicit receiver affected by the smart cast.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 public enum class KaImplicitReceiverSmartCastKind {

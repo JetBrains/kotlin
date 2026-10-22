@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.lexer.KtKeywordToken
 
 /**
  * Renders the signature of a callable: its keyword, receiver, name, parameters, and return type.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

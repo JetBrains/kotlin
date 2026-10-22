@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
 /**
  * Renders the list of annotations of a symbol or type.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

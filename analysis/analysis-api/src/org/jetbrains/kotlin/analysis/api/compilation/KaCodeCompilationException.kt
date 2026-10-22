@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
  * Thrown when an exception occurred while analyzing the code to be compiled, or during target platform code generation.
  *
  * @see compile
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public class KaCodeCompilationException(cause: Throwable) : RuntimeException(cause)

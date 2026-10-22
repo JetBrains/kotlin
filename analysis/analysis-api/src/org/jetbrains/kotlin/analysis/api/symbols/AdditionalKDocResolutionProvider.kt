@@ -40,6 +40,8 @@ import org.jetbrains.kotlin.psi.KtElement
  *     contextElement.containingKtFile.declarations.filter { it.name == fqName.shortName().asString() }.map { it.getSymbol() }
  * }
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @Deprecated("Use `KaAdditionalKDocResolutionProvider` instead", level = DeprecationLevel.HIDDEN)

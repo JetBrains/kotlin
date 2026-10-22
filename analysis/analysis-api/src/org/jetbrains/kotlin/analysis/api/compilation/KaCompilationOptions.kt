@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
  * Use [createCompilationOptions] to create an instance, and [modify] to produce a modified copy.
  *
  * @see KaCompilationOptionsBuilder
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

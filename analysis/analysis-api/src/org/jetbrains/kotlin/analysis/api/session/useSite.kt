@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
  * The [KaModule] from whose perspective the analysis is performed. The use-site module defines the resolution scope of the [KaSession],
  * which signifies *where* symbols are located (such as sources, dependencies, and so on) and *which* symbols can be found in the first
  * place.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val useSiteModule: KaModule
@@ -24,6 +26,8 @@ public val useSiteModule: KaModule
 
 /**
  * The [KaSession] of the current analysis context.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val useSiteSession: KaSession

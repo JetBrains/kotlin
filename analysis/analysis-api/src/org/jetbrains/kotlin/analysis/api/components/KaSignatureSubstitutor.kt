@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaSubstitutor
 
 /**
  * The session component which [substitutes][substitute] the type parameters in the signatures of callable symbols.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",

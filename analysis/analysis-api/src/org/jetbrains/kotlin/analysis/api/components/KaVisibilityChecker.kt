@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.psi.KtExpression
 
 /**
  * The session component which checks the visibility of symbols from a use site.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -33,6 +35,8 @@ public interface KaVisibilityChecker : KaLifetimeOwner {
      *  which the candidate symbol is called on, if applicable.
      *
      * @see KaUseSiteVisibilityChecker
+     *
+     * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.visibility.createUseSiteVisibilityChecker'" +
@@ -90,6 +94,8 @@ public interface KaVisibilityChecker : KaLifetimeOwner {
  *
  * [KaUseSiteVisibilityChecker] is designed to be reused. Therefore, if you have multiple candidates to check from the same use-site position,
  * it will be more performant to reuse the same [KaUseSiteVisibilityChecker].
+ *
+ * @since Kotlin 2.2 and IntelliJ IDEA 2025.1
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.visibility.KaUseSiteVisibilityChecker' instead.",
@@ -120,6 +126,8 @@ public interface KaUseSiteVisibilityChecker : org.jetbrains.kotlin.analysis.api.
  *
  * In ['Explicit API' mode](https://github.com/Kotlin/KEEP/blob/master/proposals/explicit-api-mode.md), explicit visibility modifiers
  * and explicit return types are required for such symbols.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.visibility' endpoint instead.",

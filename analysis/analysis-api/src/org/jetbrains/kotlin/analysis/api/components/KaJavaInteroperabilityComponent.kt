@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypeMappingMode
 /**
  * The session component for Java interoperability:
  * it maps Kotlin types and symbols to their Java PSI and JVM counterparts, such as [asPsiType].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -58,6 +60,8 @@ public interface KaJavaInteroperabilityComponent : KaLifetimeOwner {
      *
      * @param allowNonJvmPlatforms Whether the [PsiType] should be computed even for non-JVM modules. The flag provides no validity
      * guarantees – the returned type may be unresolvable from Java, or `null`.
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.components.asPsiType' from the context-parameter API instead.",
@@ -108,6 +112,8 @@ public interface KaJavaInteroperabilityComponent : KaLifetimeOwner {
      * Convert the given [KaType] to a JVM type descriptor with the [KaTypeMappingMode.DEFAULT].
      * To learn more about JVM descriptors, check out the
      * [JVM specification](https://docs.oracle.com/javase/specs/jvms/se24/html/jvms-4.html#jvms-4.3).
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.javaInterop.mapToJvmTypeDescriptor' from the context-parameter API instead.",
@@ -232,6 +238,8 @@ public interface KaJavaInteroperabilityComponent : KaLifetimeOwner {
  *
  * @param allowNonJvmPlatforms Whether the [PsiType] should be computed even for non-JVM modules. The flag provides no validity
  * guarantees – the returned type may be unresolvable from Java, or `null`.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -260,6 +268,8 @@ public fun KaType.asPsiType(
 /**
  * A [KaNamedClassSymbol] for the given [PsiClass], or `null` for anonymous classes, local classes, type parameters (which are also
  * [PsiClass]es), and Kotlin light classes.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.javaInterop' endpoint instead.",
@@ -273,6 +283,8 @@ public val PsiClass.namedClassSymbol: KaNamedClassSymbol?
 
 /**
  * A [KaCallableSymbol] for the given [PsiMember] method or field, or `null` for local declarations and Kotlin light classes.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.javaInterop' endpoint instead.",

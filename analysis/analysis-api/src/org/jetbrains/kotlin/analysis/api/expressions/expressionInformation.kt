@@ -27,6 +27,8 @@ import org.jetbrains.kotlin.psi.KtSimpleNameExpression
  * ```
  *
  * Given a call `A.foo()`, `A` is an implicit reference to the companion object, so `isImplicitReferenceToCompanion` returns `true`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtSimpleNameExpression.isImplicitReferenceToCompanion: Boolean
@@ -53,6 +55,8 @@ public val KtSimpleNameExpression.isImplicitReferenceToCompanion: Boolean
  * ```
  *
  * @see KaContextSensitiveResolutionStatus
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -81,6 +85,8 @@ public val KtSimpleNameExpression.contextSensitiveResolutionStatus: KaContextSen
  *
  *   - `run { x; println(50) }`
  *   - `when (x) { else -> ... }`
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtExpression.isUsedAsExpression: Boolean
@@ -109,6 +115,8 @@ public val KtExpression.isUsedAsExpression: Boolean
  *   - `{ x; println(50) }`
  *   - `{ if (true) { x } else { x } }`
  *   - `fun(x: Int) = x`
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -169,6 +177,8 @@ public val KtExpression.isUsedAsResultOfLambda: Boolean
  *     // source().isStableForSmartCasting == false
  * }
  * ```
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)

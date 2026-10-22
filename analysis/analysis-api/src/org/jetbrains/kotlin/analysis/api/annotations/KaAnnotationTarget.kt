@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
  * [KaAnnotationTarget] corresponds to [kotlin.annotation.AnnotationTarget] from the standard library.
  *
  * @see org.jetbrains.kotlin.analysis.api.components.KaSymbolInformationProvider.applicableAnnotationTargets
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public class KaAnnotationTarget private constructor(public val name: String) {

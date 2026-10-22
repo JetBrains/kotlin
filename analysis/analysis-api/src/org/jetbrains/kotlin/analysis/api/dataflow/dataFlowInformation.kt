@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.psi.KtExpression
 
 /**
  * [Smart cast information][KaSmartCastInfo] for the given [KtExpression], or `null` if smart casts are not applied to it.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KtExpression.smartCastInfo: KaSmartCastInfo?
@@ -35,6 +37,8 @@ public val KtExpression.smartCastInfo: KaSmartCastInfo?
  *   smartcast()        // 'this' receiver is implicit, therefore there is an implicit smart cast involved.
  * }
  * ```
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 context(session: KaSession)
@@ -46,6 +50,8 @@ public val KtExpression.implicitReceiverSmartCasts: Collection<KaImplicitReceive
 
 /**
  * Computes the [exit point snapshot][KaDataFlowExitPointSnapshot] of the given [statements].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 context(session: KaSession)

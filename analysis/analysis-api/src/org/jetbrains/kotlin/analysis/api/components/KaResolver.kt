@@ -21,6 +21,8 @@ import org.jetbrains.kotlin.resolution.KtResolvableCall
 
 /**
  * The session component which resolves references and calls to the symbols they point to.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -72,6 +74,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see KaSimpleSymbolResolutionSuccess
      * @see KaSimpleSymbolResolutionError
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveSymbols' from the context-parameter API instead.",
@@ -107,6 +111,8 @@ public interface KaResolver : KaLifetimeOwner {
      * @see tryResolveSymbols
      * @see resolveSymbol
      * @see KaSimpleSymbolResolutionSuccess
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbols' from the context-parameter API instead.",
@@ -141,6 +147,8 @@ public interface KaResolver : KaLifetimeOwner {
      * @see tryResolveSymbols
      * @see resolveSymbols
      * @see KaSimpleSymbolResolutionSuccess
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -174,6 +182,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -207,6 +217,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -246,6 +258,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -285,6 +299,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -320,6 +336,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -353,6 +371,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -402,6 +422,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -437,6 +459,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -473,6 +497,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -512,6 +538,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -553,6 +581,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -592,6 +622,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -629,6 +661,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -660,6 +694,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -693,6 +729,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -741,6 +779,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -776,6 +816,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -810,6 +852,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -852,6 +896,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -887,6 +933,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -921,6 +969,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -953,6 +1003,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveSymbols
      * @see KtResolvable.resolveSymbol
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol' from the context-parameter API instead.",
@@ -989,6 +1041,8 @@ public interface KaResolver : KaLifetimeOwner {
      * See [References and Calls](https://kotlin.github.io/analysis-api/references-and-calls.html) for a top-level overview.
      *
      * @see resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' from the context-parameter API instead.",
@@ -1011,6 +1065,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see KtForExpression.resolveCall
      * @see KtResolvableCall.tryResolveCall
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' from the context-parameter API instead.",
@@ -1033,6 +1089,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see KtPropertyDelegate.resolveCall
      * @see KtResolvableCall.tryResolveCall
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' from the context-parameter API instead.",
@@ -1061,6 +1119,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see collectCallCandidates
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1094,6 +1154,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1127,6 +1189,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1165,6 +1229,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1203,6 +1269,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1238,6 +1306,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1271,6 +1341,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1320,6 +1392,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1355,6 +1429,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1388,6 +1464,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1428,6 +1506,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1465,6 +1545,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1496,6 +1578,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1534,6 +1618,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1571,6 +1657,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1604,6 +1692,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1637,6 +1727,8 @@ public interface KaResolver : KaLifetimeOwner {
      *
      * @see tryResolveCall
      * @see KtResolvableCall.resolveCall
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulCall' from the context-parameter API instead.",
@@ -1659,6 +1751,8 @@ public interface KaResolver : KaLifetimeOwner {
      * compatibility checks.
      *
      * @see resolveCall
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.collectCallCandidates' from the context-parameter API instead.",
@@ -1747,6 +1841,8 @@ public interface KaResolver : KaLifetimeOwner {
      * ```
      *
      * Given a call `A.foo()`, `A` is an implicit reference to the companion object, so `isImplicitReferenceToCompanion` returns `true`.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.isImplicitReferenceToCompanion'" +
@@ -1779,6 +1875,8 @@ public interface KaResolver : KaLifetimeOwner {
      * ```
      *
      * @see KaContextSensitiveResolutionStatus
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.contextSensitiveResolutionStatus'" +
@@ -1839,6 +1937,8 @@ public interface KaResolver : KaLifetimeOwner {
  *
  * @see KtResolvable.tryResolveSymbols
  * @see KtResolvableCall.tryResolveCall
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -1862,6 +1962,8 @@ public fun KtReference.resolveToSymbols(): Collection<KaSymbol> {
  *
  * @see KtResolvable.tryResolveSymbols
  * @see KtResolvableCall.tryResolveCall
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -1894,6 +1996,8 @@ public fun KtReference.resolveToSymbol(): KaSymbol? {
  * **Note**: [KtReference] is not a part of the Analysis API anymore, so use the underlying [KtSimpleNameExpression] instead.
  *
  * @see KaResolver.isImplicitReferenceToCompanion
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use `KtSimpleNameExpression` instead",
@@ -1921,6 +2025,8 @@ public fun KtReference.isImplicitReferenceToCompanion(): Boolean {
  * ```
  *
  * Given a call `A.foo()`, `A` is an implicit reference to the companion object, so `isImplicitReferenceToCompanion` returns `true`.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use the 'isImplicitReferenceToCompanion' expression-information endpoint instead",
@@ -1944,6 +2050,8 @@ public val KtSimpleNameExpression.isImplicitReferenceToCompanion: Boolean
  * Consider using the [new resolution API](https://kotlin.github.io/analysis-api/migrating-resolution-api.html).
  *
  * @see KtResolvableCall.tryResolveCall
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
@@ -1968,6 +2076,8 @@ public fun KtElement.resolveToCall(): KaCallInfo? {
  * Consider using the [new resolution API](https://kotlin.github.io/analysis-api/migrating-resolution-api.html).
  *
  * @see KtResolvableCall.collectCallCandidates
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +

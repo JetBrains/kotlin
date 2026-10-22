@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.lexer.KtKeywordToken
 
 /**
  * Renders keywords through the [keyword renderer][keywordRenderer], skipping the ones rejected by the [keyword filter][keywordFilter].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public class KaKeywordsRenderer private constructor(

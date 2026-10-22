@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.platform.TargetPlatform
 /**
  * The session component which provides the relations between symbols,
  * such as the [containing declaration][containingDeclaration] of a symbol, the overridden members, and the inheritors.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -31,6 +33,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      *  - For [KaScriptSymbol]s, a [KaFileSymbol].
      *  - For class members, the containing class symbol.
      *  - For local declarations, the symbol of the containing declaration.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.containingSymbol' from the context-parameter API instead.",
@@ -51,6 +55,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      *  - For class members, the containing class symbol.
      *  - For property members, the corresponding property.
      *  - For local declarations, the symbol of the containing declaration.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration' from the context-parameter API instead.",
@@ -143,6 +149,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      *
      * @see KaNamedClassSymbol.isFun
      * @see samConstructor
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.functionalInterfaceFunction' from the context-parameter API instead.",
@@ -171,6 +179,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      * ```
      *
      * For the `MyPredicate` SAM constructor symbol, [functionalInterface] is the symbol for the `MyPredicate` interface.
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.functionalInterface' from the context-parameter API instead.",
@@ -186,6 +196,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
 
     /**
      * The [KaClassLikeSymbol] of the corresponding [functional (SAM) interface](https://kotlinlang.org/docs/fun-interfaces.html).
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     @Deprecated("Use 'functionalInterface' instead", ReplaceWith("functionalInterface"), level = DeprecationLevel.HIDDEN)
     public val KaSamConstructorSymbol.constructedClass: KaClassLikeSymbol
@@ -208,6 +220,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      *
      * @see KaClassLikeSymbol.functionalInterfaceFunction
      * @see functionalInterface
+     *
+     * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.functionalInterfaceFunction' from the context-parameter API instead.",
@@ -226,6 +240,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      * The original [KaConstructorSymbol] for a [type-aliased constructor][KaSymbolOrigin.TYPEALIASED_CONSTRUCTOR], or `null` otherwise.
      *
      * Currently, this property is marked as experimental because it might be joined with [fakeOverrideOriginal] in the future.
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.originalConstructorIfTypeAliased'" +
@@ -427,6 +443,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      * implementation, can be overridden, or must be explicitly overridden in the given class.
      *
      * @see KaCallableImplementationState
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.implementationState' from the context-parameter API instead.",
@@ -536,6 +554,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
      * ```
      *
      * These two functions `foo` and `bar` have signatures, which are conflicting on every platform.
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.hasConflictingSignatureWith' from the context-parameter API instead.",
@@ -560,6 +580,8 @@ public interface KaSymbolRelationProvider : KaLifetimeOwner {
  * implementation, can be overridden, or must be explicitly overridden.
  *
  * @see KaSymbolRelationProvider.implementationState
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.KaCallableImplementationState' instead.",
@@ -646,6 +668,8 @@ public sealed interface KaCallableImplementationState {
  *  - For [KaScriptSymbol]s, a [KaFileSymbol].
  *  - For class members, the containing class symbol.
  *  - For local declarations, the symbol of the containing declaration.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -666,6 +690,8 @@ public val KaSymbol.containingSymbol: KaSymbol?
  *  - For top-level declarations, a containing [KaScriptSymbol], or `null` for non-script declarations.
  *  - For class members, the containing class symbol.
  *  - For local declarations, the symbol of the containing declaration.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -683,6 +709,8 @@ public val KaSymbol.containingDeclaration: KaDeclarationSymbol?
 /**
  * The [KaFileSymbol] which contains this symbol, or `null` if this symbol is already a [KaFileSymbol], since it has no containing file.
  * Also `null` for Java and library declarations.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -699,6 +727,8 @@ public val KaSymbol.containingFile: KaFileSymbol?
 
 /**
  * The [KaModule] which contains this symbol.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -728,6 +758,8 @@ public val KaSymbol.containingModule: KaModule
  *
  * For `MyPredicate`, [samConstructor] is the symbol for the synthetic SAM constructor
  * that enables the `MyPredicate { ... }` lambda syntax.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -756,6 +788,8 @@ public val KaClassLikeSymbol.samConstructor: KaSamConstructorSymbol?
  * ```
  *
  * For the `MyPredicate` SAM constructor symbol, [functionalInterface] is the symbol for the `MyPredicate` interface.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -772,6 +806,8 @@ public val KaSamConstructorSymbol.functionalInterface: KaClassLikeSymbol
 
 /**
  * The [KaClassLikeSymbol] of the corresponding [functional (SAM) interface](https://kotlinlang.org/docs/fun-interfaces.html).
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated("Use 'functionalInterface' instead", ReplaceWith("functionalInterface"), level = DeprecationLevel.HIDDEN)
 @KaContextParameterApi
@@ -822,6 +858,8 @@ public val KaSamConstructorSymbol.constructedClass: KaClassLikeSymbol
  *
  * @see directlyOverriddenSymbols
  * @see fakeOverrideOriginal
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -869,6 +907,8 @@ public val KaCallableSymbol.allOverriddenSymbols: Sequence<KaCallableSymbol>
  *
  * @see allOverriddenSymbols
  * @see fakeOverrideOriginal
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -887,6 +927,8 @@ public val KaCallableSymbol.directlyOverriddenSymbols: Sequence<KaCallableSymbol
  * Checks if [this] class has [superClass] as its superclass somewhere in the inheritance hierarchy.
  *
  * The class is not considered to be a subclass of itself, so `myClass.isSubClassOf(myClass)` is always `false`.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -910,6 +952,8 @@ public fun KaClassSymbol.isSubClassOf(superClass: KaClassSymbol): Boolean {
  * Checks if [this] class has [superClass] listed as its direct superclass.
  *
  * The class is not considered to be a direct subclass of itself, so `myClass.isDirectSubClassOf(myClass)` is always `false`.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -954,6 +998,8 @@ public fun KaClassSymbol.isDirectSubClassOf(superClass: KaClassSymbol): Boolean 
  * is a list of two *unsubstituted* symbols: `Foo.foo(T)` and `Bar.foo(String)`.
  *
  * @see KaSymbolOrigin.INTERSECTION_OVERRIDE
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -992,6 +1038,8 @@ public val KaCallableSymbol.intersectionOverriddenSymbols: List<KaCallableSymbol
  * @see KaSymbolOrigin.INTERSECTION_OVERRIDE
  * @see KaSymbolOrigin.SUBSTITUTION_OVERRIDE
  * @see KaSymbolOrigin.DELEGATED
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",
@@ -1015,6 +1063,8 @@ public val KaCallableSymbol.fakeOverrideOriginal: KaCallableSymbol
  * platform source set, [sealedClassInheritors] will not include those additional platform sealed inheritors.
  *
  * @throws IllegalArgumentException if the given class is not a sealed class.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.symbols' endpoint instead.",

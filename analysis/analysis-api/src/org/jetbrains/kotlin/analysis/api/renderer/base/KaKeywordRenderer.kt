@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.lexer.KtKeywordToken
 
 /**
  * Renders a single keyword of a declaration or type.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

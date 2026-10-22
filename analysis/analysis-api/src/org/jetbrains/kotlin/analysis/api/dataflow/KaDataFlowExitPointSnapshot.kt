@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.psi.KtReturnExpression
 /**
  * A snapshot of the exit points of a list of statements:
  * the default expression, the valued return expressions, the jumps, and the reassigned local variables.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaNonPublicApi
 public class KaDataFlowExitPointSnapshot(

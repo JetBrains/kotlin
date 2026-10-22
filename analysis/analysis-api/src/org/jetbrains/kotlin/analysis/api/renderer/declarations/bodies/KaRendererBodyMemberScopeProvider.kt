@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerS
 
 /**
  * Provides the members rendered in the body of a declaration container.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

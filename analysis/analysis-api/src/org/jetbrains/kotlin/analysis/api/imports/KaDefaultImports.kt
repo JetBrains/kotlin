@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.resolve.ImportPath
 
 /**
  * Represents information for [default imports](https://kotlinlang.org/docs/packages.html#default-imports) for a specific platform.
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2025.1
  */
 @KaIdeApi
 @SubclassOptInRequired(KaImplementationDetail::class)

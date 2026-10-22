@@ -72,6 +72,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
  *     private  MyEnum();
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -153,6 +155,8 @@ public fun KaClassSymbol.asPsiClass(): PsiClass? {
  * ```
  *
  * @see KaScriptSymbol.asFacadePsiClass
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -203,6 +207,8 @@ public fun KaFileSymbol.asFacadePsiClass(): PsiClass? {
  * ```
  *
  * @see KaFileSymbol.asFacadePsiClass
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -242,6 +248,8 @@ public fun KaScriptSymbol.asFacadePsiClass(): PsiClass? {
  *     public static void jvmFoo(int, int);
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -285,6 +293,8 @@ public fun KaFunctionSymbol.asPsiMethods(): List<PsiMethod> {
  * //                  PsiTypeParameter
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -328,6 +338,8 @@ public fun KaTypeParameterSymbol.asPsiTypeParameters(): List<PsiTypeParameter> {
  * //                          PsiParameter
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -361,6 +373,8 @@ public fun KaParameterSymbol.asPsiParameters(): List<PsiParameter> {
  *     public static int getX();
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -429,6 +443,8 @@ public fun KaBackingFieldSymbol.asPsiField(): PsiField? {
  *     public void foo();
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -468,6 +484,8 @@ public fun KaClassSymbol.asPsiField(): PsiField? {
  *     private  MyEnum();
  * }
  * ```
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)

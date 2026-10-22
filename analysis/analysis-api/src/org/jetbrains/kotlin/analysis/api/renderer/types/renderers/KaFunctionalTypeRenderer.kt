@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.lexer.KtTokens
 
 /**
  * Renders a [KaFunctionType], either as a function type or as a class type.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi
@@ -42,6 +44,8 @@ public interface KaFunctionalTypeRenderer {
 
     /**
      * Renders function types with the names of their parameters, as in `(name: String) -> Unit`.
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     @KaExperimentalApi
     public object AS_FUNCTIONAL_TYPE_WITH_PARAMETER_NAMES : KaFunctionalTypeRenderer {
@@ -144,6 +148,8 @@ public interface KaFunctionalTypeRenderer {
 
     /**
      * Like [AS_CLASS_TYPE_FOR_REFLECTION_TYPES], but renders function types with the names of their parameters.
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     @KaExperimentalApi
     public object AS_CLASS_TYPE_FOR_REFLECTION_TYPES_WITH_PARAMETER_NAMES : KaFunctionalTypeRenderer {

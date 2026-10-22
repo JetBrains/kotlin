@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.psi.KtDeclaration
 
 /**
  * The session component which provides source information about symbols, such as the [name of the klib source file][klibSourceFileName].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",

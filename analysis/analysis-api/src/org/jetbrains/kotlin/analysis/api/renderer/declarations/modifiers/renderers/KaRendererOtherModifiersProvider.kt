@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.types.Variance
 
 /**
  * Provides the modifiers other than modality and visibility (`override`, `inline`, `suspend`, and so on) to render for a declaration.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

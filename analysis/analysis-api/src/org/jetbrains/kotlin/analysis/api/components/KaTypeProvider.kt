@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.psi.KtTypeReference
 /**
  * The session component which provides the [built-in types][builtinTypes], type approximation,
  * and the types of declarations and type references.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -48,6 +50,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      *
      * @param allowLocalDenotableTypes Whether locally declared types should be approximated to local supertypes instead of non-local ones.
      * Local type approximation is sensible when the resulting [KaType] is analyzed in the same local context.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.approximateToDenotableSupertype' from the context-parameter API instead.",
@@ -67,6 +71,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      * already denotable.
      *
      * @see approximateToDenotableSupertype
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.approximateToDenotableSupertypeOrSelf'" +
@@ -89,6 +95,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      *
      * The function returns `null` if the type is already denotable and does not need approximation. Otherwise, for a type `T`, returns a
      * denotable type `S` such that `S <: T`, with all type arguments of `S` also being denotable.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.approximateToDenotableSubtype' from the context-parameter API instead.",
@@ -108,6 +116,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      * already denotable.
      *
      * @see approximateToDenotableSupertype
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.approximateToDenotableSubtypeOrSelf'" +
@@ -152,6 +162,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      * When this type is approximated using `<position_2>` the function returns `A`, as this type is visible from this position.
      * However, when approximating from `<position_1>`, the function returns `Any`, as `A` is not visible from this position,
      * so the only option left is `Any`.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.approximateToDenotableSupertype' from the context-parameter API instead.",
@@ -171,6 +183,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      * or returns the given type itself if it is already denotable.
      *
      * @see approximateToDenotableSupertype
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.approximateToDenotableSupertypeOrSelf'" +
@@ -210,6 +224,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      *
      * - For `@androidx.annotation.RecentlyNullable X!` [augmentedByWarningLevelAnnotations] is `X?`.
      * - For `@androidx.annotation.RecentlyNonNull X!` [augmentedByWarningLevelAnnotations] is `X`.
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.augmentedByWarningLevelAnnotations'" +
@@ -231,6 +247,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      * Type parameters are substituted with matching type parameter types, e.g. `List<T>` for the `List` class.
      *
      * @see KaTypeCreator
+     *
+     * @since Kotlin 2.1.20 and IntelliJ IDEA 2024.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.defaultType' from the context-parameter API instead.",
@@ -250,6 +268,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      * Type parameters are substituted with [KaStarTypeProjection], e.g. `List<*>` for the `List` class.
      *
      * @see KaTypeCreator
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.defaultTypeWithStarProjections' from the context-parameter API instead.",
@@ -275,6 +295,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
      * If [this] is not a `vararg` parameter, [varargArrayType] is `null`.
      * If [this] is an invalid (e.g., in case of multiple `vararg` parameters) or useless (in anonymous functions) `vararg` parameter,
      * [varargArrayType] still contains a type for it.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.varargArrayType' from the context-parameter API instead.",
@@ -372,6 +394,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
 
     /**
      * Creates a new [KaType] based on the given type with the updated nullability specified by [isMarkedNullable].
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.withNullability' from the context-parameter API instead.",
@@ -569,6 +593,8 @@ public interface KaTypeProvider : KaLifetimeOwner {
 
 /**
  * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.types.KaBuiltinTypes] instead.**
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaBuiltinTypes' instead.",
@@ -628,12 +654,18 @@ public abstract class KaBuiltinTypes : org.jetbrains.kotlin.analysis.api.types.K
     /** The `Nothing?` type. */
     public abstract override val nullableNothing: KaType
 
-    /** The [Annotation] type. */
+    /**
+     * The [Annotation] type.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     public abstract override val annotationType: KaType
 }
 
 /**
  * [KaType] instances for built-in types.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -654,6 +686,8 @@ public val builtinTypes: KaBuiltinTypes
  * Type parameters are substituted with matching type parameter types, e.g. `List<T>` for the `List` class.
  *
  * @see KaTypeCreator
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -672,6 +706,8 @@ public val KaClassifierSymbol.defaultType: KaType
  * The common supertype of the given [KaType]s.
  *
  * @throws IllegalArgumentException If the collection of types is empty.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -690,6 +726,8 @@ public val Iterable<KaType>.commonSupertype: KaType
  * The common supertype of the given [KaType]s.
  *
  * @throws IllegalArgumentException If the array of types is empty.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -708,6 +746,8 @@ public val Array<KaType>.commonSupertype: KaType
  * Resolves the given [KtTypeReference] to its corresponding [KaType].
  *
  * This may raise an exception if the resolution ends up with an unexpected result.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -739,6 +779,8 @@ public val KtTypeReference.type: KaType
  * ```
  *
  * Here, `receiverType` for `foo::bar` is `Foo` (the type of `foo`).
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -755,6 +797,8 @@ public val KtDoubleColonExpression.receiverType: KaType?
 
 /**
  * Creates a new [KaType] based on the given type with the updated nullability specified by [isMarkedNullable].
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -776,6 +820,8 @@ public fun KaType.withNullability(isMarkedNullable: Boolean): KaType {
 
 /**
  * Returns the [KaFlexibleType]'s upper bound, or the type itself if it is not flexible.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -795,6 +841,8 @@ public fun KaType.upperBoundIfFlexible(): KaType {
 
 /**
  * Returns the [KaFlexibleType]'s lower bound, or the type itself if it is not flexible.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -814,6 +862,8 @@ public fun KaType.lowerBoundIfFlexible(): KaType {
 
 /**
  * Checks whether this [KaType] is compatible with [that] other type. If they are compatible, the types can have a common subtype.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -836,6 +886,8 @@ public fun KaType.hasCommonSubtypeWith(that: KaType): Boolean {
 /**
  * Collects all the implicit receiver types available at the given [position]. The resulting list is ordered from the outermost to the
  * innermost receiver type.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "The API is obsolete. Use `scopeContext` instead.",
@@ -868,6 +920,8 @@ public fun collectImplicitReceiverTypes(position: KtElement): List<KaType> {
  * @param shouldApproximate Whether to approximate [non-denotable][KaTypeInformationProvider.isDenotable] types. For example, the
  * supertype of `List<out String>` is `Collection<CAPTURED out String>`. With approximation set to `true`, `Collection<out String>` is
  * returned instead.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -898,6 +952,8 @@ public fun KaType.directSupertypes(shouldApproximate: Boolean): Sequence<KaType>
  * #### Example
  *
  * Given `MutableList<String>`, [directSupertypes] contains `List<String>` and `MutableCollection<String>`
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -918,6 +974,8 @@ public val KaType.directSupertypes: Sequence<KaType>
  *
  * @param shouldApproximate Whether to approximate [non-denotable][KaTypeInformationProvider.isDenotable] types. See [directSupertypes]
  *  for more information.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -942,6 +1000,8 @@ public fun KaType.allSupertypes(shouldApproximate: Boolean): Sequence<KaType> {
  * duplicates.
  *
  * [Denotable][KaTypeInformationProvider.isDenotable] types are not approximated.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -966,6 +1026,8 @@ public val KaType.allSupertypes: Sequence<KaType>
  * The property is instantly deprecated, so it's not shown in the completion.
  *
  * @receiver A target callable symbol.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Suppress("DeprecatedCallableAddReplaceWith")
 @Deprecated("Avoid using this function")
@@ -976,6 +1038,8 @@ public val KaCallableSymbol.dispatchReceiverType: KaType?
 
 /**
  * The array type's element type if the given [KaType] is a primitive type array or [Array], and `null` otherwise.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",

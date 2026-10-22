@@ -22,6 +22,8 @@ import java.io.File
 
 /**
  * The session component which [compiles][compile] files and code fragments.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -44,6 +46,8 @@ public interface KaCompilerFacility : KaLifetimeOwner {
      * @param options The compilation options created via [createCompilationOptions].
      *
      * @see createCompilationOptions
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.compile' from the context-parameter API instead.",
@@ -67,6 +71,8 @@ public interface KaCompilerFacility : KaLifetimeOwner {
      * ```
      *
      * @param init A lambda that configures the [KaCompilationOptionsBuilder].
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.createCompilationOptions' from the context-parameter API instead.",
@@ -81,6 +87,8 @@ public interface KaCompilerFacility : KaLifetimeOwner {
      * Options not explicitly overridden in [init] retain their original values.
      *
      * @param init A lambda that configures the [KaCompilationOptionsBuilder] with modifications to apply.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.modify' from the context-parameter API instead.",
@@ -99,6 +107,8 @@ public interface KaCompilerFacility : KaLifetimeOwner {
  * to produce a modified copy.
  *
  * @see KaCompilationOptionsBuilder
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCompilationOptions' instead.",
@@ -125,6 +135,8 @@ public interface KaCompilationOptions : org.jetbrains.kotlin.analysis.api.compil
  * [KaCompilerFacility.modify].
  *
  * @see KaCompilationOptions
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCompilationOptionsBuilder' instead.",
@@ -244,6 +256,8 @@ public interface KaCompilationOptionsBuilder : org.jetbrains.kotlin.analysis.api
  * Compilation fails if there are critical errors reported either on the frontend or on the backend side.
  * Keep in mind that [KaCompilationResult] is a part of the Analysis API, so it should only be used inside an
  * [analysis block][org.jetbrains.kotlin.analysis.api.session.analyze].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCompilationResult' instead.",
@@ -258,7 +272,11 @@ public interface KaCompilationOptionsBuilder : org.jetbrains.kotlin.analysis.api
 @KaObsoleteComponentApi
 @KaExperimentalApi
 public sealed class KaCompilationResult(
-    /** A list of exceptions that were thrown during compilation but workaround somehow */
+    /**
+     * A list of exceptions that were thrown during compilation but workaround somehow
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
+     */
     public val mutedExceptions: List<Throwable>,
 ) {
     /**
@@ -280,6 +298,8 @@ public sealed class KaCompilationResult(
      *  }
      *
      *  We should emit different bytecode in <Int> and <String> calls, yet we are at the same line and compiling the same code.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @KaExperimentalApi
     public class Success(
@@ -293,6 +313,8 @@ public sealed class KaCompilationResult(
      * A failed compilation result.
      *
      * @property errors Non-recoverable errors which occurred either during code analysis or during code generation.
+     *
+     * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
      */
     @KaExperimentalApi
     public class Failure(
@@ -303,6 +325,8 @@ public sealed class KaCompilationResult(
 
 /**
  * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.compilation.KaCompiledFile] instead.**
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCompiledFile' instead.",
@@ -338,6 +362,8 @@ public interface KaCompiledFile : org.jetbrains.kotlin.analysis.api.compilation.
  * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.compilation.KaCompilationTarget] instead.**
  *
  * The target platform of the compilation performed by [KaCompilerFacility].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCompilationTarget' instead.",
@@ -364,6 +390,8 @@ public enum class KaCompilationTarget {
  * A handler which is called whenever a new class file is produced, when compiling sources to the JVM target.
  *
  * @see KaCompilationTarget.JVM
+ *
+ * @since Kotlin 2.1.20 and IntelliJ IDEA 2024.3
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCompiledClassHandler' instead.",
@@ -396,6 +424,8 @@ public fun interface KaCompiledClassHandler : org.jetbrains.kotlin.analysis.api.
  * Thrown when an exception occurred while analyzing the code to be compiled, or during target platform code generation.
  *
  * @see KaCompilerFacility
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCodeCompilationException' instead.",
@@ -424,6 +454,8 @@ public class KaCodeCompilationException(cause: Throwable) : RuntimeException(cau
  * common module – that way, it can pass all the required information to the compiler. However, there might be multiple platform modules
  * (e.g., Android and JVM); in that case, the facility chooses the first matching one. [KaCompilerFacilityModuleActualizer] is a way to
  * override the default behavior by offering a closer match – e.g., a module with an Android target.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.compilation.KaCompilerFacilityModuleActualizer' instead.",
@@ -442,6 +474,8 @@ public fun interface KaCompilerFacilityModuleActualizer {
     /**
      * Actualizes the [module] with the common multiplatform target.
      * Returns an actual counterpart of [module], target of which matches the [target], or `null` if such a module does not exist.
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @KaSpiExtensionPoint
     public fun actualize(module: KaModule, target: KaCompilationTarget): KaModule?

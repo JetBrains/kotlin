@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.psi.KtWhenExpression
 /**
  * The session component which provides information about expressions, such as whether an expression
  * [is used as an expression][isUsedAsExpression] or which cases a `when` expression [is missing][computeMissingCases].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -125,6 +127,8 @@ public interface KaExpressionInformationProvider : KaLifetimeOwner {
      *   - `{ x; println(50) }`
      *   - `{ if (true) { x } else { x } }`
      *   - `fun(x: Int) = x`
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.isUsedAsResultOfLambda' from the context-parameter API instead.",
@@ -190,6 +194,8 @@ public interface KaExpressionInformationProvider : KaLifetimeOwner {
      *     // source().isStableForSmartCasting == false
      * }
      * ```
+     *
+     * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.isStableForSmartCasting' from the context-parameter API instead.",
@@ -209,6 +215,8 @@ public interface KaExpressionInformationProvider : KaLifetimeOwner {
  * Represents a missing case in a `when` expression.
  *
  * @see KaExpressionInformationProvider.computeMissingCases
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaIdeApi
 public sealed class KaWhenMissingCase {
@@ -314,6 +322,8 @@ public sealed class KaWhenMissingCase {
  *     }
  * }
  * ```
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @KaIdeApi
 context(session: KaSession)
@@ -342,6 +352,8 @@ public fun KtWhenExpression.computeMissingCases(): List<KaWhenMissingCase> {
  *
  *   - `run { x; println(50) }`
  *   - `when (x) { else -> ... }`
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",

@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.psi.KtExpression
  *
  * The left-hand operand (the variable or array element expression) is represented in the call variants, [KaCompoundVariableAccessCall] and
  * [KaCompoundArrayAccessCall], which contain the [KaCompoundOperation].
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 public sealed interface KaCompoundOperation : KaLifetimeOwner {
     /**
@@ -29,6 +31,8 @@ public sealed interface KaCompoundOperation : KaLifetimeOwner {
     /**
      * A call of the function that computes the value for this compound access.
      * For example, if the access is `+=`, this is the `plus` function call. If the access is `++`, this is the `inc` function call
+     *
+     * @since Kotlin 2.3.20 and IntelliJ IDEA 2026.1
      */
     public val operationCall: KaFunctionCall<KaNamedFunctionSymbol>
 }
@@ -36,6 +40,8 @@ public sealed interface KaCompoundOperation : KaLifetimeOwner {
 /**
  * A [compound assignment](https://kotlinlang.org/docs/operator-overloading.html#augmented-assignments) that reads, computes, and writes the
  * computed value. Calls to `<op>Assign` are not represented by [KaCompoundAssignOperation].
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -85,6 +91,8 @@ public interface KaCompoundAssignOperation : KaCompoundOperation {
 /**
  * A [compound unary access](https://kotlinlang.org/docs/operator-overloading.html#increments-and-decrements) that reads, increments or
  * decrements, and writes the computed value.
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

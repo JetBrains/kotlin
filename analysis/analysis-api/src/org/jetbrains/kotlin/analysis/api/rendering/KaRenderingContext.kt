@@ -9,7 +9,11 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 
-/** The rendering state passed to every [KaPieceRenderer], used to render nested pieces and to read [KaRenderingOption] values. */
+/**
+ * The rendering state passed to every [KaPieceRenderer], used to render nested pieces and to read [KaRenderingOption] values.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaRenderingContext {
@@ -38,7 +42,11 @@ public interface KaRenderingContext {
     public fun <T> valueFor(option: KaRenderingOption<T>): T
 }
 
-/** Renders [value] as the given [piece], dispatching to the corresponding renderer stack. */
+/**
+ * Renders [value] as the given [piece], dispatching to the corresponding renderer stack.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession, context: KaRenderingContext)
 public fun <T> render(value: T, piece: KaPiece<T>) {

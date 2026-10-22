@@ -21,6 +21,8 @@ import org.jetbrains.kotlin.types.Variance
 /**
  * Renders the given [KaDeclarationSymbol] to a string using the default rendering strategy
  * ([KaDeclarationRendererForSource.WITH_QUALIFIED_NAMES]).
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -29,6 +31,8 @@ public fun KaDeclarationSymbol.render(): String =
 
 /**
  * Renders the given [KaDeclarationSymbol] to a string. The particular rendering strategy is defined by the [renderer].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -45,6 +49,8 @@ public fun KaDeclarationSymbol.render(renderer: KaDeclarationRenderer): String {
  *
  * Specifically, when [KaRendererTypeApproximator.TO_DENOTABLE] is used, no approximation is performed for [Variance.INVARIANT],
  * a denotable subtype is rendered for [Variance.IN_VARIANCE], and a denotable supertype is rendered for [Variance.OUT_VARIANCE].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -58,6 +64,8 @@ public fun KaType.render(position: Variance): String =
  *
  * Specifically, when [KaRendererTypeApproximator.TO_DENOTABLE] is used, no approximation is performed for [Variance.INVARIANT],
  * a denotable subtype is rendered for [Variance.IN_VARIANCE], and a denotable supertype is rendered for [Variance.OUT_VARIANCE].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)

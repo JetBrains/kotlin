@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.name.Name
  *
  * @see KaSymbolPointer
  * @see org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -59,6 +61,8 @@ public interface KaTypePointer<out T : KaType> {
  * @see org.jetbrains.kotlin.analysis.api.components.KaTypeProvider
  * @see org.jetbrains.kotlin.analysis.api.components.KaTypeRelationChecker
  * @see org.jetbrains.kotlin.analysis.api.components.KaTypeCreator
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaType : KaLifetimeOwner, KaAnnotated {
@@ -121,6 +125,8 @@ public interface KaType : KaLifetimeOwner, KaAnnotated {
      * ```
      *
      * Here, `outer`'s type would be expanded to `String`, but its abbreviated type would be `Outer`. `Inner` would be lost.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
      */
     public val abbreviation: KaUsualClassType?
 
@@ -130,6 +136,8 @@ public interface KaType : KaLifetimeOwner, KaAnnotated {
      * Unlike [KaType], a [KaTypePointer] may be safely stored and passed around outside the
      * (analyze)[org.jetbrains.kotlin.analysis.api.session.analyze] block. Use the [KaSession.restore] function to get the type instance back.
      * Note that depending on the use-site session (analysisScope)[KaSession.analysisScope], a type might not be restored.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
      */
     @KaExperimentalApi
     public fun createPointer(): KaTypePointer<KaType>
@@ -139,6 +147,8 @@ public interface KaType : KaLifetimeOwner, KaAnnotated {
  * [KaErrorType] represents a type that failed to resolve correctly.
  *
  * The more specific [KaClassErrorType] has additional information available to work with.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaErrorType : KaType {
@@ -148,6 +158,9 @@ public interface KaErrorType : KaType {
     @KaNonPublicApi
     public val presentableText: String?
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public override fun createPointer(): KaTypePointer<KaErrorType>
 }
@@ -157,6 +170,8 @@ public interface KaErrorType : KaType {
  *
  * In Kotlin, function types are class types. This is why the Analysis API differentiates between [function types][KaFunctionType] and
  * [*usual* class types][KaUsualClassType], which encompass all non-function class types.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 public sealed class KaClassType : KaType {
@@ -184,6 +199,9 @@ public sealed class KaClassType : KaType {
      */
     public abstract val qualifiers: List<KaResolvedClassTypeQualifier>
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaClassType>
 }
@@ -191,6 +209,8 @@ public sealed class KaClassType : KaType {
 /**
  * [KaFunctionType] represents a Kotlin [function type](https://kotlinlang.org/docs/lambdas.html#function-types), such as `(String) -> Int`
  * or `suspend () -> List<Any>`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaFunctionType : KaClassType() {
@@ -242,6 +262,8 @@ public abstract class KaFunctionType : KaClassType() {
      * ```
      *
      * The function type above has the following value parameters: `x`, `y`, `z`.
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
      */
     @KaExperimentalApi
     public abstract val parameters: List<KaFunctionValueParameter>
@@ -285,6 +307,8 @@ public abstract class KaFunctionType : KaClassType() {
      * ```
      *
      * The function type above has two context parameter types: `Foo` and `Bar`.
+     *
+     * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
      */
     public abstract val contextParameterTypes: List<KaType>
 
@@ -295,6 +319,8 @@ public abstract class KaFunctionType : KaClassType() {
 
 /**
  * Represents a function value parameter
+ *
+ * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -328,15 +354,22 @@ public abstract class KaFunctionValueParameter : KaLifetimeOwner {
 
 /**
  * [KaUsualClassType] represents a generic class type, such as `String` or `List<Int>`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaUsualClassType : KaClassType() {
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaUsualClassType>
 }
 
 /**
  * [KaClassErrorType] represents a class type that failed to resolve correctly.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaClassErrorType : KaErrorType {
@@ -354,6 +387,9 @@ public abstract class KaClassErrorType : KaErrorType {
      */
     public abstract val candidateSymbols: Collection<KaClassLikeSymbol>
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaClassErrorType>
 }
@@ -362,6 +398,8 @@ public abstract class KaClassErrorType : KaErrorType {
  * [KaTypeParameterType] represents a type parameter type, such as `T` in the declaration `class Box<T>(val element: T)`.
  *
  * In that sense, [KaTypeParameterType] is a type used in *unsubstituted* positions to represent an application of a type parameter.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaTypeParameterType : KaType {
@@ -375,12 +413,17 @@ public abstract class KaTypeParameterType : KaType {
      */
     public abstract val symbol: KaTypeParameterSymbol
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaTypeParameterType>
 }
 
 /**
  * [KaCapturedType] represents a [captured type](https://kotlinlang.org/spec/type-system.html#type-capturing).
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaCapturedType : KaType {
@@ -389,6 +432,9 @@ public abstract class KaCapturedType : KaType {
      */
     public abstract val projection: KaTypeProjection
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaCapturedType>
 }
@@ -396,6 +442,8 @@ public abstract class KaCapturedType : KaType {
 /**
  * [KaDefinitelyNotNullType] represents a [definitely not-null type](https://kotlinlang.org/docs/generics.html#definitely-non-nullable-types),
  * such as `T & Any` for a type parameter `T`.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaDefinitelyNotNullType : KaType {
@@ -404,6 +452,9 @@ public abstract class KaDefinitelyNotNullType : KaType {
      */
     public abstract val original: KaType
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaDefinitelyNotNullType>
 }
@@ -414,6 +465,8 @@ public abstract class KaDefinitelyNotNullType : KaType {
  * the [upperBound] (both inclusive).
  *
  * A flexible type's [abbreviation] is always `null`, as only [lowerBound] and [upperBound] can actually be expanded types.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaFlexibleType : KaType {
@@ -427,6 +480,9 @@ public abstract class KaFlexibleType : KaType {
      */
     public abstract val upperBound: KaType
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaFlexibleType>
 }
@@ -435,6 +491,8 @@ public abstract class KaFlexibleType : KaType {
  * [KaIntersectionType] represents an [intersection type](https://kotlinlang.org/spec/type-system.html#intersection-types), such as `A & B`.
  * Intersection types cannot be denoted in Kotlin code, but can result from some compiler operations, such as
  * [smart casts](https://kotlinlang.org/spec/type-inference.html#smart-casts).
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaIntersectionType : KaType {
@@ -443,6 +501,9 @@ public abstract class KaIntersectionType : KaType {
      */
     public abstract val conjuncts: List<KaType>
 
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaIntersectionType>
 }
@@ -453,9 +514,14 @@ public abstract class KaIntersectionType : KaType {
  *
  * Although this can be viewed as a flexible type (`Nothing..Any?`), a platform may assign special meaning to the values of a
  * dynamic type, and handle it differently from the regular flexible type.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaDynamicType : KaType {
+    /**
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
+     */
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaDynamicType>
 }

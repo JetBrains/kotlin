@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.name.ClassId
 
 /**
  * The session component which checks the [semantic equality][semanticallyEquals] and [subtyping][isSubtypeOf] of types.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
@@ -75,6 +77,8 @@ public interface KaTypeRelationChecker : KaLifetimeOwner {
      * - If the [classId] cannot be resolved, it effectively means that we would have an "unresolved symbol" error [KaType] on the
      *   right-hand side of [isSubtypeOf]. Hence, with a [LENIENT][KaSubtypingErrorTypePolicy.LENIENT] error type policy, [isSubtypeOf]
      *   is `true` for all unresolved class IDs.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.isSubtypeOf' from the context-parameter API instead.",
@@ -102,6 +106,8 @@ public interface KaTypeRelationChecker : KaLifetimeOwner {
      * This has the following interesting implication: If the [symbol] points to or actualizes to a type alias, subclassing is checked for
      * the expanded type, as other [isSubtypeOf] implementations also take expansion into account. If the type alias doesn't expand to a
      * [KaClassType][org.jetbrains.kotlin.analysis.api.types.KaClassType], [isSubtypeOf] is trivially `false`.
+     *
+     * @since Kotlin 2.1 and IntelliJ IDEA 2024.3
      */
     @Deprecated(
         message = "Use 'org.jetbrains.kotlin.analysis.api.types.isSubtypeOf' from the context-parameter API instead.",
@@ -117,6 +123,8 @@ public interface KaTypeRelationChecker : KaLifetimeOwner {
  * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.types.KaSubtypingErrorTypePolicy] instead.**
  *
  * [KaSubtypingErrorTypePolicy] determines the treatment of error types in type equality and subtyping checks.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @Deprecated(
     message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaSubtypingErrorTypePolicy' instead.",
@@ -163,6 +171,8 @@ public enum class KaSubtypingErrorTypePolicy {
  *
  * Semantic equality stands in contrast to the structural equality implemented by [KaType.equals]. See [KaType] for a detailed
  * discussion about structural vs. semantic type equality.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -188,6 +198,8 @@ public fun KaType.semanticallyEquals(
 
 /**
  * Returns whether this [KaType] is a subtype of [supertype]. The relation is non-strict, i.e. any type `t` is a subtype of itself.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -234,6 +246,8 @@ public fun KaType.isSubtypeOf(
  * - If the [classId] cannot be resolved, it effectively means that we would have an "unresolved symbol" error [KaType] on the
  *   right-hand side of [isSubtypeOf]. Hence, with a [LENIENT][KaSubtypingErrorTypePolicy.LENIENT] error type policy, [isSubtypeOf]
  *   is `true` for all unresolved class IDs.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
@@ -274,6 +288,8 @@ public fun KaType.isSubtypeOf(
  * This has the following interesting implication: If the [symbol] points to or actualizes to a type alias, subclassing is checked for
  * the expanded type, as other [isSubtypeOf] implementations also take expansion into account. If the type alias doesn't expand to a
  * [KaClassType][org.jetbrains.kotlin.analysis.api.types.KaClassType], [isSubtypeOf] is trivially `false`.
+ *
+ * @since Kotlin 2.3 and IntelliJ IDEA 2025.3
  */
 @Deprecated(
     message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",

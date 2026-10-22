@@ -1259,6 +1259,28 @@ Two markers do not map one-to-one:
 - `@KtPsiInconsistencyHandling` has no Analysis API counterpart. It marks declarations that are meant to work with possibly inconsistent PSI,
   which the Kotlin parser cannot produce but PSI modification can.
 
+### Availability Information
+
+The Analysis API is published with every Kotlin release and bundled into every IntelliJ IDEA release, so its users have to know which
+releases first shipped the declarations they use. Every public declaration in `analysis/analysis-api` records these releases in a
+`@since` KDoc tag:
+
+```kotlin
+/**
+ * Returns the symbol for the given declaration.
+ *
+ * @since Kotlin 2.4 and IntelliJ IDEA 2026.2
+ */
+```
+
+The versions are the first stable Kotlin release and the first IntelliJ IDEA release in which the declaration became available in its
+current binary form.
+
+- The tag is transitive: members and nested classes inherit the releases of the closest containing class or object that has one.
+  Tag them separately only when they appeared in a later release than their container.
+- Put the tag to the end of the KDoc, after any other tags.
+- Internal and private declarations, and those marked with `@KaImplementationDetail`, carry no tag because they aren't a public API.
+
 ### Adding New Annotations
 
 When existing annotations don't cover your use case, consider adding new opt-in annotations.

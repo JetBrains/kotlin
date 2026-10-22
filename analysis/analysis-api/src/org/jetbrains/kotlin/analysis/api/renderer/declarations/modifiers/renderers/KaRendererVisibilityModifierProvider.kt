@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.lexer.KtTokens
 
 /**
  * Provides the visibility modifier to render for a declaration, if any.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

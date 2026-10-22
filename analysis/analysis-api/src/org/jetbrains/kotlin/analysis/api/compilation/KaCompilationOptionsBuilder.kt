@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.psi.KtCodeFragment
  * parameters. Instances are created internally by [createCompilationOptions] and [modify].
  *
  * @see KaCompilationOptions
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)

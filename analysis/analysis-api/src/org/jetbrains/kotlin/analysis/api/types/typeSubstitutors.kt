@@ -22,6 +22,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
  * To build [KaSubstitutor.Empty] specifically, use [emptySubstitutor].
  *
  * @see KaSubstitutor
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -35,6 +37,8 @@ public fun createSubstitutor(mappings: Map<KaTypeParameterSymbol, KaType>): KaSu
  *
  * When no mappings are provided in [build], returns [KaSubstitutor.Empty].
  * To build [KaSubstitutor.Empty] specifically, use [emptySubstitutor].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -45,6 +49,8 @@ public fun buildSubstitutor(build: KaSubstitutorBuilder.() -> Unit): KaSubstitut
 
 /**
  * Creates [KaSubstitutor.Empty], i.e., a substitutor without any mappings.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -74,6 +80,8 @@ public val emptySubstitutor: KaSubstitutor.Empty
  * - `createInheritanceTypeSubstitutor(A, B)` returns `KaSubstitutor { T -> String }`
  * - `createInheritanceTypeSubstitutor(B, C)` returns `KaSubstitutor { X -> T, Y -> Int }`
  * - `createInheritanceTypeSubstitutor(A, C)` returns `KaSubstitutor { X -> T, Y -> Int } and then KaSubstitutor { T -> String }`
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -102,6 +110,8 @@ public fun createInheritanceTypeSubstitutor(subClass: KaClassSymbol, superClass:
  * Only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
  * The constraint system will only adjust the values of these free type parameters,
  * and the produced substitutor will only contain mappings for these parameters.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
  */
 @KaIdeApi
 @OptIn(KaExperimentalApi::class)
@@ -159,6 +169,8 @@ public fun createSubtypingUnificationSubstitutor(
  * @see KaUnificationSubstitutorPolicy.ASSIGN_LEFT
  * @see KaUnificationSubstitutorPolicy.ASSIGN_RIGHT
  * @see KaUnificationSubstitutorPolicy.ASSIGN_ALL
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
  */
 @KaIdeApi
 @OptIn(KaExperimentalApi::class)
@@ -209,6 +221,8 @@ public fun createSubtypingUnificationSubstitutor(
  * @see KaUnificationSubstitutorPolicy.ASSIGN_LEFT
  * @see KaUnificationSubstitutorPolicy.ASSIGN_RIGHT
  * @see KaUnificationSubstitutorPolicy.ASSIGN_ALL
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.3
  */
 @KaIdeApi
 @OptIn(KaExperimentalApi::class)

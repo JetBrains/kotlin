@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.name.Name
 
 /**
  * A [callable signature][KaCallableSignature] of a [variable symbol][KaVariableSymbol].
+ *
+ * @since Kotlin 2.1 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaVariableSignature<out S : KaVariableSymbol> : KaCallableSignature<S> {

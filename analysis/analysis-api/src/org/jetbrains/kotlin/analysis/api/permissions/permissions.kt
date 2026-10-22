@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.permissions.KaAnalysisPermissionRegistr
  *
  * @param description A human-readable description of the [action], which is used to generate error messages when
  *  [analyze][org.jetbrains.kotlin.analysis.api.session.analyze] is called.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @OptIn(KaImplementationDetail::class)
 public inline fun <R> forbidAnalysis(description: String, action: () -> R): R {
@@ -29,6 +31,8 @@ public inline fun <R> forbidAnalysis(description: String, action: () -> R): R {
 
 /**
  * The opt-in marker of [allowAnalysisOnEdt].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @RequiresOptIn("Analysis should not be allowed to be run from the EDT, as otherwise it may cause IDE freezes.")
 public annotation class KaAllowAnalysisOnEdt
@@ -37,6 +41,8 @@ public annotation class KaAllowAnalysisOnEdt
  * Allows [analyze][org.jetbrains.kotlin.analysis.api.session.analyze] to be called on the EDT in the given [action], which is normally not allowed.
  *
  * Analysis is not supposed to be invoked from the EDT, as it may cause freezes. Use at your own risk!
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaAllowAnalysisOnEdt
 @OptIn(KaImplementationDetail::class)
@@ -54,6 +60,8 @@ public inline fun <T> allowAnalysisOnEdt(action: () -> T): T {
 
 /**
  * The opt-in marker of [allowAnalysisFromWriteAction].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @RequiresOptIn("Analysis should not be allowed to be run from a write action, as otherwise it may cause incorrect behavior and IDE freezes.")
 public annotation class KaAllowAnalysisFromWriteAction
@@ -100,6 +108,8 @@ private annotation class KaAllowProhibitedAnalyzeFromWriteAction
  *   }
  * }
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaAllowAnalysisFromWriteAction
 @KaAllowProhibitedAnalyzeFromWriteAction

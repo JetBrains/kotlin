@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
  * [KaFileSymbol] represents a [KtFile][org.jetbrains.kotlin.psi.KtFile].
  *
  * The symbol may for example be used to retrieve and analyze the file's [annotations].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaFileSymbol : KaAnnotatedSymbol {

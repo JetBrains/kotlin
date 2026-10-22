@@ -34,6 +34,8 @@ import org.jetbrains.kotlin.psi.KtElement
  * @Foo4(Foo2(Color.RED))                       // Nested annotation values
  * @Foo5([Color.RED, Color.GREEN, Color.BLUE])  // Arrays
  * ```
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public sealed interface KaAnnotationValue : KaLifetimeOwner {
     /**
@@ -115,6 +117,8 @@ public sealed interface KaAnnotationValue : KaLifetimeOwner {
 
 /**
  * Renders the annotation value as valid Kotlin source code.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public fun KaAnnotationValue.renderAsSourceCode(): String =
     KaAnnotationValueRenderer.render(this)

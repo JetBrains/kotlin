@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
  * Represents the deprecation status of a symbol.
  *
  * @see deprecation
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -28,6 +30,8 @@ public interface KaDeprecation {
  *
  * The levels form a progression from least to most restrictive: [WARNING] produces a compiler warning, [ERROR] produces a compiler
  * error, and [HIDDEN] makes the declaration invisible to new code.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 public class KaDeprecationLevel private constructor(public val name: String) {

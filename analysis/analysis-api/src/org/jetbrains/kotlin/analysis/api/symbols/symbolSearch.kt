@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.name.Name
 /**
  * Returns a [KaPackageSymbol] corresponding to the given [fqName] if that package exists and is visible from the current use site, or
  * `null` otherwise.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun findPackage(fqName: FqName): KaPackageSymbol? {
@@ -24,6 +26,8 @@ public fun findPackage(fqName: FqName): KaPackageSymbol? {
 
 /**
  * Returns a [KaNamedClassSymbol] for the specified [ClassId], or `null` if such a symbol cannot be found.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun findClass(classId: ClassId): KaNamedClassSymbol? {
@@ -33,6 +37,8 @@ public fun findClass(classId: ClassId): KaNamedClassSymbol? {
 
 /**
  * Returns a [KaTypeAliasSymbol] for the specified [ClassId], or `null` if such a symbol cannot be found.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun findTypeAlias(classId: ClassId): KaTypeAliasSymbol? {
@@ -44,6 +50,8 @@ public fun findTypeAlias(classId: ClassId): KaTypeAliasSymbol? {
  * Returns a [KaClassLikeSymbol] for the specified [ClassId], or `null` if such a symbol cannot be found.
  *
  * The function combines both class search (see [findClass]) and type alias search (see [findTypeAlias]).
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun findClassLike(classId: ClassId): KaClassLikeSymbol? {
@@ -54,6 +62,8 @@ public fun findClassLike(classId: ClassId): KaClassLikeSymbol? {
 /**
  * Finds top-level functions and properties called [name] in the package called [packageFqName]. Returns only symbols that are visible
  * from the current use-site module.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public fun findTopLevelCallables(packageFqName: FqName, name: Name): Sequence<KaCallableSymbol> {
@@ -63,6 +73,8 @@ public fun findTopLevelCallables(packageFqName: FqName, name: Name): Sequence<Ka
 
 /**
  * A [KaPackageSymbol] for the *root package*, which is the special package with an empty fully-qualified name.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val rootPackageSymbol: KaPackageSymbol

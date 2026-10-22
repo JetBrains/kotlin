@@ -23,6 +23,8 @@ import org.jetbrains.kotlin.psi.KtExpression
  *  which the candidate symbol is called on, if applicable.
  *
  * @see KaUseSiteVisibilityChecker
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -37,6 +39,8 @@ public fun createUseSiteVisibilityChecker(
 
 /**
  * Checks whether the given [KaCallableSymbol] (possibly inherited from a superclass) is visible in the given [classSymbol].
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -50,6 +54,8 @@ public fun KaCallableSymbol.isVisibleInClass(classSymbol: KaClassSymbol): Boolea
  *
  * In ['Explicit API' mode](https://github.com/Kotlin/KEEP/blob/master/proposals/explicit-api-mode.md), explicit visibility modifiers
  * and explicit return types are required for such symbols.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val KaDeclarationSymbol.isPublicApi: Boolean

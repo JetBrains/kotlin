@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.lexer.KtKeywordToken
 
 /**
  * Renders the context parameters, annotations, and modifiers of [symbol], followed by the given [keyword].
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 public fun <S> renderAnnotationsModifiersAndContextParameters(
@@ -29,6 +31,8 @@ public fun <S> renderAnnotationsModifiersAndContextParameters(
 
 /**
  * Renders the context parameters, annotations, and modifiers of [symbol], followed by the given [keywords].
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 public fun <S> renderAnnotationsModifiersAndContextParameters(
@@ -61,6 +65,8 @@ public fun <S> renderAnnotationsModifiersAndContextParameters(
 
 /**
  * Renders the context parameters, annotations, and modifiers of [symbol].
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 public fun <S> renderAnnotationsModifiersAndContextParameters(

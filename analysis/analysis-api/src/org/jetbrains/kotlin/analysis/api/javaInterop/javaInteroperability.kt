@@ -27,6 +27,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
  * @receiver The [PsiType] to be converted.
  *
  * @return The converted [KaType], or `null` if conversion is not possible. For example, [PsiType] might not be resolvable.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -39,6 +41,8 @@ public fun PsiType.asKaType(useSitePosition: PsiElement): KaType? {
  * Convert the given [KaType] to a JVM type descriptor with the [KaTypeMappingMode.DEFAULT][org.jetbrains.kotlin.analysis.api.types.KaTypeMappingMode.DEFAULT].
  * To learn more about JVM descriptors, check out the
  * [JVM specification](https://docs.oracle.com/javase/specs/jvms/se24/html/jvms-4.html#jvms-4.3).
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -61,6 +65,8 @@ public fun KaType.mapToJvmTypeDescriptor(): String {
  * as boxing can still be required by the use-site context.
  *
  * For non-JVM modules, the result describes the equivalent JVM representation inferred from the Kotlin declaration.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -80,6 +86,8 @@ public val KaType.isPrimitiveBacked: Boolean
  * class type.
  *
  * Only the type itself is checked. `List<List>` is not raw, although its type argument is.
+ *
+ * @since Kotlin 2.5.20 and IntelliJ IDEA 2027.1
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -92,6 +100,8 @@ public val KaType.isRaw: Boolean
 /**
  * A [KaNamedClassSymbol] for the given [PsiClass], or `null` for anonymous classes, local classes, type parameters (which are also
  * [PsiClass]es), and Kotlin light classes.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val PsiClass.namedClassSymbol: KaNamedClassSymbol?
@@ -102,6 +112,8 @@ public val PsiClass.namedClassSymbol: KaNamedClassSymbol?
 
 /**
  * A [KaCallableSymbol] for the given [PsiMember] method or field, or `null` for local declarations and Kotlin light classes.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 context(session: KaSession)
 public val PsiMember.callableSymbol: KaCallableSymbol?
@@ -118,6 +130,8 @@ public val PsiMember.callableSymbol: KaCallableSymbol?
  *
  * Applicable only to JVM modules, and common modules with JVM targets.
  * [containingJvmClassName] is always `null` all other kinds of modules.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -148,6 +162,8 @@ public val KaCallableSymbol.containingJvmClassName: String?
  *   referenced from Java code
  * - The name is mangled because of value classes: the suffix is either a hash of the signature, as in `classFunInParameter-5lyY9Q4`,
  *   or `impl` for a member of a value class, as in `funWithoutParameters-impl`, and the endpoint computes neither
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 context(session: KaSession)

@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
  *
  * A renderer is an immutable bundle of [KaPieceRenderer]s (a stack per [KaPiece]) together with [KaRenderingOption] values.
  * You can obtain the standard renderer via [default] and derive customized variants with [copy].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -47,21 +49,33 @@ public interface KaRenderer {
     }
 }
 
-/** Renders the [symbol] into [output]. */
+/**
+ * Renders the [symbol] into [output].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession)
 public fun KaRenderer.render(symbol: KaSymbol, output: KaRenderingOutput) {
     render(symbol, KaPiece.Symbol, output)
 }
 
-/** Renders the [type] into [output]. */
+/**
+ * Renders the [type] into [output].
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession)
 public fun KaRenderer.render(type: KaType, output: KaRenderingOutput) {
     render(type, KaPiece.Type, output)
 }
 
-/** Renders the [symbol] into a string. */
+/**
+ * Renders the [symbol] into a string.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession)
 public fun KaRenderer.renderToString(symbol: KaSymbol): @NlsSafe String {
@@ -70,7 +84,11 @@ public fun KaRenderer.renderToString(symbol: KaSymbol): @NlsSafe String {
     return output.toString()
 }
 
-/** Renders the [type] into a string. */
+/**
+ * Renders the [type] into a string.
+ *
+ * @since Kotlin 2.5 and IntelliJ IDEA 2026.3
+ */
 @KaExperimentalApi
 context(session: KaSession)
 public fun KaRenderer.renderToString(type: KaType): @NlsSafe String {

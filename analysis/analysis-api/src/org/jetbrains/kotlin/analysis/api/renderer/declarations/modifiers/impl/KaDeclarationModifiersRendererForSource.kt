@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.modifiers.rendere
 
 /**
  * The [KaDeclarationModifiersRenderer]s which render modifiers as in source code.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaExperimentalApi
 public object KaDeclarationModifiersRendererForSource {

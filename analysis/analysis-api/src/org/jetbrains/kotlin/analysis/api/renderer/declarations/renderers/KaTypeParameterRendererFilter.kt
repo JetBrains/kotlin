@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 
 /**
  * Decides which type parameters are rendered.
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 @KaSpi
 @KaExperimentalApi

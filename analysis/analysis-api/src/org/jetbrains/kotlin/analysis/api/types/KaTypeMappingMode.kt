@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.analysis.api.types
 
 /**
  * [KaTypeMappingMode] determines how a Kotlin type is mapped to a Java type when calling [KaType.asPsiType][org.jetbrains.kotlin.analysis.api.components.KaJavaInteroperabilityComponent.asPsiType].
+ *
+ * @since Kotlin 2.0.20 and IntelliJ IDEA 2024.2
  */
 public enum class KaTypeMappingMode {
     /**
@@ -54,6 +56,8 @@ public enum class KaTypeMappingMode {
     /**
      * Same as [RETURN_TYPE], but Kotlin Unit is mapped to Java `void`.
      * Should be used only for return types of functions (not properties or getters), because `void` type can't be used anywhere else.
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.3
      */
     FUNCTION_RETURN_TYPE,
 
@@ -64,6 +68,8 @@ public enum class KaTypeMappingMode {
 
     /**
      * The same as [VALUE_PARAMETER], but value classes are boxed.
+     *
+     * @since Kotlin 2.2.20 and IntelliJ IDEA 2025.3
      */
     VALUE_PARAMETER_BOXED,
 }

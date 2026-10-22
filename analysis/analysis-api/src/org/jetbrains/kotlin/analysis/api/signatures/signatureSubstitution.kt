@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaSubstitutor
  * Applies a [substitutor] to the given symbol and returns a [KaCallableSignature] with substituted types.
  *
  * @see KaSubstitutor.substitute
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -30,6 +32,8 @@ public fun <S : KaCallableSymbol> S.substitute(substitutor: KaSubstitutor): KaCa
  * Applies a [substitutor] to the given symbol and returns a [KaFunctionSignature] with substituted types.
  *
  * @see KaSubstitutor.substitute
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -42,6 +46,8 @@ public fun <S : KaFunctionSymbol> S.substitute(substitutor: KaSubstitutor): KaFu
  * Applies a [substitutor] to the given symbol and returns a [KaVariableSignature] with substituted types.
  *
  * @see KaSubstitutor.substitute
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -52,6 +58,8 @@ public fun <S : KaVariableSymbol> S.substitute(substitutor: KaSubstitutor): KaVa
 
 /**
  * Creates a new [KaCallableSignature] for the given symbol and leaves all types unsubstituted.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -62,6 +70,8 @@ public fun <S : KaCallableSymbol> S.asSignature(): KaCallableSignature<S> {
 
 /**
  * Creates a new [KaFunctionSignature] for the given symbol and leaves all types unsubstituted.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
@@ -72,6 +82,8 @@ public fun <S : KaFunctionSymbol> S.asSignature(): KaFunctionSignature<S> {
 
 /**
  * Creates a new [KaVariableSignature] for the given symbol and leaves all types unsubstituted.
+ *
+ * @since Kotlin 2.4.20 and IntelliJ IDEA 2026.2
  */
 @KaExperimentalApi
 context(session: KaSession)
