@@ -7,6 +7,7 @@ plugins {
     kotlin("jvm")
     id("kotlin-git.gradle-build-conventions.foreign-class-usage-checker")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 kotlin {
@@ -28,6 +29,7 @@ dependencies {
 
     testImplementation(testFixtures(project(":compiler:psi:psi-api")))
     testImplementation(testFixtures(project(":compiler:tests-common")))
+    testImplementation(testFixtures(project(":analysis:test-data-manager")))
 }
 
 private val unstableNonPublicMarkers = listOf(
@@ -59,7 +61,26 @@ sourceSets {
 }
 
 projectTests {
+    // The shape changelogs, managed by `AnalysisApiChangelogTest`
+    testData(project.isolated, "api")
+
     testCodebaseTask()
+    testCodebaseTask(taskName = "testChangelogs", sourceSetName = "changelogTest", mirroredByTestDataManager = true)
+}
+
+testDataManager {
+    // `AnalysisApiChangelogTest` is written by hand
+    candidateClassPattern = ".*"
+}
+
+// The changelogs and the `@since` tags are a part of the API surface
+tasks.named("updateApiSurface") {
+    dependsOn("updateTestData")
+}
+
+// The codebase tests verify the sources that `updateTestData` rewrites
+tasks.named { it == "testCodebase" || it == "testChangelogs" }.configureEach {
+    mustRunAfter("updateTestData")
 }
 
 registerForeignClassUsageTasks {
