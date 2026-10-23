@@ -210,7 +210,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             "Run compilation -> Calculate initial dirty sources set -> Detect removed classes"
         )
 
-        private val daemonMetricNames = setOf(
+        internal val daemonMetricNames = setOf(
             "Increase memory usage",
             "Total memory usage at the end of build",
         )
