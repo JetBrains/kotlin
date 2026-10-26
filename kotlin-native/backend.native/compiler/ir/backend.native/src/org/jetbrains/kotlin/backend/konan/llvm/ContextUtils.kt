@@ -448,8 +448,10 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val setCurrentFrameFunction = importRtFunction("SetCurrentFrame", false)
     val checkCurrentFrameFunction = importRtFunction("CheckCurrentFrame", false)
     val lookupInterfaceTableRecord = importRtFunction("LookupInterfaceTableRecord", false)
+    val layOutInterfaceTable = importRtFunction("Kotlin_layOutInterfaceTable", false)
     val isSubtypeFunction = importRtFunction("IsSubtype", false)
     val isSubclassFastFunction = importRtFunction("IsSubclassFast", false)
+    val isSubclassFastIndirectFunction = importRtFunction("IsSubclassFastIndirect", false)
     val getTypeInfo = importRtFunction("Kotlin_Any_getTypeInfo", false)
     val throwExceptionFunction = importRtFunction("ThrowException", false)
     val appendToInitalizersTail = importRtFunction("AppendToInitializersTail", false)
@@ -665,6 +667,11 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     }
 }
 
+/**
+ * A startup initializer of the Kotlin code of [konanLibrary], to be called from the constructor of that library.
+ * [konanLibrary] is null for the module this compilation produces: it is not a library of its own, so its
+ * module fragment carries no `kotlinLibrary`.
+ */
 class IrStaticInitializer(val konanLibrary: KotlinLibrary?, val runtimeInitializer: RuntimeInitializer)
 
 /**
@@ -688,8 +695,3 @@ internal fun UByte.toLlvmConstUInt8(): ConstUInt8 =
 context(llvm: CodegenLlvmHelpers)
 internal fun String?.toCStringLiteral(): ConstPointer =
         if (this != null) llvm.staticData.cStringLiteral(this) else llvm.nullPointer
-
-internal val NativeBackendContext.hierarchyWillBeLaidOutByFinalLink: Boolean
-    get() = shouldOptimize() && with(config.cachedLibraries) {
-        config.produce.isCache || hasStaticCaches || hasDynamicCaches
-    }

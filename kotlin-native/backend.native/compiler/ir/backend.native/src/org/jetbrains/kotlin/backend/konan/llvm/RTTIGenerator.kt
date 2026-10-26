@@ -5,10 +5,14 @@
 
 package org.jetbrains.kotlin.backend.konan.llvm
 
+import kotlinx.cinterop.cValuesOf
 import llvm.*
 import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.ir.*
 import org.jetbrains.kotlin.backend.konan.ir.isArray
+import org.jetbrains.kotlin.backend.konan.llvm.KonanBinaryInterface.classHierarchyIdsSymbolName
+import org.jetbrains.kotlin.backend.konan.llvm.KonanBinaryInterface.interfaceTableSymbolName
+import org.jetbrains.kotlin.backend.konan.llvm.KonanBinaryInterface.interfaceVTableSymbolName
 import org.jetbrains.kotlin.backend.konan.llvm.objcexport.WritableTypeInfoPointer
 import org.jetbrains.kotlin.backend.konan.llvm.objcexport.generateWritableTypeInfoForSyntheticInterface
 import org.jetbrains.kotlin.backend.konan.llvm.runtime.RuntimeModule
@@ -60,6 +64,7 @@ internal class RTTIGenerator(
             relativeName: String?,
             flags: Int,
             classId: Int,
+            classHierarchyIds: ConstPointer,
             writableTypeInfo: WritableTypeInfoPointer?,
             associatedObjects: ConstPointer?,
             processObjectInMark: ConstPointer?,
@@ -97,6 +102,8 @@ internal class RTTIGenerator(
                     llvm.constInt32(flags),
 
                     llvm.constInt32(classId),
+
+                    classHierarchyIds,
 
                     *listOfNotNull(writableTypeInfo).toTypedArray(),
 
@@ -198,27 +205,7 @@ internal class RTTIGenerator(
             objOffsets.size
         }
 
-        val needInterfaceTable = !irClass.isInterface && !irClass.isAbstract() && !irClass.isObjCClass()
-        val [interfaceTable, interfaceTableSize] = if (needInterfaceTable) {
-            interfaceTableRecords(irClass)
-        } else {
-            Pair(emptyList(), -1)
-        }
-
-        val interfaceTableRecordsPtr: ConstPointer
-        val interfaceTablePtr: ConstPointer
-        if (context.hierarchyWillBeLaidOutByFinalLink && needInterfaceTable) {
-            interfaceTableRecordsPtr = llvm.nullPointer
-            val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, interfaceTable.size)!!)
-            interfaceTablePtr = staticData.placeGlobal("kifacetable:$className",
-                    Struct(tableType, llvm.constInt32(interfaceTableSize), ConstArray(runtime.interfaceTableRecordType, interfaceTable)))
-                .also { it.setConstant(true) }
-                .pointer.getElementPtr(llvm, tableType, 0)
-        } else {
-            interfaceTableRecordsPtr = staticData.placeGlobalConstArray("kifacetable:$className",
-                    runtime.interfaceTableRecordType, interfaceTable)
-            interfaceTablePtr = llvm.nullPointer
-        }
+        val [interfaceTableSize, interfaceTableRecordsPtr, interfaceTablePtr] = interfaceLookupTable(irClass)
 
         val reflectionInfo = getReflectionInfo(irClass)
         val typeInfoGlobal = llvmDeclarations.typeInfoGlobal
@@ -234,6 +221,9 @@ internal class RTTIGenerator(
                 reflectionInfo.relativeName,
                 flagsFromClass(irClass) or reflectionInfo.reflectionFlags,
                 context.getLayoutBuilder(irClass).classId,
+                if (context.hierarchyWillBeLaidOutByFinalLink) {
+                    constPointer(importGlobal(irClass.classHierarchyIdsSymbolName(), runtime.classHierarchyIdsType))
+                } else llvm.nullPointer,
                 llvmDeclarations.writableTypeInfoGlobal,
                 associatedObjects = genAssociatedObjects(irClass),
                 processObjectInMark = when {
@@ -274,88 +264,92 @@ internal class RTTIGenerator(
         return ConstArray(llvm.pointerType, vtableEntries)
     }
 
-    fun interfaceTableRecords(irClass: IrClass): Pair<List<InterfaceTableRecord>, Int> {
-        // The details are in ClassLayoutBuilder.
-        val interfaces = irClass.implementedInterfaces
-        val [interfaceTableSkeleton, interfaceTableSize] = interfaceTableSkeleton(interfaces)
+    /**
+     * The interface lookup table of [irClass], in the representation the probes of the produced binary
+     * read (see getInterfaceTableRecord): when the hierarchy is laid out by the compilation producing
+     * the final binary (KT-87320, caches in play), the table is a global of `{ size, records[] }` shape
+     * the `interfaceTable_` field points into, and the size and records fields of the TypeInfo stay empty.
+     * Otherwise the records are a global of their own, and the TypeInfo holds the size and the pointer
+     * in its own fields, keyed by the emitted interface ids.
+     */
+    private fun interfaceLookupTable(irClass: IrClass): Triple<Int, ConstPointer, ConstPointer> {
+        if (!irClass.needsInterfaceLookupTable) return Triple(-1, llvm.nullPointer, llvm.nullPointer)
 
-        val interfaceTableEntries = interfaceTableRecords(irClass, interfaceTableSkeleton)
-        return Pair(interfaceTableEntries, interfaceTableSize)
-    }
-
-    private fun interfaceTableSkeleton(interfaces: List<IrClass>): Pair<Array<out ClassLayoutBuilder?>, Int> {
-        val interfaceLayouts = interfaces.map { context.getLayoutBuilder(it) }
-        val interfaceIds = interfaceLayouts.map { it.classId }
-
-        // Find the optimal size. It must be a power of 2.
-        var size = 1
-        val maxSize = 1 shl ClassGlobalHierarchyInfo.MAX_BITS_PER_COLOR
-        val used = BooleanArray(maxSize)
-        while (size <= maxSize) {
-            for (i in 0 until size)
-                used[i] = false
-            // Check for collisions.
-            var ok = true
-            for (id in interfaceIds) {
-                val index = id and (size - 1) // This is not an optimization but rather for not to bother with negative numbers.
-                if (used[index]) {
-                    ok = false
-                    break
-                }
-                used[index] = true
-            }
-            if (ok) break
-            size *= 2
+        irClass.implementedInterfaces.forEach { iface ->
+            emitInterfaceVTable(irClass, iface)
         }
-        val useFastITable = size <= maxSize
 
-        val interfaceTableSkeleton = if (useFastITable) {
-            arrayOfNulls<ClassLayoutBuilder?>(size).also {
-                for (interfaceLayout in interfaceLayouts)
-                    it[interfaceLayout.classId and (size - 1)] = interfaceLayout
+        if (!context.hierarchyWillBeLaidOutByFinalLink) {
+            // Not NativeBackendContext.interfaceTableEntries: this must work in a debug build too,
+            // where no analysis runs and the ids come from the layout builders instead.
+            val entries = irClass.implementedInterfaces.map { iface ->
+                InterfaceTableEntry(
+                        interfaceName = iface.crossModuleName(),
+                        interfaceId = context.getLayoutBuilder(iface).emittedInterfaceId,
+                        vtableSize = context.getLayoutBuilder(iface).interfaceVTableEntries.size,
+                )
             }
+            val [slots, size] = layOutInterfaceLookupTable(entries) { it.interfaceId }
+            val records = interfaceTableRecords(irClass.crossModuleName(), slots)
+            val recordsPtr = staticData.placeGlobalConstArray(interfaceTableSymbolName(irClass.crossModuleName()),
+                    runtime.interfaceTableRecordType, records)
+            return Triple(size, recordsPtr, llvm.nullPointer)
+        }
+
+        return Triple(0, llvm.nullPointer, if (context.hasGlobalHierarchyAnalysis()) {
+            // This compilation lays the whole hierarchy out, so the table of a class whose TypeInfo is
+            // emitted here is defined here as well - right away, with the type its only definition takes.
+            // Importing it the way the compilations that merely reference the table do would leave a
+            // declaration of another type behind, for createGlobalHierarchyStructures to initialize -
+            // which the LLVM module verifier rejects.
+            createInterfaceLookupTable(irClass.crossModuleName(), context.interfaceTableEntries(irClass.crossModuleName()))
         } else {
-            size = interfaceLayouts.size
-            val sortedInterfaceLayouts = interfaceLayouts.sortedBy { it.classId }.toTypedArray()
-            for (i in 1 until sortedInterfaceLayouts.size)
-                require(sortedInterfaceLayouts[i - 1].classId != sortedInterfaceLayouts[i].classId) {
-                    "Different interfaces ${sortedInterfaceLayouts[i - 1].irClass.render()} and ${sortedInterfaceLayouts[i].irClass.render()}" +
-                            " have same class id: ${sortedInterfaceLayouts[i].classId}"
-                }
-            sortedInterfaceLayouts
-        }
-
-        val interfaceTableSize = if (useFastITable) (size - 1) else -size
-        return Pair(interfaceTableSkeleton, interfaceTableSize)
+            constPointer(importGlobal(irClass.interfaceTableSymbolName(), runtime.interfaceTableType))
+        })
     }
 
-    private fun interfaceTableRecords(
-            irClass: IrClass,
-            interfaceTableSkeleton: Array<out ClassLayoutBuilder?>
-    ): List<InterfaceTableRecord> {
+    /**
+     * The interface lookup table records of [irClass] for its ObjC type adapter: an abstract class owns no table
+     * of its own, but the ObjC runtime builds the tables of its subclasses out of these records.
+     */
+    fun interfaceTableRecordsForObjCTypeAdapter(irClass: IrClass): Pair<List<InterfaceTableRecord>, Int> {
+        context.requireOwnsInterfaceNumbering { "The Obj-C type adapter table of ${irClass.render()}" }
+        val layouts = irClass.implementedInterfaces.map { context.getLayoutBuilder(it) }
+        val [slots, size] = layOutInterfaceLookupTable(layouts) { it.emittedInterfaceId }
+        val records = slots.map { iface ->
+            if (iface == null)
+                emptyInterfaceTableRecord()
+            else
+                InterfaceTableRecord(
+                        llvm.constInt32(iface.emittedInterfaceId),
+                        llvm.constInt32(iface.interfaceVTableEntries.size),
+                        emitInterfaceVTable(irClass, iface.irClass),
+                )
+        }
+        return Pair(records, size)
+    }
+
+    private fun syntheticClassHierarchyIds(): ConstPointer =
+            if (!context.hierarchyWillBeLaidOutByFinalLink) llvm.nullPointer
+            else placeClassHierarchyIdsConst(llvm.constInt32(ANY_INTERVAL_START))
+
+    /** The vtable of the methods of [iface] as implemented by [irClass]. */
+    private fun emitInterfaceVTable(irClass: IrClass, iface: IrClass): ConstPointer {
         val layoutBuilder = context.getLayoutBuilder(irClass)
-        val className = irClass.fqNameForIrSerialization
-
-        return interfaceTableSkeleton.map { iface ->
-            val interfaceId = iface?.classId ?: 0
-            InterfaceTableRecord(
-                    llvm.constInt32(interfaceId),
-                    llvm.constInt32(iface?.interfaceVTableEntries?.size ?: 0),
-                    if (iface == null)
-                        llvm.nullPointer
-                    else {
-                        val vtableEntries = iface.interfaceVTableEntries.map { ifaceFunction ->
-                            val impl = layoutBuilder.overridingOf(ifaceFunction)
-                            if (impl == null || referencedFunctions?.contains(impl) == false)
-                                llvm.nullPointer
-                            else impl.entryPointAddress
-                        }
-
-                        staticData.placeGlobalConstArray("kifacevtable:${className}_$interfaceId",
-                                llvm.pointerType, vtableEntries
-                        )
-                    }
-            )
+        val vtableEntries = context.getLayoutBuilder(iface).interfaceVTableEntries.map { ifaceFunction ->
+            val impl = layoutBuilder.overridingOf(ifaceFunction)
+            if (impl == null || referencedFunctions?.contains(impl) == false)
+                llvm.nullPointer
+            else impl.entryPointAddress
+        }
+        val symbolName = interfaceVTableSymbolName(irClass.crossModuleName(), iface.crossModuleName())
+        return staticData.placeGlobalConstArray(
+                symbolName,
+                llvm.pointerType, vtableEntries,
+                // The lookup table this vtable goes into is laid out by the compilation producing the final binary.
+                isExported = context.hierarchyWillBeLaidOutByFinalLink,
+        ).also {
+            if (context.hierarchyWillBeLaidOutByFinalLink) hideGlobalHierarchySymbol(symbolName)
         }
     }
 
@@ -475,8 +469,74 @@ internal class RTTIGenerator(
         }
     }
 
+    private fun interfaceTableRecord(
+            layoutBuilder: ClassLayoutBuilder,
+            methodImpls: Map<IrSimpleFunction, ConstPointer>,
+            id: Int,
+    ): InterfaceTableRecord {
+        val vtableEntries = layoutBuilder.interfaceVTableEntries.map { methodImpls[it]!! }
+        val interfaceVTable = staticData.placeGlobalArray("", llvm.pointerType, vtableEntries)
+        val interfaceVTableType = LLVMArrayType(llvm.pointerType, vtableEntries.size)!!
+        return InterfaceTableRecord(
+                llvm.constInt32(id),
+                llvm.constInt32(vtableEntries.size),
+                interfaceVTable.pointer.getElementPtr(llvm, interfaceVTableType, 0)
+        )
+    }
+
+    // An empty slot of a lookup table; see interfaceTableRecords for why it is all zeroes.
+    private fun emptyInterfaceTableRecord() = InterfaceTableRecord(llvm.constInt32(0), llvm.constInt32(0), null)
+
+    /**
+     * Emits an interface lookup table whose layout this compilation cannot compute, because the slot of a record
+     * is picked by the id of its interface and the final link is the one that numbers the interfaces. [records]
+     * holds the entries of the table without their ids, in the order of [interfacesPtr]; the runtime lays them
+     * out into the table at startup, before any Kotlin code runs.
+     */
+    private fun deferredInterfaceLookupTable(
+            codegen: CodeGenerator,
+            records: List<InterfaceTableRecord>,
+            interfacesPtr: ConstPointer,
+    ): ConstPointer {
+        val recordsPtr = staticData.placeGlobalConstArray("", runtime.interfaceTableRecordType, records)
+        // Room for every shape the table may take:
+        // a perfect hash table of at most 1 shl MAX_BITS_PER_COLOR slots, or one slot per record where no such table exists.
+        // The slots follow the header in the same global, and the constructor places the records into them.
+        val slotsSize = maxOf(1 shl MAX_BITS_PER_COLOR, records.size)
+        val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, slotsSize)!!)
+        val table = staticData.placeGlobal("", Struct(
+                tableType,
+                llvm.constInt32(0),
+                ConstArray(runtime.interfaceTableRecordType,
+                        List(slotsSize) { emptyInterfaceTableRecord() })
+        ))
+
+        val initializerProto = LlvmFunctionSignature(LlvmRetType(llvm.voidType, isObjectType = false))
+                .toProto(name = "", origin = null, linkage = LLVMLinkage.LLVMPrivateLinkage)
+        llvm.otherStaticInitializers += generateFunctionNoRuntime(codegen, initializerProto) {
+            call(
+                    llvm.layOutInterfaceTable,
+                    listOf(
+                            table.pointer.llvm,
+                            constPointer(LLVMConstInBoundsGEP2(
+                                    tableType,
+                                    table.pointer.llvm,
+                                    cValuesOf(llvm.int32(0), llvm.int32(1)),
+                                    2,
+                            )!!).llvm,
+                            recordsPtr.llvm, interfacesPtr.llvm,
+                            llvm.int32(records.size)),
+                    exceptionHandler = ExceptionHandler.Caller,
+                    verbatim = true,
+            )
+            ret(null)
+        }
+        return table.pointer
+    }
+
     // TODO: extract more code common with generate().
     fun generateSyntheticInterfaceImpl(
+            codegen: CodeGenerator,
             irClass: IrClass,
             methodImpls: Map<IrSimpleFunction, ConstPointer>,
             bodyType: ObjectBodyType,
@@ -503,39 +563,32 @@ internal class RTTIGenerator(
         val typeInfoWithVtableType = llvm.structType(runtime.typeInfoType, vtable.llvmType)
         val typeInfoWithVtableGlobal = staticData.createGlobal(typeInfoWithVtableType, "", isExported = false)
         val result = typeInfoWithVtableGlobal.pointer.getElementPtr(llvm, typeInfoWithVtableType, 0)
-        val typeHierarchyInfo = if (!context.ghaEnabled())
-            ClassGlobalHierarchyInfo.DUMMY
-        else
-            ClassGlobalHierarchyInfo(-1, -1, 0)
-
         // TODO: interfaces (e.g. FunctionN and Function) should have different colors.
-        val [interfaceTableSkeleton, interfaceTableSize] = interfaceTableSkeleton(interfaces)
-
-        val interfaceTable = interfaceTableSkeleton.map { layoutBuilder ->
-            if (layoutBuilder == null) {
-                InterfaceTableRecord(llvm.constInt32(0), llvm.constInt32(0), null)
-            } else {
-                val vtableEntries = layoutBuilder.interfaceVTableEntries.map { methodImpls[it]!! }
-                val interfaceVTable = staticData.placeGlobalArray("", llvm.pointerType, vtableEntries)
-                val interfaceVTableType = LLVMArrayType(llvm.pointerType, vtableEntries.size)!!
-                InterfaceTableRecord(
-                        llvm.constInt32(layoutBuilder.classId),
-                        llvm.constInt32(layoutBuilder.interfaceVTableEntries.size),
-                        interfaceVTable.pointer.getElementPtr(llvm, interfaceVTableType, 0)
-                )
-            }
-        }
+        val layoutBuilders = interfaces.map { context.getLayoutBuilder(it) }
+        // Same representation split as in interfaceLookupTable. The synthetic implementations are not
+        // known to the compilation laying the hierarchy out by name, so their tables are not re-laid
+        // out there (KT-87320) - this compilation emits the records unordered, and the runtime
+        // constructor places them before any Kotlin code runs.
+        val interfaceTableSize: Int
         val interfaceTableRecordsPtr: ConstPointer
         val interfaceTablePtr: ConstPointer
         if (context.hierarchyWillBeLaidOutByFinalLink) {
+            interfaceTableSize = 0
             interfaceTableRecordsPtr = llvm.nullPointer
-            val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, interfaceTable.size)!!)
-            interfaceTablePtr = staticData.placeGlobal("",
-                    Struct(tableType, llvm.constInt32(interfaceTableSize), ConstArray(runtime.interfaceTableRecordType, interfaceTable)))
-                .also { it.setConstant(true) }
-                .pointer.getElementPtr(llvm, tableType, 0)
+            // This compilation knows none of the ids the table is keyed by, so it only emits its contents.
+            interfaceTablePtr = deferredInterfaceLookupTable(
+                    codegen,
+                    layoutBuilders.map { interfaceTableRecord(it, methodImpls, id = 0) },
+                    interfacesPtr
+            )
         } else {
-            interfaceTableRecordsPtr = staticData.placeGlobalConstArray("", runtime.interfaceTableRecordType, interfaceTable)
+            val [slots, itableSize] = layOutInterfaceLookupTable(layoutBuilders) { it.emittedInterfaceId }
+            val records = slots.map { layoutBuilder ->
+                if (layoutBuilder == null) emptyInterfaceTableRecord()
+                else interfaceTableRecord(layoutBuilder, methodImpls, layoutBuilder.emittedInterfaceId)
+            }
+            interfaceTableSize = itableSize
+            interfaceTableRecordsPtr = staticData.placeGlobalConstArray("", runtime.interfaceTableRecordType, records)
             interfaceTablePtr = llvm.nullPointer
         }
 
@@ -551,7 +604,8 @@ internal class RTTIGenerator(
                 packageName = ReflectionInfo.EMPTY.packageName,
                 relativeName = ReflectionInfo.EMPTY.relativeName,
                 flags = flagsFromClass(irClass),
-                classId = typeHierarchyInfo.classIdLo,
+                classId = ANY_INTERVAL_START,
+                classHierarchyIds = syntheticClassHierarchyIds(),
                 writableTypeInfo = writableTypeInfo,
                 associatedObjects = null,
                 processObjectInMark = genProcessObjectInMark(bodyType),
@@ -608,6 +662,110 @@ internal class RTTIGenerator(
         debugRuntimeOrNull?.let { LLVMDisposeModule(it) }
     }
 }
+
+/**
+ * Emits the published interface lookup table of [className]: a global of `{ size, records[] }` shape
+ * the TypeInfos of the classes coming from compiler caches refer to through the native linker (KT-87320).
+ * Called by the compilation that lays the whole-program hierarchy out, so the table is exported (and
+ * hidden: nothing outside the final binary links against it) and kept from the optimizations.
+ */
+internal fun ContextUtils.createInterfaceLookupTable(className: String, entries: List<InterfaceTableEntry>): ConstPointer {
+    val symbolName = interfaceTableSymbolName(className)
+
+    // The table of a class whose TypeInfo this compilation emits is laid out eagerly, at the very
+    // moment that TypeInfo is built (see RTTIGenerator.interfaceLookupTable); this pass then meets
+    // it already initialized and only goes on to lay the tables of the cache-contributed classes out.
+    staticData.getGlobal(symbolName)?.takeIf { it.getInitializer() != null }?.let { return it.pointer }
+
+    val [slots, size] = layOutInterfaceLookupTable(entries) { it.interfaceId }
+    val records = interfaceTableRecords(className, slots)
+    // The records follow the header in the same global, so the size and the probed record are read
+    // from one cache line (see InterfaceTable).
+    val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, records.size)!!)
+    val initializer = Struct(tableType, llvm.constInt32(size), ConstArray(runtime.interfaceTableRecordType, records))
+
+    return placeGlobalHierarchyConstant(tableType, symbolName, initializer).pointer
+}
+
+/**
+ * The records of the laid-out [slots] of the interface lookup table of [className].
+ * kInvalidInterfaceId is zero, and the ids are numbered from one, so a slot no interface landed in holds zeroes.
+ */
+private fun ContextUtils.interfaceTableRecords(className: String, slots: List<InterfaceTableEntry?>): List<Struct> =
+        slots.map { entry ->
+            Struct(runtime.interfaceTableRecordType,
+                    llvm.constInt32(entry?.interfaceId ?: 0),
+                    llvm.constInt32(entry?.vtableSize ?: 0),
+                    if (entry == null) llvm.nullPointer else interfaceVTable(className, entry),
+            )
+        }
+
+/**
+ * The vtable to put into the lookup table of [className] for the interface of [entry]: the global this
+ * compilation emitted for it, or a reference to the one the cache holding the class did.
+ */
+private fun ContextUtils.interfaceVTable(className: String, entry: InterfaceTableEntry): ConstPointer {
+    // An interface with no methods of its own has no vtable to point at, and no call can ever reach for one.
+    if (entry.vtableSize == 0) return llvm.nullPointer
+    val symbolName = interfaceVTableSymbolName(className, entry.interfaceName)
+
+    staticData.getGlobal(symbolName)?.let { return it.pointer }
+
+    val imported = importGlobal(symbolName, LLVMArrayType(llvm.pointerType, entry.vtableSize)!!)
+    // The hierarchy is assembled from every cache that was loaded, but the linker is given only the
+    // ones the program depends on, so the symbol may remain undefined; a weak reference resolves to null then.
+    LLVMSetLinkage(imported, LLVMLinkage.LLVMExternalWeakLinkage)
+    return constPointer(imported)
+}
+
+/**
+ * Places [entries] into the slots of an interface lookup table: a perfect hash table keyed by the color bits of
+ * the interface ids when they fit into one, and a table sorted by the interface id otherwise.
+ * Returns the slots along with the size to record in the table: the mask for the former shape, the negated count for the latter.
+ * The details of the scheme are on [GlobalHierarchyAnalysis].
+ */
+internal fun <T> layOutInterfaceLookupTable(entries: List<T>, interfaceId: (T) -> Int): Pair<List<T?>, Int> {
+    // Find the optimal size. It must be a power of 2.
+    var size = 1
+    val maxSize = 1 shl MAX_BITS_PER_COLOR
+    val used = BooleanArray(maxSize)
+    while (size <= maxSize) {
+        for (i in 0 until size)
+            used[i] = false
+        // Check for collisions.
+        var ok = true
+        for (entry in entries) {
+            val index = interfaceId(entry) and (size - 1) // This is not an optimization but rather for not to bother with negative numbers.
+            if (used[index]) {
+                ok = false
+                break
+            }
+            used[index] = true
+        }
+        if (ok) break
+        size *= 2
+    }
+
+    if (size <= maxSize) {
+        val slots = MutableList<T?>(size) { null }
+        for (entry in entries)
+            slots[interfaceId(entry) and (size - 1)] = entry
+        return Pair(slots, size - 1)
+    }
+
+    val sorted = entries.sortedBy(interfaceId)
+    for (i in 1 until sorted.size)
+        require(interfaceId(sorted[i - 1]) != interfaceId(sorted[i])) {
+            "Different interfaces have same interface id: ${interfaceId(sorted[i])}"
+        }
+    return Pair(sorted, -sorted.size)
+}
+
+/**
+ * The interval of the classes that are not part of the recorded hierarchy. Any's own interval starts here,
+ * so `is Any` accepts them and no other class type check does.
+ */
+private const val ANY_INTERVAL_START = -1
 
 // Keep in sync with Konan_TypeFlags in TypeInfo.h.
 private const val TF_INTERFACE = 1 shl 2

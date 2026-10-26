@@ -409,6 +409,10 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         ).build()
     }
 
+    /** The caches this compilation links against. */
+    val linkedCaches: List<CachedLibraries.Cache>
+        get() = loadedKlibs.all.mapNotNull { cachedLibraries.getLibraryCache(it) }
+
     internal val externalDependenciesFile = configuration.externalDependencies?.let(::Path)
 
     val fullExportedNamePrefix: String
