@@ -21,9 +21,16 @@ import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.forcesPreReleaseBinariesIfEnabled
 import org.jetbrains.kotlin.incremental.LocalFileKotlinClass
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
+import org.jetbrains.kotlin.load.java.structure.JavaLiteralAnnotationArgument
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassSignatureParser
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryJavaClass
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassifierResolutionContext
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.metadata.jvm.deserialization.ModuleMapping
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.compileJavaFiles
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
@@ -42,6 +49,7 @@ import java.io.File
 import java.io.IOException
 import java.net.URLClassLoader
 import java.nio.file.Files
+import java.nio.file.Path
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.zip.ZipOutputStream
@@ -290,6 +298,42 @@ class CompileKotlinAgainstCustomBinariesTest : AbstractKotlinCompilerIntegration
                 additionalSources = listOf("p/Outer.java"),
             )
         }
+    }
+
+    @Test
+    fun testBinaryJavaClassAnnotationNestedClassId() {
+        val library = copyJarFileWithoutEntry(
+            compileLibrary(
+                "library",
+                compileJava = { _, javaFiles, outputDir ->
+                    compileJavaFiles(javaFiles, listOf("-classpath", outputDir.path, "-d", outputDir.path))
+                },
+            ),
+            "p/Outer.class", $$"p/Outer$Ann.class"
+        )
+        val refClassBytes = JarFile(library).use { jar ->
+            jar.getInputStream(jar.getEntry("p/Ref.class")).readBytes()
+        }
+        val refClassFile = object : BinaryClassFileHandle {
+            override val nameWithoutExtension: String get() = "Ref"
+            override val extension: String get() = "class"
+            override val rootId: JvmClasspathRootId get() = JvmClasspathRootId("memory:out")
+            override val rootPath: Path? get() = null
+            override val pathForDiagnostics: String get() = "memory:out/p/Ref.class"
+            override fun readBytes(): ByteArray = refClassBytes
+            override fun sibling(nameWithExtension: String): BinaryClassFileHandle? = null
+        }
+        val binaryClass = BinaryJavaClass(
+            refClassFile,
+            FqName("p.Ref"),
+            ClassifierResolutionContext { null },
+            BinaryClassSignatureParser(),
+            outerClass = null,
+        )
+        val annotation = binaryClass.annotations.single()
+        // KT-88892: the recorded nested boundary is ignored until the fix in the next commit.
+        assertEquals("p/Outer/Ann", annotation.classId?.asString())
+        assertEquals(42, (annotation.arguments.single() as JavaLiteralAnnotationArgument).value)
     }
 
     @Test
