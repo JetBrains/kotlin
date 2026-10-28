@@ -160,7 +160,7 @@ class KonanDriver(
             if (!config.produce.isCache)
                 replayPartialLinkageIssuesFromCaches(config, cacheBuilder::wasRebuiltInThisRun)
 
-            NativeCompilerDriver(performanceManager).run(config)
+            NativeCompilerDriver(performanceManager, compilerExecutor).run(config)
         }
     }
 
