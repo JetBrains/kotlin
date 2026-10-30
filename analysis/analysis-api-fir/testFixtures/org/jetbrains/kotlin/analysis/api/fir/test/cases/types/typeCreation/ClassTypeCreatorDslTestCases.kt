@@ -79,6 +79,9 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
             isMarkedNullable = true
             annotation(ClassId.fromString("Anno"))
             invariantTypeArgument(builtinTypes.int)
+            outerClasses { index, symbol ->
+                invariantTypeArgument(builtinTypes.string)
+            }
         }
     }
 
@@ -215,12 +218,27 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
     fun testInnerClassWithOuterTypeArguments(): KaType {
         val innerTypeSymbol = getClassLikeSymbolByCaret("type")
 
-        // Type arguments are ordered from the innermost class outwards
         return typeCreator.classType(innerTypeSymbol) {
             invariantTypeArgument(getTypeByCaret("long"))
             invariantTypeArgument(getTypeByCaret("double"))
-            invariantTypeArgument(getTypeByCaret("boolean"))
-            invariantTypeArgument(getTypeByCaret("char"))
+
+            outerClasses { index, symbol ->
+                when (symbol.name?.asString()) {
+                    "Middle" -> {
+                        invariantTypeArgument(getTypeByCaret("boolean"))
+                        invariantTypeArgument(getTypeByCaret("char"))
+                    }
+                }
+            }
+
+            // `outerClasses` is intentionally called twice: every call visits all outer qualifiers again,
+            // and the type arguments registered in it are added to the ones from the previous calls.
+            // `Middle` is nested in `Outer`, not inner, so the type argument of `Outer` is ignored.
+            outerClasses { index, symbol ->
+                when (symbol.name?.asString()) {
+                    "Outer" -> invariantTypeArgument(getTypeByCaret("long"))
+                }
+            }
         }
     }
 
@@ -231,6 +249,9 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
             isMarkedNullable = true
             annotation(ClassId.fromString("main/Anno"))
             invariantTypeArgument(builtinTypes.int)
+            outerClasses { index, symbol ->
+                invariantTypeArgument(builtinTypes.string)
+            }
         }
     }
 
@@ -261,47 +282,63 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
     fun testInnerClassOfGenericClass(): KaType {
         val innerTypeSymbol = getClassLikeSymbolByCaret("type")
 
-        // Type arguments are ordered from the innermost class outwards
         return typeCreator.classType(innerTypeSymbol) {
             invariantTypeArgument(getTypeByCaret("string"))
-            invariantTypeArgument(getTypeByCaret("int"))
-        }
+            outerClasses { index, _ ->
+                check(index == 0)
+                invariantTypeArgument(getTypeByCaret("int"))
+            }
+        }.checkSameAsTypeAtCaret()
     }
 
     fun testMixedInnerAndNestedClasses(): KaType {
         val innerTypeSymbol = getClassLikeSymbolByCaret("type")
 
-        // Type arguments are ordered from the innermost class outwards
         return typeCreator.classType(innerTypeSymbol) {
             invariantTypeArgument(getTypeByCaret("string"))
-            invariantTypeArgument(getTypeByCaret("int"))
-        }
+            outerClasses { index, symbol ->
+                when (index) {
+                    // `Outer` is nested, so the type arguments of `Top` are ignored
+                    0 -> invariantTypeArgument(getTypeByCaret("string"))
+                    1 -> invariantTypeArgument(getTypeByCaret("int"))
+                    // `Middle` has no type parameters
+                    2 -> invariantTypeArgument(getTypeByCaret("string"))
+                    else -> error("Unexpected outer class $symbol at $index")
+                }
+            }
+        }.checkSameAsTypeAtCaret()
     }
 
     fun testInnerClassOfLocalClass(): KaType {
         val innerTypeSymbol = getClassLikeSymbolByCaret("type")
 
-        // Type arguments are ordered from the innermost class outwards
         return typeCreator.classType(innerTypeSymbol) {
             invariantTypeArgument(getTypeByCaret("string"))
-            invariantTypeArgument(getTypeByCaret("int"))
+            // The type parameter `F` captured from the containing function is star-projected
+            outerClasses { index, _ ->
+                check(index == 0)
+                invariantTypeArgument(getTypeByCaret("int"))
+            }
         }
     }
 
     fun testInnerClassOfLocalClassNoArgs(): KaType {
         val innerTypeSymbol = getClassLikeSymbolByCaret("type")
 
-        // Type arguments are ordered from the innermost class outwards
         return typeCreator.classType(innerTypeSymbol)
     }
 
     fun testInnerClassOfLocalClassInGenericMember(): KaType {
         val innerTypeSymbol = getClassLikeSymbolByCaret("type")
 
-        // Type arguments are ordered from the innermost class outwards
         return typeCreator.classType(innerTypeSymbol) {
             invariantTypeArgument(getTypeByCaret("string"))
-            invariantTypeArgument(getTypeByCaret("int"))
+            // The qualifiers stop at the local class, so `A` is not visited.
+            // The type parameters `F` and `AA` captured from the containing declarations are star-projected
+            outerClasses { index, symbol ->
+                check(index == 0 && symbol.name?.asString() == "Local") { "Unexpected outer class $symbol at $index" }
+                invariantTypeArgument(getTypeByCaret("int"))
+            }
         }
     }
 
@@ -310,17 +347,23 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
 
         return typeCreator.classType(nestedTypeSymbol) {
             invariantTypeArgument(getTypeByCaret("string"))
-        }
+            // `Nested` is not inner, so the type arguments of `Outer` are ignored
+            outerClasses { _, _ -> invariantTypeArgument(getTypeByCaret("string")) }
+        }.checkSameAsTypeAtCaret()
     }
 
     fun testCompanionOfGenericClass(): KaType {
         val companionTypeSymbol = getClassLikeSymbolByCaret("type")
 
-        // Type arguments are ordered from the innermost class outwards
         return typeCreator.classType(companionTypeSymbol) {
-            invariantTypeArgument(arrayType(dynamicType()))
             repeat(10) {
-                invariantTypeArgument(dynamicType())
+                invariantTypeArgument(arrayType(dynamicType()))
+            }
+
+            outerClasses { _, _ ->
+                repeat(10) {
+                    invariantTypeArgument(dynamicType())
+                }
             }
         }
     }
@@ -329,5 +372,34 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
         val companionTypeSymbol = getClassLikeSymbolByCaret("type")
 
         return typeCreator.classType(companionTypeSymbol)
+    }
+
+    /**
+     * Checks that the created type is exactly the type at the `type` caret, including the synthetic type arguments of local types.
+     *
+     * All local classes capture the type parameters of their outer declarations, i.e., of generic functions and classes.
+     * A type of a local class has a synthetic type argument for each captured type parameter, which is not shown by the
+     * [qualifiers][org.jetbrains.kotlin.analysis.api.types.KaClassType.qualifiers] of the type.
+     * As the test data only renders the qualifiers, it cannot catch wrong synthetic type arguments, so this check is needed.
+     *
+     * For example:
+     *
+     * ```kotlin
+     * class A<AA> {
+     *     fun <F> foo() {
+     *         class Local<L> {
+     *             inner class Inner<I>
+     *         }
+     *
+     *         val x: Local<Int>.Inner<String> = Local<Int>().Inner<String>()
+     *     }
+     * }
+     * ```
+     *
+     * The type of `x` has the type arguments `[String, Int, F, AA]`, where `F` and `AA` are synthetic.
+     */
+    private fun KaType.checkSameAsTypeAtCaret(): KaType = apply {
+        val expectedType = getTypeByCaret("type")
+        check(this == expectedType) { "The created type `$this` differs from the type at the caret `$expectedType`" }
     }
 }
