@@ -249,4 +249,77 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
             invariantTypeArgument(builtinTypes.int)
         }
     }
+
+    fun testInnerClassOfGenericClass(): KaType {
+        val innerTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        // Type arguments are ordered from the innermost class outwards
+        return typeCreator.classType(innerTypeSymbol) {
+            invariantTypeArgument(getTypeByCaret("string"))
+            invariantTypeArgument(getTypeByCaret("int"))
+        }
+    }
+
+    fun testMixedInnerAndNestedClasses(): KaType {
+        val innerTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        // Type arguments are ordered from the innermost class outwards
+        return typeCreator.classType(innerTypeSymbol) {
+            invariantTypeArgument(getTypeByCaret("string"))
+            invariantTypeArgument(getTypeByCaret("int"))
+        }
+    }
+
+    fun testInnerClassOfLocalClass(): KaType {
+        val innerTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        // Type arguments are ordered from the innermost class outwards
+        return typeCreator.classType(innerTypeSymbol) {
+            invariantTypeArgument(getTypeByCaret("string"))
+            invariantTypeArgument(getTypeByCaret("int"))
+        }
+    }
+
+    fun testInnerClassOfLocalClassNoArgs(): KaType {
+        val innerTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        // Type arguments are ordered from the innermost class outwards
+        return typeCreator.classType(innerTypeSymbol)
+    }
+
+    fun testInnerClassOfLocalClassInGenericMember(): KaType {
+        val innerTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        // Type arguments are ordered from the innermost class outwards
+        return typeCreator.classType(innerTypeSymbol) {
+            invariantTypeArgument(getTypeByCaret("string"))
+            invariantTypeArgument(getTypeByCaret("int"))
+        }
+    }
+
+    fun testNestedClassOfGenericClass(): KaType {
+        val nestedTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        return typeCreator.classType(nestedTypeSymbol) {
+            invariantTypeArgument(getTypeByCaret("string"))
+        }
+    }
+
+    fun testCompanionOfGenericClass(): KaType {
+        val companionTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        // Type arguments are ordered from the innermost class outwards
+        return typeCreator.classType(companionTypeSymbol) {
+            invariantTypeArgument(arrayType(dynamicType()))
+            repeat(10) {
+                invariantTypeArgument(dynamicType())
+            }
+        }
+    }
+
+    fun testCompanionOfGenericClassNoArgs(): KaType {
+        val companionTypeSymbol = getClassLikeSymbolByCaret("type")
+
+        return typeCreator.classType(companionTypeSymbol)
+    }
 }
