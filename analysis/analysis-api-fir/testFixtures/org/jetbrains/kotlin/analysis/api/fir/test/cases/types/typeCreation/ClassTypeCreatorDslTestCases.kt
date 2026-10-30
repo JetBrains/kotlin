@@ -37,6 +37,14 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
         return typeCreator.classType(userTypeSymbol)
     }
 
+    /**
+     * The anonymous object captures `T` from `box`, so its type at the call site is `<anonymous><String>`.
+     * The type is not created by the DSL, but taken as is, as it is the source of the copy tests.
+     */
+    fun testAnonymousObjectFromGenericFunction(): KaType {
+        return getTypeByCaret("type")
+    }
+
     fun testBoxedArrayWithStringTypeArgument(): KaType {
         val arrayTypeSymbol = getClassLikeSymbolByCaret("array")
         val stringType = getTypeByCaret("string")

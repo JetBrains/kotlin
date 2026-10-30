@@ -248,6 +248,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
     }
 
     @Test
+    @TestMetadata("anonymousObjectFromGenericFunction.kt")
+    public void testAnonymousObjectFromGenericFunction() {
+      run("anonymousObjectFromGenericFunction.kt");
+    }
+
+    @Test
     @TestMetadata("boxedArrayWithStringTypeArgument.kt")
     public void testBoxedArrayWithStringTypeArgument() {
       run("boxedArrayWithStringTypeArgument.kt");
