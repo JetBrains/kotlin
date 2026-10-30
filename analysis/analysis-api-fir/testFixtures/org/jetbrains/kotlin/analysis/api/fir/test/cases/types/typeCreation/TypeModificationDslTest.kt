@@ -142,6 +142,54 @@ abstract class AbstractTypeModificationDslTest : AbstractTypeModificationDslTest
         }
     }
 
+    @Test
+    @TestMetadata("classType/innerClassOfGenericClass.kt")
+    fun `classType innerClassOfGenericClass +markNullable`() = test<KaUsualClassType> { type ->
+        type.copy {
+            isMarkedNullable = true
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/mixedInnerAndNestedClasses.kt")
+    fun `classType mixedInnerAndNestedClasses +markNullable`() = test<KaUsualClassType> { type ->
+        type.copy {
+            isMarkedNullable = true
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/innerClassOfLocalClass.kt")
+    fun `classType innerClassOfLocalClass +markNullable`() = test<KaUsualClassType> { type ->
+        type.copy {
+            isMarkedNullable = true
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/innerClassOfLocalClassInGenericMember.kt")
+    fun `classType innerClassOfLocalClassInGenericMember +markNullable`() = test<KaUsualClassType> { type ->
+        type.copy {
+            isMarkedNullable = true
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/nestedClassOfGenericClass.kt")
+    fun `classType nestedClassOfGenericClass +markNullable`() = test<KaUsualClassType> { type ->
+        type.copy {
+            isMarkedNullable = true
+        }
+    }
+
+    @Test
+    @TestMetadata("classType/companionOfGenericClass.kt")
+    fun `classType companionOfGenericClass +markNullable`() = test<KaUsualClassType> { type ->
+        type.copy {
+            isMarkedNullable = true
+        }
+    }
+
     // endregion
 
     // region KaFunctionType modifications
