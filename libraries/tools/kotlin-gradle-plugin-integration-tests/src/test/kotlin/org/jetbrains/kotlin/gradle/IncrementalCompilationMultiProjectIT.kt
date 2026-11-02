@@ -724,13 +724,16 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
                 """.trimIndent()
             }
 
-            buildAndFail("assemble") {
+            buildAndFail("assemble", forwardBuildOutput = true) {
                 if (gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_9_3)) {
                     // With '--warning-mode=all' KGP doesn't log compiler errors, Gradle renders them as problems instead
                     assertEquals(
                         "Unresolved reference 'bar'.",
                         output.lines()
-                            .dropWhile { !it.endsWith("Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: kotlin:compiler:error:UNRESOLVED_IMPORT)") }
+                            .dropWhile {
+                                !it.endsWith("Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: kotlin:compiler:error:UNRESOLVED_IMPORT)") &&
+                                        !it.endsWith("Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: UNRESOLVED_IMPORT, in kotlin > compiler:error)")
+                            }
                             .drop(2)
                             .firstOrNull()
                             ?.trim(),
