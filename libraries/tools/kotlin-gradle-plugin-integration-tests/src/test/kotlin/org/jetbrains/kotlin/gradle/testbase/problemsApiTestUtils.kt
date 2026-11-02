@@ -35,20 +35,35 @@ internal object ProblemsApiTestUtils {
         scriptContent: String,
         gradleVersion: GradleVersion,
     ): ProblemReport<*> {
-        val jsonRegex = """// begin-report-data\s*(\{.*\})\s*// end-report-data""".toRegex(RegexOption.DOT_MATCHES_ALL)
-        val matchResult = jsonRegex.find(scriptContent)
-            ?: throw IllegalArgumentException("Could not extract JSON from script")
-
         val json = Json {
             isLenient = true
             ignoreUnknownKeys = true
         }
 
-        return if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_4)) {
-            json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG811>>(matchResult.groupValues[1])
-        } else {
-            json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG94>>(matchResult.groupValues[1])
+        val legacyRegex = """// begin-report-data\s*(\{.*\})\s*// end-report-data""".toRegex(RegexOption.DOT_MATCHES_ALL)
+        val legacyMatch = legacyRegex.find(scriptContent)
+        if (legacyMatch != null) {
+            val data = legacyMatch.groupValues[1]
+            return if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_4)) {
+                json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG811>>(data)
+            } else {
+                json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG94>>(data)
+            }
         }
+
+        // Since Gradle 9.9 the report data is stored in separate <script type="application/json"> elements
+        val diagnostics = extractJsonScript(scriptContent, "diagnostics")
+        val summary = extractJsonScript(scriptContent, "problems-summary")
+        return ProblemReport(
+            diagnostics = json.decodeFromString<List<ProblemsApiDiagnosticG94>>(diagnostics),
+            problemsReport = json.decodeFromString<ProblemsReportSummary>(summary),
+        )
+    }
+
+    private fun extractJsonScript(content: String, id: String): String {
+        val regex = """<script type="application/json" id="${Regex.escape(id)}">\s*(.*?)\s*</script>""".toRegex(RegexOption.DOT_MATCHES_ALL)
+        return regex.find(content)?.groupValues?.get(1)
+            ?: throw IllegalArgumentException("Could not extract JSON from script")
     }
 }
 
@@ -143,11 +158,12 @@ internal data class ProblemIdentifier(
 
 @Serializable
 internal data class ProblemsReportSummary(
-    val totalProblemCount: Int,
+    // Missing since Gradle 9.9
+    val totalProblemCount: Int = 0,
     // Missing in Gradle 8.14
     val buildName: String? = null,
-    val requestedTasks: String,
-    val documentationLink: String,
+    val requestedTasks: String = "",
+    val documentationLink: String = "",
     // Missing since Gradle 9.4
     val documentationLinkCaption: String? = null,
     val summaries: List<String> = emptyList(),
