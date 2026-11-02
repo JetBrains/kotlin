@@ -23,6 +23,7 @@ interface TestVersions {
         G_9_6("9.6.1"),
         G_9_7("9.7.0"),
         G_9_8("9.8.1"),
+        G_9_9("9.9.3"),
 
         // These aliases are enum entries so they can be used in annotation arguments.
 
@@ -34,7 +35,7 @@ interface TestVersions {
         // Should be the same minor release as GradleCompatibilityCheck.minSupportedGradleVersion
         // Check [org.jetbrains.kotlin.gradle.GradleTestVersionsSanityTest]
         MIN_SUPPORTED(G_8_14.version),
-        MAX_SUPPORTED(G_9_8.version);
+        MAX_SUPPORTED(G_9_9.version);
 
         override fun toString(): String = version
     }
@@ -59,6 +60,7 @@ interface TestVersions {
         const val AGP_92 = "9.2.1"
         const val AGP_93 = "9.3.2"
         const val AGP_94 = "9.4.1"
+        const val AGP_95 = "9.5.3"
 
         // Should be in sync with KotlinMultiplatformAndroidGradlePluginCompatibilityHealthCheck
         const val MIN_SUPPORTED = AGP_88 // AgpCompatibilityCheck.minimalSupportedAgpVersion
@@ -82,6 +84,7 @@ interface TestVersions {
         AGP_92(AGP.AGP_92, Gradle.G_9_4, Gradle.G_9_5, JavaVersion.VERSION_17),
         AGP_93(AGP.AGP_93, Gradle.G_9_5, Gradle.G_9_7, JavaVersion.VERSION_17),
         AGP_94(AGP.AGP_94, Gradle.G_9_6, Gradle.G_9_8, JavaVersion.VERSION_17),
+        AGP_95(AGP.AGP_95, Gradle.G_9_7, Gradle.G_9_9, JavaVersion.VERSION_17),
         ;
 
         val minSupportedGradleVersion: GradleVersion = GradleVersion.version(minGradleVersion.version)
