@@ -71,7 +71,10 @@ private inline fun <reified Service : Any> ClassLoader.loadServices(isEnabled: (
         }
     }
 
-    return registrarsNames.mapNotNull { if (isEnabled(it)) (loadClass(it).newInstance() as Service) else null }
+    return registrarsNames.mapNotNull {
+        @Suppress("DEPRECATION")
+        if (isEnabled(it)) (loadClass(it).newInstance() as Service) else null
+    }
 }
 
 private fun parseServiceFileLine(location: String, line: String): String? {

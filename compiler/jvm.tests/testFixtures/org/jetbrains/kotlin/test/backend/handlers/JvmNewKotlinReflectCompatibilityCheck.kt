@@ -190,6 +190,7 @@ class JvmNewKotlinReflectCompatibilityCheck(testServices: TestServices) : JvmBin
 
 private fun Class<*>.newInstanceInNewClassloader(parentClassLoader: ClassLoader?): AlienInstance {
     val classLoader = URLClassLoader(arrayOf(protectionDomain.codeSource.location), parentClassLoader)
+    @Suppress("DEPRECATION")
     return AlienInstance(Class.forName(name, true, classLoader).newInstance())
 }
 

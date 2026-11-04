@@ -86,6 +86,7 @@ public class GeneratedClassLoader extends URLClassLoader {
         }
     }
 
+    @SuppressWarnings("deprecation")
     @NotNull
     @Override
     protected Class<?> findClass(@NotNull String name) throws ClassNotFoundException {

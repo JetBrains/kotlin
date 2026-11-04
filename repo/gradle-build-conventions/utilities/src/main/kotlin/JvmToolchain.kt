@@ -29,7 +29,7 @@ enum class JdkMajorVersion(
  * }
  * ```
  */
-val DEFAULT_JVM_TOOLCHAIN = JdkMajorVersion.JDK_1_8
+val DEFAULT_JVM_TOOLCHAIN = JdkMajorVersion.JDK_17_0
 
 /**
  * Default Java version the produced bytecode is compatible with.
@@ -41,7 +41,7 @@ val DEFAULT_JVM_TOOLCHAIN = JdkMajorVersion.JDK_1_8
  * }
  * ```
  */
-val DEFAULT_JVM_TARGET = JdkMajorVersion.JDK_1_8
+val DEFAULT_JVM_TARGET = JdkMajorVersion.JDK_17_0
 
 /**
  * Default Java version used to run tests (for test tasks registered via `project-tests-convention`)

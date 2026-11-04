@@ -48,6 +48,7 @@ object ServiceLoaderLite {
         val implementations = mutableListOf<Service>()
 
         for (className in findImplementations(service, files)) {
+            @Suppress("DEPRECATION")
             val instance = Class.forName(className, false, classLoader).newInstance()
             implementations += service.cast(instance)
         }

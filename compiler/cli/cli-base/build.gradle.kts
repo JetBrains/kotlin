@@ -54,16 +54,6 @@ sourceSets {
     }
 }
 
-configurations["jdk9CompileClasspath"].extendsFrom(configurations.compileClasspath)
-
-// Use a JDK that can emit release 9 (JDK 9 is not used on CI).
-jvmToolchains {
-    configureForSourceSet("jdk9") {
-        jdkVersion = JdkMajorVersion.JDK_17_0
-        targetBytecodeVersion = JdkMajorVersion.JDK_9_0
-    }
-}
-
 projectTests {
     testTask()
 }
@@ -73,14 +63,6 @@ optInToExperimentalCompilerApi()
 tasks.jar.configure {
     //excludes unused bunch files
     exclude("META-INF/extensions/*.xml.**")
-
-    into("META-INF/versions/9") {
-        from(sourceSets["jdk9"].output)
-        exclude("META-INF/**")
-    }
-    manifest {
-        attributes("Multi-Release" to true)
-    }
 }
 
 generatedConfigurationKeys("CLIConfigurationKeys")

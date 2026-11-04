@@ -175,6 +175,7 @@ class ProcessorLoaderImpl(private val options: KaptOptions, private val logger: 
         }
 
         try {
+            @Suppress("DEPRECATION")
             val annotationProcessorInstance = annotationProcessorClass.newInstance()
             if (annotationProcessorInstance !is Processor) {
                 logger.warn("$fqName is not an instance of 'Processor'")
