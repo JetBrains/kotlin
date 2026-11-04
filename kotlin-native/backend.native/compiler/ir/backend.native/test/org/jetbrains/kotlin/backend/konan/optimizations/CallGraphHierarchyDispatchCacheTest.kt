@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test
 
 class CallGraphHierarchyDispatchCacheTest {
     private val module = DataFlowIR.Module()
-    private val callee = DataFlowIR.FunctionSymbol.Private(0, module, 0, 0, null, null)
-    private val receiver = DataFlowIR.Type.Private(0, true, false, module, 0, null).apply {
+    private val callee = DataFlowIR.FunctionSymbol.Private(0, module, 0, null, null)
+    private val receiver = DataFlowIR.Type.Private(0, true, false, module, null).apply {
         vtable.add(callee)
     }
     private val hierarchy = DataFlowIR.TypeHierarchy(arrayOf(receiver))
@@ -45,7 +45,7 @@ class CallGraphHierarchyDispatchCacheTest {
 
     @Test
     fun emptyTargetsRemainDistinctFromOpaqueCalls() {
-        val abstractReceiver = DataFlowIR.Type.Private(0, false, true, module, 0, null)
+        val abstractReceiver = DataFlowIR.Type.Private(0, false, true, module, null)
         val resolve = createDispatchResolverForTests(DataFlowIR.TypeHierarchy(arrayOf(abstractReceiver)), 1) {
             error("An abstract receiver has no targets")
         }
@@ -57,13 +57,13 @@ class CallGraphHierarchyDispatchCacheTest {
 
     @Test
     fun opaqueConcreteAndEmptyTargetsRemainIndependent() {
-        val base = DataFlowIR.Type.Private(1, false, true, module, 1, null)
+        val base = DataFlowIR.Type.Private(1, false, true, module, null)
         receiver.superTypes.add(base)
-        val sibling = DataFlowIR.Type.Private(2, true, false, module, 2, null).apply {
+        val sibling = DataFlowIR.Type.Private(2, true, false, module, null).apply {
             superTypes.add(base)
             vtable.add(callee)
         }
-        val emptyReceiver = DataFlowIR.Type.Private(3, false, true, module, 3, null)
+        val emptyReceiver = DataFlowIR.Type.Private(3, false, true, module, null)
         val roots = mutableListOf<DataFlowIR.FunctionSymbol>()
         val resolve = createDispatchResolverForTests(
                 DataFlowIR.TypeHierarchy(arrayOf(receiver, base, sibling, emptyReceiver)), 1
