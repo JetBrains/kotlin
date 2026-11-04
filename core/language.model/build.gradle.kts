@@ -26,3 +26,7 @@ sourceSets {
 registerForeignClassUsageTasks {
     outputFile = file("api/language-model-api.foreign")
 }
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

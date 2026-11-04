@@ -20,3 +20,7 @@ sourceSets {
 }
 
 optInToK1Deprecation()
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

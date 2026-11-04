@@ -18,3 +18,7 @@ sourceSets {
     "main" { projectDefault() }
     "test" {}
 }
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

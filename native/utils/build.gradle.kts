@@ -49,3 +49,7 @@ runtimeJar {
 
 sourcesJar()
 javadocJar()
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

@@ -62,3 +62,7 @@ generatedSourcesTask(
     },
     versionDependent = true,
 )
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

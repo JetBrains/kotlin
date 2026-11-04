@@ -79,6 +79,10 @@ val commonTestOptIns = listOf(
     "kotlin.time.ExperimentalTime",
 )
 
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}
+
 kotlin {
     val renderDiagnosticNames = project.kotlinBuildProperties.renderDiagnosticNames.get()
     extra["renderDiagnosticNames"] = renderDiagnosticNames

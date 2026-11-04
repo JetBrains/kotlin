@@ -11,3 +11,7 @@ dependencies {
 sourceSets {
     "main" { projectDefault() }
 }
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

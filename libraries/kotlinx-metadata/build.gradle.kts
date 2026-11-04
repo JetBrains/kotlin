@@ -23,3 +23,7 @@ kotlin {
         freeCompilerArgs.add("-Xallow-kotlin-package")
     }
 }
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}
