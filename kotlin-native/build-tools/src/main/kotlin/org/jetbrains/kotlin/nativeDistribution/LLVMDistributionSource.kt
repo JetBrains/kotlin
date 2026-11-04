@@ -14,7 +14,13 @@ import kotlin.io.path.*
 import kotlin.io.path.isDirectory
 
 private const val ROOT_PROPERTY_NAME = "kotlin.native.llvm"
-private val supportedHosts = listOf(KonanTarget.LINUX_X64, KonanTarget.MACOS_ARM64, KonanTarget.MACOS_X64, KonanTarget.MINGW_X64)
+private val supportedHosts = listOf(
+        KonanTarget.LINUX_X64,
+        KonanTarget.LINUX_ARM64,
+        KonanTarget.MACOS_ARM64,
+        KonanTarget.MACOS_X64,
+        KonanTarget.MINGW_X64
+)
 
 /**
  * Which components are contained in LLVM distribution:
@@ -47,6 +53,7 @@ data class RemoteLLVMDistribution(val host: KonanTarget, val kind: LLVMDistribut
         get() = address.substringBeforeLast("/")
 }
 
+
 sealed interface LLVMDistributionSource {
     class Default(val distributions: List<RemoteLLVMDistribution>) : LLVMDistributionSource
     class Next(val distributions: List<RemoteLLVMDistribution>) : LLVMDistributionSource
@@ -71,7 +78,7 @@ private fun Project.getRemoteLLVMDistribution(source: String, kind: LLVMDistribu
 
 private fun Project.getRemoteLLVMDistributions(source: String): List<RemoteLLVMDistribution> {
     return supportedHosts.flatMap { host ->
-        LLVMDistributionKind.values().mapNotNull { kind ->
+        LLVMDistributionKind.entries.mapNotNull { kind ->
             getRemoteLLVMDistribution(source, kind, host)
         }
     }
@@ -86,8 +93,7 @@ private fun Project.getRemoteLLVMDistributions(source: String): List<RemoteLLVMD
  */
 val Project.llvmDistributionSource: LLVMDistributionSource
     get() {
-        val llvmProperty = providers.gradleProperty(ROOT_PROPERTY_NAME).get()
-        return when (llvmProperty) {
+        return when (val llvmProperty = providers.gradleProperty(ROOT_PROPERTY_NAME).get()) {
             "default" -> LLVMDistributionSource.Default(getRemoteLLVMDistributions("default"))
             "next" -> LLVMDistributionSource.Next(getRemoteLLVMDistributions("next"))
             else -> {
@@ -128,7 +134,7 @@ private val LLVMDistributionSource.Local.localAsProperties: Map<String, String>
     get() = buildMap {
         val host = HostManager.host
         val absolutePath = path.absolute().invariantSeparatorsPathString
-        LLVMDistributionKind.values().forEach { kind ->
+        LLVMDistributionKind.entries.forEach { kind ->
             put("llvm.$host.${kind.nameForProperties}", absolutePath)
         }
         put("llvmVersion.$host", version)
