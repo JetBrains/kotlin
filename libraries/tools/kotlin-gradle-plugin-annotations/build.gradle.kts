@@ -26,3 +26,7 @@ tasks {
         inputJar.value(jar.flatMap { it.archiveFile })
     }
 }
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

@@ -4,11 +4,6 @@ plugins {
     kotlin("jvm")
 }
 
-jvmToolchains {
-    jdkVersion = JdkMajorVersion.JDK_11_0
-    targetBytecodeVersion = JdkMajorVersion.JDK_11_0
-}
-
 dependencies {
     embedded(project(":plugins:compose-compiler-plugin:compiler-hosted")) { isTransitive = false }
 }

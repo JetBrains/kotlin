@@ -7,7 +7,10 @@ import gradle.removeGradleApiDependencyFromTestConfiguration
 import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.nativeDistribution.useProvidedNativeBootstrapDistribution
 import org.jetbrains.kotlin.testFederation.testFederation
 
@@ -777,7 +780,10 @@ testFixturesCompilation.compileTaskProvider.configure {
 }
 testFixturesCompilation.enableKotlinSerializationPlugin()
 
+
 jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+
     configureForSourceSet("functionalTest") {
         jdkVersion = JdkMajorVersion.JDK_17_0
         targetBytecodeVersion = JdkMajorVersion.JDK_17_0

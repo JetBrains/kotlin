@@ -147,10 +147,6 @@ dependencies {
 
 optInToUnsafeDuringIrConstructionAPI()
 
-kotlin {
-    jvmToolchain(8)
-}
-
 sourceSets {
     "test" {
         generatedTestDir()

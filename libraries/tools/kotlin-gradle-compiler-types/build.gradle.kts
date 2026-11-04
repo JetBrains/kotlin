@@ -19,3 +19,7 @@ dependencies {
 }
 
 exposeSourcesForDocumentationEmbedding(setOf(kotlin.sourceSets.main.get()))
+
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}

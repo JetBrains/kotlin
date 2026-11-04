@@ -2,6 +2,9 @@
  * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import plugins.signLibraryPublication
 
 plugins {
@@ -80,3 +83,15 @@ createGradlePluginVariants(
 )
 
 disableCoroutinesStacktraceRecoveryInTestsIfGradleEmbeddedStdlibIsInRuntimeClasspath()
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(8)
+}
+tasks.withType<KotlinJvmCompile>().configureEach {
+    compilerOptions.jvmTarget.set(JvmTarget.fromTarget("1.8"))
+}
+
+val kotlinExtension = extensions.getByType<KotlinBaseExtension>()
+kotlinExtension.jvmToolchain {
+    languageVersion.set(JavaLanguageVersion.of(8))
+}
