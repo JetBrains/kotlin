@@ -385,5 +385,6 @@ class CachedLibraries(
         const val PARTIAL_LINKAGE_ISSUES_FILE_NAME = "pl_issues"
         const val CLASS_HIERARCHY_FILE_NAME = "class_hierarchy"
         const val IR_DEPENDENCIES_FILE_NAME = "ir_deps"
+        const val DATA_FLOW_IR_FILE_NAME = "data_flow_ir"
     }
 }

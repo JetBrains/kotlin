@@ -772,7 +772,7 @@ internal object ClassHierarchySerializer {
             stream.writeInt(record.interfaceVTableSize)
             stream.writeInt(if (record.hasInterfaceLookupTable) 1 else 0)
         }
-        return stream.buf
+        return stream.toByteArray()
     }
 
     fun deserializeTo(data: ByteArray, result: MutableList<SerializedClassHierarchyRecord>) {

@@ -80,6 +80,8 @@ internal class NativeGenerationState(
     // KT-89121: `@BindClassToObjCName` adapters of the library being cached, for the final binary to use them.
     val objCAdapters = mutableListOf<SerializedObjCAdapter>()
     var classHierarchy: List<SerializedClassHierarchyRecord> = emptyList()
+    var serializedDFG: ByteArray? = null
+
     var coroutinesLivenessAnalysisPhasePerformed = false
 
     lateinit var fileLowerState: FileLowerState

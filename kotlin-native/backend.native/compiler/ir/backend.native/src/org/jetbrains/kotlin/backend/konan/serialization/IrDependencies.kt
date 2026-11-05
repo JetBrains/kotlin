@@ -44,7 +44,7 @@ internal object IrDependenciesSerializer {
             stream.writeInt(stringTable.indices[fileId]!!)
         }
 
-        return stream.buf
+        return stream.toByteArray()
     }
 
     fun deserialize(data: ByteArray): IrDependencies {

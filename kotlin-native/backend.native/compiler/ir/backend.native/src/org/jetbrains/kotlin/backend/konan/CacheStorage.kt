@@ -95,6 +95,7 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         saveObjCAdapters()
         savePartialLinkageIssues()
         saveClassHierarchy()
+        saveDataFlowGraph()
     }
 
     private fun saveMetadata() {
@@ -202,6 +203,10 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
     private fun saveClassHierarchy() {
         outputFiles.classHierarchyFile!!.writeBytes(
                 ClassHierarchySerializer.serialize(generationState.classHierarchy))
+    }
+
+    private fun saveDataFlowGraph() {
+        generationState.serializedDFG?.let { outputFiles.dataFlowGraphFile!!.writeBytes(it) }
     }
 
     private val NativeSecondStageCompilationConfig.isCompilingSingleCacheUnit: Boolean
