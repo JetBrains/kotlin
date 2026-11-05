@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.*
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirTypeAlias
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
 import org.jetbrains.kotlin.fir.declarations.annotationPlatformSupport
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
@@ -48,6 +49,7 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
         declaration.checkTypeAliasExpansionCapturesOuterTypeParameters(fullyExpandedType, expandedTypeRef)
 
         checkForbiddenExpansion(fullyExpandedType, expandedTypeRef.source, expandedTypeRef.coneType.toSymbol() is FirTypeAliasSymbol)
+        declaration.checkUnusedTypeParameters(fullyExpandedType)
         checkTypeRefForUnderscore(expandedTypeRef)
 
         val allowNullableNothing = LanguageFeature.NullableNothingInReifiedPosition.isEnabled()
@@ -81,7 +83,20 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
             reporter.reportOn(source, FirErrors.TYPEALIAS_SHOULD_EXPAND_TO_CLASS, fullyExpandedType)
         }
     }
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun FirTypeAlias.checkUnusedTypeParameters(fullyExpandedType: ConeKotlinType) {
+        if (fullyExpandedType.hasError()) return
+        val usedTypeParameters = mutableSetOf<FirTypeParameterSymbol>()
+        fullyExpandedType.forEachType(prepareType = { it.fullyExpandedType() }) {
+            it.toTypeParameterSymbol()?.let(usedTypeParameters::add)
+        }
 
+        for (typeParameter in typeParameters.filterIsInstance<FirTypeParameter>()) {
+            if (typeParameter.symbol !in usedTypeParameters) {
+                reporter.reportOn(typeParameter.source, FirErrors.UNUSED_TYPEALIAS_PARAMETER, typeParameter.symbol, fullyExpandedType)
+            }
+        }
+    }
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun FirTypeAlias.checkTypeAliasExpansionCapturesOuterTypeParameters(
         fullyExpandedType: ConeKotlinType,
