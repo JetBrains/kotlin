@@ -18,8 +18,8 @@ KaClassErrorType:
       typeArguments: []
   ]
   isMarkedNullable: false
-  isNullable: true
-  hasFlexibleNullability: true
+  isNullable: false
+  hasFlexibleNullability: false
   isRaw: false
 
 Rendered type:
