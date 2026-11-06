@@ -254,6 +254,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
     }
 
     @Test
+    @TestMetadata("expectClassSymbolFromPlatformModule.kt")
+    public void testExpectClassSymbolFromPlatformModule() {
+      run("expectClassSymbolFromPlatformModule.kt");
+    }
+
+    @Test
     @TestMetadata("functionClassWithAttributeAnnotations.kt")
     public void testFunctionClassWithAttributeAnnotations() {
       run("functionClassWithAttributeAnnotations.kt");
@@ -311,6 +317,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
     @TestMetadata("missingDependencyCandidateSymbol.kt")
     public void testMissingDependencyCandidateSymbol() {
       run("missingDependencyCandidateSymbol.kt");
+    }
+
+    @Test
+    @TestMetadata("missingDependencyCandidateSymbolWithClashingUseSiteClass.kt")
+    public void testMissingDependencyCandidateSymbolWithClashingUseSiteClass() {
+      run("missingDependencyCandidateSymbolWithClashingUseSiteClass.kt");
     }
 
     @Test

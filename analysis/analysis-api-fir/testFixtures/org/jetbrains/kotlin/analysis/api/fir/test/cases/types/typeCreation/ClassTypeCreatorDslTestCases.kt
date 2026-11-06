@@ -6,8 +6,11 @@
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.types.typeCreation
 
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.getExpectsForActual
 import org.jetbrains.kotlin.analysis.api.types.KaClassErrorType
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -64,7 +67,11 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
     }
 
     fun testNonExistingClassId(): KaType {
-        return typeCreator.classType(ClassId(FqName.ROOT, Name.identifier("MyClass")))
+        return typeCreator.classType(ClassId(FqName.ROOT, Name.identifier("MyClass"))) {
+            isMarkedNullable = true
+            annotation(ClassId.fromString("Anno"))
+            invariantTypeArgument(builtinTypes.int)
+        }
     }
 
     fun testUserGenericTypeWithStarProjection(): KaType {
@@ -212,6 +219,34 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
     fun testMissingDependencyCandidateSymbol(): KaType {
         val errorType = getTypeByCaret("type") as KaClassErrorType
         val symbol = errorType.candidateSymbols.single()
+        return typeCreator.classType(symbol) {
+            isMarkedNullable = true
+            annotation(ClassId.fromString("main/Anno"))
+            invariantTypeArgument(builtinTypes.int)
+        }
+    }
+
+    /**
+     * The candidate symbol is `base.Foo` from the `base` module, which has no type parameters.
+     * Its class ID resolves to a different `base.Foo<T>` from the use-site module, which has one type parameter.
+     */
+    fun testMissingDependencyCandidateSymbolWithClashingUseSiteClass(): KaType {
+        val errorType = getTypeByCaret("type") as KaClassErrorType
+        val symbol = errorType.candidateSymbols.single()
         return typeCreator.classType(symbol)
+    }
+
+    /**
+     * The symbol under the caret is the `actual` class `Foo` from the platform module, and its `expect` class comes from the common
+     * module. The class ID of the `expect` class resolves to the `actual` class from the use-site module.
+     */
+    fun testExpectClassSymbolFromPlatformModule(): KaType {
+        val actualSymbol = getClassLikeSymbolByCaret("type")
+        check(typeCreator.classType(actualSymbol) is KaUsualClassType) { "The `actual` class should produce a regular class type" }
+
+        val expectSymbol = context(session) { actualSymbol.getExpectsForActual() }.single() as KaClassLikeSymbol
+        return typeCreator.classType(expectSymbol) {
+            invariantTypeArgument(builtinTypes.int)
+        }
     }
 }
