@@ -1,7 +1,10 @@
 KaType
 KaClassErrorType:
   abbreviation: null
-  annotations: []
+  annotations: [
+    Anno()
+      psi: null
+  ]
   candidateSymbols: []
   errorMessage: Symbol not found for /MyClass
   presentableText: MyClass
@@ -16,4 +19,4 @@ KaClassErrorType:
   isRaw: false
 
 Rendered type:
-MyClass
+@Anno MyClass
