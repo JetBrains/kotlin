@@ -8,6 +8,9 @@ package org.jetbrains.kotlin.utils
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
+@Suppress("unused")
+private val multiDomainChangeNoOp = Unit
+
 /**
  * Represents a value that is computed on demand and cached.
  *

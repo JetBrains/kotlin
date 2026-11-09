@@ -8,6 +8,9 @@ package org.jetbrains.kotlin
 import org.jetbrains.kotlin.util.ArrayLiteralResolution
 import java.util.Objects
 
+@Suppress("unused")
+private val multiDomainChangeNoOp = Unit
+
 /**
  * The kind of [KtSourceElement], used to distinguish different source elements backed by the same real source.
  *
