@@ -376,6 +376,7 @@ and runs alone.
   removed by DCE may be kept by another test of the batch. It also gives the artifacts of every test separately.
   The tests read it as a system property (`-Dkotlin.test.grouping.engine.all.tests.isolated=true` in the VM options
   of a JUnit run configuration in IDEA), not as a JUnit configuration parameter: it has no effect in `junit-platform.properties`.
+  It runs as many tests at once as there are worker threads, instead of the task's limit of simultaneous batches.
 
 # Debugging tests (JS and WASM only):
 
