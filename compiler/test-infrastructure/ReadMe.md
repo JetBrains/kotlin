@@ -374,6 +374,8 @@ and runs alone.
 - `-Pkotlin.test.grouping.engine.all.tests.isolated=true` runs every test alone, without batches. Use it to find
   the failures which a batch hides: e.g. a declaration wrongly removed by DCE may be kept by another test of the batch.
   It also gives the artifacts of every test separately.
+  A test task that sets `matchThreadsWhenAllIsolated` in `groupingEngineSettings` then runs as many tests at once
+  as there are worker threads, instead of its limit of simultaneous batches.
 
 # Debugging tests (JS and WASM only):
 
