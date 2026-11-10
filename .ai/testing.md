@@ -24,3 +24,9 @@ After adding test data:
 1. Add test data file to appropriate `testData/` directory
 2. Run `./gradlew generateTests`
 3. New test methods appear in `*Generated.java` files in `tests-gen/`
+
+## Grouped tests
+
+Some test runners (those extending `AbstractTwoStageKotlinCompilerTest`, like the Native, Wasm and JS codegen box tests)
+link and execute their tests in batches. Before running such tests or investigating their failures, read
+"Grouped tests" in [compiler/test-infrastructure/ReadMe.md](../compiler/test-infrastructure/ReadMe.md#grouped-tests).
