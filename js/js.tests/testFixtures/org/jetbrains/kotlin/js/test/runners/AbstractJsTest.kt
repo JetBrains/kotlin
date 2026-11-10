@@ -116,32 +116,6 @@ abstract class AbstractJsCodegenBoxTestBase(
     }
 }
 
-abstract class AbstractJsCodegenBoxTest(
-    testGroupOutputDirPrefix: String = "codegen/box/",
-) : AbstractJsCodegenBoxTestBase(
-    pathToTestDir = "compiler/testData/codegen/box",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
-) {
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.configureLoweredIrDumpHandlers()
-    }
-}
-
-abstract class AbstractJsCodegenBoxWithInlineAnonymousFunctionsTest(
-    testGroupOutputDirPrefix: String = "codegen/boxWithInlineAnonymousFunctions/",
-) : AbstractJsCodegenBoxTest(testGroupOutputDirPrefix) {
-    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
-        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.defaultDirectives {
-            +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
-        }
-    }
-}
-
 abstract class AbstractJsCodegenBoxInlineTest(
     testGroupOutputDirPrefix: String = "codegen/boxInline/",
 ) : AbstractJsCodegenBoxTestBase(
