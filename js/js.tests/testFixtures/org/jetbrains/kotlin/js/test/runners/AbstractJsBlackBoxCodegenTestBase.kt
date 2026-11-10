@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.test.configuration.commonIrHandlersForCodegenTest
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives
-import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.LANGUAGE
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDiagnosticsHandler
 import org.jetbrains.kotlin.test.model.*
@@ -111,14 +110,17 @@ abstract class AbstractJsBlackBoxCodegenTestBase(
             testGroupOutputDirPrefix,
             backendFacades,
         )
+        defaultDiagnosticsDirectivesForJsCodegenTest()
+    }
+}
 
-        forTestsNotMatching(
-            "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
-                    "compiler/testData/diagnostics/*"
-        ) {
-            defaultDirectives {
-                DIAGNOSTICS with "-warnings"
-            }
+fun TestConfigurationBuilder.defaultDiagnosticsDirectivesForJsCodegenTest() {
+    forTestsNotMatching(
+        "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
+                "compiler/testData/diagnostics/*"
+    ) {
+        defaultDirectives {
+            DIAGNOSTICS with "-warnings"
         }
     }
 }
@@ -145,14 +147,7 @@ fun <FO : ResultingArtifact.FrontendOutput<FO>> TestConfigurationBuilder.commonC
     testGroupOutputDirPrefix: String,
     backendFacades: JsBackendFacades,
 ) {
-    val pathToRootOutputDir = System.getProperty("kotlin.js.test.root.out.dir") ?: error("'kotlin.js.test.root.out.dir' is not set")
-    defaultDirectives {
-        JsEnvironmentConfigurationDirectives.PATH_TO_ROOT_OUTPUT_DIR with pathToRootOutputDir
-        JsEnvironmentConfigurationDirectives.PATH_TO_TEST_DIR with pathToTestDir
-        JsEnvironmentConfigurationDirectives.TEST_GROUP_OUTPUT_DIR_PREFIX with testGroupOutputDirPrefix
-        +JsEnvironmentConfigurationDirectives.GENERATE_NODE_JS_RUNNER
-        if (getBoolean("kotlin.js.ir.skipRegularMode")) +JsEnvironmentConfigurationDirectives.SKIP_REGULAR_MODE
-    }
+    defaultDirectivesForJsBackendSecondStageTest(pathToTestDir, testGroupOutputDirPrefix)
 
     when (val backendFacades = backendFacades) {
         is JsBackendFacades.WithRecompilation -> {
@@ -178,6 +173,20 @@ fun <FO : ResultingArtifact.FrontendOutput<FO>> TestConfigurationBuilder.commonC
 
     useFailureSuppressors(JsArtifactsDumpHandler::Suppressor)
     useAfterAnalysisCheckers(JsArtifactsDumpHandler::Checker)
+}
+
+fun TestConfigurationBuilder.defaultDirectivesForJsBackendSecondStageTest(
+    pathToTestDir: String,
+    testGroupOutputDirPrefix: String,
+) {
+    val pathToRootOutputDir = System.getProperty("kotlin.js.test.root.out.dir") ?: error("'kotlin.js.test.root.out.dir' is not set")
+    defaultDirectives {
+        JsEnvironmentConfigurationDirectives.PATH_TO_ROOT_OUTPUT_DIR with pathToRootOutputDir
+        JsEnvironmentConfigurationDirectives.PATH_TO_TEST_DIR with pathToTestDir
+        JsEnvironmentConfigurationDirectives.TEST_GROUP_OUTPUT_DIR_PREFIX with testGroupOutputDirPrefix
+        +JsEnvironmentConfigurationDirectives.GENERATE_NODE_JS_RUNNER
+        if (getBoolean("kotlin.js.ir.skipRegularMode")) +JsEnvironmentConfigurationDirectives.SKIP_REGULAR_MODE
+    }
 }
 
 /**
@@ -268,6 +277,16 @@ fun TestConfigurationBuilder.setupCommonHandlersForJsTest(
     customIgnoreDirective: ValueDirective<TargetBackend>? = null,
     additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>? = null
 ) {
+    setupCommonFirstStageHandlersForJsTest()
+
+    useFailureSuppressors(
+        ::BlackBoxCodegenSuppressor.bind(customIgnoreDirective, additionalIgnoreDirectives),
+    )
+
+    enableMetaInfoHandler()
+}
+
+fun TestConfigurationBuilder.setupCommonFirstStageHandlersForJsTest() {
     configureFirHandlersStep {
         useHandlers(::FirDiagnosticsHandler)
     }
@@ -286,10 +305,4 @@ fun TestConfigurationBuilder.setupCommonHandlersForJsTest(
     configureKlibArtifactsHandlersStep {
         useHandlers(::KlibBackendDiagnosticsHandler, ::KlibAbiDumpAfterInliningVerifyingHandler, ::KlibAbiDumpHandler)
     }
-
-    useFailureSuppressors(
-        ::BlackBoxCodegenSuppressor.bind(customIgnoreDirective, additionalIgnoreDirectives),
-    )
-
-    enableMetaInfoHandler()
 }
