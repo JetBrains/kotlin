@@ -25,6 +25,9 @@ fun Test.withJunit5ParallelExecution(parallelism: Int) {
  * - not very high to keep RAM consumption well under RAM limit for a test task and prevent GC thrashing,
  * - not very low to avoid CPU idling and unnecessary increase of test runners duration.
  * Pick reasonable values which deliver the quickest test task execution.
+ * With every test isolated (`-Pkotlin.test.grouping.engine.all.tests.isolated=true`), both limits are ignored:
+ * a batch is a single test, and as many tests are processed at the same time as there are worker threads of the engine.
+ * So the RAM limit of a test task must also fit a single test per worker thread.
  */
 fun Test.groupingEngineSettings(batchSize: Int, simultaneousBatches: Int) {
     systemProperty("kotlin.test.grouping.engine.simultaneous.methods.group.size", batchSize)
