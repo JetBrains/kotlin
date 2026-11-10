@@ -27,12 +27,10 @@ import java.lang.reflect.Modifier
 import kotlin.jvm.internal.CallableReference.NO_RECEIVER
 import kotlin.metadata.ClassKind
 import kotlin.metadata.kind
-import kotlin.reflect.KClass
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty1
 import kotlin.reflect.KVisibility
 import kotlin.reflect.full.isSubtypeOf
-import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.valueParameters
 import kotlin.reflect.jvm.internal.MemberBelonginess.DECLARED
 import kotlin.reflect.jvm.internal.MemberBelonginess.INHERITED
@@ -88,8 +86,8 @@ internal fun KClassImpl<*>.computeDeclaredMembersByName(name: String): Collectio
         addAll(computeDeclaredMembersFromMetadata(name))
     } else {
         searchMethodsByNameWithoutBuiltinMagic(name).filterTo(this) { isVisibleAsFunctionInCurrentClass(it) }
-        if (Name.identifier(name).sameAsRenamedInJvmBuiltin) {
-            addOverriddenSpecialMethods(name, this)
+        if (Name.identifier(name).isSpecialBuiltinName) {
+            addOverriddenSpecialMethods(name, this, this, ::searchMethodsByNameWithoutBuiltinMagic)
         }
         for (method in jClass.declaredMethods) {
             if (method.name == name && Modifier.isStatic(method.modifiers) && !method.isSynthetic) {
@@ -292,14 +290,35 @@ internal fun MemberContainer<*>.isVisibleAsFunctionInCurrentClass(function: Refl
     // TODO: KT-85727 Reflection: support overrides of renamed builtins inherited from supertypes
     if (function !is JavaKNamedFunction || function.overriddenStorage.isFakeOverride) return true
 
-    return !doesOverrideRenamedBuiltins(function)
+    return !doesOverrideRenamedBuiltins(function) &&
+            !shouldBeVisibleAsOverrideOfBuiltInWithErasedValueParameters(function)
 }
 
 private fun MemberContainer<*>.searchMethodsInSupertypesWithoutBuiltinMagic(name: String): Collection<ReflectKFunction> =
-    // TODO (KT-85727): filter out builtins with erased parameters.
     getFunctionsFromSupertypes(name).filterNot {
-        it.doesOverrideBuiltinWithDifferentJvmName()
+        it.doesOverrideBuiltinWithDifferentJvmName() || it.getOverriddenBuiltinFunctionWithErasedValueParametersInJava() != null
     }
+
+// See `LazyJavaClassMemberScope.shouldBeVisibleAsOverrideOfBuiltInWithErasedValueParameters`.
+private fun MemberContainer<*>.shouldBeVisibleAsOverrideOfBuiltInWithErasedValueParameters(function: JavaKNamedFunction): Boolean {
+    if (!Name.identifier(function.name).sameAsBuiltinMethodWithErasedValueParameters) return false
+    return getFunctionsFromSupertypes(function.name).any { candidate ->
+        val overriddenBuiltin = candidate.getOverriddenBuiltinFunctionWithErasedValueParametersInJava()
+        overriddenBuiltin != null && function.hasSameJvmDescriptorButDoesNotOverride(overriddenBuiltin, candidate)
+    }
+}
+
+// See `LazyJavaClassMemberScope.hasSameJvmDescriptorButDoesNotOverride`.
+private fun JavaKNamedFunction.hasSameJvmDescriptorButDoesNotOverride(
+    builtinWithErasedParameters: ReflectKFunction,
+    superDescriptor: ReflectKFunction,
+): Boolean =
+    signature.substringBeforeLast(')') == builtinWithErasedParameters.signature.substringBeforeLast(')') &&
+            !doesOverride(superDescriptor)
+
+// See `LazyJavaClassMemberScope.doesOverride`.
+private fun ReflectKFunction.doesOverride(superDescriptor: ReflectKFunction): Boolean =
+    toEquatableCallableSignature(EqualityMode.KotlinSignature) == superDescriptor.toEquatableCallableSignature(EqualityMode.KotlinSignature)
 
 // See `LazyJavaClassMemberScope.doesOverrideRenamedBuiltins`.
 private fun MemberContainer<*>.doesOverrideRenamedBuiltins(function: JavaKNamedFunction): Boolean {
@@ -322,25 +341,69 @@ private fun doesOverrideRenamedFunction(superFunction: ReflectKFunction, subFunc
     return superFunction.toEquatableCallableSignature(equalityMode) == subFunction.toEquatableCallableSignature(equalityMode)
 }
 
+private val Name.isSpecialBuiltinName: Boolean
+    get() = sameAsRenamedInJvmBuiltin || sameAsBuiltinMethodWithErasedValueParameters
+
 // See `LazyJavaClassMemberScope.addOverriddenSpecialMethods`.
-private fun MemberContainer<*>.addOverriddenSpecialMethods(name: String, result: MutableCollection<ReflectKCallable<*>>) {
+private fun MemberContainer<*>.addOverriddenSpecialMethods(
+    name: String,
+    alreadyDeclaredFunctions: Collection<ReflectKCallable<*>>,
+    result: MutableCollection<in JavaKNamedFunction>,
+    functions: (String) -> Collection<ReflectKFunction>,
+) {
     val methods = hashSetOf<Method>()
     for (function in getFunctionsFromSupertypes(name)) {
-        val override = obtainOverrideForBuiltinWithDifferentJvmName(function, name) ?: continue
-        if (methods.add(override.jMethod)) {
-            result.add(override)
+        for (override in listOfNotNull(
+            obtainOverrideForBuiltinWithDifferentJvmName(function, functions, name),
+            obtainOverrideForBuiltInWithErasedValueParametersInJava(function, functions, alreadyDeclaredFunctions),
+        )) {
+            if (methods.add(override.jMethod)) {
+                result.add(override)
+            }
         }
     }
 }
 
+// See `LazyJavaClassMemberScope.obtainOverrideForBuiltInWithErasedValueParametersInJava`.
+private fun MemberContainer<*>.obtainOverrideForBuiltInWithErasedValueParametersInJava(
+    function: ReflectKFunction,
+    functions: (String) -> Collection<ReflectKFunction>,
+    alreadyDeclaredFunctions: Collection<ReflectKCallable<*>>,
+): JavaKNamedFunction? {
+    val overriddenBuiltin = function.getOverriddenBuiltinFunctionWithErasedValueParametersInJava() ?: return null
+
+    return createOverrideForBuiltinFunctionWithErasedParameterIfNeeded(overriddenBuiltin, function, functions)
+        ?.takeIf(::isVisibleAsFunctionInCurrentClass)
+        // Unlike in the compiler, there are no hidden declarations in reflection, so we don't create hidden function here.
+        ?.takeIf { override ->
+            alreadyDeclaredFunctions.none { it is JavaKNamedFunction && it.jMethod != override.jMethod && it.doesOverride(function) }
+        }
+}
+
+// See `LazyJavaClassMemberScope.createOverrideForBuiltinFunctionWithErasedParameterIfNeeded`.
+private fun createOverrideForBuiltinFunctionWithErasedParameterIfNeeded(
+    overriddenBuiltin: ReflectKFunction,
+    overridden: ReflectKFunction,
+    functions: (String) -> Collection<ReflectKFunction>,
+): JavaKNamedFunction? =
+    functions(overridden.name).firstNotNullOfOrNull { function ->
+        (function as? JavaKNamedFunction)?.takeIf { it.hasSameJvmDescriptorButDoesNotOverride(overriddenBuiltin, overridden) }
+    }?.createCopyWithValueParameterTypes(overridden.valueParameters.map { it.type })
+
 // See `LazyJavaClassMemberScope.obtainOverrideForBuiltinWithDifferentJvmName`.
 // Note that as opposed to the compiler, we don't create a hidden copy if the builtin is already accidentally overridden by a Java method
 // with the Kotlin name (e.g. `java.nio.CharBuffer.get`), because there are no hidden declarations in reflection.
-private fun MemberContainer<*>.obtainOverrideForBuiltinWithDifferentJvmName(function: ReflectKFunction, name: String): JavaKNamedFunction? {
+private fun obtainOverrideForBuiltinWithDifferentJvmName(
+    function: ReflectKFunction,
+    functions: (String) -> Collection<ReflectKFunction>,
+    name: String,
+): JavaKNamedFunction? {
     val overriddenBuiltin = function.getOverriddenBuiltinWithDifferentJvmName() ?: return null
 
     val nameInJava = getJvmMethodNameIfSpecial(overriddenBuiltin)!!
-    for (method in searchMethodsByNameWithoutBuiltinMagic(nameInJava)) {
+    for (method in functions(nameInJava)) {
+        if (method !is JavaKNamedFunction) continue
+
         val renamedCopy = method.createRenamedCopy(name)
 
         if (doesOverrideRenamedFunction(function, renamedCopy)) {
@@ -362,10 +425,12 @@ private fun MemberContainer<*>.searchMethodsByNameWithoutBuiltinMagic(name: Stri
 
 internal fun MemberContainer<*>.getPropertiesFromSupertypes(name: String): List<KProperty1<*, *>> =
     supertypes.flatMap { supertype ->
-        val supertypeKClass = supertype.classifier as? KClass<*> ?: return@flatMap emptyList()
+        val supertypeKClass = supertype.memberContainer ?: return@flatMap emptyList()
         val substitutor = KTypeSubstitutor.create(supertype)
-        supertypeKClass.memberProperties.filter { it.name == name && it.visibility != KVisibility.PRIVATE }.map { property ->
-            (property as ReflectKCallable<*>).createFakeOverride(this, substitutor) as KProperty1<*, *>
+        supertypeKClass.getMembersByName(name).mapNotNull { property ->
+            if (property is KProperty1<*, *> && property is ReflectKProperty<*> && property.visibility != KVisibility.PRIVATE)
+                property.createFakeOverride(this, substitutor) as KProperty1<*, *>
+            else null
         }
     }
 

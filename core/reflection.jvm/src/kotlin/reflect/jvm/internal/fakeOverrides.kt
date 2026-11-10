@@ -314,6 +314,9 @@ internal fun <T : EqualityMode> ReflectKCallable<*>.toEquatableCallableSignature
             }
             method?.genericParameterTypes?.toList()?.alignWithKotlinParameters(isSuspend, hasReceiverInJvmSignature) ?: javaParameterTypes
         },
+        lazy(PUBLICATION) {
+            this is ReflectKFunction && getOverriddenBuiltinFunctionWithErasedValueParametersInJava() != null
+        },
         isSuspend,
         isStatic,
         equalityMode,
@@ -381,6 +384,8 @@ internal class EquatableCallableSignature<T : EqualityMode>(
     val kotlinParameterTypes: List<KType>,
     val javaErasedParameterTypes: List<Class<*>>,
     private val computeJavaGenericParameterTypes: () -> List<Type>,
+    // E.g. Kotlin's `Collection.contains(E)` is `Collection.contains(Object)` in Java.
+    private val overridesBuiltinWithErasedValueParameters: Lazy<Boolean>,
     val isSuspend: Boolean,
     val isStatic: Boolean,
     val equalityMode: T,
@@ -414,13 +419,13 @@ internal class EquatableCallableSignature<T : EqualityMode>(
     fun <T : EqualityMode> withEqualityMode(equalityMode: T): EquatableCallableSignature<T> =
         EquatableCallableSignature(
             kind, name, jvmNameIfFunction, typeParameters, kotlinParameterTypes, javaErasedParameterTypes, computeJavaGenericParameterTypes,
-            isSuspend, isStatic, equalityMode,
+            overridesBuiltinWithErasedValueParameters, isSuspend, isStatic, equalityMode,
         )
 
     fun withJvmName(jvmName: String): EquatableCallableSignature<T> =
         EquatableCallableSignature(
             kind, name, jvmName, typeParameters, kotlinParameterTypes, javaErasedParameterTypes, computeJavaGenericParameterTypes,
-            isSuspend, isStatic, equalityMode,
+            overridesBuiltinWithErasedValueParameters, isSuspend, isStatic, equalityMode,
         )
 
     override fun hashCode(): Int =
@@ -471,7 +476,11 @@ internal class EquatableCallableSignature<T : EqualityMode>(
     }
 
     private fun areEqualErasedJavaParameterTypes(i: Int, other: EquatableCallableSignature<*>): Boolean =
-        if (javaGenericParameterTypes[i].isClassTypeParameter || other.javaGenericParameterTypes[i].isClassTypeParameter) {
+        if (javaGenericParameterTypes[i].isClassTypeParameter || other.javaGenericParameterTypes[i].isClassTypeParameter ||
+            // E.g. the original JDK method of `ArrayList<Int>.remove(Int)` is `remove(Object)`, but it's override-equivalent to a method
+            // `remove(Integer)` inherited from another supertype.
+            overridesBuiltinWithErasedValueParameters.value || other.overridesBuiltinWithErasedValueParameters.value
+        ) {
             // The erasure of a class type parameter is its bound, which is useless after the substitution in a subclass,
             // so we compare the substituted Kotlin types instead.
             // Since we don't have type substitutors for Java types, here we abuse KTypes for this purpose
