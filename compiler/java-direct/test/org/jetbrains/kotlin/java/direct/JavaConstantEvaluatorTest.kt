@@ -160,7 +160,6 @@ class JavaConstantEvaluatorTest : JavaParsingTestBase() {
         assertEquals(null, field.initializerValue)
     }
 
-
     @Test
     fun testNestedTypeInFieldInitializerUsesCurrentClassContext() {
         val source = """
