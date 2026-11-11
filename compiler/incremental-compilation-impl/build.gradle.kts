@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":compiler:backend.jvm"))
     implementation(project(":compiler:frontend.common-psi"))
     api(project(":compiler:cli-js"))
+    api(project(":compiler:cli:cli-native-klib"))
     api(project(":compiler:cli-metadata"))
     api(project(":compiler:fir:entrypoint"))
     api(project(":compiler:fir:fir2ir:jvm-backend"))

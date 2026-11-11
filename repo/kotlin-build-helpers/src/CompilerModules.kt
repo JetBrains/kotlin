@@ -235,6 +235,7 @@ object CompilerModules {
         ":compiler:cli-jvm",
         ":compiler:cli-js",
         ":compiler:cli-metadata",
+        ":compiler:cli:cli-native-klib",
         ":compiler:incremental-compilation-impl",
         ":kotlin-build-common",
     )
