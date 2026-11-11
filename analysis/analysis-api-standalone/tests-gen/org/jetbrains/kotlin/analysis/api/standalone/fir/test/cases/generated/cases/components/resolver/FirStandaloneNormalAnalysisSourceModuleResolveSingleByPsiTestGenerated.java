@@ -1503,6 +1503,12 @@ public class FirStandaloneNormalAnalysisSourceModuleResolveSingleByPsiTestGenera
   }
 
   @Test
+  @TestMetadata("superDelegateConstructorParameter.kt")
+  public void testSuperDelegateConstructorParameter() {
+    run("superDelegateConstructorParameter.kt");
+  }
+
+  @Test
   @TestMetadata("SuperTypePrimaryConstructor.kt")
   public void testSuperTypePrimaryConstructor() {
     run("SuperTypePrimaryConstructor.kt");
