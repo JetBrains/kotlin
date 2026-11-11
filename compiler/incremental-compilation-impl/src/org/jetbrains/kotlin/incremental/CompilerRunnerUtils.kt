@@ -32,16 +32,20 @@ fun K2JVMCompilerArguments.disablePreciseJavaTrackingIfK2(usePreciseJavaTracking
     return !languageVersion.usesK2 && usePreciseJavaTrackingByDefault
 }
 
+inline fun <R> withIC(args: CommonCompilerArguments, enabled: Boolean = true, fn: () -> R): R {
+    if (args.incrementalCompilation == null) {
+        args.incrementalCompilation = enabled
+    }
+    return fn()
+}
+
 @Suppress("DEPRECATION")
 inline fun <R> withIncrementalCompilation(args: CommonCompilerArguments, enabled: Boolean = true, fn: () -> R): R {
     val isEnabledBackup = IncrementalCompilation.isEnabledForJvm()
     IncrementalCompilation.setIsEnabledForJvm(enabled)
 
     try {
-        if (args.incrementalCompilation == null) {
-            args.incrementalCompilation = enabled
-        }
-        return fn()
+        return withIC(args, enabled, fn)
     } finally {
         IncrementalCompilation.setIsEnabledForJvm(isEnabledBackup)
     }
