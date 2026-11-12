@@ -113,17 +113,14 @@ abstract class CompilerTestRunnerTestBase : AbstractNativeSimpleTest() {
 
     @Test
     fun testWithLibrary() {
-        // KT-91210: with incremental compilation, the test binary registers tests from KLIB dependencies
-        Assumptions.assumingThat(!testRunSettings.get<CacheMode>().useIncrementalCompilation) {
-            val library = compileToLibrary(testRoot.resolve("withLibrary/lib"))
-            runTest(
-                "withLibrary",
-                listOf(testRoot.resolve("withLibrary/library_user.kt")),
-                compilationArgs = listOf("-e", "main"),
-                executionArgs = listOf("--ktest_logger=SILENT"),
-                dependencies = listOf(library)
-            )
-        }
+        val library = compileToLibrary(testRoot.resolve("withLibrary/lib"))
+        runTest(
+            "withLibrary",
+            listOf(testRoot.resolve("withLibrary/library_user.kt")),
+            compilationArgs = listOf("-e", "main"),
+            executionArgs = listOf("--ktest_logger=SILENT"),
+            dependencies = listOf(library)
+        )
     }
 
     @Test
