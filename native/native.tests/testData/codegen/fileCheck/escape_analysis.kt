@@ -1,5 +1,7 @@
 // TARGET_BACKEND: NATIVE
 // FILECHECK_STAGE: CStubs
+// Escape analysis with static caches is deliberately conservative on this branch (it does not yet store
+// the EA result to the cache), so A is not stack-allocated in the cache modes.
 // IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_ONLY_DIST
 // IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_EVERYWHERE
 

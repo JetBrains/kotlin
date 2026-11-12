@@ -86,6 +86,8 @@ class OutputFiles(val outputName: String, target: KonanTarget, val produce: Comp
 
     val dataFlowGraphFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.DATA_FLOW_IR_FILE_NAME)
 
+    val runtimeInlineModuleFile = tempCacheDirectory?.cacheBinaryPart()?.resolve(CachedLibraries.RUNTIME_INLINE_MODULE_FILE_NAME)
+
     private fun String.fullOutputName() = prefixBaseNameIfNeeded(prefix).suffixIfNeeded(suffix)
 
     private fun String.prefixBaseNameIfNeeded(prefix: String) =

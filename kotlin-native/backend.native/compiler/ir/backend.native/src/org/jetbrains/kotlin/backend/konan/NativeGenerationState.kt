@@ -81,6 +81,14 @@ internal class NativeGenerationState(
     val objCAdapters = mutableListOf<SerializedObjCAdapter>()
     var serializedDFG: ByteArray? = null
 
+    /**
+     * A clone of the optimized runtime module this (stdlib static cache) compilation linked, taken before
+     * it was consumed by linking into the main module. After the LTO it is transformed against the final
+     * module's exports and stored next to the cache's binary, for the cache's consumers to inline from.
+     * See CompilerOutput.linkAllDependencies and CacheStorage.saveRuntimeInlineModule.
+     */
+    var runtimeModuleForInlineExport: LLVMModuleRef? = null
+
     var coroutinesLivenessAnalysisPhasePerformed = false
 
     lateinit var fileLowerState: FileLowerState

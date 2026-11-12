@@ -10,6 +10,7 @@ import llvm.LLVMModuleRef
 import org.jetbrains.kotlin.backend.konan.MandatoryOptimizationPipeline
 import org.jetbrains.kotlin.backend.konan.ModuleOptimizationPipeline
 import org.jetbrains.kotlin.backend.konan.NativeGenerationState
+import org.jetbrains.kotlin.backend.konan.shouldExportRuntimeForInlining
 import org.jetbrains.kotlin.config.nativeBinaryOptions.RuntimeLinkageStrategy
 import org.jetbrains.kotlin.backend.konan.createLTOPipelineConfigForRuntime
 import org.jetbrains.kotlin.backend.konan.llvm.BasicLlvmHelpers
@@ -27,7 +28,12 @@ internal fun linkRuntimeModules(generationState: NativeGenerationState, runtimeN
         prepareRuntimeModule(generationState, it)
     }
 
-    if (generationState.config.runtimeLinkageStrategy == RuntimeLinkageStrategy.Raw) {
+    // In a release build the runtime is normally linked raw: the final LTO optimizes it anyway. But the
+    // (static, optimized) cache of stdlib also stores the optimized runtime module for its consumers to
+    // inline from (see CacheStorage.saveRuntimeInlineModule), and that needs the runtime linked together
+    // and optimized here, as a standalone module - so take the optimizing path regardless of the strategy.
+    if (generationState.config.runtimeLinkageStrategy == RuntimeLinkageStrategy.Raw
+            && !generationState.shouldExportRuntimeForInlining) {
         return runtimeNativeLibraries
     }
 

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.konan.llvm.*
 import org.jetbrains.kotlin.backend.konan.llvm.objc.patchObjCRuntimeModule
 import org.jetbrains.kotlin.backend.konan.llvm.runtime.RuntimeModule
 import org.jetbrains.kotlin.backend.konan.llvm.runtime.linkRuntimeModules
+import org.jetbrains.kotlin.backend.konan.llvm.runtime.prepareRuntimeInlineModule
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
 import org.jetbrains.kotlin.config.nativeBinaryOptions.CCallMode
 import org.jetbrains.kotlin.config.nativeBinaryOptions.CInterfaceGenerationMode
@@ -68,6 +69,30 @@ internal val CacheDeserializationStrategy?.containsRuntime: Boolean
 internal val NativeGenerationState.shouldLinkRuntimeNativeLibraries: Boolean
     get() = producedLlvmModuleContainsStdlib && cacheDeserializationStrategy.containsRuntime
 
+/**
+ * This compilation links the runtime into a static cache its consumers will optimize against: store the
+ * optimized runtime module next to the cache's binary, so the consumers can inline the runtime's bodies.
+ * See [NativeGenerationState.runtimeModuleForInlineExport] and [prepareRuntimeInlineModule].
+ */
+internal val NativeGenerationState.shouldExportRuntimeForInlining: Boolean
+    get() = shouldLinkRuntimeNativeLibraries && config.produce == CompilerOutputKind.STATIC_CACHE && shouldOptimize()
+
+/**
+ * The runtime is linked by the (static) cache of stdlib, not by this module - still, link the runtime's
+ * bodies in for the LLVM inliner, provided the cache stored them (see [prepareRuntimeInlineModule]).
+ * Applies to anything optimized against cached stdlib, including the caches of other libraries, and to
+ * the per-file stdlib caches other than the one holding the runtime.
+ */
+internal val NativeGenerationState.shouldImportRuntimeForInlining: Boolean
+    get() = !shouldLinkRuntimeNativeLibraries && shouldOptimize() && config.produce != CompilerOutputKind.HEADER_CACHE
+            && (config.cachedLibraries.hasStaticCaches || config.produce == CompilerOutputKind.STATIC_CACHE)
+
+/** The runtime-for-inlining module stored by the static cache of stdlib, if any. */
+private fun NativeGenerationState.runtimeInlineModuleOfStdlibCache(): String? {
+    val stdlib = config.loadedKlibs.all.firstOrNull { it.isNativeStdlib } ?: return null
+    return config.cachedLibraries.getLibraryCache(stdlib)?.runtimeInlineModule
+}
+
 internal fun produceCStubs(generationState: NativeGenerationState) {
     generationState.cStubsManager.compile(
             generationState.config.clang,
@@ -80,7 +105,17 @@ internal fun produceCStubs(generationState: NativeGenerationState) {
 
 private data class LlvmModules(
         val runtimeModules: List<LLVMModuleRef>,
-        val additionalModules: List<LLVMModuleRef>
+        val additionalModules: List<LLVMModuleRef>,
+        /**
+         * The pre-optimized, pre-transformed runtime bodies stored by the stdlib cache this module is
+         * compiled against, if any (see [prepareRuntimeInlineModule]). Kept separate because it must be
+         * the link *destination*, never a source: its `available_externally`/`linkonce_odr` bodies are
+         * lazily linked - a source module only contributes them when something eagerly linked references
+         * them, and the launcher/stubs reference almost none, so linking this module into the auxiliary
+         * accumulator would silently drop the bodies. As the accumulator itself it keeps them all, and the
+         * final link into the main module imports exactly the ones the program references.
+         */
+        val runtimeInlineModule: LLVMModuleRef?,
 )
 
 /**
@@ -182,21 +217,40 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
     val runtimeModules = parseBitcodeFiles(
             runtimeBitcodeFiles.takeIf { generationState.shouldLinkRuntimeNativeLibraries }.orEmpty()
     )
+    // Parsed directly and linked as-is, NOT through linkRuntimeModules: re-running a standalone
+    // optimization pipeline would discard the `available_externally` bodies before the final LTO could
+    // inline them.
+    val runtimeInlineModule = if (generationState.shouldImportRuntimeForInlining) {
+        generationState.runtimeInlineModuleOfStdlibCache()?.let { parseBitcodeFiles(listOf(it)).single() }
+    } else null
     val additionalModules = parseBitcodeFiles(additionalBitcodeFiles)
     return LlvmModules(
             runtimeModules.ifNotEmpty { this + generationState.generateRuntimeConstantsModule() } ?: emptyList(),
-            additionalModules + listOfNotNull(patchObjCRuntimeModule(generationState))
+            additionalModules + listOfNotNull(patchObjCRuntimeModule(generationState)),
+            runtimeInlineModule,
     )
 }
 
 private fun linkAllDependencies(generationState: NativeGenerationState, generatedBitcodeFiles: List<String>) {
-    val (runtimeModules, additionalModules) = collectLlvmModules(generationState, generatedBitcodeFiles)
+    val (runtimeModules, additionalModules, runtimeInlineModule) = collectLlvmModules(generationState, generatedBitcodeFiles)
     // TODO: Possibly slow, maybe to a separate phase?
     val optimizedRuntimeModules = linkRuntimeModules(generationState, runtimeModules)
 
+    // Keep a copy of the optimized runtime for this cache's consumers to inline from (linking into the
+    // main module below consumes the original). The copy is transformed and stored after the LTO, when the
+    // cache's exports are known: see CacheStorage.saveRuntimeInlineModule. linkRuntimeModules takes the
+    // optimizing path whenever the copy is to be stored, so the list is a single optimized module then.
+    if (generationState.shouldExportRuntimeForInlining) {
+        optimizedRuntimeModules.singleOrNull()?.let {
+            generationState.runtimeModuleForInlineExport = LLVMCloneModule(it)
+        }
+    }
+
     // When the main module `generationState.llvmModule` is very large it is much faster to
     // link all the auxiliary modules together first before linking with the main module.
-    val linkedModules = (optimizedRuntimeModules + additionalModules).reduceOrNull { acc, module ->
+    // The runtime inline module goes first: as the accumulator it keeps its lazily-linked bodies,
+    // see [LlvmModules.runtimeInlineModule].
+    val linkedModules = (listOfNotNull(runtimeInlineModule) + optimizedRuntimeModules + additionalModules).reduceOrNull { acc, module ->
         val failed = llvmLinkModules2(generationState, acc, module)
         if (failed != 0) {
             error("Failed to link ${module.getName()}")

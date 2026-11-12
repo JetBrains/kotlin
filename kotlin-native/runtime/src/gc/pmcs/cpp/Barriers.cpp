@@ -15,9 +15,20 @@
 
 using namespace kotlin;
 
+namespace kotlin::gc::internal {
+
+// Read on the fast path of `WeakRefRead`, which is inlined into the mutators' code. It has external
+// linkage so that a module optimized against the runtime of a static cache can inline it too, referring
+// to the cache's instance: an anonymous-namespace variable would have to be duplicated instead.
+// See RuntimeImport.kt.
+std::atomic<ObjHeader* (*)(ObjHeader*)> weakRefBarrier = nullptr;
+
+} // namespace kotlin::gc::internal
+
+using gc::internal::weakRefBarrier;
+
 namespace {
 
-std::atomic<ObjHeader* (*)(ObjHeader*)> weakRefBarrier = nullptr;
 std::atomic<uint64_t> weakProcessingEpoch = 0;
 
 ObjHeader* weakRefBarrierImpl(ObjHeader* weakReferee) noexcept {

@@ -15,7 +15,7 @@
 
 using namespace kotlin;
 
-namespace {
+namespace kotlin::gc::barriers::internal {
 
 enum class BarriersPhase {
     /** Normal execution */
@@ -25,6 +25,19 @@ enum class BarriersPhase {
     /** After the mark closure is built, but before the mark completed (during weak ref processing) */
     kWeakProcessing
 };
+
+// Read on the fast paths of `beforeHeapRefUpdate` and `weakRefReadBarrier`, which are inlined into the
+// mutators' code. It has external linkage so that a module optimized against the runtime of a static
+// cache can inline them too, referring to the cache's instance: an anonymous-namespace variable would
+// have to be duplicated instead. See RuntimeImport.kt.
+std::atomic barriersPhase = BarriersPhase::kDisabled;
+
+} // namespace kotlin::gc::barriers::internal
+
+using gc::barriers::internal::BarriersPhase;
+using gc::barriers::internal::barriersPhase;
+
+namespace {
 
 const char* toString(BarriersPhase barriersPhase) {
     switch (barriersPhase) {
@@ -37,7 +50,6 @@ const char* toString(BarriersPhase barriersPhase) {
     }
 }
 
-std::atomic barriersPhase = BarriersPhase::kDisabled;
 std::atomic<uint64_t> markingEpoch = 0;
 
 BarriersPhase currentPhase() noexcept {

@@ -30,13 +30,30 @@ using namespace kotlin;
 //   * all other threads only after `waitGlobalDataInitialized()`
 // * `GlobalData` is never destroyed.
 
-namespace {
+namespace kotlin::mm::internal {
 
 enum class InitState {
     kUninitialized,
     kInitializing,
     kInitialized,
 };
+
+// Read by `GlobalData::Instance()`, which is inlined into hot runtime paths. They have external linkage
+// so that a module optimized against the runtime of a static cache can inline `Instance()` too, referring
+// to the cache's instances: an anonymous-namespace variable would have to be duplicated instead.
+// See RuntimeImport.kt.
+std::atomic<InitState> globalDataInitState = InitState::kUninitialized; // can be read outside of mutex
+std::atomic<std::thread::id> globalDataInitializingThread{}; // can be read outside of mutex
+ManuallyScoped<mm::GlobalData> globalDataInstance{};
+
+} // namespace kotlin::mm::internal
+
+using mm::internal::InitState;
+using mm::internal::globalDataInitState;
+using mm::internal::globalDataInitializingThread;
+using mm::internal::globalDataInstance;
+
+namespace {
 
 const char* initStateToString(InitState state) noexcept {
     switch (state) {
@@ -48,10 +65,6 @@ const char* initStateToString(InitState state) noexcept {
             return "initialized";
     }
 }
-
-std::atomic<InitState> globalDataInitState = InitState::kUninitialized; // can be read outside of mutex
-std::atomic<std::thread::id> globalDataInitializingThread{}; // can be read outside of mutex
-ManuallyScoped<mm::GlobalData> globalDataInstance{};
 
 #if KONAN_WINDOWS
 // On winpthreads, there's a weird bug if this is a regular `std::mutex`:

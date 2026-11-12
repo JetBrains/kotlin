@@ -25,11 +25,22 @@
 
 using namespace kotlin;
 
+namespace kotlin::mm::internal {
+
+// Read on the fast path of `safePoint`, which is inlined into every Kotlin function. It has external
+// linkage so that a module optimized against the runtime of a static cache can inline `safePoint` too,
+// referring to the cache's instance: an anonymous-namespace variable would have to be duplicated instead.
+// See RuntimeImport.kt.
+std::atomic<void (*)(mm::ThreadData&)> safePointAction = nullptr;
+
+} // namespace kotlin::mm::internal
+
+using mm::internal::safePointAction;
+
 namespace {
 
 [[clang::no_destroy]] std::mutex safePointActionMutex;
 int64_t activeCount = 0;
-std::atomic<void (*)(mm::ThreadData&)> safePointAction = nullptr;
 
 #if KONAN_SUPPORTS_SIGNPOSTS
 

@@ -1,7 +1,5 @@
 // TARGET_BACKEND: NATIVE
 // FILECHECK_STAGE: CStubs
-// IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_ONLY_DIST
-// IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_EVERYWHERE
 
 class C {
     fun foo(x: Int) = x

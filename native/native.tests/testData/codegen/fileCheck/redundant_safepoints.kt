@@ -1,7 +1,5 @@
 // TARGET_BACKEND: NATIVE
 // FILECHECK_STAGE: RemoveRedundantSafepoints
-// IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_ONLY_DIST
-// IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_EVERYWHERE
 
 // This test checks:
 // - there is only one safepoint per function
@@ -27,13 +25,13 @@ fun g() = f()
 fun h(cond: Boolean): Any {
     // We have to check actual _call_ to a function, not just callee mention.
     // CHECK-SMALLBINARY: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
-    // CHECK-BIGBINARY-OPT: _ZN12_GLOBAL__N_115safePointActionE
+    // CHECK-BIGBINARY-OPT: _ZN6kotlin2mm8internal15safePointActionE
 
-    // CHECK-SMALLBINARY-NOT: _ZN12_GLOBAL__N_115safePointActionE
+    // CHECK-SMALLBINARY-NOT: _ZN6kotlin2mm8internal15safePointActionE
     // CHECK-BIGBINARY-OPT-NOT: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
 
     // CHECK-SMALLBINARY-NOT: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
-    // CHECK-BIGBINARY-OPT-NOT: _ZN12_GLOBAL__N_115safePointActionE
+    // CHECK-BIGBINARY-OPT-NOT: _ZN6kotlin2mm8internal15safePointActionE
     if (cond) {
         return listOf(C(), C())
     } else {
@@ -46,13 +44,13 @@ fun h(cond: Boolean): Any {
 @Retain
 fun box(): String {
     // CHECK-SMALLBINARY: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
-    // CHECK-BIGBINARY-OPT: _ZN12_GLOBAL__N_115safePointActionE
+    // CHECK-BIGBINARY-OPT: _ZN6kotlin2mm8internal15safePointActionE
 
-    // CHECK-SMALLBINARY-NOT: _ZN12_GLOBAL__N_115safePointActionE
+    // CHECK-SMALLBINARY-NOT: _ZN6kotlin2mm8internal15safePointActionE
     // CHECK-BIGBINARY-OPT-NOT: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
 
     // CHECK-SMALLBINARY-NOT: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
-    // CHECK-BIGBINARY-OPT-NOT: _ZN12_GLOBAL__N_115safePointActionE
+    // CHECK-BIGBINARY-OPT-NOT: _ZN6kotlin2mm8internal15safePointActionE
     blackhole = g()
     blackhole = h(true)
     return "OK"
