@@ -103,6 +103,36 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
     }
 
     @Test
+    fun testJdkClassUsageFromNamedJavaModule() {
+        lateinit var sourceModule: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                val sdk = addModule(
+                    buildKtSdkModule {
+                        addBinaryRootsFromJdkHome(Paths.get(System.getProperty("java.home")), isJre = false)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        libraryName = "JDK"
+                    }
+                )
+                sourceModule = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("javaModuleJdkUsage"))
+                        addRegularDependency(sdk)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "app"
+                    }
+                )
+            }
+        }
+        val ktFile = session.modulesWithFiles.getValue(sourceModule).single { it.name == "usage.kt" } as KtFile
+        val diagnostics = analyze(ktFile) {
+            ktFile.diagnostics().map { "${it.factoryName}: ${it.defaultMessage}" }.toList()
+        }
+        assertEquals(emptyList(), diagnostics)
+    }
+
+    @Test
     fun testTwoSourceFilesOrder() {
         lateinit var sourceModule: KaSourceModule
         val session = buildStandaloneAnalysisAPISession(disposable) {
