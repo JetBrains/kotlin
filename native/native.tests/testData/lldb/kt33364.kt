@@ -10,14 +10,14 @@
 fun main() {
     val param = 3
 
-    //breakpoint here (line: 10, breakpoint is set to 11th line)
+    //breakpoint here (line: 13, breakpoint is set to 14th line)
     when(param) {
         1 -> print("A")
         2 -> print("B")
         else -> print("C")
     }
 
-    // breakpoint here (line: 17, breakpoint is set to 18th line)
+    // breakpoint here (line: 20, breakpoint is set to 21st line)
     when {
         param == 1 -> print("A")
         param == 2 -> print("B")
