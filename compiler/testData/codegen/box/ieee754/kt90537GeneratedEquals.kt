@@ -1,7 +1,6 @@
 // WITH_STDLIB
 // WORKS_WHEN_VALUE_CLASS
 // ISSUE: KT-90537
-// IGNORE_BACKEND: NATIVE
 
 data class Reading(val sensor: String, val value: Double)
 data class FloatReading(val sensor: String, val value: Float)

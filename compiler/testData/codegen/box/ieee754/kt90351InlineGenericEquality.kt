@@ -1,6 +1,5 @@
 // WITH_STDLIB
 // ISSUE: KT-90351
-// IGNORE_BACKEND: NATIVE
 
 inline fun <T> eqInline(a: T, b: T) = a == b
 fun <T> eqGeneric(a: T, b: T) = a == b
