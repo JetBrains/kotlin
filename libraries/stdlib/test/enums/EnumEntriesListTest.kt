@@ -5,7 +5,7 @@
 @file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 package test.enums
 
-import kotlin.enums.enumEntries
+import kotlin.enums.*
 import kotlin.test.*
 import test.collections.behaviors.listBehavior
 import test.collections.compare
@@ -57,7 +57,7 @@ class EnumEntriesListTest {
     }
 
     @Test
-    fun testyEnumBehaviour() {
+    fun testEnumBehaviour() {
         val list = enumEntries(NonEmptyEnum::values)
         compare(NonEmptyEnum.values().toList(), list) { listBehavior() }
     }
@@ -89,5 +89,26 @@ class EnumEntriesListTest {
         assertTrue(enumList.contains(E1.A))
         assertFalse(enumList.contains(E2.A))
         assertFalse(enumList.contains(E2.B))
+    }
+
+
+    @Test
+    fun entriesValueOf() {
+        fun <E : Enum<E>> EnumEntries<E>.testValueOf(expected: E?, name: String) {
+            assertEquals(expected, valueOfOrNull(name))
+            if (expected != null) {
+                assertEquals(expected, valueOf(name))
+            } else {
+                assertFailsWith<IllegalArgumentException> { valueOf(name) }
+            }
+        }
+
+        NonEmptyEnum.entries.testValueOf(A, "A")
+        enumEntries<NonEmptyEnum>().testValueOf(B, "B")
+        NonEmptyEnum.entries.testValueOf(null, "X")
+        NonEmptyEnum.entries.testValueOf(null, "a")
+        NonEmptyEnum.entries.testValueOf(null, "")
+
+        EmptyEnum.entries.testValueOf(null, "A")
     }
 }
