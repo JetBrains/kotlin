@@ -1,7 +1,6 @@
 // LANGUAGE: +FullValueClasses
 // WITH_STDLIB
 // ISSUE: KT-90537
-// IGNORE_BACKEND: NATIVE
 
 value class Complex(val real: Double, val imaginary: Double)
 value class DoubleValue(val value: Double)
