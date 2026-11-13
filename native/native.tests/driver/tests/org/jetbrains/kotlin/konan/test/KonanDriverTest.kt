@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.konan.test
 
 import com.intellij.testFramework.TestDataPath
 import org.jetbrains.kotlin.config.nativeBinaryOptions.GCSchedulerType
+import org.jetbrains.kotlin.konan.target.Architecture
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeSimpleTest
 import org.jetbrains.kotlin.konan.test.blackbox.generateTestCaseWithSingleModule
 import org.jetbrains.kotlin.konan.test.blackbox.support.*
@@ -20,13 +22,15 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeHom
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.testProcessExecutor
 import org.jetbrains.kotlin.konan.test.blackbox.targets
 import org.jetbrains.kotlin.native.executors.NoOpExecutor
+import org.jetbrains.kotlin.native.executors.RunProcessException
 import org.jetbrains.kotlin.native.executors.RunProcessResult
 import org.jetbrains.kotlin.native.executors.runProcess
 import org.jetbrains.kotlin.test.TestDataAssertions
 import org.junit.jupiter.api.*
 import java.io.File
-import kotlin.test.assertFalse
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -84,6 +88,48 @@ class KonanDriverTest : AbstractNativeSimpleTest() {
             assertTrue(
                 it.stderr.contains("-essentials"),
                 "`-essentials` must be in stdout of user LLVM.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+            )
+        }
+    }
+
+    @Test
+    fun testLlvmIsel() {
+        // No need to test with different GC schedulers
+        Assumptions.assumeFalse(testRunSettings.get<GCScheduler>().scheduler == GCSchedulerType.AGGRESSIVE)
+
+        val isGlobalISelSupported = targets.testTarget.architecture == Architecture.ARM64 &&
+                targets.testTarget != KonanTarget.WATCHOS_ARM64
+        compileSimpleFile(listOf("-Xllvm-isel=global", "-Xverbose-phases=ObjectFiles")).let {
+            if (isGlobalISelSupported) {
+                assertTrue(
+                        it.stderr.contains("-global-isel=true"),
+                        "'-global-isel=true' must be passed to clang with -Xllvm-isel=global.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                )
+            } else {
+                assertTrue(
+                        it.stderr.contains("GlobalISel is not supported for target", ignoreCase = true) &&
+                                "-fast-isel=false" in it.stderr && "-global-isel=false" in it.stderr,
+                        "Unsupported GlobalISel targets must warn and fall back to SelectionDAG.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+                )
+            }
+        }
+        compileSimpleFile(listOf("-Xllvm-isel=selection-dag", "-Xverbose-phases=ObjectFiles")).let {
+            assertTrue(
+                    "-fast-isel=false" in it.stderr && "-global-isel=false" in it.stderr,
+                    "Both other selectors must be disabled for clang with -Xllvm-isel=selection-dag.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
+            )
+        }
+        assertFailsWith<RunProcessException> {
+            runKonanc(
+                    source.absolutePath,
+                    "-output", buildDir.resolve("kexe.kexe").absolutePath,
+                    "-target", targets.testTarget.visibleName,
+                    "-Xllvm-isel=bogus",
+            )
+        }.let {
+            assertTrue(
+                    it.stderr.contains("Unsupported -Xllvm-isel=bogus", ignoreCase = true),
+                    "An unsupported -Xllvm-isel value must be reported as an error.\nSTDOUT: ${it.stdout}\nSTDERR: ${it.stderr}\n---"
             )
         }
     }
