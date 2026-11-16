@@ -80,7 +80,7 @@ internal class NativeKlibCompilationOperationImpl :
         logger: KotlinLogger?,
         executionContext: ExecutionContext,
     ): CompilationResult {
-        if (executionPolicy is DaemonExecutionPolicyImpl) {
+        if (executionPolicy is DaemonBasedExecutionPolicy) {
             (logger ?: DefaultKotlinLogger).error(DAEMON_NOT_SUPPORTED_MESSAGE)
             return CompilationResult.COMPILATION_ERROR
         }
