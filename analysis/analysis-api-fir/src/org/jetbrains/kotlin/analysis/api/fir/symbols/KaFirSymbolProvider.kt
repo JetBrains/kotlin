@@ -183,11 +183,6 @@ internal class KaFirSymbolProvider(
             KaFirDestructuringDeclarationSymbol(destructuringDeclaration, analysisSession)
         }
 
-    override fun symbol(contextReceiver: KtContextReceiver): KaContextParameterSymbol =
-        entryPointImplementation(contextReceiver) {
-            KaFirContextReceiverBasedContextParameterSymbol(contextReceiver, analysisSession)
-        }
-
     override fun findClass(classId: ClassId): KaNamedClassSymbol? = entryPointImplementation {
         val symbol = firSymbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol ?: return null
         firSymbolBuilder.classifierBuilder.buildNamedClassSymbol(symbol)
