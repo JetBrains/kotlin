@@ -202,8 +202,9 @@ abstract class DefaultNodeJsToolchainServiceImplWithKtorIT : KGPBaseTest() {
                 buildAction = BuildActions.buildAndFail,
                 buildAssertions = {
                     val archiveUrl = "${server.downloadBaseUrl}/${archiveRequest(NODE_JS_VERSION, hostPlatform)}"
-                    assertOutputContains("Cannot download $archiveUrl")
-                    assertOutputContains("$archiveUrl returned HTTP 404 Not Found")
+                    assertOutputContains("Cannot download Node.js $NODE_JS_VERSION for $hostPlatform from $archiveUrl")
+                    assertOutputContains("Server returned HTTP response code: 404 for URL: $archiveUrl")
+                    assertOutputContains("trying again (attempt: 3/3)")
                 }
             ) {}
         }
