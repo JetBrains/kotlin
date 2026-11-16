@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.buildtools.api.trackers.IcEventCollector
 import org.jetbrains.kotlin.buildtools.internal.arguments.*
 import org.jetbrains.kotlin.buildtools.internal.cri.CompilerRefIndexConfigurationImpl
 import org.jetbrains.kotlin.buildtools.internal.cri.CompilerReferenceIndexCollector
+import org.jetbrains.kotlin.buildtools.internal.jps.JvmClientManagedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.internal.serializability.CompilerMessageVisitor
 import org.jetbrains.kotlin.buildtools.internal.serializability.IcEventVisitor
 import org.jetbrains.kotlin.buildtools.internal.serializability.LookupMessageVisitor
@@ -29,10 +30,14 @@ import org.jetbrains.kotlin.buildtools.internal.serializability.throwPropertyNot
 import org.jetbrains.kotlin.buildtools.internal.trackers.LookupTrackerAdapter
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
 import org.jetbrains.kotlin.cli.common.CLICompiler
+import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
+import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
+import org.jetbrains.kotlin.compilerRunner.CompilerOutputParser
+import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.Services
@@ -41,11 +46,14 @@ import org.jetbrains.kotlin.daemon.common.*
 import org.jetbrains.kotlin.incremental.components.LookupInfo
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
+import org.jetbrains.kotlin.progress.CompilationCanceledException
 import org.jetbrains.kotlin.progress.CompilationCanceledStatus
 import org.jetbrains.kotlin.util.toMetadataVersion
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.ObjectOutputStream
 import java.io.Serializable
+import java.nio.file.Files
 import java.nio.file.Path
 
 @kotlinx.serialization.Serializable
@@ -188,6 +196,9 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
             is DaemonExecutionPolicyImpl -> {
                 compileWithDaemon(executionPolicy, kotlinLogger, messageCollector, executionContext)
             }
+            is NativeImageDaemonExecutionPolicyImpl -> {
+                compileWithDaemon(executionPolicy, kotlinLogger, messageCollector, executionContext)
+            }
             else -> {
                 CompilationResult.COMPILATION_ERROR.also {
                     kotlinLogger.error("Unknown execution mode: ${executionPolicy::class.qualifiedName}")
@@ -262,7 +273,7 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
     }
 
     private fun compileWithDaemon(
-        executionPolicy: DaemonExecutionPolicyImpl,
+        executionPolicy: DaemonBasedExecutionPolicy,
         logger: KotlinLogger,
         messageCollector: MessageCollectorWithDiagnosticId,
         executionContext: ExecutionContext,
