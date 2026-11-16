@@ -236,6 +236,13 @@ internal class ClassInfoDeserializer(
 ) {
     private val lock = Any()
 
+    // The cache only carries the fields of the exported classes (see [CacheInfoBuilder]).
+    fun hasClassFields(irClass: IrClass): Boolean = synchronized(lock) {
+        val signature = irClass.symbol.signature ?: return false
+        if (cachedLibraries.getLibraryCache(deserializer.klib, allowIncomplete = true) == null) return false
+        classInfos[signature]?.fields != null
+    }
+
     fun deserializeClassFields(irClass: IrClass, outerThisFieldInfo: ClassLayoutBuilder.FieldInfo?): List<ClassLayoutBuilder.FieldInfo> = synchronized(lock) {
         val serializedClassInfo = getClassInfo(irClass)
 
@@ -796,4 +803,3 @@ internal object ClassHierarchySerializer {
         }
     }
 }
-
