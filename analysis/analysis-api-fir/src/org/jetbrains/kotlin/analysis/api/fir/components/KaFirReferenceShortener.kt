@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.analysis.api.components.*
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.components.shortening.*
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.utils.isContextParameterOfType
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsReferenceShortener
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
@@ -58,7 +59,7 @@ internal class KaFirReferenceShortener(
     ): ShortenCommand = entryPointImplementation(file) {
         require(!file.isCompiled) { "No sense to collect references for shortening in compiled file $file" }
 
-        val declarationToVisit = file.findSmallestElementOfTypeContainingSelection<KtDeclaration>(selection)
+        val declarationToVisit = file.findSmallestDeclarationContainingSelection(selection)
             ?: file
 
         val firDeclaration = declarationToVisit.getCorrespondingFirElement() ?: return ShortenCommandImpl(
@@ -133,10 +134,13 @@ internal class KaFirReferenceShortener(
     private fun buildSymbol(firSymbol: FirBasedSymbol<*>): KaSymbol = analysisSession.firSymbolBuilder.buildSymbol(firSymbol)
 }
 
-private inline fun <reified T : KtElement> KtFile.findSmallestElementOfTypeContainingSelection(selection: TextRange): T? =
+private fun KtFile.findSmallestDeclarationContainingSelection(selection: TextRange): KtDeclaration? =
     findElementAt(selection.startOffset)
-        ?.parentsOfType<T>(withSelf = true)
-        ?.firstOrNull { selection in it.textRange }
+        ?.parentsOfType<KtDeclaration>(withSelf = true)
+        ?.firstOrNull { declaration ->
+            // FIR has no element to visit for such a parameter, only for its type
+            !declaration.isContextParameterOfType && selection in declaration.textRange
+        }
 
 private class ShortenCommandImpl(
     override val targetFile: SmartPsiElementPointer<KtFile>,
