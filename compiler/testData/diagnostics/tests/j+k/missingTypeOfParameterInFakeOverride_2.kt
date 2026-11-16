@@ -1,5 +1,5 @@
 // ISSUE: KT-87507
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // MODULE: a
 // FILE: a/b/Some.kt
 package a.b
@@ -32,6 +32,6 @@ open class Derived : Base() {
 
 import a.b.d.Derived
 
-<!ABSTRACT_CLASS_MEMBER_NOT_IMPLEMENTED!>class Impl<!> : Derived()
+class Impl : Derived()
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, javaType, override */
