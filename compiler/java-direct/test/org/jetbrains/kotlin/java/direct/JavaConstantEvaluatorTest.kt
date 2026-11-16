@@ -194,9 +194,28 @@ class JavaConstantEvaluatorTest : JavaParsingTestBase() {
         val javaClass = parseFirstClass("class Foo { static final String TEXT = $textBlock; }")
         val field = javaClass.fields.first { it.name.asString() == "TEXT" }
 
-        // Text blocks are not evaluated until the fix in the next commit.
-        assertFalse(field.hasConstantNotNullInitializer)
-        assertEquals(null, field.initializerValue)
+        assertTrue(field.hasConstantNotNullInitializer)
+        assertEquals("first\nsecond \nthird  fourth\n", field.initializerValue)
+    }
+
+    @Test
+    fun testTextBlockStripsUnicodeWhitespace() {
+        val textBlock = "\"\"\"\n\u2003  foo\u2003\n\u2003  bar\n\u2003  \"\"\""
+        val javaClass = parseFirstClass("class Foo { static final String TEXT = $textBlock; }")
+        val field = javaClass.fields.first { it.name.asString() == "TEXT" }
+
+        assertTrue(field.hasConstantNotNullInitializer)
+        assertEquals("foo\nbar\n", field.initializerValue)
+    }
+
+    @Test
+    fun testTextBlockWithCrLfAndEscapedDelimiter() {
+        val textBlock = "\"\"\"\r\n  foo\r\n  \\\"\"\"bar\\\"\"\"\r\n  \"\"\""
+        val javaClass = parseFirstClass("class Foo { static final String TEXT = $textBlock; }")
+        val field = javaClass.fields.first { it.name.asString() == "TEXT" }
+
+        assertTrue(field.hasConstantNotNullInitializer)
+        assertEquals("foo\n\"\"\"bar\"\"\"\n", field.initializerValue)
     }
 
     private fun findReferenceExpression(tree: LightSyntaxTree, node: LightNode, text: String): LightNode? {
