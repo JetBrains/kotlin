@@ -1,2 +1,0 @@
-@one.Anno(values = [kotlin.Array<one.Box>::class, kotlin.Array<kotlin.Array<one.Box>>::class])
-fun foo()
