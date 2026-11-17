@@ -1,0 +1,8 @@
+-Xnot-a-real-flag
+-Xjsr305
+strict
+-Xwarning-level=CLI_UNKNOWN_EXTRA_ARGUMENT\:warning
+-Xwarning-level=CLI_EXTRA_ARGUMENT_IN_OBSOLETE_FORM\:warning
+$TESTDATA_DIR$/unknownExtraFlagWithCompilationError.kt
+-d
+$TEMP_DIR$
