@@ -45,7 +45,7 @@ internal class KaFirSyntheticJavaPropertySymbol(
     override val origin: KaSymbolOrigin
         get() = entryPointImplementation { KaSymbolOrigin.JAVA_SYNTHETIC_PROPERTY }
 
-    override val initializer: KaInitializerValue? get() = entryPointImplementation { firSymbol.getKtConstantInitializer() }
+    override val initializer: KaInitializerValue? get() = entryPointImplementation { firSymbol.javaAnnotationDefaultValue }
 
     override val modality: KaSymbolModality get() = entryPointImplementation { firSymbol.kaSymbolModality }
     override val visibility: KaSymbolVisibility get() = entryPointImplementation { firSymbol.visibility.asKaSymbolVisibility }

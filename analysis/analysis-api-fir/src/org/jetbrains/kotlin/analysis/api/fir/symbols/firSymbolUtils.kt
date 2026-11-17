@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.analysis.api.KaInitializerValue
 import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.findAnnotationConstructor
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.fir.utils.asKaInitializerValue
 import org.jetbrains.kotlin.analysis.api.symbols.KaContextParameterSymbol
@@ -131,6 +132,20 @@ internal fun FirVariableSymbol<*>.getKtConstantInitializer(): KaInitializerValue
 
     return firInitializer.asKaInitializerValue(parentIsAnnotation)
 }
+
+/**
+ * The default value of the Java annotation member which the synthetic property is created for.
+ *
+ * The property itself has no initializer: the default value is kept in the parameter of the annotation constructor.
+ */
+context(analysisSession: KaFirSession)
+internal val FirSyntheticPropertySymbol.javaAnnotationDefaultValue: KaInitializerValue?
+    get() {
+        val session = analysisSession.firSession
+        val annotationConstructor = dispatchReceiverType?.toRegularClassSymbol(session)?.findAnnotationConstructor(session = session)
+        val parameter = annotationConstructor?.valueParameterSymbols?.find { it.name == name } ?: return null
+        return parameter.resolvedDefaultValue?.asKaInitializerValue(forAnnotationDefaultValue = true)
+    }
 
 internal val FirBasedSymbol<*>.kaSymbolModality: KaSymbolModality
     get() = when (this) {
