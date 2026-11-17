@@ -747,9 +747,27 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("strongWarningsWithWarningLevelAndCompilationError.args")
+    public void testStrongWarningsWithWarningLevelAndCompilationError() {
+      run("strongWarningsWithWarningLevelAndCompilationError.args");
+    }
+
+    @Test
+    @TestMetadata("unknownExtraFlagWithCompilationError.args")
+    public void testUnknownExtraFlagWithCompilationError() {
+      run("unknownExtraFlagWithCompilationError.args");
+    }
+
+    @Test
     @TestMetadata("unknownExtraFlagWithWerror.args")
     public void testUnknownExtraFlagWithWerror() {
       run("unknownExtraFlagWithWerror.args");
+    }
+
+    @Test
+    @TestMetadata("unknownExtraFlagWithWerrorAndCompilationError.args")
+    public void testUnknownExtraFlagWithWerrorAndCompilationError() {
+      run("unknownExtraFlagWithWerrorAndCompilationError.args");
     }
 
     @Test
