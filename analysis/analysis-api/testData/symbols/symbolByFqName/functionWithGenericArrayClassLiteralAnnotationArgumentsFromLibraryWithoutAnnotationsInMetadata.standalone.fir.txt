@@ -1,7 +1,7 @@
 KaNamedFunctionSymbol:
   anchorPsi: null
   annotations: [
-    one/Anno(values = [one.Box::class, one.Box::class])
+    one/Anno(values = [kotlin.Array<one.Box>::class, kotlin.Array<kotlin.Array<one.Box>>::class])
       psi: null
   ]
   callableId: one/foo
