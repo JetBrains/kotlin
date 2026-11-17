@@ -1,5 +1,5 @@
 KtDeclaration: KtClass Foo
 annotations: [
-  Anno(values = [Box<*>::class, kotlin.collections.Map<*, *>::class])
+  Anno(values = [Box::class, kotlin.collections.Map::class])
     psi: KtAnnotationEntry
 ]
