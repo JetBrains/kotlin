@@ -1,0 +1,6 @@
+$TESTDATA_DIR$/globalWarningSuppression.kt
+-d
+$TEMP_DIR$
+-Xrender-internal-diagnostic-names
+-Xwarning-level=CONFLICTING_PROJECTION\:disabled
+-Xwarning-level=ERROR_SEVERITY_CHANGED\:disabled

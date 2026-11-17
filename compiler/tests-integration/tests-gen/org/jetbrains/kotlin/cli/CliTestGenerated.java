@@ -1901,6 +1901,12 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("globalWarningSuppression_errorSeverityChangedDisabled.args")
+    public void testGlobalWarningSuppression_errorSeverityChangedDisabled() {
+      run("globalWarningSuppression_errorSeverityChangedDisabled.args");
+    }
+
+    @Test
     @TestMetadata("globalWarningSuppression_incorrect.args")
     public void testGlobalWarningSuppression_incorrect() {
       run("globalWarningSuppression_incorrect.args");
