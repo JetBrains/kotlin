@@ -1,18 +1,4 @@
 fragment main
-constructor() [example/JavaTypes/JavaTypes/#/PointingToDeclaration/].typeParameters[0].upperBounds[0]:
-{
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Any",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Any///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
-}
-
 var unbounded: MutableList<*> [example/JavaTypes/unbounded/#/PointingToDeclaration/].type:
 {
   "kind": "classLike",

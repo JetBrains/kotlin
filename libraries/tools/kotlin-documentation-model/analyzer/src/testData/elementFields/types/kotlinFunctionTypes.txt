@@ -1,17 +1,4 @@
 fragment main
-constructor(value: T) [example/Types/Types/#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].typeParameters[0].upperBounds[0]:
-{
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "CharSequence",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/CharSequence///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
-}
 constructor(value: T) [example/Types/Types/#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].valueParameters[0].type:
 {
   "kind": "typeParameter",
