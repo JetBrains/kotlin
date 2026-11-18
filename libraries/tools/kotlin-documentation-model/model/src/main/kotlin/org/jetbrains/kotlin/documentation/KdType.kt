@@ -12,25 +12,20 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed class KdTypeProjection {
     @Serializable
-    @SerialName("invariant")
-    data class Invariant(val type: KdType) : KdTypeProjection()
-
-    @Serializable
-    @SerialName("in")
-    data class In(val type: KdType) : KdTypeProjection()
-
-    @Serializable
-    @SerialName("out")
-    data class Out(val type: KdType) : KdTypeProjection()
-
-    @Serializable
     @SerialName("star")
     data object Star : KdTypeProjection()
+
+    @Serializable
+    @SerialName("type")
+    data class Type(
+        val type: KdType,
+        val variance: KdTypeVariance,
+    ) : KdTypeProjection()
 }
 
-/** The declared variance of a type parameter, e.g. `out T` or `in T`. */
+/** The variance of a type projection or the declared variance of a type parameter, e.g. `T`, `out T` or `in T`. */
 @Serializable
-enum class KdTypeVariance { IN, OUT }
+enum class KdTypeVariance { INVARIANT, IN, OUT }
 
 /**
  * A class-like name and its type arguments within a [KdClassLikeType].

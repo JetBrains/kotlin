@@ -48,7 +48,7 @@ var referenceArray: Array<Array<String>> [example/JavaTypes/referenceArray/#/Poi
       "name": "Array",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -56,7 +56,7 @@ var referenceArray: Array<Array<String>> [example/JavaTypes/referenceArray/#/Poi
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -68,7 +68,8 @@ var referenceArray: Array<Array<String>> [example/JavaTypes/referenceArray/#/Poi
                       "classLikeId": "kotlin/String///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -76,7 +77,8 @@ var referenceArray: Array<Array<String>> [example/JavaTypes/referenceArray/#/Poi
             "classLikeId": "kotlin/Array///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }

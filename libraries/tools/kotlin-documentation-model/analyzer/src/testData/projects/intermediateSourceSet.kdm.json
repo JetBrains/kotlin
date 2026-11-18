@@ -2144,7 +2144,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -2156,7 +2156,8 @@
                       "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -2200,7 +2201,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -2212,7 +2213,8 @@
                       "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -2249,7 +2251,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -2261,7 +2263,8 @@
                       "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -2317,7 +2320,7 @@
                     "name": "Array",
                     "typeArguments": [
                       {
-                        "kind": "invariant",
+                        "kind": "type",
                         "type": {
                           "kind": "classLike",
                           "qualifiers": [
@@ -2329,7 +2332,8 @@
                           "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
                           "isMarkedNullable": false,
                           "annotations": []
-                        }
+                        },
+                        "variance": "INVARIANT"
                       }
                     ]
                   }
@@ -2381,7 +2385,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -2393,7 +2397,8 @@
                       "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -3717,7 +3722,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -3729,7 +3734,8 @@
                       "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -3773,7 +3779,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -3785,7 +3791,8 @@
                       "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -3822,7 +3829,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -3834,7 +3841,8 @@
                       "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -3890,7 +3898,7 @@
                     "name": "Array",
                     "typeArguments": [
                       {
-                        "kind": "invariant",
+                        "kind": "type",
                         "type": {
                           "kind": "classLike",
                           "qualifiers": [
@@ -3902,7 +3910,8 @@
                           "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
                           "isMarkedNullable": false,
                           "annotations": []
-                        }
+                        },
+                        "variance": "INVARIANT"
                       }
                     ]
                   }
@@ -3954,7 +3963,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -3966,7 +3975,8 @@
                       "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -4764,7 +4774,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -4776,7 +4786,8 @@
                       "classLikeId": "kotlin/String///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -4820,7 +4831,7 @@
                 "name": "List",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -4832,7 +4843,8 @@
                       "classLikeId": "kotlin/Long///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -5085,7 +5097,7 @@
                 "name": "Array",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -5097,7 +5109,8 @@
                       "classLikeId": "kotlin/String///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -5136,7 +5149,7 @@
                 "name": "MutableList",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -5148,7 +5161,8 @@
                       "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -5965,7 +5979,7 @@
                 "name": "MutableSet",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -5977,7 +5991,8 @@
                       "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }

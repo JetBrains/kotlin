@@ -50,14 +50,15 @@ fun convert(input: R): R [example/JavaTypes/convert/#R/PointingToDeclaration/].t
       "name": "Comparable",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "typeParameter",
             "name": "R",
             "containerElementId": "example/JavaTypes/convert/#R/PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
@@ -100,7 +101,7 @@ var parameterized: MutableList<String> [example/JavaTypes/parameterized/#/Pointi
       "name": "MutableList",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -112,7 +113,8 @@ var parameterized: MutableList<String> [example/JavaTypes/parameterized/#/Pointi
             "classLikeId": "kotlin/String///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
@@ -130,7 +132,7 @@ var nested: MutableMap<String, MutableList<T>> [example/JavaTypes/nested/#/Point
       "name": "MutableMap",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -142,10 +144,11 @@ var nested: MutableMap<String, MutableList<T>> [example/JavaTypes/nested/#/Point
             "classLikeId": "kotlin/String///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         },
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -153,14 +156,15 @@ var nested: MutableMap<String, MutableList<T>> [example/JavaTypes/nested/#/Point
                 "name": "MutableList",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "typeParameter",
                       "name": "T",
                       "containerElementId": "example/JavaTypes///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -168,7 +172,8 @@ var nested: MutableMap<String, MutableList<T>> [example/JavaTypes/nested/#/Point
             "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
@@ -199,14 +204,15 @@ class JavaTypes [example/JavaTypes///PointingToDeclaration/].typeParameters[0].u
       "name": "Comparable",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "typeParameter",
             "name": "T",
             "containerElementId": "example/JavaTypes///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
@@ -223,7 +229,7 @@ class JavaTypes [example/JavaTypes///PointingToDeclaration/].superTypes[0]:
       "name": "Base",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -231,14 +237,15 @@ class JavaTypes [example/JavaTypes///PointingToDeclaration/].superTypes[0]:
                 "name": "MutableList",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "typeParameter",
                       "name": "T",
                       "containerElementId": "example/JavaTypes///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -246,7 +253,8 @@ class JavaTypes [example/JavaTypes///PointingToDeclaration/].superTypes[0]:
             "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }

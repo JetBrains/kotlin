@@ -25,14 +25,15 @@ var upperBound: MutableList<out T> [example/JavaTypes/upperBound/#/PointingToDec
       "name": "MutableList",
       "typeArguments": [
         {
-          "kind": "out",
+          "kind": "type",
           "type": {
             "kind": "typeParameter",
             "name": "T",
             "containerElementId": "example/JavaTypes///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "OUT"
         }
       ]
     }
@@ -50,7 +51,7 @@ var lowerBound: MutableList<in String> [example/JavaTypes/lowerBound/#/PointingT
       "name": "MutableList",
       "typeArguments": [
         {
-          "kind": "in",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -62,7 +63,8 @@ var lowerBound: MutableList<in String> [example/JavaTypes/lowerBound/#/PointingT
             "classLikeId": "kotlin/String///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "IN"
         }
       ]
     }
@@ -80,7 +82,7 @@ var raw: MutableList<Any?> [example/JavaTypes/raw/#/PointingToDeclaration/].type
       "name": "MutableList",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -92,7 +94,8 @@ var raw: MutableList<Any?> [example/JavaTypes/raw/#/PointingToDeclaration/].type
             "classLikeId": "kotlin/Any///PointingToDeclaration/",
             "isMarkedNullable": true,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
