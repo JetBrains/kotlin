@@ -130,6 +130,11 @@ abstract class AbstractAnnotationsGoldenTest : AbstractElementDumpGoldenTest<Lis
             is KdRefinedElement, is KdInheritedMember -> null
         }
     )
+
+    override fun DumpScope<List<KdAnnotation>>.typeParameter(parameter: KdTypeParameter) = put(parameter.annotations)
+    override fun DumpScope<List<KdAnnotation>>.extensionReceiverParameter(parameter: KdExtensionReceiverParameter) = put(parameter.annotations)
+    override fun DumpScope<List<KdAnnotation>>.contextParameter(parameter: KdContextParameter) = put(parameter.annotations)
+    override fun DumpScope<List<KdAnnotation>>.valueParameter(parameter: KdValueParameter) = put(parameter.annotations)
 }
 
 abstract class AbstractDeprecatedGoldenTest : AbstractElementDumpGoldenTest<KdDeprecated>(
