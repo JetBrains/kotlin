@@ -5,180 +5,208 @@
 
 package org.jetbrains.kotlin.documentation.analyzer
 
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.builtins.serializer
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.documentation.*
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.JsonArray
 
 /**
  * Golden tests printing selected parts of every [KdElement] in every fragment, including embedded declarations.
  * Each entry is printed as `signature [element ID]<path>:` followed by a JSON dump of the value.
- * Expected output is stored beside the fixture, with variants where Java analysis modes differ.
+ *
+ * Each test prints values of one type [T], encoded with [serializer], usually the [fieldName] field of every element and of the parts nested in it.
+ * The test walks each element and the parts nested in it (type, extension receiver, context, and value parameters),
+ * calling the matching hook with [DumpScope] scoped to that part's path,
+ * e.g. `.valueParameters[0]`. Nested parts are visited before the element's own values.
  */
-abstract class AbstractElementDumpGoldenTest : AbstractKdmGoldenTest() {
-    protected abstract val extension: String
+abstract class AbstractElementDumpGoldenTest<T : Any>(
+    private val serializer: KSerializer<T>,
+    private val fieldName: String?,
+) : AbstractKdmGoldenTest() {
+    protected class DumpScope<T : Any>(
+        private val path: String,
+        private val fieldName: String?,
+        private val values: MutableMap<String, T?>,
+    ) {
+        fun put(value: T?): Unit = put(fieldName, value)
 
-    /** Returns the values to print for [element], keyed by their path relative to the element, in print order. */
-    protected abstract fun selectValues(element: KdElement): Map<String, Any?>
+        fun put(name: String?, value: T?) {
+            val key = path + name?.let { ".$it" }.orEmpty()
+            check(key !in values) { "Value at path '$key' is already put" }
+            values[key] = value
+        }
+
+        fun putEach(name: String, values: List<T>): Unit = values.forEachIndexed { i, value -> put("$name[$i]", value) }
+
+        internal fun nested(name: String): DumpScope<T> = DumpScope("$path.$name", fieldName, values)
+    }
+
+    protected open fun DumpScope<T>.element(element: KdElement) {}
+    protected open fun DumpScope<T>.typeParameter(parameter: KdTypeParameter) {}
+    protected open fun DumpScope<T>.extensionReceiverParameter(parameter: KdExtensionReceiverParameter) {}
+    protected open fun DumpScope<T>.contextParameter(parameter: KdContextParameter) {}
+    protected open fun DumpScope<T>.valueParameter(parameter: KdValueParameter) {}
+
+    private fun selectValues(element: KdElement): Map<String, T?> =
+        mutableMapOf<String, T?>().also { DumpScope("", fieldName, it).visit(element) }
+
+    private fun DumpScope<T>.visit(element: KdElement) {
+        fun typeParameters(parameters: List<KdTypeParameter>) =
+            parameters.forEachIndexed { i, parameter -> nested("typeParameters[$i]").typeParameter(parameter) }
+
+        fun extensionReceiverParameter(parameter: KdExtensionReceiverParameter?) =
+            parameter?.let { nested("extensionReceiverParameter").extensionReceiverParameter(it) }
+
+        fun contextParameters(parameters: List<KdContextParameter>) =
+            parameters.forEachIndexed { i, parameter -> nested("contextParameters[$i]").contextParameter(parameter) }
+
+        fun valueParameters(parameters: List<KdValueParameter>) =
+            parameters.forEachIndexed { i, parameter -> nested("valueParameters[$i]").valueParameter(parameter) }
+
+        when (element) {
+            is KdClass -> typeParameters(element.typeParameters)
+            is KdFunction -> {
+                typeParameters(element.typeParameters)
+                extensionReceiverParameter(element.extensionReceiverParameter)
+                contextParameters(element.contextParameters)
+                valueParameters(element.valueParameters)
+            }
+            is KdProperty -> {
+                typeParameters(element.typeParameters)
+                extensionReceiverParameter(element.extensionReceiverParameter)
+                contextParameters(element.contextParameters)
+            }
+            is KdConstructor -> {
+                typeParameters(element.typeParameters)
+                valueParameters(element.valueParameters)
+            }
+            is KdTypealias -> typeParameters(element.typeParameters)
+            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> {}
+        }
+        element(element)
+    }
 
     fun runTest(testDataFilePath: String) {
         val file = ForTestCompileRuntime.transformTestDataPath(testDataFilePath)
         val bundle = generateDocumentationBundleFromTestData(file)
+        val nullableSerializer = serializer.nullable
         val actual = buildString {
             for (fragment in bundle.fragments) {
                 appendLine("fragment ${fragment.name}")
-                for ((mapName, elements) in listOf("elements" to fragment.elements, "embeddedElements" to fragment.embeddedElements)) {
-                    for ((id, element) in elements) {
+                for ([mapName, elements] in listOf("elements" to fragment.elements, "embeddedElements" to fragment.embeddedElements)) {
+                    for ([id, element] in elements) {
                         val values = selectValues(element)
                         if (values.isEmpty()) continue
                         val signature = element.compactSignature()
                         val prefix = if (mapName == "embeddedElements") "$mapName: " else ""
-                        for ((path, value) in values) {
+                        for ([path, value] in values) {
                             appendLine("$prefix$signature [${id.value}]$path:")
-                            appendLine(encodeValue(value))
+                            appendLine(json.encodeToString(nullableSerializer, value))
                         }
                         appendLine()
                     }
                 }
             }
         }
-        assertMatchesGoldenTextFile(actual, file, extension)
+        assertMatchesGoldenTextFile(actual, file, ".txt")
     }
 }
 
-/**
- * Encodes [value] as JSON. Model types are encoded via their own serializers; [KdType]s are encoded polymorphically,
- * so their `kind` is visible. Lists are built element-by-element into a [JsonArray].
- */
-private fun encodeValue(value: Any?): String =
-    json.encodeToString(JsonElement.serializer(), jsonElement(value))
-
-private fun jsonElement(value: Any?): JsonElement = when (value) {
-    null -> JsonNull
-    is String -> JsonPrimitive(value)
-    is KdType -> json.encodeToJsonElement(KdType.serializer(), value)
-    is KdAnnotation -> json.encodeToJsonElement(KdAnnotation.serializer(), value)
-    is KdDeprecated -> json.encodeToJsonElement(KdDeprecated.serializer(), value)
-    is KdThrows -> json.encodeToJsonElement(KdThrows.serializer(), value)
-    is KdElementId -> json.encodeToJsonElement(KdElementId.serializer(), value)
-    is List<*> -> JsonArray(value.map(::jsonElement))
-    else -> error("Unsupported golden-dump value: $value")
-}
-
-/** Prints one [KdElement] field; absent fields, null values, and empty lists are omitted. */
-abstract class AbstractElementFieldGoldenTest(
-    private val fieldName: String,
-    private val field: (KdElement) -> Any?,
-) : AbstractElementDumpGoldenTest() {
-    override val extension: String get() = ".txt"
-
-    override fun selectValues(element: KdElement): Map<String, Any?> {
-        val value = field(element) ?: return emptyMap()
-        if (value is List<*> && value.isEmpty()) return emptyMap()
-        return mapOf(".$fieldName" to value)
-    }
-}
-
-abstract class AbstractAnnotationsGoldenTest : AbstractElementFieldGoldenTest("annotations", { element ->
-    when (element) {
-        is KdModule -> element.annotations
-        is KdPackage -> element.annotations
-        is KdClass -> element.annotations
-        is KdFunction -> element.annotations
-        is KdProperty -> element.annotations
-        is KdConstructor -> element.annotations
-        is KdTypealias -> element.annotations
-        is KdRefinedElement, is KdInheritedMember -> null
-    }
-})
-
-abstract class AbstractDeprecatedGoldenTest : AbstractElementFieldGoldenTest("deprecated", { element ->
-    when (element) {
-        is KdClass -> element.deprecated
-        is KdFunction -> element.deprecated
-        is KdProperty -> element.deprecated
-        is KdConstructor -> element.deprecated
-        is KdTypealias -> element.deprecated
-        is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> null
-    }
-})
-
-abstract class AbstractSinceGoldenTest : AbstractElementFieldGoldenTest("since", { element ->
-    when (element) {
-        is KdClass -> element.since
-        is KdFunction -> element.since
-        is KdProperty -> element.since
-        is KdConstructor -> element.since
-        is KdTypealias -> element.since
-        is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> null
-    }
-})
-
-abstract class AbstractThrowsGoldenTest : AbstractElementFieldGoldenTest("throws", { element ->
-    when (element) {
-        is KdFunction -> element.throws
-        is KdProperty -> element.throws
-        is KdConstructor -> element.throws
-        is KdModule, is KdPackage, is KdClass, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> null
-    }
-})
-
-abstract class AbstractOverridensGoldenTest : AbstractElementFieldGoldenTest("overridens", { element ->
-    when (element) {
-        is KdFunction -> element.overridens
-        is KdProperty -> element.overridens
-        is KdModule, is KdPackage, is KdClass, is KdConstructor, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> null
-    }
-})
-
-/** Prints every outermost [KdType] of an element with its path; nested types are part of their enclosing type's dump. */
-abstract class AbstractKdmTypesGoldenTest : AbstractElementDumpGoldenTest() {
-    override val extension: String get() = ".txt"
-
-    override fun selectValues(element: KdElement): Map<String, Any?> = buildMap {
-        fun typeParameters(typeParameters: List<KdTypeParameter>) = typeParameters.forEachIndexed { i, parameter ->
-            parameter.upperBounds.forEachIndexed { j, bound -> put(".typeParameters[$i].upperBounds[$j]", bound) }
-        }
-
-        fun receiver(receiver: KdExtensionReceiverParameter?) {
-            if (receiver != null) put(".extensionReceiverParameter.type", receiver.type)
-        }
-
-        fun contextParameters(parameters: List<KdContextParameter>) =
-            parameters.forEachIndexed { i, parameter -> put(".contextParameters[$i].type", parameter.type) }
-
-        fun valueParameters(parameters: List<KdValueParameter>) =
-            parameters.forEachIndexed { i, parameter -> put(".valueParameters[$i].type", parameter.type) }
-
+abstract class AbstractAnnotationsGoldenTest : AbstractElementDumpGoldenTest<List<KdAnnotation>>(
+    serializer = ListSerializer(KdAnnotation.serializer()),
+    fieldName = "annotations",
+) {
+    override fun DumpScope<List<KdAnnotation>>.element(element: KdElement) = put(
         when (element) {
-            is KdClass -> {
-                typeParameters(element.typeParameters)
-                element.superTypes.forEachIndexed { i, type -> put(".superTypes[$i]", type) }
-            }
-            is KdFunction -> {
-                typeParameters(element.typeParameters)
-                receiver(element.extensionReceiverParameter)
-                contextParameters(element.contextParameters)
-                valueParameters(element.valueParameters)
-                put(".returnType", element.returnType)
-            }
-            is KdProperty -> {
-                typeParameters(element.typeParameters)
-                receiver(element.extensionReceiverParameter)
-                contextParameters(element.contextParameters)
-                put(".type", element.type)
-            }
-            is KdConstructor -> {
-                typeParameters(element.typeParameters)
-                valueParameters(element.valueParameters)
-            }
-            is KdTypealias -> {
-                typeParameters(element.typeParameters)
-                put(".underlyingType", element.underlyingType)
-            }
-            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> {}
+            is KdModule -> element.annotations
+            is KdPackage -> element.annotations
+            is KdClass -> element.annotations
+            is KdFunction -> element.annotations
+            is KdProperty -> element.annotations
+            is KdConstructor -> element.annotations
+            is KdTypealias -> element.annotations
+            is KdRefinedElement, is KdInheritedMember -> null
+        }
+    )
+}
+
+abstract class AbstractDeprecatedGoldenTest : AbstractElementDumpGoldenTest<KdDeprecated>(
+    serializer = KdDeprecated.serializer(),
+    fieldName = "deprecated",
+) {
+    override fun DumpScope<KdDeprecated>.element(element: KdElement) = put(
+        when (element) {
+            is KdClass -> element.deprecated
+            is KdFunction -> element.deprecated
+            is KdProperty -> element.deprecated
+            is KdConstructor -> element.deprecated
+            is KdTypealias -> element.deprecated
+            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> null
+        }
+    )
+}
+
+abstract class AbstractSinceGoldenTest : AbstractElementDumpGoldenTest<String>(
+    serializer = String.serializer(),
+    fieldName = "since",
+) {
+    override fun DumpScope<String>.element(element: KdElement) = put(
+        when (element) {
+            is KdClass -> element.since
+            is KdFunction -> element.since
+            is KdProperty -> element.since
+            is KdConstructor -> element.since
+            is KdTypealias -> element.since
+            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> null
+        }
+    )
+}
+
+abstract class AbstractThrowsGoldenTest : AbstractElementDumpGoldenTest<List<KdThrows>>(
+    serializer = ListSerializer(KdThrows.serializer()),
+    fieldName = "throws",
+) {
+    override fun DumpScope<List<KdThrows>>.element(element: KdElement) = put(
+        when (element) {
+            is KdFunction -> element.throws
+            is KdProperty -> element.throws
+            is KdConstructor -> element.throws
+            is KdModule, is KdPackage, is KdClass, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> null
+        }
+    )
+}
+
+abstract class AbstractOverridensGoldenTest : AbstractElementDumpGoldenTest<List<KdElementId>>(
+    serializer = ListSerializer(KdElementId.serializer()),
+    fieldName = "overridens",
+) {
+    override fun DumpScope<List<KdElementId>>.element(element: KdElement) = put(
+        when (element) {
+            is KdFunction -> element.overridens
+            is KdProperty -> element.overridens
+            is KdModule, is KdPackage, is KdClass, is KdConstructor, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> null
+        }
+    )
+}
+
+abstract class AbstractKdmTypesGoldenTest : AbstractElementDumpGoldenTest<KdType>(
+    serializer = KdType.serializer(),
+    fieldName = "type",
+) {
+    override fun DumpScope<KdType>.element(element: KdElement) {
+        when (element) {
+            is KdClass -> putEach("superTypes", element.superTypes)
+            is KdFunction -> put("returnType", element.returnType)
+            is KdProperty -> put(element.type)
+            is KdTypealias -> put("underlyingType", element.underlyingType)
+            is KdModule, is KdPackage, is KdConstructor, is KdRefinedElement, is KdInheritedMember -> {}
         }
     }
+
+    override fun DumpScope<KdType>.typeParameter(parameter: KdTypeParameter) = putEach("upperBounds", parameter.upperBounds)
+    override fun DumpScope<KdType>.extensionReceiverParameter(parameter: KdExtensionReceiverParameter) = put(parameter.type)
+    override fun DumpScope<KdType>.contextParameter(parameter: KdContextParameter) = put(parameter.type)
+    override fun DumpScope<KdType>.valueParameter(parameter: KdValueParameter) = put(parameter.type)
 }
