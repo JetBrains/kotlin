@@ -432,7 +432,7 @@
                 "name": "Promise",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -444,7 +444,8 @@
                       "classLikeId": "kotlin/String///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }

@@ -33,26 +33,28 @@ fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bou
 {
   "kind": "functional",
   "returnType": {
-    "kind": "invariant",
+    "kind": "type",
     "type": {
       "kind": "typeParameter",
       "name": "R",
       "containerElementId": "example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/",
       "isMarkedNullable": false,
       "annotations": []
-    }
+    },
+    "variance": "INVARIANT"
   },
   "receiverType": null,
   "valueParameterTypes": [
     {
-      "kind": "invariant",
+      "kind": "type",
       "type": {
         "kind": "typeParameter",
         "name": "T",
         "containerElementId": "example/Types///PointingToDeclaration/",
         "isMarkedNullable": false,
         "annotations": []
-      }
+      },
+      "variance": "INVARIANT"
     }
   ],
   "contextParameterTypes": [],
@@ -117,7 +119,7 @@ val function: (T) -> String [example/Types/function/#/PointingToDeclaration/].ty
 {
   "kind": "functional",
   "returnType": {
-    "kind": "invariant",
+    "kind": "type",
     "type": {
       "kind": "classLike",
       "qualifiers": [
@@ -129,19 +131,21 @@ val function: (T) -> String [example/Types/function/#/PointingToDeclaration/].ty
       "classLikeId": "kotlin/String///PointingToDeclaration/",
       "isMarkedNullable": false,
       "annotations": []
-    }
+    },
+    "variance": "INVARIANT"
   },
   "receiverType": null,
   "valueParameterTypes": [
     {
-      "kind": "invariant",
+      "kind": "type",
       "type": {
         "kind": "typeParameter",
         "name": "T",
         "containerElementId": "example/Types///PointingToDeclaration/",
         "isMarkedNullable": false,
         "annotations": []
-      }
+      },
+      "variance": "INVARIANT"
     }
   ],
   "contextParameterTypes": [],
@@ -154,7 +158,7 @@ val nullableFunction: ((T) -> String)? [example/Types/nullableFunction/#/Pointin
 {
   "kind": "functional",
   "returnType": {
-    "kind": "invariant",
+    "kind": "type",
     "type": {
       "kind": "classLike",
       "qualifiers": [
@@ -166,19 +170,21 @@ val nullableFunction: ((T) -> String)? [example/Types/nullableFunction/#/Pointin
       "classLikeId": "kotlin/String///PointingToDeclaration/",
       "isMarkedNullable": false,
       "annotations": []
-    }
+    },
+    "variance": "INVARIANT"
   },
   "receiverType": null,
   "valueParameterTypes": [
     {
-      "kind": "invariant",
+      "kind": "type",
       "type": {
         "kind": "typeParameter",
         "name": "T",
         "containerElementId": "example/Types///PointingToDeclaration/",
         "isMarkedNullable": false,
         "annotations": []
-      }
+      },
+      "variance": "INVARIANT"
     }
   ],
   "contextParameterTypes": [],
@@ -191,7 +197,7 @@ val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/Poin
 {
   "kind": "functional",
   "returnType": {
-    "kind": "invariant",
+    "kind": "type",
     "type": {
       "kind": "classLike",
       "qualifiers": [
@@ -203,10 +209,11 @@ val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/Poin
       "classLikeId": "kotlin/Int///PointingToDeclaration/",
       "isMarkedNullable": false,
       "annotations": []
-    }
+    },
+    "variance": "INVARIANT"
   },
   "receiverType": {
-    "kind": "invariant",
+    "kind": "type",
     "type": {
       "kind": "classLike",
       "qualifiers": [
@@ -218,18 +225,20 @@ val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/Poin
       "classLikeId": "kotlin/String///PointingToDeclaration/",
       "isMarkedNullable": false,
       "annotations": []
-    }
+    },
+    "variance": "INVARIANT"
   },
   "valueParameterTypes": [
     {
-      "kind": "invariant",
+      "kind": "type",
       "type": {
         "kind": "typeParameter",
         "name": "T",
         "containerElementId": "example/Types///PointingToDeclaration/",
         "isMarkedNullable": false,
         "annotations": []
-      }
+      },
+      "variance": "INVARIANT"
     }
   ],
   "contextParameterTypes": [],
@@ -242,7 +251,7 @@ val suspendFunction: suspend (T) -> Unit [example/Types/suspendFunction/#/Pointi
 {
   "kind": "functional",
   "returnType": {
-    "kind": "invariant",
+    "kind": "type",
     "type": {
       "kind": "classLike",
       "qualifiers": [
@@ -254,19 +263,21 @@ val suspendFunction: suspend (T) -> Unit [example/Types/suspendFunction/#/Pointi
       "classLikeId": "kotlin/Unit///PointingToDeclaration/",
       "isMarkedNullable": false,
       "annotations": []
-    }
+    },
+    "variance": "INVARIANT"
   },
   "receiverType": null,
   "valueParameterTypes": [
     {
-      "kind": "invariant",
+      "kind": "type",
       "type": {
         "kind": "typeParameter",
         "name": "T",
         "containerElementId": "example/Types///PointingToDeclaration/",
         "isMarkedNullable": false,
         "annotations": []
-      }
+      },
+      "variance": "INVARIANT"
     }
   ],
   "contextParameterTypes": [],

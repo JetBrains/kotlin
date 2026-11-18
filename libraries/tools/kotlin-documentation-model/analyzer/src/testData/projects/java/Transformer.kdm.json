@@ -40,7 +40,7 @@
                   "annotations": []
                 }
               ],
-              "variance": null,
+              "variance": "INVARIANT",
               "annotations": []
             }
           ],
@@ -165,7 +165,7 @@
                   "annotations": []
                 }
               ],
-              "variance": null,
+              "variance": "INVARIANT",
               "annotations": []
             }
           ],

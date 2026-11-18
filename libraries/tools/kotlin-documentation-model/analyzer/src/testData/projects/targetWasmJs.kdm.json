@@ -136,7 +136,7 @@
                 "name": "JsArray",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -148,7 +148,8 @@
                       "classLikeId": "kotlin.js/JsNumber///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -169,7 +170,7 @@
                     "name": "List",
                     "typeArguments": [
                       {
-                        "kind": "invariant",
+                        "kind": "type",
                         "type": {
                           "kind": "classLike",
                           "qualifiers": [
@@ -181,7 +182,8 @@
                           "classLikeId": "kotlin/Int///PointingToDeclaration/",
                           "isMarkedNullable": false,
                           "annotations": []
-                        }
+                        },
+                        "variance": "INVARIANT"
                       }
                     ]
                   }

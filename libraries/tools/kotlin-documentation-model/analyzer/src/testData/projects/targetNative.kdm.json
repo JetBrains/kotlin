@@ -39,7 +39,7 @@
                     "name": "CPointer",
                     "typeArguments": [
                       {
-                        "kind": "invariant",
+                        "kind": "type",
                         "type": {
                           "kind": "classLike",
                           "qualifiers": [
@@ -51,7 +51,8 @@
                           "classLikeId": "kotlinx.cinterop/IntVar///PointingToDeclaration/",
                           "isMarkedNullable": false,
                           "annotations": []
-                        }
+                        },
+                        "variance": "INVARIANT"
                       }
                     ]
                   }

@@ -224,7 +224,7 @@ internal fun KdAnnotationArgumentValue.renderSource(): String = when (this) {
 
 private fun typeParameters(parameters: List<KdTypeParameter>): String =
     if (parameters.isEmpty()) "" else parameters.joinToString(", ", "<", ">") { parameter ->
-        val variance = parameter.variance?.name?.lowercase()?.plus(" ").orEmpty()
+        val variance = parameter.variance.render()
         val bounds = parameter.upperBounds.filterNot { it.render() == "Any?" }
         require(bounds.size <= 1) { "Multiple bounds need a where clause" }
         (if (parameter.isReified) "reified " else "") + variance + parameter.name +
@@ -353,9 +353,13 @@ internal fun StringBuilder.appendSignature(
     }
 }
 
+private fun KdTypeVariance.render(): String = when (this) {
+    KdTypeVariance.INVARIANT -> ""
+    KdTypeVariance.IN -> "in "
+    KdTypeVariance.OUT -> "out "
+}
+
 private fun KdTypeProjection.render(): String = when (this) {
-    is KdTypeProjection.Invariant -> type.render()
-    is KdTypeProjection.In -> "in ${type.render()}"
-    is KdTypeProjection.Out -> "out ${type.render()}"
+    is KdTypeProjection.Type -> variance.render() + type.render()
     KdTypeProjection.Star -> "*"
 }

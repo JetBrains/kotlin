@@ -395,7 +395,7 @@
                   "name": "JavaRepository",
                   "typeArguments": [
                     {
-                      "kind": "invariant",
+                      "kind": "type",
                       "type": {
                         "kind": "classLike",
                         "qualifiers": [
@@ -407,7 +407,8 @@
                         "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
                         "isMarkedNullable": false,
                         "annotations": []
-                      }
+                      },
+                      "variance": "INVARIANT"
                     }
                   ]
                 }
@@ -873,7 +874,7 @@
                   "annotations": []
                 }
               ],
-              "variance": null,
+              "variance": "INVARIANT",
               "annotations": []
             }
           ],
@@ -936,7 +937,7 @@
                     "name": "JavaRepository",
                     "typeArguments": [
                       {
-                        "kind": "invariant",
+                        "kind": "type",
                         "type": {
                           "kind": "classLike",
                           "qualifiers": [
@@ -948,7 +949,8 @@
                           "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
                           "isMarkedNullable": false,
                           "annotations": []
-                        }
+                        },
+                        "variance": "INVARIANT"
                       }
                     ]
                   }

@@ -310,7 +310,7 @@ private fun DTypeParameter.toKdTypeParameter(sourceSet: DokkaConfiguration.Dokka
     val variance = when (variantTypeParameter) {
         is Covariance -> KdTypeVariance.OUT
         is Contravariance -> KdTypeVariance.IN
-        is Invariance -> null
+        is Invariance -> KdTypeVariance.INVARIANT
     }
     return KdTypeParameter(
         name = name,
