@@ -377,26 +377,6 @@ annotation class TypeParameterLabel [sample/TypeParameterLabel///PointingToDecla
   }
 ]
 
-constructor() [sample/AnnotatedTypeParameters/AnnotatedTypeParameters/#/PointingToDeclaration/].typeParameters[0].annotations:
-[
-  {
-    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
-    "arguments": {
-      "text": {
-        "kind": "const",
-        "expression": {
-          "value": {
-            "kind": "string",
-            "value": "class"
-          },
-          "expression": null
-        }
-      }
-    }
-  }
-]
-constructor() [sample/AnnotatedTypeParameters/AnnotatedTypeParameters/#/PointingToDeclaration/].typeParameters[1].annotations:
-[]
 constructor() [sample/AnnotatedTypeParameters/AnnotatedTypeParameters/#/PointingToDeclaration/].annotations:
 []
 
