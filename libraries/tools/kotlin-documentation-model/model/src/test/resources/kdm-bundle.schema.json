@@ -440,7 +440,7 @@
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Array"
                 },
                 {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Classlike"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.ClassLike"
                 },
                 {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Const"
@@ -487,12 +487,12 @@
             ],
             "additionalProperties": false
         },
-        "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.Classlike": {
+        "org.jetbrains.kotlin.documentation.KdAnnotationArgumentValue.ClassLike": {
             "type": "object",
             "properties": {
                 "kind": {
                     "type": "string",
-                    "const": "classLikeValue"
+                    "const": "classLike"
                 },
                 "classLikeId": {
                     "type": "string"
