@@ -18,6 +18,7 @@ package org.jetbrains.kotlin.gradle.tasks
 
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskCollection
 import org.gradle.api.tasks.TaskContainer
@@ -29,6 +30,8 @@ import org.jetbrains.kotlin.gradle.tasks.configuration.Kotlin2JsCompileConfig
 import org.jetbrains.kotlin.gradle.tasks.configuration.KotlinCompileCommonConfig
 import org.jetbrains.kotlin.gradle.tasks.configuration.KotlinCompileConfig
 import org.jetbrains.kotlin.gradle.utils.named
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.reflect.KClass
 
 
 internal inline fun <reified T : Task> Project.registerTask(
@@ -95,8 +98,48 @@ internal inline fun <reified T : Task> Project.locateTask(name: String): TaskPro
 /**
  * Locates a task by [name] and [type][T], without triggering its creation or configuration.
  */
-internal inline fun <reified T : Task> TaskContainer.locateTask(name: String): TaskProvider<T>? =
-    if (names.contains(name)) named(name, T::class.java) else null
+internal inline fun <reified T : Task> TaskContainer.locateTask(name: String): TaskProvider<T>? {
+    val extensions = (this as? ExtensionAware)?.extensions
+        ?: error("TaskContainer $this does not implement ExtensionAware")
+
+    val locateTaskCache = synchronized(extensions) {
+        extensions.findByType(LocateTaskCache::class.java)
+            ?: LocateTaskCache(this).also { extensions.add("kotlin.internal.LocateTaskCache", it) }
+    }
+    return locateTaskCache.locateTask(name)
+}
+
+@PublishedApi
+internal class LocateTaskCache(
+    @PublishedApi
+    internal val tasks: TaskContainer,
+) {
+    @PublishedApi
+    internal val cache = ConcurrentHashMap<String, Entry>()
+
+    @PublishedApi
+    internal data class Entry(
+        val taskType: KClass<out Task>,
+        val taskProvider: TaskProvider<out Task>,
+    )
+
+    inline fun <reified T : Task> locateTask(name: String): TaskProvider<T>? {
+        val result = cache[name]
+            ?: (if (tasks.names.contains(name)) {
+                Entry(T::class, tasks.named(name, T::class.java))
+            } else {
+                return null
+            })
+                .also { cache[name] = it }
+        // `named` checked the type only against `result.taskType`, so check it again for an incompatible `T`
+        return if (!T::class.java.isAssignableFrom(result.taskType.java)) {
+            tasks.named(name, T::class.java)
+        } else {
+            @Suppress("UNCHECKED_CAST")
+            result.taskProvider as TaskProvider<T>
+        }
+    }
+}
 
 /**
  * Locates a task by [name] and [type][T], without triggering its creation or configuration or registers new task
