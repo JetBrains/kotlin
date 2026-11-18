@@ -137,9 +137,9 @@ private fun toClassLikeType(
 }
 
 private fun Projection.toKdTypeProjection(sourceSet: DokkaSourceSet): KdTypeProjection = when (this) {
-    is Invariance<*> -> KdTypeProjection.Invariant(inner.toKdType(sourceSet))
-    is Covariance<*> -> KdTypeProjection.Out(inner.toKdType(sourceSet))
-    is Contravariance<*> -> KdTypeProjection.In(inner.toKdType(sourceSet))
+    is Invariance<*> -> KdTypeProjection.Type(inner.toKdType(sourceSet), KdTypeVariance.INVARIANT)
+    is Covariance<*> -> KdTypeProjection.Type(inner.toKdType(sourceSet), KdTypeVariance.OUT)
+    is Contravariance<*> -> KdTypeProjection.Type(inner.toKdType(sourceSet), KdTypeVariance.IN)
     Star -> KdTypeProjection.Star
     else -> error("Unknown projection: $this")
 }

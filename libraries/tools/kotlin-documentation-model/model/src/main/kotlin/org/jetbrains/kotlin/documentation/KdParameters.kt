@@ -20,7 +20,7 @@ data class KdTypeParameter(
     val name: String,
     val isReified: Boolean,
     val upperBounds: List<KdType>,
-    val variance: KdTypeVariance?,
+    val variance: KdTypeVariance,
     val annotations: List<KdAnnotation>,
     val documentation: KdDocumentation = KdDocumentation.EMPTY,
 )
