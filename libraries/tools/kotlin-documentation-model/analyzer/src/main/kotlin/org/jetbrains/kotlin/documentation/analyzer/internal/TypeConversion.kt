@@ -102,14 +102,20 @@ internal fun Bound.toKdType(sourceSet: DokkaSourceSet): KdType = when (this) {
 
 @OptIn(org.jetbrains.dokka.ExperimentalDokkaApi::class)
 private fun FunctionalTypeConstructor.toFunctionalType(sourceSet: DokkaSourceSet): KdFunctionalType {
-    val arguments = projections.map { it.toKdTypeProjection(sourceSet) }
+    val arguments = projections.map { projection ->
+        // Function types with projected type arguments are represented as class-like types.
+        val invariant = projection as? Invariance<*> ?: error("Functional type $dri has a projected type argument: $projection")
+        invariant.inner.toKdType(sourceSet)
+    }
     val receiverIndex = contextParametersCount
     val valueParametersStart = receiverIndex + if (isExtensionFunction) 1 else 0
     return KdFunctionalType(
         returnType = arguments.lastOrNull()
             ?: error("Functional type $dri has no type arguments; expected at least the return type"),
         receiverType = if (isExtensionFunction) arguments[receiverIndex] else null,
-        valueParameterTypes = arguments.subList(valueParametersStart, arguments.lastIndex),
+        valueParameters = arguments.subList(valueParametersStart, arguments.lastIndex).mapIndexed { index, type ->
+            KdFunctionalTypeValueParameter(name = valueParameterNames[index], type = type)
+        },
         contextParameterTypes = arguments.take(contextParametersCount),
         isSuspend = isSuspendable,
         isMarkedNullable = false,

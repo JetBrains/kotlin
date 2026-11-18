@@ -809,24 +809,6 @@ internal data class DTypeParameter(
     override val extra: PropertyContainer<DTypeParameter> = PropertyContainer.empty()
 ) : Documentable(), WithExtraProperties<DTypeParameter> {
 
-    constructor(
-        dri: DRI,
-        name: String,
-        presentableName: String?,
-        documentation: SourceSetDependent<DocumentationNode>,
-        expectPresentInSet: DokkaSourceSet?,
-        bounds: List<Bound>,
-        sourceSets: Set<DokkaSourceSet>,
-        extra: PropertyContainer<DTypeParameter> = PropertyContainer.empty()
-    ) : this(
-        Invariance(TypeParameter(dri, name, presentableName)),
-        documentation,
-        expectPresentInSet,
-        bounds,
-        sourceSets,
-        extra
-    )
-
     override val dri: DRI by variantTypeParameter.inner::dri
     override val name: String by variantTypeParameter.inner::name
 
@@ -860,7 +842,6 @@ internal sealed class Bound : Projection()
 internal data class TypeParameter(
     val dri: DRI,
     val name: String,
-    val presentableName: String? = null,
     override val extra: PropertyContainer<TypeParameter> = PropertyContainer.empty()
 ) : Bound(), AnnotationTarget, WithExtraProperties<TypeParameter> {
     override fun withNewExtras(newExtras: PropertyContainer<TypeParameter>): TypeParameter =
@@ -870,13 +851,11 @@ internal data class TypeParameter(
 internal sealed class TypeConstructor : Bound(), AnnotationTarget {
     abstract val dri: DRI
     abstract val projections: List<Projection>
-    abstract val presentableName: String?
 }
 
 internal data class GenericTypeConstructor(
     override val dri: DRI,
     override val projections: List<Projection>,
-    override val presentableName: String? = null,
     override val extra: PropertyContainer<GenericTypeConstructor> = PropertyContainer.empty()
 ) : TypeConstructor(), WithExtraProperties<GenericTypeConstructor> {
     override fun withNewExtras(newExtras: PropertyContainer<GenericTypeConstructor>): GenericTypeConstructor =
@@ -888,47 +867,12 @@ internal data class FunctionalTypeConstructor(
     override val projections: List<Projection>,
     val isExtensionFunction: Boolean = false,
     val isSuspendable: Boolean = false,
-    override val presentableName: String? = null,
     override val extra: PropertyContainer<FunctionalTypeConstructor> = PropertyContainer.empty(),
     @property:ExperimentalDokkaApi
-    val contextParametersCount: Int = 0
+    val contextParametersCount: Int = 0,
+    /** The names of value parameters, e.g. `name` in `(name: String) -> Unit`; `null` for unnamed ones. */
+    val valueParameterNames: List<String?>
 ) : TypeConstructor(), WithExtraProperties<FunctionalTypeConstructor> {
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    constructor(
-        dri: DRI,
-        projections: List<Projection>,
-        isExtensionFunction: Boolean = false,
-        isSuspendable: Boolean = false,
-        presentableName: String? = null,
-        extra: PropertyContainer<FunctionalTypeConstructor> = PropertyContainer.empty()
-    ) : this(
-        dri = dri,
-        projections = projections,
-        isExtensionFunction = isExtensionFunction,
-        isSuspendable = isSuspendable,
-        presentableName = presentableName,
-        extra = extra
-    )
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    fun copy(
-        dri: DRI,
-        projections: List<Projection>,
-        isExtensionFunction: Boolean = false,
-        isSuspendable: Boolean = false,
-        presentableName: String? = null,
-        extra: PropertyContainer<FunctionalTypeConstructor> = PropertyContainer.empty()
-    ): FunctionalTypeConstructor = FunctionalTypeConstructor(
-        dri = dri,
-        projections = projections,
-        isExtensionFunction = isExtensionFunction,
-        isSuspendable = isSuspendable,
-        presentableName = presentableName,
-        extra = extra,
-        contextParametersCount = 0
-    )
-
     override fun withNewExtras(newExtras: PropertyContainer<FunctionalTypeConstructor>): FunctionalTypeConstructor =
         copy(extra = newExtras)
 }
@@ -993,13 +937,6 @@ internal object Star : Projection()
 
 internal object Void : Bound()
 internal object Dynamic : Bound()
-
-@Suppress("unused")
-internal fun Variance<TypeParameter>.withDri(dri: DRI): Variance<TypeParameter> = when (this) {
-    is Contravariance -> Contravariance(TypeParameter(dri, inner.name, inner.presentableName))
-    is Covariance -> Covariance(TypeParameter(dri, inner.name, inner.presentableName))
-    is Invariance -> Invariance(TypeParameter(dri, inner.name, inner.presentableName))
-}
 
 internal fun Documentable.dfs(predicate: (Documentable) -> Boolean): Documentable? =
     if (predicate(this)) {
