@@ -22,15 +22,19 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskCollection
 import org.gradle.api.tasks.TaskContainer
 import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.gradle.dsl.*
-import org.jetbrains.kotlin.gradle.tasks.configuration.*
+import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformCommonCompilerOptions
+import org.jetbrains.kotlin.gradle.tasks.configuration.Kotlin2JsCompileConfig
+import org.jetbrains.kotlin.gradle.tasks.configuration.KotlinCompileCommonConfig
+import org.jetbrains.kotlin.gradle.tasks.configuration.KotlinCompileConfig
 import org.jetbrains.kotlin.gradle.utils.named
 
 
 internal inline fun <reified T : Task> Project.registerTask(
     name: String,
     args: List<Any> = emptyList(),
-    noinline body: ((T) -> (Unit))? = null
+    noinline body: ((T) -> (Unit))? = null,
 ): TaskProvider<T> =
     this@registerTask.registerTask(name, T::class.java, args, body)
 
@@ -38,7 +42,7 @@ internal fun <T : Task> Project.registerTask(
     name: String,
     type: Class<T>,
     constructorArgs: List<Any> = emptyList(),
-    body: ((T) -> (Unit))? = null
+    body: ((T) -> (Unit))? = null,
 ): TaskProvider<T> {
     val resultProvider = project.tasks.register(name, type, *constructorArgs.toTypedArray())
     if (body != null) {
@@ -84,18 +88,18 @@ internal inline fun <reified T : Task> TaskContainer.configureByName(name: Strin
 }
 
 /**
- * Locates a task by [name] and [type], without triggering its creation or configuration.
+ * Locates a task by [name] and [type][T], without triggering its creation or configuration.
  */
 internal inline fun <reified T : Task> Project.locateTask(name: String): TaskProvider<T>? = tasks.locateTask(name)
 
 /**
- * Locates a task by [name] and [type], without triggering its creation or configuration.
+ * Locates a task by [name] and [type][T], without triggering its creation or configuration.
  */
 internal inline fun <reified T : Task> TaskContainer.locateTask(name: String): TaskProvider<T>? =
     if (names.contains(name)) named(name, T::class.java) else null
 
 /**
- * Locates a task by [name] and [type], without triggering its creation or configuration or registers new task
+ * Locates a task by [name] and [type][T], without triggering its creation or configuration or registers new task
  * with [name], type [T] and initialization script [body]
  */
 internal inline fun <reified T : Task> Project.locateOrRegisterTask(name: String, noinline body: (T) -> (Unit)): TaskProvider<T> {
@@ -106,7 +110,7 @@ internal inline fun <reified T : Task> Project.locateOrRegisterTask(
     name: String,
     args: List<Any> = emptyList(),
     invokeWhenRegistered: (TaskProvider<T>.() -> Unit) = {},
-    noinline configureTask: (T.() -> Unit)? = null
+    noinline configureTask: (T.() -> Unit)? = null,
 ): TaskProvider<T> {
     locateTask<T>(name)?.let { return it }
     return registerTask(name, args, configureTask).also(invokeWhenRegistered)
@@ -117,7 +121,7 @@ internal open class KotlinTasksProvider {
         project: Project,
         taskName: String,
         compilerOptions: KotlinJvmCompilerOptions,
-        configuration: KotlinCompileConfig
+        configuration: KotlinCompileConfig,
     ): TaskProvider<out KotlinCompile> {
         return project.registerTask(taskName, KotlinCompile::class.java, constructorArgs = listOf(compilerOptions)).also {
             configuration.execute(it)
@@ -128,7 +132,7 @@ internal open class KotlinTasksProvider {
         project: Project,
         taskName: String,
         compilerOptions: KotlinJsCompilerOptions,
-        configuration: Kotlin2JsCompileConfig
+        configuration: Kotlin2JsCompileConfig,
     ): TaskProvider<out Kotlin2JsCompile> {
         return project.registerTask(
             taskName,
@@ -143,7 +147,7 @@ internal open class KotlinTasksProvider {
         project: Project,
         taskName: String,
         compilerOptions: KotlinMultiplatformCommonCompilerOptions,
-        configuration: KotlinCompileCommonConfig
+        configuration: KotlinCompileCommonConfig,
     ): TaskProvider<out KotlinCompileCommon> {
         return project.registerTask(
             taskName,
