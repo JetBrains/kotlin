@@ -6,7 +6,6 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.translators
 
 import com.intellij.psi.PsiElement
 import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.analysis.kotlin.symbols.translators.AnnotationTranslator.Companion.getPresentableName
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterOutAny
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.getLocation
 import org.jetbrains.dokka.links.DRI
@@ -90,7 +89,6 @@ internal class TypeTranslator(
         GenericTypeConstructor(
             dri = getDRIFromClassType(classType),
             projections = classType.typeArguments.map { toProjection(it, location) },
-            presentableName = classType.getPresentableName(),
             extra = PropertyContainer.withAll(
                 getDokkaAnnotationsFrom(classType)?.toSourceSetDependent()?.toAnnotations()
             )
@@ -102,11 +100,11 @@ internal class TypeTranslator(
         projections = functionalType.typeArguments.map { toProjection(it, location) },
         isExtensionFunction = functionalType.receiverType != null,
         isSuspendable = functionalType.isSuspend,
-        presentableName = functionalType.getPresentableName(),
         extra = PropertyContainer.withAll(
             getDokkaAnnotationsFrom(functionalType)?.toSourceSetDependent()?.toAnnotations()
         ),
-        contextParametersCount = functionalType.contextParameterTypes.size
+        contextParametersCount = functionalType.contextParameterTypes.size,
+        valueParameterNames = @OptIn(KaExperimentalApi::class) functionalType.parameters.map { it.name?.asString() },
     )
 
     context(_: KaSession)
@@ -126,7 +124,6 @@ internal class TypeTranslator(
             is KaTypeParameterType -> TypeParameter(
                 dri = getDRIFromTypeParameter(type.symbol),
                 name = type.name.asString(),
-                presentableName = type.getPresentableName(),
                 extra = PropertyContainer.withAll(
                     getDokkaAnnotationsFrom(type)?.toSourceSetDependent()?.toAnnotations()
                 )

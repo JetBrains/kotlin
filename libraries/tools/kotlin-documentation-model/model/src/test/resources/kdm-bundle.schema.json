@@ -928,7 +928,7 @@
                     "const": "functional"
                 },
                 "returnType": {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 },
                 "receiverType": {
                     "oneOf": [
@@ -936,20 +936,20 @@
                             "type": "null"
                         },
                         {
-                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                         }
                     ]
                 },
-                "valueParameterTypes": {
+                "valueParameters": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdFunctionalTypeValueParameter"
                     }
                 },
                 "contextParameterTypes": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                     }
                 },
                 "isSuspend": {
@@ -969,11 +969,30 @@
                 "kind",
                 "returnType",
                 "receiverType",
-                "valueParameterTypes",
+                "valueParameters",
                 "contextParameterTypes",
                 "isSuspend",
                 "isMarkedNullable",
                 "annotations"
+            ],
+            "additionalProperties": false
+        },
+        "org.jetbrains.kotlin.documentation.KdFunctionalTypeValueParameter": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "type": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
+                }
+            },
+            "required": [
+                "name",
+                "type"
             ],
             "additionalProperties": false
         },
