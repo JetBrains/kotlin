@@ -13,10 +13,16 @@ import org.junit.jupiter.api.Test
 class CallGraphHierarchyDispatchCacheTest {
     private val module = DataFlowIR.Module()
     private val callee = DataFlowIR.FunctionSymbol.Private(0, module, 0, null, null)
-    private val receiver = DataFlowIR.Type.Private(0, true, false, module, null).apply {
+    private val receiver = concreteType(index = 0).apply {
         vtable.add(callee)
     }
     private val hierarchy = DataFlowIR.TypeHierarchy(arrayOf(receiver))
+
+    private fun concreteType(index: Int) =
+            DataFlowIR.Type.Private(index, isFinal = true, isAbstract = false, hasFinalizer = false, module, irClass = null)
+
+    private fun abstractType(index: Int) =
+            DataFlowIR.Type.Private(index, isFinal = false, isAbstract = true, hasFinalizer = false, module, irClass = null)
 
     private fun call() = DataFlowIR.Node.VtableCall(callee, receiver, 0, emptyList(), receiver, null)
 
@@ -45,7 +51,7 @@ class CallGraphHierarchyDispatchCacheTest {
 
     @Test
     fun emptyTargetsRemainDistinctFromOpaqueCalls() {
-        val abstractReceiver = DataFlowIR.Type.Private(0, false, true, module, null)
+        val abstractReceiver = abstractType(index = 0)
         val resolve = createDispatchResolverForTests(DataFlowIR.TypeHierarchy(arrayOf(abstractReceiver)), 1) {
             error("An abstract receiver has no targets")
         }
@@ -57,13 +63,13 @@ class CallGraphHierarchyDispatchCacheTest {
 
     @Test
     fun opaqueConcreteAndEmptyTargetsRemainIndependent() {
-        val base = DataFlowIR.Type.Private(1, false, true, module, null)
+        val base = abstractType(index = 1)
         receiver.superTypes.add(base)
-        val sibling = DataFlowIR.Type.Private(2, true, false, module, null).apply {
+        val sibling = concreteType(index = 2).apply {
             superTypes.add(base)
             vtable.add(callee)
         }
-        val emptyReceiver = DataFlowIR.Type.Private(3, false, true, module, null)
+        val emptyReceiver = abstractType(index = 3)
         val roots = mutableListOf<DataFlowIR.FunctionSymbol>()
         val resolve = createDispatchResolverForTests(
                 DataFlowIR.TypeHierarchy(arrayOf(receiver, base, sibling, emptyReceiver)), 1
