@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.*
+import org.jetbrains.kotlin.types.Variance
 
 internal const val ERROR_CLASS_NAME = "<ERROR CLASS>"
 
@@ -135,7 +136,10 @@ internal class TypeTranslator(
                 @OptIn(KaNonPublicApi::class)
                 UnresolvedBound(type.presentableText ?: type.toString())
             }
-            is KaFunctionType -> toFunctionalTypeConstructorFrom(type, location)
+            is KaFunctionType -> when {
+                type.isLambdaType -> toFunctionalTypeConstructorFrom(type, location)
+                else -> toTypeConstructorFrom(type, location)
+            }
             is KaDynamicType -> Dynamic
             is KaDefinitelyNotNullType -> DefinitelyNonNullable(
                 toBoundFrom(type.original, location)
@@ -206,7 +210,10 @@ internal class TypeTranslator(
         }
 
         is KaFunctionType -> TypeConstructorWithKind(
-            toFunctionalTypeConstructorFrom(type, location),
+            when {
+                type.isLambdaType -> toFunctionalTypeConstructorFrom(type, location)
+                else -> toTypeConstructorFrom(type, location)
+            },
             KotlinClassKindTypes.CLASS
         )
 
@@ -219,6 +226,14 @@ internal class TypeTranslator(
         is KaTypeParameterType -> throw NotImplementedError()
         else -> throw NotImplementedError()
     }
+
+    /**
+     * Whether this function type can be written as a lambda type, e.g. `(A) -> B`.
+     * Reflection types, e.g. `KFunction1<A, B>`, and types with projected arguments, e.g. `Function1<*, B>`, can't,
+     * so they are represented as ordinary class types.
+     */
+    private val KaFunctionType.isLambdaType: Boolean
+        get() = !isReflectType && typeArguments.all { it is KaTypeArgumentWithVariance && it.variance == Variance.INVARIANT }
 
     context(_: KaSession)
     private fun getDokkaAnnotationsFrom(annotated: KaAnnotated): List<Annotations.Annotation>? =
