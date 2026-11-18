@@ -1,7 +1,140 @@
 fragment main
+fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].typeParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "function"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].typeParameters[1].annotations:
+[]
+fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].valueParameters[1].annotations:
+[]
+fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "function"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+
+fun annotatedReceiver(): Unit [sample//annotatedReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiverParameter.annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "function receiver"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+fun annotatedReceiver(): Unit [sample//annotatedReceiver/kotlin.String#/PointingToDeclaration/].annotations:
+[]
+
+fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int##/PointingToDeclaration/].contextParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "function context"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int##/PointingToDeclaration/].contextParameters[1].annotations:
+[]
+fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int##/PointingToDeclaration/].annotations:
+[]
+
 fun plain(): Unit [sample//plain/#/PointingToDeclaration/].annotations:
 []
 
+val annotatedPropertyReceiver: Int [sample//annotatedPropertyReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiverParameter.annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "property receiver"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+val annotatedPropertyReceiver: Int [sample//annotatedPropertyReceiver/kotlin.String#/PointingToDeclaration/].annotations:
+[]
+
+val annotatedPropertyContext: Int [sample//annotatedPropertyContext/kotlin.String##/PointingToDeclaration/].contextParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "property context"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+val annotatedPropertyContext: Int [sample//annotatedPropertyContext/kotlin.String##/PointingToDeclaration/].annotations:
+[]
+
+constructor(text: String, number: Int) [sample/Label/Label/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+constructor(text: String, number: Int) [sample/Label/Label/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].annotations:
+[]
 constructor(text: String, number: Int) [sample/Label/Label/#kotlin.String#kotlin.Int/PointingToDeclaration/].annotations:
 []
 
@@ -33,6 +166,27 @@ constructor() [sample/Annotated/Annotated/#/PointingToDeclaration/].annotations:
   }
 ]
 
+constructor(value: String) [sample/Annotated/Annotated/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "constructor parameter"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+constructor(value: String) [sample/Annotated/Annotated/#kotlin.String/PointingToDeclaration/].annotations:
+[]
+
 fun annotated(): Unit [sample/Annotated/annotated/#/PointingToDeclaration/].annotations:
 [
   {
@@ -61,6 +215,57 @@ fun annotated(): Unit [sample/Annotated/annotated/#/PointingToDeclaration/].anno
     }
   }
 ]
+
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "first"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[1].annotations:
+[]
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[2].annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "third"
+          },
+          "expression": null
+        }
+      },
+      "number": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "int",
+            "value": 3
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].annotations:
+[]
 
 fun plain(): Unit [sample/Annotated/plain/#/PointingToDeclaration/].annotations:
 []
@@ -103,6 +308,8 @@ fun getAccessors(): String [sample/Annotated/getAccessors/#/PointingToDeclaratio
   }
 ]
 
+fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
+[]
 fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.String/PointingToDeclaration/].annotations:
 [
   {
@@ -144,6 +351,80 @@ class Annotated [sample/Annotated///PointingToDeclaration/].annotations:
   }
 ]
 
+constructor(text: String) [sample/TypeParameterLabel/TypeParameterLabel/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+constructor(text: String) [sample/TypeParameterLabel/TypeParameterLabel/#kotlin.String/PointingToDeclaration/].annotations:
+[]
+
+val text: String [sample/TypeParameterLabel/text/#/PointingToDeclaration/].annotations:
+[]
+
+annotation class TypeParameterLabel [sample/TypeParameterLabel///PointingToDeclaration/].annotations:
+[
+  {
+    "classLikeId": "kotlin.annotation/Target///PointingToDeclaration/",
+    "arguments": {
+      "allowedTargets": {
+        "kind": "array",
+        "elements": [
+          {
+            "kind": "enumEntry",
+            "enumEntryId": "kotlin.annotation/AnnotationTarget.TYPE_PARAMETER///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}"
+          }
+        ]
+      }
+    }
+  }
+]
+
+constructor() [sample/AnnotatedTypeParameters/AnnotatedTypeParameters/#/PointingToDeclaration/].typeParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "class"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+constructor() [sample/AnnotatedTypeParameters/AnnotatedTypeParameters/#/PointingToDeclaration/].typeParameters[1].annotations:
+[]
+constructor() [sample/AnnotatedTypeParameters/AnnotatedTypeParameters/#/PointingToDeclaration/].annotations:
+[]
+
+class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclaration/].typeParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "class"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclaration/].typeParameters[1].annotations:
+[]
+class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclaration/].annotations:
+[]
+
+constructor(value: String) [sample/PackageLabel/PackageLabel/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
+[]
 constructor(value: String) [sample/PackageLabel/PackageLabel/#kotlin.String/PointingToDeclaration/].annotations:
 [
   {
@@ -197,6 +478,18 @@ fun annotated(): Unit [sample/AnnotatedJava/annotated/#/PointingToDeclaration/].
   }
 ]
 
+fun annotatedParameters(first: String, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].annotations:
+[
+  {
+    "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
+    "arguments": {}
+  }
+]
+fun annotatedParameters(first: String, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].annotations:
+[]
+fun annotatedParameters(first: String, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].annotations:
+[]
+
 fun plain(): Unit [sample/AnnotatedJava/plain/#/PointingToDeclaration/].annotations:
 []
 
@@ -226,6 +519,27 @@ typealias AnnotatedAlias = String [sample/AnnotatedAlias///PointingToDeclaration
     }
   }
 ]
+
+typealias AnnotatedAliasTypeParameters = List<T> [sample/AnnotatedAliasTypeParameters///PointingToDeclaration/].typeParameters[0].annotations:
+[
+  {
+    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "alias"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+typealias AnnotatedAliasTypeParameters = List<T> [sample/AnnotatedAliasTypeParameters///PointingToDeclaration/].annotations:
+[]
 
 package sample [sample////PointingToDeclaration/].annotations:
 [
