@@ -86,7 +86,7 @@
         "class": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "class"
                 },
@@ -174,7 +174,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "classKind",
                 "isCompanion",
@@ -278,7 +278,7 @@
         "classLike": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "classLike"
                 },
@@ -305,7 +305,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "qualifiers",
                 "classLikeId",
                 "isMarkedNullable",
@@ -351,11 +351,16 @@
         "in": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "in"
+                },
                 "type": {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 }
             },
             "required": [
+                "kind",
                 "type"
             ],
             "additionalProperties": false
@@ -363,11 +368,16 @@
         "invariant": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "invariant"
+                },
                 "type": {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 }
             },
             "required": [
+                "kind",
                 "type"
             ],
             "additionalProperties": false
@@ -375,11 +385,16 @@
         "out": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "out"
+                },
                 "type": {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 }
             },
             "required": [
+                "kind",
                 "type"
             ],
             "additionalProperties": false
@@ -387,13 +402,13 @@
         "star": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "star"
                 }
             },
             "required": [
-                "type"
+                "kind"
             ],
             "additionalProperties": false
         },
@@ -438,7 +453,7 @@
         "annotation": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "annotation"
                 },
@@ -447,7 +462,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "annotation"
             ],
             "additionalProperties": false
@@ -455,7 +470,7 @@
         "array": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "array"
                 },
@@ -467,7 +482,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "elements"
             ],
             "additionalProperties": false
@@ -475,7 +490,7 @@
         "classLikeValue": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "classLikeValue"
                 },
@@ -484,7 +499,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "classLikeId"
             ],
             "additionalProperties": false
@@ -492,7 +507,7 @@
         "const": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "const"
                 },
@@ -501,7 +516,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "expression"
             ],
             "additionalProperties": false
@@ -578,7 +593,7 @@
         "boolean": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "boolean"
                 },
@@ -587,7 +602,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -595,7 +610,7 @@
         "byte": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "byte"
                 },
@@ -604,7 +619,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -612,7 +627,7 @@
         "char": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "char"
                 },
@@ -621,7 +636,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -629,7 +644,7 @@
         "double": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "double"
                 },
@@ -638,7 +653,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -646,7 +661,7 @@
         "float": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "float"
                 },
@@ -655,7 +670,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -663,7 +678,7 @@
         "int": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "int"
                 },
@@ -672,7 +687,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -680,7 +695,7 @@
         "long": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "long"
                 },
@@ -689,7 +704,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -697,20 +712,20 @@
         "null": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "null"
                 }
             },
             "required": [
-                "type"
+                "kind"
             ],
             "additionalProperties": false
         },
         "short": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "short"
                 },
@@ -719,7 +734,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -727,7 +742,7 @@
         "string": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "string"
                 },
@@ -736,7 +751,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -744,7 +759,7 @@
         "ubyte": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "ubyte"
                 },
@@ -753,7 +768,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -761,7 +776,7 @@
         "uint": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "uint"
                 },
@@ -770,7 +785,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -778,7 +793,7 @@
         "ulong": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "ulong"
                 },
@@ -787,7 +802,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -795,7 +810,7 @@
         "ushort": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "ushort"
                 },
@@ -804,7 +819,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "value"
             ],
             "additionalProperties": false
@@ -851,7 +866,7 @@
         "enumEntry": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "enumEntry"
                 },
@@ -860,7 +875,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "enumEntryId"
             ],
             "additionalProperties": false
@@ -868,7 +883,7 @@
         "definitelyNotNull": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "definitelyNotNull"
                 },
@@ -877,7 +892,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "original"
             ],
             "additionalProperties": false
@@ -885,20 +900,20 @@
         "dynamic": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "dynamic"
                 }
             },
             "required": [
-                "type"
+                "kind"
             ],
             "additionalProperties": false
         },
         "errorUnion": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "errorUnion"
                 },
@@ -913,7 +928,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "primaryType",
                 "errorTypes"
             ],
@@ -922,7 +937,7 @@
         "flexible": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "flexible"
                 },
@@ -934,7 +949,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "lowerBound",
                 "upperBound"
             ],
@@ -943,7 +958,7 @@
         "functional": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "functional"
                 },
@@ -986,7 +1001,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "returnType",
                 "receiverType",
                 "valueParameterTypes",
@@ -1000,7 +1015,7 @@
         "typeParameter": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "typeParameter"
                 },
@@ -1021,7 +1036,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "containerElementId",
                 "isMarkedNullable",
@@ -1124,7 +1139,7 @@
         "constructor": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "constructor"
                 },
@@ -1188,7 +1203,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "isPrimary",
                 "isExternal",
                 "mappedTo",
@@ -1264,7 +1279,7 @@
         "defined": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "defined"
                 },
@@ -1273,7 +1288,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "expression"
             ],
             "additionalProperties": false
@@ -1281,7 +1296,7 @@
         "inherited": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "inherited"
                 },
@@ -1290,7 +1305,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "elementId"
             ],
             "additionalProperties": false
@@ -1313,7 +1328,7 @@
         "function": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "function"
                 },
@@ -1423,7 +1438,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "isCompanion",
                 "isExternal",
@@ -1502,7 +1517,7 @@
         "inheritedMember": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "inheritedMember"
                 },
@@ -1511,7 +1526,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "originalId"
             ],
             "additionalProperties": false
@@ -1519,7 +1534,7 @@
         "module": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "module"
                 },
@@ -1543,7 +1558,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "packages",
                 "annotations"
@@ -1553,7 +1568,7 @@
         "package": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "package"
                 },
@@ -1577,7 +1592,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "declarations",
                 "annotations"
@@ -1587,6 +1602,10 @@
         "property": {
             "type": "object",
             "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "property"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -1709,6 +1728,7 @@
                 }
             },
             "required": [
+                "kind",
                 "name",
                 "isLateinit",
                 "isInline",
@@ -1738,7 +1758,7 @@
         "refinedElement": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "refinedElement"
                 },
@@ -1747,7 +1767,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "fragmentName"
             ],
             "additionalProperties": false
@@ -1755,7 +1775,7 @@
         "typealias": {
             "type": "object",
             "properties": {
-                "type": {
+                "kind": {
                     "type": "string",
                     "const": "typealias"
                 },
@@ -1807,7 +1827,7 @@
                 }
             },
             "required": [
-                "type",
+                "kind",
                 "name",
                 "typeParameters",
                 "underlyingType",
