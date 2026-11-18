@@ -14,13 +14,11 @@ import kotlin.test.fail
 private val overwriteExpectedOutput = System.getProperty("kdm.test.overwrite")?.toBoolean() ?: false // use -Dkdm.test.overwrite=true
 
 class KdJsonSchemaTest {
-    private val schemaJson = Json {
-        prettyPrint = true
-    }
-
     @Test
     fun `the JSON schema generated for KdBundle matches the checked-in golden file`() {
-        val generator = SerializationClassJsonSchemaGenerator(json = schemaJson)
+        val generator = SerializationClassJsonSchemaGenerator(Json(KdJson) {
+            prettyPrint = true
+        })
         val actualSchema = generator.generateSchemaString(KdBundle.serializer().descriptor)
 
         val expectedSchemaFile = File("src/test/resources/kdm-bundle.schema.json")
