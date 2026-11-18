@@ -190,7 +190,10 @@ internal fun KdType.render(): String = when (this) {
         }
         if (isSuspend) append("suspend ")
         receiverType?.let { append(it.render()).append('.') }
-        append("(${valueParameterTypes.joinToString(", ") { it.render() }}) -> ${returnType.render()}")
+        val valueParameters = valueParameters.joinToString(", ") { (name, type) ->
+            name?.let { "$it: " }.orEmpty() + type.render()
+        }
+        append("($valueParameters) -> ${returnType.render()}")
         if (isMarkedNullable) append(")?")
     }
     is KdTypeParameterType -> name + (if (isMarkedNullable) "?" else "")

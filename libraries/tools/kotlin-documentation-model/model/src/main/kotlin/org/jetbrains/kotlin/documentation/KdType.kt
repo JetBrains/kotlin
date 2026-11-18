@@ -56,18 +56,31 @@ data class KdClassLikeType(
     val annotations: List<KdAnnotation>,
 ) : KdType()
 
-/** A functional type, e.g. `(A) -> B`. */
+/**
+ * A functional type, e.g. `(A) -> B` or `suspend String.(name: A) -> B`.
+ *
+ * Only function types that can be written as lambda types are represented this way; other types of function type
+ * classes, e.g. `KFunction1<A, B>` or `Function1<*, B>`, are represented by [KdClassLikeType].
+ */
 @Serializable
 @SerialName("functional")
 data class KdFunctionalType(
-    val returnType: KdTypeProjection,
-    val receiverType: KdTypeProjection?,
-    val valueParameterTypes: List<KdTypeProjection>,
-    val contextParameterTypes: List<KdTypeProjection>,
+    val returnType: KdType,
+    val receiverType: KdType?,
+    val valueParameters: List<KdFunctionalTypeValueParameter>,
+    val contextParameterTypes: List<KdType>,
     val isSuspend: Boolean,
     val isMarkedNullable: Boolean,
     val annotations: List<KdAnnotation>,
 ) : KdType()
+
+/** A value parameter of a [KdFunctionalType], e.g. `name: A` or `A` in `(name: A, A) -> B`. */
+@Serializable
+data class KdFunctionalTypeValueParameter(
+    /** The name of the parameter, if specified. */
+    val name: String?,
+    val type: KdType,
+)
 
 /** A reference to a type parameter declared on [containerElementId]. */
 @Serializable
