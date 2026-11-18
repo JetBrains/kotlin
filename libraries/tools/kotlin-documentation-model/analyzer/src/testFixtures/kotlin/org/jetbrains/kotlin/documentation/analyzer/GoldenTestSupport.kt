@@ -208,7 +208,7 @@ internal fun KdAnnotation.renderSource(): String =
 internal fun KdAnnotationArgumentValue.renderSource(): String = when (this) {
     is KdAnnotationArgumentValue.Annotation -> annotation.renderSource()
     is KdAnnotationArgumentValue.Array -> elements.joinToString(", ", "[", "]") { it.renderSource() }
-    is KdAnnotationArgumentValue.Classlike -> classLikeId.value.split('/')[1] + "::class"
+    is KdAnnotationArgumentValue.ClassLike -> classLikeId.value.split('/')[1] + "::class"
     is KdAnnotationArgumentValue.EnumEntry -> enumEntryId.value.split('/').let { parts ->
         parts[1] + parts[2].takeIf(String::isNotEmpty)?.let { name -> ".$name" }.orEmpty()
     }
