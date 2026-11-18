@@ -286,6 +286,82 @@ val suspendFunction: suspend (T) -> Unit [example/Types/suspendFunction/#/Pointi
   "annotations": []
 }
 
+val reflectFunction: KFunction1<T, String> [example/Types/reflectFunction/#/PointingToDeclaration/].type:
+{
+  "kind": "classLike",
+  "qualifiers": [
+    {
+      "name": "KFunction1",
+      "typeArguments": [
+        {
+          "kind": "type",
+          "type": {
+            "kind": "typeParameter",
+            "name": "T",
+            "containerElementId": "example/Types///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "variance": "INVARIANT"
+        },
+        {
+          "kind": "type",
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "variance": "INVARIANT"
+        }
+      ]
+    }
+  ],
+  "classLikeId": "kotlin.reflect/KFunction1///PointingToDeclaration/",
+  "isMarkedNullable": false,
+  "annotations": []
+}
+
+val starProjectedFunction: Function1<*, String> [example/Types/starProjectedFunction/#/PointingToDeclaration/].type:
+{
+  "kind": "classLike",
+  "qualifiers": [
+    {
+      "name": "Function1",
+      "typeArguments": [
+        {
+          "kind": "star"
+        },
+        {
+          "kind": "type",
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "variance": "INVARIANT"
+        }
+      ]
+    }
+  ],
+  "classLikeId": "kotlin/Function1///PointingToDeclaration/",
+  "isMarkedNullable": false,
+  "annotations": []
+}
+
 class Types [example/Types///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
