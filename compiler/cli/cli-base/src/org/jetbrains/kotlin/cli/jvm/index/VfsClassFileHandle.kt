@@ -55,4 +55,5 @@ class VfsClassFileHandle(private val file: VirtualFile, val root: JavaRoot) : Vi
  */
 @VirtualFileBasedApi
 val BinaryClassFileHandle.virtualFile: VirtualFile
-    get() = (this as VirtualFileBackedClassFileHandle).virtualFile
+    get() = (this as? VirtualFileBackedClassFileHandle)?.virtualFile
+        ?: error("$this has no VirtualFile: VirtualFile lookups need an index with VFS entries")
