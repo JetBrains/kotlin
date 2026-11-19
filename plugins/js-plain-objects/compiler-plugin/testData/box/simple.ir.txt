@@ -3,10 +3,11 @@ FILE fqName:foo fileName:/simple.kt
     annotations:
       JsPlainObject
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:foo.User
-    CLASS GENERATED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion,external] superTypes:[kotlin.Any]
+    CLASS SHARED[org.jetbrains.kotlinx.jspo.compiler.resolve.JsPlainObjectsPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion,external] superTypes:[kotlin.Any]
       annotations:
         Ignore
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:foo.User.Companion
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:foo.User.Companion [external,primary]
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [external,fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
