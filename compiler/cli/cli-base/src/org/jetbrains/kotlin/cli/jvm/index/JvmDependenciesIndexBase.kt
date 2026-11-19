@@ -33,7 +33,10 @@ import kotlin.concurrent.withLock
  *
  * Lock order: the read lock of [JvmDependenciesDynamicCompoundIndex] is taken before the lock of a child index.
  */
-abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : JvmDependenciesIndex {
+abstract class JvmDependenciesIndexBase(
+    protected val roots: List<JavaRoot>,
+    private val rootEntryFactory: JvmRootEntryFactory = JvmRootEntryFactory.VFS,
+) : JvmDependenciesIndex {
     protected val lock = ReentrantLock()
 
     private val maxIndex: Int
@@ -64,7 +67,12 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
 
     override val indexedRoots by lazy { roots.asSequence() }
 
-    private val rootEntries: List<JvmRootEntry> by lazy { roots.map { VfsRootEntry(it.file) } }
+    // Created when a traversal first reaches the root, so that a lookup stopping at an earlier root creates no entries for the later ones
+    // (e.g. no tree of a jar); guarded by [lock].
+    private val rootEntries = arrayOfNulls<JvmRootEntry>(roots.size)
+
+    private fun rootEntry(rootIndex: Int): JvmRootEntry =
+        rootEntries[rootIndex] ?: rootEntryFactory.createRootEntry(roots[rootIndex]).also { rootEntries[rootIndex] = it }
 
     private val packageCache: Array<out MutableMap<String, JvmRootEntry?>> by lazy {
         Array(roots.size) { Object2ObjectOpenHashMap<String, JvmRootEntry?>() }
@@ -197,7 +205,7 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
         val pathRoot = roots[rootIndex]
         val prefixPathSegments = pathRoot.prefixFqName?.pathSegments()
 
-        var currentFile = rootEntries[rootIndex]
+        var currentFile = rootEntry(rootIndex)
 
         for (pathIndex in packagesPath.indices) {
             val subPackageName = packagesPath[pathIndex]
