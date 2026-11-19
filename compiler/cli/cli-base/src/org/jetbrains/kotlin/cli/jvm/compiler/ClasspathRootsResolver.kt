@@ -49,6 +49,7 @@ import org.jetbrains.kotlin.name.isValidJavaFqName
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import org.jetbrains.kotlin.resolve.jvm.modules.KOTLIN_STDLIB_MODULE_NAME
+import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import java.io.File
 import java.io.IOException
 import java.util.jar.Attributes
@@ -70,7 +71,7 @@ class ClasspathRootsResolver(
     private val jdkRelease: Int?,
     hasKotlinSources: Boolean,
 ) {
-    val javaModuleGraph = JavaModuleGraph(javaModuleFinder)
+    val javaModuleGraph = JavaModuleGraph(javaModuleFinder, LockBasedStorageManager.NO_LOCKS)
 
     // Only report Java module-related errors if there's at least one Kotlin source file in the module. Otherwise the compiler would only
     // report those errors and not the more important "no source files" error which is handled later, after the roots have been computed.
