@@ -17,7 +17,7 @@ import java.nio.file.StandardOpenOption
 class JarArchive(
     /**
      * The path of the archive in the default file system, as only its files can be mapped.
-     * Read outside this class only by the VFS-based implementation [FastJarVirtualFile].
+     * Read outside this class only by the jar entries: the virtual files [FastJarVirtualFile] and the NIO index entries `JarRootEntry`.
      */
     internal val path: Path,
     unmapBuffer: MappedByteBuffer.() -> Unit,
