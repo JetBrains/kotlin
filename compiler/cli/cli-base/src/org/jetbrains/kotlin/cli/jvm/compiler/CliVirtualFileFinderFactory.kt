@@ -31,15 +31,20 @@ class CliVirtualFileFinderFactory(
     val index: JvmDependenciesIndex,
     val enableSearchInCtSym: Boolean,
     private val perfManager: PerformanceManager?,
+    private val vfsIndex: JvmDependenciesIndex = index,
 ) : VirtualFileFinderFactory {
     /** Scope-based lookup required by the shared [VirtualFileFinderFactory] contract (Analysis API); the compiler uses [create] with [JvmClasspath]. */
     @OptIn(VirtualFileBasedApi::class)
     override fun create(scope: GlobalSearchScope): VirtualFileFinder =
-        CliVirtualFileFinder(index, { it in scope }, enableSearchInCtSym, perfManager)
+        CliVirtualFileFinder(vfsIndex, { it in scope }, enableSearchInCtSym, perfManager)
 
     fun create(classpath: JvmClasspath): JvmIndexKotlinClassFinder =
         JvmIndexKotlinClassFinder(index, classpath, enableSearchInCtSym, perfManager)
 
     override fun create(project: Project): VirtualFileFinder =
-        CliVirtualFileFinder(create(JvmClasspath.ProjectLibraries()), perfManager)
+        CliVirtualFileFinder(
+            create(JvmClasspath.ProjectLibraries()),
+            JvmIndexKotlinClassFinder(vfsIndex, JvmClasspath.ProjectLibraries(), enableSearchInCtSym, perfManager),
+            perfManager,
+        )
 }

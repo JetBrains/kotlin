@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.util.PerformanceManager
 import java.io.InputStream
 
 /**
- * Finds classes and their [VirtualFile]s with [classFiles], which must read an index with VFS entries.
+ * Finds classes with [classFiles], and the [VirtualFile]s of classes with [virtualFiles], which must read an index with VFS entries.
  *
  * Compiler code should use [JvmIndexKotlinClassFinder] instead.
  *
@@ -25,6 +25,7 @@ import java.io.InputStream
  */
 class CliVirtualFileFinder(
     private val classFiles: JvmIndexKotlinClassFinder,
+    private val virtualFiles: JvmIndexKotlinClassFinder,
     perfManager: PerformanceManager?,
 ) : VirtualFileFinder(perfManager) {
     @VirtualFileBasedApi
@@ -35,15 +36,18 @@ class CliVirtualFileFinder(
         perfManager: PerformanceManager?,
     ) : this(JvmIndexKotlinClassFinder(index, { accepts(it.virtualFile) }, enableSearchInCtSym, perfManager), perfManager)
 
+    private constructor(classFiles: JvmIndexKotlinClassFinder, perfManager: PerformanceManager?) :
+            this(classFiles, classFiles, perfManager)
+
     // The two `VirtualFile` lookups stay for the Analysis API and the IDE.
     override fun findVirtualFileWithHeader(classId: ClassId): VirtualFile? =
-        @OptIn(VirtualFileBasedApi::class) classFiles.findBinaryClassFile(classId)?.virtualFile
+        @OptIn(VirtualFileBasedApi::class) virtualFiles.findBinaryClassFile(classId)?.virtualFile
 
     override fun findBinaryClassBytes(classId: ClassId): ByteArray? =
         classFiles.findBinaryClassFile(classId)?.readBytes()
 
     override fun findSourceOrBinaryVirtualFile(classId: ClassId): VirtualFile? =
-        @OptIn(VirtualFileBasedApi::class) classFiles.findSourceOrBinaryClassFile(classId)?.virtualFile
+        @OptIn(VirtualFileBasedApi::class) virtualFiles.findSourceOrBinaryClassFile(classId)?.virtualFile
 
     override fun findMetadata(classId: ClassId): InputStream? =
         classFiles.findMetadata(classId)
