@@ -1,4 +1,6 @@
 import GeneratorInputKind.RuntimeClasspath
+import org.jetbrains.kotlin.testFederation.Domain.CoreLibs
+import org.jetbrains.kotlin.testFederation.testFederation
 
 plugins {
     id("common-configuration")
@@ -106,6 +108,10 @@ dependencies {
 projectTests {
     testTask {
         workingDir = rootDir
+
+        testFederation {
+            contractTestsFor(CoreLibs)
+        }
     }
 }
 
