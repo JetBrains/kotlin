@@ -1128,18 +1128,6 @@ The default value is 1.""".asReleaseDependent()
         restrictedToCompilerPhase = KotlinCompilerPhase.BACKEND_COMPILATION
     }
 
-    compilerArgument {
-        name = "Xllvm-lto-passes"
-        compilerName = "llvmLTOPasses"
-        description = "Custom set of LLVM passes to run as the LTOOptimizationPipeline.".asReleaseDependent()
-        valueType = StringType.defaultNull
-
-        lifecycle(
-            introducedVersion = KotlinReleaseVersion.v2_1_0,
-        )
-        restrictedToCompilerPhase = KotlinCompilerPhase.BACKEND_COMPILATION
-    }
-
     @OptIn(ExperimentalArgumentApi::class)
     compilerArgument {
         name = "Xmanifest-native-targets"
