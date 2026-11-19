@@ -76,24 +76,27 @@ FILE fqName:org.jetbrains.kotlinx.dataframe.annotations fileName:/importedSchema
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-deepGroup> visibility:public modality:ABSTRACT returnType:org.jetbrains.kotlinx.dataframe.DataRow<org.jetbrains.kotlinx.dataframe.annotations.Schema.deepGroup>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:org.jetbrains.kotlinx.dataframe.annotations.Schema.group
           correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlinx.dataframe.plugin.DataFramePlugin.Companion] name:deepGroup visibility:public modality:ABSTRACT [val]
-    CLASS GENERATED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[org.jetbrains.kotlinx.dataframe.io.DataFrameProvider<org.jetbrains.kotlinx.dataframe.annotations.Schema>]
+    CLASS SHARED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; org.jetbrains.kotlinx.dataframe.io.DataFrameProvider<org.jetbrains.kotlinx.dataframe.annotations.Schema>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] visibility:public returnType:org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[org.jetbrains.kotlinx.dataframe.io.DataFrameProvider<org.jetbrains.kotlinx.dataframe.annotations.Schema>]' type=org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS SHARED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; org.jetbrains.kotlinx.dataframe.io.DataFrameProvider<org.jetbrains.kotlinx.dataframe.annotations.Schema>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in org.jetbrains.kotlinx.dataframe.io.DataFrameProvider
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
           public open fun hashCode (): kotlin.Int declared in org.jetbrains.kotlinx.dataframe.io.DataFrameProvider
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
           public open fun toString (): kotlin.String declared in org.jetbrains.kotlinx.dataframe.io.DataFrameProvider
       FUN GENERATED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] name:default visibility:public modality:FINAL returnType:org.jetbrains.kotlinx.dataframe.DataFrame<org.jetbrains.kotlinx.dataframe.annotations.Schema>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion
@@ -166,7 +169,7 @@ FILE fqName:org.jetbrains.kotlinx.dataframe.annotations fileName:/importedSchema
     BLOCK_BODY
       TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
         CALL 'public final fun read (path: kotlin.String): org.jetbrains.kotlinx.dataframe.DataFrame<org.jetbrains.kotlinx.dataframe.annotations.Schema> declared in org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion' type=org.jetbrains.kotlinx.dataframe.DataFrame<org.jetbrains.kotlinx.dataframe.annotations.Schema> origin=null
-          ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[org.jetbrains.kotlinx.dataframe.io.DataFrameProvider<org.jetbrains.kotlinx.dataframe.annotations.Schema>]' type=org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion
+          ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlinx.dataframe.plugin.ImportedSchemaCompanionKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; org.jetbrains.kotlinx.dataframe.io.DataFrameProvider<org.jetbrains.kotlinx.dataframe.annotations.Schema>]' type=org.jetbrains.kotlinx.dataframe.annotations.Schema.Companion
           ARG path: CONST String type=kotlin.String value="path/to/file"
   FUN name:test visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:df index:0 type:org.jetbrains.kotlinx.dataframe.DataFrame<org.jetbrains.kotlinx.dataframe.annotations.Schema>

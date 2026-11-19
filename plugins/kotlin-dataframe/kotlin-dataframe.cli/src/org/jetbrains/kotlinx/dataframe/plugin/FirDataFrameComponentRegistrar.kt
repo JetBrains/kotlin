@@ -47,6 +47,7 @@ class FirDataFrameExtensionRegistrar(
         if (contextReader != null) {
             +::ImportedSchemasGenerator.bind(predicate)
             +::ImportedSchemasCompanionGenerator.bind(predicate)
+            +::ImportedSchemasCompanionSupertype
             +::ImportedSchemasCheckers
             +ImportedSchemasService.getFactory(contextReader)
         }
