@@ -25,65 +25,6 @@ FILE fqName:<root> fileName:/enums.kt
           RETURN type=kotlin.Nothing from='public final fun <get-w> (): <root>.WithNames declared in <root>.Holder'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:w type:<root>.WithNames visibility:private [final]' type=<root>.WithNames origin=null
               receiver: GET_VAR '<this>: <root>.Holder declared in <root>.Holder.<get-w>' type=<root>.Holder origin=null
-    CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Holder.Companion
-      PROPERTY KOTLINX_SERIALIZATION name:$childSerializers visibility:public modality:FINAL [val]
-        FIELD KOTLINX_SERIALIZATION name:$childSerializers type:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> visibility:private [final]
-          annotations:
-            JvmField
-          EXPRESSION_BODY
-            CALL 'public final fun arrayOf <T> (vararg elements: T of kotlin.arrayOf): kotlin.Array<T of kotlin.arrayOf> declared in kotlin' type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> origin=null
-              TYPE_ARG T: kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>
-              ARG elements: VARARG type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> varargElementType=kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>
-                CALL 'public final fun lazy <T> (mode: kotlin.LazyThreadSafetyMode, initializer: kotlin.Function0<T of kotlin.lazy>): kotlin.Lazy<T of kotlin.lazy> declared in kotlin' type=kotlin.Lazy<kotlinx.serialization.KSerializer<<root>.Plain>> origin=null
-                  TYPE_ARG T: kotlinx.serialization.KSerializer<<root>.Plain>
-                  ARG mode: GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:PUBLICATION' type=kotlin.LazyThreadSafetyMode
-                  ARG initializer: FUN_EXPR type=kotlin.Function0<kotlinx.serialization.KSerializer<<root>.Plain>> origin=LAMBDA
-                    FUN KOTLINX_SERIALIZATION name:<anonymous> visibility:local modality:FINAL returnType:kotlinx.serialization.KSerializer<<root>.Plain>
-                      BLOCK_BODY
-                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): kotlinx.serialization.KSerializer<<root>.Plain> declared in <root>.Holder.Companion.$childSerializers'
-                          CALL 'internal final fun createSimpleEnumSerializer <T> (serialName: kotlin.String, values: kotlin.Array<T of kotlinx.serialization.internal.createSimpleEnumSerializer>): kotlinx.serialization.KSerializer<T of kotlinx.serialization.internal.createSimpleEnumSerializer> declared in kotlinx.serialization.internal' type=kotlinx.serialization.KSerializer<<root>.Plain> origin=null
-                            TYPE_ARG T: <root>.Plain
-                            ARG serialName: CONST String type=kotlin.String value="Plain"
-                            ARG values: CALL 'public final fun values (): kotlin.Array<<root>.Plain> declared in <root>.Plain' type=kotlin.Array<<root>.Plain> origin=null
-                CALL 'public final fun lazy <T> (mode: kotlin.LazyThreadSafetyMode, initializer: kotlin.Function0<T of kotlin.lazy>): kotlin.Lazy<T of kotlin.lazy> declared in kotlin' type=kotlin.Lazy<kotlinx.serialization.KSerializer<<root>.WithNames>> origin=null
-                  TYPE_ARG T: kotlinx.serialization.KSerializer<<root>.WithNames>
-                  ARG mode: GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:PUBLICATION' type=kotlin.LazyThreadSafetyMode
-                  ARG initializer: FUN_EXPR type=kotlin.Function0<kotlinx.serialization.KSerializer<<root>.WithNames>> origin=LAMBDA
-                    FUN KOTLINX_SERIALIZATION name:<anonymous> visibility:local modality:FINAL returnType:kotlinx.serialization.KSerializer<<root>.WithNames>
-                      BLOCK_BODY
-                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): kotlinx.serialization.KSerializer<<root>.WithNames> declared in <root>.Holder.Companion.$childSerializers'
-                          CALL 'public final fun serializer (): kotlinx.serialization.KSerializer<<root>.WithNames> declared in <root>.WithNames.Companion' type=kotlinx.serialization.KSerializer<<root>.WithNames> origin=null
-                            ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.WithNames.Companion
-        FUN KOTLINX_SERIALIZATION name:<get-$childSerializers> visibility:private modality:FINAL returnType:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>>
-          VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> index:0 type:<root>.Holder.Companion
-          correspondingProperty: PROPERTY KOTLINX_SERIALIZATION name:$childSerializers visibility:public modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='private final fun <get-$childSerializers> (): kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> declared in <root>.Holder.Companion'
-              GET_FIELD 'FIELD KOTLINX_SERIALIZATION name:$childSerializers type:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> visibility:private [final] declared in <root>.Holder.Companion' type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> origin=null
-                receiver: GET_VAR '<this>: <root>.Holder.Companion declared in <root>.Holder.Companion.<get-$childSerializers>' type=<root>.Holder.Companion origin=null
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] visibility:private returnType:<root>.Holder.Companion [primary]
-        BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
-      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-        overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] name:serializer visibility:public modality:FINAL returnType:kotlinx.serialization.KSerializer<<root>.Holder>
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Holder.Companion
-        BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun serializer (): kotlinx.serialization.KSerializer<<root>.Holder> declared in <root>.Holder.Companion'
-            GET_OBJECT 'CLASS KOTLINX_SERIALIZATION OBJECT name:$serializer modality:FINAL visibility:public superTypes:[kotlinx.serialization.internal.GeneratedSerializer<<root>.Holder>]' type=<root>.Holder.$serializer
     CLASS KOTLINX_SERIALIZATION OBJECT name:$serializer modality:FINAL visibility:public superTypes:[kotlinx.serialization.internal.GeneratedSerializer<<root>.Holder>]
       annotations:
         Deprecated(message = "This synthesized declaration should not be used directly", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
@@ -134,7 +75,7 @@ FILE fqName:<root> fileName:/enums.kt
         BLOCK_BODY
           VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> [val]
             CALL 'private final fun <get-$childSerializers> (): kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> declared in <root>.Holder.Companion' type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> origin=null
-              ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
+              ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
           RETURN type=kotlin.Nothing from='public final fun childSerializers (): kotlin.Array<kotlinx.serialization.KSerializer<*>> declared in <root>.Holder.$serializer'
             CALL 'public final fun arrayOf <T> (vararg elements: T of kotlin.arrayOf): kotlin.Array<T of kotlin.arrayOf> declared in kotlin' type=kotlin.Array<kotlinx.serialization.KSerializer<*>> origin=null
               TYPE_ARG T: kotlinx.serialization.KSerializer<*>
@@ -172,7 +113,7 @@ FILE fqName:<root> fileName:/enums.kt
               ARG descriptor: GET_VAR 'val tmp_2: kotlinx.serialization.descriptors.SerialDescriptor declared in <root>.Holder.$serializer.deserialize' type=kotlinx.serialization.descriptors.SerialDescriptor origin=null
           VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> [val]
             CALL 'private final fun <get-$childSerializers> (): kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> declared in <root>.Holder.Companion' type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> origin=null
-              ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
+              ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
           WHEN type=kotlin.Unit origin=null
             BRANCH
               if: CALL 'public open fun decodeSequentially (): kotlin.Boolean declared in kotlinx.serialization.encoding.CompositeDecoder' type=kotlin.Boolean origin=null
@@ -314,6 +255,65 @@ FILE fqName:<root> fileName:/enums.kt
             RETURN type=kotlin.Nothing from='public final fun <get-descriptor> (): kotlinx.serialization.descriptors.SerialDescriptor declared in <root>.Holder.$serializer'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:descriptor type:kotlinx.serialization.descriptors.SerialDescriptor visibility:private [final]' type=kotlinx.serialization.descriptors.SerialDescriptor origin=null
                 receiver: GET_VAR '<this>: <root>.Holder.$serializer declared in <root>.Holder.$serializer.<get-descriptor>' type=<root>.Holder.$serializer origin=null
+    CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Holder.Companion
+      PROPERTY KOTLINX_SERIALIZATION name:$childSerializers visibility:public modality:FINAL [val]
+        FIELD KOTLINX_SERIALIZATION name:$childSerializers type:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> visibility:private [final]
+          annotations:
+            JvmField
+          EXPRESSION_BODY
+            CALL 'public final fun arrayOf <T> (vararg elements: T of kotlin.arrayOf): kotlin.Array<T of kotlin.arrayOf> declared in kotlin' type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> origin=null
+              TYPE_ARG T: kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>
+              ARG elements: VARARG type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> varargElementType=kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>
+                CALL 'public final fun lazy <T> (mode: kotlin.LazyThreadSafetyMode, initializer: kotlin.Function0<T of kotlin.lazy>): kotlin.Lazy<T of kotlin.lazy> declared in kotlin' type=kotlin.Lazy<kotlinx.serialization.KSerializer<<root>.Plain>> origin=null
+                  TYPE_ARG T: kotlinx.serialization.KSerializer<<root>.Plain>
+                  ARG mode: GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:PUBLICATION' type=kotlin.LazyThreadSafetyMode
+                  ARG initializer: FUN_EXPR type=kotlin.Function0<kotlinx.serialization.KSerializer<<root>.Plain>> origin=LAMBDA
+                    FUN KOTLINX_SERIALIZATION name:<anonymous> visibility:local modality:FINAL returnType:kotlinx.serialization.KSerializer<<root>.Plain>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): kotlinx.serialization.KSerializer<<root>.Plain> declared in <root>.Holder.Companion.$childSerializers'
+                          CALL 'internal final fun createSimpleEnumSerializer <T> (serialName: kotlin.String, values: kotlin.Array<T of kotlinx.serialization.internal.createSimpleEnumSerializer>): kotlinx.serialization.KSerializer<T of kotlinx.serialization.internal.createSimpleEnumSerializer> declared in kotlinx.serialization.internal' type=kotlinx.serialization.KSerializer<<root>.Plain> origin=null
+                            TYPE_ARG T: <root>.Plain
+                            ARG serialName: CONST String type=kotlin.String value="Plain"
+                            ARG values: CALL 'public final fun values (): kotlin.Array<<root>.Plain> declared in <root>.Plain' type=kotlin.Array<<root>.Plain> origin=null
+                CALL 'public final fun lazy <T> (mode: kotlin.LazyThreadSafetyMode, initializer: kotlin.Function0<T of kotlin.lazy>): kotlin.Lazy<T of kotlin.lazy> declared in kotlin' type=kotlin.Lazy<kotlinx.serialization.KSerializer<<root>.WithNames>> origin=null
+                  TYPE_ARG T: kotlinx.serialization.KSerializer<<root>.WithNames>
+                  ARG mode: GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:PUBLICATION' type=kotlin.LazyThreadSafetyMode
+                  ARG initializer: FUN_EXPR type=kotlin.Function0<kotlinx.serialization.KSerializer<<root>.WithNames>> origin=LAMBDA
+                    FUN KOTLINX_SERIALIZATION name:<anonymous> visibility:local modality:FINAL returnType:kotlinx.serialization.KSerializer<<root>.WithNames>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (): kotlinx.serialization.KSerializer<<root>.WithNames> declared in <root>.Holder.Companion.$childSerializers'
+                          CALL 'public final fun serializer (): kotlinx.serialization.KSerializer<<root>.WithNames> declared in <root>.WithNames.Companion' type=kotlinx.serialization.KSerializer<<root>.WithNames> origin=null
+                            ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.WithNames.Companion
+        FUN KOTLINX_SERIALIZATION name:<get-$childSerializers> visibility:private modality:FINAL returnType:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>>
+          VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> index:0 type:<root>.Holder.Companion
+          correspondingProperty: PROPERTY KOTLINX_SERIALIZATION name:$childSerializers visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='private final fun <get-$childSerializers> (): kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> declared in <root>.Holder.Companion'
+              GET_FIELD 'FIELD KOTLINX_SERIALIZATION name:$childSerializers type:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> visibility:private [final] declared in <root>.Holder.Companion' type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> origin=null
+                receiver: GET_VAR '<this>: <root>.Holder.Companion declared in <root>.Holder.Companion.<get-$childSerializers>' type=<root>.Holder.Companion origin=null
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:<root>.Holder.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] name:serializer visibility:public modality:FINAL returnType:kotlinx.serialization.KSerializer<<root>.Holder>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Holder.Companion
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun serializer (): kotlinx.serialization.KSerializer<<root>.Holder> declared in <root>.Holder.Companion'
+            GET_OBJECT 'CLASS KOTLINX_SERIALIZATION OBJECT name:$serializer modality:FINAL visibility:public superTypes:[kotlinx.serialization.internal.GeneratedSerializer<<root>.Holder>]' type=<root>.Holder.$serializer
     CONSTRUCTOR KOTLINX_SERIALIZATION visibility:internal returnType:<root>.Holder
       VALUE_PARAMETER KOTLINX_SERIALIZATION kind:Regular name:seen0 index:0 type:kotlin.Int
       VALUE_PARAMETER KOTLINX_SERIALIZATION kind:Regular name:p index:1 type:<root>.Plain?
@@ -368,7 +368,7 @@ FILE fqName:<root> fileName:/enums.kt
       BLOCK_BODY
         VAR IR_TEMPORARY_VARIABLE name:tmp_12 type:kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> [val]
           CALL 'private final fun <get-$childSerializers> (): kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> declared in <root>.Holder.Companion' type=kotlin.Array<kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>>> origin=null
-            ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
+            ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
         CALL 'public abstract fun encodeSerializableElement <T> (descriptor: kotlinx.serialization.descriptors.SerialDescriptor, index: kotlin.Int, serializer: kotlinx.serialization.SerializationStrategy<T of kotlinx.serialization.encoding.CompositeEncoder.encodeSerializableElement>, value: T of kotlinx.serialization.encoding.CompositeEncoder.encodeSerializableElement): kotlin.Unit declared in kotlinx.serialization.encoding.CompositeEncoder' type=kotlin.Unit origin=null
           TYPE_ARG T: <root>.Plain
           ARG <this>: GET_VAR 'output: kotlinx.serialization.encoding.CompositeEncoder declared in <root>.Holder.write$Self' type=kotlinx.serialization.encoding.CompositeEncoder origin=null
@@ -463,7 +463,7 @@ FILE fqName:<root> fileName:/enums.kt
         SerialName(value = "B")
       init: EXPRESSION_BODY
         ENUM_CONSTRUCTOR_CALL 'private constructor <init> () declared in <root>.WithNames'
-    CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
+    CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.WithNames.Companion
       ANONYMOUS_INITIALIZER isStatic=false
         BLOCK_BODY
@@ -491,10 +491,10 @@ FILE fqName:<root> fileName:/enums.kt
                             CONST Null type=kotlin.Nothing? value=null
                             CONST Null type=kotlin.Nothing? value=null
                         ARG classAnnotations: CONST Null type=kotlin.Nothing? value=null
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] visibility:private returnType:<root>.WithNames.Companion [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:<root>.WithNames.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -599,7 +599,7 @@ FILE fqName:<root> fileName:/enums.kt
           TYPE_ARG T: <root>.Holder
           ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Default modality:FINAL visibility:public [companion] superTypes:[kotlinx.serialization.json.Json]' type=kotlinx.serialization.json.Json.Default
           ARG serializer: CALL 'public final fun serializer (): kotlinx.serialization.KSerializer<<root>.Holder> declared in <root>.Holder.Companion' type=kotlinx.serialization.KSerializer<<root>.Holder> origin=null
-            ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
+            ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
           ARG value: GET_VAR 'val h: <root>.Holder declared in <root>.testSerialization' type=<root>.Holder origin=null
       WHEN type=kotlin.Unit origin=IF
         BRANCH
@@ -619,7 +619,7 @@ FILE fqName:<root> fileName:/enums.kt
         CALL 'public abstract fun childSerializers (): kotlin.Array<kotlinx.serialization.KSerializer<*>> declared in kotlinx.serialization.internal.GeneratedSerializer' type=kotlin.Array<kotlinx.serialization.KSerializer<*>> origin=null
           ARG <this>: TYPE_OP type=kotlinx.serialization.internal.GeneratedSerializer<*> origin=CAST typeOperand=kotlinx.serialization.internal.GeneratedSerializer<*>
             CALL 'public final fun serializer (): kotlinx.serialization.KSerializer<<root>.Holder> declared in <root>.Holder.Companion' type=kotlinx.serialization.KSerializer<<root>.Holder> origin=null
-              ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
+              ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Holder.Companion
       VAR name:str1 type:kotlin.String [val]
         CALL 'public open fun toString (): kotlin.String declared in kotlinx.serialization.KSerializer' type=kotlin.String origin=null
           ARG <this>: TYPE_OP type=kotlin.Any origin=IMPLICIT_CAST typeOperand=kotlin.Any
