@@ -5227,6 +5227,12 @@ private fun KaDiagnosticConverterBuilder.addConversions104() {
             token,
         )
     }
+    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_NON_LITERAL) { firDiagnostic ->
+        VolatileIntrinsicCallOnNonLiteralImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
     add(FirJvmErrors.INAPPLICABLE_JVM_NAME) { firDiagnostic ->
         InapplicableJvmNameImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -5309,6 +5315,13 @@ private fun KaDiagnosticConverterBuilder.addConversions106() {
         ManyInterfacesMemberNotImplementedImpl(
             firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),
             firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.b),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_NON_ACCESSIBLE_PROPERTY) { firDiagnostic ->
+        VolatileIntrinsicCallOnNonAccessiblePropertyImpl(
+            firSymbolBuilder.buildSymbol(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -5755,6 +5768,12 @@ private fun KaDiagnosticConverterBuilder.addConversions115() {
         ParameterNameChangedOnOverrideImpl(
             firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),
             firSymbolBuilder.buildSymbol(firDiagnostic.b),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirErrors.VOLATILE_INTRINSIC_CALL_IN_INLINE_FUNCTION) { firDiagnostic ->
+        VolatileIntrinsicCallInInlineFunctionImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -7620,46 +7639,6 @@ private fun KaDiagnosticConverterBuilder.addConversions151() {
             token,
         )
     }
-    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_NON_LITERAL) { firDiagnostic ->
-        VolatileIntrinsicCallOnNonLiteralImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_NON_VOLATILE) { firDiagnostic ->
-        VolatileIntrinsicCallOnNonVolatileImpl(
-            firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_PROPERTY_WITH_CUSTOM_ACCESSORS) { firDiagnostic ->
-        VolatileIntrinsicCallOnPropertyWithCustomAccessorsImpl(
-            firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.VOLATILE_INTRINSIC_CALL_IN_INLINE_FUNCTION) { firDiagnostic ->
-        VolatileIntrinsicCallInInlineFunctionImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_NON_ACCESSIBLE_PROPERTY) { firDiagnostic ->
-        VolatileIntrinsicCallOnNonAccessiblePropertyImpl(
-            firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_UNSUPPORTED_TYPE) { firDiagnostic ->
-        VolatileIntrinsicCallOnUnsupportedTypeImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.LOCAL_EXTENSION_PROPERTY) { firDiagnostic ->
         LocalExtensionPropertyImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -7769,6 +7748,13 @@ private fun KaDiagnosticConverterBuilder.addConversions154() {
         OverridingFinalMemberByDelegationImpl(
             firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.a),
             firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.b),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_PROPERTY_WITH_CUSTOM_ACCESSORS) { firDiagnostic ->
+        VolatileIntrinsicCallOnPropertyWithCustomAccessorsImpl(
+            firSymbolBuilder.buildSymbol(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -9657,6 +9643,20 @@ private fun KaDiagnosticConverterBuilder.addConversions193() {
             token,
         )
     }
+    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_UNSUPPORTED_TYPE) { firDiagnostic ->
+        VolatileIntrinsicCallOnUnsupportedTypeImpl(
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_STATIC_PROPERTY) { firDiagnostic ->
+        VolatileIntrinsicCallOnStaticPropertyImpl(
+            firSymbolBuilder.buildSymbol(firDiagnostic.a),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
     add(FirErrors.EXPECT_ACTUAL_INCOMPATIBLE_VALUE_PARAMETER_CROSSINLINE) { firDiagnostic ->
         ExpectActualIncompatibleValueParameterCrossinlineImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
@@ -9881,6 +9881,13 @@ private fun KaDiagnosticConverterBuilder.addConversions197() {
     }
     add(FirErrors.ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS) { firDiagnostic ->
         AbsenceOfPrimaryConstructorForWillBecomeValueClassImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirErrors.VOLATILE_INTRINSIC_CALL_ON_NON_VOLATILE) { firDiagnostic ->
+        VolatileIntrinsicCallOnNonVolatileImpl(
+            firSymbolBuilder.buildSymbol(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
