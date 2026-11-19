@@ -49,6 +49,13 @@ abstract class TestFederationExtension @Inject constructor() : CommandLineArgume
      * Declare the `ContractTestsFor<Domain>` subsets of the given [domains]
      */
     fun contractTestsFor(vararg domains: Domain) {
+        contractTestsFor(domains.toList())
+    }
+
+    /**
+     * Declare the `ContractTestsFor<Domain>` subsets of the given [domains]
+     */
+    fun contractTestsFor(domains: Collection<Domain>) {
         declaredSubsets.addAll(domains.map(::contractTestsSubsetOf))
     }
 

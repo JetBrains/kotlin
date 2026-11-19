@@ -92,7 +92,6 @@ projectTests {
             notCompatibleWithTestFederation("KTI-3196")
         }
 
-
         testData(project(":compiler").isolated, "testData/codegen/box")
         testData(project(":compiler").isolated, "testData/codegen/boxJvm")
         testData(project(":compiler").isolated, "testData/codegen/boxInline")
