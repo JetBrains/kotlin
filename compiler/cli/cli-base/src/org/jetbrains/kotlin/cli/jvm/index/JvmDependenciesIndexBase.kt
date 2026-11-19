@@ -33,7 +33,10 @@ import kotlin.concurrent.withLock
  *
  * Lock order: the read lock of [JvmDependenciesDynamicCompoundIndex] is taken before the lock of a child index.
  */
-abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : JvmDependenciesIndex {
+abstract class JvmDependenciesIndexBase(
+    protected val roots: List<JavaRoot>,
+    private val rootEntryFactory: JvmRootEntryFactory,
+) : JvmDependenciesIndex {
     protected val lock = ReentrantLock()
 
     private val maxIndex: Int
@@ -64,7 +67,16 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
 
     override val indexedRoots by lazy { roots.asSequence() }
 
-    private val rootEntries: List<JvmRootEntry> by lazy { roots.map { VfsRootEntry(it.file) } }
+    /**
+     * The top entry of each root, by root index. An element is created by the first traversal that reaches its root.
+     * Accessed only under [lock].
+     */
+    private val rootEntries = arrayOfNulls<JvmRootEntry>(roots.size)
+
+    private fun rootEntry(rootIndex: Int): JvmRootEntry {
+        check(lock.isHeldByCurrentThread)
+        return rootEntries[rootIndex] ?: rootEntryFactory.createRootEntry(roots[rootIndex]).also { rootEntries[rootIndex] = it }
+    }
 
     private val packageCache: Array<out MutableMap<String, JvmRootEntry?>> by lazy {
         Array(roots.size) { Object2ObjectOpenHashMap<String, JvmRootEntry?>() }
@@ -177,6 +189,7 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
         fillCachesAfter: Int,
         cachesPath: List<Cache>
     ): JvmRootEntry? {
+        check(lock.isHeldByCurrentThread)
         if (rootIndex >= maxIndex) {
             for (i in (fillCachesAfter + 1) until cachesPath.size) {
                 // We know all roots that contain this package by now.
@@ -197,7 +210,7 @@ abstract class JvmDependenciesIndexBase(protected val roots: List<JavaRoot>) : J
         val pathRoot = roots[rootIndex]
         val prefixPathSegments = pathRoot.prefixFqName?.pathSegments()
 
-        var currentFile = rootEntries[rootIndex]
+        var currentFile = rootEntry(rootIndex)
 
         for (pathIndex in packagesPath.indices) {
             val subPackageName = packagesPath[pathIndex]
