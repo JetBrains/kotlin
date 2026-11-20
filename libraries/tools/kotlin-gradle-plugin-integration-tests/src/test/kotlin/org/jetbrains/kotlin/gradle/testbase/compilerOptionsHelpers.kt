@@ -15,7 +15,7 @@ private val KotlinVersion.deprecationAnnotation: Deprecated?
         .firstIsInstanceOrNull<Deprecated>()
 
 private val KotlinVersion.isSupported: Boolean
-    get() = deprecationAnnotation?.message != "Unsupported"
+    get() = deprecationAnnotation?.message?.startsWith("Unsupported") != true
 
 val KotlinVersion.Companion.firstSupported: KotlinVersion
     get() = KotlinVersion.entries.first { it.isSupported }
