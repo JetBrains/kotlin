@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.standalone
 import com.intellij.openapi.project.Project
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.standalone.extensions.KaExtensionsBuilder
 import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaProjectStructureBuilder
 
 /**
@@ -31,6 +32,14 @@ public interface KaEnvironmentBuilder {
      * calls can depend on each other. The defaults, such as [KaProjectStructureBuilder.defaultTargetPlatform], are local to each call.
      */
     public fun projectStructure(init: KaProjectStructureBuilder.() -> Unit)
+
+    /**
+     * Registers extensions of the environment's project in [init].
+     *
+     * [extensions] can be called several times. All calls contribute to the same environment, and the extensions are registered in the
+     * order in which they are declared. See [KaExtensionsBuilder] for the available extensions.
+     */
+    public fun extensions(init: KaExtensionsBuilder.() -> Unit)
 
     /**
      * Enables a cache cleaner for the current session. It might attempt to drop internal caches to avoid memory issues.

@@ -65,7 +65,7 @@ internal abstract class KaBaseEnvironmentBuilderImpl(
         isCacheCleanerEnabled = true
     }
 
-    protected fun registerProjectServices(
+    protected open fun registerProjectServices(
         sourceKtFiles: List<KtFile>,
         libraryRoots: List<VirtualFile>,
     ) {

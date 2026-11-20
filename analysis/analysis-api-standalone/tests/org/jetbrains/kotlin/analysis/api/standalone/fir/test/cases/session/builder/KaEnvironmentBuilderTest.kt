@@ -15,13 +15,18 @@ import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.impl.source.PsiClassReferenceType
+import com.intellij.psi.search.DelegatingGlobalSearchScope
 import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.resolve.extensions.KaResolveExtensionFileForTests
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.resolve.extensions.KaResolveExtensionForTest
 import org.jetbrains.kotlin.analysis.api.fir.utils.KaFirCacheCleaner
 import org.jetbrains.kotlin.analysis.api.fir.utils.LibraryUtils
 import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceOutOfBlockModificationEvent
+import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaGlobalSearchScopeMerger
+import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinContentScopeRefiner
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaDanglingFileModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaLibraryModule
@@ -1605,6 +1610,85 @@ class KaEnvironmentBuilderTest : AbstractStandaloneTest() {
     }
 
     @Test
+    fun testResolveExtensionProvider() {
+        val main = tempDir.resolve("main").createDirectories().resolve("main.kt").apply {
+            writeText("import generated.generatedFunction\n\nfun main() { generatedFunction() }")
+        }
+        val generatedFile = KaResolveExtensionFileForTests(
+            fileName = "generated.kt",
+            packageName = FqName("generated"),
+            topLevelClassifiersNames = emptySet(),
+            topLevelCallableNames = setOf("generatedFunction"),
+            fileText = "package generated\n\nfun generatedFunction() {}",
+        )
+        val mainHandle = KaModuleHandle.new<KaSourceModule>()
+
+        buildAnalysisEnvironment {
+            projectStructure {
+                sourceModule("main", mainHandle) {
+                    sourceRoot(main)
+                }
+            }
+            extensions {
+                resolveExtensionProvider { module ->
+                    if (module != mainHandle.module) return@resolveExtensionProvider emptyList()
+                    listOf(KaResolveExtensionForTest(listOf(generatedFile), setOf(FqName("generated")), GlobalSearchScope.EMPTY_SCOPE))
+                }
+            }
+        }.use { environment ->
+            environment.singleFileOf("main").findDescendantOfType<KtCallExpression>()!!
+                .assertIsSuccessfulCallOf(CallableId(FqName("generated"), Name.identifier("generatedFunction")))
+        }
+    }
+
+    @Test
+    fun testContentScopeRefinersFromSeveralExtensionsCalls() {
+        val main = tempDir.resolve("main").createDirectories().resolve("main.kt").apply { writeText("fun main() {}") }
+        val first = tempDir.resolve("first.kt").apply { writeText("fun first() {}") }
+        val second = tempDir.resolve("second.kt").apply { writeText("fun second() {}") }
+        val mainHandle = KaModuleHandle.new<KaSourceModule>()
+
+        buildAnalysisEnvironment {
+            projectStructure {
+                sourceModule("main", mainHandle) {
+                    sourceRoot(main)
+                }
+            }
+            extensions {
+                contentScopeRefiner(FileEnlargingContentScopeRefiner(mainHandle, first))
+            }
+            extensions {
+                contentScopeRefiner(FileEnlargingContentScopeRefiner(mainHandle, second))
+            }
+        }.use { environment ->
+            val contentScope = assertNotNull(mainHandle.module).contentScope
+            assertTrue(environment.project.findPsiFile(first).virtualFile in contentScope)
+            assertTrue(environment.project.findPsiFile(second).virtualFile in contentScope)
+        }
+    }
+
+    @Test
+    fun testGlobalSearchScopeMergeStrategy() {
+        val receivedScopes = mutableListOf<List<MarkerScope>>()
+
+        buildAnalysisEnvironment {
+            extensions {
+                globalSearchScopeMergeStrategy(MarkerScope::class) { scopes, _ ->
+                    receivedScopes += scopes
+                    listOf(MarkerScope("merged"))
+                }
+            }
+        }.use { environment ->
+            val first = MarkerScope("first")
+            val second = MarkerScope("second")
+            KaGlobalSearchScopeMerger.getInstance(environment.project).union(listOf(first, GlobalSearchScope.EMPTY_SCOPE, second))
+
+            // Only the scopes of the target type are passed to the strategy.
+            assertEquals(listOf(listOf(first, second)), receivedScopes)
+        }
+    }
+
+    @Test
     fun testInlineDependencyDeclaration() {
         val root = testDataPath("otherModuleUsage")
         val mainHandle = KaModuleHandle.new<KaSourceModule>()
@@ -1704,6 +1788,22 @@ class KaEnvironmentBuilderTest : AbstractStandaloneTest() {
      */
     private fun KaEnvironment.libraryRootUrls(paths: List<Path>): List<String> =
         StandaloneProjectFactory.getVirtualFilesForLibraryRoots(paths, coreApplicationEnvironment).map { it.url }
+
+    /**
+     * Adds the file at [path] to the content scope of the module of [handle].
+     */
+    private class FileEnlargingContentScopeRefiner(
+        private val handle: KaModuleHandle<KaModule>,
+        private val path: Path,
+    ) : KotlinContentScopeRefiner {
+        override fun getEnlargementScopes(module: KaModule): List<GlobalSearchScope> {
+            if (module != handle.module) return emptyList()
+            val virtualFile = VirtualFileManager.getInstance().findFileByNioPath(path.toAbsolutePath()) ?: return emptyList()
+            return listOf(GlobalSearchScope.fileScope(module.project, virtualFile))
+        }
+    }
+
+    private class MarkerScope(name: String) : DelegatingGlobalSearchScope(EMPTY_SCOPE, name)
 
     private companion object {
         /**

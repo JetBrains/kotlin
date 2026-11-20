@@ -19,6 +19,7 @@ val jvmAbiGenPlugin = configurations.create("jvmAbiGenPlugin") {
 dependencies {
     api(project(":compiler:psi:psi-api"))
     api(project(":analysis:analysis-api"))
+    api(project(":analysis:analysis-api-platform-interface"))
     api(project(":core:language.targets"))
     api(project(":core:language.version-settings"))
     testFixturesImplementation(testFixtures(project(":analysis:analysis-api-fir")))

@@ -7,8 +7,11 @@ package org.jetbrains.kotlin.analysis.api.standalone.fir
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.analysis.api.standalone.KaEnvironment
 import org.jetbrains.kotlin.analysis.api.standalone.KaEnvironmentBuilder
+import org.jetbrains.kotlin.analysis.api.standalone.extensions.KaExtensionsBuilder
+import org.jetbrains.kotlin.analysis.api.standalone.fir.extensions.KaExtensionsBuilderImpl
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.builderNew.KaProjectStructureBuilderImpl
 import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaProjectStructureBuilder
@@ -31,10 +34,28 @@ internal class KaEnvironmentBuilderImpl(
     }
 
     /**
+     * All [extensions] calls contribute to the same builder, so the extensions are registered in the order in which they are declared.
+     */
+    private val extensionsBuilder: KaExtensionsBuilderImpl = KaExtensionsBuilderImpl()
+
+    override fun extensions(init: KaExtensionsBuilder.() -> Unit) {
+        extensionsBuilder.init()
+    }
+
+    /**
      * Returns the handles declared in this builder to their initial state, so they can be declared again after a failed build.
      */
     fun resetHandles() {
         projectStructureBuilder.resetHandles()
+    }
+
+
+    override fun registerProjectServices(
+        sourceKtFiles: List<KtFile>,
+        libraryRoots: List<VirtualFile>,
+    ) {
+        super.registerProjectServices(sourceKtFiles, libraryRoots)
+        extensionsBuilder.registerExtensions(project, projectDisposable)
     }
 
     fun build(): KaEnvironment {

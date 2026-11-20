@@ -7,6 +7,7 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/KaE
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/KaEnvironmentBuilder {
 	public abstract fun enableCacheCleaner ()V
+	public abstract fun extensions (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun getProject ()Lcom/intellij/openapi/project/Project;
 	public abstract fun projectStructure (Lkotlin/jvm/functions/Function1;)V
 }
@@ -46,6 +47,23 @@ public final class org/jetbrains/kotlin/analysis/api/standalone/StandaloneAnalys
 }
 
 public abstract interface annotation class org/jetbrains/kotlin/analysis/api/standalone/StandaloneWorkaroundApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaAnalysisApiExtension {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder {
+	public abstract fun contentScopeRefiner (Lorg/jetbrains/kotlin/analysis/api/platform/projectStructure/KotlinContentScopeRefiner;)V
+	public abstract fun globalSearchScopeMergeStrategy (Lkotlin/reflect/KClass;Lorg/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$GlobalSearchScopeMergeStrategy;)V
+	public abstract fun resolveExtensionProvider (Lorg/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$ResolveExtensionProvider;)V
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$GlobalSearchScopeMergeStrategy : org/jetbrains/kotlin/analysis/api/standalone/extensions/KaAnalysisApiExtension {
+	public abstract fun uniteScopes (Ljava/util/List;Lcom/intellij/openapi/project/Project;)Ljava/util/List;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$ResolveExtensionProvider : org/jetbrains/kotlin/analysis/api/standalone/extensions/KaAnalysisApiExtension {
+	public abstract fun provideExtensionsFor (Lorg/jetbrains/kotlin/analysis/api/projectStructure/KaModule;)Ljava/util/List;
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaLibraryModuleBuilder : org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
