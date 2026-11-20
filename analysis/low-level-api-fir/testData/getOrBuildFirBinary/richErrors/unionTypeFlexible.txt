@@ -1,0 +1,31 @@
+KT element: KtClass
+KT element text:
+public final class Flexible public constructor() {
+    public final fun flexibleUnion(x: kotlin.String): kotlin.String /* platform type */ { /* compiled code */ }
+
+    public final fun flexibleUnionArgument(x: kotlin.String): kotlin.collections.MutableList<kotlin.String /* platform type */> /* platform type */ { /* compiled code */ }
+
+    public final fun <T> flexibleTypeParameterUnion(x: T): T? { /* compiled code */ }
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] class Flexible : R|kotlin/Any| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|T|): R|T?|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/String|): R|kotlin/String!|
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/String|): R|ft<kotlin/collections/MutableList<kotlin/String!>, kotlin/collections/List<kotlin/String!>?>|
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Flexible] constructor(): R|Flexible|
+
+}
+
+TYPE REFERENCES:
+kotlin.String -> R|kotlin/String|
+kotlin.String -> R|kotlin/String!|
+kotlin.String -> R|kotlin/String|
+kotlin.collections.MutableList<kotlin.String /* platform type */> -> R|ft<kotlin/collections/MutableList<kotlin/String!>, kotlin/collections/List<kotlin/String!>?>|
+kotlin.String -> R|kotlin/String!|
+T -> R|T|
+T? -> R|T?|

@@ -5184,6 +5184,12 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
     }
 
     @Test
+    @TestMetadata("errorClassDeclarations.kt")
+    public void testErrorClassDeclarations() {
+      run("errorClassDeclarations.kt");
+    }
+
+    @Test
     @TestMetadata("errorModifierSmoke.kt")
     public void testErrorModifierSmoke() {
       run("errorModifierSmoke.kt");
@@ -5196,6 +5202,18 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
     }
 
     @Test
+    @TestMetadata("unionTypeAliases.kt")
+    public void testUnionTypeAliases() {
+      run("unionTypeAliases.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeBeans.kt")
+    public void testUnionTypeBeans() {
+      run("unionTypeBeans.kt");
+    }
+
+    @Test
     @TestMetadata("unionTypeParsingErrors.kt")
     public void testUnionTypeParsingErrors() {
       run("unionTypeParsingErrors.kt");
@@ -5205,6 +5223,12 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
     @TestMetadata("unionTypeSemanticErrors.kt")
     public void testUnionTypeSemanticErrors() {
       run("unionTypeSemanticErrors.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeSignatures.kt")
+    public void testUnionTypeSignatures() {
+      run("unionTypeSignatures.kt");
     }
 
     @Test

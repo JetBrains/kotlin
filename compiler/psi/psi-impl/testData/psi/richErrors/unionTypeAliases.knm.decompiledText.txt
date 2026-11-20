@@ -1,0 +1,84 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+package test
+
+public fun errs(): kotlin.Nothing { /* compiled code */ }
+
+public fun nullableErrs(): kotlin.Nothing? { /* compiled code */ }
+
+public fun res(r: kotlin.collections.List<kotlin.String>): kotlin.collections.List<kotlin.String /* from: test.S */> { /* compiled code */ }
+
+public fun nullableRes(r: kotlin.collections.List<kotlin.Int>?): kotlin.Unit { /* compiled code */ }
+
+public fun <T> genericRes(r: kotlin.collections.List<T>): kotlin.collections.List<T> { /* compiled code */ }
+
+public fun nestedRes(r: kotlin.collections.List<kotlin.collections.List<kotlin.Int>>): kotlin.Unit { /* compiled code */ }
+
+public fun unionInAliasArgument(l: kotlin.collections.List<kotlin.String> /* from: test.L<kotlin.String> */): kotlin.Unit { /* compiled code */ }
+
+public fun primaryAlias(): kotlin.String /* from: test.S */ { /* compiled code */ }
+
+public fun aliasOfAliases(): kotlin.String /* from: test.S */ { /* compiled code */ }
+
+public fun aliasToAlias(): kotlin.Nothing { /* compiled code */ }
+
+public fun aliasInUnion(): kotlin.String { /* compiled code */ }
+
+public fun nullableAliasInUnion(): kotlin.Nothing? { /* compiled code */ }
+
+public fun nullablePrimaryAlias(): kotlin.Int? { /* compiled code */ }
+
+public fun functionAlias(): () -> kotlin.Unit { /* compiled code */ }
+
+public fun annotatedAlias(): @test.Ann kotlin.String { /* compiled code */ }
+
+public fun starSuspendInAliasArgument(l: kotlin.collections.List<suspend kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> /* from: test.L<kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> */): kotlin.Unit { /* compiled code */ }
+
+public typealias Errs = kotlin.Nothing
+
+public typealias Res<T> = kotlin.collections.List<T>
+
+public typealias S = kotlin.String
+
+public typealias SErrs = kotlin.String /* from: test.S */
+
+public typealias ErrsAlias = test.Errs
+
+public typealias NullableRes = kotlin.Int?
+
+public typealias FunctionRes = () -> kotlin.Unit
+
+public typealias AnnotatedRes = @test.Ann kotlin.String
+
+public typealias L<T> = kotlin.collections.List<T>
+
+public typealias Work<T> = suspend (T) -> kotlin.Unit
+
+public final class Foo public constructor() : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public final class Bar public constructor() : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public object Baz : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+@kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+public final annotation class Ann public constructor() : kotlin.Annotation {
+}

@@ -1,0 +1,26 @@
+KT element: KtObjectDeclaration
+KT element text:
+public object Bar : kotlin.RichError {
+    public final fun describe(): kotlin.String { /* compiled code */ }
+
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final error [ResolvedTo(BODY_RESOLVE)] object Bar : R|kotlin/RichError| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun describe(): R|kotlin/String|
+
+    public open operator [ResolvedTo(BODY_RESOLVE)] fun equals([ResolvedTo(BODY_RESOLVE)] other: R|kotlin/Any?|): R|kotlin/Boolean|
+
+    public open [ResolvedTo(BODY_RESOLVE)] fun hashCode(): R|kotlin/Int|
+
+    public open [ResolvedTo(BODY_RESOLVE)] fun toString(): R|kotlin/String|
+
+    private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Bar] constructor(): R|test/Bar|
+
+}

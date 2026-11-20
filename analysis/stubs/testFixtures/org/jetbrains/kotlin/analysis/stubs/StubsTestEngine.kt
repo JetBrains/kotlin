@@ -43,6 +43,12 @@ abstract class StubsTestEngine {
     }
 
     /**
+     * Validates the stubs of all files of a test together, after [validate] has validated each of them.
+     */
+    context(testContext: AbstractAnalysisApiBasedTest)
+    open fun validateAll(testServices: TestServices, filesAndStubs: List<Pair<KtFile, KotlinFileStubImpl>>) {}
+
+    /**
      * String representation of the given [KotlinFileStubImpl].
      */
     fun render(stub: KotlinFileStubImpl): String = extractAdditionalStubInfo(stub)
