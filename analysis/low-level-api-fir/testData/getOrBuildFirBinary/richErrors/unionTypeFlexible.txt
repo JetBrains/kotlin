@@ -1,31 +1,43 @@
 KT element: KtClass
 KT element text:
 public final class Flexible public constructor() {
-    public final fun flexibleUnion(x: kotlin.String): kotlin.String /* platform type */ { /* compiled code */ }
+    public final fun flexibleUnion(x: kotlin.String | Foo): (kotlin.String | Foo) /* platform type */ { /* compiled code */ }
 
-    public final fun flexibleUnionArgument(x: kotlin.String): kotlin.collections.MutableList<kotlin.String /* platform type */> /* platform type */ { /* compiled code */ }
+    public final fun flexibleUnionArgument(x: kotlin.String | Foo): kotlin.collections.MutableList<(kotlin.String | Foo) /* platform type */> /* platform type */ { /* compiled code */ }
 
-    public final fun <T> flexibleTypeParameterUnion(x: T): T? { /* compiled code */ }
+    public final fun <T> flexibleTypeParameterUnion(x: T | Foo): T? | Foo { /* compiled code */ }
 }
 FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public final [ResolvedTo(BODY_RESOLVE)] class Flexible : R|kotlin/Any| {
-    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|T|): R|T?|
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=T, errors=Foo)|): R|union(primary=T?, errors=Foo)|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/String|): R|kotlin/String!|
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/String|): R|ft<kotlin/collections/MutableList<kotlin/String!>, kotlin/collections/List<kotlin/String!>?>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<kotlin/collections/MutableList<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>, kotlin/collections/List<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>?>|
 
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Flexible] constructor(): R|Flexible|
 
 }
 
 TYPE REFERENCES:
+kotlin.String | Foo -> R|union(primary=kotlin/String, errors=Foo)|
 kotlin.String -> R|kotlin/String|
-kotlin.String -> R|kotlin/String!|
+Foo -> R|Foo|
+(kotlin.String | Foo) -> R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
 kotlin.String -> R|kotlin/String|
-kotlin.collections.MutableList<kotlin.String /* platform type */> -> R|ft<kotlin/collections/MutableList<kotlin/String!>, kotlin/collections/List<kotlin/String!>?>|
-kotlin.String -> R|kotlin/String!|
+Foo -> R|Foo|
+kotlin.String | Foo -> R|union(primary=kotlin/String, errors=Foo)|
+kotlin.String -> R|kotlin/String|
+Foo -> R|Foo|
+kotlin.collections.MutableList<(kotlin.String | Foo) /* platform type */> -> R|ft<kotlin/collections/MutableList<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>, kotlin/collections/List<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>?>|
+(kotlin.String | Foo) -> R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
+kotlin.String -> R|kotlin/String|
+Foo -> R|Foo|
+T | Foo -> R|union(primary=T, errors=Foo)|
 T -> R|T|
+Foo -> R|Foo|
+T? | Foo -> R|union(primary=T?, errors=Foo)|
 T? -> R|T?|
+Foo -> R|Foo|

@@ -12,7 +12,7 @@ ObjectWithExplicitSupertype.class:
 
   package test
 
-  public object ObjectWithExplicitSupertype : kotlin.RichError {
+  public error object ObjectWithExplicitSupertype : kotlin.RichError {
       public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
       public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -27,7 +27,7 @@ Outer.class:
   package test
 
   public final class Outer public constructor() {
-      public final class Nested public constructor() : kotlin.RichError {
+      public final error class Nested public constructor() : kotlin.RichError {
           public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
           public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -35,7 +35,7 @@ Outer.class:
           public open fun toString(): kotlin.String { /* compiled code */ }
       }
 
-      public object NestedObject : kotlin.RichError {
+      public error object NestedObject : kotlin.RichError {
           public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
           public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -50,7 +50,7 @@ Simple.class:
 
   package test
 
-  public final class Simple public constructor() : kotlin.RichError {
+  public final error class Simple public constructor() : kotlin.RichError {
       public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
       public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -64,7 +64,7 @@ SimpleObject.class:
 
   package test
 
-  public object SimpleObject : kotlin.RichError {
+  public error object SimpleObject : kotlin.RichError {
       public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
       public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -78,7 +78,7 @@ WithAliasedSupertype.class:
 
   package test
 
-  public final class WithAliasedSupertype public constructor() : kotlin.RichError /* from: test.RichErrorAlias */ {
+  public final error class WithAliasedSupertype public constructor() : kotlin.RichError /* from: test.RichErrorAlias */ {
       public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
       public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -92,7 +92,7 @@ WithExplicitSupertype.class:
 
   package test
 
-  public final class WithExplicitSupertype public constructor() : kotlin.RichError {
+  public final error class WithExplicitSupertype public constructor() : kotlin.RichError {
       public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
       public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -106,7 +106,7 @@ WithMembers.class:
 
   package test
 
-  internal final class WithMembers public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
+  internal final error class WithMembers public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
       public final val code: kotlin.Int /* compiled code */
 
       private final val details: kotlin.String /* compiled code */

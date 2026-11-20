@@ -11,7 +11,7 @@ FILE[kind=File[packageFqName=test]]
         REFERENCE_EXPRESSION[referencedName=RichError]
           isClassRef: true
   CLASS[classId=test/Simple, fqName=test.Simple, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Simple, superNames=[RichError]]
-    MODIFIER_LIST[public final]
+    MODIFIER_LIST[public final error]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Simple]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
@@ -60,7 +60,7 @@ FILE[kind=File[packageFqName=test]]
             REFERENCE_EXPRESSION[referencedName=String]
               isClassRef: true
   OBJECT_DECLARATION[classId=test/SimpleObject, fqName=test.SimpleObject, isObjectLiteral=false, isTopLevel=true, name=SimpleObject, superNames=[RichError]]
-    MODIFIER_LIST[public]
+    MODIFIER_LIST[public error]
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -106,7 +106,7 @@ FILE[kind=File[packageFqName=test]]
             REFERENCE_EXPRESSION[referencedName=String]
               isClassRef: true
   CLASS[classId=test/WithMembers, fqName=test.WithMembers, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithMembers, superNames=[RichError]]
-    MODIFIER_LIST[internal final]
+    MODIFIER_LIST[internal final error]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=WithMembers]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
@@ -205,7 +205,7 @@ FILE[kind=File[packageFqName=test]]
             REFERENCE_EXPRESSION[referencedName=String]
               isClassRef: true
   CLASS[classId=test/WithExplicitSupertype, fqName=test.WithExplicitSupertype, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithExplicitSupertype, superNames=[RichError]]
-    MODIFIER_LIST[public final]
+    MODIFIER_LIST[public final error]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=WithExplicitSupertype]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
@@ -254,7 +254,7 @@ FILE[kind=File[packageFqName=test]]
             REFERENCE_EXPRESSION[referencedName=String]
               isClassRef: true
   OBJECT_DECLARATION[classId=test/ObjectWithExplicitSupertype, fqName=test.ObjectWithExplicitSupertype, isObjectLiteral=false, isTopLevel=true, name=ObjectWithExplicitSupertype, superNames=[RichError]]
-    MODIFIER_LIST[public]
+    MODIFIER_LIST[public error]
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
@@ -300,7 +300,7 @@ FILE[kind=File[packageFqName=test]]
             REFERENCE_EXPRESSION[referencedName=String]
               isClassRef: true
   CLASS[classId=test/WithAliasedSupertype, fqName=test.WithAliasedSupertype, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithAliasedSupertype, superNames=[RichError]]
-    MODIFIER_LIST[public final]
+    MODIFIER_LIST[public final error]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=WithAliasedSupertype]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
@@ -356,7 +356,7 @@ FILE[kind=File[packageFqName=test]]
       VALUE_PARAMETER_LIST
     CLASS_BODY
       CLASS[classId=test/Outer.Nested, fqName=test.Outer.Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Nested, superNames=[RichError]]
-        MODIFIER_LIST[public final]
+        MODIFIER_LIST[public final error]
         PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Nested]
           MODIFIER_LIST[public]
           VALUE_PARAMETER_LIST
@@ -405,7 +405,7 @@ FILE[kind=File[packageFqName=test]]
                 REFERENCE_EXPRESSION[referencedName=String]
                   isClassRef: true
       OBJECT_DECLARATION[classId=test/Outer.NestedObject, fqName=test.Outer.NestedObject, isObjectLiteral=false, isTopLevel=false, name=NestedObject, superNames=[RichError]]
-        MODIFIER_LIST[public]
+        MODIFIER_LIST[public error]
         SUPER_TYPE_LIST
           SUPER_TYPE_ENTRY
             TYPE_REFERENCE

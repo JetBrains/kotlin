@@ -14,7 +14,7 @@ Bar.class:
 
   package test
 
-  public object Bar : kotlin.RichError {
+  public error object Bar : kotlin.RichError {
       public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
       public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -28,7 +28,7 @@ Foo.class:
 
   package test
 
-  public final class Foo public constructor() : kotlin.RichError {
+  public final error class Foo public constructor() : kotlin.RichError {
       public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
       public open fun hashCode(): kotlin.Int { /* compiled code */ }
@@ -53,82 +53,82 @@ UnionTypeSignaturesKt.class:
 
   package test
 
-  public val property: kotlin.String /* compiled code */
+  public val property: kotlin.String | test.Foo /* compiled code */
 
-  public var mutableProperty: kotlin.Int /* compiled code */
+  public var mutableProperty: kotlin.Int | test.Foo /* compiled code */
 
-  public val kotlin.String.propertyReceiver: kotlin.Int /* compiled code */
+  public val (kotlin.String | test.Foo).propertyReceiver: kotlin.Int /* compiled code */
       public final get() { /* compiled code */ }
 
-  public fun returnType(): kotlin.String { /* compiled code */ }
+  public fun returnType(): kotlin.String | test.Foo { /* compiled code */ }
 
-  public fun valueParameter(p: kotlin.String): kotlin.Unit { /* compiled code */ }
+  public fun valueParameter(p: kotlin.String | test.Foo): kotlin.Unit { /* compiled code */ }
 
-  public fun varargParameter(vararg p: kotlin.String): kotlin.Unit { /* compiled code */ }
+  public fun varargParameter(vararg p: kotlin.String | test.Foo): kotlin.Unit { /* compiled code */ }
 
-  public fun kotlin.String.functionReceiver(): kotlin.Unit { /* compiled code */ }
+  public fun (kotlin.String | test.Foo).functionReceiver(): kotlin.Unit { /* compiled code */ }
 
-  context(c: kotlin.String)
+  context(c: kotlin.String | test.Foo)
   public fun contextParameter(): kotlin.Unit { /* compiled code */ }
 
-  public fun <T : kotlin.CharSequence> typeParameterBound(): kotlin.Unit { /* compiled code */ }
+  public fun <T : kotlin.CharSequence | test.Foo> typeParameterBound(): kotlin.Unit { /* compiled code */ }
 
-  public fun <T> nullableAnyPrimaryBound(): kotlin.Unit { /* compiled code */ }
+  public fun <T : kotlin.Any? | test.Foo> nullableAnyPrimaryBound(): kotlin.Unit { /* compiled code */ }
 
-  public fun <T : kotlin.CharSequence> whereBound(): kotlin.Unit where T : kotlin.Comparable<T> { /* compiled code */ }
+  public fun <T : kotlin.CharSequence | test.Foo> whereBound(): kotlin.Unit where T : kotlin.Comparable<T> { /* compiled code */ }
 
-  public fun typeArguments(p: kotlin.collections.List<kotlin.String>): kotlin.collections.Map<in kotlin.String, out kotlin.Int>? { /* compiled code */ }
+  public fun typeArguments(p: kotlin.collections.List<kotlin.String | test.Foo>): kotlin.collections.Map<in kotlin.String | test.Foo, out kotlin.Int | test.Bar>? { /* compiled code */ }
 
-  public fun functionTypeParameter(p: (kotlin.String) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+  public fun functionTypeParameter(p: (kotlin.String | test.Foo) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
 
-  public fun namedFunctionTypeParameter(p: (kotlin.String) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+  public fun namedFunctionTypeParameter(p: (kotlin.String | test.Foo) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
 
-  public fun functionTypeReturn(p: () -> kotlin.String): kotlin.Unit { /* compiled code */ }
+  public fun functionTypeReturn(p: () -> kotlin.String | test.Foo): kotlin.Unit { /* compiled code */ }
 
-  public fun functionTypeReceiver(p: kotlin.String.() -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+  public fun functionTypeReceiver(p: (kotlin.String | test.Foo).() -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
 
-  public fun nullablePrimary(): kotlin.String? { /* compiled code */ }
+  public fun nullablePrimary(): kotlin.String? | test.Foo { /* compiled code */ }
 
-  public fun <X, Y> innerPrimary(): test.Outer<X>.Inner<Y>? { /* compiled code */ }
+  public fun <X, Y> innerPrimary(): test.Outer<X>.Inner<Y>? | test.Foo { /* compiled code */ }
 
-  public fun <T> typeParameterPrimary(t: T): T { /* compiled code */ }
+  public fun <T> typeParameterPrimary(t: T): T | test.Foo { /* compiled code */ }
 
-  public fun <T> definitelyNotNullPrimary(t: T & kotlin.Any): T & kotlin.Any { /* compiled code */ }
+  public fun <T> definitelyNotNullPrimary(t: T & kotlin.Any): T & kotlin.Any | test.Foo { /* compiled code */ }
 
-  public fun functionTypePrimary(): () -> kotlin.Unit { /* compiled code */ }
+  public fun functionTypePrimary(): (() -> kotlin.Unit) | test.Foo { /* compiled code */ }
 
-  public fun suspendFunctionTypePrimary(): suspend () -> kotlin.Unit { /* compiled code */ }
+  public fun suspendFunctionTypePrimary(): (suspend () -> kotlin.Unit) | test.Foo { /* compiled code */ }
 
-  public fun nullableFunctionTypePrimary(): (() -> kotlin.Unit)? { /* compiled code */ }
+  public fun nullableFunctionTypePrimary(): (() -> kotlin.Unit)? | test.Foo { /* compiled code */ }
 
-  public fun extensionFunctionTypePrimary(): kotlin.String.(kotlin.Int) -> kotlin.Unit { /* compiled code */ }
+  public fun extensionFunctionTypePrimary(): (kotlin.String.(kotlin.Int) -> kotlin.Unit) | test.Foo { /* compiled code */ }
 
-  public fun <T> definitelyNotNullReceiverPrimary(): (T & kotlin.Any).() -> kotlin.Unit { /* compiled code */ }
+  public fun <T> definitelyNotNullReceiverPrimary(): ((T & kotlin.Any).() -> kotlin.Unit) | test.Foo { /* compiled code */ }
 
-  public fun errorsOnly(): kotlin.Nothing { /* compiled code */ }
+  public fun errorsOnly(): kotlin.Nothing | test.Foo | test.Bar { /* compiled code */ }
 
-  public fun nullableErrorsOnly(): kotlin.Nothing? { /* compiled code */ }
+  public fun nullableErrorsOnly(): kotlin.Nothing? | test.Foo | test.Bar { /* compiled code */ }
 
-  public fun severalErrors(): kotlin.Int { /* compiled code */ }
+  public fun severalErrors(): kotlin.Int | test.Foo | test.Bar { /* compiled code */ }
 
-  public fun richErrorComponent(): kotlin.Int { /* compiled code */ }
+  public fun richErrorComponent(): kotlin.Int | kotlin.RichError { /* compiled code */ }
 
-  public fun <E : kotlin.RichError> typeParameterError(e: E): kotlin.String { /* compiled code */ }
+  public fun <E : kotlin.RichError> typeParameterError(e: E): kotlin.String | E | test.Foo { /* compiled code */ }
 
-  public fun <E : kotlin.RichError> typeParameterErrorOnly(e: E): kotlin.Nothing { /* compiled code */ }
+  public fun <E : kotlin.RichError> typeParameterErrorOnly(e: E): kotlin.Nothing | E | test.Foo { /* compiled code */ }
 
-  public fun annotatedPrimary(): @test.Ann kotlin.String { /* compiled code */ }
+  public fun annotatedPrimary(): @test.Ann kotlin.String | test.Foo { /* compiled code */ }
 
-  public fun annotatedUnion(): kotlin.String { /* compiled code */ }
+  public fun annotatedUnion(): @test.Ann (kotlin.String | test.Foo) { /* compiled code */ }
 
-  public fun annotatedUnionAndPrimary(): @test.Ann kotlin.String { /* compiled code */ }
+  public fun annotatedUnionAndPrimary(): @test.Ann (@test.Ann kotlin.String | test.Foo) { /* compiled code */ }
 
-  public fun annotatedNullablePrimary(): @test.Ann kotlin.String? { /* compiled code */ }
+  public fun annotatedNullablePrimary(): @test.Ann (@test.Ann kotlin.String? | test.Foo) { /* compiled code */ }
 
-  public fun annotatedFunctionTypePrimary(): @test.Ann suspend () -> kotlin.Unit { /* compiled code */ }
+  public fun annotatedFunctionTypePrimary(): @test.Ann ((@test.Ann suspend () -> kotlin.Unit) | test.Foo) { /* compiled code */ }
 
-  public fun <T> annotatedDefinitelyNotNullPrimary(t: T & kotlin.Any): @test.Ann T & kotlin.Any { /* compiled code */ }
+  public fun <T> annotatedDefinitelyNotNullPrimary(t: T & kotlin.Any): @test.Ann (@test.Ann T & kotlin.Any | test.Foo) { /* compiled code */ }
 
-  public fun annotatedErrorComponent(): kotlin.String { /* compiled code */ }
+  public fun annotatedErrorComponent(): kotlin.String | @test.Ann test.Foo { /* compiled code */ }
 
-  public fun kotlin.String.annotatedReceiver(): kotlin.Unit { /* compiled code */ }
+  public fun (@test.Ann (kotlin.String | test.Foo)).annotatedReceiver(): kotlin.Unit { /* compiled code */ }

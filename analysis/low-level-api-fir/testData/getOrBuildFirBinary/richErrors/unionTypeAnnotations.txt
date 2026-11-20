@@ -1,48 +1,48 @@
 KT element: KtClass
 KT element text:
 public interface Annotations {
-    public abstract fun annotatedPrimary(): @test.Ann kotlin.String
+    public abstract fun annotatedPrimary(): @test.Ann kotlin.String | test.Foo
 
-    public abstract fun annotatedUnion(): kotlin.String
+    public abstract fun annotatedUnion(): @test.Ann (kotlin.String | test.Foo)
 
-    public abstract fun annotatedUnionAndPrimary(): @test.AnnWithArgument(value = "primary") kotlin.String
+    public abstract fun annotatedUnionAndPrimary(): @test.AnnWithArgument(value = "union") (@test.AnnWithArgument(value = "primary") kotlin.String | test.Foo)
 
-    public abstract fun annotatedNullablePrimary(): @test.Ann kotlin.String?
+    public abstract fun annotatedNullablePrimary(): @test.Ann (@test.Ann kotlin.String? | test.Foo)
 
-    public abstract fun annotatedFunctionTypePrimary(): @test.Ann suspend () -> kotlin.Unit
+    public abstract fun annotatedFunctionTypePrimary(): @test.Ann ((@test.Ann suspend () -> kotlin.Unit) | test.Foo)
 
-    public abstract fun annotatedNullableSuspendFunctionTypePrimary(): (@test.Ann suspend () -> kotlin.Unit)?
+    public abstract fun annotatedNullableSuspendFunctionTypePrimary(): (@test.Ann suspend () -> kotlin.Unit)? | test.Foo
 
-    public abstract fun <T> annotatedDefinitelyNotNullPrimary(t: T & kotlin.Any): @test.Ann T & kotlin.Any
+    public abstract fun <T> annotatedDefinitelyNotNullPrimary(t: T & kotlin.Any): @test.Ann (@test.Ann T & kotlin.Any | test.Foo)
 
-    public abstract fun annotatedErrorComponent(): kotlin.String
+    public abstract fun annotatedErrorComponent(): kotlin.String | @test.Ann test.Foo
 
-    public abstract fun annotatedParameter(p: kotlin.String): kotlin.Unit
+    public abstract fun annotatedParameter(p: @test.Ann (kotlin.String | test.Foo)): kotlin.Unit
 
-    public abstract fun kotlin.String.annotatedReceiver(): kotlin.Unit
+    public abstract fun (@test.Ann (kotlin.String | test.Foo)).annotatedReceiver(): kotlin.Unit
 }
 FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] interface Annotations : R|kotlin/Any| {
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> annotatedDefinitelyNotNullPrimary([ResolvedTo(BODY_RESOLVE)] t: R|T & Any|): R|@R|test/Ann|()  T & Any|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> annotatedDefinitelyNotNullPrimary([ResolvedTo(BODY_RESOLVE)] t: R|T & Any|): R|@R|test/Ann|()  union(primary=@R|test/Ann|()  T & Any, errors=test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedErrorComponent(): R|kotlin/String|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedErrorComponent(): R|union(primary=kotlin/String, errors=@R|test/Ann|()  test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedFunctionTypePrimary(): R|@R|test/Ann|()  suspend () -> kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedFunctionTypePrimary(): R|@R|test/Ann|()  union(primary=@R|test/Ann|()  suspend () -> kotlin/Unit, errors=test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedNullablePrimary(): R|@R|test/Ann|()  kotlin/String?|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedNullablePrimary(): R|@R|test/Ann|()  union(primary=@R|test/Ann|()  kotlin/String?, errors=test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedNullableSuspendFunctionTypePrimary(): R|(suspend () -> kotlin/Unit)?|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedNullableSuspendFunctionTypePrimary(): R|union(primary=@R|test/Ann|()  (suspend () -> kotlin/Unit)?, errors=test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedParameter([ResolvedTo(BODY_RESOLVE)] p: R|kotlin/String|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedParameter([ResolvedTo(BODY_RESOLVE)] p: R|@R|test/Ann|()  union(primary=kotlin/String, errors=test/Foo)|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedPrimary(): R|@R|test/Ann|()  kotlin/String|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedPrimary(): R|union(primary=@R|test/Ann|()  kotlin/String, errors=test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun [ResolvedTo(RAW_FIR)] R|kotlin/String|.annotatedReceiver(): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun [ResolvedTo(RAW_FIR)] R|@R|test/Ann|()  union(primary=kotlin/String, errors=test/Foo)|.annotatedReceiver(): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedUnion(): R|kotlin/String|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedUnion(): R|@R|test/Ann|()  union(primary=kotlin/String, errors=test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedUnionAndPrimary(): R|@R|test/AnnWithArgument|(value = String(primary))  kotlin/String|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedUnionAndPrimary(): R|@R|test/AnnWithArgument|(value = String(union))  union(primary=@R|test/AnnWithArgument|(value = String(primary))  kotlin/String, errors=test/Foo)|
 
 }
