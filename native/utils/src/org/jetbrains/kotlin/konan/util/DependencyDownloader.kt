@@ -30,6 +30,7 @@ class DependencyDownloader(
     var maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
     var attemptIntervalMs: Long = DEFAULT_ATTEMPT_INTERVAL_MS,
     private val progressCallback: ProgressCallback,
+    private val log: (String) -> Unit = ::println,
 ) {
     val executor = ExecutorCompletionService<Unit>(Executors.newSingleThreadExecutor { r ->
         val thread = Thread(r)
@@ -176,7 +177,7 @@ class DependencyDownloader(
             "The destination file is a directory: ${destination.canonicalPath}. Remove it and try again."
         }
 
-        println("Downloading dependency $source to $destination")
+        log("Downloading dependency $source to $destination")
 
         var attempt = 1
         var waitTime = 0L
@@ -186,7 +187,7 @@ class DependencyDownloader(
             }
             attempt++
             waitTime += attemptIntervalMs
-            println("Cannot download a dependency $source: $e\n" +
+            log("Cannot download a dependency $source: $e\n" +
                     "Waiting ${waitTime.toDouble() / 1000} sec and trying again (attempt: $attempt/$maxAttempts).")
             // TODO: Wait better
             Thread.sleep(waitTime)
@@ -209,7 +210,7 @@ class DependencyDownloader(
         }
 
         Files.move(tmpFile.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        println("Done.")
+        log("Done.")
         return destination
     }
 

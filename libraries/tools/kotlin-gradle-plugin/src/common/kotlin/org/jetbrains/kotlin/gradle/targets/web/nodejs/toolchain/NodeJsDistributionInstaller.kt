@@ -12,9 +12,9 @@ import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.BuildPlatform
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.targets.native.internal.KotlinInterprocessDirectoryLock
+import org.jetbrains.kotlin.konan.util.DependencyDownloader
 import java.io.File
 import java.io.IOException
-import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -36,6 +36,12 @@ internal class NodeJsDistributionInstaller(
     private val archiveOperations: ArchiveOperations,
     private val logger: Logger,
 ) {
+
+    private val downloader = DependencyDownloader(
+        maxAttempts = DOWNLOAD_ATTEMPTS,
+        progressCallback = { _, _, _ -> },
+        log = { logger.info(it) },
+    )
 
     /**
      * Returns the directory with the installed [version] of Node.js for [platform], installing it if needed.
@@ -123,47 +129,16 @@ internal class NodeJsDistributionInstaller(
         val archiveUrl = "$versionUrl/${target.name}"
 
         logger.lifecycle("Downloading Node.js $version for $platform from $archiveUrl")
-        downloadFile(archiveUrl, target)
-    }
-
-    // A small dedicated downloader is used on purpose: KGP does not depend on the Kotlin/Native utils
-    // that contain 'DependencyDownloader', and this is the only download KGP needs here.
-    private fun downloadFile(url: String, target: File) {
         target.parentFile.mkdirs()
-
-        var lastFailure: IOException? = null
-        repeat(DOWNLOAD_ATTEMPTS) { attempt ->
-            try {
-                openConnection(url).use { input ->
-                    target.outputStream().use(input::copyTo)
-                }
-                return
-            } catch (e: IOException) {
-                lastFailure = e
-                target.delete()
-                logger.info("Failed to download $url (attempt ${attempt + 1} of $DOWNLOAD_ATTEMPTS): ${e.message}")
-            }
+        try {
+            downloader.download(URL(archiveUrl), target, DependencyDownloader.ReplacingMode.REPLACE)
+        } catch (e: IOException) {
+            throw IOException("Cannot download Node.js $version for $platform from $archiveUrl", e)
         }
-        throw IOException("Cannot download $url", lastFailure)
     }
-
-    private fun openConnection(url: String) =
-        (URL(url).openConnection() as HttpURLConnection).run {
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            instanceFollowRedirects = true
-            if (responseCode !in 200..299) {
-                val message = "$url returned HTTP $responseCode $responseMessage"
-                disconnect()
-                throw IOException(message)
-            }
-            inputStream
-        }
 
     private companion object {
         private const val TEMP_DIR_SUFFIX = ".tmp"
         private const val DOWNLOAD_ATTEMPTS = 3
-        private const val CONNECT_TIMEOUT_MS = 30_000
-        private const val READ_TIMEOUT_MS = 60_000
     }
 }
