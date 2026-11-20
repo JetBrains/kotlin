@@ -71,6 +71,18 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
   }
 
   @Test
+  @TestMetadata("anyBounds.kt")
+  public void testAnyBounds() {
+    run("anyBounds.kt");
+  }
+
+  @Test
+  @TestMetadata("anyBoundsWithJvmName.kt")
+  public void testAnyBoundsWithJvmName() {
+    run("anyBoundsWithJvmName.kt");
+  }
+
+  @Test
   @TestMetadata("atomicArrays.kt")
   public void testAtomicArrays() {
     run("atomicArrays.kt");
@@ -2679,6 +2691,26 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
           run("openFun.kt");
         }
       }
+    }
+  }
+
+  @Nested
+  @TestMetadata("analysis/symbol-light-classes/testData/lightClassByPsi/richErrors")
+  @TestDataPath("$PROJECT_ROOT")
+  public class RichErrors {
+    private void run(String fileName) {
+      runTest("analysis/symbol-light-classes/testData/lightClassByPsi/richErrors/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInRichErrors() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/symbol-light-classes/testData/lightClassByPsi/richErrors"), Pattern.compile("^([^.]+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("unionTypes.kt")
+    public void testUnionTypes() {
+      run("unionTypes.kt");
     }
   }
 
