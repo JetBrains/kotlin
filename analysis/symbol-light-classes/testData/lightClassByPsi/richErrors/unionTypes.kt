@@ -46,4 +46,4 @@ class UnionTypes {
     fun returnType(): String | Foo = ""
 }
 
-// DECLARATIONS_NO_LIGHT_ELEMENTS: UnionTypes.class[aliasParameter;bound;boundWithInterface;classAndUnionBound;parameter;unionAndClassBound;unionBoundAndNullableReturnType;unionBoundAndReturnType], UnionTypesKt.class[Errs]
+// DECLARATIONS_NO_LIGHT_ELEMENTS: UnionTypesKt.class[Errs]

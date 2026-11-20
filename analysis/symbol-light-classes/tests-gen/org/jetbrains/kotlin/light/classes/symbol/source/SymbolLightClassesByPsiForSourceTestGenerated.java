@@ -83,6 +83,18 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
   }
 
   @Test
+  @TestMetadata("anyBoundsWithLongBoundChain.kt")
+  public void testAnyBoundsWithLongBoundChain() {
+    run("anyBoundsWithLongBoundChain.kt");
+  }
+
+  @Test
+  @TestMetadata("anyBoundsWithShadowedTypeParameter.kt")
+  public void testAnyBoundsWithShadowedTypeParameter() {
+    run("anyBoundsWithShadowedTypeParameter.kt");
+  }
+
+  @Test
   @TestMetadata("atomicArrays.kt")
   public void testAtomicArrays() {
     run("atomicArrays.kt");

@@ -58,6 +58,4 @@ class OverrideWithPrimitiveReturnType : ReturnTypeBox<Int> {
     override fun <V : Any> overrideWithPrimitiveReturnType(v: V): Int = 0
 }
 
-// DECLARATIONS_NO_LIGHT_ELEMENTS: AnyBounds.class[aliasToAnyBound;anyBound;anyBoundAndArrayReturnType;anyBoundAndInProjectedArrayReturnType;anyBoundAndNullableReturnType;anyBoundAndPrimitiveArrayReturnType;anyBoundAndReturnType;anyBoundAndSuspendFunction;anyBoundAndUnitReturnType;anyBoundWithInterface], AnyBoundsKt.class[AnyAlias], OverrideWithPrimitiveReturnType.class[overrideWithPrimitiveReturnType], ReturnTypeBox.class[overrideWithPrimitiveReturnType]
-
-// LIGHT_ELEMENTS_NO_DECLARATION: ReturnTypeBox.class[overrideWithPrimitiveReturnType]
+// DECLARATIONS_NO_LIGHT_ELEMENTS: AnyBoundsKt.class[AnyAlias]

@@ -12,14 +12,17 @@ import com.intellij.psi.*
 import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtClsFile
 import org.jetbrains.kotlin.asJava.elements.psiType
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.constant.StringValue
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.load.java.propertyNameByGetMethodName
 import org.jetbrains.kotlin.load.java.propertyNamesBySetMethodName
+import org.jetbrains.kotlin.name.FqNameUnsafe
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.psi.psiUtil.hasSuspendModifier
 import org.jetbrains.kotlin.psi.psiUtil.isCompanion
 import org.jetbrains.kotlin.psi.psiUtil.unwrapNullability
@@ -109,7 +112,7 @@ class KotlinDeclarationInCompiledFileSearcher {
                     memberName.removePrefix("set").takeIf { it != memberName }?.let { names.add(it) }
                     true
                 } else null
-                declarations.firstOrNull { declaration ->
+                val matchingDeclarations = declarations.filter { declaration ->
                     doMatchDeclaration(
                         declaration,
                         names,
@@ -117,7 +120,12 @@ class KotlinDeclarationInCompiledFileSearcher {
                         setter,
                         { declaration -> doParametersMatch(member, declaration) },
                         { declaration, setter -> doPropertyMatch(member, declaration, setter) })
-                } ?: declarations.firstOrNull { declaration ->
+                }
+                // Overloads whose bounds and parameters have the same erasure differ in the return type,
+                // like `fun <T : Any> f(t: T): Int` and `fun <T> f(t: T): String`
+                matchingDeclarations.singleOrNull()
+                    ?: selectByReturnType(matchingDeclarations, member)
+                    ?: declarations.firstOrNull { declaration ->
                     doMatchDeclaration(
                         declaration,
                         names,
@@ -411,25 +419,84 @@ class KotlinDeclarationInCompiledFileSearcher {
         return memberType.isTheSame(continuationPsiType)
     }
 
+    /**
+     * The declaration among [declarations] whose return type erases to the one of [member]: the only one that surely does,
+     * or else the first one that may, or else the first one.
+     */
+    private fun selectByReturnType(declarations: List<KtDeclaration>, member: PsiMethod): KtDeclaration? {
+        val memberReturnType = member.returnType?.let { jvmErasure(it, member) }
+        val matches = declarations.map { declaration ->
+            val returnType = (declaration as? KtNamedFunction)?.jvmReturnTypeErasure()
+            when {
+                memberReturnType == null || returnType == null -> null
+                returnType.name == memberReturnType -> true
+                returnType.isExact -> false
+                else -> null
+            }
+        }
+        return declarations.withIndex().singleOrNull { matches[it.index] == true }?.value
+            ?: declarations.withIndex().firstOrNull { matches[it.index] != false }?.value
+            ?: declarations.firstOrNull()
+    }
+
     private fun doTypeParameters(member: PsiMethod, ktNamedFunction: KtFunction): Boolean {
         if (member.typeParameters.size != ktNamedFunction.typeParameters.size) return false
         val boundsByName = ktNamedFunction.typeConstraints.groupBy { it.subjectTypeParameterName?.getReferencedName() }
         member.typeParameters.forEachZipped(ktNamedFunction.typeParameters) { psiTypeParam, ktTypeParameter ->
             if (psiTypeParam.name.toString() != ktTypeParameter.name) return false
-            val psiBounds = mutableListOf<KtTypeReference>()
-            psiBounds.addIfNotNull(ktTypeParameter.extendsBound)
+            val bounds = mutableListOf<KtTypeReference>()
+            bounds.addIfNotNull(ktTypeParameter.extendsBound)
             boundsByName[ktTypeParameter.name]?.forEach {
-                psiBounds.addIfNotNull(it.boundTypeReference)
+                bounds.addIfNotNull(it.boundTypeReference)
             }
-            val expectedBounds = psiTypeParam.extendsListTypes
-            if (psiBounds.size != expectedBounds.size) return false
-            expectedBounds.forEachZipped(psiBounds) { expectedBound, candidateBound ->
-                if (!areTypesTheSame(candidateBound, expectedBound, false)) {
+            if (!boundsMatchJvmSignature(bounds, psiTypeParam.extendsListTypes.asList())) return false
+        }
+        return true
+    }
+
+    /**
+     * Whether the JVM signature has [jvmBounds] for a type parameter with [bounds]. The signature has one class bound, the first bound
+     * that is neither an interface nor a type parameter, or `Object`, followed by the interface and type parameter bounds; the PSI
+     * omits `Object` if it is the only bound (see `AbstractTypeMapper.writeFormalTypeParameter`). A bound erased to `Object` (`Any`,
+     * a union) is a class bound. Whether another bound is an interface shows only in the signature, so each bound before the first
+     * one erased to `Object` is tried as the class bound, and a later bound missing from the signature is a class bound it drops.
+     */
+    private fun boundsMatchJvmSignature(bounds: List<KtTypeReference>, jvmBounds: List<PsiType>): Boolean {
+        val firstErasedIndex = bounds.indexOfFirst { it.isErasedToObject() }
+        if (firstErasedIndex < 0) {
+            return bounds.size == jvmBounds.size &&
+                    bounds.zip(jvmBounds).all { [bound, jvmBound] -> areTypesTheSame(bound, jvmBound, false) }
+        }
+
+        // The bounds before `firstDroppableIndex` are interface bounds, and a later one is an interface bound or a dropped class bound
+        fun otherBoundsMatch(classBoundIndex: Int, otherJvmBounds: List<PsiType>, firstDroppableIndex: Int): Boolean {
+            var jvmIndex = 0
+            for ([index, bound] in bounds.withIndex()) {
+                if (index == classBoundIndex || bound.isErasedToObject()) continue
+                if (jvmIndex < otherJvmBounds.size && areTypesTheSame(bound, otherJvmBounds[jvmIndex], false)) {
+                    jvmIndex++
+                } else if (index < firstDroppableIndex) {
                     return false
                 }
             }
+            return jvmIndex == otherJvmBounds.size
         }
-        return true
+
+        // `Object` is the class bound
+        val jvmClassBound = jvmBounds.firstOrNull()
+        if (jvmClassBound == null) {
+            if (otherBoundsMatch(classBoundIndex = -1, otherJvmBounds = emptyList(), firstDroppableIndex = firstErasedIndex)) return true
+        } else if (jvmClassBound.canonicalText == CommonClassNames.JAVA_LANG_OBJECT) {
+            val otherJvmBounds = jvmBounds.drop(1)
+            if (otherJvmBounds.isNotEmpty() && otherBoundsMatch(-1, otherJvmBounds, firstErasedIndex)) return true
+        }
+
+        // A bound before the first one erased to `Object` is the class bound
+        if (jvmClassBound == null) return false
+        return (0 until firstErasedIndex).any { classBoundIndex ->
+            areTypesTheSame(bounds[classBoundIndex], jvmClassBound, false) &&
+                    otherBoundsMatch(classBoundIndex, jvmBounds.drop(1), firstDroppableIndex = classBoundIndex)
+        }
     }
 
     /**
@@ -481,6 +548,10 @@ class KotlinDeclarationInCompiledFileSearcher {
     }
 }
 
+private fun KtTypeReference.isErasedToObject(): Boolean =
+    getQualifiedName(typeElement, isSuspend = false) == StandardNames.FqNames.any.asString()
+
+@OptIn(KtExperimentalApi::class)
 private fun getQualifiedName(typeElement: KtTypeElement?, isSuspend: Boolean): String? {
     val referencedName = when (typeElement) {
         is KtUserType -> getQualifiedName(typeElement)
@@ -494,6 +565,7 @@ private fun getQualifiedName(typeElement: KtTypeElement?, isSuspend: Boolean): S
             }
         }
         is KtNullableType -> getQualifiedName(typeElement.unwrapNullability(), isSuspend)
+        is KtUnionType -> StandardNames.FqNames.any.asString()
         else -> null
     }
     return referencedName
@@ -502,4 +574,177 @@ private fun getQualifiedName(typeElement: KtTypeElement?, isSuspend: Boolean): S
 private fun getQualifiedName(userType: KtUserType): String? {
     val qualifier = userType.qualifier ?: return userType.referencedName
     return getQualifiedName(qualifier) + "." + userType.referencedName
+}
+
+/**
+ * The JVM erasure of a Kotlin type: [name] as a Java type name, as in `int`, `java.lang.String[]` or `java.util.List`.
+ * It is [isExact] unless the type is a class that isn't mapped to a Java type, which may be a value class, so the JVM signature
+ * may have its underlying type instead.
+ */
+private class JvmErasure(val name: String, val isExact: Boolean)
+
+private val VALUE_CLASSES_OF_THE_STANDARD_LIBRARY = setOf("kotlin.UByte", "kotlin.UShort", "kotlin.UInt", "kotlin.ULong", "kotlin.Result")
+
+/**
+ * The erasure of the JVM return type of this function, as `MethodSignatureMapper.mapReturnType` writes it, if it can be told from
+ * the declaration.
+ */
+private fun KtNamedFunction.jvmReturnTypeErasure(): JvmErasure? {
+    // A suspend function returns `Object` (`AddContinuationLowering`)
+    if (hasModifier(KtTokens.SUSPEND_KEYWORD)) return JvmErasure(CommonClassNames.JAVA_LANG_OBJECT, isExact = true)
+    val containingClassOrObject = containingClassOrObject
+    // The methods of an annotation class map `KClass` to `Class`
+    if ((containingClassOrObject as? KtClass)?.isAnnotation() == true) return null
+
+    val returnTypeReference = typeReference ?: return if (hasBlockBody()) JvmErasure(PsiTypes.voidType().name, isExact = true) else null
+    val erasure = jvmErasure(returnTypeReference, context = this, isGenericArgument = false) ?: return null
+    // An override returns the wrapper of a primitive type if a function it overrides returns a non-primitive type,
+    // and a decompiled member doesn't tell whether it overrides anything
+    if (containingClassOrObject != null && erasure.name in PRIMITIVE_TYPE_NAMES) return null
+    return erasure
+}
+
+private val PRIMITIVE_TYPE_NAMES: Set<String> = listOf(
+    PsiTypes.booleanType(), PsiTypes.byteType(), PsiTypes.charType(), PsiTypes.shortType(),
+    PsiTypes.intType(), PsiTypes.longType(), PsiTypes.floatType(), PsiTypes.doubleType(),
+).mapTo(hashSetOf()) { it.name }
+
+/**
+ * The JVM erasure of [typeReference], if it can be told from the reference alone. Type parameters are looked up from [context] outwards,
+ * and [visited] has the ones whose bounds are being erased: a type parameter bounded by itself has no known erasure.
+ */
+@OptIn(KtExperimentalApi::class)
+private fun jvmErasure(
+    typeReference: KtTypeReference,
+    context: KtElement,
+    isGenericArgument: Boolean,
+    visited: MutableSet<KtTypeParameter> = hashSetOf(),
+): JvmErasure? {
+    val typeElement = typeReference.typeElement ?: return null
+    val isNullable = typeElement is KtNullableType
+    return when (val type = typeElement.unwrapNullability()) {
+        is KtUnionType -> JvmErasure(CommonClassNames.JAVA_LANG_OBJECT, isExact = true)
+        is KtFunctionType -> {
+            val qualifiedName = getQualifiedName(type, typeReference.allModifierLists.any { it.hasSuspendModifier() }) ?: return null
+            JvmErasure(psiType(qualifiedName, typeReference).canonicalText, isExact = true)
+        }
+        is KtUserType -> {
+            if (type.qualifier == null) {
+                val name = type.referencedName ?: return null
+                findTypeParameter(name, context)?.let { [typeParameter, owner] ->
+                    return typeParameterErasure(typeParameter, owner, visited)
+                }
+            }
+            val qualifiedName = getQualifiedName(type) ?: return null
+            when (qualifiedName) {
+                StandardNames.FqNames.unit.asString() ->
+                    if (!isNullable && !isGenericArgument) JvmErasure(PsiTypes.voidType().name, isExact = true)
+                    else JvmErasure(qualifiedName, isExact = true)
+                StandardNames.FqNames.array.asString() -> {
+                    val argument = type.typeArguments.singleOrNull() ?: return null
+                    val componentType = argument.typeReference
+                    // The component of `Array<in T>` and `Array<*>` is `Object` (see `AbstractTypeMapper.mapArrayType`)
+                    val component = if (componentType == null || argument.projectionKind == KtProjectionKind.IN) {
+                        JvmErasure(CommonClassNames.JAVA_LANG_OBJECT, isExact = true)
+                    } else {
+                        jvmErasure(componentType, context, isGenericArgument = true, visited) ?: return null
+                    }
+                    JvmErasure(component.name + "[]", component.isExact)
+                }
+                in VALUE_CLASSES_OF_THE_STANDARD_LIBRARY -> null
+                else -> when (val psiType = psiType(qualifiedName, typeReference)) {
+                    is PsiPrimitiveType ->
+                        if (isNullable || isGenericArgument) JvmErasure(psiType.boxedTypeName ?: return null, isExact = true)
+                        else JvmErasure(psiType.name, isExact = true)
+                    is PsiArrayType -> JvmErasure(psiType.canonicalText, isExact = true)
+                    else -> {
+                        val isMapped = JavaToKotlinClassMap.mapKotlinToJava(FqNameUnsafe(qualifiedName)) != null
+                        JvmErasure(psiType.canonicalText.substringBefore('<'), isExact = isMapped)
+                    }
+                }
+            }
+        }
+        else -> null
+    }
+}
+
+/**
+ * The type parameter [name] that [context] or a declaration around it declares, with its declaration, or `null` if there is none.
+ */
+private fun findTypeParameter(name: String, context: KtElement): Pair<KtTypeParameter, KtTypeParameterListOwner>? {
+    var owner: PsiElement? = context
+    while (owner != null && owner !is KtFile) {
+        if (owner is KtTypeParameterListOwner) {
+            owner.typeParameters.firstOrNull { it.name == name }?.let { return it to owner }
+        }
+        owner = owner.parent
+    }
+    return null
+}
+
+/**
+ * A type parameter erases to its first bound if that is a class or there is only one bound, and to `Object` if it has none.
+ * Which of several bounds is the first class one isn't known from the references, unless the first bound is erased to `Object`.
+ * The bounds refer to the type parameters visible from [owner], the declaration of [typeParameter].
+ */
+private fun typeParameterErasure(
+    typeParameter: KtTypeParameter,
+    owner: KtTypeParameterListOwner,
+    visited: MutableSet<KtTypeParameter>,
+): JvmErasure? {
+    val bounds = buildList {
+        addIfNotNull(typeParameter.extendsBound)
+        owner.typeConstraints.filter { it.subjectTypeParameterName?.getReferencedName() == typeParameter.name }
+            .mapNotNullTo(this) { it.boundTypeReference }
+    }
+    val firstBound = bounds.firstOrNull() ?: return JvmErasure(CommonClassNames.JAVA_LANG_OBJECT, isExact = true)
+    if (firstBound.isErasedToObject()) return JvmErasure(CommonClassNames.JAVA_LANG_OBJECT, isExact = true)
+    if (bounds.size > 1 || !visited.add(typeParameter)) return null
+    val erasure = jvmErasure(firstBound, owner, isGenericArgument = false, visited)
+    visited.remove(typeParameter)
+    return when (erasure?.name) {
+        // A type parameter with a primitive bound erases to the primitive type where it isn't nullable, and to the wrapper where it is
+        in PRIMITIVE_TYPE_NAMES -> null
+        PsiTypes.voidType().name -> JvmErasure(StandardNames.FqNames.unit.asString(), isExact = true)
+        else -> erasure
+    }
+}
+
+/**
+ * The JVM erasure of [type] in the signature of [scope], as in `int`, `java.lang.String[]` or `java.util.List`. Type parameters are
+ * looked up from [scope] outwards, and [visited] has the ones whose bounds are being erased: a cycle of bounds has no known erasure.
+ */
+private fun jvmErasure(
+    type: PsiType,
+    scope: PsiTypeParameterListOwner,
+    visited: MutableSet<PsiTypeParameter> = hashSetOf(),
+): String? = when (type) {
+    is PsiPrimitiveType -> type.name
+    is PsiArrayType -> jvmErasure(type.componentType, scope, visited)?.let { "$it[]" }
+    is PsiClassType -> {
+        val name = type.canonicalText.substringBefore('<')
+        val typeParameter = if ('.' in name) null else findTypeParameter(name, scope)
+        when {
+            typeParameter == null -> name
+            !visited.add(typeParameter) -> null
+            else -> {
+                // The bounds refer to the type parameters visible from the declaration of the type parameter
+                val bound = typeParameter.extendsListTypes.firstOrNull()
+                val boundScope = typeParameter.owner ?: scope
+                (if (bound == null) CommonClassNames.JAVA_LANG_OBJECT else jvmErasure(bound, boundScope, visited))
+                    .also { visited.remove(typeParameter) }
+            }
+        }
+    }
+    else -> null
+}
+
+private fun findTypeParameter(name: String, scope: PsiTypeParameterListOwner): PsiTypeParameter? {
+    scope.typeParameters.firstOrNull { it.name == name }?.let { return it }
+    var containingClass = if (scope is PsiClass && scope.hasModifierProperty(PsiModifier.STATIC)) null else scope.containingClass
+    while (containingClass != null) {
+        containingClass.typeParameters.firstOrNull { it.name == name }?.let { return it }
+        containingClass = if (containingClass.hasModifierProperty(PsiModifier.STATIC)) null else containingClass.containingClass
+    }
+    return null
 }
