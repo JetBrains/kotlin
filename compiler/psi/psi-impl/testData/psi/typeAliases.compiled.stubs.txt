@@ -228,7 +228,7 @@ TypeAliases.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=ta]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: test.Outer.Inner.TA<kotlin.Boolean>
+                  abbreviatedType: test.Outer.Inner.TA<kotlin.Boolean, kotlin.Int, kotlin.String, kotlin.Double>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]

@@ -953,7 +953,7 @@ internal class StubBasedFirMemberDeserializer(
     }.also { valueParameter ->
         val parameterStub: KotlinParameterStubImpl = parameter.compiledStub
         parameterStub.equalityBoundType?.let { typeBean ->
-            valueParameter.equalityBoundType = c.typeDeserializer.type(typeBean)
+            valueParameter.equalityBoundType = c.typeDeserializer.type(typeBean, parameter)
         }
     }
 

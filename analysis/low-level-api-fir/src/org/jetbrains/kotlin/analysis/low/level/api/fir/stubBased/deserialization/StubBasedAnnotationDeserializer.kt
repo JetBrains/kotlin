@@ -147,7 +147,10 @@ internal class StubBasedAnnotationDeserializer(private val session: FirSession) 
         )
     }
 
-    private fun deserializeAnnotation(
+    /**
+     * Builds the annotation [classId] with [valueArguments], with [ktAnnotation] as the source of the annotation and its arguments.
+     */
+    fun deserializeAnnotation(
         ktAnnotation: PsiElement,
         classId: ClassId,
         valueArguments: Map<Name, ConstantValue<*>>?,
