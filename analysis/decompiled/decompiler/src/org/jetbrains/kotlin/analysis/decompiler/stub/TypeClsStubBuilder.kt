@@ -708,7 +708,8 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
             val upperBoundProtos = proto.upperBounds(c.typeTable)
             if (upperBoundProtos.isNotEmpty()) {
                 val upperBound = upperBoundProtos.first()
-                if (!upperBound.isDefaultUpperBound()) {
+                // A default bound is written only if it is explicit, which it is if more bounds follow it or it is annotated
+                if (!upperBound.isDefaultUpperBound() || upperBoundProtos.size > 1) {
                     createTypeReferenceStub(typeParameterStub, upperBound)
                 }
                 protosForTypeConstraintList.addAll(upperBoundProtos.drop(1).map { Pair(name, it) })
@@ -822,7 +823,8 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
         return this.hasClassName() &&
                 c.nameResolver.getClassId(className).let { StandardNames.FqNames.any == it.asSingleFqName().toUnsafe() } &&
                 this.nullable &&
-                richErrors(c.typeTable).isEmpty()
+                richErrors(c.typeTable).isEmpty() &&
+                c.components.annotationLoader.loadTypeAnnotations(this, c.nameResolver).isEmpty()
     }
 
     fun createContextReceiverStubs(parent: StubElement<*>, contextReceiverTypes: List<Type>) {
