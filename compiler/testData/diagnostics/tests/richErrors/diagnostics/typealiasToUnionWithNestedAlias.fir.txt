@@ -1,0 +1,10 @@
+FILE: typealiasToUnionWithNestedAlias.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final typealias KA = R|kotlin/String|
+    public final typealias M = R|union(primary=kotlin/collections/Map<{KA=} kotlin/String, kotlin/Int>, errors=E1)|
+    public final typealias N = R|kotlin/collections/Map<KA, kotlin/Int>|
