@@ -61,12 +61,13 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.ParameterizedSuspendFunct
     origin: Facade(className=test/ParameterizedSuspendFunctionTypeKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
     TYPE_REFERENCE
-      MODIFIER_LIST[suspend]
       USER_TYPE
         abbreviatedType: test.MySuspendConsumer<STAR>
         USER_TYPE
-          REFERENCE_EXPRESSION[referencedName=kotlin]
-        REFERENCE_EXPRESSION[referencedName=Function2]
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=kotlin]
+          REFERENCE_EXPRESSION[referencedName=coroutines]
+        REFERENCE_EXPRESSION[referencedName=SuspendFunction1]
           isClassRef: true
         TYPE_ARGUMENT_LIST
           TYPE_PROJECTION[projectionKind=STAR]
@@ -74,27 +75,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.ParameterizedSuspendFunct
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION[referencedName=kotlin]
-                  REFERENCE_EXPRESSION[referencedName=coroutines]
-                REFERENCE_EXPRESSION[referencedName=Continuation]
+                  REFERENCE_EXPRESSION[referencedName=kotlin]
+                REFERENCE_EXPRESSION[referencedName=Unit]
                   isClassRef: true
-                TYPE_ARGUMENT_LIST
-                  TYPE_PROJECTION[projectionKind=NONE]
-                    TYPE_REFERENCE
-                      USER_TYPE
-                        USER_TYPE
-                          REFERENCE_EXPRESSION[referencedName=kotlin]
-                        REFERENCE_EXPRESSION[referencedName=Unit]
-                          isClassRef: true
-          TYPE_PROJECTION[projectionKind=NONE]
-            TYPE_REFERENCE
-              NULLABLE_TYPE
-                USER_TYPE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION[referencedName=kotlin]
-                  REFERENCE_EXPRESSION[referencedName=Any]
-                    isClassRef: true
     PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
       MODIFIER_LIST[public final]
       VALUE_PARAMETER_LIST

@@ -59,7 +59,7 @@ public interface AliasUsages {
 
     public abstract fun annotatedAlias(): @test.Ann (@test.Ann kotlin.String | test.Foo) /* from: test.AnnotatedRes */
 
-    public abstract fun starSuspendInAliasArgument(l: kotlin.collections.List<suspend kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> /* from: test.L<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> */): kotlin.Unit
+    public abstract fun starSuspendInAliasArgument(l: kotlin.collections.List<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> /* from: test.L<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> */): kotlin.Unit
 }
 FIR element: FirRegularClassImpl
 
@@ -117,7 +117,7 @@ public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] in
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun res([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<kotlin/String>=} union(primary=kotlin/collections/List<kotlin/String>, errors=test/Foo)|): R|{test/Res<{test/S=} kotlin/String>=} union(primary=kotlin/collections/List<{test/S=} kotlin/String>, errors=test/Foo)|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun starSuspendInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<suspend (*) -> kotlin/Unit>=} kotlin/collections/List<(*, kotlin/coroutines/Continuation<kotlin/Unit>) -> kotlin/Any?>|): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun starSuspendInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<suspend (*) -> kotlin/Unit>=} kotlin/collections/List<suspend (*) -> kotlin/Unit>|): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun suspendInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<suspend () -> kotlin/Unit>=} kotlin/collections/List<suspend () -> kotlin/Unit>|): R|kotlin/Unit|
 
