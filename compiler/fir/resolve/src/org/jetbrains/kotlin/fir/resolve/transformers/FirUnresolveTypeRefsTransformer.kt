@@ -7,6 +7,9 @@ package org.jetbrains.kotlin.fir.resolve.transformers
 
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.builder.buildFunctionTypeParameter
+import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
+import org.jetbrains.kotlin.fir.expressions.FirErrorAnnotationCall
+import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.resolve.TypeResolutionConfiguration
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.*
@@ -49,6 +52,24 @@ internal class FirReResolveTypeRefsTransformer(
         val copy = (delegatedTypeRef as? FirUnresolvedTypeRef)?.copyNode() ?: delegatedTypeRef.copyWithUnresolvedTypeRefs()
         return resolver.transformTypeRef(copy, data)
     }
+
+    /**
+     * Leaves the arguments and the callee of an annotation call to ANNOTATION_ARGUMENTS, as [FirSpecificTypeResolverTransformer] does.
+     */
+    // A resolved type ref keeps the annotations of its type, so an annotation call can be reached again from its own type ref
+    private val visitedAnnotationCalls = hashSetOf<FirAnnotationCall>()
+
+    override fun transformAnnotationCall(annotationCall: FirAnnotationCall, data: TypeResolutionConfiguration): FirStatement {
+        if (!visitedAnnotationCalls.add(annotationCall)) return annotationCall
+        annotationCall.transformAnnotationTypeRef(this, data)
+        annotationCall.transformTypeArguments(this, data)
+        return annotationCall
+    }
+
+    override fun transformErrorAnnotationCall(
+        errorAnnotationCall: FirErrorAnnotationCall,
+        data: TypeResolutionConfiguration,
+    ): FirStatement = transformAnnotationCall(errorAnnotationCall, data)
 }
 
 /**

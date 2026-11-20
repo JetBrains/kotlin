@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.diagnostics.ConeUnexpectedTypeArgumentsError
+import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
+import org.jetbrains.kotlin.fir.expressions.FirErrorAnnotationCall
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.resolve.*
@@ -319,6 +321,22 @@ class FirSpecificTypeResolverTransformer(
             )
         )
     }
+
+    /**
+     * Leaves the arguments and the callee of an annotation call to ANNOTATION_ARGUMENTS, which replaces them, as
+     * [FirTypeResolveTransformer] does for declaration annotations. In the Analysis API, writing them back here could undo that
+     * replacement.
+     */
+    override fun transformAnnotationCall(annotationCall: FirAnnotationCall, data: TypeResolutionConfiguration): FirStatement {
+        annotationCall.transformAnnotationTypeRef(this, data)
+        annotationCall.transformTypeArguments(this, data)
+        return annotationCall
+    }
+
+    override fun transformErrorAnnotationCall(
+        errorAnnotationCall: FirErrorAnnotationCall,
+        data: TypeResolutionConfiguration,
+    ): FirStatement = transformAnnotationCall(errorAnnotationCall, data)
 
     override fun transformImplicitTypeRef(implicitTypeRef: FirImplicitTypeRef, data: TypeResolutionConfiguration): FirTypeRef {
         return implicitTypeRef
