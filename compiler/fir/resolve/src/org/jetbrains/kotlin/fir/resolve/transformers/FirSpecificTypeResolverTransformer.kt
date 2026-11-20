@@ -37,6 +37,7 @@ class FirSpecificTypeResolverTransformer(
     private val resolveDeprecations: Boolean = true,
     private val supertypeSupplier: SupertypeSupplier = SupertypeSupplier.Default,
     private val expandTypeAliases: Boolean,
+    private val expandUnionComponents: Boolean = expandTypeAliases,
 ) : FirAbstractTreeTransformer<TypeResolutionConfiguration>(phase = FirResolvePhase.SUPER_TYPES) {
     private val typeResolver get() = session.typeResolver
 
@@ -73,7 +74,8 @@ class FirSpecificTypeResolverTransformer(
         withBareTypes(allowed = false) {
             typeRef.transformChildren(this, data)
         }
-        (val resolvedType = type, val diagnostic, val resolvedSymbolOrigin) = resolveType(typeRef, data, expandTypeAliases)
+        (val resolvedType = type, val diagnostic, val resolvedSymbolOrigin) =
+            resolveType(typeRef, data, expandTypeAliases, expandUnionComponents)
         return transformType(typeRef, resolvedType, diagnostic, data, resolvedSymbolOrigin)
     }
 
@@ -111,6 +113,7 @@ class FirSpecificTypeResolverTransformer(
         typeRef: FirTypeRef,
         configuration: TypeResolutionConfiguration,
         expandTypeAliases: Boolean = true,
+        expandUnionComponents: Boolean = expandTypeAliases,
     ): FirTypeResolutionResult {
         return typeResolver.resolveType(
             typeRef,
@@ -120,6 +123,7 @@ class FirSpecificTypeResolverTransformer(
             resolveDeprecations,
             supertypeSupplier,
             expandTypeAliases,
+            expandUnionComponents,
         )
     }
 
