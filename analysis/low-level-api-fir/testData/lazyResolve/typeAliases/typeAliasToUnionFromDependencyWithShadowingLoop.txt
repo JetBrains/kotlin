@@ -182,8 +182,8 @@ SUPER_TYPES:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -227,8 +227,8 @@ TYPES:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -272,8 +272,8 @@ STATUS:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -317,8 +317,8 @@ EXPECT_ACTUAL_MATCHING:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -362,8 +362,8 @@ CONTRACTS:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -407,8 +407,8 @@ IMPLICIT_TYPES_BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -452,8 +452,8 @@ CONSTANT_EVALUATION:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -497,8 +497,8 @@ ANNOTATION_ARGUMENTS:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 
@@ -542,8 +542,8 @@ BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] lib.kt
     public abstract [ResolvedTo(STATUS)] interface I<[ResolvedTo(STATUS)] T> : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
-        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|p/Tag<T>| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Tag<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(SUPER_TYPES)] T>(): R|p/Tag<T>| {
             LAZY_super<R|kotlin/Any|>
         }
 

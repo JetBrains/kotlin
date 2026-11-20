@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.fir.declarations.FirTypeAlias
 import org.jetbrains.kotlin.fir.declarations.getStringArgument
 import org.jetbrains.kotlin.fir.declarations.utils.expandedClassLikeType
 import org.jetbrains.kotlin.fir.expressions.*
@@ -52,12 +53,16 @@ fun FirTypeRef.resolvedTypeFromPrototype(
 /**
  * [shouldExpandTypeAliases] should be set to `false` if this function is called during deserialization of some binary declaration
  * For details see KT-57876
+ *
+ * [expansionForTypeAlias] expands a type alias of an annotation class while its declaration may not be resolved yet, see
+ * [expandedAnnotationClassId].
  */
 fun List<FirAnnotation>.computeTypeAttributes(
     session: FirSession,
     predefined: List<ConeAttribute<*>> = emptyList(),
     allowExtensionFunctionType: Boolean = true,
-    shouldExpandTypeAliases: Boolean
+    shouldExpandTypeAliases: Boolean,
+    expansionForTypeAlias: ((FirTypeAlias) -> ConeSimpleKotlinType?)? = null,
 ): ConeAttributes {
     if (this.isEmpty()) {
         if (predefined.isEmpty()) return ConeAttributes.Empty
@@ -68,9 +73,10 @@ fun List<FirAnnotation>.computeTypeAttributes(
     attributes += predefined
     val customAnnotations = mutableListOf<FirAnnotation>()
     for (annotation in this) {
-        val classId = when (shouldExpandTypeAliases) {
-            true -> annotation.tryExpandClassId(session)
-            false -> annotation.resolvedType.classId
+        val classId = when {
+            !shouldExpandTypeAliases -> annotation.resolvedType.classId
+            expansionForTypeAlias != null -> annotation.expandedAnnotationClassId(session, expansionForTypeAlias)
+            else -> annotation.tryExpandClassId(session)
         }
         when (classId) {
             CompilerConeAttributes.Exact.ANNOTATION_CLASS_ID -> attributes += CompilerConeAttributes.Exact
@@ -118,6 +124,27 @@ fun List<FirAnnotation>.computeTypeAttributes(
     }
 
     return ConeAttributes.create(attributes)
+}
+
+/**
+ * Returns the class ID of [this] annotation, with its type aliases expanded by [expansionForTypeAlias].
+ *
+ * Unlike [fullyExpandedType], it doesn't cache the expansion in the type, as [expansionForTypeAlias] may not know an expansion yet.
+ */
+fun FirAnnotation.expandedAnnotationClassId(
+    session: FirSession,
+    expansionForTypeAlias: (FirTypeAlias) -> ConeSimpleKotlinType?,
+): ClassId? {
+    var type: ConeClassLikeType = unexpandedConeClassLikeType ?: return null
+    var expandedTypeAliases: MutableSet<ClassId>? = null
+    while (true) {
+        val expansion = type.directExpansionType(session) { expansionForTypeAlias(it) ?: it.expandedClassLikeType } as? ConeClassLikeType
+            ?: return type.classId
+        // Mutually recursive type aliases
+        if (expandedTypeAliases == null) expandedTypeAliases = hashSetOf()
+        if (!expandedTypeAliases.add(type.lookupTag.classId)) return type.classId
+        type = expansion
+    }
 }
 
 private fun FirAnnotation.tryExpandClassId(session: FirSession): ClassId? {

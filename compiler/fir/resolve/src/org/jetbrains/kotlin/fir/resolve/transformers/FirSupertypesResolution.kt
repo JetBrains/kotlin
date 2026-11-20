@@ -370,14 +370,14 @@ open class FirSupertypeResolverVisitor(
         supertypeRefs: List<FirTypeRef>,
         resolveRecursively: Boolean,
     ): List<FirResolvedTypeRef> {
-        val typesWithUnions = mutableListOf<ConeKotlinType>()
+        val typesResolvedAgainInLoopCheck = mutableListOf<ConeKotlinType>()
         return resolveSpecificClassLikeSupertypes(classLikeDeclaration) { transformer, configuration ->
             supertypeRefs.mapTo(mutableListOf()) {
                 val superTypeRef = it.transform<FirTypeRef, TypeResolutionConfiguration>(transformer, configuration)
                 val coneType = superTypeRef.coneType.unwrapToSimpleTypeUsingLowerBound()
                 val typealiasSymbol = coneType.toTypeAliasSymbol(session)
-                if (resolveRecursively && superTypeRef.coneType.hasUnionType()) {
-                    typesWithUnions += superTypeRef.coneType
+                if (resolveRecursively && superTypeRef.coneType.isResolvedAgainInLoopCheck(session)) {
+                    typesResolvedAgainInLoopCheck += superTypeRef.coneType
                 } else if (resolveRecursively && typealiasSymbol != null) {
                     // Jump to typealiases in supertypes of class-like types.
                     // We need to make sure that by the time we want to fully expand typealiases in supertypes
@@ -416,10 +416,10 @@ open class FirSupertypeResolverVisitor(
                 }
             }
         }.also {
-            // The loop check resolves a union again once the type aliases of its components are analyzed,
-            // so jump to all nested typealiases, as for a typealias expansion.
+            // The loop check resolves such a type again once its type aliases are analyzed, the components of its unions
+            // and the ones its annotations are written through, so jump to all nested typealiases, as for a typealias expansion.
             // The jump waits for the supertypes to be stored, as a nested typealias needs them for its scope.
-            for (type in typesWithUnions) {
+            for (type in typesResolvedAgainInLoopCheck) {
                 visitNestedTypeAliases(type)
             }
         }
@@ -501,10 +501,11 @@ open class FirSupertypeResolverVisitor(
 
     private fun visitNestedTypeAliases(type: ConeTypeProjection, visitedAnnotations: MutableSet<FirAnnotation> = hashSetOf()) {
         val lowerBound = type.type?.lowerBoundIfFlexible() ?: return
-        // A union component may also be written in the type arguments of a type annotation, as in `@Tag<E | TA> Int | E`
+        // A type annotation may be written through a type alias, and a union component may be written in its type arguments,
+        // as in `@Tag<E | TA> Int | E`
         for (annotation in lowerBound.customAnnotations) {
             if (!visitedAnnotations.add(annotation)) continue
-            annotation.annotationTypeRef.coneTypeOrNull?.typeArguments?.forEach { visitNestedTypeAliases(it, visitedAnnotations) }
+            annotation.annotationTypeRef.coneTypeOrNull?.let { visitNestedTypeAliases(it, visitedAnnotations) }
         }
         if (lowerBound is ConeUnionType) {
             lowerBound.forEachUnionComponentOrSelf { visitNestedTypeAliases(it, visitedAnnotations) }
@@ -1000,7 +1001,7 @@ open class SupertypeComputationSession {
                         // The loop error stays, even if this search doesn't find the loop
                         storedSupertypeRef
                     } else {
-                        val typeRefToResolveAgain = if (supertypeRef.coneType.hasUnionType()) {
+                        val typeRefToResolveAgain = if (supertypeRef.coneType.isResolvedAgainInLoopCheck(session)) {
                             typeRefToResolveAgain(classLikeDeclaration, index, session)
                         } else null
                         if (typeRefToResolveAgain != null) {
@@ -1086,12 +1087,15 @@ open class SupertypeComputationSession {
      */
     private fun typeRefToResolveAgain(classLikeDeclaration: FirClassLikeDeclaration, index: Int, session: FirSession): FirTypeRef? {
         if (classLikeDeclaration.moduleData.session != session) return null
-        return originalSupertypeRef(classLikeDeclaration, index).takeUnless { it is FirResolvedTypeRef }
+        return originalSupertypeRef(classLikeDeclaration, index)?.takeUnless { it is FirResolvedTypeRef }
     }
 
-    private fun originalSupertypeRef(classLikeDeclaration: FirClassLikeDeclaration, index: Int): FirTypeRef = when (classLikeDeclaration) {
+    /**
+     * Supertypes from plugins follow the declared ones and have no type ref of their own to resolve again.
+     */
+    private fun originalSupertypeRef(classLikeDeclaration: FirClassLikeDeclaration, index: Int): FirTypeRef? = when (classLikeDeclaration) {
         is FirTypeAlias -> classLikeDeclaration.expandedTypeRef
-        is FirClass -> classLikeDeclaration.superTypeRefs[index]
+        is FirClass -> classLikeDeclaration.superTypeRefs.getOrNull(index)
     }
 
     private fun resolveSupertypeAgain(
@@ -1100,8 +1104,9 @@ open class SupertypeComputationSession {
         supertypeResolver: FirSupertypeResolverVisitor,
     ): FirResolvedTypeRef {
         // During the first resolution round, referenced type aliases might not have been resolved yet,
-        // so unions like `A | B` were optimistically resolved as `Nothing | A | B`.
-        // Now, `A` is expandable, and we know if it's actually bounded by `RichError` so we can rerun type resolution.
+        // so unions like `A | B` were optimistically resolved as `Nothing | A | B`, and an annotation written through
+        // a type alias got no type attributes or function kind.
+        // Now, the type aliases are expandable, so we can rerun type resolution.
         return supertypeResolver.useSpecificTypeResolverOn(
             classLikeDeclaration,
             expandUnionComponents = true,
@@ -1259,15 +1264,22 @@ private fun ConeKotlinType.forEachTypeAliasToResolveFirst(
 }
 
 /**
- * Whether [this] type has a union type, also in the type arguments of its type annotations.
+ * Whether the loop check of SUPER_TYPES resolves [this] type again, once the type aliases it refers to are analyzed:
+ * if it has a union type, or a type annotation through a type alias, whose type attributes or function kind come from the
+ * expansion, also in the type arguments of its type annotations.
  */
-private fun ConeKotlinType.hasUnionType(visitedAnnotations: MutableSet<FirAnnotation> = hashSetOf()): Boolean {
+private fun ConeKotlinType.isResolvedAgainInLoopCheck(
+    session: FirSession,
+    visitedAnnotations: MutableSet<FirAnnotation> = hashSetOf(),
+): Boolean {
     // Not `contains`, which skips the types equal to the visited ones, while type equality ignores type annotations
     forEachType { type ->
-        val hasUnionType = type is ConeUnionType || type.customAnnotations.any {
-            visitedAnnotations.add(it) && it.annotationTypeRef.coneTypeOrNull?.hasUnionType(visitedAnnotations) == true
+        val isResolvedAgain = type is ConeUnionType || type.customAnnotations.any {
+            if (!visitedAnnotations.add(it)) return@any false
+            val annotationType = it.annotationTypeRef.coneTypeOrNull ?: return@any false
+            annotationType.toTypeAliasSymbol(session) != null || annotationType.isResolvedAgainInLoopCheck(session, visitedAnnotations)
         }
-        if (hasUnionType) return true
+        if (isResolvedAgain) return true
     }
     return false
 }

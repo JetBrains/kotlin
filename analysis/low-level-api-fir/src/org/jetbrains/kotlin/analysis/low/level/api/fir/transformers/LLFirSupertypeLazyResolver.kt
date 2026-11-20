@@ -234,10 +234,11 @@ private class LLFirSuperTypeTargetResolver(
             type.toSymbol(session)?.let(::crawlSupertype)
         }
 
-        // A union component may also be written in the type arguments of a type annotation, as in `@Tag<E | TA> Int | E`
+        // A type annotation may be written through a type alias, and a union component may be written in its type arguments,
+        // as in `@Tag<E | TA> Int | E`
         for (annotation in type.customAnnotations) {
             if (!visitedAnnotations.add(annotation)) continue
-            annotation.annotationTypeRef.coneTypeOrNull?.typeArguments?.forEach { it.type?.let(::crawlSupertype) }
+            annotation.annotationTypeRef.coneTypeOrNull?.let(::crawlSupertype)
         }
 
         if (type is ConeClassLikeType) {

@@ -38,6 +38,14 @@ abstract class FirFunctionTypeKindService : FirSessionComponent {
     abstract fun extractSingleSpecialKindForFunction(functionSymbol: FirFunctionSymbol<*>): FunctionTypeKind?
     abstract fun extractAllSpecialKindsForFunction(functionSymbol: FirFunctionSymbol<*>): List<FunctionTypeKind>
     abstract fun extractAllSpecialKindsForFunctionTypeRef(typeRef: FirFunctionTypeRef): List<FunctionTypeKind>
+
+    /**
+     * Like [extractAllSpecialKindsForFunctionTypeRef], with the class IDs of the annotations of [typeRef] given by [annotationClassId].
+     */
+    abstract fun extractAllSpecialKindsForFunctionTypeRef(
+        typeRef: FirFunctionTypeRef,
+        annotationClassId: (FirAnnotation) -> ClassId?,
+    ): List<FunctionTypeKind>
     abstract fun extractSingleExtensionKindForDeserializedConeType(classId: ClassId, annotations: List<FirAnnotation>): FunctionTypeKind?
 }
 

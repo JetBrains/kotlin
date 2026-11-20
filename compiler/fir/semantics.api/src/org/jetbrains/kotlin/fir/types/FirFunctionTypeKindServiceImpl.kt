@@ -73,7 +73,14 @@ class FirFunctionTypeKindServiceImpl(private val session: FirSession) : FirFunct
     }
 
     override fun extractAllSpecialKindsForFunctionTypeRef(typeRef: FirFunctionTypeRef): List<FunctionTypeKind> {
-        return extractSpecialKindsImpl(typeRef, { isSuspend }, { annotations.mapNotNull { it.toAnnotationClassId(session) } })
+        return extractAllSpecialKindsForFunctionTypeRef(typeRef) { it.toAnnotationClassId(session) }
+    }
+
+    override fun extractAllSpecialKindsForFunctionTypeRef(
+        typeRef: FirFunctionTypeRef,
+        annotationClassId: (FirAnnotation) -> ClassId?,
+    ): List<FunctionTypeKind> {
+        return extractSpecialKindsImpl(typeRef, { isSuspend }, { annotations.mapNotNull(annotationClassId) })
     }
 
     override fun extractSingleExtensionKindForDeserializedConeType(

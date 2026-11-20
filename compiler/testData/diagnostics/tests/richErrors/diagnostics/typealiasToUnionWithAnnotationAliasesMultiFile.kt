@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
-// MUTE_LL_FIR: KT-91920, KT-91352 the attributes of annotation aliases depend on whether the alias is already resolved
 // FILE: a.kt
 error class E1
 
@@ -9,8 +8,8 @@ typealias Sink<T> = (@UV T) -> String | E1
 typealias PlainSink<T> = (@UV T) -> String
 
 interface Variance<out T> {
-    fun sink(): Sink<<!TYPE_VARIANCE_CONFLICT_IN_EXPANDED_TYPE!>T<!>>
-    fun plainSink(): PlainSink<<!TYPE_VARIANCE_CONFLICT_IN_EXPANDED_TYPE!>T<!>>
+    fun sink(): Sink<T>
+    fun plainSink(): PlainSink<T>
 }
 
 typealias ExtensionUnion = @Ext Function1<String, Unit> | E1
@@ -25,7 +24,7 @@ typealias Both<T> = Two<Cov<T>, Contra<@RepeatedUV T>>
 typealias ExtensionPair = Two<Function1<String, Unit>, @RepeatedExt Function1<String, Unit>>
 
 interface RepeatedVariance<out T> {
-    fun both(): <!TYPE_VARIANCE_CONFLICT_ERROR!>Both<T><!>
+    fun both(): Both<T>
 }
 
 // FILE: b.kt

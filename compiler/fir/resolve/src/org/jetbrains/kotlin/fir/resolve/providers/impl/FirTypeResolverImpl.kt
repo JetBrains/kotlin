@@ -238,7 +238,8 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
         result: TypeResolutionResult,
         areBareTypesAllowed: Boolean,
         configuration: TypeResolutionConfiguration,
-        isOperandOfIsOperator: Boolean
+        isOperandOfIsOperator: Boolean,
+        supertypeSupplier: SupertypeSupplier,
     ): ConeKotlinType {
         val [symbol, substitutor] = when (result) {
             is TypeResolutionResult.Resolved -> {
@@ -271,7 +272,11 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
             return ConeErrorType(
                 diagnostic,
                 typeArguments = resultingArguments,
-                attributes = typeRef.annotations.computeTypeAttributes(session, shouldExpandTypeAliases = true),
+                attributes = typeRef.annotations.computeTypeAttributes(
+                    session,
+                    shouldExpandTypeAliases = true,
+                    expansionForTypeAlias = supertypeSupplier.annotationTypeAliasExpansion(),
+                ),
                 nullable = typeRef.isMarkedNullable,
             )
         }
@@ -283,6 +288,7 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                 session,
                 shouldExpandTypeAliases = true,
                 allowExtensionFunctionType = (symbol.toLookupTag() as? ConeClassLikeLookupTag)?.isSomeFunctionType(session) == true,
+                expansionForTypeAlias = supertypeSupplier.annotationTypeAliasExpansion(),
             )
         ).also {
             val lookupTag = it.lookupTag
@@ -386,7 +392,8 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
         return diagnostic
     }
 
-    private fun createFunctionType(typeRef: FirFunctionTypeRef): FirTypeResolutionResult {
+    private fun createFunctionType(typeRef: FirFunctionTypeRef, supertypeSupplier: SupertypeSupplier): FirTypeResolutionResult {
+        val annotationTypeAliasExpansion = supertypeSupplier.annotationTypeAliasExpansion()
         val parameters =
             buildList {
                 typeRef.contextParameterTypeRefs.mapTo(this) { it.coneType }
@@ -394,7 +401,12 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                 typeRef.parameters.mapTo(this) { it.returnTypeRef.coneType.withParameterNameAnnotation(it) }
                 add(typeRef.returnTypeRef.coneType)
             }
-        val functionKinds = session.functionTypeService.extractAllSpecialKindsForFunctionTypeRef(typeRef)
+        val functionKinds = when (annotationTypeAliasExpansion) {
+            null -> session.functionTypeService.extractAllSpecialKindsForFunctionTypeRef(typeRef)
+            else -> session.functionTypeService.extractAllSpecialKindsForFunctionTypeRef(typeRef) {
+                it.expandedAnnotationClassId(session, annotationTypeAliasExpansion)
+            }
+        }
         var diagnostic: ConeDiagnostic? = null
         val kind = when (functionKinds.size) {
             0 -> FunctionTypeKind.Function
@@ -422,7 +434,8 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                     add(CompilerConeAttributes.ContextFunctionTypeParams(typeRef.contextParameterTypeRefs.size))
                 }
             },
-            shouldExpandTypeAliases = true
+            shouldExpandTypeAliases = true,
+            expansionForTypeAlias = annotationTypeAliasExpansion,
         )
         return FirTypeResolutionResult(
             ConeClassLikeTypeImpl(
@@ -616,6 +629,7 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                     areBareTypesAllowed,
                     configuration,
                     isOperandOfIsOperator,
+                    supertypeSupplier,
                 )
                 val potentiallyResolvedCandidate = result.resolvedCandidateOrNull()
                 val resolvedTypeSymbol = potentiallyResolvedCandidate?.symbol
@@ -635,11 +649,12 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                     potentiallyResolvedCandidate?.resolvedSymbolOrigin
                 )
             }
-            is FirFunctionTypeRef -> createFunctionType(typeRef)
+            is FirFunctionTypeRef -> createFunctionType(typeRef, supertypeSupplier)
             is FirDynamicTypeRef -> {
                 val attributes = typeRef.annotations.computeTypeAttributes(
                     session,
-                    shouldExpandTypeAliases = true
+                    shouldExpandTypeAliases = true,
+                    expansionForTypeAlias = supertypeSupplier.annotationTypeAliasExpansion(),
                 )
                 FirTypeResolutionResult(ConeDynamicType.create(session, attributes), diagnostic = null)
             }
@@ -681,6 +696,7 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                     session,
                     shouldExpandTypeAliases = true,
                     allowExtensionFunctionType = false,
+                    expansionForTypeAlias = supertypeSupplier.annotationTypeAliasExpansion(),
                 )
                 val unionType = ConeTypeUnifier.unify(primaryType, coneTypes, attributes, session.typeContext)
                 val diagnostic = (unionType as? ConeErrorType)?.diagnostic
@@ -707,6 +723,13 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
         val session = resolvedTypeSymbol.sessionForExpansionOrNull(expandNonLibraryTypeAlias) ?: return resolvedType
         return resolvedType.fullyExpandedType(session) { supertypeSupplier.expansionForTypeAlias(it, session) }
     }
+
+    /**
+     * The expansion of a type alias to an annotation class for the type attributes and the function kind of a type, from the
+     * [SupertypeSupplier] of SUPER_TYPES, where the declaration of the type alias may not be resolved yet.
+     */
+    private fun SupertypeSupplier.annotationTypeAliasExpansion(): ((FirTypeAlias) -> ConeSimpleKotlinType?)? =
+        if (this === SupertypeSupplier.Default) null else { typeAlias -> expansionForTypeAlias(typeAlias, session) }
 
     private fun FirTypeAliasSymbol.sessionForExpansionOrNull(expandNonLibraryTypeAlias: Boolean): FirSession? {
         // We can expand typealiases from dependencies right away, as it won't depend on us back,

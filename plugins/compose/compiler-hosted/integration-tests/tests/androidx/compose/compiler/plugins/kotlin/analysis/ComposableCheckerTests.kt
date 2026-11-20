@@ -181,10 +181,10 @@ class ComposableCheckerTests : AbstractComposeDiagnosticsTest() {
         """
         import androidx.compose.runtime.*
         typealias ComposableAlias = Composable
-        typealias Content = <!WRONG_ANNOTATION_TARGET!>@<!NOT_AN_ANNOTATION_CLASS!>ComposableAlias<!><!> () -> Unit
+        typealias Content = @ComposableAlias () -> Unit
         @Composable fun C() {}
         @Composable fun C2(content: Content) { content() }
-        fun NC(content: Content) { content() }
+        fun <!COMPOSABLE_EXPECTED!>NC<!>(content: Content) { <!COMPOSABLE_INVOCATION!>content<!>() }
     """
     )
 

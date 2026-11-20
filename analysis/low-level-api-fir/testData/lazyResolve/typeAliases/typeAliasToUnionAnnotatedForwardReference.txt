@@ -78,13 +78,13 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
         }
 
     }
-    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Ann : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Ann : R|kotlin/Annotation| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] constructor(): R|Ann| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
+    public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
     public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
@@ -96,13 +96,13 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
         }
 
     }
-    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Ann : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Ann : R|kotlin/Annotation| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] constructor(): R|Ann| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
+    public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
     public final [ResolvedTo(TYPES)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
@@ -114,13 +114,13 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
         }
 
     }
-    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Ann : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Ann : R|kotlin/Annotation| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] constructor(): R|Ann| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
+    public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
     public final [ResolvedTo(STATUS)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
@@ -132,13 +132,13 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
         }
 
     }
-    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Ann : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Ann : R|kotlin/Annotation| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] constructor(): R|Ann| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
+    public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
     public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
@@ -150,13 +150,13 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
         }
 
     }
-    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Ann : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Ann : R|kotlin/Annotation| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] constructor(): R|Ann| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
+    public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
     public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
@@ -168,13 +168,13 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
         }
 
     }
-    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Ann : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Ann : R|kotlin/Annotation| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] constructor(): R|Ann| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
+    public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
     public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
@@ -186,13 +186,13 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotatedForwardReference.kt
         }
 
     }
-    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Ann : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(SUPER_TYPES)] annotation class Ann : R|kotlin/Annotation| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] constructor(): R|Ann| {
             LAZY_super<R|kotlin/Any|>
         }
 
     }
-    public final [ResolvedTo(RAW_FIR)] typealias AnnAlias = Ann
+    public final [ResolvedTo(SUPER_TYPES)] typealias AnnAlias = R|Ann|
     public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
