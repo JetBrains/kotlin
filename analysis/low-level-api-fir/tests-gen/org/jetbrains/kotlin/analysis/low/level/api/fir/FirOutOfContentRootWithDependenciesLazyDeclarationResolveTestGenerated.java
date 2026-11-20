@@ -3120,6 +3120,12 @@ public class FirOutOfContentRootWithDependenciesLazyDeclarationResolveTestGenera
     }
 
     @Test
+    @TestMetadata("typeAliasFromDependencyWithShadowingInterfaceLoop.kt")
+    public void testTypeAliasFromDependencyWithShadowingInterfaceLoop() {
+      run("typeAliasFromDependencyWithShadowingInterfaceLoop.kt");
+    }
+
+    @Test
     @TestMetadata("typeAliasToUnionAnnotatedForwardReference.kt")
     public void testTypeAliasToUnionAnnotatedForwardReference() {
       run("typeAliasToUnionAnnotatedForwardReference.kt");
@@ -3135,6 +3141,18 @@ public class FirOutOfContentRootWithDependenciesLazyDeclarationResolveTestGenera
     @TestMetadata("typeAliasToUnionForwardReferenceNonError.kt")
     public void testTypeAliasToUnionForwardReferenceNonError() {
       run("typeAliasToUnionForwardReferenceNonError.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionFromDependencyWithShadowedErrorClass.kt")
+    public void testTypeAliasToUnionFromDependencyWithShadowedErrorClass() {
+      run("typeAliasToUnionFromDependencyWithShadowedErrorClass.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionFromDependencyWithShadowingLoop.kt")
+    public void testTypeAliasToUnionFromDependencyWithShadowingLoop() {
+      run("typeAliasToUnionFromDependencyWithShadowingLoop.kt");
     }
 
     @Test

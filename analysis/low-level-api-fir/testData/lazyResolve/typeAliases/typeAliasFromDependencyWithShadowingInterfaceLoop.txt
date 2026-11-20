@@ -1,0 +1,272 @@
+RAW_FIR:
+FILE: [ResolvedTo(RAW_FIR)] lib.kt
+    public final? [ResolvedTo(RAW_FIR)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(RAW_FIR)] typealias A = C
+
+FILE: [ResolvedTo(RAW_FIR)] main.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface C : I<E | A>, A {
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Entry : I<E | A> {
+    }
+
+IMPORTS:
+FILE: [ResolvedTo(RAW_FIR)] lib.kt
+    public final? [ResolvedTo(RAW_FIR)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(RAW_FIR)] typealias A = C
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface C : I<E | A>, A {
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Entry : I<E | A> {
+    }
+
+COMPILER_REQUIRED_ANNOTATIONS:
+FILE: [ResolvedTo(RAW_FIR)] lib.kt
+    public final? [ResolvedTo(RAW_FIR)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(RAW_FIR)] typealias A = C
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface C : I<E | A>, A {
+    }
+    public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] interface Entry : I<E | A> {
+    }
+
+COMPANION_GENERATION:
+FILE: [ResolvedTo(RAW_FIR)] lib.kt
+    public final? [ResolvedTo(RAW_FIR)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(RAW_FIR)] typealias A = C
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface C : I<E | A>, A {
+    }
+    public final? [ResolvedTo(COMPANION_GENERATION)] interface Entry : I<E | A> {
+    }
+
+SUPER_TYPES:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+TYPES:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public final? [ResolvedTo(TYPES)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+STATUS:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(STATUS)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+EXPECT_ACTUAL_MATCHING:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(EXPECT_ACTUAL_MATCHING)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+CONTRACTS:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(CONTRACTS)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+CONSTANT_EVALUATION:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(CONSTANT_EVALUATION)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+ANNOTATION_ARGUMENTS:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(ANNOTATION_ARGUMENTS)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] lib.kt
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|kotlin/Any| {
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface I<[ResolvedTo(SUPER_TYPES)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving p/A>
+
+FILE: [ResolvedTo(IMPORTS)] main.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|p/E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(SUPER_TYPES)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface Entry : R|p/I<ERROR CLASS: Loop in supertypes involving p/A>| {
+    }
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] main.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class E : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] constructor(): R|p/E| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface C : R|p/I<ERROR CLASS: Non-error component must appear first>|, <ERROR TYPE REF: Loop in supertypes involving p/C> {
+    }
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface Entry : R|p/I<ERROR CLASS: Non-error component must appear first>| {
+    }
