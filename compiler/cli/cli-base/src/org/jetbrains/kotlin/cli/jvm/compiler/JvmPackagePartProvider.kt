@@ -121,7 +121,7 @@ class JvmModuleMappings(
 
 private fun JvmClasspath.rootFilter(): (JavaRoot) -> Boolean {
     val matcher = JvmClasspathRootMatcher(this)
-    return { root -> matcher.accepts(root.file) }
+    return { root -> matcher.accepts(root.id, root.libraryPath()) }
 }
 
 private fun reportIncompatibleModuleMapping(
