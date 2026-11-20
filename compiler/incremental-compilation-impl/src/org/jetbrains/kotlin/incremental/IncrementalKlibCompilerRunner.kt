@@ -66,8 +66,9 @@ abstract class IncrementalKlibCompilerRunner<Args : CommonKlibBasedCompilerArgum
     override val shouldTrackLibrarySetChanges
         get() = lazyKlibSnapshot == null
 
+    // The klib snapshot shrinker matches lookups by name, like on the JVM
     override val shouldStoreFullFqNamesInLookupCache
-        get() = false
+        get() = lazyKlibSnapshot != null
 
     override fun calculateSourcesToCompile(
         caches: IncrementalKlibCachesManager,
