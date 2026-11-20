@@ -1,0 +1,19 @@
+FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnion.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class Foo : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] constructor(): R|Foo| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error [ResolvedTo(BODY_RESOLVE)] class Bar : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Bar] constructor(): R|Bar| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] typealias Errs = R|union(errors=Foo | Bar)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(primary=kotlin/collections/List<T>, errors=Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias SErrs = R|union(primary=kotlin/String, errors=Foo | Bar)|
+    public final [ResolvedTo(BODY_RESOLVE)] fun foo([ResolvedTo(BODY_RESOLVE)] a: R|{Errs=} union(errors=Foo | Bar)|, [ResolvedTo(BODY_RESOLVE)] b: R|{Res<kotlin/String>?=} union(primary=kotlin/collections/List<kotlin/String>?, errors=Foo)|, [ResolvedTo(BODY_RESOLVE)] c: R|{SErrs=} union(primary=kotlin/String, errors=Foo | Bar)|): R|{Res<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=Foo)| {
+        ^foo <Unresolved name: listOf>#(Int(1))
+    }

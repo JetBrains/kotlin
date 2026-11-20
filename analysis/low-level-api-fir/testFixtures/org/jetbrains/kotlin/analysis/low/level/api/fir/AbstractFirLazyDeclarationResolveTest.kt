@@ -142,6 +142,12 @@ abstract class AbstractFirLazyDeclarationResolveTest : AbstractFirLazyDeclaratio
                 }
             }
 
+            forTestsMatching("analysis/low-level-api-fir/testData/lazyResolve/boundsWithCallableMembers/*") {
+                defaultDirectives {
+                    LAZY_MODE.with(LazyResolveMode.BoundsWithCallableMembers)
+                }
+            }
+
             forTestsMatching("analysis/low-level-api-fir/testData/lazyResolve/danglingFile/ignoreSelf/*") {
                 defaultDirectives {
                     Directives.DANGLING_FILE_RESOLUTION_MODE.with(KaDanglingFileResolutionMode.IGNORE_SELF)

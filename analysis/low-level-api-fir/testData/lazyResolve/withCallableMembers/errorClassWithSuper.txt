@@ -1,0 +1,199 @@
+RAW_FIR:
+FILE: [ResolvedTo(RAW_FIR)] errorClassWithSuper.kt
+    public final? error [ResolvedTo(RAW_FIR)] class ErrorClass : RichError {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(RAW_FIR)] [CorrespondingProperty=/ErrorClass.x] x: Int): R|ErrorClass| {
+            LAZY_super<RichError>
+        }
+
+        public? final? [ResolvedTo(RAW_FIR)] [IsFromPrimaryConstructor=true] val x: Int = R|<local>/x|
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=ErrorClass] get(): Int
+
+        public? final? [ResolvedTo(RAW_FIR)] fun member(): Int { LAZY_BLOCK }
+
+    }
+
+IMPORTS:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final? error [ResolvedTo(RAW_FIR)] class ErrorClass : RichError {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(RAW_FIR)] [CorrespondingProperty=/ErrorClass.x] x: Int): R|ErrorClass| {
+            LAZY_super<RichError>
+        }
+
+        public? final? [ResolvedTo(RAW_FIR)] [IsFromPrimaryConstructor=true] val x: Int = R|<local>/x|
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=ErrorClass] get(): Int
+
+        public? final? [ResolvedTo(RAW_FIR)] fun member(): Int { LAZY_BLOCK }
+
+    }
+
+COMPILER_REQUIRED_ANNOTATIONS:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final? error [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] class ErrorClass : RichError {
+        public? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [CorrespondingProperty=/ErrorClass.x] x: Int): R|ErrorClass| {
+            LAZY_super<RichError>
+        }
+
+        public? final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [IsFromPrimaryConstructor=true] val x: Int = R|<local>/x|
+            public? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=ErrorClass] get(): Int
+
+        public? final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] fun member(): Int { LAZY_BLOCK }
+
+    }
+
+COMPANION_GENERATION:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final? error [ResolvedTo(COMPANION_GENERATION)] class ErrorClass : RichError {
+        public? [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(COMPANION_GENERATION)] [CorrespondingProperty=/ErrorClass.x] x: Int): R|ErrorClass| {
+            LAZY_super<RichError>
+        }
+
+        public? final? [ResolvedTo(COMPANION_GENERATION)] [IsFromPrimaryConstructor=true] val x: Int = R|<local>/x|
+            public? [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=ErrorClass] get(): Int
+
+        public? final? [ResolvedTo(COMPANION_GENERATION)] fun member(): Int { LAZY_BLOCK }
+
+    }
+
+SUPER_TYPES:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class ErrorClass : R|kotlin/RichError| {
+        public? [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(SUPER_TYPES)] [CorrespondingProperty=/ErrorClass.x] x: Int): R|ErrorClass| {
+            LAZY_super<RichError>
+        }
+
+        public? final? [ResolvedTo(SUPER_TYPES)] [IsFromPrimaryConstructor=true] val x: Int = R|<local>/x|
+            public? [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=ErrorClass] get(): Int
+
+        public? final? [ResolvedTo(SUPER_TYPES)] fun member(): Int { LAZY_BLOCK }
+
+    }
+
+TYPES:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final? error [ResolvedTo(TYPES)] class ErrorClass : R|kotlin/RichError| {
+        public? [ResolvedTo(TYPES)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(TYPES)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+        public? final? [ResolvedTo(TYPES)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public? [ResolvedTo(TYPES)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public? final? [ResolvedTo(TYPES)] fun member(): R|kotlin/Int| { LAZY_BLOCK }
+
+    }
+
+STATUS:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final error [ResolvedTo(STATUS)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(STATUS)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+        public final [ResolvedTo(STATUS)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(STATUS)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(STATUS)] fun member(): R|kotlin/Int| { LAZY_BLOCK }
+
+    }
+
+EXPECT_ACTUAL_MATCHING:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final error [ResolvedTo(EXPECT_ACTUAL_MATCHING)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(EXPECT_ACTUAL_MATCHING)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+        public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] fun member(): R|kotlin/Int| { LAZY_BLOCK }
+
+    }
+
+CONTRACTS:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final error [ResolvedTo(CONTRACTS)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(CONTRACTS)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(CONTRACTS)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+        public final [ResolvedTo(CONTRACTS)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(CONTRACTS)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(CONTRACTS)] fun member(): R|kotlin/Int| { LAZY_BLOCK }
+
+    }
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final error [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+        public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun member(): R|kotlin/Int| { LAZY_BLOCK }
+
+    }
+
+CONSTANT_EVALUATION:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final error [ResolvedTo(CONSTANT_EVALUATION)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(CONSTANT_EVALUATION)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(CONSTANT_EVALUATION)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+        public final [ResolvedTo(CONSTANT_EVALUATION)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(CONSTANT_EVALUATION)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(CONSTANT_EVALUATION)] fun member(): R|kotlin/Int| { LAZY_BLOCK }
+
+    }
+
+ANNOTATION_ARGUMENTS:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final error [ResolvedTo(ANNOTATION_ARGUMENTS)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(ANNOTATION_ARGUMENTS)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+        public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun member(): R|kotlin/Int| { LAZY_BLOCK }
+
+    }
+
+BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] errorClassWithSuper.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(BODY_RESOLVE)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            super<R|kotlin/RichError|>()
+        }
+
+        public final [ResolvedTo(BODY_RESOLVE)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(BODY_RESOLVE)] fun member(): R|kotlin/Int| {
+            ^member this@R|/ErrorClass|.R|/ErrorClass.x|
+        }
+
+    }
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] errorClassWithSuper.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class ErrorClass : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=ErrorClass] constructor([ResolvedTo(BODY_RESOLVE)] [CorrespondingProperty=/ErrorClass.x] x: R|kotlin/Int|): R|ErrorClass| {
+            super<R|kotlin/RichError|>()
+        }
+
+        public final [ResolvedTo(BODY_RESOLVE)] [IsFromPrimaryConstructor=true] val x: R|kotlin/Int| = R|<local>/x|
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=ErrorClass] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(BODY_RESOLVE)] fun member(): R|kotlin/Int| {
+            ^member this@R|/ErrorClass|.R|/ErrorClass.x|
+        }
+
+    }

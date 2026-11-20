@@ -466,6 +466,12 @@ public class FirOutOfContentRootContextCollectionTestGenerated extends AbstractF
   }
 
   @Test
+  @TestMetadata("unionTypes.kt")
+  public void testUnionTypes() {
+    run("unionTypes.kt");
+  }
+
+  @Test
   @TestMetadata("withoutName.kt")
   public void testWithoutName() {
     run("withoutName.kt");
