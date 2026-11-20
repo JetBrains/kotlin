@@ -6,6 +6,6 @@ interface Child : Base
 
 interface Base : A
 
-typealias A = Box<A>
+typealias A = <!RECURSIVE_TYPEALIAS_EXPANSION!>Box<A><!>
 
 /* GENERATED_FIR_TAGS: interfaceDeclaration, nullableType, typeAliasDeclaration, typeParameter */

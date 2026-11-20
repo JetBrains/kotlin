@@ -9,7 +9,7 @@ interface Child : Base
 
 interface Base : A
 
-typealias A = @Tag<A | E> Parent
+typealias A = <!RECURSIVE_TYPEALIAS_EXPANSION!>@Tag<A | E> Parent<!>
 
 interface Parent
 

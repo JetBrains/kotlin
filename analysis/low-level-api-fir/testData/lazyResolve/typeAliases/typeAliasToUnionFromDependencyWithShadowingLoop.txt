@@ -194,9 +194,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -239,9 +239,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -284,9 +284,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -329,9 +329,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -374,9 +374,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -419,9 +419,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -464,9 +464,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -509,9 +509,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }
@@ -554,9 +554,9 @@ FILE: [ResolvedTo(IMPORTS)] lib.kt
         }
 
     }
-    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<union(errors=p/E | p/A)>|()  kotlin/RichError| {
+    public final? error [ResolvedTo(SUPER_TYPES)] class F : R|@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|()  kotlin/RichError| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=F] constructor(): R|p/F| {
-            LAZY_super<@R|p/Tag<union(errors=p/E | p/A)>|[Unresolved]() RichError>
+            LAZY_super<@R|p/Tag<ERROR CLASS: Non-error component in nested union type>|[Unresolved]() RichError>
         }
 
     }

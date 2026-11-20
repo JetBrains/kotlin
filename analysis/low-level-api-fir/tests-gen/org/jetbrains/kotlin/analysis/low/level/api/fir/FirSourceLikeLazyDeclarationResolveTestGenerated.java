@@ -4164,6 +4164,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     }
 
     @Test
+    @TestMetadata("typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt")
+    public void testTypeAliasToAnnotatedTypeWithSelfInAnnotationArgument() {
+      run("typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt");
+    }
+
+    @Test
     @TestMetadata("typeAliasToUnionAnnotatedForwardReference.kt")
     public void testTypeAliasToUnionAnnotatedForwardReference() {
       run("typeAliasToUnionAnnotatedForwardReference.kt");
@@ -4197,6 +4203,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     @TestMetadata("typeAliasToUnionInTypeArgument.kt")
     public void testTypeAliasToUnionInTypeArgument() {
       run("typeAliasToUnionInTypeArgument.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionRecursiveThroughClassPrimary.kt")
+    public void testTypeAliasToUnionRecursiveThroughClassPrimary() {
+      run("typeAliasToUnionRecursiveThroughClassPrimary.kt");
     }
 
     @Test

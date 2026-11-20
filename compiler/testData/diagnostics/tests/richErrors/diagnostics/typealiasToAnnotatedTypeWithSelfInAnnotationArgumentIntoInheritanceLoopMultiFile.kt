@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// SUPPRESS_NO_TYPE_ALIAS_EXPANSION_MODE: without the expansion of `B`, the compiler reports no error on the supertype of `C`
 // FILE: a.kt
 error class E
 
@@ -7,7 +6,7 @@ error class E
 annotation class Tag<T>
 
 // The type alias refers to itself in its type annotation, and its expansion closes an inheritance cycle through a later file
-typealias B = @Tag<B | E> C
+typealias B = <!RECURSIVE_TYPEALIAS_EXPANSION!>@Tag<B | E> C<!>
 
 // FILE: b.kt
 interface C : <!CYCLIC_INHERITANCE_HIERARCHY!>B<!>

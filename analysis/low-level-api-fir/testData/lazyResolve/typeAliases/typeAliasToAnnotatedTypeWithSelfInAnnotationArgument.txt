@@ -1,0 +1,335 @@
+RAW_FIR:
+FILE: [ResolvedTo(RAW_FIR)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Tag<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(RAW_FIR)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(RAW_FIR)] typealias A = @Tag<A | E>[Unresolved]() String
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+IMPORTS:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Tag<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(RAW_FIR)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(RAW_FIR)] typealias A = @Tag<A | E>[Unresolved]() String
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+COMPILER_REQUIRED_ANNOTATIONS:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Tag<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(RAW_FIR)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] typealias A = @Tag<A | E>[Unresolved]() String
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+COMPANION_GENERATION:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @Target[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] annotation class Tag<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(RAW_FIR)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(COMPANION_GENERATION)] typealias A = @Tag<A | E>[Unresolved]() String
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+SUPER_TYPES:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(SUPER_TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+TYPES:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(TYPES)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+STATUS:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(STATUS)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+EXPECT_ACTUAL_MATCHING:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+CONTRACTS:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(CONTRACTS)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+CONSTANT_EVALUATION:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+ANNOTATION_ARGUMENTS:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final? error [ResolvedTo(SUPER_TYPES)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Tag<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T> : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Tag] constructor<[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T>(): R|Tag<T>| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface I<[ResolvedTo(RAW_FIR)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final? [ResolvedTo(RAW_FIR)] class C : I<A | E> {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=C] constructor(): R|C| {
+            LAZY_super<<implicit>>
+        }
+
+    }
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToAnnotatedTypeWithSelfInAnnotationArgument.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class E : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] constructor(): R|E| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    @R|kotlin/annotation/Target|[Types](allowedTargets = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|) [evaluated = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|)]) public final [ResolvedTo(BODY_RESOLVE)] annotation class Tag<[ResolvedTo(BODY_RESOLVE)] T> : R|kotlin/Annotation| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Tag] constructor<[ResolvedTo(BODY_RESOLVE)] T>(): R|Tag<T>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface I<[ResolvedTo(BODY_RESOLVE)] T> : R|kotlin/Any| {
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] typealias A = <ERROR TYPE REF: Loop in supertypes involving /A>
+    public final [ResolvedTo(BODY_RESOLVE)] class C : R|I<union(primary={A=} ERROR CLASS: Loop in supertypes involving /A, errors=E)>| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=C] constructor(): R|C| {
+            super<R|kotlin/Any|>()
+        }
+
+    }

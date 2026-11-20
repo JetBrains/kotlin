@@ -7,7 +7,7 @@ annotation class Tag<T>
 interface I<T>
 
 // The type alias refers to itself in the type argument of its type annotation, and the loop check enters it first
-typealias A = @Tag<A | E> String
+typealias A = <!RECURSIVE_TYPEALIAS_EXPANSION!>@Tag<A | E> String<!>
 
 class C : I<A | E>
 

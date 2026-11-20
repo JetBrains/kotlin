@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecific
 import org.jetbrains.kotlin.fir.FirElementWithResolveState
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.toSymbol
@@ -221,6 +222,9 @@ private class LLFirSuperTypeTargetResolver(
      * We want to apply resolved supertypes to as many designations as possible.
      * So we crawl the resolved supertypes of visited designations to find more designations to collect.
      */
+    // A type annotation may contain its own type in its type arguments, so its annotations are crawled once
+    private val visitedAnnotations = hashSetOf<FirAnnotation>()
+
     private fun crawlSupertype(type: ConeKotlinType) {
         // Resolution order: from declaration site to use site
         for (session in supertypeComputationSession.useSiteSessions.asReversed()) {
@@ -228,6 +232,12 @@ private class LLFirSuperTypeTargetResolver(
              * We can avoid deduplication here as the symbol will be checked with [visitedElements]
              */
             type.toSymbol(session)?.let(::crawlSupertype)
+        }
+
+        // A union component may also be written in the type arguments of a type annotation, as in `@Tag<E | TA> Int | E`
+        for (annotation in type.customAnnotations) {
+            if (!visitedAnnotations.add(annotation)) continue
+            annotation.annotationTypeRef.coneTypeOrNull?.typeArguments?.forEach { it.type?.let(::crawlSupertype) }
         }
 
         if (type is ConeClassLikeType) {
@@ -347,10 +357,32 @@ private open class LLFirSupertypeComputationSession(
     private val updatedTypesForDeclarations: MutableMap<FirClassLikeDeclaration, List<FirResolvedTypeRef>> = hashMapOf()
 
     /**
+     * The part of [updatedTypesForDeclarations] that searches from the module of the declaration have computed. A search from another
+     * module looks up other declarations and may find a loop that doesn't exist from the declaration site point of view.
+     */
+    private val updatedTypesInDeclarationModules: MutableMap<FirClassLikeDeclaration, List<FirResolvedTypeRef>> = hashMapOf()
+
+    private var searchSession: LLFirSession? = null
+
+    /**
      * @param declaration declaration to be checked for loops
      * @return list of resolved super type refs if at least one of them is [FirErrorTypeRef] due to cycle hierarchy
      */
     fun findLoopFor(declaration: FirClassLikeDeclaration, supertypeResolver: FirSupertypeResolverVisitor): List<FirResolvedTypeRef>? {
+        val outerSearchSession = searchSession
+        searchSession = declaration.llFirSession
+        try {
+            findLoopForInSearchSession(declaration, supertypeResolver)
+        } finally {
+            searchSession = outerSearchSession
+        }
+
+        visited.clear()
+        looped.clear()
+        return updatedTypesForDeclarations[declaration]
+    }
+
+    private fun findLoopForInSearchSession(declaration: FirClassLikeDeclaration, supertypeResolver: FirSupertypeResolverVisitor) {
         breakLoopFor(
             declaration = declaration,
             // Only loops from the declaration site point of view should be processed
@@ -362,10 +394,6 @@ private open class LLFirSupertypeComputationSession(
             localClassesNavigationInfo = null,
             supertypeResolver,
         )
-
-        visited.clear()
-        looped.clear()
-        return updatedTypesForDeclarations[declaration]
     }
 
     /**
@@ -395,8 +423,24 @@ private open class LLFirSupertypeComputationSession(
      * interface NonLoopedInterface : C
      * ```
      */
+    override fun updatedSuperTypeRefs(classLikeDeclaration: FirClassLikeDeclaration): List<FirResolvedTypeRef>? =
+        updatedTypesInDeclarationModules[classLikeDeclaration]
+
+    override fun isSearchFromModuleOf(classLikeDeclaration: FirClassLikeDeclaration): Boolean =
+        searchSession == classLikeDeclaration.llFirSession
+
     override fun updateSuperType(classLikeDeclaration: FirClassLikeDeclaration, supertypeRefs: List<FirResolvedTypeRef>) {
-        updatedTypesForDeclarations.merge(classLikeDeclaration, supertypeRefs) { oldRefs, newRefs ->
+        updatedTypesForDeclarations.mergeKeepingErrors(classLikeDeclaration, supertypeRefs)
+        if (isSearchFromModuleOf(classLikeDeclaration)) {
+            updatedTypesInDeclarationModules.mergeKeepingErrors(classLikeDeclaration, supertypeRefs)
+        }
+    }
+
+    private fun MutableMap<FirClassLikeDeclaration, List<FirResolvedTypeRef>>.mergeKeepingErrors(
+        classLikeDeclaration: FirClassLikeDeclaration,
+        supertypeRefs: List<FirResolvedTypeRef>,
+    ) {
+        merge(classLikeDeclaration, supertypeRefs) { oldRefs, newRefs ->
             buildList(oldRefs.size) {
                 for ([old, new] in oldRefs.zip(newRefs)) {
                     if (old is FirErrorTypeRef) {

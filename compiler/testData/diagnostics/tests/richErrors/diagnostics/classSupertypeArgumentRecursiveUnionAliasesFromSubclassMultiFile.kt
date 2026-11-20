@@ -10,7 +10,7 @@ interface I<T>
 // which are declared in a later file and expand to each other
 class Child : C()
 
-open class C : I<E1 | A>
+open class C : I<<!RECURSIVE_TYPEALIAS_EXPANSION!>E1 | A<!>>
 
 // FILE: b.kt
 typealias A = <!RECURSIVE_TYPEALIAS_EXPANSION!>B | E2<!>
