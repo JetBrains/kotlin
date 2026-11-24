@@ -6,5 +6,9 @@ package org.jetbrains.kotlin.buildtools.tests
 
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
+import org.junit.jupiter.api.Assumptions.assumeFalse
 
 typealias CompilerExecutionStrategyConfiguration = Pair<KotlinToolchains, ExecutionPolicy>
+
+val ExecutionPolicy.isDaemonBased: Boolean
+    get() = this is ExecutionPolicy.WithDaemon || this is ExecutionPolicy.NativeImageDaemon

@@ -60,6 +60,14 @@ fun Test.withDist() {
     addClasspathProperty(dist, TestCompilePaths.KOTLIN_DIST_PATH)
 }
 
+@KotlinCompilerDistUsage
+fun Test.withNativeImageDist() {
+    val dist = configurationElements("nativeImageDistForTests", dependencies = {
+        add(project.dependencies.project(path = ":kotlin-compiler-native-image", configuration = "nativeImageDistElements"))
+    })
+    addClasspathProperty(dist, TestCompilePaths.KOTLIN_NATIVE_IMAGE_DIST_PATH)
+}
+
 fun Test.withThirdPartyAnnotations() {
     addDirectoryProperty(
         project.rootDir.resolve("third-party/annotations"),
