@@ -461,6 +461,66 @@ public class SymbolLightClassesByFqNameForLibraryTestGenerated extends AbstractS
   }
 
   @Test
+  @TestMetadata("SealedClass.kt")
+  public void testSealedClass() {
+    run("SealedClass.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedClassExtendsSealedClass.kt")
+  public void testSealedClassExtendsSealedClass() {
+    run("SealedClassExtendsSealedClass.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedClassJdk16.kt")
+  public void testSealedClassJdk16() {
+    run("SealedClassJdk16.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterface.kt")
+  public void testSealedInterface() {
+    run("SealedInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceAbstractClass.kt")
+  public void testSealedInterfaceAbstractClass() {
+    run("SealedInterfaceAbstractClass.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceAbstractClassJdk16.kt")
+  public void testSealedInterfaceAbstractClassJdk16() {
+    run("SealedInterfaceAbstractClassJdk16.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceExtendsSealedInterface.kt")
+  public void testSealedInterfaceExtendsSealedInterface() {
+    run("SealedInterfaceExtendsSealedInterface.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceJdk16.kt")
+  public void testSealedInterfaceJdk16() {
+    run("SealedInterfaceJdk16.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceOpenClass.kt")
+  public void testSealedInterfaceOpenClass() {
+    run("SealedInterfaceOpenClass.kt");
+  }
+
+  @Test
+  @TestMetadata("SealedInterfaceOpenClassJdk16.kt")
+  public void testSealedInterfaceOpenClassJdk16() {
+    run("SealedInterfaceOpenClassJdk16.kt");
+  }
+
+  @Test
   @TestMetadata("SimpleObject.kt")
   public void testSimpleObject() {
     run("SimpleObject.kt");
