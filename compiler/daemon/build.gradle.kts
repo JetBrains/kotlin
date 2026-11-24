@@ -13,6 +13,8 @@ dependencies {
     compileOnly(libs.intellij.fastutil)
     compileOnly(libs.guava)
 
+    implementation(project(":compiler:build-tools:kotlin-build-tools-api"))
+
     runtimeOnly(project(":kotlin-reflect"))
 
     embedded(project(":daemon-common")) { isTransitive = false }
