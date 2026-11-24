@@ -78,14 +78,19 @@ fun box(): String {
 
 // CHECK-LABEL: define internal ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"
 // CHECK-SAME: (ptr{{( addrspace\(1\))?}} [[this:%[0-9]+]], ptr{{( addrspace\(1\))?}} [[array:%[0-9]+]], i32 [[index:%[0-9]+]], ptr{{( addrspace\(1\))?}} [[ret:%[0-9]+]])
-// CHECK-OPT: call ptr @Kotlin_Array_get(ptr [[array]], i32 [[index]], ptr [[ret]])
-// CHECK-DEBUG: call ptr @Kotlin_Array_get(ptr {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr {{%[0-9]+}})
+// The shadow stack scheme forwards the result slot of a call. The delta-main scheme has no result slot: callers pass null.
+// CHECK-SHADOW_STACK-OPT: call ptr{{( addrspace\(1\))?}} @Kotlin_Array_get(ptr{{( addrspace\(1\))?}} [[array]], i32 [[index]], ptr{{( addrspace\(1\))?}} [[ret]])
+// CHECK-DELTA_MAIN-OPT: call ptr{{( addrspace\(1\))?}} @Kotlin_Array_get(ptr{{( addrspace\(1\))?}} [[array]], i32 [[index]], ptr null)
+// CHECK-SHADOW_STACK-DEBUG: call ptr{{( addrspace\(1\))?}} @Kotlin_Array_get(ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr{{( addrspace\(1\))?}} {{%[0-9]+}})
+// CHECK-DELTA_MAIN-DEBUG: call ptr{{( addrspace\(1\))?}} @Kotlin_Array_get(ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr null)
 
 // CHECK-OPT: define internal ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.$<bridge-NNNU>invoke(kotlin.Array<*>;kotlin.Int){}kotlin.Any?#internal"
 // CHECK-DEBUG: define internal ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.$<bridge-NNCU>invoke(kotlin.Array<*>;kotlin.Int){}kotlin.Any?#internal"
 // CHECK-SAME: (ptr{{( addrspace\(1\))?}} [[this:%[0-9]+]], ptr{{( addrspace\(1\))?}} [[array:%[0-9]+]], ptr{{( addrspace\(1\))?}} [[boxedIndex:%[0-9]+]], ptr{{( addrspace\(1\))?}} [[ret:%[0-9]+]])
-// CHECK-OPT: call ptr @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"(ptr [[this]], ptr {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr [[ret]])
-// CHECK-DEBUG: call ptr @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"(ptr {{%[0-9]+}}, ptr {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr {{%[0-9]+}})
+// CHECK-SHADOW_STACK-OPT: call ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"(ptr{{( addrspace\(1\))?}} [[this]], ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr{{( addrspace\(1\))?}} [[ret]])
+// CHECK-DELTA_MAIN-OPT: call ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"(ptr{{( addrspace\(1\))?}} [[this]], ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr null)
+// CHECK-SHADOW_STACK-DEBUG: call ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"(ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr{{( addrspace\(1\))?}} {{%[0-9]+}})
+// CHECK-DELTA_MAIN-DEBUG: call ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"(ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, ptr{{( addrspace\(1\))?}} {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr null)
 
 // CHECK-LABEL: define internal void @"kfun:stringifyIntArray$1.<init>#internal"
 // CHECK-SAME: (ptr{{( addrspace\(1\))?}} {{%[0-9]+}})

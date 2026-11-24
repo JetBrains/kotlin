@@ -672,7 +672,7 @@ internal abstract class FunctionGenerationContext(
     }
 
     fun alloca(type: LLVMTypeRef?, isObjectType: Boolean, name: String = "", variableLocation: VariableDebugLocation? = null): LLVMValueRef {
-        if (isObjectType) {
+        if (isObjectType && (context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN)) {
             appendingTo(localsInitBb) {
                 val slotAddress = gep(type!!, slotsPhi!!, llvm.int32(slotCount), name)
                 variableLocation?.let {
@@ -757,6 +757,13 @@ internal abstract class FunctionGenerationContext(
         }
     }
 
+    // Nothing in Kotlin code needs the return slot under delta-main (callers pass null). The exceptions are
+    // the functions that the C++ runtime calls with the slot of an `ObjHolder`: they still fill it, so the
+    // holder is a root of the result (the GC scans `ObjHolder` frames).
+    private val writesReturnSlot: Boolean
+        get() = context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN
+                || irFunction?.annotations?.hasAnnotation(RuntimeNames.exportForCppRuntime) == true
+
     private fun updateReturnRef(value: LLVMValueRef, address: LLVMValueRef) {
         call(llvm.updateReturnRefFunction, listOf(address, value))
     }
@@ -765,8 +772,14 @@ internal abstract class FunctionGenerationContext(
                           isVolatile: Boolean = false, alignment: Int? = null) {
         require(alignment == null || alignment % runtime.pointerAlignment == 0)
         if (onStack) {
-            require(!isVolatile) { "Stack ref update can't be volatile"}
-            call(llvm.updateStackRefFunction, listOf(address, value))
+            require(!isVolatile) { "Stack ref update can't be volatile" }
+
+            if (context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN) {
+                call(llvm.updateStackRefFunction, listOf(address, value))
+            } else {
+                store(value, address)
+            }
+
         } else {
             if (isVolatile) {
                 call(llvm.UpdateVolatileHeapRef, listOf(address, value))
@@ -835,6 +848,11 @@ internal abstract class FunctionGenerationContext(
         else args.mapIndexed { index, arg -> if (index in objectParams && runtime.isObjectPointerType(LLVMTypeOf(arg)!!)) concealRef(arg) else arg }
         val callArgs = if (verbatim || !llvmCallable.returnsObjectType) {
             bridgedArgs
+        } else if (context.config.gcStackMapScheme == GCStackMapScheme.DELTA_MAIN) {
+            // The return-slot out-parameter is unused under delta-main (RS4GC tracks the
+            // returned object via the ordinary SSA return value) - always pass null instead of
+            // allocating a stack/arena slot for it.
+            bridgedArgs + llvm.kNull
         } else {
             // If function returns an object - create slot for the returned value or give local arena.
             // This allows appropriate rootset accounting by just looking at the stack slots,
@@ -1067,8 +1085,11 @@ internal abstract class FunctionGenerationContext(
         if (switchThreadState) {
             switchThreadState(Runnable)
         }
-        call(llvm.setCurrentFrameFunction, listOf(slotsPhi!!))
-        setCurrentFrameIsCalled = true
+
+        if (context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN) {
+            call(llvm.setCurrentFrameFunction, listOf(slotsPhi!!))
+            setCurrentFrameIsCalled = true
+        }
 
         return landingpad
     }
@@ -1217,7 +1238,7 @@ internal abstract class FunctionGenerationContext(
     }
 
     fun generateFrameCheck() {
-        if (!context.shouldOptimize())
+        if (!context.shouldOptimize() && context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN)
             call(llvm.checkCurrentFrameFunction, listOf(slotsPhi!!))
     }
 
@@ -1369,12 +1390,14 @@ internal abstract class FunctionGenerationContext(
     }
 
     internal fun prologue() {
-        if (function.returnsObjectType) {
+        if (function.returnsObjectType && writesReturnSlot) {
             returnSlot = function.param(function.numParams - 1)
         }
 
         positionAtEnd(localsInitBb)
-        slotsPhi = phi(llvm.pointerType)
+        if (context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN) {
+            slotsPhi = phi(llvm.pointerType)
+        }
         // Is removed by DCE trivially, if not needed.
         /*arenaSlot = intToPtr(
                 or(ptrToInt(slotsPhi, codegen.intPtrType), codegen.immOneIntPtrType), kObjHeaderPtrPtr)*/
@@ -1385,16 +1408,20 @@ internal abstract class FunctionGenerationContext(
         val needCleanupLandingpadAndLeaveFrame = this.needCleanupLandingpadAndLeaveFrame
 
         appendingTo(prologueBb) {
-            val slots = if (needSlotsPhi || needCleanupLandingpadAndLeaveFrame)
+            val slots = if ((needSlotsPhi || needCleanupLandingpadAndLeaveFrame)
+                    && context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN)
                 LLVMBuildArrayAlloca(builder, llvm.pointerType, llvm.int32(slotCount), "")!!
             else
                 llvm.kNull
-            if (needSlots || needCleanupLandingpadAndLeaveFrame) {
+            if ((needSlots || needCleanupLandingpadAndLeaveFrame)
+                    && context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN) {
                 check(!forbidRuntime) { "Attempt to start a frame where runtime usage is forbidden" }
                 // Zero-init slots.
                 memset(slots, 0, slotCount * codegen.runtime.pointerSize)
             }
-            addPhiIncoming(slotsPhi!!, prologueBb to slots)
+            if (context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN) {
+                addPhiIncoming(slotsPhi!!, prologueBb to slots)
+            }
             memScoped {
                 slotToVariableLocation.forEach { [slot, variable] ->
                     val expr = longArrayOf(DwarfOp.DW_OP_plus_uconst.value,
@@ -1442,14 +1469,19 @@ internal abstract class FunctionGenerationContext(
                 check(!forbidRuntime) { "Attempt to init runtime where runtime usage is forbidden" }
                 call(llvm.initRuntimeIfNeeded, emptyList())
             }
+
             if (switchToRunnable) {
                 switchThreadState(Runnable, isOutboundNativeCall = false)
             }
-            if (needSlots || needCleanupLandingpadAndLeaveFrame) {
-                call(llvm.enterFrameFunction, listOf(slotsPhi!!, llvm.int32(vars.skipSlots), llvm.int32(slotCount)))
-            } else {
-                check(!setCurrentFrameIsCalled)
+
+            if (context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN) {
+                if (needSlots || needCleanupLandingpadAndLeaveFrame) {
+                    call(llvm.enterFrameFunction, listOf(slotsPhi!!, llvm.int32(vars.skipSlots), llvm.int32(slotCount)))
+                } else {
+                    check(!setCurrentFrameIsCalled)
+                }
             }
+
             if (!forbidRuntime && needSafePoint) {
                 call(llvm.Kotlin_mm_safePointFunctionPrologue, emptyList())
             }
@@ -1467,7 +1499,7 @@ internal abstract class FunctionGenerationContext(
     protected abstract fun processReturns()
 
     protected fun retValue(value: LLVMValueRef): LLVMValueRef {
-        if (returnSlot != null) {
+        if (returnSlot != null && writesReturnSlot) {
             updateReturnRef(value, returnSlot!!)
         }
         onReturn()
@@ -1625,7 +1657,8 @@ internal abstract class FunctionGenerationContext(
         }
 
     private fun releaseVars() {
-        if (needCleanupLandingpadAndLeaveFrame || needSlots) {
+        if ((needCleanupLandingpadAndLeaveFrame || needSlots) &&
+                context.config.gcStackMapScheme != GCStackMapScheme.DELTA_MAIN) {
             check(!forbidRuntime) { "Attempt to leave a frame where runtime usage is forbidden" }
             call(llvm.leaveFrameFunction,
                     listOf(slotsPhi!!, llvm.int32(vars.skipSlots), llvm.int32(slotCount)))

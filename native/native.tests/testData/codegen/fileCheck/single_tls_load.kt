@@ -23,7 +23,8 @@ fun f(x: Int, s: String): String {
     return buildString {
         for (i in a) { appendLine("$s i") }
     }
-// CHECK-LABEL: epilogue:
+// The delta-main scheme emits no `epilogue:` block for a function without shadow stack frames.
+// CHECK: {{^}}}
 }
 
 fun box(): String {

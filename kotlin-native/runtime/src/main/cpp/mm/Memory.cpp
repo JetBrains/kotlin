@@ -4,6 +4,7 @@
  */
 
 #include "Memory.h"
+#include "CompilerConstants.hpp"
 #include "mm/MemoryPrivate.hpp"
 
 #include "alloc/Allocator.hpp"
@@ -165,6 +166,11 @@ extern "C" PERFORMANCE_INLINE RUNTIME_NOTHROW OBJ_GETTER(GetAndSetVolatileHeapRe
 }
 
 extern "C" PERFORMANCE_INLINE RUNTIME_NOTHROW void UpdateReturnRef(ObjHeader** returnSlot, const ObjHeader* object) {
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    // Kotlin callers pass no return slot under delta-main. Runtime callers pass the slot of their `ObjHolder`.
+    if (kotlin::compiler::gcStackMapScheme() == kotlin::compiler::GCStackMapScheme::kDeltaMain && returnSlot == nullptr)
+        return;
+#endif
     UpdateStackRef(returnSlot, object);
 }
 

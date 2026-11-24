@@ -299,28 +299,42 @@ fun refArr_atomicGet() = refArr.atomicGet(0)
 
 // CHECK-LABEL: define void @"kfun:#refArr_atomicSet(){}"()
 // CHECK: call ptr{{( addrspace\(1\))?}} @Kotlin_arrayGetElementAddress(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, i32 noundef 0)
-// CHECK: call void @UpdateVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null)
+// CHECK-SHADOW_STACK: call void @UpdateVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null)
+// CHECK-DELTA_MAIN: %[[NULL_AS:[0-9]+]] = call ptr @llvm.kn.conceal(ptr addrspace(1) null)
+// CHECK-DELTA_MAIN: call void @UpdateVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef %[[NULL_AS]])
 @Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
 fun refArr_atomicSet() = refArr.atomicSet(0, null)
 
+// The shadow stack scheme forwards the result slot of a runtime call. The delta-main scheme has no result slot: callers pass null.
 // CHECK-LABEL: define ptr{{( addrspace\(1\))?}} @"kfun:#refArr_getAndSet(){}kotlin.String?"
 // CHECK: call ptr{{( addrspace\(1\))?}} @Kotlin_arrayGetElementAddress(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, i32 noundef 0)
-// CHECK: call ptr @GetAndSetVolatileHeapRef(ptr noundef %{{[0-9]+}}, ptr noundef null, ptr noundef %{{[0-9]+}})
+// CHECK-SHADOW_STACK: call ptr{{( addrspace\(1\))?}} @GetAndSetVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null, ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}})
+// CHECK-DELTA_MAIN: %[[NULL_GAS:[0-9]+]] = call ptr @llvm.kn.conceal(ptr addrspace(1) null)
+// CHECK-DELTA_MAIN: call ptr{{( addrspace\(1\))?}} @GetAndSetVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef %[[NULL_GAS]], ptr{{( addrspace\(1\))?}} noundef null)
 @Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
 fun refArr_getAndSet() = refArr.getAndSet(0, null)
 
 // CHECK-LABEL: define ptr{{( addrspace\(1\))?}} @"kfun:#refArr_compareAndExchange(){}kotlin.String?"
 // CHECK: call ptr{{( addrspace\(1\))?}} @Kotlin_arrayGetElementAddress(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, i32 noundef 0)
-// CHECK: call ptr @CompareAndSwapVolatileHeapRef(ptr noundef %{{[0-9]+}}, ptr noundef null, ptr noundef null, ptr noundef %{{[0-9]+}})
+// CHECK-SHADOW_STACK: call ptr{{( addrspace\(1\))?}} @CompareAndSwapVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null, ptr{{( addrspace\(1\))?}} noundef null, ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}})
+// CHECK-DELTA_MAIN: %[[NULL_CAE:[0-9]+]] = call ptr @llvm.kn.conceal(ptr addrspace(1) null)
+// CHECK-DELTA_MAIN: %[[NULL_CAV:[0-9]+]] = call ptr @llvm.kn.conceal(ptr addrspace(1) null)
+// CHECK-DELTA_MAIN: call ptr{{( addrspace\(1\))?}} @CompareAndSwapVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef %[[NULL_CAE]], ptr{{( addrspace\(1\))?}} noundef %[[NULL_CAV]], ptr{{( addrspace\(1\))?}} noundef null)
 @Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
 fun refArr_compareAndExchange() = refArr.compareAndExchange(0, null, null)
 
 // CHECK-AAPCS-LABEL: define i1 @"kfun:#refArr_compareAndSet(){}kotlin.Boolean"()
 // CHECK-DEFAULTABI-LABEL: define zeroext i1 @"kfun:#refArr_compareAndSet(){}kotlin.Boolean"()
 // CHECK-WINDOWSX64-LABEL: define zeroext i1 @"kfun:#refArr_compareAndSet(){}kotlin.Boolean"()
+// An ABI prefix cannot be combined with a scheme prefix, so the arguments are checked on
+// CHECK-*-SAME lines below.
 // CHECK: call ptr{{( addrspace\(1\))?}} @Kotlin_arrayGetElementAddress(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, i32 noundef 0)
+// CHECK-DELTA_MAIN: %[[NULL_CS1:[0-9]+]] = call ptr @llvm.kn.conceal(ptr addrspace(1) null)
+// CHECK-DELTA_MAIN: %[[NULL_CS2:[0-9]+]] = call ptr @llvm.kn.conceal(ptr addrspace(1) null)
 // CHECK-AAPCS: call i1 @CompareAndSetVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null, ptr{{( addrspace\(1\))?}} noundef null)
-// CHECK-DEFAULTABI: call zeroext i1 @CompareAndSetVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null, ptr{{( addrspace\(1\))?}} noundef null)
+// CHECK-DEFAULTABI: call zeroext i1 @CompareAndSetVolatileHeapRef(
+// CHECK-SHADOW_STACK-SAME: ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null, ptr{{( addrspace\(1\))?}} noundef null)
+// CHECK-DELTA_MAIN-SAME: ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef %[[NULL_CS1]], ptr{{( addrspace\(1\))?}} noundef %[[NULL_CS2]])
 // CHECK-WINDOWSX64: call zeroext i1 @CompareAndSetVolatileHeapRef(ptr{{( addrspace\(1\))?}} noundef %{{[0-9]+}}, ptr{{( addrspace\(1\))?}} noundef null, ptr{{( addrspace\(1\))?}} noundef null)
 @Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
 fun refArr_compareAndSet() = refArr.compareAndSet(0, null, null)
