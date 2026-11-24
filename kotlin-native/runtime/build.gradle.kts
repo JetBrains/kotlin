@@ -119,6 +119,10 @@ bitcode {
         val ignoreUnknownSdkAttributesInXcode27: List<String> =
                 if (target.family.isAppleFamily) listOf("-Wno-unknown-attributes") else emptyList()
 
+        val supportsDeltaMain = target.family.isAppleFamily &&
+                target.architecture == TargetArchitecture.ARM64 &&
+                target != KonanTarget.WATCHOS_ARM64
+
         val clangArgsSpecificForKonanSources: List<String> = run {
             val konanOptions = listOfNotNull(
                     target.architecture.name.takeIf { target != KonanTarget.WATCHOS_ARM64 },
@@ -138,6 +142,7 @@ bitcode {
                     "REPORT_BACKTRACE_TO_IOS_CRASH_LOG".takeIf { target.supportsIosCrashLog() },
                     "SUPPORTS_GRAND_CENTRAL_DISPATCH".takeIf { target.supportsGrandCentralDispatch },
                     "SUPPORTS_SIGNPOSTS".takeIf { target.supportsSignposts },
+                    "DELTA_MAIN_STACK_MAPS".takeIf { supportsDeltaMain },
             ).map { "KONAN_$it=1" }
             val otherOptions = listOfNotNull(
                     "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF },
