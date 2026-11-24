@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.index.VfsRootEntry
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtVirtualFile
 import org.jetbrains.kotlin.cli.jvm.modules.CtSymDirectoryContainer
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -36,7 +37,12 @@ import java.util.concurrent.ConcurrentHashMap
 class NioRootEntryFactory(private val jarArchives: JarArchiveCache?) : JvmRootEntryFactory {
     private val jarRoots = ConcurrentHashMap<JarArchive, JarRootEntry>()
 
-    override fun createRootEntry(root: JavaRoot): JvmRootEntry = nioRootEntry(root.file) ?: VfsRootEntry(root.file)
+    /** The entry of each root, created once, so the index and the other readers of the root (e.g. module mappings) share its listings. */
+    private val rootEntries = ConcurrentHashMap<JvmClasspathRootId, JvmRootEntry>()
+
+    override fun createRootEntry(root: JavaRoot): JvmRootEntry = rootEntries.computeIfAbsent(root.id) {
+        nioRootEntry(root.file) ?: VfsRootEntry(root.file)
+    }
 
     private fun nioRootEntry(file: VirtualFile): JvmRootEntry? = when {
         file is CtSymDirectoryContainer -> ctSymRootEntry(file)

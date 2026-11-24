@@ -6,10 +6,13 @@
 package org.jetbrains.kotlin.cli.jvm.index
 
 import com.intellij.openapi.vfs.VirtualFileSystem
+import org.jetbrains.kotlin.cli.jvm.compiler.JvmModuleMappings
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchiveCache
 import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
 
@@ -20,11 +23,16 @@ import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
  * index over the same roots whose roots get NIO entries where available ([NioRootEntryFactory]); otherwise it is [javaFileManagerIndex].
  * The NIO entries of jars read the archives owned by the FastJar file system ([jarArchives]).
  */
-class JvmClasspathIndexes(useNioEntries: Boolean, jarArchives: JarArchiveCache?) {
+class JvmClasspathIndexes(
+    useNioEntries: Boolean,
+    jarArchives: JarArchiveCache?,
+    languageVersionSettings: LanguageVersionSettings,
+) {
 
     constructor(configuration: CompilerConfiguration, jarFileSystem: VirtualFileSystem?) : this(
         configuration.useNioJvmDependenciesIndex && configuration.useJavaDirect,
         (jarFileSystem as? FastJarFileSystem)?.archives,
+        configuration.languageVersionSettings,
     )
 
     val javaFileManagerIndex = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true)
@@ -33,6 +41,9 @@ class JvmClasspathIndexes(useNioEntries: Boolean, jarArchives: JarArchiveCache?)
         if (useNioEntries) JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true) else javaFileManagerIndex
 
     private val nioRootEntryFactory = NioRootEntryFactory(jarArchives)
+
+    /** The `.kotlin_module` mappings of the roots, read through the entries of [classFinderIndex]. */
+    val moduleMappings = JvmModuleMappings(languageVersionSettings, if (useNioEntries) nioRootEntryFactory else JvmRootEntryFactory.VFS)
 
     fun addRoots(roots: List<JavaRoot>): JvmDependenciesIndex {
         val index = JvmDependenciesIndexImpl(roots)
