@@ -19,7 +19,6 @@ import org.junit.jupiter.params.provider.ArgumentsSource
     DefaultStrategyAgnosticCompilationTestArgumentProvider::class
 )
 annotation class DefaultStrategyAgnosticCompilationTest
-
 /**
  * Annotation for parameterized tests that evaluate compilation behavior using only BTAv2
  * This involves the variants: daemon, in-process

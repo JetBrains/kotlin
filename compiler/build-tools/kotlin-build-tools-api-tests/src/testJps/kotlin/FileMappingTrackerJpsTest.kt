@@ -6,6 +6,7 @@
 
 package org.jetbrains.kotlin.buildtools.tests.compilation.jps
 
+import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.CompilerPlugin
 import org.jetbrains.kotlin.buildtools.api.jps.InternalBuildToolsApi
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.model.jvmProject
 import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.DisplayName
 import java.io.File
 import java.nio.file.Paths
@@ -84,6 +86,9 @@ class FileMappingTrackerJpsTest : BaseJpsTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata("sandbox-plugin")
     fun pluginEventsAreReported(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        assumeFalse(strategyConfig.second is ExecutionPolicy.NativeImageDaemon) {
+            "The sandbox compiler plugin is not bundled into the Kotlin native image"
+        }
         val fixture = "sandbox-plugin"
         jvmProject(strategyConfig) {
             val module = module(fixture)

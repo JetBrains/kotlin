@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfigurat
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.currentKotlinNativeStdlibKlibLocation
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.isKotlinNativeCompilerAvailable
+import org.jetbrains.kotlin.buildtools.tests.isDaemonBased
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Path
 
@@ -27,7 +29,7 @@ class NativeProject(
 ) {
     init {
         // Skips (rather than fails) every Native variant of a test that runs with the daemon policy
-        assumeTrue(defaultStrategyConfig !is ExecutionPolicy.WithDaemon) {
+        assumeFalse(defaultStrategyConfig.isDaemonBased) {
             "Kotlin/Native compilation via the daemon is not supported yet"
         }
     }
