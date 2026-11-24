@@ -15,12 +15,14 @@ import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndexImpl
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.index.VfsClassFileHandle
+import org.jetbrains.kotlin.cli.jvm.index.nio.JarClassFileHandle
 import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.index.nio.PathClassFileHandle
 import org.jetbrains.kotlin.cli.jvm.index.nio.PathRootEntry
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.FqName
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -38,27 +40,54 @@ import java.nio.file.Paths
 
 /** Behavior of the NIO directory entries ([PathRootEntry]) under [JvmDependenciesIndexImpl] which the shared contract does not pin. */
 class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase() {
-    private fun nioIndex(vararg roots: JavaRoot) = JvmDependenciesIndexImpl(roots.asList(), NioRootEntryFactory)
+    private val fastJarFileSystem = LazyFastJarFileSystem()
+
+    @AfterEach
+    fun clearArchives() = fastJarFileSystem.clear()
+
+    private fun nioIndex(vararg roots: JavaRoot) =
+        JvmDependenciesIndexImpl(roots.asList(), NioRootEntryFactory(fastJarFileSystem.archivesFor(roots.asList())))
 
     @Test
-    fun directoryRootsGetNioEntriesAndOtherRootsVfsEntries() {
+    fun directoryAndJarRootsGetNioEntries() {
         val out = dir("out", "p/A.class")
         val lib = jar("lib.jar", "q/B.class")
         val index = nioIndex(out.dirRoot(), lib.jarRoot())
         assertInstanceOf(PathClassFileHandle::class.java, index.findClassFiles(classId("p/A"), CLASS).single())
+        assertInstanceOf(JarClassFileHandle::class.java, index.findClassFiles(classId("q/B"), CLASS).single())
+    }
+
+    @Test
+    fun jarRootsGetVfsEntriesWithoutFastJarArchives() {
+        val lib = jar("lib.jar", "q/B.class")
+        val index = JvmDependenciesIndexImpl(listOf(lib.jarRoot()), NioRootEntryFactory(jarArchives = null))
         assertInstanceOf(VfsClassFileHandle::class.java, index.findClassFiles(classId("q/B"), CLASS).single())
     }
 
     @Test
     fun directoryOfAFileSystemWithoutNioPathsGetsAVfsEntryEvenWithTheFileProtocol() {
         val onDisk = dir("out", content = mapOf("p/A.class" to byteArrayOf(1)))
-        val virtual = FileProtocolInMemoryFileSystem().directory(onDisk.pathForVfs(), mapOf("p/A.class" to byteArrayOf(2)))
+        val virtual = InMemoryFileSystem(StandardFileSystems.FILE_PROTOCOL)
+            .directory(onDisk.pathForVfs(), mapOf("p/A.class" to byteArrayOf(2)))
         assertEquals(StandardFileSystems.FILE_PROTOCOL, virtual.fileSystem.protocol)
         assertEquals(onDisk.pathForVfs(), virtual.path)
 
         val handle = nioIndex(JavaRoot(virtual, JavaRoot.RootType.BINARY)).findClassFiles(classId("p/A"), CLASS).single()
         assertInstanceOf(VfsClassFileHandle::class.java, handle)
         assertArrayEquals(byteArrayOf(2), handle.readBytes(), "the bytes of the root's file system, not of the file at its path on disk")
+    }
+
+    @Test
+    fun jarProtocolRootOutsideFastJarKeepsItsVfsEntry() {
+        // As the in-memory output of the IntelliJ build (`OutputFileSystem`): the `jar` protocol, but no archive on disk.
+        val inMemory = InMemoryFileSystem(StandardFileSystems.JAR_PROTOCOL)
+            .directory("__in-memory__output__!/", mapOf("p/A.class" to byteArrayOf()))
+        val index = JvmDependenciesIndexImpl(
+            listOf(JavaRoot(inMemory, JavaRoot.RootType.BINARY)), NioRootEntryFactory(fastJarFileSystem.fileSystem.archives),
+        )
+        val handle = index.findClassFiles(classId("p/A"), CLASS).single()
+        assertInstanceOf(VfsClassFileHandle::class.java, handle)
+        assertEquals("A.class", handle.fileName())
     }
 
     @Test
@@ -180,9 +209,12 @@ class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase(
     }
 }
 
-/** A file system with the `file` protocol whose files are in memory, as the classpath of a build tool may be. */
-private class FileProtocolInMemoryFileSystem : DeprecatedVirtualFileSystem() {
-    override fun getProtocol(): String = StandardFileSystems.FILE_PROTOCOL
+/**
+ * A file system with the given [protocol] whose files are in memory, as the classpath of a build tool or the output of the IntelliJ
+ * build may be.
+ */
+private class InMemoryFileSystem(private val protocol: String) : DeprecatedVirtualFileSystem() {
+    override fun getProtocol(): String = protocol
     override fun findFileByPath(path: String): VirtualFile? = null
     override fun refresh(asynchronous: Boolean) {}
     override fun refreshAndFindFileByPath(path: String): VirtualFile? = null
@@ -202,12 +234,13 @@ private class FileProtocolInMemoryFileSystem : DeprecatedVirtualFileSystem() {
         private val nodePath: String,
         private val parentNode: Node?,
         private val bytes: ByteArray?,
-    ) : LightVirtualFile(nodePath.substringAfterLast('/')) {
+    ) : LightVirtualFile(nodePath.removeSuffix("/").substringAfterLast('/')) {
         private val childNodes = LinkedHashMap<String, Node>()
 
-        fun child(name: String, bytes: ByteArray?): Node = childNodes.getOrPut(name) { Node("$nodePath/$name", this, bytes) }
+        fun child(name: String, bytes: ByteArray?): Node =
+            childNodes.getOrPut(name) { Node("${nodePath.removeSuffix("/")}/$name", this, bytes) }
 
-        override fun getFileSystem(): VirtualFileSystem = this@FileProtocolInMemoryFileSystem
+        override fun getFileSystem(): VirtualFileSystem = this@InMemoryFileSystem
         override fun getPath(): String = nodePath
         override fun getParent(): VirtualFile? = parentNode
         override fun isDirectory(): Boolean = bytes == null

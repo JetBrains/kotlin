@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
+import com.intellij.openapi.vfs.VirtualFileSystem
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchiveCache
 import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.useJavaDirect
@@ -15,11 +18,13 @@ import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
  *
  * [javaFileManagerIndex] serves the PSI Java view and always has VFS entries. With NIO entries enabled, [classFinderIndex] is a separate
  * index over the same roots whose roots get NIO entries where available ([NioRootEntryFactory]); otherwise it is [javaFileManagerIndex].
+ * The NIO entries of jars read the archives owned by the FastJar file system ([jarArchives]).
  */
-class JvmClasspathIndexes(useNioEntries: Boolean) {
+class JvmClasspathIndexes(useNioEntries: Boolean, jarArchives: JarArchiveCache?) {
 
-    constructor(configuration: CompilerConfiguration) : this(
-        configuration.useNioJvmDependenciesIndex && configuration.useJavaDirect
+    constructor(configuration: CompilerConfiguration, jarFileSystem: VirtualFileSystem?) : this(
+        configuration.useNioJvmDependenciesIndex && configuration.useJavaDirect,
+        (jarFileSystem as? FastJarFileSystem)?.archives,
     )
 
     val javaFileManagerIndex = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true)
@@ -27,11 +32,12 @@ class JvmClasspathIndexes(useNioEntries: Boolean) {
     val classFinderIndex: JvmDependenciesDynamicCompoundIndex =
         if (useNioEntries) JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true) else javaFileManagerIndex
 
-    /** Adds [roots] to both indexes and returns the index over them with VFS entries. */
+    private val nioRootEntryFactory = NioRootEntryFactory(jarArchives)
+
     fun addRoots(roots: List<JavaRoot>): JvmDependenciesIndex {
         val index = JvmDependenciesIndexImpl(roots)
         javaFileManagerIndex.addIndex(index)
-        if (classFinderIndex !== javaFileManagerIndex) classFinderIndex.addIndex(JvmDependenciesIndexImpl(roots, NioRootEntryFactory))
+        if (classFinderIndex !== javaFileManagerIndex) classFinderIndex.addIndex(JvmDependenciesIndexImpl(roots, nioRootEntryFactory))
         return index
     }
 }
