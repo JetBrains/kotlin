@@ -5,9 +5,9 @@
 
 class A(val x: Int)
 
-// CHECK-LABEL: define ptr @"kfun:#box(){}kotlin.String"
+// CHECK-LABEL: define ptr{{( addrspace\(1\))?}} @"kfun:#box(){}kotlin.String"
 fun box(): String {
-    // CHECK-DEBUG: call ptr @AllocInstance
+    // CHECK-DEBUG: call ptr{{( addrspace\(1\))?}} @AllocInstance
     // CHECK-OPT: alloca %"kclassbody:A#internal"
     val a = A(5)
     println(a.x)

@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.backend.konan.llvm
 
+import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.get
+import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.toCValues
 import kotlinx.cinterop.toKString
 import llvm.*
@@ -329,7 +332,11 @@ internal open class BasicLlvmHelpers(bitcodeContext: BitcodePostProcessingContex
 internal class CodegenLlvmHelpers(private val generationState: NativeGenerationState, module: LLVMModuleRef) : BasicLlvmHelpers(generationState, module), RuntimeAware {
     private val context = generationState.context
 
-    private fun importFunction(name: String, otherModule: LLVMModuleRef, returnsObjectType: Boolean): LlvmFunction {
+    val pointerType = runtime.pointerType
+    val kotlinObjectPtrType = runtime.kotlinObjectPtrType
+
+    private fun importFunction(name: String, otherModule: LLVMModuleRef, returnsObjectType: Boolean,
+                               objectParams: List<Int>, objectReturnType: Boolean): LlvmFunction {
         if (LLVMGetNamedFunction(module, name) != null) {
             throw IllegalArgumentException("function $name already exists")
         }
@@ -339,18 +346,20 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
         val attributesCopier = LlvmFunctionAttributeProvider.copyFromExternal(externalFunction)
 
         val functionType = getGlobalFunctionType(externalFunction)
+
         val function = LLVMAddFunction(module, name, functionType)!!
 
         attributesCopier.addFunctionAttributes(function)
 
-        return LlvmFunction.Declaration(functionType, returnsObjectType, function, attributesCopier)
+        return LlvmFunction.Declaration(functionType, returnsObjectType, function, attributesCopier,
+                objectParams, objectReturnType)
     }
 
-    private fun importMemset(): LlvmCallable {
-        val functionType = functionType(voidType, false, pointerType, int8Type, int32Type, int1Type)
+    private fun importMemset(addrSpace: Int): LlvmCallable {
+        val functionType = functionType(voidType, false, if (addrSpace == 0) pointerType else kotlinObjectPtrType, int8Type, int32Type, int1Type)
         return llvmIntrinsic(
-                if (context.config.useLlvmOpaquePointers) "llvm.memset.p0.i32"
-                else "llvm.memset.p0i8.i32",
+                if (context.config.useLlvmOpaquePointers) "llvm.memset.p$addrSpace.i32"
+                else "llvm.memset.p$addrSpace.i32",
                 functionType)
     }
 
@@ -363,15 +372,47 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
         return LlvmFunction.Declaration(type, false, result, LlvmFunctionAttributeProvider.copyFromExternal(result))
     }
 
+    // Indices of the params that are addrspace(1) in the expected signature and plain in the found one.
+    private fun bridgedObjectParams(foundType: LLVMTypeRef, signature: LlvmFunctionSignature): List<Int> {
+        val expectedParams = signature.parameterTypes
+        val paramCount = LLVMCountParamTypes(foundType)
+        require(paramCount == expectedParams.size) {
+            "Inconsistent function type: ${expectedParams.size} params expected, but the runtime declaration has $paramCount"
+        }
+        val foundParams = memScoped {
+            val buffer = allocArray<LLVMTypeRefVar>(paramCount.toLong())
+            LLVMGetParamTypes(foundType, buffer)
+            (0 until paramCount).map { buffer[it]!! }
+        }
+        val objectParams = mutableListOf<Int>()
+        expectedParams.zip(foundParams).forEachIndexed { index, params ->
+            val expected = params.first.llvmType
+            val found = params.second
+            if (expected != found) {
+                require(runtime.isObjectPointerType(expected) &&
+                        LLVMGetTypeKind(found) == LLVMTypeKind.LLVMPointerTypeKind) {
+                    "Inconsistent function type of param $index"
+                }
+                objectParams += index
+            }
+        }
+        return objectParams
+    }
+
     internal fun externalFunction(llvmFunctionProto: LlvmFunctionProto): LlvmFunction {
         if (llvmFunctionProto.origin != null) {
             this.dependenciesTracker.add(llvmFunctionProto.origin, onlyBitcode = llvmFunctionProto.independent)
         }
         val found = LLVMGetNamedFunction(module, llvmFunctionProto.name)
         if (found != null) {
-            require(getGlobalFunctionType(found) == llvmFunctionProto.signature.llvmFunctionType) {
-                "Inconsistent function type of ${llvmFunctionProto.name}. Expected: ${llvmFunctionProto.signature.llvmFunctionType.toTypeString()}, " +
-                        "found: ${getGlobalFunctionType(found).toTypeString()}"
+            val foundType = getGlobalFunctionType(found)
+            if (foundType != llvmFunctionProto.signature.llvmFunctionType) {
+                require(LLVMGetLinkage(found) == llvmFunctionProto.linkage)
+                val objectParams = bridgedObjectParams(foundType, llvmFunctionProto.signature)
+                val objectReturnType = runtime.isObjectPointerType(llvmFunctionProto.signature.returnType.llvmType) &&
+                        !runtime.isObjectPointerType(LLVMGetReturnType(foundType)!!)
+                return LlvmFunction.Declaration(foundType, llvmFunctionProto.signature.returnsObjectType, found,
+                        llvmFunctionProto.signature, objectParams, objectReturnType)
             }
             require(LLVMGetLinkage(found) == llvmFunctionProto.linkage)
             return LlvmFunction.Declaration(found, llvmFunctionProto.signature)
@@ -413,16 +454,17 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
         LLVMSetTarget(module, runtime.target)
     }
 
-    private fun importRtFunction(name: String, returnsObjectType: Boolean) = importFunction(name, runtime.llvmModule, returnsObjectType)
+    private fun importRtFunction(name: String, returnsObjectType: Boolean, objectParams: List<Int> = listOf(), objectReturnType: Boolean = false) =
+            importFunction(name, runtime.llvmModule, returnsObjectType, objectParams, objectReturnType)
 
-    val allocInstanceFunction = importRtFunction("AllocInstance", true)
-    val allocArrayFunction = importRtFunction("AllocArrayInstance", true)
-    val registerGlobalFunction = importRtFunction("RegisterGlobal", false)
-    val updateHeapRefFunction = importRtFunction("UpdateHeapRef", false)
-    val updateStackRefFunction = importRtFunction("UpdateStackRef", false)
-    val updateReturnRefFunction = importRtFunction("UpdateReturnRef", false)
-    val zeroHeapRefFunction = importRtFunction("ZeroHeapRef", false)
-    val zeroArrayRefsFunction = importRtFunction("ZeroArrayRefs", false)
+    val allocInstanceFunction = importRtFunction("AllocInstance", true, objectReturnType = true)
+    val allocArrayFunction = importRtFunction("AllocArrayInstance", true, objectReturnType = true)
+    val registerGlobalFunction = importRtFunction("RegisterGlobal", false, objectParams = listOf(0))
+    val updateHeapRefFunction = importRtFunction("UpdateHeapRef", false, objectParams = listOf(0, 1))
+    val updateStackRefFunction = importRtFunction("UpdateStackRef", false, objectParams = listOf(1))
+    val updateReturnRefFunction = importRtFunction("UpdateReturnRef", false, objectParams = listOf(1))
+    val zeroHeapRefFunction = importRtFunction("ZeroHeapRef", false, objectParams = listOf(0))
+    val zeroArrayRefsFunction = importRtFunction("ZeroArrayRefs", false, objectParams = listOf(0))
     val enterFrameFunction = importRtFunction("EnterFrame", false)
     val leaveFrameFunction = importRtFunction("LeaveFrame", false)
     val setCurrentFrameFunction = importRtFunction("SetCurrentFrame", false)
@@ -430,24 +472,24 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val lookupInterfaceTableRecord = importRtFunction("LookupInterfaceTableRecord", false)
     val isSubtypeFunction = importRtFunction("IsSubtype", false)
     val isSubclassFastFunction = importRtFunction("IsSubclassFast", false)
-    val getTypeInfo = importRtFunction("Kotlin_Any_getTypeInfo", false)
-    val throwExceptionFunction = importRtFunction("ThrowException", false)
+    val getTypeInfo = importRtFunction("Kotlin_Any_getTypeInfo", false, objectParams = listOf(0))
+    val throwExceptionFunction = importRtFunction("ThrowException", false, objectParams = listOf(0))
     val appendToInitalizersTail = importRtFunction("AppendToInitializersTail", false)
     val callInitGlobalPossiblyLock = importRtFunction("CallInitGlobalPossiblyLock", false)
     val callInitThreadLocal = importRtFunction("CallInitThreadLocal", false)
     val addTLSRecord = importRtFunction("AddTLSRecord", false)
-    val lookupTLS = importRtFunction("LookupTLS", false)
+    val lookupTLS = importRtFunction("LookupTLS", false, objectReturnType = true)
     val initRuntimeIfNeeded = importRtFunction("Kotlin_initRuntimeIfNeeded", false)
-    val Kotlin_getExceptionObject = importRtFunction("Kotlin_getExceptionObject", true)
+    val Kotlin_getExceptionObject = importRtFunction("Kotlin_getExceptionObject", true, objectReturnType = true)
 
     // These cannot be `Kotlin_native_internal_ref_`, because when compiling module with stdlib, these functions
     // are already present.
-    val Kotlin_mm_createRetainedExternalRCRef by lazy { importRtFunction("Kotlin_mm_createRetainedExternalRCRef", false) }
+    val Kotlin_mm_createRetainedExternalRCRef by lazy { importRtFunction("Kotlin_mm_createRetainedExternalRCRef", false, objectParams = listOf(0)) }
     val Kotlin_mm_releaseExternalRCRef by lazy { importRtFunction("Kotlin_mm_releaseExternalRCRef", false) }
     val Kotlin_mm_disposeExternalRCRef by lazy { importRtFunction("Kotlin_mm_disposeExternalRCRef", false) }
 
     val createKotlinObjCClass by lazy { importRtFunction("CreateKotlinObjCClass", false) }
-    val getObjCKotlinTypeInfo by lazy { importRtFunction("GetObjCKotlinTypeInfo", false) }
+    val getObjCKotlinTypeInfo by lazy { importRtFunction("GetObjCKotlinTypeInfo", false, objectParams = listOf(0)) }
     val missingInitImp by lazy { importRtFunction("MissingInitImp", false) }
 
     // Thread state switches around a call from Kotlin to native code (K2N). The caller is a Kotlin frame that
@@ -484,24 +526,24 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     }
 
     val Kotlin_Interop_DoesObjectConformToProtocol by lazy { importRtFunction("Kotlin_Interop_DoesObjectConformToProtocol", false) }
-    val Kotlin_Interop_DoesObjectConformToProtocolByName by lazy { importRtFunction("Kotlin_Interop_DoesObjectConformToProtocolByName", false) }
+    val Kotlin_Interop_DoesObjectConformToProtocolByName by lazy { importRtFunction("Kotlin_Interop_DoesObjectConformToProtocolByName", false, objectParams = listOf(0)) }
     val Kotlin_Interop_IsObjectKindOfClass by lazy { importRtFunction("Kotlin_Interop_IsObjectKindOfClass", false) }
 
-    val Kotlin_ObjCExport_refToLocalObjC by lazy { importRtFunction("Kotlin_ObjCExport_refToLocalObjC", false) }
-    val Kotlin_ObjCExport_refToRetainedObjC by lazy { importRtFunction("Kotlin_ObjCExport_refToRetainedObjC", false) }
-    val Kotlin_ObjCExport_refFromObjC by lazy { importRtFunction("Kotlin_ObjCExport_refFromObjC", true) }
-    val Kotlin_ObjCExport_CreateRetainedNSStringFromKString by lazy { importRtFunction("Kotlin_ObjCExport_CreateRetainedNSStringFromKString", false) }
-    val Kotlin_ObjCExport_convertUnitToRetained by lazy { importRtFunction("Kotlin_ObjCExport_convertUnitToRetained", false) }
-    val Kotlin_ObjCExport_GetAssociatedObject by lazy { importRtFunction("Kotlin_ObjCExport_GetAssociatedObject", false) }
+    val Kotlin_ObjCExport_refToLocalObjC by lazy { importRtFunction("Kotlin_ObjCExport_refToLocalObjC", false, objectParams = listOf(0)) }
+    val Kotlin_ObjCExport_refToRetainedObjC by lazy { importRtFunction("Kotlin_ObjCExport_refToRetainedObjC", false, objectParams = listOf(0)) }
+    val Kotlin_ObjCExport_refFromObjC by lazy { importRtFunction("Kotlin_ObjCExport_refFromObjC", true, objectReturnType = true) }
+    val Kotlin_ObjCExport_CreateRetainedNSStringFromKString by lazy { importRtFunction("Kotlin_ObjCExport_CreateRetainedNSStringFromKString", false, objectParams = listOf(0)) }
+    val Kotlin_ObjCExport_convertUnitToRetained by lazy { importRtFunction("Kotlin_ObjCExport_convertUnitToRetained", false, objectParams = listOf(0)) }
+    val Kotlin_ObjCExport_GetAssociatedObject by lazy { importRtFunction("Kotlin_ObjCExport_GetAssociatedObject", false, objectParams = listOf(0)) }
     val Kotlin_ObjCExport_AbstractMethodCalled by lazy { importRtFunction("Kotlin_ObjCExport_AbstractMethodCalled", false) }
     val Kotlin_ObjCExport_AbstractClassConstructorCalled by lazy { importRtFunction("Kotlin_ObjCExport_AbstractClassConstructorCalled", false) }
-    val Kotlin_ObjCExport_RethrowExceptionAsNSError by lazy { importRtFunction("Kotlin_ObjCExport_RethrowExceptionAsNSError", false) }
-    val Kotlin_ObjCExport_WrapExceptionToNSError by lazy { importRtFunction("Kotlin_ObjCExport_WrapExceptionToNSError", false) }
-    val Kotlin_ObjCExport_NSErrorAsException by lazy { importRtFunction("Kotlin_ObjCExport_NSErrorAsException", true) }
-    val Kotlin_ObjCExport_AllocInstanceWithAssociatedObject by lazy { importRtFunction("Kotlin_ObjCExport_AllocInstanceWithAssociatedObject", true) }
-    val Kotlin_ObjCExport_createContinuationArgument by lazy { importRtFunction("Kotlin_ObjCExport_createContinuationArgument", true) }
-    val Kotlin_ObjCExport_createUnitContinuationArgument by lazy { importRtFunction("Kotlin_ObjCExport_createUnitContinuationArgument", true) }
-    val Kotlin_ObjCExport_resumeContinuation by lazy { importRtFunction("Kotlin_ObjCExport_resumeContinuation", false) }
+    val Kotlin_ObjCExport_RethrowExceptionAsNSError by lazy { importRtFunction("Kotlin_ObjCExport_RethrowExceptionAsNSError", false, objectParams = listOf(0)) }
+    val Kotlin_ObjCExport_WrapExceptionToNSError by lazy { importRtFunction("Kotlin_ObjCExport_WrapExceptionToNSError", false, objectParams = listOf(0)) }
+    val Kotlin_ObjCExport_NSErrorAsException by lazy { importRtFunction("Kotlin_ObjCExport_NSErrorAsException", true, objectReturnType = true) }
+    val Kotlin_ObjCExport_AllocInstanceWithAssociatedObject by lazy { importRtFunction("Kotlin_ObjCExport_AllocInstanceWithAssociatedObject", true, objectReturnType = true) }
+    val Kotlin_ObjCExport_createContinuationArgument by lazy { importRtFunction("Kotlin_ObjCExport_createContinuationArgument", true, objectReturnType = true) }
+    val Kotlin_ObjCExport_createUnitContinuationArgument by lazy { importRtFunction("Kotlin_ObjCExport_createUnitContinuationArgument", true, objectReturnType = true) }
+    val Kotlin_ObjCExport_resumeContinuation by lazy { importRtFunction("Kotlin_ObjCExport_resumeContinuation", false, objectParams = listOf(0, 1)) }
 
     private val Kotlin_ObjCExport_NSIntegerTypeProvider by lazy { importRtFunction("Kotlin_ObjCExport_NSIntegerTypeProvider", false) }
     private val Kotlin_longTypeProvider by lazy { importRtFunction("Kotlin_longTypeProvider", false) }
@@ -509,19 +551,19 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val Kotlin_mm_safePointFunctionPrologue by lazy { importRtFunction("Kotlin_mm_safePointFunctionPrologue", false) }
     val Kotlin_mm_safePointWhileLoopBody by lazy { importRtFunction("Kotlin_mm_safePointWhileLoopBody", false) }
 
-    val Kotlin_processObjectInMark by lazy { importRtFunction("Kotlin_processObjectInMark", false) }
-    val Kotlin_processArrayInMark by lazy { importRtFunction("Kotlin_processArrayInMark", false) }
-    val Kotlin_processEmptyObjectInMark by lazy { importRtFunction("Kotlin_processEmptyObjectInMark", false) }
+    val Kotlin_processObjectInMark by lazy { importRtFunction("Kotlin_processObjectInMark", false, objectParams = listOf(1)) }
+    val Kotlin_processArrayInMark by lazy { importRtFunction("Kotlin_processArrayInMark", false, objectParams = listOf(1)) }
+    val Kotlin_processEmptyObjectInMark by lazy { importRtFunction("Kotlin_processEmptyObjectInMark", false, objectParams = listOf(1)) }
 
-    val UpdateVolatileHeapRef by lazy { importRtFunction("UpdateVolatileHeapRef", false) }
-    val CompareAndSetVolatileHeapRef by lazy { importRtFunction("CompareAndSetVolatileHeapRef", false) }
-    val CompareAndSwapVolatileHeapRef by lazy { importRtFunction("CompareAndSwapVolatileHeapRef", true) }
-    val GetAndSetVolatileHeapRef by lazy { importRtFunction("GetAndSetVolatileHeapRef", true) }
+    val UpdateVolatileHeapRef by lazy { importRtFunction("UpdateVolatileHeapRef", false, objectParams = listOf(0, 1)) }
+    val CompareAndSetVolatileHeapRef by lazy { importRtFunction("CompareAndSetVolatileHeapRef", false, objectParams = listOf(0, 1, 2)) }
+    val CompareAndSwapVolatileHeapRef by lazy { importRtFunction("CompareAndSwapVolatileHeapRef", true, objectReturnType = true, objectParams = listOf(0, 1, 2)) }
+    val GetAndSetVolatileHeapRef by lazy { importRtFunction("GetAndSetVolatileHeapRef", true, objectReturnType = true, objectParams = listOf(0, 1)) }
 
     // TODO: Consider implementing them directly in the code generator.
-    val Kotlin_arrayGetElementAddress by lazy { importRtFunction("Kotlin_arrayGetElementAddress", false) }
-    val Kotlin_intArrayGetElementAddress by lazy { importRtFunction("Kotlin_intArrayGetElementAddress", false) }
-    val Kotlin_longArrayGetElementAddress by lazy { importRtFunction("Kotlin_longArrayGetElementAddress", false) }
+    val Kotlin_arrayGetElementAddress by lazy { importRtFunction("Kotlin_arrayGetElementAddress", false, objectReturnType = true, objectParams = listOf(0)) }
+    val Kotlin_intArrayGetElementAddress by lazy { importRtFunction("Kotlin_intArrayGetElementAddress", false, objectParams = listOf(0)) }
+    val Kotlin_longArrayGetElementAddress by lazy { importRtFunction("Kotlin_longArrayGetElementAddress", false, objectParams = listOf(0)) }
 
     val usedFunctions = mutableListOf<LlvmCallable>()
     val usedGlobals = mutableListOf<LLVMValueRef>()
@@ -541,7 +583,6 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val doubleType = LLVMDoubleTypeInContext(llvmContext)!!
     val vector128Type = LLVMVectorType(floatType, 4)!!
     val voidType = LLVMVoidTypeInContext(llvmContext)!!
-    val pointerType = runtime.pointerType
 
     fun structType(vararg types: LLVMTypeRef): LLVMTypeRef = structType(types.toList())
 
@@ -581,6 +622,7 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     fun float64(value: Double): LLVMValueRef = constFloat64(value).llvm
 
     val kNull = LLVMConstNull(pointerType)!!
+    val kObjectNull = LLVMConstNull(kotlinObjectPtrType)!!
     val kImmInt32Zero by lazy { int32(0) }
     val kImmInt32One by lazy { int32(1) }
     val kTrue by lazy { int1(true) }
@@ -590,8 +632,30 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
         override val llvm = kNull
     }
 
-    val memsetFunction = importMemset()
+    val objectNullPointer = object : ConstPointer {
+        override val llvm = kObjectNull
+    }
 
+    val memsetFunction = mapOf(
+            0 to importMemset(0),
+            1 to importMemset(1)
+    )
+
+    // The runtime bitcode uses plain pointers, so a call into the runtime must keep its plain signature,
+    // or it cannot be inlined. Kotlin objects are addrspace(1), so the call site converts object arguments
+    // with `conceal` and results with `publish`. The intrinsics are not moved across safepoints.
+    // runtime-call boundaries, so the conversion cannot be moved across safepoints.
+    val concealRef = llvmIntrinsic(
+            "llvm.kn.conceal",
+            functionType(pointerType, false, kotlinObjectPtrType),
+            "nounwind"
+    )
+
+    val publishRef = llvmIntrinsic(
+            "llvm.kn.publish",
+            functionType(kotlinObjectPtrType, false, pointerType),
+            "nounwind"
+    )
     val llvmTrap = llvmIntrinsic(
             "llvm.trap",
             functionType(voidType, false),
