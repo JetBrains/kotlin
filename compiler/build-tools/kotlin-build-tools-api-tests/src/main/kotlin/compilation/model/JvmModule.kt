@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmClasspathSnapshotti
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmClasspathSnapshottingOperation.Companion.PARSE_INLINED_LOCAL_CLASSES
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.snapshotBasedIcConfiguration
+import org.jetbrains.kotlin.buildtools.tests.assumeIncrementalCompilationIsSupported
 import java.io.File
 import java.io.StringWriter
 import java.nio.charset.StandardCharsets
@@ -225,6 +226,29 @@ class JvmModule(
         compilationAction: (JvmCompilationOperation) -> Unit,
         icOptionsConfigAction: (JvmSnapshotBasedIncrementalCompilationConfiguration.Builder) -> Unit,
         assertions: context(ModuleContext) CompilationOutcome.() -> Unit,
+    ): CompilationResult {
+        strategyConfig.assumeIncrementalCompilationIsSupported()
+        return compileIncrementallyWithNoAssumptions(
+            sourcesChanges,
+            strategyConfig,
+            forceOutput,
+            forceNonIncrementalCompilation,
+            compilationConfigAction,
+            compilationAction,
+            icOptionsConfigAction,
+            assertions
+        )
+    }
+
+    fun compileIncrementallyWithNoAssumptions(
+        sourcesChanges: SourcesChanges,
+        strategyConfig: ExecutionPolicy = defaultStrategyConfig,
+        forceOutput: LogLevel? = null,
+        forceNonIncrementalCompilation: Boolean = false,
+        compilationConfigAction: (JvmCompilationOperation.Builder) -> Unit = {},
+        compilationAction: (JvmCompilationOperation) -> Unit = {},
+        icOptionsConfigAction: (JvmSnapshotBasedIncrementalCompilationConfiguration.Builder) -> Unit = {},
+        assertions: context(Module<*, *, *>) CompilationOutcome.() -> Unit = {},
     ): CompilationResult {
         return compile(strategyConfig, forceOutput, { compilationOperation ->
             val snapshots = dependencies.map {
