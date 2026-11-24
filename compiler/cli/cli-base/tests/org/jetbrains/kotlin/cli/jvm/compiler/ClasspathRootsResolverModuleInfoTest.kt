@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.putJavaModuleInfoSourceReader
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -77,6 +78,7 @@ class ClasspathRootsResolverModuleInfoTest {
             findClassOnClasspath = findClassOnClasspath,
             jdkRelease = 8,
             hasKotlinSources = true,
+            rootEntries = JvmRootEntryFactory.VFS,
         )
     }
 
