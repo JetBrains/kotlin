@@ -60,7 +60,7 @@ public final class FinalValueClass /* pack.FinalValueClass*/ extends pack.Sealed
   public int hashCode();//  hashCode()
 }
 
-public class OpenRegularClass /* pack.OpenRegularClass*/ extends pack.SealedValueClass {
+public non-sealed class OpenRegularClass /* pack.OpenRegularClass*/ extends pack.SealedValueClass {
   @org.jetbrains.annotations.NotNull()
   private @org.jetbrains.annotations.NotNull() java.lang.String mutable;
 
@@ -83,7 +83,7 @@ public class OpenRegularClass /* pack.OpenRegularClass*/ extends pack.SealedValu
   public final void setMutable(@org.jetbrains.annotations.NotNull() @org.jetbrains.annotations.NotNull() java.lang.String);//  setMutable(@org.jetbrains.annotations.NotNull() java.lang.String)
 }
 
-public abstract class SealedValueClass /* pack.SealedValueClass*/ extends pack.AbstractValueClass {
+public abstract sealed class SealedValueClass /* pack.SealedValueClass*/ extends pack.AbstractValueClass permits pack.FinalRegularClass, pack.FinalValueClass, pack.OpenRegularClass, pack.ValueObject {
   private  SealedValueClass(int);//  .ctor(int)
 
   public abstract int getCode();//  getCode()

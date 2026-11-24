@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
+import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.light.classes.symbol.fields.SymbolLightField
 import org.jetbrains.kotlin.light.classes.symbol.fields.SymbolLightFieldForObject
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.GranularModifiersBox
@@ -124,6 +125,36 @@ internal abstract class SymbolLightClassForNamedClassLike : SymbolLightClassForC
     internal fun computeModifiers(modifier: String): Map<String, Boolean>? = when (modifier) {
         in GranularModifiersBox.VISIBILITY_MODIFIERS -> {
             GranularModifiersBox.computeVisibilityForClass(useSiteModule, symbolPointer, isTopLevel)
+        }
+
+        PsiModifier.SEALED -> {
+            if (!useSiteModule.targetPlatform.supportsSealedClasses()) {
+                return null
+            }
+
+            if (isSealed) {
+                mapOf(PsiModifier.SEALED to true)
+            } else null
+        }
+
+        PsiModifier.NON_SEALED -> {
+            if (!useSiteModule.targetPlatform.supportsSealedClasses()) {
+                return null
+            }
+
+            withClassSymbol { classSymbol ->
+                when (classSymbol.modality) {
+                    FINAL, SEALED -> null
+                    OPEN, ABSTRACT -> {
+                        // we need to use non-sealed if any of the parent types is sealed
+                        if (classSymbol.superTypes.any { it.symbol?.modality == SEALED }) {
+                            mapOf(PsiModifier.NON_SEALED to true)
+                        } else {
+                            null
+                        }
+                    }
+                }
+            }
         }
 
         in GranularModifiersBox.MODALITY_MODIFIERS -> {

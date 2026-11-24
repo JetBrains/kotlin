@@ -1,4 +1,4 @@
-public abstract class A /* A*/ {
+public abstract sealed class A /* A*/ permits A.B {
   private  A();//  .ctor()
 
   public static final class B /* A.B*/ extends A {
