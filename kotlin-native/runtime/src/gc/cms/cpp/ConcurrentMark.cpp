@@ -5,6 +5,7 @@
 
 #include "ConcurrentMark.hpp"
 
+#include "CompilerConstants.hpp"
 #include "gc/MarkAndSweepUtils.hpp"
 #include "gc/GCStatistics.hpp"
 #include "GCImpl.hpp"
@@ -139,7 +140,20 @@ void gc::mark::ConcurrentMark::tryCollectRootSet(mm::ThreadData& thread, MarkTra
 
     GCLogDebug(gcHandle().getEpoch(), "Root set collection on thread %" PRIuPTR " for thread %" PRIuPTR, konan::currentThreadId(), thread.threadId());
     gcData.publish();
+
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    if (compiler::gcStackMapScheme() == compiler::GCStackMapScheme::kDeltaMain) {
+        auto& stackMap = thread.gc().impl().stackMap_;
+        collectRootSetFromMapForThread<MarkTraits>(gcHandle(), markQueue, stackMap, thread);
+        // Kotlin frames are described by the stack map. The shadow stack still holds the variables that
+        // the runtime creates in `ObjHolder`s, and the thread-local roots are separate, so scan them too.
+        collectRootSetForThread<MarkTraits>(gcHandle(), markQueue, thread);
+    } else {
+        collectRootSetForThread<MarkTraits>(gcHandle(), markQueue, thread);
+    }
+#else
     collectRootSetForThread<MarkTraits>(gcHandle(), markQueue, thread);
+#endif
 }
 
 /** Terminates the mark loop if possible, otherwise returns `false`. */

@@ -19,6 +19,11 @@
 #include "mm/ExternalRCRefRegistry.hpp"
 #include "mm/ThreadData.hpp"
 #include "Types.h"
+#if KONAN_DELTA_MAIN_STACK_MAPS
+#include <cstdint>
+#include "DeltaMainStackMap.hpp"
+#include "RootsInfo.hpp"
+#endif
 
 namespace kotlin {
 namespace gc {
@@ -130,6 +135,64 @@ void collectRootSetForThread(GCHandle gcHandle, typename Traits::MarkQueue& mark
         }
     }
 }
+
+#if KONAN_DELTA_MAIN_STACK_MAPS
+template <typename Traits>
+void collectRootSetFromMapForThread(GCHandle gcHandle, typename Traits::MarkQueue& markQueue, kotlin::stackMap::DeltaMainStackMap& stackMap, mm::ThreadData& thread) {
+    auto handle = gcHandle.collectThreadRoots(thread);
+
+    auto collectRoots = [&](mm::KotlinFrameAnchor anchor, const stackMap::RootsInfo& frameRoots) {
+        for (const auto& rootsInfo : frameRoots.bases()) {
+            if (rootsInfo.Type == stackMap::RootLocation::Indirect) {
+                uint8_t* address = (uint8_t*) anchor.fp + rootsInfo.Offset;
+                ObjHeader* object = *reinterpret_cast<ObjHeader**>(address);
+
+                RuntimeLogDebug({logging::Tag::kGC}, "Trying to collect root slot pc=%p fp=%p address=%p", anchor.pc, anchor.fp, address);
+                RuntimeLogDebug({logging::Tag::kGC}, "Object address=%p", object);
+
+                if (internal::collectRoot<Traits>(markQueue, object)) {
+                    handle.addStackRoot();
+                    RuntimeLogDebug({logging::Tag::kGC}, "collected root slot pc=%p fp=%p address=%p", anchor.pc, anchor.fp, address);
+                } else {
+                    RuntimeLogDebug({logging::Tag::kGC}, "root slot is not collected pc=%p fp=%p address=%p", anchor.pc, anchor.fp, address);
+                }
+
+            } else {
+                RuntimeFail("Indirect only expected");
+            }
+        }
+    };
+
+    const auto& anchors = thread.frameAnchors();
+    uint64_t* stackHigh = thread.stackHigh() != nullptr ? thread.stackHigh() : reinterpret_cast<uint64_t*>(UINTPTR_MAX);
+
+    for (size_t anchorIndex = anchors.size(); anchorIndex-- > 0;) {
+        auto anchor = anchors[anchorIndex];
+        RuntimeLogDebug({logging::Tag::kGC}, "Start new anchor pc=%p fp=%p index=%zu stackHigh=%p", anchor.pc, anchor.fp, anchorIndex, stackHigh);
+
+        // Stop when fp = 0 (fist called method) or we hit next anchor.
+        while (anchor.fp != 0 && (anchorIndex <= 0 || anchor.fp < anchors[anchorIndex - 1].fp)) {
+            RuntimeLogDebug({logging::Tag::kGC}, "Visit frame pc=%p fp=%p", anchor.pc, anchor.fp);
+
+            stackMap::RootsInfo frameRoots;
+            if (stackMap.tryGetRootsInfo(anchor.fp, reinterpret_cast<uintptr_t>(anchor.pc), frameRoots)) {
+                collectRoots(anchor, frameRoots);
+            }
+
+            auto next = anchor.next();
+
+            if (!next.has_value() || next.value().fp >= stackHigh) {
+                RuntimeFail(
+                        "Broken frame chain of thread %" PRIuPTR ": anchor #%zu, frame fp=%p pc=%p, saved fp=%p, stack [%p, %p)",
+                        thread.threadId(), anchorIndex, anchor.fp, anchor.pc, reinterpret_cast<void*>(anchor.fp[0]), thread.stackLow(),
+                        thread.stackHigh());
+            }
+
+            anchor = next.value();
+        }
+    }
+}
+#endif
 
 template <typename Traits>
 void collectRootSetGlobals(GCHandle gcHandle, typename Traits::MarkQueue& markQueue) noexcept {

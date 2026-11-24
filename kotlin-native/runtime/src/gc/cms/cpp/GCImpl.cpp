@@ -16,7 +16,11 @@
 using namespace kotlin;
 
 gc::GC::ThreadData::ThreadData(GC& gc, mm::ThreadData& threadData) noexcept :
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    impl_(std::make_unique<Impl>(gc.impl().mark_, threadData, gc.impl().stackMap_)) {}
+#else
     impl_(std::make_unique<Impl>(gc.impl().mark_, threadData)) {}
+#endif
 
 gc::GC::ThreadData::~ThreadData() = default;
 

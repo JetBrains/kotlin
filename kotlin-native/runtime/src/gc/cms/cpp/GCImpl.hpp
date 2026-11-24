@@ -6,8 +6,12 @@
 #pragma once
 
 #include "Barriers.hpp"
+#include "CompilerConstants.hpp"
 #include "ConcurrentMark.hpp"
 #include "CmsGCTraits.hpp"
+#if KONAN_DELTA_MAIN_STACK_MAPS
+#include "DeltaMainStackMap.hpp"
+#endif
 #include "gc/GC.hpp"
 #include "gc/GCState.hpp"
 #include "gc/MainGCThread.hpp"
@@ -27,14 +31,25 @@ public:
     GCStateHolder state_;
     mark::ConcurrentMark mark_{};
     internal::MainGCThread<internal::CmsGCTraits> gcThread_;
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    stackMap::DeltaMainStackMap stackMap_;
+#endif
 };
 
 class GC::ThreadData::Impl : private Pinned {
 public:
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    Impl(mark::ConcurrentMark& mark, mm::ThreadData& threadData, stackMap::DeltaMainStackMap& stackMap) noexcept : mark_(mark, threadData),
+        stackMap_(stackMap){}
+#else
     Impl(mark::ConcurrentMark& mark, mm::ThreadData& threadData) noexcept : mark_(mark, threadData) {}
+#endif
 
     barriers::BarriersThreadData barriers_;
     mark::ConcurrentMark::ThreadData mark_;
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    stackMap::DeltaMainStackMap& stackMap_;
+#endif
 };
 
 } // namespace gc

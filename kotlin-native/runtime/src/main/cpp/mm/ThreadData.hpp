@@ -8,6 +8,8 @@
 
 #include <atomic>
 #include <cstdint>
+#include <optional>
+#include <pthread.h>
 #include <vector>
 
 #include "Common.h"
@@ -32,6 +34,23 @@ struct KotlinFrameAnchor {
     uint64_t* pc;
 
     KotlinFrameAnchor() = default;
+    KotlinFrameAnchor(uint64_t* fp, uint64_t* pc) : fp(fp), pc(pc) {
+        RuntimeCheck((uint64_t) fp % 16 == 0, "Frame pointer is not aligned on 16");
+    }
+
+    // Reads the frame record this anchor points to and validates it.
+    std::optional<KotlinFrameAnchor> next() const {
+        RuntimeAssert(fp != nullptr, "Current fp is null, cannot get next");
+        auto* nextFp = reinterpret_cast<uint64_t*>(fp[0]);
+        auto* nextPc = reinterpret_cast<uint64_t*>(fp[1]);
+
+        if (nextFp == nullptr) return KotlinFrameAnchor(nullptr, nextPc);
+
+        if (reinterpret_cast<uintptr_t>(nextFp) % 16 != 0) return std::nullopt;
+        if (nextFp <= fp) return std::nullopt;
+
+        return KotlinFrameAnchor(nextFp, nextPc);
+    }
 };
 
 // Captures the immediate caller's {fp, pc} by reading this function's own
@@ -54,7 +73,11 @@ public:
         gcScheduler_(GlobalData::Instance().gcScheduler(), *this),
         allocator_(GlobalData::Instance().allocator()),
         gc_(GlobalData::Instance().gc(), *this),
-        suspensionData_(ThreadState::kNative, *this) {}
+        suspensionData_(ThreadState::kNative, *this) {
+#if KONAN_DELTA_MAIN_STACK_MAPS
+        captureStackBounds();
+#endif
+    }
 
     ~ThreadData() = default;
 
@@ -109,6 +132,11 @@ public:
         return frameAnchors_;
     }
 
+    // Bounds of this thread's stack: [stackLow, stackHigh). Null if they are unknown.
+    // Taken on the owning thread in the constructor, read by the GC thread.
+    uint64_t* stackLow() const noexcept { return stackLow_; }
+    uint64_t* stackHigh() const noexcept { return stackHigh_; }
+
 
     bool cameFromNative() {
         return cameFromNative_;
@@ -131,6 +159,18 @@ private:
     std::vector<std::pair<ObjHeader**, ObjHeader*>> initializingSingletons_;
     ThreadSuspensionData suspensionData_;
 #if KONAN_DELTA_MAIN_STACK_MAPS
+    // Must run on the thread that owns this `ThreadData`.
+    void captureStackBounds() noexcept {
+        pthread_t self = pthread_self();
+        // `pthread_get_stackaddr_np` returns the highest address of the stack.
+        auto high = reinterpret_cast<uintptr_t>(pthread_get_stackaddr_np(self));
+        size_t size = pthread_get_stacksize_np(self);
+        stackHigh_ = reinterpret_cast<uint64_t*>(high);
+        stackLow_ = reinterpret_cast<uint64_t*>(high - size);
+    }
+
+    uint64_t* stackLow_ = nullptr;
+    uint64_t* stackHigh_ = nullptr;
     std::vector<KotlinFrameAnchor> frameAnchors_;
     // True only while the thread runs the safepoint of a Native -> Runnable.
     bool cameFromNative_ = false;

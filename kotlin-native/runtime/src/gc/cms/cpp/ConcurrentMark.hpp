@@ -7,6 +7,9 @@
 
 #include <mutex>
 
+#if KONAN_DELTA_MAIN_STACK_MAPS
+#include "RootsInfo.hpp"
+#endif
 #include "gc/GCStatistics.hpp"
 #include "ManuallyScoped.hpp"
 #include "ObjectData.hpp"
