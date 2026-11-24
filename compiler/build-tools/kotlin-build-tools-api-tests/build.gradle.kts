@@ -1,8 +1,6 @@
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
 
-import TestCompilePaths.KOTLIN_NATIVE_IMAGE_DIST_PATH
-
 plugins {
     id("common-configuration")
     kotlin("jvm")
@@ -59,6 +57,14 @@ val (nativeStdlibKlib: FileCollection, nativeCompilerClasspath: FileCollection?)
 } else {
     val bootstrapNativeDistribution = registerNativeBootstrapDistribution()
     files(bootstrapNativeDistribution.map { it.stdlib }) to files(bootstrapNativeDistribution.map { it.compilerClasspath })
+}
+
+val isNativeImageDaemonEnabled = kotlinBuildProperties.booleanProperty("kotlin.build.native-image.kotlin-daemon").get()
+val includeNativeImageDaemonPolicy =
+    kotlinBuildProperties.booleanProperty("kotlin.build-tools-api.test.native-image-daemon-policy").get()
+val isNativeImageG1GcEnabled = kotlinBuildProperties.booleanProperty("kotlin.build.native-image.use-g1", false).get()
+check(!includeNativeImageDaemonPolicy || isNativeImageDaemonEnabled) {
+    "kotlin.build-tools-api.test.native-image-daemon-policy=true requires kotlin.build.native-image.kotlin-daemon=true"
 }
 
 class PlatformDefinition(
@@ -174,6 +180,7 @@ class BuildToolsVersion(val version: KotlinToolingVersion, val isCurrent: Boolea
 val COMPILER_CLASSPATH_PROPERTY = "kotlin.build-tools-api.test.compilerClasspath"
 // Keep the Kotlin/Native properties in sync with the constants in src/main/kotlin/compilation/util/DependencyUtils.kt
 val NATIVE_STDLIB_CLASSPATH_PROPERTY = "kotlin.build-tools-api.test.nativeStdlibClasspath"
+val NATIVE_IMAGE_USES_G1_GC_PROPERTY = "kotlin.build-tools-api.test.nativeImageUsesG1Gc"
 val NATIVE_STDLIB_IS_BOOTSTRAP_PROPERTY = "kotlin.build-tools-api.test.nativeStdlibIsBootstrap"
 
 fun Test.ensureExecutedAgainstExpectedBuildToolsImplVersion(version: BuildToolsVersion) {
@@ -339,6 +346,11 @@ testing {
                     if (isRegular && isKotlinNativeEnabled) {
                         addClasspathProperty(nativeStdlibKlib, NATIVE_STDLIB_CLASSPATH_PROPERTY)
                     }
+                    if (includeNativeImageDaemonPolicy || this@configureSuite.name == "testNativeImage") {
+                        @OptIn(KotlinCompilerDistUsage::class)
+                        withNativeImageDist()
+                        systemProperty(NATIVE_IMAGE_USES_G1_GC_PROPERTY, isNativeImageG1GcEnabled)
+                    }
                 }
             }
         }
@@ -361,12 +373,7 @@ testing {
             }
             targets.all {
                 testTask.configure {
-                    enabled = kotlinBuildProperties.booleanProperty("kotlin.build.native-image.kotlin-daemon", false).get()
-                    dependsOn(":kotlin-compiler-native-image:kotlincNativeImageDist")
-                    addClasspathProperty(
-                        files(rootDir.resolve("prepare/compiler-native-image/build/dist")),
-                        KOTLIN_NATIVE_IMAGE_DIST_PATH,
-                    )
+                    enabled = isNativeImageDaemonEnabled
                 }
             }
         }
