@@ -42,8 +42,11 @@ class JvmClasspathIndexes(
 
     private val nioRootEntryFactory = NioRootEntryFactory(jarArchives)
 
-    /** The `.kotlin_module` mappings of the roots, read through the entries of [classFinderIndex]. */
-    val moduleMappings = JvmModuleMappings(languageVersionSettings, if (useNioEntries) nioRootEntryFactory else JvmRootEntryFactory.VFS)
+    /** The entries of the roots of [classFinderIndex], also for reading root content outside the index (e.g. module descriptors). */
+    val rootEntryFactory: JvmRootEntryFactory = if (useNioEntries) nioRootEntryFactory else JvmRootEntryFactory.VFS
+
+    /** The `.kotlin_module` mappings of the roots, read through [rootEntryFactory]. */
+    val moduleMappings = JvmModuleMappings(languageVersionSettings, rootEntryFactory)
 
     fun addRoots(roots: List<JavaRoot>): JvmDependenciesIndex {
         val index = JvmDependenciesIndexImpl(roots)
