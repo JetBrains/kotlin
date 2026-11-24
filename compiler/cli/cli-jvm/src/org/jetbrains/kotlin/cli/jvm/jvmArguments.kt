@@ -147,6 +147,7 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
     handleClosureGenerationSchemeArgument("-Xlambdas", arguments.lambdas, JVMConfigurationKeys.LAMBDAS)
 
     addAll(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, arguments.additionalJavaModules?.asList())
+    reportJavaModuleOptionBelowRelease9("-Xadd-modules", arguments.additionalJavaModules)
     addJavaModuleAccessOptions(
         JVMConfigurationKeys.ADDITIONAL_JAVA_MODULE_READS, "-Xadd-reads", arguments.additionalJavaModuleReads, isExports = false,
     )
