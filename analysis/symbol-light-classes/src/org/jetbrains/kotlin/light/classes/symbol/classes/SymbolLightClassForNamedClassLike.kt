@@ -14,9 +14,11 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
+import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.light.classes.symbol.fields.SymbolLightField
 import org.jetbrains.kotlin.light.classes.symbol.fields.SymbolLightFieldForObject
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.GranularModifiersBox
+import org.jetbrains.kotlin.light.classes.symbol.modifierLists.with
 import org.jetbrains.kotlin.light.classes.symbol.utils.getParentForLocalDeclaration
 import org.jetbrains.kotlin.light.classes.symbol.utils.isConstOrJvmField
 import org.jetbrains.kotlin.psi.KtClassOrObject
@@ -73,6 +75,22 @@ internal abstract class SymbolLightClassForNamedClassLike : SymbolLightClassForC
 
     internal val isSealed: Boolean get() = withClassSymbol { it.modality == KaSymbolModality.SEALED }
 
+    internal val sealedModifierType: String?
+        get() = withClassSymbol { classSymbol ->
+            when (classSymbol.modality) {
+                FINAL -> null
+                SEALED -> PsiModifier.SEALED
+                OPEN, ABSTRACT -> {
+                    // we need to use non-sealed if any of the parent types is sealed
+                    if (classSymbol.superTypes.any { it.symbol?.modality == SEALED }) {
+                        PsiModifier.NON_SEALED
+                    } else {
+                        null
+                    }
+                }
+            }
+        }
+
     context(session: KaSession)
     internal fun addFieldsFromCompanionObjectIfNeeded(
         result: MutableList<PsiField>,
@@ -128,6 +146,7 @@ internal abstract class SymbolLightClassForNamedClassLike : SymbolLightClassForC
 
         in GranularModifiersBox.MODALITY_MODIFIERS -> {
             GranularModifiersBox.computeSimpleModality(useSiteModule, symbolPointer)
+                .with(sealedModifierType)
         }
 
         PsiModifier.STATIC -> {

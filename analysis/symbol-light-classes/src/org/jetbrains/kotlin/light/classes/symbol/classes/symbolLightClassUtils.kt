@@ -9,8 +9,10 @@ import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.util.ModificationTracker
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiField
+import com.intellij.psi.PsiManager
 import com.intellij.psi.PsiMethod
 import com.intellij.psi.PsiReferenceList
+import com.intellij.psi.PsiReferenceList.Role.PERMITS_LIST
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
@@ -27,6 +29,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerS
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.asJava.KotlinAsJavaSupport
+import org.jetbrains.kotlin.asJava.classes.KotlinLightReferenceListBuilder
 import org.jetbrains.kotlin.asJava.classes.KotlinSuperTypeListBuilder
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
 import org.jetbrains.kotlin.asJava.classes.METHOD_INDEX_BASE
@@ -628,6 +631,24 @@ internal fun createInheritanceList(
         }
 
     return listBuilder
+}
+
+context(session: KaSession)
+internal fun createPermitsList(
+    lightClass: SymbolLightClassForNamedClassLike,
+    classSymbol: KaNamedClassSymbol,
+): PsiReferenceList? {
+    if (!lightClass.isSealed) {
+        return null
+    }
+
+    val builder = KotlinLightReferenceListBuilder(PsiManager.getInstance(lightClass.project), PERMITS_LIST)
+    for (inheritor in classSymbol.sealedClassInheritors) {
+        val klass = inheritor.asPsiClass() ?: continue
+        builder.addReference(klass)
+    }
+
+    return builder
 }
 
 context(session: KaSession)

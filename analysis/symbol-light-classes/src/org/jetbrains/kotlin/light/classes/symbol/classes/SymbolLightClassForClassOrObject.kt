@@ -106,6 +106,7 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
 
     override fun getExtendsList(): PsiReferenceList = _extendsList
     override fun getImplementsList(): PsiReferenceList = _implementsList
+    override fun getPermitsList(): PsiReferenceList? = _permitsList
 
     private val _extendsList by lazyPub {
         withClassSymbol { classSymbol ->
@@ -116,6 +117,12 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
     private val _implementsList by lazyPub {
         withClassSymbol { classSymbol ->
             createInheritanceList(this@SymbolLightClassForClassOrObject, forExtendsList = false, classSymbol.superTypes)
+        }
+    }
+
+    private val _permitsList by lazyPub {
+        withClassSymbol { classSymbol ->
+            createPermitsList(this@SymbolLightClassForClassOrObject, classSymbol)
         }
     }
 
@@ -234,7 +241,7 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
     private fun addDelegatesToInterfaceMethods(
         result: MutableList<PsiMethod>,
         classSymbol: KaNamedClassSymbol,
-        allSupertypes: List<KaClassType>
+        allSupertypes: List<KaClassType>,
     ) {
         fun createDelegateMethod(functionSymbol: KaNamedFunctionSymbol) {
             val kotlinOrigin = functionSymbol.psiSafe<KtDeclaration>() ?: classOrObjectDeclaration
