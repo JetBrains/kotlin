@@ -162,6 +162,9 @@ bitcode {
                 "-std=c++17",
                 "-Werror",
                 "-O2",
+                // -mframe-pointer= is a cc1-only option, the driver rejects it: use the driver flags (they mean "non-leaf").
+                "-fno-omit-frame-pointer".takeIf { supportsDeltaMain },
+                "-momit-leaf-frame-pointer".takeIf { supportsDeltaMain },
                 "-fno-aligned-allocation", // TODO: Remove when all targets support aligned allocation in C++ runtime.
                 "-Wall",
                 "-Wextra",

@@ -778,14 +778,32 @@ internal abstract class FunctionGenerationContext(
 
     //-------------------------------------------------------------------------//
 
-    fun switchThreadState(state: ThreadState) {
+    /**
+     * Switches the current thread's state to [state].
+     *
+     * [isOutboundNativeCall] chooses between two switches that treat frame anchors differently
+     * (anchors are used only under delta-main):
+     * - `true` (K2N, the default): this function calls out to native code and the call returns here.
+     *   Switching to [Native] pushes an anchor of this call site, switching back to [Runnable] pops it.
+     * - `false` (N2K): the entry to or the exit from a function that native code calls. The entry is
+     *   a new activation, not the return of an earlier K2N call, so the switch must not touch anchors.
+     *   Popping here would remove the anchor of another, still live Kotlin frame.
+     */
+    fun switchThreadState(state: ThreadState, isOutboundNativeCall: Boolean = true) {
         check(!forbidRuntime) {
             "Attempt to switch the thread state when runtime is forbidden"
         }
-        when (state) {
-            Native -> call(llvm.Kotlin_mm_switchThreadStateNative, emptyList())
-            Runnable -> call(llvm.Kotlin_mm_switchThreadStateRunnable, emptyList())
-        }.let {} // Force exhaustive.
+        if (isOutboundNativeCall) {
+            when (state) {
+                Native -> call(llvm.Kotlin_mm_switchThreadStateNative_k2n, emptyList())
+                Runnable -> call(llvm.Kotlin_mm_switchThreadStateRunnable_k2n, emptyList())
+            }.let {} // Force exhaustive.
+        } else {
+            when (state) {
+                Native -> call(llvm.Kotlin_mm_switchThreadStateNative_n2k, emptyList())
+                Runnable -> call(llvm.Kotlin_mm_switchThreadStateRunnable_n2k, emptyList())
+            }.let {} // Force exhaustive.
+        }
     }
 
     fun memset(pointer: LLVMValueRef, value: Byte, size: Int, isVolatile: Boolean = false) =
@@ -1412,7 +1430,7 @@ internal abstract class FunctionGenerationContext(
                 call(llvm.initRuntimeIfNeeded, emptyList())
             }
             if (switchToRunnable) {
-                switchThreadState(Runnable)
+                switchThreadState(Runnable, isOutboundNativeCall = false)
             }
             if (needSlots || needCleanupLandingpadAndLeaveFrame) {
                 call(llvm.enterFrameFunction, listOf(slotsPhi!!, llvm.int32(vars.skipSlots), llvm.int32(slotCount)))
@@ -1463,7 +1481,7 @@ internal abstract class FunctionGenerationContext(
     private fun handleEpilogueExperimentalMM() {
         if (switchToRunnable) {
             check(!forbidRuntime) { "Generating a bridge when runtime is forbidden" }
-            switchThreadState(Native)
+            switchThreadState(Native, isOutboundNativeCall = false)
         }
     }
 

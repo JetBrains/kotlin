@@ -7,6 +7,7 @@
 
 #include <atomic>
 
+#include "CompilerConstants.hpp"
 #include "gcScheduler/GCScheduler.hpp"
 #include "KAssert.h"
 #include "Logging.hpp"

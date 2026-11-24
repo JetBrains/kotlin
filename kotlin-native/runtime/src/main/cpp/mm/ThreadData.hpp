@@ -10,6 +10,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "Common.h"
+#include "KAssert.h"
 #include "mm/GlobalData.hpp"
 #include "mm/GlobalsRegistry.hpp"
 #include "gc/GC.hpp"
@@ -23,6 +25,23 @@ struct ObjHeader;
 
 namespace kotlin {
 namespace mm {
+
+#if KONAN_DELTA_MAIN_STACK_MAPS
+struct KotlinFrameAnchor {
+    uint64_t* fp;
+    uint64_t* pc;
+
+    KotlinFrameAnchor() = default;
+};
+
+// Captures the immediate caller's {fp, pc} by reading this function's own
+// frame record (ALWAYS_INLINE so __builtin_frame_address(0) resolves to
+// the caller's frame once inlined, not a separate frame of its own).
+ALWAYS_INLINE inline KotlinFrameAnchor captureCallerFrameAnchor() {
+    uint64_t* fp = reinterpret_cast<uint64_t*>(__builtin_frame_address(0));
+    return KotlinFrameAnchor{(uint64_t*) fp[0], (uint64_t*) fp[1]};
+}
+#endif // KONAN_DELTA_MAIN_STACK_MAPS
 
 // `ThreadData` is supposed to be thread local singleton.
 // Pin it in memory to prevent accidental copying.
@@ -75,6 +94,31 @@ public:
         allocator_.clearForTests();
     }
 
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    void pushStackMapAnchor(const KotlinFrameAnchor& anchor) noexcept {
+        RuntimeLogInfo({logging::Tag::kLogging}, "Pushing new anchor: fp=%p pc=%p", anchor.fp, anchor.pc);
+        frameAnchors_.emplace_back(anchor);
+    }
+
+    void popStackMapAnchor() noexcept {
+        RuntimeLogInfo({logging::Tag::kLogging}, "Poping last anchor: fp=%p pc=%p", frameAnchors_.back().fp, frameAnchors_.back().pc);
+        frameAnchors_.pop_back();
+    }
+
+    const std::vector<KotlinFrameAnchor>& frameAnchors() {
+        return frameAnchors_;
+    }
+
+
+    bool cameFromNative() {
+        return cameFromNative_;
+    }
+
+    void setCameFromNative(bool val) {
+        cameFromNative_ = val;
+    }
+#endif
+
 private:
     const uintptr_t threadId_;
     GlobalsRegistry::ThreadQueue globalsThreadQueue_;
@@ -86,6 +130,11 @@ private:
     gc::GC::ThreadData gc_;
     std::vector<std::pair<ObjHeader**, ObjHeader*>> initializingSingletons_;
     ThreadSuspensionData suspensionData_;
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    std::vector<KotlinFrameAnchor> frameAnchors_;
+    // True only while the thread runs the safepoint of a Native -> Runnable.
+    bool cameFromNative_ = false;
+#endif
 };
 
 } // namespace mm

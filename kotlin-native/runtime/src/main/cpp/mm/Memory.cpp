@@ -396,6 +396,14 @@ extern "C" NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateNative_debu
     SwitchThreadState(mm::ThreadRegistry::Instance().CurrentThreadData(), ThreadState::kNative);
 }
 
+#if KONAN_DELTA_MAIN_STACK_MAPS
+extern "C" NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateNative_delta_main() {
+    mm::KotlinFrameAnchor anchor = mm::captureCallerFrameAnchor();
+    mm::ThreadRegistry::Instance().CurrentThreadData()->pushStackMapAnchor(anchor);
+    SwitchThreadState(mm::ThreadRegistry::Instance().CurrentThreadData(), ThreadState::kNative);
+}
+#endif
+
 extern "C" PERFORMANCE_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateRunnable() {
     SwitchThreadState(mm::ThreadRegistry::Instance().CurrentThreadData(), ThreadState::kRunnable);
 }
@@ -403,6 +411,13 @@ extern "C" PERFORMANCE_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateRu
 extern "C" NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateRunnable_debug() {
     SwitchThreadState(mm::ThreadRegistry::Instance().CurrentThreadData(), ThreadState::kRunnable);
 }
+
+#if KONAN_DELTA_MAIN_STACK_MAPS
+extern "C" NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateRunnable_delta_main() {
+    SwitchThreadState(mm::ThreadRegistry::Instance().CurrentThreadData(), ThreadState::kRunnable);
+    mm::ThreadRegistry::Instance().CurrentThreadData()->popStackMapAnchor();
+}
+#endif
 
 MemoryState* kotlin::mm::GetMemoryState() noexcept {
     return ToMemoryState(ThreadRegistry::Instance().CurrentThreadDataNode());
@@ -461,3 +476,20 @@ void kotlin::initObjectPool() noexcept {
 void kotlin::compactObjectPoolInCurrentThread() noexcept {
     alloc::compactObjectPoolInCurrentThread();
 }
+
+#if KONAN_DELTA_MAIN_STACK_MAPS
+bool ThreadStateGuard::pushThreadAnchor(MemoryState* thread_) {
+    mm::ThreadData* threadData = thread_->GetThreadData();
+    RuntimeAssert(threadData == mm::ThreadRegistry::Instance().CurrentThreadData(),
+                  "Anchor must be pushed on the current thread, but guard targets thread data %p", threadData);
+    threadData->pushStackMapAnchor(mm::captureCallerFrameAnchor());
+    return true;
+}
+
+void ThreadStateGuard::popThreadAnchor(MemoryState* thread_) {
+    mm::ThreadData* threadData = thread_->GetThreadData();
+    RuntimeAssert(threadData == mm::ThreadRegistry::Instance().CurrentThreadData(),
+                  "Anchor must be pushed on the current thread, but guard targets thread data %p", threadData);
+    threadData->popStackMapAnchor();
+}
+#endif

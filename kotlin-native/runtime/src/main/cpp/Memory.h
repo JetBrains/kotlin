@@ -21,6 +21,7 @@
 #include <std_support/Atomic.hpp>
 
 #include "Alignment.hpp"
+#include "CompilerConstants.hpp"
 #include "KAssert.h"
 #include "Common.h"
 #include "TypeInfo.h"
@@ -258,6 +259,12 @@ RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateRunnable();
 // by outlining certain CAS instructions from user code:
 NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateNative_debug();
 NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateRunnable_debug();
+#if KONAN_DELTA_MAIN_STACK_MAPS
+// Sets state of the current thread to NATIVE (used to trace fp, pc for delta-main maps).
+NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateNative_delta_main();
+// Sets state of the current thread to RUNNABLE (used to trace fp, pc for delta-main maps).
+NO_INLINE RUNTIME_NOTHROW void Kotlin_mm_switchThreadStateRunnable_delta_main();
+#endif
 
 // Safe point callbacks from Kotlin code generator.
 void Kotlin_mm_safePointFunctionPrologue() RUNTIME_NOTHROW;
@@ -375,29 +382,55 @@ public:
     ThreadStateGuard() : thread_(nullptr), oldState_(ThreadState::kNative), reentrant_(false) {}
 
     // Set the state for the given thread.
-    ThreadStateGuard(MemoryState* thread, ThreadState state, bool reentrant = false) noexcept : thread_(thread), reentrant_(reentrant) {
+    // Must be always inline to get correct thread anchor.
+    ALWAYS_INLINE ThreadStateGuard(MemoryState* thread, ThreadState state, bool reentrant = false) noexcept : thread_(thread), reentrant_(reentrant) {
+#if KONAN_DELTA_MAIN_STACK_MAPS
+        if (compiler::gcStackMapScheme() == compiler::GCStackMapScheme::kDeltaMain
+            && state == ThreadState::kNative
+            && GetThreadState(thread_) == ThreadState::kRunnable) {
+            pushed_ = pushThreadAnchor(thread_);
+        }
+#endif
         oldState_ = SwitchThreadState(thread_, state, reentrant_);
     }
 
     // Sets the state for the current thread.
-    explicit ThreadStateGuard(ThreadState state, bool reentrant = false) noexcept
+    ALWAYS_INLINE explicit ThreadStateGuard(ThreadState state, bool reentrant = false) noexcept
         : ThreadStateGuard(mm::GetMemoryState(), state, reentrant) {};
 
-    ThreadStateGuard(ThreadStateGuard&& other) noexcept
+    ALWAYS_INLINE ThreadStateGuard(ThreadStateGuard&& other) noexcept
         : thread_(other.thread_), oldState_(other.oldState_), reentrant_(other.reentrant_) {
+#if KONAN_DELTA_MAIN_STACK_MAPS
+        pushed_ = other.pushed_;
+#endif
         other.thread_ = nullptr;
     }
 
     ~ThreadStateGuard() noexcept {
         if (thread_ != nullptr) {
             SwitchThreadState(thread_, oldState_, reentrant_);
+#if KONAN_DELTA_MAIN_STACK_MAPS
+            if (compiler::gcStackMapScheme() == compiler::GCStackMapScheme::kDeltaMain
+                && pushed_) {
+                popThreadAnchor(thread_);
+            }
+#endif
         }
     }
+
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    NO_INLINE static bool pushThreadAnchor(MemoryState*);
+
+    NO_INLINE static void popThreadAnchor(MemoryState*);
+#endif
 
     ThreadStateGuard& operator=(ThreadStateGuard&& other) noexcept {
         thread_ = other.thread_;
         oldState_ = other.oldState_;
         reentrant_ = other.reentrant_;
+#if KONAN_DELTA_MAIN_STACK_MAPS
+        pushed_ = other.pushed_;
+#endif
         other.thread_ = nullptr;
         return *this;
     }
@@ -406,6 +439,10 @@ private:
     MemoryState* thread_;
     ThreadState oldState_;
     bool reentrant_;
+#if KONAN_DELTA_MAIN_STACK_MAPS
+    // True if this guard pushed a frame anchor and must pop it.
+    bool pushed_ = false;
+#endif
 };
 
 // Scopely sets the kRunnable thread state for the current thread,
@@ -440,7 +477,7 @@ ALWAYS_INLINE inline R CallWithThreadState(R(*function)(Args...), Args... args) 
 
 class NativeOrUnregisteredThreadGuard final : private MoveOnly {
 public:
-    explicit NativeOrUnregisteredThreadGuard(bool reentrant = false) noexcept {
+    ALWAYS_INLINE explicit NativeOrUnregisteredThreadGuard(bool reentrant = false) noexcept {
         // The default ctor of ThreadStateGuard doesn't set the state.
         // So the actual state switching is performed only if the thread is registered.
         if (kotlin::mm::IsCurrentThreadRegistered()) {

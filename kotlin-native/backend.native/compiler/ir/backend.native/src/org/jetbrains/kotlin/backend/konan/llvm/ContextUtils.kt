@@ -11,6 +11,7 @@ import llvm.*
 import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.NativeBackendContext
 import org.jetbrains.kotlin.backend.konan.lower.originalConstructor
+import org.jetbrains.kotlin.config.nativeBinaryOptions.GCStackMapScheme
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.path
 import org.jetbrains.kotlin.ir.util.*
@@ -449,13 +450,33 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val getObjCKotlinTypeInfo by lazy { importRtFunction("GetObjCKotlinTypeInfo", false) }
     val missingInitImp by lazy { importRtFunction("MissingInitImp", false) }
 
-    val Kotlin_mm_switchThreadStateNative by lazy {
+    // Thread state switches around a call from Kotlin to native code (K2N). The caller is a Kotlin frame that
+    // the GC must be able to find, so under delta-main the switch records an anchor of the call site.
+    // Without anchors it is the same function as the N2K switch.
+    val Kotlin_mm_switchThreadStateNative_k2n by lazy {
+        if (context.config.gcStackMapScheme == GCStackMapScheme.DELTA_MAIN) {
+            importRtFunction("Kotlin_mm_switchThreadStateNative_delta_main", false)
+        } else {
+            Kotlin_mm_switchThreadStateNative_n2k
+        }
+    }
+    val Kotlin_mm_switchThreadStateRunnable_k2n by lazy {
+        if (context.config.gcStackMapScheme == GCStackMapScheme.DELTA_MAIN) {
+            importRtFunction("Kotlin_mm_switchThreadStateRunnable_delta_main", false)
+        } else {
+            Kotlin_mm_switchThreadStateRunnable_n2k
+        }
+    }
+
+    // Thread state switches at the entry to and the exit from a Kotlin function that native code calls (N2K).
+    // They never use anchors, whatever the scheme.
+    val Kotlin_mm_switchThreadStateNative_n2k by lazy {
         importRtFunction(
                 if (generationState.shouldOptimize()) "Kotlin_mm_switchThreadStateNative" else "Kotlin_mm_switchThreadStateNative_debug",
                 false
         )
     }
-    val Kotlin_mm_switchThreadStateRunnable by lazy {
+    val Kotlin_mm_switchThreadStateRunnable_n2k by lazy {
         importRtFunction(
                 if (generationState.shouldOptimize()) "Kotlin_mm_switchThreadStateRunnable" else "Kotlin_mm_switchThreadStateRunnable_debug",
                 false

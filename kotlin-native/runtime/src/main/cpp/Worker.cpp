@@ -26,12 +26,15 @@
 #include <pthread.h>
 #include "PthreadUtils.h"
 
+#include "CompilerConstants.hpp"
 #include "Exceptions.h"
 #include "ExternalRCRef.hpp"
 #include "KAssert.h"
 #include "Memory.h"
 #include "Natives.h"
 #include "Runtime.h"
+#include "mm/ThreadData.hpp"
+#include "mm/ThreadRegistry.hpp"
 #include "Types.h"
 #include "Worker.h"
 #include "objc_support/AutoreleasePool.hpp"
