@@ -42,7 +42,9 @@ class JvmClasspathIndexes(
 
     private val nioRootEntryFactory = NioRootEntryFactory(jarArchives)
 
-    val moduleMappings = JvmModuleMappings(languageVersionSettings, if (useNioEntries) nioRootEntryFactory else JvmRootEntryFactory.VFS)
+    val rootEntryFactory: JvmRootEntryFactory = if (useNioEntries) nioRootEntryFactory else JvmRootEntryFactory.VFS
+
+    val moduleMappings = JvmModuleMappings(languageVersionSettings, rootEntryFactory)
 
     fun addRoots(roots: List<JavaRoot>): JvmDependenciesIndex {
         val index = JvmDependenciesIndexImpl(roots)
