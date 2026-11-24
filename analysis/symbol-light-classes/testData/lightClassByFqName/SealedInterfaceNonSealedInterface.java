@@ -1,4 +1,4 @@
-public abstract interface A /* A*/ {
-  public static abstract interface B /* A.B*/ extends A {
+public abstract sealed interface A /* A*/ permits A.B {
+  public static abstract non-sealed interface B /* A.B*/ extends A {
   }
 }

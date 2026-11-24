@@ -1,7 +1,7 @@
-public abstract class A /* A*/ {
+public abstract sealed class A /* A*/ permits A.B {
   private  A();//  .ctor()
 
-  public static abstract class B /* A.B*/ extends A {
+  public static abstract sealed class B /* A.B*/ extends A permits A.C {
     private  B();//  .ctor()
   }
 

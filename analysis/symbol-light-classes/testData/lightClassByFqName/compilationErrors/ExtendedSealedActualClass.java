@@ -1,3 +1,3 @@
-public abstract class ClassToCheck /* common.pack.ClassToCheck*/ {
+public abstract sealed class ClassToCheck /* common.pack.ClassToCheck*/ permits common.pack.CommonImpl, common.pack.JvmImpl {
   private  ClassToCheck();//  .ctor()
 }

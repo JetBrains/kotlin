@@ -1,4 +1,4 @@
-public abstract interface A /* A*/ {
+public abstract sealed interface A /* A*/ permits A.B {
   public static final class B /* A.B*/ implements A {
     @org.jetbrains.annotations.NotNull()
     public static final @org.jetbrains.annotations.NotNull() A.B INSTANCE;
