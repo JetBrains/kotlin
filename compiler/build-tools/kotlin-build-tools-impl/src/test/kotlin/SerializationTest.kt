@@ -1,9 +1,9 @@
-@file:OptIn(ExperimentalSerializationApi::class)
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
 
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.protobuf.ProtoBuf
-import kotlinx.serialization.serializer
+import kotlinx.serialization.Serializable
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEvent
@@ -12,14 +12,15 @@ import org.jetbrains.kotlin.buildtools.internal.arguments.*
 import org.jetbrains.kotlin.buildtools.internal.arguments.enums.JsModuleKind
 import org.jetbrains.kotlin.buildtools.internal.arguments.enums.JvmDefaultMode
 import org.jetbrains.kotlin.buildtools.internal.arguments.enums.WasmTarget
+import org.jetbrains.kotlin.buildtools.internal.daemon.PathAsStringSerializer
 import org.jetbrains.kotlin.buildtools.internal.jvm.JvmSnapshotBasedIncrementalCompilationConfigurationImpl
 import org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl
-import org.jetbrains.kotlin.buildtools.internal.daemon.IcEventSerializer
-import org.jetbrains.kotlin.buildtools.internal.daemon.Message
-import org.jetbrains.kotlin.buildtools.internal.daemon.PathAsStringSerializer
-import org.jetbrains.kotlin.buildtools.internal.daemon.btaSerializersModule
+import org.jetbrains.kotlin.daemon.common.serialization.SerializationFormat
+import org.jetbrains.kotlin.daemon.common.serialization.deserialize
+import org.jetbrains.kotlin.daemon.common.serialization.serialize
 import org.junit.jupiter.api.DisplayName
 import java.io.File
+import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,23 +32,9 @@ import kotlin.test.assertEquals
 
 class SerializationTest {
 
-    interface Serializer {
-        fun <T : Any> serializeAndDeserialize(value: T, serializer: KSerializer<T>): T
+    private inline fun <reified T : Any> SerializationFormat.serializeAndDeserialize(value: T): T = this.deserialize(this.serialize(value))
 
-        object Protobuf : Serializer {
-            private val protoBuf = ProtoBuf { serializersModule = btaSerializersModule }
-
-            override fun <T : Any> serializeAndDeserialize(value: T, serializer: KSerializer<T>): T {
-                val byteArray = protoBuf.encodeToByteArray(serializer, value)
-                @Suppress("UNCHECKED_CAST")
-                return protoBuf.decodeFromByteArray(serializer, byteArray)
-            }
-        }
-    }
-
-    inline fun <reified T : Any> Serializer.serializeAndDeserialize(value: T): T = serializeAndDeserialize(value, serializer<T>())
-
-    val serializer = Serializer.Protobuf
+    val serializer = KotlinToolchainsImpl.serializer
 
     @Test
     @DisplayName("Argument classes are serialized correctly")
@@ -184,9 +171,11 @@ class SerializationTest {
     @Test
     @DisplayName("PathAsStringSerializer serializes paths correctly")
     fun pathAsStringSerializer() {
-        val path = Path("/some/test/path")
-        val bytes = ProtoBuf.encodeToByteArray(PathAsStringSerializer, path)
-        val deserializedPath = ProtoBuf.decodeFromByteArray(PathAsStringSerializer, bytes)
+        @Serializable
+        data class WithPath(@Serializable(with = PathAsStringSerializer::class) var path: Path)
+
+        val path = WithPath(Path("/some/test/path"))
+        val deserializedPath = serializer.serializeAndDeserialize(path)
         assertEquals(path, deserializedPath)
     }
 
@@ -214,7 +203,7 @@ class SerializationTest {
             timestamp = 123456789L,
             iteration = 2,
         )
-        assertEquals(startedEvent, serializer.serializeAndDeserialize(startedEvent, IcEventSerializer))
+        assertEquals(startedEvent, serializer.serializeAndDeserialize(startedEvent))
 
         val compileIterationEvent: IcEvent = CompileIterationEvent(
             reasons = mapOf(
@@ -226,7 +215,7 @@ class SerializationTest {
             timestamp = 987654321L,
             iteration = 2,
         )
-        assertEquals(compileIterationEvent, serializer.serializeAndDeserialize(compileIterationEvent, IcEventSerializer))
+        assertEquals(compileIterationEvent, serializer.serializeAndDeserialize(compileIterationEvent))
 
         val customStarted: IcEvent.CompilationStarted = object : IcEvent.CompilationStarted {
             override val isIncremental = false
@@ -235,7 +224,7 @@ class SerializationTest {
             override val timestamp = 11111L
             override val iteration = 0
         }
-        val deserializedCustom = serializer.serializeAndDeserialize(customStarted, IcEventSerializer) as CompilationStartedEvent
+        val deserializedCustom = serializer.serializeAndDeserialize(customStarted as IcEvent) as IcEvent.CompilationStarted
         assertEquals(customStarted.iteration, deserializedCustom.iteration)
         assertEquals(customStarted.timestamp, deserializedCustom.timestamp)
         assertEquals(customStarted.type, deserializedCustom.type)
@@ -243,38 +232,6 @@ class SerializationTest {
         assertEquals(customStarted.reason, deserializedCustom.reason)
     }
 
-    @Test
-    @DisplayName("Message.IcEventCollector.CollectEvents serialization")
-    fun collectEventsMessageSerialization() {
-        val startedEvent = CompilationStartedEvent(
-            isIncremental = true,
-            reason = "Some change",
-            type = "CompilationStarted",
-            timestamp = 123456789L,
-            iteration = 2,
-        )
-        val compileIterationEvent = CompileIterationEvent(
-            reasons = mapOf(
-                "/path/to/File.kt" to listOf(FileCompilationReasonBasic("Reason 1"), FileCompilationReasonBasic("Reason 2")),
-                "/path/to/Other.kt" to listOf(FileCompilationReasonBasic("Reason 3")),
-            ),
-            exitCode = "OK",
-            type = "CompileIteration",
-            timestamp = 987654321L,
-            iteration = 2,
-        )
-        val message = Message.IcEventCollector.CollectEvents(listOf(startedEvent, compileIterationEvent))
-
-        val deserialized = serializer.serializeAndDeserialize(message)
-        assertEquals(message, deserialized)
-
-        val deserializedAsMessage = serializer.serializeAndDeserialize<Message>(message)
-        assertEquals(message, deserializedAsMessage)
-
-        val emptyMessage = Message.IcEventCollector.CollectEvents(emptyList())
-        val deserializedEmpty = serializer.serializeAndDeserialize<Message>(emptyMessage)
-        assertEquals(emptyMessage, deserializedEmpty)
-    }
 
     @Test
     @DisplayName("JVM build operations are serialized correctly")
