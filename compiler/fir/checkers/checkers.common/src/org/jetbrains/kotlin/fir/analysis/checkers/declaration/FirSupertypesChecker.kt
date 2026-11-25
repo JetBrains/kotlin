@@ -74,12 +74,12 @@ object FirSupertypesChecker : FirClassChecker(MppCheckerKind.Platform) {
 
             if (symbol is FirRegularClassSymbol) {
                 if (!superClassSymbols.add(symbol)) {
-                    reporter.reportOn(source ?: symbol.source, FirErrors.SUPERTYPE_APPEARS_TWICE)
+                    reporter.reportOn(source, FirErrors.SUPERTYPE_APPEARS_TWICE)
                 }
                 if (symbol.classKind != ClassKind.INTERFACE) {
                     if (classAppeared) {
                         if (supertypeIsNotTypealiasToAny) {
-                            reporter.reportOn(source ?: symbol.source, FirErrors.MANY_CLASSES_IN_SUPERTYPE_LIST)
+                            reporter.reportOn(source, FirErrors.MANY_CLASSES_IN_SUPERTYPE_LIST)
                         }
                     } else {
                         if (supertypeIsNotTypealiasToAny) {
@@ -88,7 +88,7 @@ object FirSupertypesChecker : FirClassChecker(MppCheckerKind.Platform) {
                     }
                     // DYNAMIC_SUPERTYPE will be reported separately
                     if (isInterface && !supertypeIsDynamic && supertypeIsNotTypealiasToAny) {
-                        reporter.reportOn(source ?: symbol.source, FirErrors.INTERFACE_WITH_SUPERCLASS)
+                        reporter.reportOn(source, FirErrors.INTERFACE_WITH_SUPERCLASS)
                     }
                 }
                 val isObject = symbol.classKind == ClassKind.OBJECT

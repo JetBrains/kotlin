@@ -15,22 +15,15 @@ import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.FirLazyValueWithContext
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.builder.buildPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
-import org.jetbrains.kotlin.fir.expressions.FirEmptyArgumentList
-import org.jetbrains.kotlin.fir.expressions.builder.buildDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.extensions.*
 import org.jetbrains.kotlin.fir.extensions.impl.pluginTypeResolverFactory
-import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
-import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.DelicateScopeAPI
-import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
@@ -210,13 +203,21 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
         val extensions = getExtensionsForClass(classSymbol)
         val extensionsByClassifierName = extensions.flatGroupBy { it.getNestedClassifiersNames(classSymbol, generationContext) }
 
-        val companionObjectContext = CompanionObjectGenerationContext(generationContext.owner, generationContext.declaredScope)
-        val companionObjectKeys =
-            extensions.mapNotNullTo(mutableSetOf()) { it.needsCompanionObject(classSymbol, companionObjectContext) }
+        val extensionsByNeedsCompanion = buildMap {
+            if (classSymbol is FirRegularClassSymbol && classSymbol.companionObjectSymbol == null) {
+                val companionObjectContext = CompanionObjectGenerationContext(generationContext.owner, generationContext.declaredScope)
+                for (extension in extensions) {
+                    val key = extension.needsCompanionObject(classSymbol, companionObjectContext)
+                    if (key != null) {
+                        getOrPut(key) { mutableListOf() }.add(extension)
+                    }
+                }
+            }
+        }
 
-        if (extensionsByClassifierName.isEmpty() && companionObjectKeys.isEmpty()) return null
+        if (extensionsByClassifierName.isEmpty() && extensionsByNeedsCompanion.isEmpty()) return null
 
-        val context = ClassifierStorage.CacheContext(extensionsByClassifierName, companionObjectKeys)
+        val context = ClassifierStorage.CacheContext(extensionsByClassifierName, extensionsByNeedsCompanion)
         return classifierStorageByClass.getValue(classSymbol, context)
     }
 
@@ -236,7 +237,7 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
      * @see FirGeneratedMemberDeclarationsStorage
      */
     internal class CallableStorage(
-        private val session: FirSession,
+        session: FirSession,
         private val classSymbol: FirClassSymbol<*>,
         private val context: CacheContext,
     ) {
@@ -280,7 +281,8 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
 
         private fun generateConstructors(generationContext: MemberGenerationContext): List<FirConstructorSymbol> {
             return if (classSymbol.isCompilerGeneratedCompanion()) {
-                listOfNotNull(generateCompanionObjectConstructorForPlugins(classSymbol, session)?.symbol)
+                // Generating constructors for shared companion object is not supported.
+                emptyList()
             } else {
                 context.extensionsByCallableName[SpecialNames.INIT].orEmpty()
                     .flatMap { it.generateConstructors(generationContext) }
@@ -305,7 +307,7 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
     ) {
         class CacheContext(
             val extensionsByClassifierName: Map<Name, List<FirDeclarationGenerationExtension>>,
-            val companionObjectKeys: Set<GeneratedDeclarationKey>,
+            val extensionsByNeedsCompanion: Map<GeneratedDeclarationKey, List<FirDeclarationGenerationExtension>>,
         )
 
         val classifiersCache: FirCache<Name, FirRegularClassSymbol?, NestedClassGenerationContext> =
@@ -318,7 +320,7 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
             addAll(context.extensionsByClassifierName.keys)
         }
 
-        private val needsCompanionObject get() = context.companionObjectKeys.isNotEmpty()
+        private val needsCompanionObject get() = context.extensionsByNeedsCompanion.isNotEmpty()
 
         private fun generateNestedClassifier(name: Name, generationContext: NestedClassGenerationContext): FirRegularClassSymbol? {
             if (classSymbol is FirRegularClassSymbol) {
@@ -338,26 +340,37 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
                 }
             }
 
-            if (name == DEFAULT_NAME_FOR_COMPANION_OBJECT && needsCompanionObject) {
+            if (name == DEFAULT_NAME_FOR_COMPANION_OBJECT) {
                 if (generatedClasses.isNotEmpty()) {
-                    error(
-                        """
-                        Some plugin(s) requested a companion object for ${classSymbol.classId} with 'needsCompanionObject()',
-                        but other plugins generated it with 'generateNestedClassLikeDeclaration()':
-                        ${generatedClasses.joinToString("\n") { it.fir.render() }}
-                        """.trimIndent()
-                    )
+                    // TODO(KT-?) Produce warning in test infrastructure when generateNestedClassLikeDeclaration returns a companion object.
+                    error("!")
                 }
 
-                return when (classSymbol) {
-                    // Check if class already has a companion object already and skip generating one if it does.
-                    is FirRegularClassSymbol if classSymbol.companionObjectSymbol != null -> null
+                if (needsCompanionObject) {
+                    if (generatedClasses.isNotEmpty()) {
+                        val needsCompanionFqns = context.extensionsByNeedsCompanion.values.flatten()
+                            .joinToString("\n") { "- ${it.toExtensionFqn()}" }
+                        val generatedCompanionFqns = generatedClasses
+                            .joinToString("\n") { "- ${it.fir.ownerGenerator.toExtensionFqn()}" }
+
+                        error(
+                            """
+                            Some plugins requested a companion object for ${classSymbol.classId} with 'needsCompanionObject()':
+                            $needsCompanionFqns
+                            
+                            While other plugins generated one with 'generateNestedClassLikeDeclaration()':
+                            $generatedCompanionFqns
+                            
+                            These strategies conflict and cannot be used together on the same class.
+                            """.trimIndent()
+                        )
+                    }
 
                     // No need to check if class already contains a "Companion" named classifier which conflicts with a default companion object.
                     // This will be reported as an error by 'FirConflictsDeclarationChecker'.
-                    else -> generateCompanionObjectForPlugins(
+                    return generateCompanionObjectForPlugins(
                         owner = classSymbol,
-                        keys = context.companionObjectKeys,
+                        keys = context.extensionsByNeedsCompanion.keys,
                         session = session
                     ).symbol
                 }
@@ -368,12 +381,17 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
                 1 -> generatedClasses.first()
                 else -> error(
                     """
-                     Multiple plugins generated nested class with same name $name for class ${classSymbol.classId}:
-                    ${generatedClasses.joinToString("\n") { it.fir.render() }}
+                    Multiple plugins generated a nested class with the same name ($name) for class ${classSymbol.classId}:
+                    
+                    ${
+                        generatedClasses.joinToString("\n\n") { symbol ->
+                            "- ${symbol.fir.ownerGenerator.toExtensionFqn()}\n${symbol.fir.render()}"
+                        }
+                    }
                 """.trimIndent()
                 )
             }
-            require(generatedClass is FirRegularClassSymbol) { "Only regular class are allowed as nested classes" }
+            require(generatedClass is FirRegularClassSymbol) { "Only regular classes are allowed as nested classes" }
             return generatedClass
         }
     }
@@ -394,6 +412,10 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
 }
 
 private val FirSession.generatedDeclarationsStorage: FirGeneratedMemberDeclarationsStorage by FirSession.sessionComponentAccessor()
+
+private fun FirDeclarationGenerationExtension?.toExtensionFqn(): String {
+    return this?.let { it::class.qualifiedName } ?: "Unknown extension"
+}
 
 fun FirBasedSymbol<*>.isCompilerGeneratedCompanion(): Boolean {
     return origin is FirDeclarationOrigin.Plugin.SharedCompanion
@@ -432,53 +454,5 @@ private fun generateCompanionObjectForPlugins(
         if (owner.isLocal) {
             containingClassForLocalAttr = owner.toLookupTag()
         }
-    }
-}
-
-private object GeneratedCompanionConstructorKey : GeneratedDeclarationKey()
-
-/**
- * Returns `null` if the superclass of [owner] has no constructor that can be called without arguments.
- * In this case, a plugin can generate the constructor in IR.
- */
-private fun generateCompanionObjectConstructorForPlugins(owner: FirClassSymbol<*>, session: FirSession): FirConstructor? {
-    val superTypeRef = session.builtinTypes.anyType
-
-    // TODO ew...
-    val superConstructorSymbol = superTypeRef.coneType.toRegularClassSymbol(session)
-        ?.declaredMemberScope(session, memberRequiredPhase = null)
-        ?.getDeclaredConstructors()
-        ?.firstOrNull { constructor -> constructor.valueParameterSymbols.all { it.hasDefaultValue } }
-        ?: return null
-
-    return buildPrimaryConstructor {
-        symbol = FirConstructorSymbol(owner.classId)
-        source = owner.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default)
-
-        resolvePhase = FirResolvePhase.BODY_RESOLVE
-        moduleData = session.moduleData
-        origin = GeneratedCompanionConstructorKey.origin
-
-        returnTypeRef = owner.defaultType().toFirResolvedTypeRef()
-        val visibility = Visibilities.Private
-        status = FirResolvedDeclarationStatusImpl(
-            visibility,
-            FINAL,
-            visibility.toEffectiveVisibility(owner, forClass = true)
-        ).apply {
-            isExpect = owner.isExpect
-        }
-        isLocal = owner.isLocal
-        delegatedConstructor = buildDelegatedConstructorCall {
-            constructedTypeRef = superTypeRef
-            calleeReference = buildResolvedNamedReference {
-                name = superConstructorSymbol.name
-                resolvedSymbol = superConstructorSymbol
-            }
-            argumentList = FirEmptyArgumentList
-            isThis = false
-        }
-    }.apply {
-        containingClassForStaticMemberAttr = owner.toLookupTag()
     }
 }

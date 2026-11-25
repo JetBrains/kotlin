@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resultOrNull
+import org.jetbrains.kotlin.fir.scopes.impl.isCompilerGeneratedCompanion
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.ir.IrElement
@@ -67,6 +68,14 @@ internal class ClassMemberGenerator(
                 if (klass is FirRegularClass && session.extensionService.declarationGenerators.isNotEmpty()) {
                     addAll(klass.generatedMembers(session).sortedWith(FirCallableDeclarationComparator))
                     addAll(klass.generatedNestedClassifiers(session).sortedWith(FirMemberDeclarationComparator))
+
+                    if (klass.symbol.isCompilerGeneratedCompanion()) {
+                        @OptIn(UnsafeDuringIrConstructionAPI::class)
+                        val metadata = irClass.findDeclaration<IrConstructor> { it.isPrimary }?.metadata
+                        if (metadata is FirMetadataSource.Function) {
+                            add(metadata.fir)
+                        }
+                    }
                 }
             }
 
