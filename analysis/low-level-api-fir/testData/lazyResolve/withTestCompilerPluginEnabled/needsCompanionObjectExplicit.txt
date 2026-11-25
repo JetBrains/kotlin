@@ -17,7 +17,6 @@ FILE: [ResolvedTo(RAW_FIR)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public? final? [ResolvedTo(RAW_FIR)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 IMPORTS:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
@@ -38,7 +37,6 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public? final? [ResolvedTo(RAW_FIR)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 COMPILER_REQUIRED_ANNOTATIONS:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
@@ -51,7 +49,7 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final? companion [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] object Companion : R|kotlin/Any| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -59,7 +57,6 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public? final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 COMPANION_GENERATION:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
@@ -72,7 +69,7 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final? companion [ResolvedTo(COMPANION_GENERATION)] object Companion : R|kotlin/Any| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -80,20 +77,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public? final? [ResolvedTo(COMPANION_GENERATION)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 SUPER_TYPES:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[CompilerRequiredAnnotations](<getClass>(Base#)) public final? [ResolvedTo(SUPER_TYPES)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final? companion [ResolvedTo(SUPER_TYPES)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -101,20 +97,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public? final? [ResolvedTo(SUPER_TYPES)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 TYPES:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final? [ResolvedTo(TYPES)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final? companion [ResolvedTo(TYPES)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -122,20 +117,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 STATUS:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final companion [ResolvedTo(STATUS)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -143,20 +137,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 EXPECT_ACTUAL_MATCHING:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final companion [ResolvedTo(EXPECT_ACTUAL_MATCHING)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -164,20 +157,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 CONTRACTS:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final companion [ResolvedTo(CONTRACTS)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -185,20 +177,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public final [ResolvedTo(CONTRACTS)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 IMPLICIT_TYPES_BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final companion [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -206,20 +197,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 CONSTANT_EVALUATION:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final companion [ResolvedTo(CONSTANT_EVALUATION)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -227,20 +217,19 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 ANNOTATION_ARGUMENTS:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
-    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+    public final? [ResolvedTo(SUPER_TYPES)] interface Base : R|kotlin/Any| {
         public? final? [ResolvedTo(RAW_FIR)] fun value(): String { LAZY_BLOCK }
 
     }
-    @WithCompanion[Unresolved](LAZY_EXPRESSION) public final? [ResolvedTo(RAW_FIR)] class Owner : R|kotlin/Any| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|[Types](<getClass>(Base#)) public final [ResolvedTo(STATUS)] class Owner : R|kotlin/Any| {
         public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Owner] constructor(): R|pack/Owner| {
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+        public final companion [ResolvedTo(ANNOTATION_ARGUMENTS)] object Companion : R|kotlin/Any|, R|pack/Base| {
             private [ResolvedTo(RAW_FIR)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
                 LAZY_super<R|kotlin/Any|>
             }
@@ -248,7 +237,6 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun main(): R|kotlin/Unit| { LAZY_BLOCK }
 
 BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
@@ -261,16 +249,13 @@ FILE: [ResolvedTo(IMPORTS)] needsCompanionObjectExplicit.kt
             LAZY_super<R|kotlin/Any|>
         }
 
-        public final companion [ResolvedTo(STATUS)] object Companion : R|kotlin/Any|, R|pack/Base| {
-            private [ResolvedTo(STATUS)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
-                LAZY_super<R|kotlin/Any|>
+        public final companion [ResolvedTo(BODY_RESOLVE)] object Companion : R|kotlin/Any|, R|pack/Base| {
+            private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Companion] constructor(): R|pack/Owner.Companion| {
+                super<R|kotlin/Any|>()
             }
 
         }
 
-    }
-    public final [ResolvedTo(BODY_RESOLVE)] fun main(): R|kotlin/Unit| {
-        Q|pack/Owner(.<companion>)|.R|pack/Base.value|()
     }
 
 FILE RAW TO BODY:
@@ -293,7 +278,4 @@ FILE: [ResolvedTo(BODY_RESOLVE)] needsCompanionObjectExplicit.kt
 
         }
 
-    }
-    public final [ResolvedTo(BODY_RESOLVE)] fun main(): R|kotlin/Unit| {
-        Q|pack/Owner(.<companion>)|.R|pack/Base.value|()
     }
