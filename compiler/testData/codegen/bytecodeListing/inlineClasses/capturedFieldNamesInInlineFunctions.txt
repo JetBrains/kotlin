@@ -1,0 +1,77 @@
+@kotlin.Metadata
+public final class CapturedFieldNamesInInlineFunctionsKt$bar$1 {
+    // source: 'capturedFieldNamesInInlineFunctions.kt'
+    enclosing method CapturedFieldNamesInInlineFunctionsKt.bar-qim9Vi0$default(ILkotlin/jvm/functions/Function0;ILjava/lang/Object;)I
+    synthetic final field $u: int
+    inner (anonymous) class CapturedFieldNamesInInlineFunctionsKt$bar$1
+    public method <init>(p0: int): void
+    public synthetic bridge method invoke(): java.lang.Object
+    public final method invoke-pVg5ArA(): int
+}
+
+@kotlin.Metadata
+public final class CapturedFieldNamesInInlineFunctionsKt$notInline$1 {
+    // source: 'capturedFieldNamesInInlineFunctions.kt'
+    enclosing method CapturedFieldNamesInInlineFunctionsKt.notInline-WZ4Q5Ns(I)Lkotlin/jvm/functions/Function0;
+    synthetic final field $$v$c$kotlin$_UInt$$u: int
+    inner (anonymous) class CapturedFieldNamesInInlineFunctionsKt$notInline$1
+    method <init>(p0: int): void
+    public synthetic bridge method invoke(): java.lang.Object
+    public method invoke-pVg5ArA(): int
+}
+
+@kotlin.Metadata
+public final class CapturedFieldNamesInInlineFunctionsKt$wrap$1 {
+    // source: 'capturedFieldNamesInInlineFunctions.kt'
+    enclosing method CapturedFieldNamesInInlineFunctionsKt.wrap-WZ4Q5Ns(I)Lkotlin/jvm/functions/Function0;
+    synthetic final field $u: int
+    inner (anonymous) class CapturedFieldNamesInInlineFunctionsKt$wrap$1
+    public method <init>(p0: int): void
+    public synthetic bridge method invoke(): java.lang.Object
+    public method invoke-pVg5ArA(): int
+}
+
+@kotlin.Metadata
+public final class CapturedFieldNamesInInlineFunctionsKt {
+    // source: 'capturedFieldNamesInInlineFunctions.kt'
+    inner (anonymous) class CapturedFieldNamesInInlineFunctionsKt$bar$1
+    inner (anonymous) class CapturedFieldNamesInInlineFunctionsKt$notInline$1
+    inner (anonymous) class CapturedFieldNamesInInlineFunctionsKt$wrap$1
+    public synthetic static method bar-qim9Vi0$default(p0: int, p1: kotlin.jvm.functions.Function0, p2: int, p3: java.lang.Object): int
+    public final static method bar-qim9Vi0(p0: int, @org.jetbrains.annotations.NotNull p1: kotlin.jvm.functions.Function0): int
+    public final static @org.jetbrains.annotations.NotNull method notInline-WZ4Q5Ns(p0: int): kotlin.jvm.functions.Function0
+    public final static @org.jetbrains.annotations.NotNull method wrap-WZ4Q5Ns(p0: int): kotlin.jvm.functions.Function0
+}
+
+@kotlin.Metadata
+public final class V$foo$1 {
+    // source: 'capturedFieldNamesInInlineFunctions.kt'
+    enclosing method V.foo-impl$default(ILkotlin/jvm/functions/Function0;ILjava/lang/Object;)I
+    synthetic final field $this: int
+    inner (anonymous) class V$foo$1
+    public method <init>(p0: int): void
+    public final method invoke(): java.lang.Integer
+    public synthetic bridge method invoke(): java.lang.Object
+}
+
+@kotlin.jvm.JvmInline
+@kotlin.Metadata
+public final class V {
+    // source: 'capturedFieldNamesInInlineFunctions.kt'
+    private final field x: int
+    inner (anonymous) class V$foo$1
+    private synthetic method <init>(p0: int): void
+    public synthetic final static method box-impl(p0: int): V
+    public static method constructor-impl(p0: int): int
+    public method equals(p0: java.lang.Object): boolean
+    public static method equals-impl(p0: int, p1: java.lang.Object): boolean
+    public final static method equals-impl0(p0: int, p1: int): boolean
+    public synthetic static method foo-impl$default(p0: int, p1: kotlin.jvm.functions.Function0, p2: int, p3: java.lang.Object): int
+    public final static method foo-impl(p0: int, @org.jetbrains.annotations.NotNull p1: kotlin.jvm.functions.Function0): int
+    public final method getX(): int
+    public method hashCode(): int
+    public static method hashCode-impl(p0: int): int
+    public method toString(): java.lang.String
+    public static method toString-impl(p0: int): java.lang.String
+    public synthetic final method unbox-impl(): int
+}

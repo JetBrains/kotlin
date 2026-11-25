@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.common.pop
 import org.jetbrains.kotlin.backend.common.push
 import org.jetbrains.kotlin.backend.jvm.*
+import org.jetbrains.kotlin.backend.jvm.encodeInlineClassIntoReceiverNames
 import org.jetbrains.kotlin.backend.jvm.ir.*
 import org.jetbrains.kotlin.codegen.coroutines.*
 import org.jetbrains.kotlin.codegen.inline.coroutines.FOR_INLINE_SUFFIX
@@ -219,7 +220,7 @@ internal class AddContinuationLowering(context: JvmBackendContext) : SuspendLowe
             isFakeOverride = false,
             copyMetadata = false,
             typeParametersFromContext = extractTypeParameters(irFunction.parentAsClass),
-        )
+        ).also { it.encodeInlineClassIntoReceiverNames(irFunction) }
         static.body = irFunction.moveBodyTo(static)
         // Fixup dispatch parameter to outer class
         if (irFunction.parentAsClass.isInner) {

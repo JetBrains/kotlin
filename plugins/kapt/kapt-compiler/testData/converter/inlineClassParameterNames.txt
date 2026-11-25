@@ -1,0 +1,114 @@
+/**
+ * public abstract class A : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: baz(Ljava/lang/String;)V
+ *   @kotlin/jvm/JvmName(name = "baz")
+ *   public abstract fun baz(y: IC): kotlin/Unit
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract class A {
+
+    public A() {
+        super();
+    }
+
+    @kotlin.jvm.JvmName(name = "baz")
+    public abstract void baz(@org.jetbrains.annotations.NotNull()
+    java.lang.String y);
+}
+
+////////////////////
+
+
+/**
+ * public final class C : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: bar(Ljava/lang/String;)V
+ *   @kotlin/jvm/JvmName(name = "bar")
+ *   public final external fun bar(x: IC): kotlin/Unit
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class C {
+
+    public C() {
+        super();
+    }
+
+    @kotlin.jvm.JvmName(name = "bar")
+    public final native void bar(@org.jetbrains.annotations.NotNull()
+    java.lang.String x) {
+    }
+}
+
+////////////////////
+
+
+@kotlin.jvm.JvmInline()
+/**
+ * @kotlin/jvm/JvmInline
+ * public final value class IC : kotlin/Any {
+ *
+ *   // signature: constructor-impl(Ljava/lang/String;)Ljava/lang/String;
+ *   public constructor(s: kotlin/String)
+ *
+ *   // signature: equals-impl(Ljava/lang/String;Ljava/lang/Object;)Z
+ *   // must-use return value
+ *   public open (* synthesized *) operator fun equals(other: kotlin/Any?): kotlin/Boolean
+ *
+ *   // signature: hashCode-impl(Ljava/lang/String;)I
+ *   // must-use return value
+ *   public open (* synthesized *) fun hashCode(): kotlin/Int
+ *
+ *   // signature: toString-impl(Ljava/lang/String;)Ljava/lang/String;
+ *   // must-use return value
+ *   public open (* synthesized *) fun toString(): kotlin/String
+ *
+ *   // field: s:Ljava/lang/String;
+ *   // getter: getS()Ljava/lang/String;
+ *   public final val s: kotlin/String
+ *     public final get
+ *
+ *   // underlying property: s
+ *
+ *   // underlying type: kotlin/String
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class IC {
+
+    @org.jetbrains.annotations.NotNull()
+    public final java.lang.String getS() {
+        throw null;
+    }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String s = null;
+
+    @java.lang.Override()
+    public boolean equals(java.lang.Object other) {
+        throw null;
+    }
+
+    @java.lang.Override()
+    public int hashCode() {
+        throw null;
+    }
+
+    @java.lang.Override()
+    public java.lang.String toString() {
+        throw null;
+    }
+}
