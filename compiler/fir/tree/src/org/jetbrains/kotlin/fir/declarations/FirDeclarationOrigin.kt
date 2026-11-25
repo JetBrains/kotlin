@@ -137,9 +137,11 @@ sealed class FirDeclarationOrigin(
 
         override fun hashCode(): Int = key.hashCode()
 
+        /** Used for compiler generated, shared companion objects from `FirDeclarationGenerationExtension.needsCompanionObject()`. */
         class SharedCompanion
         /** Must only be created by compiler. */
         @FirExtensionApiInternals constructor(
+            /** Keys of FIR extensions which needed a companion object. */
             val keys: Set<GeneratedDeclarationKey>,
         ) : FirDeclarationOrigin(displayName = "Plugin.Shared[$keys]", generated = true)
     }

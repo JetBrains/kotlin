@@ -41,8 +41,6 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
 
     /*
      * Can be called on SUPERTYPES stage
-     *
-     * If classId has `outerClassId.Companion` format then generated class should be a companion object
      */
     @ExperimentalTopLevelDeclarationsGenerationApi
     open fun generateTopLevelClassLikeDeclaration(classId: ClassId): FirClassLikeSymbol<*>? = null
@@ -50,10 +48,9 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
     /**
      * Can be called during [COMPANION_GENERATION][org.jetbrains.kotlin.fir.declarations.FirResolvePhase.COMPANION_GENERATION] phase.
      *
-     * If [name] is [DEFAULT_NAME_FOR_COMPANION_OBJECT][org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT],
-     * the generated class must be a `companion object`.
-     * For any other [Name], the generated class must not be a `companion object`.
-     * Prefer generating `companion object` using [needsCompanionObject] instead.
+     * Generating a `companion object` via this function is deprecated.
+     * While it is currently still supported, a warning will be reported to the user in the future.
+     * Prefer generating a `companion object` using [needsCompanionObject] instead.
      */
     open fun generateNestedClassLikeDeclaration(
         owner: FirClassSymbol<*>,
@@ -94,11 +91,10 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
      * The [generateNestedClassLikeDeclaration] function will be called for each corresponding [Name] returned by this function
      * when a [FirClassLikeSymbol] is needed for that name.
      *
-     * To generate a `companion object`,
-     * return [DEFAULT_NAME_FOR_COMPANION_OBJECT][org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT]
-     * as part of the [Name] [Set].
-     * However, prefer using [needsCompanionObject] whenever possible,
-     * as it allows the `companion object` to be shared by multiple [FirDeclarationGenerationExtension]s.
+     * To generate a `companion object`, use [needsCompanionObject].
+     * While returning [DEFAULT_NAME_FOR_COMPANION_OBJECT][org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT]
+     * is still supported,
+     * this behavior has been deprecated and will produce a warning to the user in the future.
      *
      * @see needsCompanionObject
      */
@@ -107,10 +103,23 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
     /**
      * Called during [COMPANION_GENERATION][org.jetbrains.kotlin.fir.declarations.FirResolvePhase.COMPANION_GENERATION] phase.
      *
-     * If this function returns non-`null`, the compiler generates a `companion object` for [classSymbol].
+     * The need for a `companion object` is fulfilled by the existence of any source `companion object`.
+     * If a named or unnamed `companion object` exists in source code,
+     * this function is not called.
+     *
+     * If this function returns non-`null`, the compiler generates an unnamed `companion object` for [classSymbol].
      * All generators share that `companion object`, unlike a nested class from [getNestedClassifiersNames].
+     *
+     * The returned [GeneratedDeclarationKey] value
+     * will be available via the [origin][org.jetbrains.kotlin.fir.symbols.FirBasedSymbol.origin] of the `companion object`,
+     * which will be of type [SharedCompanion][org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin.Plugin.SharedCompanion].
+     * Do not ***only*** rely on this origin in [getNestedClassifiersNames] and [getCallableNamesForClass]
+     * to determine if classifiers or callables should be added,
+     * as a source `companion object` will have a different origin entirely.
+     *
+     * @see org.jetbrains.kotlin.fir.declarations.toPluginKey
      */
-    open fun needsCompanionObject(classSymbol: FirClassSymbol<*>, context: CompanionObjectGenerationContext): GeneratedDeclarationKey? = null
+    open fun needsCompanionObject(classSymbol: FirRegularClassSymbol, context: CompanionObjectGenerationContext): GeneratedDeclarationKey? = null
 
     @ExperimentalTopLevelDeclarationsGenerationApi
     open fun getTopLevelCallableIds(): Set<CallableId> = emptySet()
@@ -167,7 +176,13 @@ sealed class DeclarationGenerationContext<T : FirContainingNamesAwareScope>(
     class CompanionObject(
         owner: FirClassSymbol<*>,
         declaredScope: FirNestedClassifierScope?,
-    ) : DeclarationGenerationContext<FirNestedClassifierScope>(owner, declaredScope, typeResolver = null) {
+    ) : DeclarationGenerationContext<FirNestedClassifierScope>(
+        owner, declaredScope,
+        // No type resolver is provided because this context is used during the COMPANION_GENERATION phase.
+        // The COMPANION_GENERATION phase happens before *any* types are resolved,
+        // which means a type resolver would have very little context with which to work.
+        typeResolver = null,
+    ) {
         override val kind: Int
             get() = 3
     }

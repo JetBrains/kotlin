@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.utils.classId
 import org.jetbrains.kotlin.fir.extensions.CompanionObjectGenerationContext
@@ -177,7 +178,10 @@ fun lazyNestedClassifierScope(
         val extensions = session.extensionService.declarationGenerators
 
         val companionObjectContext = CompanionObjectGenerationContext(klass.symbol, declaredScope = null)
-        if (extensions.any { it.needsCompanionObject(klass.symbol, companionObjectContext) != null }) {
+        if (klass is FirRegularClass &&
+            klass.companionObjectSymbol == null &&
+            extensions.any { it.needsCompanionObject(klass.symbol, companionObjectContext) != null }
+        ) {
             add(SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT)
         }
 
