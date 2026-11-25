@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.library.metadata.KlibMetadataProtoBuf
 import org.jetbrains.kotlin.library.metadata.addMetadataFlagsToHeader
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.util.toMetadataVersion
-import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import java.io.File
 import java.util.*
 
@@ -116,14 +115,11 @@ private fun IncrementalResultsConsumer.processCompiledFileData(
 }
 
 /**
- * Produces all the necessary binary data for writing a KLIB for a Kotlin module, including its metadata.
- *
- * If [irModuleFragment] is not `null`, serializes the module's IR into binary form by running [IrModuleSerializer].
- *
- * For producing a metadata-only KLIB, pass `null` to [irModuleFragment].
+ * Produces all the necessary binary data for writing a KLIB for a Kotlin module, including its metadata
+ * and the module's IR by running [IrModuleSerializer].
  *
  * @param moduleName The name of the module being serialized to be written into the KLIB header.
- * @param irModuleFragment The IR to be serialized into the KLIB being produced, or `null` if this is going to be a metadata-only KLIB.
+ * @param irModuleFragment The IR to be serialized into the KLIB being produced.
  * @param configuration Used to determine certain serialization parameters and enable/disable serialization diagnostics.
  * @param diagnosticReporter Used for reporting serialization-time diagnostics, for example, about clashing IR signatures.
  * @param cleanFiles In the case of incremental compilation, the list of files that were not changed and therefore don't need to be
@@ -136,7 +132,7 @@ private fun IncrementalResultsConsumer.processCompiledFileData(
  */
 fun <SourceFile> serializeModuleIntoKlib(
     moduleName: String,
-    irModuleFragment: IrModuleFragment?,
+    irModuleFragment: IrModuleFragment,
     configuration: CompilerConfiguration,
     diagnosticReporter: IrDiagnosticReporter,
     cleanFiles: List<KotlinFileSerializedData>,
@@ -145,16 +141,14 @@ fun <SourceFile> serializeModuleIntoKlib(
     metadataSerializer: KlibSingleFileMetadataSerializer<SourceFile>,
     icConsumer: IncrementalResultsConsumer? = null,
 ): SerializerOutput {
-    val serializedIrFromDirtySources = irModuleFragment?.let {
-        createModuleSerializer(
-            diagnosticReporter,
-        ).serializedIrModule(it)
-    }
+    val serializedIrFromDirtySources = createModuleSerializer(
+        diagnosticReporter,
+    ).serializedIrModule(irModuleFragment)
 
     val globalImportedSignatures: MutableSet<IdSignature> =
-        serializedIrFromDirtySources.orEmpty().flatMapTo(mutableSetOf()) { it.importedSignatures }
+        serializedIrFromDirtySources.flatMapTo(mutableSetOf()) { it.importedSignatures }
     val globalExportedSignatures: MutableSet<IdSignature> =
-        serializedIrFromDirtySources.orEmpty().flatMapTo(mutableSetOf()) { it.exportedSignatures }
+        serializedIrFromDirtySources.flatMapTo(mutableSetOf()) { it.exportedSignatures }
 
     val compiledKotlinFiles = buildList {
         addAll(cleanFiles)
@@ -162,7 +156,7 @@ fun <SourceFile> serializeModuleIntoKlib(
             val protoBuf = metadataSerializer.serializeSingleFileMetadata(sourceFile)
             val metadata = protoBuf.toByteArray()
 
-            val serializedIr = serializedIrFromDirtySources?.get(i)
+            val serializedIr = serializedIrFromDirtySources.getOrNull(i)
             val compiledKotlinFile = if (serializedIr == null) {
                 KotlinFileSerializedData(metadata, ktSourceFile?.path, packageFqName.asString())
             } else {
@@ -214,24 +208,21 @@ fun <SourceFile> serializeModuleIntoKlib(
         metadataVersion = metadataVersion,
     )
 
-    val signatureIndex: SerializedSignatureIndex? = runIf(serializedIrFromDirtySources != null) {
-        for (file in cleanFiles) {
-            val [export, import] = deserializeSignaturesIndex(file.signatureIndex ?: continue)
-            globalExportedSignatures.addAll(export)
-            globalImportedSignatures.addAll(import)
-        }
-
-        serializeSignaturesIndex(
-            exportedSignatures = globalExportedSignatures,
-            // Subtract to remove declarations referenced from other files in the same module
-            importedSignatures = globalImportedSignatures - globalExportedSignatures,
-        ).let(::SerializedSignatureIndex)
+    for (file in cleanFiles) {
+        val [export, import] = deserializeSignaturesIndex(file.signatureIndex ?: continue)
+        globalExportedSignatures.addAll(export)
+        globalImportedSignatures.addAll(import)
     }
+
+    val signatureIndex: SerializedSignatureIndex = serializeSignaturesIndex(
+        exportedSignatures = globalExportedSignatures,
+        // Subtract to remove declarations referenced from other files in the same module
+        importedSignatures = globalImportedSignatures - globalExportedSignatures,
+    ).let(::SerializedSignatureIndex)
 
     return SerializerOutput(
         serializedMetadata = serializedMetadata,
-        serializedIr = if (serializedIrFromDirtySources == null) null
-        else SerializedIrModule(
+        serializedIr = SerializedIrModule(
             signatureIndex = signatureIndex,
             compiledKotlinFiles.mapNotNull { it.irData },
             compiledKotlinFiles.mapNotNull { it.irInlineData },
