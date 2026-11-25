@@ -76,8 +76,6 @@ class WasmSerializer(outputStream: OutputStream) {
     fun serialize(declarations: ModuleReferencedDeclarations) {
         serializeSet(declarations.functions, ::serializeIdSignature)
         serializeSet(declarations.globalVTable, ::serializeIdSignature)
-        serializeSet(declarations.globalClassITable, ::serializeIdSignature)
-        serializeSet(declarations.rttiGlobal, ::serializeIdSignature)
     }
 
     fun serializeReferencedModules(set: MutableSet<String>) {
@@ -94,9 +92,7 @@ class WasmSerializer(outputStream: OutputStream) {
         serializeDefinedFunctions(definedFunctions)
         serializeDefinedGlobals(definedGlobalFields)
         serializeDefinedGlobals(definedGlobalVTables)
-        serializeDefinedGlobals(definedGlobalClassITables)
-        serializeDefinedGlobals(definedRttiGlobal)
-        serializeMap(definedRttiSuperType, ::serializeIdSignature, ::serializeClassSuperType)
+        serializeMap(definedRuntimeInfoSuperType, ::serializeIdSignature, ::serializeClassSuperType)
     }
 
     private fun serializeEquivalentDeclarations(declarations: List<Pair<String, IdSignature>>) =
@@ -313,8 +309,6 @@ class WasmSerializer(outputStream: OutputStream) {
 
             is FieldGlobalSymbol -> withTag(ImmediateTags.GLOBAL_FIELD) { serializeIdSignature(i.value) }
             is VTableGlobalSymbol -> withTag(ImmediateTags.GLOBAL_VTABLE) { serializeIdSignature(i.value) }
-            is ClassITableGlobalSymbol -> withTag(ImmediateTags.GLOBAL_CLASSITABLE) { serializeIdSignature(i.value) }
-            is RttiGlobalSymbol -> withTag(ImmediateTags.GLOBAL_RTTI) { serializeIdSignature(i.value) }
             is LiteralGlobalSymbol -> withTag(ImmediateTags.GLOBAL_STRING) { serializeString(i.value) }
             is WasmImmediate.HeapType -> withTag(ImmediateTags.HEAP_TYPE) { serializeWasmHeapType(i.value) }
             is WasmImmediate.LabelIdx -> withTag(ImmediateTags.LABEL_INDEX) { serializeInt(i.value) }

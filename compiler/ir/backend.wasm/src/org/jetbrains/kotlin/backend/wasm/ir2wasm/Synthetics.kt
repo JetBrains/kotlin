@@ -62,7 +62,6 @@ object Synthetics {
     // GC TYPES
     private val wasmAnyArrayTypeSignature = "wasmAnyArrayType".toSyntheticSignature()
     private val specialSlotITableTypeSignature = "specialSlotITableType".toSyntheticSignature()
-    private val rttiTypeSignature = "rttiType".toSyntheticSignature()
     private val wasmLongArraySignature = "wasmLongArray".toSyntheticSignature()
     private val wasmLongArrayDeclarationSignature = "wasmLongArrayDeclaration".toSyntheticSignature()
     private val wasmStringArrayTypeSignature = "wasmStringArrayType".toSyntheticSignature()
@@ -85,7 +84,6 @@ object Synthetics {
     object HeapTypes {
         val wasmAnyArrayType = GcHeapTypeSymbol(wasmAnyArrayTypeSignature)
         val specialSlotITableType = GcHeapTypeSymbol(specialSlotITableTypeSignature)
-        val rttiType = GcHeapTypeSymbol(rttiTypeSignature)
         val wasmLongArray = GcHeapTypeSymbol(wasmLongArraySignature)
         val wasmLongArrayDeclaration = GcHeapTypeSymbol(wasmLongArrayDeclarationSignature)
         val wasmStringArrayType = GcHeapTypeSymbol(wasmStringArrayTypeSignature)
@@ -100,7 +98,6 @@ object Synthetics {
     object GcTypes {
         val wasmAnyArrayType = GcTypeSymbol(wasmAnyArrayTypeSignature)
         val specialSlotITableType = GcTypeSymbol(specialSlotITableTypeSignature)
-        val rttiType = GcTypeSymbol(rttiTypeSignature)
         val wasmLongArray = GcTypeSymbol(wasmLongArraySignature)
         val wasmLongArrayDeclaration = GcTypeSymbol(wasmLongArrayDeclarationSignature)
         val wasmStringArrayType = GcTypeSymbol(wasmStringArrayTypeSignature)

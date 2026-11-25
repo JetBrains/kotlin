@@ -50,6 +50,19 @@ class BodyGenerator(
     private val wasmSymbols: BackendWasmSymbols = backendContext.wasmSymbols
     private val irBuiltIns: IrBuiltIns = backendContext.irBuiltIns
 
+    // The per-class runtime info struct replaces the separate vtable / itable / RTTI objects:
+    // it inlines the RTTI fields and the itable, followed by <SpecialITable> and the vtable method slots.
+    // See TypeGenerator.createVirtualTableStruct.
+    private val anyRuntimeInfoGcType: VTableTypeSymbol = typeCodegenContext.referenceVTableGcType(irBuiltIns.anyClass)
+    private val anyRuntimeInfoHeapType: VTableHeapTypeSymbol = typeCodegenContext.referenceVTableHeapType(irBuiltIns.anyClass)
+
+    // Number of inlined RTTI fields at the start of the runtime info struct (8, plus 2 string globals on wasm-js).
+    // Keep in sync with TypeGenerator.createRuntimeInfoStructFields.
+    private val runtimeInfoRttiFieldCount = if (backendContext.isWasmJsTarget) 10 else 8
+    private val runtimeInfoITableFieldId = runtimeInfoRttiFieldCount
+    private val runtimeInfoSpecialITableFieldId = runtimeInfoRttiFieldCount + 1
+    private val runtimeInfoMethodSlotsStartIndex = runtimeInfoRttiFieldCount + 2
+
     private val unitGetInstance by lazy { backendContext.findUnitGetInstanceFunction() }
 
     /**
@@ -86,7 +99,7 @@ class BodyGenerator(
     fun getStructFieldId(field: IrField): Int {
         val klass = field.parentAsClass
         val metadata = wasmModuleMetadataCache.getClassMetadata(klass.symbol)
-        val fieldId = metadata.fields.indexOf(field) + 3 //Implicit vtable, itable and rtti fields
+        val fieldId = metadata.fields.indexOf(field) + 1 //Implicit runtime info field
         return fieldId
     }
 
@@ -736,16 +749,10 @@ class BodyGenerator(
     }
 
     private fun generateAnyParameters(klassSymbol: IrClassSymbol, location: SourceLocation) {
-        //ClassITable and VTable load
+        //Class runtime info load
         body.commentGroupStart { "Any parameters" }
         body.buildGetGlobal(declarationCodegenContext.referenceGlobalVTable(klassSymbol), location)
-        if (klassSymbol.owner.hasInterfaceSuperClass()) {
-            body.buildGetGlobal(declarationCodegenContext.referenceGlobalClassITable(klassSymbol), location)
-        } else {
-            body.buildRefNull(WasmHeapType.Simple.None, location)
-        }
 
-        body.buildGetGlobal(declarationCodegenContext.referenceRttiGlobal(klassSymbol), location)
         body.buildConstI32(0, location) // Any::_hashCode
         body.commentGroupEnd()
     }
@@ -867,8 +874,8 @@ class BodyGenerator(
         if (call.symbol == wasmSymbols.wasmGetRttiIntField || call.symbol == wasmSymbols.wasmGetRttiLongField) {
             val fieldIndex = (call.arguments[0] as? IrConst)?.value as? Int ?: error("Invalid field index")
             generateExpression(call.arguments[1]!!)
-            body.buildRefCastStatic(Synthetics.HeapTypes.rttiType, location)
-            body.buildStructGet(Synthetics.GcTypes.rttiType, fieldIndex, location)
+            body.buildRefCastStatic(anyRuntimeInfoHeapType, location)
+            body.buildStructGet(anyRuntimeInfoGcType, fieldIndex, location)
             return
         }
 
@@ -926,8 +933,8 @@ class BodyGenerator(
                 //TODO: check why it could be needed
                 generateRefCast(receiver.type, klass.defaultType, isRefNullCast = false, location)
 
-                body.buildStructGet(typeCodegenContext.referenceGcType(klassSymbol), ANY_VTABLE_FIELD_ID, location)
-                val vTableSlotId = vfSlot + 1 //First element is always contains Special ITable
+                body.buildStructGet(typeCodegenContext.referenceGcType(klassSymbol), ANY_RUNTIME_INFO_FIELD_ID, location)
+                val vTableSlotId = vfSlot + runtimeInfoMethodSlotsStartIndex // Preceded by the inlined RTTI fields, itable and <SpecialITable>
                 body.buildStructGet(vTableGcTypeReference, vTableSlotId, location)
                 body.buildInstr(if (isTail) WasmOp.RETURN_CALL_REF else WasmOp.CALL_REF, location, functionTypeReference)
             } else {
@@ -1061,8 +1068,12 @@ class BodyGenerator(
     }
 
     private fun generateSpecialITableFromAny(location: SourceLocation) {
-        body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_VTABLE_FIELD_ID, location)
-        body.buildStructGet(typeCodegenContext.referenceVTableGcType(irBuiltIns.anyClass), VTABLE_SPECIAL_ITABLE_FIELD_ID, location)
+        body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RUNTIME_INFO_FIELD_ID, location)
+        body.buildStructGet(
+            typeCodegenContext.referenceVTableGcType(irBuiltIns.anyClass),
+            runtimeInfoSpecialITableFieldId,
+            location
+        )
     }
 
     private fun generateResumeIntrinsicsEpilogue(wasmContinuation: WasmLocal, location: SourceLocation) {
@@ -1078,7 +1089,7 @@ class BodyGenerator(
         body.buildGetLocal(wasmContinuation, location)
 
         // store contref in WasmContinuationBox
-        body.buildStructSet(wasmContBoxGcType, 4, location)
+        body.buildStructSet(wasmContBoxGcType, WASM_CONT_BOX_CONTINUATION_FIELD_ID, location)
 
         // return COROUTINE_SUSPENDED
         body.buildCall(declarationCodegenContext.referenceFunction(wasmSymbols.coroutineSuspendedGetter), location)
@@ -1145,21 +1156,21 @@ class BodyGenerator(
             wasmSymbols.wasmGetTypeRtti -> {
                 val klass = call.typeArguments[0]!!.getClass()
                     ?: error("No class given for wasmGetTypeRtti intrinsic")
-                body.buildGetGlobal(declarationCodegenContext.referenceRttiGlobal(klass.symbol), location)
+                body.buildGetGlobal(declarationCodegenContext.referenceGlobalVTable(klass.symbol), location)
             }
 
             wasmSymbols.wasmGetRttiSupportedInterfaces -> {
-                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RTTI_FIELD_ID, location)
-                body.buildStructGet(Synthetics.GcTypes.rttiType, RTTI_IMPLEMENTED_INTERFACES_FIELD_ID, location)
+                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RUNTIME_INFO_FIELD_ID, location)
+                body.buildStructGet(anyRuntimeInfoGcType, RTTI_IMPLEMENTED_INTERFACES_FIELD_ID, location)
             }
 
             wasmSymbols.wasmGetRttiSuperClass -> {
-                body.buildRefCastStatic(Synthetics.HeapTypes.rttiType, location)
-                body.buildStructGet(Synthetics.GcTypes.rttiType, RTTI_SUPER_CLASS_FIELD_ID, location)
+                body.buildRefCastStatic(anyRuntimeInfoHeapType, location)
+                body.buildStructGet(anyRuntimeInfoGcType, RTTI_SUPER_CLASS_FIELD_ID, location)
             }
 
             wasmSymbols.wasmGetQualifierImpl, wasmSymbols.wasmGetSimpleNameImpl -> {
-                body.buildRefCastStatic(Synthetics.HeapTypes.rttiType, location)
+                body.buildRefCastStatic(anyRuntimeInfoHeapType, location)
 
                 val fieldId =
                     if (function.symbol == wasmSymbols.wasmGetQualifierImpl) RTTI_QUALIFIED_NAME_GETTER_FIELD_ID else RTTI_SIMPLE_NAME_GETTER_FIELD_ID
@@ -1168,15 +1179,15 @@ class BodyGenerator(
                 if (backendContext.isWasmJsTarget) {
                     val globalId =
                         if (function.symbol == wasmSymbols.wasmGetQualifierImpl) RTTI_QUALIFIED_NAME_GLOBAL_FIELD_ID else RTTI_SIMPLE_NAME_GLOBAL_FIELD_ID
-                    body.buildStructGet(Synthetics.GcTypes.rttiType, globalId, location)
+                    body.buildStructGet(anyRuntimeInfoGcType, globalId, location)
                     body.buildGetLocal(functionContext.referenceLocal(0), location)
-                    body.buildRefCastStatic(Synthetics.HeapTypes.rttiType, location)
+                    body.buildRefCastStatic(anyRuntimeInfoHeapType, location)
 
                     createStringLiteralType = Synthetics.GcTypes.stringLiteralJsStringFunctionType
                 } else {
                     createStringLiteralType = Synthetics.GcTypes.stringLiteralFunctionType
                 }
-                body.buildStructGet(Synthetics.GcTypes.rttiType, fieldId, location)
+                body.buildStructGet(anyRuntimeInfoGcType, fieldId, location)
 
                 body.buildInstr(
                     op = WasmOp.CALL_REF,
@@ -1187,14 +1198,15 @@ class BodyGenerator(
 
             wasmSymbols.reflectionSymbols.wasmGetInterfaceVTableBodyImpl -> {
                 //This is implementation of getInterfaceVTable, so argument locals could be used from the call-site
-                //obj.interfacesArray
+                //obj.runtimeInfo.itable
                 body.buildGetLocal(functionContext.referenceLocal(0), location) //obj
-                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_ITABLE_FIELD_ID, location)
+                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RUNTIME_INFO_FIELD_ID, location)
+                body.buildStructGet(anyRuntimeInfoGcType, runtimeInfoITableFieldId, location)
 
-                //wasmArrayAnyIndexOfValue(obj.rtti.interfaceIds)
+                //wasmArrayAnyIndexOfValue(obj.runtimeInfo.implementedIFaceIds)
                 body.buildGetLocal(functionContext.referenceLocal(0), location) //obj
-                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RTTI_FIELD_ID, location)
-                body.buildStructGet(Synthetics.GcTypes.rttiType, RTTI_IMPLEMENTED_INTERFACES_FIELD_ID, location)
+                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RUNTIME_INFO_FIELD_ID, location)
+                body.buildStructGet(anyRuntimeInfoGcType, RTTI_IMPLEMENTED_INTERFACES_FIELD_ID, location)
                 body.buildGetLocal(functionContext.referenceLocal(1), location) //interfaceId
                 body.buildCall(declarationCodegenContext.referenceFunction(wasmSymbols.wasmArrayAnyIndexOfValue), location)
 
@@ -1206,7 +1218,7 @@ class BodyGenerator(
             }
 
             wasmSymbols.wasmGetObjectRtti -> {
-                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RTTI_FIELD_ID, location)
+                body.buildStructGet(typeCodegenContext.referenceGcType(irBuiltIns.anyClass), ANY_RUNTIME_INFO_FIELD_ID, location)
             }
 
             wasmSymbols.wasmIsInterface -> {
@@ -1885,17 +1897,23 @@ class BodyGenerator(
         locationProvider.nextLocation(this, functionContext.currentFunctionSymbol, functionContext.currentFileEntry)
 
     companion object {
-        const val WASM_ABI_VERSION = 2
-        const val ANY_VTABLE_FIELD_ID = 0
-        const val ANY_ITABLE_FIELD_ID = 1
-        const val ANY_RTTI_FIELD_ID = 2
-        const val VTABLE_SPECIAL_ITABLE_FIELD_ID = 0
+        const val WASM_ABI_VERSION = 3
+
+        /** Id of the implicit `runtimeInfo` field of any Kotlin object struct. */
+        const val ANY_RUNTIME_INFO_FIELD_ID = 0
+
+        // Ids of the inlined RTTI fields inside the runtime info struct.
+        // The first 6 of them are also hardcoded in the stdlib (see wasmGetRttiIntField usages
+        // in kotlin.wasm.internal.TypeInfo).
         const val RTTI_IMPLEMENTED_INTERFACES_FIELD_ID = 0
         const val RTTI_SUPER_CLASS_FIELD_ID = 1
         const val RTTI_QUALIFIED_NAME_GETTER_FIELD_ID = 6
         const val RTTI_SIMPLE_NAME_GETTER_FIELD_ID = 7
         const val RTTI_QUALIFIED_NAME_GLOBAL_FIELD_ID = 8
         const val RTTI_SIMPLE_NAME_GLOBAL_FIELD_ID = 9
+
+        // WasmContinuationBox fields: [runtimeInfo, Any::_hashCode, wasmContinuation]
+        private const val WASM_CONT_BOX_CONTINUATION_FIELD_ID = 2
         private const val CLASS_ASSOCIATED_OBJECT_GETTER_WRAPPER_FIELD_ID = 0
         private val exceptionTagId = WasmSymbol(0)
         private val contTagId = WasmSymbol(1)

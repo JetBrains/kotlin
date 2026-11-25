@@ -63,14 +63,4 @@ class WasmDeclarationCodegenContextWithTrackedReferences(
         addClassSymbol(irClass, moduleReferencedDeclarations.globalVTable)
         return super.referenceGlobalVTable(irClass)
     }
-
-    override fun referenceGlobalClassITable(irClass: IrClassSymbol): ClassITableGlobalSymbol {
-        addClassSymbol(irClass, moduleReferencedDeclarations.globalClassITable)
-        return super.referenceGlobalClassITable(irClass)
-    }
-
-    override fun referenceRttiGlobal(irClass: IrClassSymbol): RttiGlobalSymbol {
-        addClassSymbol(irClass, moduleReferencedDeclarations.rttiGlobal)
-        return super.referenceRttiGlobal(irClass)
-    }
 }

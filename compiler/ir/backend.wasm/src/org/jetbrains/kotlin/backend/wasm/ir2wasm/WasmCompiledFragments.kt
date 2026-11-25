@@ -24,15 +24,13 @@ class WasmCompiledTypesFileFragment(
 )
 
 val WasmCompiledDeclarationsFileFragment.hasDeclarations: Boolean
-    get() = definedFunctions.isNotEmpty() || definedGlobalVTables.isNotEmpty() || definedGlobalClassITables.isNotEmpty() || definedRttiGlobal.isNotEmpty()
+    get() = definedFunctions.isNotEmpty() || definedGlobalVTables.isNotEmpty()
 
 class WasmCompiledDeclarationsFileFragment(
     val definedFunctions: MutableMap<IdSignature, WasmFunction> = mutableMapOf(),
     val definedGlobalFields: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
     val definedGlobalVTables: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
-    val definedGlobalClassITables: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
-    val definedRttiGlobal: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
-    val definedRttiSuperType: MutableMap<IdSignature, IdSignature?> = mutableMapOf(),
+    val definedRuntimeInfoSuperType: MutableMap<IdSignature, IdSignature?> = mutableMapOf(),
 )
 
 data class MainFunctionWrapper(val fqName: String, val function: IdSignature)
@@ -89,8 +87,6 @@ inline fun <T> List<T>.collectDeclarationReferences(selector: (T) -> ModuleRefer
         val fragmentReferences = selector(fragment)
         currentDeclarationReferences.functions.addAll(fragmentReferences.functions)
         currentDeclarationReferences.globalVTable.addAll(fragmentReferences.globalVTable)
-        currentDeclarationReferences.globalClassITable.addAll(fragmentReferences.globalClassITable)
-        currentDeclarationReferences.rttiGlobal.addAll(fragmentReferences.rttiGlobal)
     }
     return currentDeclarationReferences
 }
@@ -107,6 +103,7 @@ fun WasmCompiledDeclarationsFileFragment.makeProjection(onDeclarations: ModuleRe
     WasmCompiledDeclarationsFileFragment().also { newFragment ->
         definedFunctions.filterTo(newFragment.definedFunctions) { it.key in onDeclarations.functions }
         definedGlobalVTables.filterTo(newFragment.definedGlobalVTables) { it.key in onDeclarations.globalVTable }
-        definedGlobalClassITables.filterTo(newFragment.definedGlobalClassITables) { it.key in onDeclarations.globalClassITable }
-        definedRttiGlobal.filterTo(newFragment.definedRttiGlobal) { it.key in onDeclarations.rttiGlobal }
+        // Super type references are needed at link time to order runtime info globals,
+        // so they are always carried over by the projection.
+        newFragment.definedRuntimeInfoSuperType.putAll(definedRuntimeInfoSuperType)
     }

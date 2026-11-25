@@ -87,8 +87,6 @@ internal object ImmediateTags {
     const val FUNC_TYPE = 14u
     const val GLOBAL_FIELD = 15u
     const val GLOBAL_VTABLE = 16u
-    const val GLOBAL_CLASSITABLE = 17u
-    const val GLOBAL_RTTI = 18u
     const val GLOBAL_STRING = 19u
     const val HEAP_TYPE = 20u
     const val LABEL_INDEX = 21u

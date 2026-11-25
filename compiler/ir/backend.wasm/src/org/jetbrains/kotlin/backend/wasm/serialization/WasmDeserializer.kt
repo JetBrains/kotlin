@@ -81,8 +81,6 @@ class WasmDeserializer(inputStream: InputStream, private val skipLocalNames: Boo
     fun deserializeModuleReferencedDeclarations(): ModuleReferencedDeclarations = ModuleReferencedDeclarations(
         functions = deserializeSignatureSet(),
         globalVTable = deserializeSignatureSet(),
-        globalClassITable = deserializeSignatureSet(),
-        rttiGlobal = deserializeSignatureSet(),
     )
 
     private fun deserializeSignatureSet() =
@@ -319,8 +317,6 @@ class WasmDeserializer(inputStream: InputStream, private val skipLocalNames: Boo
 
                 ImmediateTags.GLOBAL_FIELD -> FieldGlobalSymbol(deserializeIdSignature())
                 ImmediateTags.GLOBAL_VTABLE -> VTableGlobalSymbol(deserializeIdSignature())
-                ImmediateTags.GLOBAL_CLASSITABLE -> ClassITableGlobalSymbol(deserializeIdSignature())
-                ImmediateTags.GLOBAL_RTTI -> RttiGlobalSymbol(deserializeIdSignature())
                 ImmediateTags.GLOBAL_STRING -> LiteralGlobalSymbol(deserializeString())
 
                 ImmediateTags.HEAP_TYPE -> WasmImmediate.HeapType(deserializeHeapType())
@@ -671,9 +667,7 @@ class WasmDeserializer(inputStream: InputStream, private val skipLocalNames: Boo
         definedFunctions = deserializeDefinedFunctions(),
         definedGlobalFields = deserializeGlobalFields(),
         definedGlobalVTables = deserializeGlobalVTables(),
-        definedGlobalClassITables = deserializeGlobalClassITables(),
-        definedRttiGlobal = deserializeGlobalRtti(),
-        definedRttiSuperType = deserializeRttiSupertype(),
+        definedRuntimeInfoSuperType = deserializeRuntimeInfoSupertype(),
     )
 
     fun deserializeReferencedModules(): MutableSet<String> =
@@ -703,10 +697,8 @@ class WasmDeserializer(inputStream: InputStream, private val skipLocalNames: Boo
     private fun deserializeWasmReferencedFunctions() = deserializeSet(::deserializeIdSignature)
     private fun deserializeGlobalFields() = deserializeMap(::deserializeIdSignature, ::deserializeGlobal)
     private fun deserializeGlobalVTables() = deserializeMap(::deserializeIdSignature, ::deserializeGlobal)
-    private fun deserializeGlobalClassITables() = deserializeMap(::deserializeIdSignature, ::deserializeGlobal)
-    private fun deserializeGlobalRtti() = deserializeMap(::deserializeIdSignature, ::deserializeGlobal)
 
-    private fun deserializeRttiSupertype() = deserializeMap(::deserializeIdSignature) {
+    private fun deserializeRuntimeInfoSupertype() = deserializeMap(::deserializeIdSignature) {
         deserializeNullable(::deserializeIdSignature)
     }
 

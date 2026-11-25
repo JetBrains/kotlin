@@ -20,8 +20,6 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
 class ModuleReferencedDeclarations(
     val functions: MutableSet<IdSignature> = mutableSetOf(),
     val globalVTable: MutableSet<IdSignature> = mutableSetOf(),
-    val globalClassITable: MutableSet<IdSignature> = mutableSetOf(),
-    val rttiGlobal: MutableSet<IdSignature> = mutableSetOf(),
 )
 
 class WasmModuleFragmentGenerator(
