@@ -44,7 +44,6 @@ import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.util.PhaseSideType
 import org.jetbrains.kotlin.util.tryMeasureSideTime
 import org.jetbrains.kotlin.utils.SmartList
-import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.kotlin.utils.addIfNotNull
 
 private val RELEVANT_JAVA_FILE_EXTENSIONS = JavaFileExtensions(JavaFileExtension.CLASS, JavaFileExtension.SIG, JavaFileExtension.JAVA)
@@ -304,7 +303,7 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
                 return if (className == topLevelClass.name) topLevelClass else null
             }
 
-            val segments = StringUtilsKt.split(className, ".").iterator()
+            val segments = className.split(".").iterator()
             if (!segments.hasNext() || segments.next() != topLevelClass.name) {
                 return null
             }

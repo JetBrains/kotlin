@@ -31,7 +31,6 @@ import org.jetbrains.kotlin.js.config.*
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
-import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.kotlin.wasm.config.WasmConfigurationKeys
 import java.io.File
 import java.io.IOException
@@ -173,12 +172,12 @@ abstract class CommonWebConfigurationUpdater<T : CommonJsAndWasmCompilerArgument
             }
 
             var sourceMapSourceRoots = arguments.sourceMapBaseDirs
-            if (sourceMapSourceRoots == null && StringUtilsKt.isNotEmpty(arguments.sourceMapPrefix)) {
+            if (sourceMapSourceRoots == null && !arguments.sourceMapPrefix.isNullOrEmpty()) {
                 sourceMapSourceRoots = calculateSourceMapSourceRoot(configuration, arguments)
             }
 
             if (sourceMapSourceRoots != null) {
-                val sourceMapSourceRootList = StringUtilsKt.split(sourceMapSourceRoots, File.pathSeparator)
+                val sourceMapSourceRootList = sourceMapSourceRoots.split(File.pathSeparator)
                 configuration.put(JSConfigurationKeys.SOURCE_MAP_SOURCE_ROOTS, sourceMapSourceRootList)
             }
 
