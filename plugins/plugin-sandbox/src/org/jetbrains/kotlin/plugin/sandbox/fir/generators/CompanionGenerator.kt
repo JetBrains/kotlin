@@ -50,7 +50,10 @@ class CompanionGenerator(session: FirSession) : FirDeclarationGenerationExtensio
         return setOf(FOO_NAME)
     }
 
-    override fun needsCompanionObject(classSymbol: FirClassSymbol<*>, context: CompanionObjectGenerationContext): GeneratedDeclarationKey? {
+    override fun needsCompanionObject(
+        classSymbol: FirRegularClassSymbol,
+        context: CompanionObjectGenerationContext,
+    ): GeneratedDeclarationKey? {
         return runIf(session.predicateBasedProvider.matches(PREDICATE, classSymbol)) { CompanionGeneratorKey }
     }
 

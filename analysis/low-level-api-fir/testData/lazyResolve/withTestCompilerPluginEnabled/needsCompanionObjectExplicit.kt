@@ -10,9 +10,5 @@ interface Base {
 
 @WithCompanion(Base::class)
 class Owner {
-    companion object
-}
-
-fun main() {
-    Owner.val<caret>ue()
+    companion obj<caret>ect
 }

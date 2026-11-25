@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.plugin.sandbox.fir.supertypeswithoverrides.SimpleAdd
 import org.jetbrains.kotlin.plugin.sandbox.fir.types.FirNumberSignAttributeExtension
 import org.jetbrains.kotlin.plugin.sandbox.fir.types.SandboxFunctionTypeKindExtension
 import org.jetbrains.kotlin.plugin.sandbox.ir.GeneratedDeclarationsIrBodyFiller
+import org.jetbrains.kotlin.plugin.sandbox.withcompanion.WithCompanionDeclarationGenerator
+import org.jetbrains.kotlin.plugin.sandbox.withcompanion.WithCompanionSupertypeGenerator
 
 class FirPluginPrototypeExtensionRegistrar : FirExtensionRegistrar() {
     override fun ExtensionRegistrarContext.configurePlugin() {

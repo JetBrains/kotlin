@@ -1,20 +1,56 @@
 FILE: conflictingCompanionObject.kt
     public abstract interface Base : R|kotlin/Any| {
     }
-    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Base|)) [evaluated = vararg(<getClass>(Q|Base|))]) public final class Owner : R|kotlin/Any| {
-        public constructor(): R|Owner| {
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Base|)) [evaluated = vararg(<getClass>(Q|Base|))]) public final class Implicit : R|kotlin/Any| {
+        public constructor(): R|Implicit| {
             super<R|kotlin/Any|>()
         }
 
         public final object Companion : R|kotlin/Any| {
-            private constructor(): R|Owner.Companion| {
+            private constructor(): R|Implicit.Companion| {
                 super<R|kotlin/Any|>()
             }
 
         }
 
         public final companion object Companion : R|kotlin/Any|, R|Base| {
-            private constructor(): R|Owner.Companion| {
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Base|)) [evaluated = vararg(<getClass>(Q|Base|))]) public final class Explicit : R|kotlin/Any| {
+        public constructor(): R|Explicit| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final object Companion : R|kotlin/Any| {
+            private constructor(): R|Explicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|Base| {
+            private constructor(): R|Explicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Base|)) [evaluated = vararg(<getClass>(Q|Base|))]) public final class Named : R|kotlin/Any| {
+        public constructor(): R|Named| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final object Companion : R|kotlin/Any| {
+            private constructor(): R|Named.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public final companion object Static : R|kotlin/Any|, R|Base| {
+            private constructor(): R|Named.Static| {
                 super<R|kotlin/Any|>()
             }
 

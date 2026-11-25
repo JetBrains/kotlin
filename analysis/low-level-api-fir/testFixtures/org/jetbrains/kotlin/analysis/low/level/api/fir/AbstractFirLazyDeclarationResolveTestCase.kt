@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.scopes.FirContainingNamesAwareScope
 import org.jetbrains.kotlin.fir.scopes.createImportingScopes
 import org.jetbrains.kotlin.fir.scopes.impl.FirIntegerConstantOperatorScope
+import org.jetbrains.kotlin.fir.scopes.processClassifiersByName
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -196,7 +197,7 @@ abstract class AbstractFirLazyDeclarationResolveTestCase : AbstractAnalysisApiBa
         classSymbol: FirClassSymbol<*>,
         resolutionFacade: LLResolutionFacade,
         filter: (FirBasedSymbol<*>) -> Boolean,
-    ): FirBasedSymbol<*>? {
+    ): FirBasedSymbol<*> {
         val baseScope = classSymbol.unsubstitutedScope(
             resolutionFacade.useSiteFirSession,
             resolutionFacade.getScopeSessionFor(resolutionFacade.useSiteFirSession),
@@ -216,8 +217,17 @@ abstract class AbstractFirLazyDeclarationResolveTestCase : AbstractAnalysisApiBa
 
         val declarations = mutableListOf<FirBasedSymbol<*>>()
         for (typeScope in scopes) {
-            val names = typeScope.getCallableNames()
-            for (name in names) {
+            val classifierNames = typeScope.getClassifierNames()
+            for (name in classifierNames) {
+                typeScope.processClassifiersByName(name) {
+                    if (filter(it)) {
+                        declarations += it
+                    }
+                }
+            }
+
+            val callableNames = typeScope.getCallableNames()
+            for (name in callableNames) {
                 typeScope.processFunctionsByName(name) {
                     if (filter(it)) {
                         declarations += it
@@ -229,11 +239,11 @@ abstract class AbstractFirLazyDeclarationResolveTestCase : AbstractAnalysisApiBa
                         declarations += it
                     }
                 }
+            }
 
-                typeScope.processDeclaredConstructors {
-                    if (filter(it)) {
-                        declarations += it
-                    }
+            typeScope.processDeclaredConstructors {
+                if (filter(it)) {
+                    declarations += it
                 }
             }
         }

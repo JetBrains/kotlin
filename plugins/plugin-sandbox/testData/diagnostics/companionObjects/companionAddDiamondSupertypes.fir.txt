@@ -1,0 +1,48 @@
+FILE: companionAddDiamondSupertypes.kt
+    public abstract interface Left : R|kotlin/Any| {
+        public open fun value(): R|kotlin/String| {
+            ^value String(Left)
+        }
+
+    }
+    public abstract interface Right : R|kotlin/Any| {
+        public open fun value(): R|kotlin/String| {
+            ^value String(Right)
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Left|), <getClass>(Q|Right|)) [evaluated = vararg(<getClass>(Q|Left|), <getClass>(Q|Right|))]) public final class Implicit : R|kotlin/Any| {
+        public constructor(): R|Implicit| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|Left|, R|Right| {
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Left|), <getClass>(Q|Right|)) [evaluated = vararg(<getClass>(Q|Left|), <getClass>(Q|Right|))]) public final class Explicit : R|kotlin/Any| {
+        public constructor(): R|Explicit| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|Left|, R|Right| {
+            private constructor(): R|Explicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Left|), <getClass>(Q|Right|)) [evaluated = vararg(<getClass>(Q|Left|), <getClass>(Q|Right|))]) public final class Named : R|kotlin/Any| {
+        public constructor(): R|Named| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Static : R|kotlin/Any|, R|Left|, R|Right| {
+            private constructor(): R|Named.Static| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
