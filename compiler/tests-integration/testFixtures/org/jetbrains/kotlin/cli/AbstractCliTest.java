@@ -30,7 +30,6 @@ import org.jetbrains.kotlin.test.util.KtTestUtil;
 import org.jetbrains.kotlin.util.PerformanceManager;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
 import org.jetbrains.kotlin.utils.KotlinNativePaths;
-import org.jetbrains.kotlin.utils.StringUtilsKt;
 import org.jetbrains.kotlin.utils.StringsKt;
 
 import java.io.File;
@@ -43,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -436,7 +436,7 @@ public abstract class AbstractCliTest extends TestCaseWithTmpdir {
     }
 
     public static String removePerfOutput(String output) {
-        String[] lines = StringUtilsKt.splitByLinesKeepSeparators(output);
+        String[] lines = EOL_SPLIT_KEEP_SEPARATORS.split(output);
         StringBuilder result = new StringBuilder();
         for (String line : lines) {
             if (!line.contains("PERF:")) {
@@ -445,4 +445,6 @@ public abstract class AbstractCliTest extends TestCaseWithTmpdir {
         }
         return result.toString();
     }
+
+    private static final Pattern EOL_SPLIT_KEEP_SEPARATORS = Pattern.compile("(?<=(\r\n|\n))|(?<=\r)(?=[^\n])");
 }

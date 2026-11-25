@@ -26,7 +26,6 @@ import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.psiUtil.startOffset
 import org.jetbrains.kotlin.readSourceFileWithMapping
-import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.kotlin.utils.addToStdlib.sumByLong
 import java.io.PrintStream
 import java.text.DecimalFormat
@@ -124,7 +123,7 @@ class FirResolveBench(val withProgress: Boolean, val listener: BenchListener? = 
             val after = vmStateSnapshot()
             val diff = after - before
             recordTime(builder::class, diff, time)
-            totalLines += StringUtilsKt.countNewLines(file.text)
+            totalLines += file.text.count { it == '\n' }
             firFile
         }.also {
             listener?.after(builder::class)
