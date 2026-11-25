@@ -64,6 +64,14 @@ fun record(s: String): String {
 @JsExport
 fun orderDefault(a: String = record("a"), b: String = record("b"), c: String = record("c")): String = a + b + c
 
+fun safeCallDefaultFallback(): Int {
+    log += "F"
+    return -1
+}
+
+@JsExport
+fun safeCallDefault(source: String?, value: Int = source?.length?.inc() ?: safeCallDefaultFallback()): Int = value
+
 @JsExport
 fun getLog(): String = log
 
@@ -94,6 +102,10 @@ fun box(): String {
     resetLog()
     if (orderDefault(b = "B") != "aBc" || log != "ac") return "Fail: orderDefault from Kotlin"
     resetLog()
+    if (safeCallDefault("abc") != 4 || log != "") return "Fail: non-null safe-call default from Kotlin"
+    if (safeCallDefault(null) != -1 || log != "F") return "Fail: null safe-call default from Kotlin"
+    resetLog()
+    if (safeCallDefault(null, 0) != 0 || log != "") return "Fail: explicit safe-call default from Kotlin"
     return "OK"
 }
 
@@ -114,6 +126,7 @@ import {
     objectDefault,
     enumDefault,
     orderDefault,
+    safeCallDefault,
     getLog,
     resetLog,
 } from "./index.mjs"
@@ -165,3 +178,19 @@ check(getLog(), "abc", "orderDefault evaluation order");
 resetLog();
 check(orderDefault(undefined, "B"), "aBc", "orderDefault middle explicit");
 check(getLog(), "ac", "orderDefault evaluates only omitted defaults");
+
+resetLog();
+check(safeCallDefault("abc"), 4, "safe-call default non-null");
+check(getLog(), "", "safe-call default skips fallback for non-null source");
+check(safeCallDefault(null), -1, "safe-call default null");
+check(getLog(), "F", "safe-call default evaluates fallback once");
+
+resetLog();
+check(safeCallDefault(null, undefined), -1, "safe-call default undefined");
+check(getLog(), "F", "undefined safe-call default evaluates fallback once");
+
+resetLog();
+check(safeCallDefault(null, 0), 0, "safe-call default explicit zero with null source");
+check(safeCallDefault("abc", 0), 0, "safe-call default explicit zero with non-null source");
+check(safeCallDefault("abc", undefined), 4, "safe-call default undefined with non-null source");
+check(getLog(), "", "explicit values and non-null source skip fallback");

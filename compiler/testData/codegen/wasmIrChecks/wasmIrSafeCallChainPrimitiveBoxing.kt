@@ -1,4 +1,6 @@
 // TARGET_BACKEND: WASM
+// ISSUE: KT-86965
+// RUN_THIRD_PARTY_OPTIMIZER
 
 // Please verify that test has at least one verification of Int boxing, owtherwise we cannot ensure that boxing check is still works
 
@@ -22,6 +24,8 @@
 // WASM_CHECK_CALLED_IN_FUNCTION: shouldBeCalled=getOrBoxInt count=2 inFunction=chainOverChain2
 
 // WASM_CHECK_CALLED_IN_FUNCTION: shouldBeCalled=getOrBoxInt count=1 inFunction=chainWithNullTermination
+
+// WASM_CHECK_NOT_CALLED_IN_FUNCTION: shouldNotBeCalled=getOrBoxInt inFunction=computeHash
 
 fun Any?.nullableHashCode(): Int =
     if (this === null) 0 else this.hashCode()
@@ -52,6 +56,20 @@ fun chainOverChain2(a: Box2?): Int? = (a?.value ?: 0)?.inc()
 
 fun chainWithNullTermination(a: Int?): Int? = a?.inc() ?: null
 
+private const val MurmurHashC1: Int = -0x3361d2af
+
+@Suppress("NOTHING_TO_INLINE")
+internal inline fun hash(key: Any?): Int {
+    val h = key.hashCode() * MurmurHashC1
+    return h xor (h shl 16)
+}
+
+fun computeHash(key: Any?): Int = hash(key)
+
+class HashCode7 {
+    override fun hashCode(): Int = 7
+}
+
 fun box(): String {
     if (chainOverChain(Box2(42)) != 43) return "FAIL1"
     if (chainOverChain2(Box2(42)) != 43) return "FAIL2"
@@ -62,5 +80,12 @@ fun box(): String {
     stmtChain(null)
     stmtChainDiscard(null)
     stmtChainNullable(null)
+
+    val key = HashCode7()
+    if (nullableCallChain(key) != 7) return "Fail nullable chain: non-null"
+    if (nullableCallChainWithElvis(key) != 7) return "Fail Elvis chain: non-null"
+
+    if (computeHash(null) != 0) return "Fail inline hash: null"
+    if (computeHash(key) != -1520157385) return "Fail inline hash: non-null"
     return "OK"
 }
