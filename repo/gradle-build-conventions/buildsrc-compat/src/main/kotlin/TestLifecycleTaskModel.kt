@@ -53,11 +53,6 @@ interface TestLifecycleTasksModel : Serializable {
         val allDependencies: Set<String>
 
         /**
-         * Direct dependencies of this lifecycle task
-         */
-        val dependencies: Set<String>
-
-        /**
          * The earliest TeamCity quality gate expected to execute this lifecycle task.
          */
         val qualityGate: String
@@ -95,7 +90,6 @@ internal data class TestLifecycleTaskModelImpl(
 internal data class TestLifecycleTaskImpl(
     override val path: String,
     override val allDependencies: Set<String>,
-    override val dependencies: Set<String>,
     override val qualityGate: String,
 ) : TestLifecycleTasksModel.TestLifecycleTask
 
@@ -143,9 +137,6 @@ class TestLifecycleTasksModelBuilder : ToolingModelBuilder {
 
         return TestLifecycleTaskImpl(
             path = task.identityPath.asString(),
-            dependencies = task.taskDependencies.getDependencies(task)
-                .mapNotNull { it.identityPathOrNull() }
-                .toSet(),
             allDependencies = task.closure<Task> { current ->
                 if (current.project.gradle == build) {
                     current.taskDependencies.getDependencies(current).toList()

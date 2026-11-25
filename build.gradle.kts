@@ -283,10 +283,9 @@ tasks {
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpAllParallelTests")
     }
 
-
     // Gradle Plugin Integration Tests,
     //   grouped by Gradle Version & type of test
-    testLifecycleTask("gradlePluginIntegrationMasterTest", QualityGate.Master) {
+    testLifecycleTask("gradlePluginIntegrationMasterTest", QualityGate.Undefined) {
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpNativeTestsGroupedByGradleVersion")
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpAndroidTestsGroupedByGradleVersion")
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpDaemonsTestsGroupedByGradleVersion")
@@ -294,6 +293,38 @@ tasks {
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpJsTestsGroupedByGradleVersion")
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpMppTestsGroupedByGradleVersion")
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpOtherTestsGroupedByGradleVersion")
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpWasmTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpNativeTestsGroupedByGradleVersion", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpNativeTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpAndroidTestsGroupedByGradleVersion", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpAndroidTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpDaemonsTestsGroupedByGradleVersion", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpDaemonsTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpJvmTestsGroupedByGradleVersion", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpJvmTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpJsTestsGroupedByGradleVersion", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpJsTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpMppTestsGroupedByGradleVersion", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpMppTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpOtherTestsGroupedByGradleVersion", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpOtherTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpWasmTestsGroupedByGradleVersion", QualityGate.Undefined) {
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpWasmTestsGroupedByGradleVersion")
     }
 
@@ -311,10 +342,26 @@ tasks {
 
     // Nightly Gradle Plugin Integration Tests
     //   grouped by Gradle Version & type of test
-    testLifecycleTask("gradlePluginIntegrationNightlyTest", QualityGate.Nightly) {
+    testLifecycleTask("gradlePluginIntegrationNightlyTest", QualityGate.Undefined) {
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpNativeTests")
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpSwiftExportTests")
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpSwiftPMImportTests")
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpJsBrowserTestsGroupedByGradleVersion")
+    }
+
+    testLifecycleTask("kgpNativeTests", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpNativeTests")
+    }
+
+    testLifecycleTask("kgpSwiftExportTests", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpSwiftExportTests")
+    }
+
+    testLifecycleTask("kgpSwiftPMImportTests", QualityGate.Undefined) {
+        dependsOn(":kotlin-gradle-plugin-integration-tests:kgpSwiftPMImportTests")
+    }
+
+    testLifecycleTask("kgpJsBrowserTestsGroupedByGradleVersion", QualityGate.Undefined) {
         dependsOn(":kotlin-gradle-plugin-integration-tests:kgpJsBrowserTestsGroupedByGradleVersion")
     }
 
@@ -464,7 +511,8 @@ tasks {
         dependsOn(":native:native.tests:litmus-tests:check")
     }
 
-    testLifecycleTask("nativeCompilerTestXCTestEnabled", QualityGate.Master) {
+    // Part of Nightly but not NightlyMonitored
+    testLifecycleTask("nativeCompilerTestXCTestEnabled", QualityGate.None) {
         dependsOn(":native:native.tests:test")
         dependsOn(":native:native.tests:codegen-box:test")
     }
