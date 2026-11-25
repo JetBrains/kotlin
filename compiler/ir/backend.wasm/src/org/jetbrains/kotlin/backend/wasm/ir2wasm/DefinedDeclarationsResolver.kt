@@ -19,8 +19,6 @@ internal class DefinedDeclarationsResolver(
     val functions: MutableMap<IdSignature, WasmFunction> = mutableMapOf(),
     val globalFields: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
     val globalVTables: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
-    val globalClassITables: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
-    val globalRTTI: MutableMap<IdSignature, WasmGlobal> = mutableMapOf(),
     val gcTypes: MutableMap<IdSignature, WasmTypeDeclaration> = mutableMapOf(),
     val vTableGcTypes: MutableMap<IdSignature, WasmStructDeclaration> = mutableMapOf(),
     val functionTypes: MutableMap<IdSignature, WasmFunctionType> = mutableMapOf(),
@@ -45,8 +43,6 @@ internal class DefinedDeclarationsResolver(
     override fun resolve(global: WasmImmediate.GlobalIdx): WasmGlobal = when (global) {
         is FieldGlobalSymbol -> globalFields.getValue(global.value)
         is VTableGlobalSymbol -> globalVTables.getValue(global.value)
-        is ClassITableGlobalSymbol -> globalClassITables.getValue(global.value)
-        is RttiGlobalSymbol -> globalRTTI.getValue(global.value)
         is LiteralGlobalSymbol -> globalLiteralGlobals.getValue(global.value)
         else -> error("Unsupported GlobalSymbol type: ${global::class.simpleName}")
     }

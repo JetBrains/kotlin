@@ -30,25 +30,13 @@ open class WasmDeclarationCodegenContext(
         }
     }
 
-    open fun defineGlobalVTable(irClass: IrClassSymbol, wasmGlobal: WasmGlobal) {
-        if (wasmFileFragment.definedGlobalVTables.put(irClass.getReferenceKey(), wasmGlobal) != null) {
-            redefinitionError(irClass.getReferenceKey(), "GlobalVTables")
-        }
-    }
-
-    open fun defineGlobalClassITable(irClass: IrClassSymbol, wasmGlobal: WasmGlobal) {
-        if (wasmFileFragment.definedGlobalClassITables.put(irClass.getReferenceKey(), wasmGlobal) != null) {
-            redefinitionError(irClass.getReferenceKey(), "GlobalClassITables")
-        }
-    }
-
-    open fun defineRttiGlobal(global: WasmGlobal, irClass: IrClassSymbol, irSuperClass: IrClassSymbol?) {
+    open fun defineGlobalVTable(irClass: IrClassSymbol, wasmGlobal: WasmGlobal, irSuperClass: IrClassSymbol?) {
         val reference = irClass.getReferenceKey()
-        if (wasmFileFragment.definedRttiGlobal.put(reference, global) != null) {
-            redefinitionError(reference, "RttiGlobal")
+        if (wasmFileFragment.definedGlobalVTables.put(reference, wasmGlobal) != null) {
+            redefinitionError(reference, "GlobalVTables")
         }
-        if (wasmFileFragment.definedRttiSuperType.put(reference, irSuperClass?.getReferenceKey()) != null) {
-            redefinitionError(reference, "RttiSuperType")
+        if (wasmFileFragment.definedRuntimeInfoSuperType.put(reference, irSuperClass?.getReferenceKey()) != null) {
+            redefinitionError(reference, "RuntimeInfoSuperType")
         }
     }
 
@@ -60,10 +48,4 @@ open class WasmDeclarationCodegenContext(
 
     open fun referenceGlobalVTable(irClass: IrClassSymbol): VTableGlobalSymbol =
         VTableGlobalSymbol(irClass.getReferenceKey())
-
-    open fun referenceGlobalClassITable(irClass: IrClassSymbol): ClassITableGlobalSymbol =
-        ClassITableGlobalSymbol(irClass.getReferenceKey())
-
-    open fun referenceRttiGlobal(irClass: IrClassSymbol): RttiGlobalSymbol =
-        RttiGlobalSymbol(irClass.getReferenceKey())
 }

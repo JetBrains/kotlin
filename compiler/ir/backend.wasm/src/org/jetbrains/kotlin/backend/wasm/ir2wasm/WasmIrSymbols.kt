@@ -13,8 +13,6 @@ class FuncSymbol(val value: IdSignature) : WasmImmediate.FuncIdx()
 
 class FieldGlobalSymbol(val value: IdSignature) : WasmImmediate.GlobalIdx()
 class VTableGlobalSymbol(val value: IdSignature) : WasmImmediate.GlobalIdx()
-class ClassITableGlobalSymbol(val value: IdSignature) : WasmImmediate.GlobalIdx()
-class RttiGlobalSymbol(val value: IdSignature) : WasmImmediate.GlobalIdx()
 class LiteralGlobalSymbol(val value: String) : WasmImmediate.GlobalIdx() {
     override fun equals(other: Any?): Boolean = other is LiteralGlobalSymbol && value == other.value
     override fun hashCode(): Int = value.hashCode()

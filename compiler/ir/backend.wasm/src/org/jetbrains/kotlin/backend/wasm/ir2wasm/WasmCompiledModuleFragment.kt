@@ -179,7 +179,7 @@ class WasmCompiledModuleFragment(
         val stringEntities = getStringLiteralWasmEntities(definedDeclarations)
 
         createAndBindSpecialITableTypes(definedDeclarations)
-        createAndBindRttiTypeDeclaration(definedDeclarations)
+        createAndBindWasmLongArrayType(definedDeclarations)
 
         val elements = getUsedAsWasmRawFunctionReference(definedDeclarations)
 
@@ -398,40 +398,14 @@ class WasmCompiledModuleFragment(
         return recursiveGroups
     }
 
-    private fun createAndBindRttiTypeDeclaration(
+    private fun createAndBindWasmLongArrayType(
         definedDeclarations: DefinedDeclarationsResolver,
     ) {
+        // Type for the "implementedIFaceIds" field of the runtime info struct.
+        // Structurally identical to kotlin.wasm.internal.WasmLongImmutableArray, so they
+        // unify at the wasm type canonicalization level.
         val wasmLongArray = WasmArrayDeclaration("LongArray", WasmStructFieldDeclaration("Long", WasmI64, false))
         definedDeclarations.gcTypes[Synthetics.GcTypes.wasmLongArray.value] = wasmLongArray
-
-        val stringLiteralFunctionRef = WasmRefNullType(
-            if (isWasmJsTarget)
-                Synthetics.FunctionHeapTypes.jsStringLiteralFunctionType
-            else
-                Synthetics.FunctionHeapTypes.stringLiteralFunctionType
-        )
-
-        val fieldsList = mutableListOf(
-            WasmStructFieldDeclaration("implementedIFaceIds", WasmRefNullType(Synthetics.HeapTypes.wasmLongArray), false),
-            WasmStructFieldDeclaration("superClassRtti", WasmRefNullType(Synthetics.HeapTypes.rttiType), false),            WasmStructFieldDeclaration("packageNamePoolId", WasmI32, false),
-            WasmStructFieldDeclaration("simpleNamePoolId", WasmI32, false),
-            WasmStructFieldDeclaration("klassId", WasmI64, false),
-            WasmStructFieldDeclaration("typeInfoFlag", WasmI32, false),
-            WasmStructFieldDeclaration("qualifierStringLoader", stringLiteralFunctionRef, false),
-            WasmStructFieldDeclaration("simpleNameStringLoader", stringLiteralFunctionRef, false),
-        )
-        if (isWasmJsTarget) {
-            fieldsList.add(WasmStructFieldDeclaration("packageNameGlobal", WasmRefType(WasmHeapType.Simple.Extern), false))
-            fieldsList.add(WasmStructFieldDeclaration("simpleNameGlobal", WasmRefType(WasmHeapType.Simple.Extern), false))
-        }
-        val rttiTypeDeclaration = WasmStructDeclaration(
-            name = "RTTI",
-            fields = fieldsList,
-            superType = null,
-            isFinal = true
-        )
-
-        definedDeclarations.gcTypes[Synthetics.GcTypes.rttiType.value] = rttiTypeDeclaration
     }
 
     private fun getUsedAsWasmRawFunctionReference(definedDeclarations: DefinedDeclarationsResolver) = mutableListOf<WasmElement>().apply {
@@ -448,21 +422,21 @@ class WasmCompiledModuleFragment(
 
     private fun getGlobals(definedDeclarations: DefinedDeclarationsResolver) = mutableSetOf<WasmGlobal>().apply {
         addAll(definedDeclarations.globalFields.values)
-        addAll(definedDeclarations.globalVTables.values)
-        addAll(definedDeclarations.globalClassITables.values)
 
-        val rttiGlobals = definedDeclarations.globalRTTI
-        val rttiSuperTypes = mutableMapOf<IdSignature, IdSignature?>()
+        // Runtime info globals reference the superclass runtime info global in their
+        // initializer, so defined globals must be ordered by the class hierarchy:
+        // a superclass global has to be declared before any of its subclass globals.
+        val runtimeInfoGlobals = definedDeclarations.globalVTables
+        val runtimeInfoSuperTypes = mutableMapOf<IdSignature, IdSignature?>()
 
         wasmCompiledFileFragments.forEach { fragment ->
-            rttiGlobals.putAll(fragment.definedDeclarations.definedRttiGlobal)
-            rttiSuperTypes.putAll(fragment.definedDeclarations.definedRttiSuperType)
+            runtimeInfoSuperTypes.putAll(fragment.definedDeclarations.definedRuntimeInfoSuperType)
         }
 
-        fun wasmRttiGlobalOrderKey(superType: IdSignature?): Int =
-            superType?.let { wasmRttiGlobalOrderKey(rttiSuperTypes[it]) + 1 } ?: 0
+        fun runtimeInfoGlobalOrderKey(superType: IdSignature?): Int =
+            superType?.let { runtimeInfoGlobalOrderKey(runtimeInfoSuperTypes[it]) + 1 } ?: 0
 
-        rttiGlobals.keys.sortedBy(::wasmRttiGlobalOrderKey).forEach { add(rttiGlobals[it]!!) }
+        runtimeInfoGlobals.keys.sortedBy(::runtimeInfoGlobalOrderKey).forEach { add(runtimeInfoGlobals[it]!!) }
 
         addAll(definedDeclarations.globalLiteralGlobals.values)
     }
@@ -901,8 +875,6 @@ class WasmCompiledModuleFragment(
             putAllChecked(fragmentDeclarations.definedFunctions, resolver.functions, "functions")
             putAllChecked(fragmentDeclarations.definedGlobalFields, resolver.globalFields, "globalFields")
             putAllChecked(fragmentDeclarations.definedGlobalVTables, resolver.globalVTables, "globalVTables")
-            putAllChecked(fragmentDeclarations.definedGlobalClassITables, resolver.globalClassITables, "globalClassITables")
-            putAllChecked(fragmentDeclarations.definedRttiGlobal, resolver.globalRTTI, "globalRTTI")
             putAllChecked(fragmentTypes.definedGcTypes, resolver.gcTypes, "gcTypes")
             putAllChecked(fragmentTypes.definedVTableGcTypes, resolver.vTableGcTypes, "vTableGcTypes")
             // functionTypes are deduplicated by Wasm signature structure, duplicates are expected and equivalent
@@ -912,9 +884,7 @@ class WasmCompiledModuleFragment(
         rebindEquivalentFunctions(resolver.functions)
         rebindEquivalentDeclarations(resolver.gcTypes) { it.equivalentTypes }
         rebindEquivalentDeclarations(resolver.vTableGcTypes) { it.equivalentTypes }
-        rebindEquivalentDeclarations(resolver.globalRTTI) { it.equivalentTypes }
         rebindEquivalentDeclarations(resolver.globalVTables) { it.equivalentTypes }
-        rebindEquivalentDeclarations(resolver.globalClassITables) { it.equivalentTypes }
         bindUniqueJsFunNames()
         return resolver
     }

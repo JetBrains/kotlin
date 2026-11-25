@@ -12,6 +12,7 @@ import { CLASS_IDENTIFIER_COLOR, FIELD_IDENTIFIER_COLOR} from "../theme/colors.m
 const IGNORED_FIELDS = new Set([
     "$_hashCode",
     "$itable",
+    "$runtimeInfo",
     "$typeInfo",
     "$vtable"
 ])

@@ -42,31 +42,13 @@ class ImportsGenerator(
         val symbol = declaration.symbol
         val tag = typeContext.getDeclarationTag(declaration)
 
-        val vtableGlobal = WasmGlobal(
+        val runtimeInfoGlobal = WasmGlobal(
             name = "<classVTable>",
             type = WasmRefType(typeContext.referenceVTableHeapType(symbol)),
             isMutable = false,
             init = emptyList(),
             importPair = WasmImportDescriptor(moduleName, WasmSymbol("${WasmServiceImportExportKind.VTABLE.prefix}$tag"))
         )
-        declarationContext.defineGlobalVTable(irClass = symbol, wasmGlobal = vtableGlobal)
-
-        val iTableGlobal = WasmGlobal(
-            name = "<classITable>",
-            type = WasmRefType(Synthetics.HeapTypes.wasmAnyArrayType),
-            isMutable = false,
-            init = emptyList(),
-            importPair = WasmImportDescriptor(moduleName, WasmSymbol("${WasmServiceImportExportKind.ITABLE.prefix}$tag"))
-        )
-        declarationContext.defineGlobalClassITable(irClass = symbol, wasmGlobal = iTableGlobal)
-
-        val rttiGlobal = WasmGlobal(
-            name = "${declaration.fqNameWhenAvailable}_rtti",
-            type = WasmRefType(Synthetics.HeapTypes.rttiType),
-            isMutable = false,
-            init = emptyList(),
-            importPair = WasmImportDescriptor(moduleName, WasmSymbol("${WasmServiceImportExportKind.RTTI.prefix}$tag"))
-        )
-        declarationContext.defineRttiGlobal(global = rttiGlobal, irClass = symbol, irSuperClass = declaration.superClass?.symbol)
+        declarationContext.defineGlobalVTable(irClass = symbol, wasmGlobal = runtimeInfoGlobal, irSuperClass = declaration.superClass?.symbol)
     }
 }

@@ -330,60 +330,7 @@ class DeclarationGenerator(
         builder.buildStructNew(Synthetics.GcTypes.specialSlotITableType, location)
     }
 
-    private fun createVTable(metadata: ClassMetadata) {
-        val klass = metadata.klass
-        val symbol = klass.symbol
-        if (klass.isAbstractOrSealed) return
-
-        val vTableRefGcType = WasmRefType(typeCodegenContext.referenceVTableHeapType(symbol))
-
-        val initVTableGlobal = buildWasmExpression {
-            val location = SourceLocation.NoLocation("Create instance of vtable struct")
-            buildSpecialITableInit(metadata, this, location)
-            metadata.virtualMethods.forEachIndexed { i, method ->
-                if (method.function.modality != Modality.ABSTRACT) {
-                    buildInstr(WasmOp.REF_FUNC, location, declarationCodegenContext.referenceFunction(method.function.symbol))
-                } else {
-                    check(allowIncompleteImplementations) {
-                        "Cannot find class implementation of method ${method.signature} in class ${klass.fqNameWhenAvailable}"
-                    }
-                    //This erased by DCE so abstract version appeared in non-abstract class
-                    buildRefNull(WasmHeapType.Simple.NoFunc, location)
-                }
-            }
-            buildStructNew(typeCodegenContext.referenceVTableGcType(symbol), location)
-        }
-
-        val vTableGlobal = WasmGlobal("<classVTable>", vTableRefGcType, false, initVTableGlobal)
-        declarationCodegenContext.defineGlobalVTable(symbol, vTableGlobal)
-        multimoduleExportIfNeeded(klass, WasmServiceImportExportKind.VTABLE, vTableGlobal)
-    }
-
-    internal fun addInterfaceMethod(
-        metadata: ClassMetadata,
-        builder: WasmExpressionBuilder,
-        method: VirtualMethodMetadata,
-        location: SourceLocation
-    ) {
-        val klass = metadata.klass
-
-        val classMethod: VirtualMethodMetadata? = metadata.virtualMethods
-            .find { it.signature == method.signature && it.function.modality != Modality.ABSTRACT }  // TODO: Use map
-
-        if (classMethod == null && !allowIncompleteImplementations && !backendContext.partialLinkageSupport.isEnabled) {
-            error("Cannot find interface implementation of method ${method.signature} in class ${klass.fqNameWhenAvailable}")
-        }
-
-        if (classMethod != null) {
-            val functionTypeReference = declarationCodegenContext.referenceFunction(classMethod.function.symbol)
-            builder.buildInstr(WasmOp.REF_FUNC, location, functionTypeReference)
-        } else {
-            //This erased by DCE so abstract version appeared in non-abstract class
-            builder.buildRefNull(WasmHeapType.Simple.NoFunc, location)
-        }
-    }
-
-    private fun createRtti(metadata: ClassMetadata) {
+    private fun createRuntimeInfo(metadata: ClassMetadata) {
         val klass = metadata.klass
         val symbol = klass.symbol
         val superType = klass.getSuperClass(irBuiltIns)?.symbol
@@ -423,11 +370,12 @@ class DeclarationGenerator(
             simpleNameStringLiteralId = linkerDataContext.referenceStringLiteralId(simpleName)
         }
 
-        val location = SourceLocation.NoLocation("Create instance of rtti struct")
-        val initRttiGlobal = buildWasmExpression {
+        val location = SourceLocation.NoLocation("Create instance of runtime info struct")
+        val initRuntimeInfoGlobal = buildWasmExpression {
+            // --- Inlined RTTI fields ---
             interfaceTable(this, metadata, location)
             if (superType != null) {
-                buildGetGlobal(declarationCodegenContext.referenceRttiGlobal(superType), location)
+                buildGetGlobal(declarationCodegenContext.referenceGlobalVTable(superType), location)
             } else {
                 buildRefNull(WasmHeapType.Simple.None, location)
             }
@@ -479,61 +427,97 @@ class DeclarationGenerator(
                 buildGetGlobal(simpleNameGlobalReference, location)
             }
 
-            buildStructNew(Synthetics.GcTypes.rttiType, location)
+            // --- ITable ---
+            if (klass.isAbstractOrSealed || !klass.hasInterfaceSuperClass()) {
+                // Instances of the class never exist, or it has no regular interfaces,
+                // so the itable is never read.
+                buildRefNull(WasmHeapType.Simple.None, location)
+            } else {
+                val supportedIFaces = metadata.interfaces
+                val regularITableIFaces = supportedIFaces
+                    .filterNot { it.symbol in backendContext.specialSlotITableTypes || it.symbol.isFunction() }
+                for (iFace in regularITableIFaces) {
+                    for (method in wasmModuleMetadataCache.getInterfaceMetadata(iFace.symbol).methods) {
+                        addInterfaceMethod(metadata, this, method, location)
+                    }
+                    buildStructNew(typeCodegenContext.referenceVTableGcType(iFace.symbol), location)
+                }
+                buildInstr(
+                    WasmOp.ARRAY_NEW_FIXED,
+                    location,
+                    Synthetics.GcTypes.wasmAnyArrayType,
+                    WasmImmediate.ConstI32(regularITableIFaces.size)
+                )
+            }
+
+            // --- <SpecialITable> ---
+            if (klass.isAbstractOrSealed) {
+                // Abstract and sealed classes have no instances,
+                // so the special itable is never read.
+                buildRefNull(WasmHeapType.Simple.None, location)
+            } else {
+                buildSpecialITableInit(metadata, this, location)
+            }
+
+            // --- Virtual method slots ---
+            metadata.virtualMethods.forEach { method ->
+                if (method.function.modality != Modality.ABSTRACT) {
+                    buildInstr(WasmOp.REF_FUNC, location, declarationCodegenContext.referenceFunction(method.function.symbol))
+                } else if (klass.isAbstractOrSealed) {
+                    // Abstract classes have no instances,
+                    // so their method slots are never used for dispatch.
+                    buildRefNull(WasmHeapType.Simple.NoFunc, location)
+                } else {
+                    check(allowIncompleteImplementations) {
+                        "Cannot find class implementation of method ${method.signature} in class ${klass.fqNameWhenAvailable}"
+                    }
+                    //This erased by DCE so abstract version appeared in non-abstract class
+                    buildRefNull(WasmHeapType.Simple.NoFunc, location)
+                }
+            }
+
+            buildStructNew(typeCodegenContext.referenceVTableGcType(symbol), location)
         }
 
-        val rttiGlobal = WasmGlobal(
-            name = "${klass.fqNameWhenAvailable}_rtti",
-            type = WasmRefType(Synthetics.HeapTypes.rttiType),
+        val runtimeInfoGlobal = WasmGlobal(
+            "<classVTable>",
+            WasmRefType(typeCodegenContext.referenceVTableHeapType(symbol)),
             isMutable = false,
-            init = initRttiGlobal
+            init = initRuntimeInfoGlobal
         )
 
-        declarationCodegenContext.defineRttiGlobal(rttiGlobal, symbol, superType)
-        multimoduleExportIfNeeded(klass, WasmServiceImportExportKind.RTTI, rttiGlobal)
+        declarationCodegenContext.defineGlobalVTable(symbol, runtimeInfoGlobal, superType)
+        multimoduleExportIfNeeded(klass, WasmServiceImportExportKind.VTABLE, runtimeInfoGlobal)
     }
 
-    private fun createClassITable(metadata: ClassMetadata) {
+    internal fun addInterfaceMethod(
+        metadata: ClassMetadata,
+        builder: WasmExpressionBuilder,
+        method: VirtualMethodMetadata,
+        location: SourceLocation
+    ) {
         val klass = metadata.klass
-        if (klass.isAbstractOrSealed) return
-        if (!klass.hasInterfaceSuperClass()) return
 
-        val location = SourceLocation.NoLocation("Create instance of itable struct")
+        val classMethod: VirtualMethodMetadata? = metadata.virtualMethods
+            .find { it.signature == method.signature && it.function.modality != Modality.ABSTRACT }  // TODO: Use map
 
-        val initITableGlobal = buildWasmExpression {
-            val supportedIFaces = metadata.interfaces
-            val regularITableIFaces = supportedIFaces
-                .filterNot { it.symbol in backendContext.specialSlotITableTypes || it.symbol.isFunction() }
-            for (iFace in regularITableIFaces) {
-                for (method in wasmModuleMetadataCache.getInterfaceMetadata(iFace.symbol).methods) {
-                    addInterfaceMethod(metadata, this, method, location)
-                }
-                buildStructNew(typeCodegenContext.referenceVTableGcType(iFace.symbol), location)
-            }
-            buildInstr(
-                WasmOp.ARRAY_NEW_FIXED,
-                location,
-                Synthetics.GcTypes.wasmAnyArrayType,
-                WasmImmediate.ConstI32(regularITableIFaces.size)
-            )
+        if (classMethod == null && !allowIncompleteImplementations && !backendContext.partialLinkageSupport.isEnabled) {
+            error("Cannot find interface implementation of method ${method.signature} in class ${klass.fqNameWhenAvailable}")
         }
 
-        val wasmClassIFaceGlobal = WasmGlobal(
-            name = "<classITable>",
-            type = WasmRefType(Synthetics.HeapTypes.wasmAnyArrayType),
-            isMutable = false,
-            init = initITableGlobal
-        )
-        declarationCodegenContext.defineGlobalClassITable(klass.symbol, wasmClassIFaceGlobal)
-        multimoduleExportIfNeeded(klass, WasmServiceImportExportKind.ITABLE, wasmClassIFaceGlobal)
+        if (classMethod != null) {
+            val functionTypeReference = declarationCodegenContext.referenceFunction(classMethod.function.symbol)
+            builder.buildInstr(WasmOp.REF_FUNC, location, functionTypeReference)
+        } else {
+            //This erased by DCE so abstract version appeared in non-abstract class
+            builder.buildRefNull(WasmHeapType.Simple.NoFunc, location)
+        }
     }
 
     fun generateClassDeclarations(declaration: IrClass) {
         if (!declaration.isInterface) {
             val metadata = wasmModuleMetadataCache.getClassMetadata(declaration.symbol)
-            createVTable(metadata)
-            createClassITable(metadata)
-            createRtti(metadata)
+            createRuntimeInfo(metadata)
         }
     }
 
