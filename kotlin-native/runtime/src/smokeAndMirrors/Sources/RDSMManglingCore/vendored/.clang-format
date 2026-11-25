@@ -1,0 +1,4 @@
+# Vendored swift/lib/Demangling uses upstream's formatting.
+DisableFormat: true
+SortIncludes:
+  Enabled: false
