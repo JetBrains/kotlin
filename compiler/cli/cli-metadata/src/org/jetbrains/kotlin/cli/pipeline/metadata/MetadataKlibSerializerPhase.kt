@@ -10,11 +10,13 @@ import org.jetbrains.kotlin.cli.metadata.buildKotlinMetadataLibrary
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.perfManager
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.packageFqName
+import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.serialization.FirKLibSerializerExtension
 import org.jetbrains.kotlin.fir.serialization.serializeSingleFirFile
@@ -31,6 +33,14 @@ object MetadataKlibInMemorySerializerPhase : PipelinePhase<MetadataFrontendPipel
 ) {
     override fun executePhase(input: MetadataFrontendPipelineArtifact): MetadataInMemorySerializationArtifact {
         (val firResult = frontendOutput, val configuration, val _ = sourceFiles) = input
+        val serializedMetadata = buildKlibMetadata(configuration, firResult)
+        return MetadataInMemorySerializationArtifact(serializedMetadata, configuration)
+    }
+
+    private fun buildKlibMetadata(
+        configuration: CompilerConfiguration,
+        firResult: AllModulesFrontendOutput,
+    ): SerializedMetadata {
         val metadataVersion = configuration.metadataVersion()
         val fragments = mutableMapOf<String, MutableList<ByteArray>>()
 
@@ -73,7 +83,7 @@ object MetadataKlibInMemorySerializerPhase : PipelinePhase<MetadataFrontendPipel
 
         val module = header.build().toByteArray()
         val serializedMetadata = SerializedMetadata(module, fragmentParts, fragmentNames, metadataVersion.toArray())
-        return MetadataInMemorySerializationArtifact(serializedMetadata, configuration)
+        return serializedMetadata
     }
 }
 
