@@ -208,4 +208,62 @@ class KdJsonTest {
         assertIs<KdDefaultValueExpression.Defined>(decodedDefaultValue)
         assertEquals("8192", decodedDefaultValue.expression.text)
     }
+
+    @Test
+    fun `documentation with raw markdown, links, block tags and javadoc inline tags round-trips through JSON`() {
+        val linkTargetId = KdElementId("kotlin/String")
+        val documentation = KdDocumentation(
+            content = listOf(
+                KdRawMarkdown("First sentence with link "),
+                KdDocumentationLink(address = linkTargetId, children = listOf(KdRawMarkdown("String"))),
+                KdRawMarkdown(" and `xxx`.\n"),
+                KdRawHtml(""" <iframe src="https://example.com"></iframe> """),
+                KdInlineCode(children = listOf(KdRawMarkdown("create(\"John\")"))),
+                KdInheritDoc(address = null),
+                KdUnknownInlineJavaDocTag(name = "value", content = "#count"),
+                KdSnippet(
+                    attributes = mapOf("lang" to "kotlin"),
+                    body = "val x = 1",
+                    markupTags = listOf(KdSnippetMarkupTag(name = "highlight", attributes = mapOf("substring" to "\"foo\""), body = "foo")),
+                ),
+            ),
+            tags = listOf(
+                KdDocTag(
+                    name = "param",
+                    subject = "x",
+                    link = null,
+                    content = listOf(KdRawMarkdown("of type "), KdDocumentationLink(address = linkTargetId)),
+                ),
+                KdDocTag(
+                    name = "return",
+                    content = listOf(KdRawMarkdown("a new instance")),
+                ),
+            ),
+        )
+
+        val json = KdJson.encodeToString(KdDocumentation.serializer(), documentation)
+        val decoded = KdJson.decodeFromString(KdDocumentation.serializer(), json)
+
+        val content = decoded.content
+        assertEquals("First sentence with link ", assertIs<KdRawMarkdown>(content[0]).content)
+        val link = assertIs<KdDocumentationLink>(content[1])
+        assertEquals(linkTargetId, link.address)
+        assertIs<KdRawMarkdown>(link.children.single())
+        assertIs<KdRawHtml>(content[3])
+        assertIs<KdInlineCode>(content[4])
+        assertIs<KdInheritDoc>(content[5])
+        assertIs<KdUnknownInlineJavaDocTag>(content[6])
+        val snippet = assertIs<KdSnippet>(content[7])
+        assertEquals(mapOf("lang" to "kotlin"), snippet.attributes)
+        assertEquals("val x = 1", snippet.body)
+        assertEquals("highlight", snippet.markupTags.single().name)
+
+        val paramTag = decoded.tags.single { it.name == "param" }
+        assertEquals("x", paramTag.subject)
+        assertEquals(null, paramTag.link)
+        assertIs<KdRawMarkdown>(paramTag.content[0])
+        assertIs<KdDocumentationLink>(paramTag.content[1])
+        val returnTag = decoded.tags.single { it.name == "return" }
+        assertEquals("a new instance", assertIs<KdRawMarkdown>(returnTag.content.single()).content)
+    }
 }
