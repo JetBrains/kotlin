@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.documentation.analyzer.internal
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.DokkaSourceSetID
 import org.jetbrains.dokka.analysis.kotlin.KotlinAnalysisPlugin
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.kdDocumentationIn
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.plugability.DokkaContext
@@ -106,7 +107,8 @@ internal class DocumentableConverter(
                 packages = packageIds,
                 annotations = pickDeclaredSourceSetOrNull(module.sourceSets, fragmentName)
                     ?.let { module.extra.annotationsIn(it) }.orEmpty(),
-                documentation = KdDocumentation.EMPTY,
+                documentation = pickDeclaredSourceSetOrNull(module.sourceSets, fragmentName)
+                    ?.let { module.kdDocumentationIn(it) } ?: KdDocumentation.EMPTY,
             )
             elements.putElement(module.dri.toKdElementId(), element)
         }
@@ -201,7 +203,8 @@ internal class DocumentableConverter(
             declarations = declarations,
             annotations = pickDeclaredSourceSetOrDependent(pkg, fragmentName)
                 .let { pkg.extra.annotationsIn(it) },
-            documentation = KdDocumentation.EMPTY,
+            documentation = pickDeclaredSourceSetOrDependent(pkg, fragmentName)
+                .let { pkg.kdDocumentationIn(it) } ?: KdDocumentation.EMPTY,
         )
         elements.putElement(id, element)
         return id
