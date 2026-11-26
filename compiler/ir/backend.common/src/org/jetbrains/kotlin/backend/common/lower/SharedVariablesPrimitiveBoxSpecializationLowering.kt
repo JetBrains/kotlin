@@ -7,8 +7,8 @@ package org.jetbrains.kotlin.backend.common.lower
 
 import org.jetbrains.kotlin.backend.common.BodyLoweringPass
 import org.jetbrains.kotlin.backend.common.CommonBackendContext
-import org.jetbrains.kotlin.backend.common.ir.PreSerializationKlibSymbols
 import org.jetbrains.kotlin.backend.common.ir.BackendKlibSymbols
+import org.jetbrains.kotlin.backend.common.ir.PreSerializationKlibSymbols
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.common.runOnFilePostfix
 import org.jetbrains.kotlin.ir.IrStatement
@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.typeOrNull
+import org.jetbrains.kotlin.ir.util.reinterpretCastIfNeededTo
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 
@@ -45,11 +46,14 @@ open class SharedVariablesPrimitiveBoxSpecializationLowering(
         runOnFilePostfix(irFile, withLocalDeclarations = true)
     }
 
+    open fun getUnderlyingTypeFor(type: IrType): IrType = type
+
     private fun IrType.getPrimitiveBoxClassIfPossible(): PreSerializationKlibSymbols.SharedVariableBoxClassInfo? {
         if (this !is IrSimpleType) return null
         if (classifier != genericSharedVariableBox.klass) return null
         val argument = arguments.getOrNull(0)?.typeOrNull ?: return null
-        return symbols.primitiveSharedVariableBoxes[argument]
+        val underlyingType = getUnderlyingTypeFor(argument)
+        return symbols.primitiveSharedVariableBoxes[underlyingType]
     }
 
     private fun IrType.replaceIfNeeded(): IrType = getPrimitiveBoxClassIfPossible()?.klass?.defaultType ?: this
@@ -100,6 +104,7 @@ open class SharedVariablesPrimitiveBoxSpecializationLowering(
                 expression.origin,
             ).apply {
                 arguments[0] = expression.arguments[0]?.transform(this@Transformer, null)
+                    ?.reinterpretCastIfNeededTo(primitiveBoxClass.constructor.owner.parameters[0].type)
             }
         }
 
@@ -110,12 +115,12 @@ open class SharedVariablesPrimitiveBoxSpecializationLowering(
                 return IrCallImpl(
                     expression.startOffset,
                     expression.endOffset,
-                    expression.type,
+                    primitiveBoxClass.load.owner.returnType,
                     primitiveBoxClass.load,
                     origin = expression.origin,
                 ).apply {
                     arguments[0] = expression.arguments[0]?.transform(this@Transformer, null)
-                }
+                }.reinterpretCastIfNeededTo(expression.type)
             }
             if (expression.symbol == genericSharedVariableBox.store) {
                 return IrCallImpl(
@@ -126,7 +131,9 @@ open class SharedVariablesPrimitiveBoxSpecializationLowering(
                     origin = expression.origin,
                 ).apply {
                     arguments[0] = expression.arguments[0]?.transform(this@Transformer, null)
-                    arguments[1] = expression.arguments[1]?.transform(this@Transformer, null)
+                    arguments[1] = expression.arguments[1]
+                        ?.transform(this@Transformer, null)
+                        ?.reinterpretCastIfNeededTo(primitiveBoxClass.store.owner.parameters[1].type)
                 }
             }
             return super.visitCall(expression)
