@@ -300,7 +300,7 @@ class ClassStabilityTransformTests : AbstractIrTransformTest() {
     @Test
     fun testGuavaImmutableListIsStableIfItsTypesAre() = assertStability(
         """
-            class Foo<T>(val x: com.google.common.collect.ImmutableList<T>)
+            class Foo<T : Any>(val x: com.google.common.collect.ImmutableList<T>)
         """,
         "Parameter(T)"
     )
@@ -319,7 +319,7 @@ class ClassStabilityTransformTests : AbstractIrTransformTest() {
     @Test
     fun testGuavaImmutableSetIsStableIfItsTypesAre() = assertStability(
         """
-            class Foo<T>(val x: com.google.common.collect.ImmutableSet<T>)
+            class Foo<T : Any>(val x: com.google.common.collect.ImmutableSet<T>)
         """,
         "Parameter(T)"
     )
@@ -338,7 +338,7 @@ class ClassStabilityTransformTests : AbstractIrTransformTest() {
     @Test
     fun testGuavaImmutableMapIsStableIfItsTypesAre() = assertStability(
         """
-            class Foo<K, V>(val x: com.google.common.collect.ImmutableMap<K, V>)
+            class Foo<K : Any, V : Any>(val x: com.google.common.collect.ImmutableMap<K, V>)
         """,
         "Parameter(K),Parameter(V)"
     )
