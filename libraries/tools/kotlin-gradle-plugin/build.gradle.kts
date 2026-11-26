@@ -116,7 +116,10 @@ dependencies {
     for (compilerRuntimeDependency in unpublishedCompilerRuntimeDependencies) {
         commonCompileOnly(project(compilerRuntimeDependency)) { isTransitive = false }
     }
-    commonCompileOnly(libs.guava)
+    commonCompileOnly(libs.guava) {
+        // The Gradle API requires jspecify strictly; it is already on the compile classpath
+        exclude(group = "org.jspecify", module = "jspecify")
+    }
     commonCompileOnly(libs.org.jetbrains.annotations)
     commonCompileOnly(project(":daemon-common")) {
         isTransitive = false
@@ -806,6 +809,19 @@ configurations.named(lincheckTestCompilation.compileDependencyConfigurationName)
 
 val archTestCompilation = kotlin.target.compilations.getByName("archTest")
 archTestCompilation.associateWith(kotlin.target.compilations.getByName("common"))
+
+/*
+ * Guava 33.8.0+ depends on org.jspecify:jspecify, while gradle-public-api requires jspecify with a strict version
+ * and already supplies it on the compile classpath (see the exclusion on 'commonCompileOnly(libs.guava)' above).
+ * Guava also reaches the test suite classpaths through edges that the exclusion does not cover — transitives of
+ * the android tools dependencies declared by the suites and inter-project KGP variants — so pin jspecify to
+ * the version required by the Gradle API.
+ */
+configurations.matching {
+    it.name.startsWith("functionalTest") || it.name.startsWith("lincheckTest") || it.name.startsWith("archTest")
+}.configureEach {
+    resolutionStrategy.force("org.jspecify:jspecify:1.0.0")
+}
 
 val acceptLicensesTask = with(androidSdkProvisioner) {
     registerAcceptLicensesTask()

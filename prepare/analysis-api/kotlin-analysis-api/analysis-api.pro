@@ -55,6 +55,9 @@
 
 # Other
 -dontwarn java.lang.invoke.MethodHandle
+# Signature-polymorphic 'VarHandle.get*/set*/compareAndSet/...' calls (e.g. in Guava's LittleEndianByteArray,
+# AbstractFutureState), which ProGuard cannot resolve either — Guava uses them only when available at runtime
+-dontwarn java.lang.invoke.VarHandle
 -dontwarn kotlin.internal.ThrowNoWhenBranchMatchedExceptionKt # Warning: ...: can't find referenced class kotlin.internal.ThrowNoWhenBranchMatchedExceptionKt
 
 # ======================================================================================================================
