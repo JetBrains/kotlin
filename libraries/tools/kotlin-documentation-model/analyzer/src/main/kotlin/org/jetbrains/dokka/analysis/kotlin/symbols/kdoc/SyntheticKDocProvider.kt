@@ -42,15 +42,15 @@ private fun isEnumSpecialMember(symbol: KaSymbol): Boolean =
             && (symbol.containingSymbol as? KaClassSymbol)?.classKind == KaClassKind.ENUM_CLASS
 
 context(_: KaSession)
-private fun isEnumEntriesProperty(symbol: KaPropertySymbol): Boolean =
+internal fun isEnumEntriesProperty(symbol: KaPropertySymbol): Boolean =
     symbol.name == StandardNames.ENUM_ENTRIES && isEnumSpecialMember(symbol)
 
 context(_: KaSession)
-private fun isEnumValuesMethod(symbol: KaNamedFunctionSymbol): Boolean =
+internal fun isEnumValuesMethod(symbol: KaNamedFunctionSymbol): Boolean =
     symbol.name == StandardNames.ENUM_VALUES && isEnumSpecialMember(symbol)
 
 context(_: KaSession)
-private fun isEnumValueOfMethod(symbol: KaNamedFunctionSymbol): Boolean =
+internal fun isEnumValueOfMethod(symbol: KaNamedFunctionSymbol): Boolean =
     symbol.name == StandardNames.ENUM_VALUE_OF && isEnumSpecialMember(symbol)
 
 context(_: KaSession)
@@ -58,6 +58,14 @@ internal fun getGeneratedKDocDocumentationFrom(symbol: KaSymbol): DocumentationN
     val templatePath = getDocumentationTemplatePath(symbol) ?: return null
     return loadTemplate(templatePath)
 }
+
+/**
+ * The raw Markdown text of the KDoc template for a generated declaration (e.g. `values`,
+ * `valueOf` or `entries` of an enum), for embedding into the KDM documentation model as-is.
+ */
+context(_: KaSession)
+internal fun getGeneratedKDocRawTextFrom(symbol: KaSymbol): String? =
+    getDocumentationTemplatePath(symbol)?.let { loadContent(it) }
 context(_: KaSession)
 internal fun getGenerateJavaDocDocumentationFrom(symbol: KaSymbol, syntheticJavaDocProvider: SyntheticElementDocumentationProvider, sourceSet: DokkaConfiguration.DokkaSourceSet): DocumentationNode? {
     return when (symbol) {
