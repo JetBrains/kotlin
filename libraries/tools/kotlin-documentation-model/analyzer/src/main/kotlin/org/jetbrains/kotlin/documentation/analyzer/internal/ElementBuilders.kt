@@ -15,6 +15,7 @@ import org.jetbrains.dokka.model.doc.Since
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.doc.Throws
 import org.jetbrains.dokka.model.properties.PropertyContainer
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.kdDocumentationIn
 import org.jetbrains.kotlin.documentation.*
 import org.jetbrains.dokka.model.AnnotationTarget as DokkaAnnotationTarget
 import org.jetbrains.dokka.model.doc.Deprecated as DeprecatedTag
@@ -136,7 +137,7 @@ internal fun buildFunctionElement(function: DFunction, sourceSet: DokkaConfigura
         deprecated = function.extra.deprecatedIn(function, sourceSet),
         throws = function.extra.throwsIn(function, sourceSet),
         annotations = function.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = function.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 }
 
@@ -153,7 +154,7 @@ internal fun buildConstructorElement(constructor: DFunction, sourceSet: DokkaCon
         deprecated = constructor.extra.deprecatedIn(constructor, sourceSet),
         throws = constructor.extra.throwsIn(constructor, sourceSet),
         annotations = constructor.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = constructor.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 }
 
@@ -209,7 +210,7 @@ internal fun buildPropertyElement(
         deprecated = property.extra.deprecatedIn(property, sourceSet),
         throws = property.extra.throwsIn(property, sourceSet),
         annotations = property.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = property.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 }
 
@@ -223,7 +224,7 @@ internal fun buildTypealiasElement(typeAlias: DTypeAlias, sourceSet: DokkaConfig
         since = typeAlias.extra.sinceIn(typeAlias, sourceSet),
         deprecated = typeAlias.extra.deprecatedIn(typeAlias, sourceSet),
         annotations = typeAlias.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = typeAlias.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 
 internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfiguration.DokkaSourceSet): KdProperty =
@@ -256,7 +257,7 @@ internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfig
         deprecated = enumEntry.extra.deprecatedIn(enumEntry, sourceSet),
         throws = enumEntry.extra.throwsIn(enumEntry, sourceSet),
         annotations = enumEntry.extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = enumEntry.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 
 internal fun buildClassElement(
@@ -298,7 +299,7 @@ internal fun buildClassElement(
         since = since,
         deprecated = deprecated,
         annotations = annotations,
-        documentation = KdDocumentation.EMPTY,
+        documentation = node.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 }
 
@@ -318,7 +319,7 @@ private fun DTypeParameter.toKdTypeParameter(sourceSet: DokkaConfiguration.Dokka
         upperBounds = bounds.map { it.toKdType(sourceSet) },
         variance = variance,
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 }
 
@@ -335,7 +336,7 @@ private fun DParameter.toKdValueParameter(sourceSet: DokkaConfiguration.DokkaSou
         isVararg = ExtraModifiers.KotlinOnlyModifiers.VarArg in mods,
         defaultValueExpression = defaultValueExpression,
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 }
 
@@ -343,7 +344,7 @@ private fun DParameter.toKdExtensionReceiverParameter(sourceSet: DokkaConfigurat
     KdExtensionReceiverParameter(
         type = type.toKdType(sourceSet),
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 
 private fun DParameter.toKdContextParameter(sourceSet: DokkaConfiguration.DokkaSourceSet): KdContextParameter =
@@ -351,7 +352,7 @@ private fun DParameter.toKdContextParameter(sourceSet: DokkaConfiguration.DokkaS
         name = name,
         type = type.toKdType(sourceSet),
         annotations = extra.annotationsIn(sourceSet),
-        documentation = KdDocumentation.EMPTY,
+        documentation = this.kdDocumentationIn(sourceSet) ?: KdDocumentation.EMPTY,
     )
 
 private fun Expression.toKdExpression(): KdExpression = KdExpression(

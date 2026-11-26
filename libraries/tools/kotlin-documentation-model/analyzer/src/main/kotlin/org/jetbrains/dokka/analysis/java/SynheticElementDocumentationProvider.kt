@@ -9,6 +9,7 @@ import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiMethod
 import com.intellij.psi.SyntheticElement
+import com.intellij.psi.javadoc.PsiDocComment
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.analysis.java.parsers.JavadocParser
@@ -38,6 +39,16 @@ internal class SyntheticElementDocumentationProvider(
         val someSyntheticMethod = loadSyntheticDoc(ENUM_VALUES_TEMPLATE_PATH) ?: return null
         return javadocParser.parseDocumentation(someSyntheticMethod, sourceSet)
     }
+
+    /**
+     * The raw JavaDoc comment of the synthetic `values()`/`valueOf()` enum methods, for embedding
+     * into the KDM documentation model as raw HTML.
+     */
+    fun getRawDocCommentForEnumValuesMethod(): PsiDocComment? =
+        loadSyntheticDoc(ENUM_VALUES_TEMPLATE_PATH)?.docComment
+
+    fun getRawDocCommentForEnumValueOfMethod(): PsiDocComment? =
+        loadSyntheticDoc(ENUM_VALUEOF_TEMPLATE_PATH)?.docComment
 
     fun getDocumentationForEnumValueOfMethod(sourceSet: DokkaSourceSet): DocumentationNode? {
         val someSyntheticMethod = loadSyntheticDoc(ENUM_VALUEOF_TEMPLATE_PATH) ?: return null
