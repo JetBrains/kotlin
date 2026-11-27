@@ -119,10 +119,10 @@ internal fun KaSymbol.toKdDocumentationLinkTarget(): KdDocumentationLinkTarget =
             KdDocumentationLinkTarget.TypeParameter(
                 index = (owner as? KaDeclarationSymbol)?.typeParameters?.indexOfFirst { it == this@toKdDocumentationLinkTarget }
                     ?: error("Type parameter $this is not owned by a declaration"),
-                containerElementId = KdElementId(generateDeclarationId(owner)),
+                containerElementId = generateDeclarationId(owner),
             )
         }
-        else -> KdDocumentationLinkTarget.Element(KdElementId(generateDeclarationId(this)))
+        else -> KdDocumentationLinkTarget.Element(generateDeclarationId(this))
     }
 
 context(_: KaSession)

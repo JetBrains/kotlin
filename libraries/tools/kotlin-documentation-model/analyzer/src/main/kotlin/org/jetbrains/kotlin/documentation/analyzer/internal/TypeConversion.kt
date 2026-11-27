@@ -103,7 +103,7 @@ internal fun Bound.toKdType(sourceSet: DokkaSourceSet): KdType = when (this) {
 private fun FunctionalTypeConstructor.toFunctionalType(sourceSet: DokkaSourceSet): KdFunctionalType {
     val arguments = projections.map { projection ->
         // Function types with projected type arguments are represented as class-like types.
-        val invariant = projection as? Invariance<*> ?: error("Functional type $dri has a projected type argument: $projection")
+        val invariant = projection as? Invariance<*> ?: error("Functional type $declarationId has a projected type argument: $projection")
         invariant.inner.toKdType(sourceSet)
     }
     val receiverIndex = contextParametersCount
