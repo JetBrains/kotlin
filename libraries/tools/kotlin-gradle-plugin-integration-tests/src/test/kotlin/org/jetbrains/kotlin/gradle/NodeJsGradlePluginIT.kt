@@ -7,16 +7,20 @@ package org.jetbrains.kotlin.gradle
 
 import org.gradle.api.Action
 import org.gradle.api.initialization.resolve.RepositoriesMode
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.PreInstalledNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.util.isTeamCityRun
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
+import java.io.File
 import kotlin.io.path.appendText
 
 
@@ -147,4 +151,97 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
             }
         }
     }
+
+    @DisplayName("KT-91711: npm install with the downloading Node.js toolchain does not need npm on PATH")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
+    fun testNpmInstallWithDownloadingNodeJsToolchainWithoutHostNpm(gradleVersion: GradleVersion) {
+        testPackageManagerInstallWithDownloadingNodeJsToolchainWithoutHostNodeJs(gradleVersion, useYarn = false)
+    }
+
+    @DisplayName("KT-91711: yarn install with the downloading Node.js toolchain does not need Node.js on PATH")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
+    fun testYarnInstallWithDownloadingNodeJsToolchainWithoutHostNodeJs(gradleVersion: GradleVersion) {
+        testPackageManagerInstallWithDownloadingNodeJsToolchainWithoutHostNodeJs(gradleVersion, useYarn = true)
+    }
+
+    @DisplayName("KT-91711: npm install with the pre-installed Node.js toolchain uses node and npm from PATH")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
+    fun testNpmInstallWithPreInstalledNodeJsToolchainFromPath(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js { nodejs() }
+                    sourceSets.jsMain.dependencies { implementation(npm("is-number", "7.0.0")) }
+                }
+                @Suppress("DEPRECATION")
+                project.extensions.getByType(NpmExtension::class.java).command
+                    .set(project.projectDir.resolve("mocked-bin/npm").absolutePath)
+            }
+
+            if (isTeamCityRun) {
+                //TODO KT-92338 TeamCity agents have no pre-installed Node.js on PATH, so it cannot be detected
+                buildAndFail(
+                    ":kotlinNpmInstall",
+                    "-Pkotlin.js.nodeJsToolchainMode=preinstalled",
+                ) {
+                    assertOutputContains(
+                        "Cannot run 'node' to detect the pre-installed Node.js. " +
+                                "Make sure Node.js is installed and available on the PATH."
+                    )
+                }
+            } else {
+                // `node` from PATH has no bundled npm-cli.js next to it, so `npm` from `legacyPackageManagerEnvironment`
+                build(
+                    ":kotlinNpmInstall",
+                    "-Pkotlin.js.nodeJsToolchainMode=preinstalled",
+                ) {
+                    assertTasksSkipped(":kotlinNodeJsSetup")
+                    assertTasksExecuted(":kotlinNpmInstall")
+                    assertFileInProjectExists("build/js/node_modules/is-number/package.json")
+                }
+            }
+        }
+    }
+
+    @OptIn(EnvironmentalVariablesOverride::class)
+    private fun testPackageManagerInstallWithDownloadingNodeJsToolchainWithoutHostNodeJs(
+        gradleVersion: GradleVersion,
+        useYarn: Boolean,
+    ) {
+        project(
+            "empty",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.copy(jsOptions = defaultBuildOptions.jsOptions?.copy(yarn = useYarn)),
+        ) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js { nodejs() }
+                    sourceSets.jsMain.dependencies { implementation(npm("is-number", "7.0.0")) }
+                }
+            }
+
+            build(
+                ":kotlinNpmInstall",
+                "-Pkotlin.js.nodeJsToolchainMode=download",
+                environmentVariables = EnvironmentalVariables { it + ("PATH" to pathWithoutNodeJs(it)) },
+            ) {
+                assertTasksSkipped(":kotlinNodeJsSetup")
+                assertTasksExecuted(":kotlinNpmInstall")
+            }
+        }
+    }
 }
+
+private fun pathWithoutNodeJs(environment: Map<String, String>): String =
+    environment.getValue("PATH").split(File.pathSeparator)
+        .filterNot { dir -> listOf("node", "node.exe", "npm", "npm.cmd").any { File(dir, it).exists() } }
+        .joinToString(File.pathSeparator)

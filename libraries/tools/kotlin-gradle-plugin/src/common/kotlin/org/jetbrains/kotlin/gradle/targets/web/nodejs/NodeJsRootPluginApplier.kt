@@ -13,6 +13,7 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.internal.checkIsJsToolingProject
@@ -26,6 +27,8 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmCachesSetup
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.RootPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.web.HasPlatformDisambiguator
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolvePackageManagerEnvironment
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.tasks.withType
@@ -179,8 +182,10 @@ internal class NodeJsRootPluginApplier(
                     nodeJsRoot.packageManagerExtension.map { it.additionalInstallOutput }
                 ).disallowChanges()
 
+                // Use the legacy environment: input files are resolved when the configuration cache is stored,
+                // and resolving npmInstall.nodeJsEnvironment would provision Node.js during configuration.
                 npmInstall.preparedFiles.from(
-                    nodeJsRoot.packageManagerExtension.zip(npmInstall.nodeJsEnvironment) { npmApiExt, nodeJsEnvironment ->
+                    nodeJsRoot.packageManagerExtension.zip(legacyNodeJsEnvironment(nodeJsRoot, nodeJs)) { npmApiExt, nodeJsEnvironment ->
                         npmApiExt.packageManager.preparedFiles(nodeJsEnvironment)
                     }
                 ).disallowChanges()
@@ -372,22 +377,37 @@ internal class NodeJsRootPluginApplier(
 }
 
 @ObsoleteNpmDependencyModel
+@OptIn(ExperimentalNodeJsToolchainDsl::class)
 internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
     nodeJsRoot: BaseNodeJsRootExtension,
     nodeJs: BaseNodeJsEnvSpec,
 ) {
-    val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
-    val packageManager = nodeJsRoot.packageManagerExtension.map { it.packageManager }
+    val environments = nodeJsToolchainService.resolvePackageManagerEnvironment(
+        nodeJsRoot,
+        nodeJs,
+        project.requestDefaultNodeJs(),
+    )
 
     nodeJsEnvironment
-        .value(
-            nodeJs.env.map {
-                asNodeJsEnvironment(rootPackageDirectory, packageManager, it)
-            }
-        )
+        .value(environments.map { it.first })
         .disallowChanges()
 
-    packageManagerEnv.value(
-        nodeJsRoot.packageManagerExtension.map { it.environment }
-    ).disallowChanges()
+    packageManagerEnv
+        .value(environments.map { it.second })
+        .disallowChanges()
+}
+
+/**
+ * The [NodeJsEnvironment] of the old (non-toolchain) setup.
+ */
+@ObsoleteNpmDependencyModel
+private fun legacyNodeJsEnvironment(
+    nodeJsRoot: BaseNodeJsRootExtension,
+    nodeJs: BaseNodeJsEnvSpec,
+): Provider<NodeJsEnvironment> {
+    val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
+    val packageManager = nodeJsRoot.packageManagerExtension.map { it.packageManager }
+    return nodeJs.env.map {
+        asNodeJsEnvironment(rootPackageDirectory, packageManager, it)
+    }
 }
