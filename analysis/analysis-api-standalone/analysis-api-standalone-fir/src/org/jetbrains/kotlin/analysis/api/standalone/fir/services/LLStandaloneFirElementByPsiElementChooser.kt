@@ -205,16 +205,17 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
     }
 
     /**
-     * Renders each qualifier part of [userType] with its own type arguments, as written in the code.
+     * Renders [userType] with the type arguments of all its qualifier parts, from the innermost to the outermost one: a cone type of an
+     * inner class has the type arguments of its outer classes after its own ones, e.g., `Outer<A>.Inner<B>` has `<B, A>`.
      */
     private fun renderUserType(userType: KtUserType): String {
-        val qualifierParts = generateSequence(userType) { it.qualifier }.toList().asReversed()
-        return qualifierParts.joinToString(separator = ".") { part ->
-            val name = part.referencedName ?: errorWithAttachment("Incomplete user type") {
+        val qualifierParts = generateSequence(userType) { it.qualifier }.toList()
+        val name = qualifierParts.asReversed().joinToString(separator = ".") { part ->
+            part.referencedName ?: errorWithAttachment("Incomplete user type") {
                 withPsiEntry("userType", userType)
             }
-            renderClassType(name, part.typeArguments.map { it.renderTypeAsKotlinType() })
         }
+        return renderClassType(name, qualifierParts.flatMap { it.typeArguments }.map { it.renderTypeAsKotlinType() })
     }
 
     /**
