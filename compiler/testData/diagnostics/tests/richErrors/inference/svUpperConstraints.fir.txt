@@ -1,0 +1,73 @@
+FILE: svUpperConstraints.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class In<in C> : R|kotlin/Any| {
+        public constructor<in C>(): R|In<C>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun <T> twoIns(a: R|In<T>|, b: R|In<T>|): R|T| {
+        ^twoIns Null(null)!!
+    }
+    public final fun <T> valueAndTwoIns(x: R|T|, a: R|In<T>|, b: R|In<T>|): R|T| {
+        ^valueAndTwoIns Null(null)!!
+    }
+    public final fun <T> valueAndIn(x: R|T|, a: R|In<T>|): R|T| {
+        ^valueAndIn Null(null)!!
+    }
+    public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|> boundedMaterialize(): R|T| {
+        ^boundedMaterialize Null(null)!!
+    }
+    public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|> boundedIn(a: R|In<T>|): R|T| {
+        ^boundedIn Null(null)!!
+    }
+    public final fun testUpperOnly(inS12: R|In<union(primary=kotlin/String, errors=E1 | E2)>|, inC1: R|In<union(primary=kotlin/CharSequence, errors=E1)>|, inC: R|In<kotlin/CharSequence>|, inS: R|In<kotlin/String>|, inC23: R|In<union(primary=kotlin/CharSequence, errors=E2 | E3)>|, inE1: R|In<E1>|, inE12: R|In<union(errors=E1 | E2)>|, inAny: R|In<kotlin/Any>|, inI1: R|In<union(primary=kotlin/Int, errors=E1)>|): R|kotlin/Unit| {
+        lval a: R|it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E1))| = R|/twoIns<CS errors: /twoIns>#|<R|it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E1))|>(R|<local>/inS12|, R|<local>/inC1|)
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/twoIns|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/inS12|, R|<local>/inC1|)
+        lval b: R|it(union(primary=kotlin/String, errors=E1 | E2) & kotlin/CharSequence)| = R|/twoIns<CS errors: /twoIns>#|<R|it(union(primary=kotlin/String, errors=E1 | E2) & kotlin/CharSequence)|>(R|<local>/inS12|, R|<local>/inC|)
+        lval b1: R|kotlin/String| = R|/twoIns|<R|kotlin/String|>(R|<local>/inS12|, R|<local>/inC|)
+        lval c: R|it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E2 | E3))| = R|/twoIns<CS errors: /twoIns>#|<R|it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E2 | E3))|>(R|<local>/inS12|, R|<local>/inC23|)
+        lval c1: R|union(primary=kotlin/String, errors=E2)| = R|/twoIns|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/inS12|, R|<local>/inC23|)
+        lval d: R|E1| = R|/twoIns|<R|E1|>(R|<local>/inS12|, R|<local>/inE1|)
+        lval d1: R|E1| = R|/twoIns|<R|E1|>(R|<local>/inS12|, R|<local>/inE1|)
+        lval f: R|union(errors=E1 | E2)| = R|/twoIns|<R|union(errors=E1 | E2)|>(R|<local>/inS12|, R|<local>/inE12|)
+        lval f1: R|union(errors=E1 | E2)| = R|/twoIns|<R|union(errors=E1 | E2)|>(R|<local>/inS12|, R|<local>/inE12|)
+        lval g: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/twoIns|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/inS12|, R|<local>/inAny|)
+        lval g1: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/twoIns|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/inS12|, R|<local>/inAny|)
+        lval h: R|kotlin/String| = R|/twoIns|<R|kotlin/String|>(R|<local>/inC1|, R|<local>/inS|)
+        lval i: R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/Int, errors=E1))| = R|/twoIns<CS errors: /twoIns>#|<R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/Int, errors=E1))|>(R|<local>/inC1|, R|<local>/inI1|)
+    }
+    public final fun testWithLower(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, inS12: R|In<union(primary=kotlin/String, errors=E1 | E2)>|, inC1: R|In<union(primary=kotlin/CharSequence, errors=E1)>|, inC: R|In<kotlin/CharSequence>|): R|kotlin/Unit| {
+        lval a: R|kotlin/String| = R|/valueAndTwoIns|<R|kotlin/String|>(R|<local>/s|, R|<local>/inS12|, R|<local>/inC1|)
+        lval b: R|E1| = R|/valueAndTwoIns|<R|E1|>(R|<local>/e1|, R|<local>/inS12|, R|<local>/inC1|)
+        lval c: R|union(primary=kotlin/String, errors=E1)| = R|/valueAndTwoIns|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, R|<local>/inS12|, R|<local>/inC1|)
+        lval d: R|E2| = R|/valueAndTwoIns<Inapplicable(INAPPLICABLE): /valueAndTwoIns>#|<R|E2|>(R|<local>/e2|, R|<local>/inS12|, R|<local>/inC1|)
+        lval f: R|union(primary=kotlin/String, errors=E1)| = R|/valueAndTwoIns<Inapplicable(INAPPLICABLE): /valueAndTwoIns>#|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, R|<local>/inS12|, R|<local>/inC|)
+        lval g: R|kotlin/String| = R|/valueAndIn|<R|kotlin/String|>(R|<local>/s|, R|<local>/inS12|)
+        lval h: R|E1| = R|/valueAndIn|<R|E1|>(R|<local>/e1|, R|<local>/inS12|)
+        lval i: R|union(primary=kotlin/String, errors=E1)| = R|/valueAndIn|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, R|<local>/inS12|)
+    }
+    public final fun testDeclaredBoundAndExpectedType(inS12: R|In<union(primary=kotlin/String, errors=E1 | E2)>|, inS2: R|In<union(primary=kotlin/String, errors=E2)>|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/boundedMaterialize<CS errors: /boundedMaterialize>#|<R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E1 | E2))|>()
+        lval b: R|union(primary=kotlin/String, errors=E2)| = R|/boundedMaterialize<CS errors: /boundedMaterialize>#|<R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E2))|>()
+        lval c: R|union(errors=E1 | E2)| = R|/boundedMaterialize<CS errors: /boundedMaterialize>#|<R|it(union(primary=kotlin/CharSequence, errors=E1) & union(errors=E1 | E2))|>()
+        lval d: R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E1 | E2))| = R|/boundedIn<CS errors: /boundedIn>#|<R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inS12|)
+        lval f: R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E2))| = R|/boundedIn<CS errors: /boundedIn>#|<R|it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E2))|>(R|<local>/inS2|)
+    }

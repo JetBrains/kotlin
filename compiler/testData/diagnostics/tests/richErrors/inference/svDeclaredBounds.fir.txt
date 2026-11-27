@@ -1,0 +1,115 @@
+FILE: svDeclaredBounds.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <T : R|kotlin/NonError?|> nonError(x: R|T|): R|T| {
+        ^nonError R|<local>/x|
+    }
+    public final fun <T : R|kotlin/NonError?|> nonErrorOrE1(x: R|union(primary=T, errors=E1)|): R|T| {
+        ^nonErrorOrE1 Null(null)!!
+    }
+    public final fun <E : R|kotlin/RichError|> richError(x: R|E|): R|E| {
+        ^richError R|<local>/x|
+    }
+    public final fun <E : R|kotlin/RichError|> stringOrError(x: R|union(primary=kotlin/String, errors=E)|): R|E| {
+        ^stringOrError Null(null)!!
+    }
+    public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|> unionBound(x: R|T|): R|T| {
+        ^unionBound R|<local>/x|
+    }
+    public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|> unionBoundOrE2(x: R|union(primary=T, errors=E2)|): R|T| {
+        ^unionBoundOrE2 Null(null)!!
+    }
+    public final fun <T : R|union(primary=kotlin/CharSequence?, errors=E1)|> nullableUnionBound(x: R|T|): R|T| {
+        ^nullableUnionBound R|<local>/x|
+    }
+    public final fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|> pair(x: R|union(primary=T, errors=E)|): R|T| {
+        ^pair Null(null)!!
+    }
+    public final fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|> pairError(x: R|union(primary=T, errors=E)|): R|E| {
+        ^pairError Null(null)!!
+    }
+    public final fun <T : R|kotlin/NonError|, E : R|kotlin/RichError|> pairNotNull(x: R|union(primary=T, errors=E)|): R|T| {
+        ^pairNotNull Null(null)!!
+    }
+    public final fun <T, U : R|T|> dependent(x: R|U|, y: R|T|): R|T| {
+        ^dependent R|<local>/y|
+    }
+    public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|, U : R|T|> dependentUnion(x: R|U|): R|T| {
+        ^dependentUnion Null(null)!!
+    }
+    public final fun <S> select(a: R|S|, b: R|S|): R|S| {
+        ^select R|<local>/a|
+    }
+    public final fun <U> id(x: R|U|): R|U| {
+        ^id R|<local>/x|
+    }
+    public final fun testNonError(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, n: R|union(primary=kotlin/String?, errors=E1)|): R|kotlin/Unit| {
+        lval a: R|kotlin/String| = R|/nonErrorOrE1|<R|kotlin/String|>(R|<local>/s|)
+        lval b: R|kotlin/String| = R|/nonErrorOrE1|<R|kotlin/String|>(R|<local>/u1|)
+        lval c: R|kotlin/Nothing| = R|/nonErrorOrE1|<R|kotlin/Nothing|>(R|<local>/e1|)
+        lval d: R|kotlin/String?| = R|/nonErrorOrE1|<R|kotlin/String?|>(R|<local>/n|)
+        lval f: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonErrorOrE1<Inapplicable(INAPPLICABLE): /nonErrorOrE1>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/u12|)
+        lval g: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonErrorOrE1<Inapplicable(INAPPLICABLE): /nonErrorOrE1>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/e2|)
+        lval h: R|kotlin/String| = R|/nonError|<R|kotlin/String|>(R|/id|<R|kotlin/String|>(R|<local>/s|))
+        lval i: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonError<Inapplicable(INAPPLICABLE): /nonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|))
+        lval j: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/nonError<Inapplicable(INAPPLICABLE): /nonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|))
+    }
+    public final fun testRichError(s: R|kotlin/String|, i: R|kotlin/Int|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, es: R|union(errors=E1 | E2)|, ne: R|E1?|): R|kotlin/Unit| {
+        lval a: R|union(errors=E1 | E2)| = R|/richError|<R|union(errors=E1 | E2)|>(R|/select|<R|union(errors=E1 | E2)|>(R|<local>/e1|, R|<local>/e2|))
+        lval b: R|union(errors=E1 | E2)| = R|/richError|<R|union(errors=E1 | E2)|>(R|/id|<R|union(errors=E1 | E2)|>(R|<local>/es|))
+        lval c: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/ne|)
+        lval d: R|kotlin/Nothing| = R|/stringOrError|<R|kotlin/Nothing|>(R|<local>/s|)
+        lval f: R|E1| = R|/stringOrError|<R|E1|>(R|<local>/e1|)
+        lval g: R|union(errors=E1 | E2)| = R|/stringOrError|<R|union(errors=E1 | E2)|>(R|<local>/u12|)
+        lval h: R|E1| = R|/stringOrError|<R|E1|>(R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|))
+        lval j: R|union(errors=E1 | E2)| = R|/stringOrError|<R|union(errors=E1 | E2)|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|))
+        lval k: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|))
+    }
+    public final fun testUnionBound(s: R|kotlin/String|, i: R|kotlin/Int|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, n: R|union(primary=kotlin/String?, errors=E1)|, u2: R|union(primary=kotlin/String, errors=E2)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|/unionBound|<R|union(primary=kotlin/String, errors=E1)|>(R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|))
+        lval b: R|union(primary=kotlin/String, errors=E1)| = R|/unionBound|<R|union(primary=kotlin/String, errors=E1)|>(R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|))
+        lval c: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|/select|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/s|, R|<local>/e2|))
+        lval d: R|union(primary=kotlin/String, errors=E1)| = R|/unionBoundOrE2|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u12|)
+        lval f: R|kotlin/Nothing| = R|/unionBoundOrE2|<R|kotlin/Nothing|>(R|<local>/e2|)
+        lval g: R|kotlin/String| = R|/unionBoundOrE2|<R|kotlin/String|>(R|<local>/u2|)
+        lval h: R|kotlin/String| = R|/unionBoundOrE2|<R|kotlin/String|>(R|<local>/s|)
+        lval j: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/n|)
+        lval k: R|union(primary=kotlin/String?, errors=E1)| = R|/nullableUnionBound|<R|union(primary=kotlin/String?, errors=E1)|>(R|<local>/n|)
+        lval l: R|kotlin/Nothing?| = R|/nullableUnionBound|<R|kotlin/Nothing?|>(Null(null))
+        lval m: R|union(primary=kotlin/String?, errors=E1)| = R|/nullableUnionBound|<R|union(primary=kotlin/String?, errors=E1)|>(R|/select|<R|union(primary=kotlin/String?, errors=E1)|>(R|<local>/u1|, Null(null)))
+    }
+    public final fun testPair(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, n: R|union(primary=kotlin/String?, errors=E1)|, es: R|union(errors=E1 | E2)|, any: R|kotlin/Any|, na: R|kotlin/Any?|): R|kotlin/Unit| {
+        lval a: R|kotlin/String| = R|/pair|<R|kotlin/String|, R|union(errors=E1 | E2)|>(R|<local>/u12|)
+        lval a1: R|union(errors=E1 | E2)| = R|/pairError|<R|kotlin/String|, R|union(errors=E1 | E2)|>(R|<local>/u12|)
+        lval b: R|kotlin/String?| = R|/pair|<R|kotlin/String?|, R|E1|>(R|<local>/n|)
+        lval b1: R|E1| = R|/pairError|<R|kotlin/String?|, R|E1|>(R|<local>/n|)
+        lval c: R|kotlin/Nothing| = R|/pair|<R|kotlin/Nothing|, R|union(errors=E1 | E2)|>(R|<local>/es|)
+        lval c1: R|union(errors=E1 | E2)| = R|/pairError|<R|kotlin/Nothing|, R|union(errors=E1 | E2)|>(R|<local>/es|)
+        lval d: R|kotlin/String| = R|/pair|<R|kotlin/String|, R|kotlin/Nothing|>(R|<local>/s|)
+        lval d1: R|kotlin/Nothing| = R|/pairError|<R|kotlin/String|, R|kotlin/Nothing|>(R|<local>/s|)
+        lval f: R|kotlin/String| = R|/pairNotNull|<R|kotlin/String|, R|E1|>(R|<local>/u1|)
+        lval g: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/pairNotNull<Inapplicable(INAPPLICABLE): /pairNotNull>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/n|)
+        lval h: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/pair<Inapplicable(INAPPLICABLE): /pair>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/any|)
+        lval h1: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|/pairError<Inapplicable(INAPPLICABLE): /pairError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/any|)
+        lval j: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/pair<Inapplicable(INAPPLICABLE): /pair>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/na|)
+        lval k: R|kotlin/Nothing?| = R|/pair|<R|kotlin/Nothing?|, R|kotlin/Nothing|>(Null(null))
+        lval l: R|kotlin/String| = R|/pair|<R|kotlin/String|, R|E1|>(R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|))
+        lval l1: R|E1| = R|/pairError|<R|kotlin/String|, R|E1|>(R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|))
+    }
+    public final fun testDependent(s: R|kotlin/String|, e1: R|E1|, u1: R|union(primary=kotlin/String, errors=E1)|, cs: R|kotlin/CharSequence|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|/dependent|<R|union(primary=kotlin/String, errors=E1)|, R|E1|>(R|<local>/e1|, R|<local>/s|)
+        lval b: R|union(primary=kotlin/CharSequence, errors=E1)| = R|/dependent|<R|union(primary=kotlin/CharSequence, errors=E1)|, R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, R|<local>/cs|)
+        lval c: R|kotlin/String| = R|/dependentUnion|<R|kotlin/String|, R|kotlin/String|>(R|<local>/s|)
+        lval d: R|E1| = R|/dependentUnion|<R|E1|, R|E1|>(R|<local>/e1|)
+        lval f: R|union(primary=kotlin/String, errors=E1)| = R|/dependentUnion|<R|union(primary=kotlin/String, errors=E1)|, R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|)
+    }

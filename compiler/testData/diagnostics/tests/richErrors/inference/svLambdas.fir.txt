@@ -1,0 +1,266 @@
+FILE: svLambdas.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <R> myRun(block: R|() -> R|): R|R| {
+        ^myRun R|<local>/block|.R|SubstitutionOverride<kotlin/Function0.invoke: R|R|>|()
+    }
+    public final fun <P, R> myLet(p: R|P|, block: R|(P) -> R|): R|R| {
+        ^myLet R|<local>/block|.R|SubstitutionOverride<kotlin/Function1.invoke: R|R|>|(R|<local>/p|)
+    }
+    public final fun <R> runOrError(block: R|() -> R|): R|union(primary=R, errors=E3)| {
+        ^runOrError R|<local>/block|.R|SubstitutionOverride<kotlin/Function0.invoke: R|R|>|()
+    }
+    public final fun <R> runTwice(a: R|() -> R|, b: R|() -> R|): R|R| {
+        ^runTwice R|<local>/a|.R|SubstitutionOverride<kotlin/Function0.invoke: R|R|>|()
+    }
+    public final fun <R> runWithDefault(default: R|R|, block: R|() -> R|): R|R| {
+        ^runWithDefault R|<local>/block|.R|SubstitutionOverride<kotlin/Function0.invoke: R|R|>|()
+    }
+    public final fun <T, R> R|union(primary=T, errors=E1)|.mapOrE1(block: R|(T) -> R|): R|union(primary=R, errors=E1)| {
+        ^mapOrE1 Null(null)!!
+    }
+    public final fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|, R> R|union(primary=T, errors=E)|.mapNonError(block: R|(T) -> R|): R|union(primary=R, errors=E)| {
+        ^mapNonError Null(null)!!
+    }
+    public final fun <T, E : R|kotlin/RichError|, R> R|union(primary=T, errors=E)|.mapUnbounded(block: R|(T) -> R|): R|union(primary=R, errors=E)| {
+        ^mapUnbounded Null(null)!!
+    }
+    public final fun <T> consume(x: R|T|, block: R|(T) -> kotlin/Unit|): R|kotlin/Unit| {
+    }
+    public final fun testDifferentErrorsOnPaths(i: R|kotlin/Int|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1 | E2)| <inline=NoInline>  {
+            when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    ^@myRun R|<local>/e1|
+                }
+            }
+
+            when () {
+                ==(R|<local>/i|, Int(1)) ->  {
+                    ^@myRun R|<local>/e2|
+                }
+            }
+
+            ^ R|<local>/s|
+        }
+        )
+        lval a1: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1 | E2)| <inline=NoInline>  {
+            when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    ^@myRun R|<local>/e1|
+                }
+            }
+
+            when () {
+                ==(R|<local>/i|, Int(1)) ->  {
+                    ^@myRun R|<local>/e2|
+                }
+            }
+
+            ^ R|<local>/s|
+        }
+        )
+        lval b: R|union(errors=E1 | E2)| = R|/myRun|<R|union(errors=E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(errors=E1 | E2)| <inline=NoInline>  {
+            when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    ^@myRun R|<local>/e1|
+                }
+            }
+
+            ^ R|<local>/e2|
+        }
+        )
+        lval c: R|union(primary=kotlin/String?, errors=E1 | E2)| = R|/myRun|<R|union(primary=kotlin/String?, errors=E1 | E2)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String?, errors=E1 | E2)| <inline=NoInline>  {
+            when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    ^@myRun R|<local>/u1|
+                }
+            }
+
+            when () {
+                ==(R|<local>/i|, Int(1)) ->  {
+                    ^@myRun R|<local>/e2|
+                }
+            }
+
+            ^ Null(null)
+        }
+        )
+        lval d: R|union(primary=kotlin/String, errors=E1 | E3)| = R|/runOrError|<R|union(primary=kotlin/String, errors=E1)|>(<L> = runOrError@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    ^@runOrError R|<local>/e1|
+                }
+            }
+
+            ^ R|<local>/s|
+        }
+        )
+        lval f: R|E3| = R|/runOrError|<R|E3|>(<L> = runOrError@fun <anonymous>(): R|E3| <inline=NoInline>  {
+            ^ R|/E3.E3|()
+        }
+        )
+        lval g: R|union(primary=kotlin/String, errors=E1)| = R|/runTwice|<R|union(primary=kotlin/String, errors=E1)|>(runTwice@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            ^ R|<local>/s|
+        }
+        , runTwice@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            ^ R|<local>/e1|
+        }
+        )
+        lval h: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/runTwice|<R|union(primary=kotlin/String, errors=E1 | E2)|>(runTwice@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1 | E2)| <inline=NoInline>  {
+            ^ R|<local>/u1|
+        }
+        , runTwice@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1 | E2)| <inline=NoInline>  {
+            ^ R|<local>/e2|
+        }
+        )
+        lval j: R|union(primary=kotlin/String, errors=E1)| = R|/runWithDefault|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, <L> = runWithDefault@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            ^ R|<local>/e1|
+        }
+        )
+        lval k: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/runWithDefault|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/e1|, <L> = runWithDefault@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1 | E2)| <inline=NoInline>  {
+            ^ when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    R|<local>/e2|
+                }
+                else ->  {
+                    R|<local>/s|
+                }
+            }
+
+        }
+        )
+    }
+    public final fun testNested(i: R|kotlin/Int|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            ^ R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+                when () {
+                    ==(R|<local>/i|, Int(0)) ->  {
+                        ^@myRun R|<local>/e1|
+                    }
+                }
+
+                ^ R|<local>/s|
+            }
+            )
+        }
+        )
+        lval b: R|union(primary=kotlin/String, errors=E2 | E1)| = R|/myRun|<R|union(primary=kotlin/String, errors=E2 | E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E2 | E1)| <inline=NoInline>  {
+            when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    ^@myRun R|<local>/e2|
+                }
+            }
+
+            ^ R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+                when () {
+                    ==(R|<local>/i|, Int(1)) ->  {
+                        ^@myRun R|<local>/e1|
+                    }
+                }
+
+                ^ R|<local>/s|
+            }
+            )
+        }
+        )
+        lval c: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            ^ R|/myLet|<R|union(primary=kotlin/String, errors=E1)|, R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, <L> = myLet@fun <anonymous>(it: R|union(primary=kotlin/String, errors=E1)|): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+                ^ R|<local>/it|
+            }
+            )
+        }
+        )
+    }
+    public final fun testMap(i: R|kotlin/Int|, s: R|kotlin/String|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/Int, errors=E1)| = R|<local>/u1|.R|/mapOrE1|<R|kotlin/String|, R|kotlin/Int|>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
+            ^ R|<local>/it|.R|kotlin/String.length|
+        }
+        )
+        lval b: R|union(primary=kotlin/Int, errors=E2 | E1)| = R|<local>/u1|.R|/mapOrE1|<R|kotlin/String|, R|union(primary=kotlin/Int, errors=E2)|>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/String|): R|union(primary=kotlin/Int, errors=E2)| <inline=NoInline>  {
+            ^ when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    R|<local>/e2|
+                }
+                else ->  {
+                    R|<local>/it|.R|kotlin/String.length|
+                }
+            }
+
+        }
+        )
+        lval c: R|union(primary=kotlin/String, errors=E2 | E1)| = R|<local>/u12|.R|/mapOrE1|<R|union(primary=kotlin/String, errors=E2)|, R|union(primary=kotlin/String, errors=E2)|>(<L> = mapOrE1@fun <anonymous>(it: R|union(primary=kotlin/String, errors=E2)|): R|union(primary=kotlin/String, errors=E2)| <inline=NoInline>  {
+            ^ R|<local>/it|
+        }
+        )
+        lval d: R|union(primary=kotlin/Int, errors=E1)| = R|<local>/s|.R|/mapOrE1|<R|kotlin/String|, R|kotlin/Int|>(<L> = mapOrE1@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
+            ^ R|<local>/it|.R|kotlin/String.length|
+        }
+        )
+        lval f: R|union(primary=kotlin/Int, errors=E1)| = R|<local>/u1|.R|/mapNonError|<R|kotlin/String|, R|E1|, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
+            ^ R|<local>/it|.R|kotlin/String.length|
+        }
+        )
+        lval g: R|union(primary=kotlin/Int, errors=E1 | E2)| = R|<local>/u12|.R|/mapNonError|<R|kotlin/String|, R|union(errors=E1 | E2)|, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
+            ^ R|<local>/it|.R|kotlin/String.length|
+        }
+        )
+        lval h: R|union(primary=kotlin/Int, errors=E3 | E1 | E2)| = R|<local>/u12|.R|/mapNonError|<R|kotlin/String|, R|union(errors=E1 | E2)|, R|union(primary=kotlin/Int, errors=E3)|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|union(primary=kotlin/Int, errors=E3)| <inline=NoInline>  {
+            ^ when () {
+                ==(R|<local>/i|, Int(0)) ->  {
+                    R|/E3.E3|()
+                }
+                else ->  {
+                    R|<local>/it|.R|kotlin/String.length|
+                }
+            }
+
+        }
+        )
+        lval j: R|kotlin/Int| = R|<local>/s|.R|/mapNonError|<R|kotlin/String|, R|kotlin/Nothing|, R|kotlin/Int|>(<L> = mapNonError@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Int| <inline=NoInline>  {
+            ^ R|<local>/it|.R|kotlin/String.length|
+        }
+        )
+        lval k: R|union(primary=kotlin/String, errors=E1)| = R|<local>/u1|.R|/mapUnbounded|<R|kotlin/String|, R|E1|, R|kotlin/String|>(<L> = mapUnbounded@fun <anonymous>(it: R|kotlin/String|): R|kotlin/String| <inline=NoInline>  {
+            ^ R|<local>/it|
+        }
+        )
+        lval l: R|union(primary=kotlin/String, errors=E1 | E2)| = R|<local>/u12|.R|/mapUnbounded|<R|kotlin/String|, R|union(errors=E1 | E2)|, R|kotlin/String|>(<L> = mapUnbounded@fun <anonymous>(it: R|kotlin/String|): R|kotlin/String| <inline=NoInline>  {
+            ^ R|<local>/it|
+        }
+        )
+    }
+    public final fun testConsume(u1: R|union(primary=kotlin/String, errors=E1)|, e1: R|E1|, s: R|kotlin/String|): R|kotlin/Unit| {
+        R|/consume|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, <L> = consume@fun <anonymous>(it: R|union(primary=kotlin/String, errors=E1)|): R|kotlin/Unit| <inline=NoInline>  {
+            lval x: R|union(primary=kotlin/String, errors=E1)| = R|<local>/it|
+        }
+        )
+        R|/consume|<R|E1|>(R|<local>/e1|, <L> = consume@fun <anonymous>(it: R|E1|): R|kotlin/Unit| <inline=NoInline>  {
+            lval x: R|E1| = R|<local>/it|
+        }
+        )
+        R|/consume|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, <L> = consume@fun <anonymous>(x: R|kotlin/Any?|): R|kotlin/Unit| <inline=NoInline>  {
+            ^@consume Unit
+        }
+        )
+        R|/consume|<R|kotlin/String|>(R|<local>/s|, <L> = consume@fun <anonymous>(x: R|union(primary=kotlin/String, errors=E1)|): R|kotlin/Unit| <inline=NoInline>  {
+            ^@consume Unit
+        }
+        )
+    }

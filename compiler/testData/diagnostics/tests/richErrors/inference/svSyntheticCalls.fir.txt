@@ -1,0 +1,209 @@
+FILE: svSyntheticCalls.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <M> materialize(): R|M| {
+        ^materialize Null(null)!!
+    }
+    public final fun <U> id(x: R|U|): R|U| {
+        ^id R|<local>/x|
+    }
+    public final fun fail(): R|kotlin/Nothing| {
+        ^fail Null(null)!!
+    }
+    public final fun testIf(c: R|kotlin/Boolean|, s: R|kotlin/String|, i: R|kotlin/Int|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, n: R|union(primary=kotlin/String?, errors=E1)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1 | E2)| = when () {
+            R|<local>/c| ->  {
+                R|<local>/u1|
+            }
+            else ->  {
+                R|<local>/e2|
+            }
+        }
+
+        lval b: R|union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1)| = when () {
+            R|<local>/c| ->  {
+                R|<local>/u1|
+            }
+            else ->  {
+                R|<local>/i|
+            }
+        }
+
+        lval d: R|union(primary=kotlin/String?, errors=E1)| = when () {
+            R|<local>/c| ->  {
+                R|<local>/u1|
+            }
+            else ->  {
+                Null(null)
+            }
+        }
+
+        lval f: R|union(primary=kotlin/Nothing?, errors=E1)| = when () {
+            R|<local>/c| ->  {
+                R|<local>/e1|
+            }
+            else ->  {
+                Null(null)
+            }
+        }
+
+        lval g: R|E1| = when () {
+            R|<local>/c| ->  {
+                R|<local>/e1|
+            }
+            else ->  {
+                R|/fail|()
+            }
+        }
+
+        lval h: R|union(primary=kotlin/String?, errors=E1 | E2)| = when () {
+            R|<local>/c| ->  {
+                R|<local>/n|
+            }
+            else ->  {
+                R|<local>/e2|
+            }
+        }
+
+        lval j: R|union(primary=kotlin/String, errors=E1)| = when () {
+            R|<local>/c| ->  {
+                R|/materialize|<R|union(primary=kotlin/String, errors=E1)|>()
+            }
+            else ->  {
+                R|<local>/e1|
+            }
+        }
+
+        lval k: R|union(primary=kotlin/String, errors=E1)| = when () {
+            R|<local>/c| ->  {
+                R|/id|<R|kotlin/String|>(R|<local>/s|)
+            }
+            else ->  {
+                R|/id|<R|E1|>(R|<local>/e1|)
+            }
+        }
+
+        lval l: R|union(primary=kotlin/String, errors=E1 | E2)| = when () {
+            R|<local>/c| ->  {
+                R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|)
+            }
+            else ->  {
+                R|/id|<R|E2|>(R|<local>/e2|)
+            }
+        }
+
+    }
+    public final fun testWhen(i: R|kotlin/Int|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String?, errors=E1 | E2)| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
+            ==($subj$, Int(0)) ->  {
+                R|<local>/u1|
+            }
+            ==($subj$, Int(1)) ->  {
+                R|<local>/e2|
+            }
+            ==($subj$, Int(2)) ->  {
+                Null(null)
+            }
+            else ->  {
+                R|/fail|()
+            }
+        }
+
+        lval b: R|union(errors=E1 | E2)| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
+            ==($subj$, Int(0)) ->  {
+                R|<local>/e1|
+            }
+            ==($subj$, Int(1)) ->  {
+                R|<local>/e2|
+            }
+            else ->  {
+                R|/fail|()
+            }
+        }
+
+        lval c: R|union(primary=kotlin/String, errors=E1 | E2)| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
+            ==($subj$, Int(0)) ->  {
+                R|/materialize|<R|union(primary=kotlin/String, errors=E1 | E2)|>()
+            }
+            ==($subj$, Int(1)) ->  {
+                R|<local>/e2|
+            }
+            else ->  {
+                R|<local>/u1|
+            }
+        }
+
+    }
+    public final fun testElvis(s: R|kotlin/String|, ns: R|kotlin/String?|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, n: R|union(primary=kotlin/String?, errors=E1)|, ne: R|E1?|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|<local>/ns| ?: R|<local>/e1|
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|<local>/ns| ?: R|<local>/e1|
+        lval b: R|union(primary=kotlin/String, errors=E1 | E2)| = R|<local>/n| ?: R|<local>/e2|
+        lval b1: R|union(primary=kotlin/String, errors=E1 | E2)| = R|<local>/n| ?: R|<local>/e2|
+        lval c: R|union(primary=kotlin/String, errors=E1)| = R|<local>/n| ?: R|<local>/s|
+        lval c1: R|union(primary=kotlin/String, errors=E1)| = R|<local>/n| ?: R|<local>/s|
+        lval d: R|union(primary=kotlin/String, errors=E1)| = R|<local>/ne| ?: R|<local>/s|
+        lval f: R|union(errors=E1 | E2)| = R|<local>/ne| ?: R|<local>/e2|
+        lval g: R|union(primary=kotlin/String, errors=E1)| = R|<local>/n| ?: ^testElvis Unit
+        lval h: R|union(primary=kotlin/String, errors=E1)| = R|<local>/ns| ?: R|<local>/u1|
+        lval j: R|union(primary=kotlin/String?, errors=E1)| = R|<local>/n| ?: Null(null)
+    }
+    public final fun testTry(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = try {
+            R|<local>/s|
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
+            R|<local>/e1|
+        }
+
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = try {
+            R|<local>/s|
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
+            R|<local>/e1|
+        }
+
+        lval b: R|union(primary=kotlin/String, errors=E1 | E2)| = try {
+            R|<local>/u1|
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
+            R|<local>/e2|
+        }
+        finally {
+        }
+
+        lval c: R|union(errors=E1 | E2)| = try {
+            R|<local>/e1|
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
+            R|<local>/e2|
+        }
+
+        lval d: R|union(primary=kotlin/String?, errors=E1)| = try {
+            R|<local>/u1|
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
+            Null(null)
+        }
+
+        lval f: R|E1| = try {
+            R|<local>/e1|
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
+            R|/fail|()
+        }
+
+    }
+    public final fun testNotNullAssertion(n: R|union(primary=kotlin/String?, errors=E1)|, ne: R|E1?|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|<local>/n|!!
+        lval b: R|E1| = R|<local>/ne|!!
+    }
