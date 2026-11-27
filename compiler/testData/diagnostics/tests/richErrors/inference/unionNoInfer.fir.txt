@@ -1,0 +1,39 @@
+FILE: unionNoInfer.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    @R|kotlin/Suppress|(names = vararg(String(INVISIBLE_MEMBER), String(INVISIBLE_REFERENCE)) [evaluated = vararg(String(INVISIBLE_MEMBER), String(INVISIBLE_REFERENCE))]) public final fun <T> noInferResult(): R|@NoInfer T| {
+        ^noInferResult Null(null)!!
+    }
+    @R|kotlin/Suppress|(names = vararg(String(INVISIBLE_MEMBER), String(INVISIBLE_REFERENCE)) [evaluated = vararg(String(INVISIBLE_MEMBER), String(INVISIBLE_REFERENCE))]) public final fun <T> noInferInUnion(x: R|T|, y: R|union(primary=@NoInfer T, errors=E1)|): R|T| {
+        ^noInferInUnion R|<local>/x|
+    }
+    @R|kotlin/Suppress|(names = vararg(String(INVISIBLE_MEMBER), String(INVISIBLE_REFERENCE)) [evaluated = vararg(String(INVISIBLE_MEMBER), String(INVISIBLE_REFERENCE))]) public final fun <E : R|kotlin/RichError|> noInferError(x: R|union(primary=kotlin/String, errors=@NoInfer E | E1)|, y: R|E|): R|E| {
+        ^noInferError R|<local>/y|
+    }
+    public final fun testResult(): R|kotlin/Unit| {
+        lval a: R|kotlin/String| = R|/noInferResult<CS errors: /noInferResult>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>()
+        lval b: R|union(primary=kotlin/String, errors=E1)| = R|/noInferResult<CS errors: /noInferResult>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>()
+        lval c: R|union(errors=E1 | E2)| = R|/noInferResult<CS errors: /noInferResult>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>()
+    }
+    public final fun testPrimary(s: R|kotlin/String|, i: R|kotlin/Int|, e1: R|E1|, e2: R|E2|): R|kotlin/Unit| {
+        lval a: R|kotlin/String| = R|/noInferInUnion|<R|kotlin/String|>(R|<local>/s|, R|<local>/s|)
+        lval b: R|kotlin/String| = R|/noInferInUnion<CS errors: /noInferInUnion>#|<R|kotlin/String|>(R|<local>/s|, R|<local>/e1|)
+        lval c: R|kotlin/String| = R|/noInferInUnion<CS errors: /noInferInUnion>#|<R|kotlin/String|>(R|<local>/s|, R|<local>/i|)
+        lval d: R|kotlin/String| = R|/noInferInUnion<CS errors: /noInferInUnion>#|<R|kotlin/String|>(R|<local>/s|, R|<local>/e2|)
+    }
+    public final fun testError(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
+        lval a: R|E2| = R|/noInferError|<R|E2|>(R|<local>/s|, R|<local>/e2|)
+        lval b: R|E2| = R|/noInferError|<R|E2|>(R|<local>/e2|, R|<local>/e2|)
+        lval c: R|E2| = R|/noInferError<CS errors: /noInferError>#|<R|E2|>(R|<local>/u12|, R|<local>/e2|)
+        lval d: R|E2| = R|/noInferError<CS errors: /noInferError>#|<R|E2|>(R|<local>/e1|, R|<local>/e2|)
+    }

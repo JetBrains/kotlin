@@ -1,0 +1,76 @@
+FILE: unionReturnType.kt
+    public final error object NoSuchElement : R|kotlin/RichError| {
+        private constructor(): R|NoSuchElement| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object NotPresent : R|kotlin/RichError| {
+        private constructor(): R|NotPresent| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object InvalidFormat : R|kotlin/RichError| {
+        private constructor(): R|InvalidFormat| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <T> R|kotlin/collections/List<T>|.firstOrError(): R|union(primary=T, errors=NoSuchElement)| {
+        ^firstOrError Null(null)!!
+    }
+    public final fun <K, V> R|kotlin/collections/Map<K, V>|.getOrError(key: R|K|): R|union(primary=V, errors=NotPresent)| {
+        ^getOrError Null(null)!!
+    }
+    public final fun R|kotlin/String|.toIntOrError(): R|union(primary=kotlin/Int, errors=InvalidFormat)| {
+        ^toIntOrError Null(null)!!
+    }
+    public final fun <M> materialize(): R|M| {
+        ^materialize Null(null)!!
+    }
+    public final fun <T> id(x: R|T|): R|T| {
+        ^id R|<local>/x|
+    }
+    public final fun testFirstOrError(strings: R|kotlin/collections/List<kotlin/String>|, anys: R|kotlin/collections/List<kotlin/Any>|, unions: R|kotlin/collections/List<union(primary=kotlin/Int, errors=NoSuchElement)>|, errors: R|kotlin/collections/List<InvalidFormat>|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()
+        lval a1: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()
+        lval a2: R|union(primary=kotlin/CharSequence, errors=NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()
+        lval a3: R|kotlin/String| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()
+        lval b: R|union(primary=kotlin/Any, errors=NoSuchElement)| = R|<local>/anys|.R|/firstOrError|<R|kotlin/Any|>()
+        lval c: R|union(primary=kotlin/Int, errors=NoSuchElement)| = R|<local>/unions|.R|/firstOrError|<R|union(primary=kotlin/Int, errors=NoSuchElement)|>()
+        lval c1: R|union(primary=kotlin/Int, errors=NoSuchElement)| = R|<local>/unions|.R|/firstOrError|<R|union(primary=kotlin/Int, errors=NoSuchElement)|>()
+        lval d: R|union(errors=InvalidFormat | NoSuchElement)| = R|<local>/errors|.R|/firstOrError|<R|InvalidFormat|>()
+        lval d1: R|union(errors=InvalidFormat | NoSuchElement)| = R|<local>/errors|.R|/firstOrError|<R|InvalidFormat|>()
+    }
+    public final fun <V> testFirstOrErrorWithTypeParameter(vs: R|kotlin/collections/List<V>|): R|kotlin/Unit| {
+        lval a: R|union(primary=V, errors=NoSuchElement)| = R|<local>/vs|.R|/firstOrError|<R|V|>()
+        lval a1: R|union(primary=V, errors=NoSuchElement)| = R|<local>/vs|.R|/firstOrError|<R|V|>()
+    }
+    public final fun testGetOrError(map: R|kotlin/collections/Map<kotlin/String, kotlin/Int>|, nested: R|kotlin/collections/Map<kotlin/String, union(primary=kotlin/Int, errors=InvalidFormat)>|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/Int, errors=NotPresent)| = R|<local>/map|.R|/getOrError|<R|kotlin/String|, R|kotlin/Int|>(String())
+        lval a1: R|union(primary=kotlin/Int, errors=NotPresent)| = R|<local>/map|.R|/getOrError|<R|kotlin/String|, R|kotlin/Int|>(String())
+        lval b: R|union(primary=kotlin/Int, errors=InvalidFormat | NotPresent)| = R|<local>/nested|.R|/getOrError|<R|kotlin/String|, R|union(primary=kotlin/Int, errors=InvalidFormat)|>(String())
+        lval b1: R|union(primary=kotlin/Int, errors=InvalidFormat | NotPresent)| = R|<local>/nested|.R|/getOrError|<R|kotlin/String|, R|union(primary=kotlin/Int, errors=InvalidFormat)|>(String())
+    }
+    public final fun testNestedCalls(strings: R|kotlin/collections/List<kotlin/String>|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/id|<R|union(primary=kotlin/String, errors=NoSuchElement)|>(R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>())
+        lval a1: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/id|<R|union(primary=kotlin/String, errors=NoSuchElement)|>(R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>())
+        lval b: R|union(primary=kotlin/Int, errors=InvalidFormat)| = R|/id|<R|union(primary=kotlin/Int, errors=InvalidFormat)|>(String().R|/toIntOrError|())
+    }
+    public final fun testMaterialize(): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>()
+        lval b: R|union(errors=NoSuchElement | NotPresent)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>()
+        lval c: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/id<CS errors: /id>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>())
+    }
+    public final fun testWhen(strings: R|kotlin/collections/List<kotlin/String>|): R|kotlin/Int| {
+        ^testWhen when (lval x: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()) {
+            ($subj$ is R|kotlin/String|) ->  {
+                R|<local>/x|.R|kotlin/String.length|
+            }
+            ($subj$ is R|NoSuchElement|) ->  {
+                Int(0)
+            }
+        }
+
+    }

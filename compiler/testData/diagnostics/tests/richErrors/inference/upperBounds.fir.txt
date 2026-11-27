@@ -1,0 +1,69 @@
+FILE: upperBounds.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <T : R|kotlin/CharSequence|> bounded(x: R|T|): R|T| {
+        ^bounded R|<local>/x|
+    }
+    public final fun <T : R|kotlin/NonError?|> nonError(x: R|T|): R|T| {
+        ^nonError R|<local>/x|
+    }
+    public final fun <T : R|kotlin/NonError|> nonErrorNotNull(x: R|T|): R|T| {
+        ^nonErrorNotNull R|<local>/x|
+    }
+    public final fun <E : R|kotlin/RichError|> richError(x: R|E|): R|E| {
+        ^richError R|<local>/x|
+    }
+    public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|> unionBound(x: R|T|): R|T| {
+        ^unionBound R|<local>/x|
+    }
+    public final fun <T : R|kotlin/Any|> anyBound(x: R|T|): R|T| {
+        ^anyBound R|<local>/x|
+    }
+    public final fun <T> unbounded(x: R|T|): R|T| {
+        ^unbounded R|<local>/x|
+    }
+    public final fun test(s: R|kotlin/String|, i: R|kotlin/Int|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, n: R|union(primary=kotlin/String?, errors=E1)|, es: R|union(errors=E1 | E2)|): R|kotlin/Unit| {
+        R|/bounded|<R|kotlin/String|>(R|<local>/s|)
+        R|/bounded<Inapplicable(INAPPLICABLE): /bounded>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/u1|)
+        R|/bounded<Inapplicable(INAPPLICABLE): /bounded>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/e1|)
+        R|/nonError|<R|kotlin/String|>(R|<local>/s|)
+        R|/nonError<Inapplicable(INAPPLICABLE): /nonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/u1|)
+        R|/nonError<Inapplicable(INAPPLICABLE): /nonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/e1|)
+        R|/nonError|<R|kotlin/Nothing?|>(Null(null))
+        R|/nonErrorNotNull|<R|kotlin/String|>(R|<local>/s|)
+        R|/nonErrorNotNull<Inapplicable(INAPPLICABLE): /nonErrorNotNull>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/n|)
+        R|/richError|<R|E1|>(R|<local>/e1|)
+        R|/richError|<R|union(errors=E1 | E2)|>(R|<local>/es|)
+        R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/s|)
+        R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/u1|)
+        R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/s|)
+        R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/e1|)
+        R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/u1|)
+        R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/u12|)
+        R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/e2|)
+        R|/unionBound<Inapplicable(INAPPLICABLE): /unionBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/i|)
+        R|/anyBound|<R|kotlin/String|>(R|<local>/s|)
+        R|/anyBound|<R|E1|>(R|<local>/e1|)
+        R|/anyBound|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|)
+        R|/anyBound<Inapplicable(INAPPLICABLE): /anyBound>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/n|)
+    }
+    public final fun testExplicitTypeArguments(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
+        R|/unbounded|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|)
+        R|/unbounded|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/e1|)
+        R|/unbounded|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|)
+        R|/unbounded<Inapplicable(INAPPLICABLE): /unbounded>#|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u12|)
+        R|/unbounded<Inapplicable(INAPPLICABLE): /unbounded>#|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/e2|)
+        R|/unbounded<Inapplicable(INAPPLICABLE): /unbounded>#|<R|kotlin/String|>(R|<local>/u1|)
+        R|/unbounded|<R|union(errors=E1 | E2)|>(R|<local>/e1|)
+        R|/unbounded<Inapplicable(INAPPLICABLE): /unbounded>#|<R|union(errors=E1 | E2)|>(R|<local>/s|)
+    }

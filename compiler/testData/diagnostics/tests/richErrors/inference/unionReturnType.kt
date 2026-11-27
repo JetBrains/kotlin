@@ -1,0 +1,66 @@
+// RUN_PIPELINE_TILL: FRONTEND
+// FIR_DUMP
+error object NoSuchElement
+error object NotPresent
+error object InvalidFormat
+
+fun <T> List<T>.firstOrError(): T | NoSuchElement = null!!
+
+fun <K, V> Map<K, V>.getOrError(key: K): V | NotPresent = null!!
+
+fun String.toIntOrError(): Int | InvalidFormat = null!!
+
+fun <M> materialize(): M = null!!
+
+fun <T> id(x: T): T = x
+
+fun testFirstOrError(strings: List<String>, anys: List<Any>, unions: List<Int | NoSuchElement>, errors: List<InvalidFormat>) {
+    val a = strings.firstOrError()
+    val a1: String | NoSuchElement = strings.firstOrError()
+    val a2: CharSequence | NoSuchElement = strings.firstOrError()
+    val a3: String = strings.<!INITIALIZER_TYPE_MISMATCH!>firstOrError<!>()
+
+    val b = anys.firstOrError()
+    val c = unions.firstOrError()
+    val c1: Int | NoSuchElement = unions.firstOrError()
+
+    val d = errors.firstOrError()
+    val d1: InvalidFormat | NoSuchElement = errors.firstOrError()
+}
+
+fun <V> testFirstOrErrorWithTypeParameter(vs: List<V>) {
+    val a = vs.firstOrError()
+    val a1: V | NoSuchElement = vs.firstOrError()
+}
+
+fun testGetOrError(map: Map<String, Int>, nested: Map<String, Int | InvalidFormat>) {
+    val a = map.getOrError("")
+    val a1: Int | NotPresent = map.getOrError("")
+
+    val b = nested.getOrError("")
+    val b1: Int | InvalidFormat | NotPresent = nested.getOrError("")
+}
+
+fun testNestedCalls(strings: List<String>) {
+    val a = id(strings.firstOrError())
+    val a1: String | NoSuchElement = id(strings.firstOrError())
+
+    val b = id("".toIntOrError())
+}
+
+fun testMaterialize() {
+    val a: String | NoSuchElement = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
+    val b: NoSuchElement | NotPresent = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
+    val c: String | NoSuchElement = <!CANNOT_INFER_PARAMETER_TYPE!>id<!>(<!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>())
+}
+
+fun testWhen(strings: List<String>): Int {
+    return when (val x = strings.firstOrError()) {
+        is String -> x.length
+        is NoSuchElement -> 0
+    }
+}
+
+/* GENERATED_FIR_TAGS: checkNotNullCall, funWithExtensionReceiver, functionDeclaration, integerLiteral, isExpression,
+localProperty, nullableType, objectDeclaration, propertyDeclaration, smartcast, stringLiteral, typeParameter,
+whenExpression, whenWithSubject */

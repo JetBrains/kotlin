@@ -1,0 +1,108 @@
+FILE: ifError.kt
+    public sealed interface Sealed : R|kotlin/Any| {
+    }
+    public final class Child1 : R|Sealed| {
+        public constructor(): R|Child1| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Child2 : R|Sealed| {
+        public constructor(): R|Child2| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final error object Error1 : R|kotlin/RichError| {
+        private constructor(): R|Error1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object Error2 : R|kotlin/RichError| {
+        private constructor(): R|Error2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object Error3 : R|kotlin/RichError| {
+        private constructor(): R|Error3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final inline fun <T : R|R|, R : R|kotlin/NonError?|, E : R|kotlin/RichError|, ER : R|kotlin/RichError|> R|union(primary=T, errors=E)|.ifError(onError: R|(E) -> union(primary=R, errors=ER)|): R|union(primary=R, errors=ER)| {
+        ^ifError Null(null)!!
+    }
+    public final inline fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|> R|union(primary=T, errors=E)|.ifErrorNothing(onError: R|(E) -> kotlin/Nothing|): R|T| {
+        ^ifErrorNothing Null(null)!!
+    }
+    public final fun R|kotlin/RichError|.throwError(): R|kotlin/Nothing| {
+        ^throwError Null(null)!!
+    }
+    public final fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|> R|union(primary=T, errors=E)|.throwIfError(): R|T| {
+        ^throwIfError this@R|/throwIfError|.R|/ifErrorNothing<Inapplicable(UNSAFE_CALL): /ifErrorNothing>#|<R|T & Any|, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(<L> = ifErrorNothing@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): R|kotlin/Nothing| <inline=Inline, kind=UNKNOWN>  {
+            R|<local>/it|.R|/throwError|()
+        }
+        )
+    }
+    public final fun foo(v: R|union(primary=Child1, errors=Error1 | Error2)|): R|kotlin/Unit| {
+        lval v2: R|Sealed| = R|<local>/v|.R|/ifError<Inapplicable(UNSAFE_CALL): /ifError>#|<R|Child1|, R|Child1|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, R|it(kotlin/RichError & Sealed)|>(<L> = ifError@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): R|union(primary=Child1, errors=it(kotlin/RichError & Sealed))| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|/Child2.Child2|()
+        }
+        )
+        lval v3: <ERROR TYPE REF: Cannot infer argument for type parameter ER> = R|<local>/v|.R|/ifError<Inapplicable(UNSAFE_CALL): /ifError>#|<R|Child1|, R|Child1|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, <ERROR TYPE REF: Cannot infer argument for type parameter ER>>(<L> = ifError@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): <ERROR TYPE REF: Cannot infer argument for type parameter ER> <inline=Inline, kind=UNKNOWN>  {
+            ^ R|/Child2.Child2|()
+        }
+        )
+        lval v4: <ERROR TYPE REF: Cannot infer argument for type parameter ER> = R|<local>/v|.R|/ifError<Inapplicable(UNSAFE_CALL): /ifError>#|<R|Child1|, R|Child1|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, <ERROR TYPE REF: Cannot infer argument for type parameter ER>>(<L> = ifError@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): <ERROR TYPE REF: Cannot infer argument for type parameter ER> <inline=Inline, kind=UNKNOWN>  {
+            ^ R|/Child1.Child1|()
+        }
+        )
+    }
+    public final fun bar(v: R|union(primary=kotlin/Int, errors=Error1 | Error2)|): R|kotlin/Unit| {
+        lval v2: R|union(primary=kotlin/Int, errors=Error3)| = R|<local>/v|.R|/ifError<Inapplicable(UNSAFE_CALL): /ifError>#|<R|kotlin/Int|, R|kotlin/Int|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, <ERROR TYPE REF: Cannot infer argument for type parameter ER>>(<L> = ifError@fun <anonymous>(e: <ERROR TYPE REF: Cannot infer argument for type parameter E>): <ERROR TYPE REF: Cannot infer argument for type parameter ER> <inline=Inline, kind=UNKNOWN>  {
+            when (lval <when-subject>: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/e|) {
+                ($subj$ is R|Error1|) ->  {
+                    Q|Error3|
+                }
+                ($subj$ is R|Error2|) ->  {
+                    R|<local>/e|.R|/throwError|()
+                }
+            }
+
+        }
+        )
+        lval v3: <ERROR TYPE REF: Cannot infer argument for type parameter ER> = R|<local>/v|.R|/ifError<Inapplicable(UNSAFE_CALL): /ifError>#|<R|kotlin/Int|, R|kotlin/Int|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, <ERROR TYPE REF: Cannot infer argument for type parameter ER>>(<L> = ifError@fun <anonymous>(e: <ERROR TYPE REF: Cannot infer argument for type parameter E>): <ERROR TYPE REF: Cannot infer argument for type parameter ER> <inline=Inline, kind=UNKNOWN>  {
+            when (lval <when-subject>: <ERROR TYPE REF: Cannot infer argument for type parameter E> = R|<local>/e|) {
+                ($subj$ is R|Error1|) ->  {
+                    Q|Error3|
+                }
+                ($subj$ is R|Error2|) ->  {
+                    Int(1)
+                }
+            }
+
+        }
+        )
+        lval v4: <ERROR TYPE REF: Cannot infer argument for type parameter ER> = R|<local>/v|.R|/ifError<Inapplicable(UNSAFE_CALL): /ifError>#|<R|kotlin/Int|, R|kotlin/Int|, <ERROR TYPE REF: Cannot infer argument for type parameter E>, <ERROR TYPE REF: Cannot infer argument for type parameter ER>>(<L> = ifError@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): <ERROR TYPE REF: Cannot infer argument for type parameter E> <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/it|
+        }
+        )
+    }
+    public final fun baz(v: R|union(primary=kotlin/Int, errors=Error1 | Error2)|): R|union(primary=kotlin/Int, errors=Error1 | Error2)| {
+        lval r: R|kotlin/Int| = R|<local>/v|.R|/ifErrorNothing<Inapplicable(UNSAFE_CALL): /ifErrorNothing>#|<R|kotlin/Int|, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(<L> = ifErrorNothing@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): R|kotlin/Nothing| <inline=Inline, kind=UNKNOWN>  {
+            ^baz R|<local>/it|
+        }
+        )
+        lval r1: R|kotlin/Int| = R|<local>/v|.R|/ifErrorNothing<Inapplicable(UNSAFE_CALL): /ifErrorNothing>#|<R|kotlin/Int|, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(<L> = ifErrorNothing@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): R|kotlin/Nothing| <inline=Inline, kind=UNKNOWN>  {
+            ^baz R|<local>/it|
+        }
+        )
+        ^baz R|<local>/r|
+    }
+    public final fun qux(v: R|union(primary=kotlin/Int, errors=Error1 | Error2)|, s: R|kotlin/String|): R|kotlin/Unit| {
+        lval a: R|kotlin/Int| = R|<local>/v|.R|/throwIfError<Inapplicable(UNSAFE_CALL): /throwIfError>#|<R|kotlin/Int|, <ERROR TYPE REF: Cannot infer argument for type parameter E>>()
+        lval a1: R|kotlin/Int| = R|<local>/v|.R|/throwIfError<Inapplicable(UNSAFE_CALL): /throwIfError>#|<R|kotlin/Int|, <ERROR TYPE REF: Cannot infer argument for type parameter E>>()
+        lval b: R|kotlin/String| = R|<local>/s|.R|/throwIfError<CS errors: /throwIfError>#|<R|kotlin/String|, <ERROR TYPE REF: Cannot infer argument for type parameter E>>()
+    }

@@ -1,0 +1,178 @@
+FILE: nestedAndLambdas.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Inv<I> : R|kotlin/Any| {
+        public constructor<I>(x: R|I|): R|Inv<I>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val x: R|I| = R|<local>/x|
+            public get(): R|I|
+
+    }
+    public final class Out<out O> : R|kotlin/Any| {
+        public constructor<out O>(x: R|O|): R|Out<O>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val x: R|O| = R|<local>/x|
+            public get(): R|O|
+
+    }
+    public final class In<in C> : R|kotlin/Any| {
+        public constructor<in C>(): R|In<C>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun consume(x: R|C|): R|kotlin/Unit| {
+        }
+
+    }
+    public final fun <T> takeList(x: R|kotlin/collections/List<T>|): R|T| {
+        ^takeList Null(null)!!
+    }
+    public final fun <T> takeListOfUnion(x: R|kotlin/collections/List<union(primary=T, errors=E1)>|): R|T| {
+        ^takeListOfUnion Null(null)!!
+    }
+    public final fun <T> takeInv(x: R|Inv<T>|): R|T| {
+        ^takeInv Null(null)!!
+    }
+    public final fun <T> takeInvOfUnion(x: R|Inv<union(primary=T, errors=E1)>|): R|T| {
+        ^takeInvOfUnion Null(null)!!
+    }
+    public final fun <T> takeIn(x: R|In<T>|): R|T| {
+        ^takeIn Null(null)!!
+    }
+    public final fun <T> takeInOfUnion(x: R|In<union(primary=T, errors=E1)>|): R|T| {
+        ^takeInOfUnion Null(null)!!
+    }
+    public final fun <R> myRun(block: R|() -> R|): R|R| {
+        ^myRun R|<local>/block|.R|SubstitutionOverride<kotlin/Function0.invoke: R|R|>|()
+    }
+    public final fun <P, R> myLet(p: R|P|, block: R|(P) -> R|): R|R| {
+        ^myLet R|<local>/block|.R|SubstitutionOverride<kotlin/Function1.invoke: R|R|>|(R|<local>/p|)
+    }
+    public final fun testNested(ls: R|kotlin/collections/List<kotlin/String>|, lu1: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1)>|, lu12: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1 | E2)>|, le: R|kotlin/collections/List<E1>|, iu1: R|Inv<union(primary=kotlin/String, errors=E1)>|, iu12: R|Inv<union(primary=kotlin/String, errors=E1 | E2)>|, is: R|Inv<kotlin/String>|, inU1: R|In<union(primary=kotlin/String, errors=E1)>|, inS: R|In<kotlin/String>|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|/takeList|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/lu1|)
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/takeList|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/lu1|)
+        lval b: R|kotlin/String| = R|/takeListOfUnion|<R|kotlin/String|>(R|<local>/ls|)
+        lval c: R|kotlin/Any| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu1|)
+        lval c1: R|kotlin/String| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu1|)
+        lval d: R|kotlin/Any| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu12|)
+        lval d1: R|union(primary=kotlin/String, errors=E2)| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu12|)
+        lval f: R|E1| = R|/takeListOfUnion|<R|E1|>(R|<local>/le|)
+        lval g: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInv<Inapplicable(INAPPLICABLE): /takeInv>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/iu1|)
+        lval h: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/iu1|)
+        lval h1: R|kotlin/String| = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<R|kotlin/String|>(R|<local>/iu1|)
+        lval i: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/iu12|)
+        lval j: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/is|)
+        lval k: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeIn<Inapplicable(INAPPLICABLE): /takeIn>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/inU1|)
+        lval l: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInOfUnion<Inapplicable(INAPPLICABLE): /takeInOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/inU1|)
+        lval m: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInOfUnion<Inapplicable(INAPPLICABLE): /takeInOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/inS|)
+        lval o: R|Out<kotlin/Any>| = R|/Out.Out|<R|kotlin/Any|>(when () {
+            R|<local>/ls|.R|SubstitutionOverride<kotlin/collections/List.isEmpty: R|kotlin/Boolean|>|() ->  {
+                R|/E1.E1|()
+            }
+            else ->  {
+                String()
+            }
+        }
+        )
+        lval o1: R|Out<union(primary=kotlin/String, errors=E1)>| = R|/Out.Out|<R|kotlin/Any|>(when () {
+            R|<local>/ls|.R|SubstitutionOverride<kotlin/collections/List.isEmpty: R|kotlin/Boolean|>|() ->  {
+                R|/E1.E1|()
+            }
+            else ->  {
+                String()
+            }
+        }
+        )
+        lval p: R|Inv<kotlin/Any>| = R|/Inv.Inv|<R|kotlin/Any|>(when () {
+            R|<local>/ls|.R|SubstitutionOverride<kotlin/collections/List.isEmpty: R|kotlin/Boolean|>|() ->  {
+                R|/E1.E1|()
+            }
+            else ->  {
+                String()
+            }
+        }
+        )
+    }
+    public final fun testLambdas(c: R|kotlin/Boolean|, s: R|kotlin/String|, e1: R|E1|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
+        lval a: R|kotlin/Any| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+            ^ when () {
+                R|<local>/c| ->  {
+                    R|<local>/s|
+                }
+                else ->  {
+                    R|<local>/e1|
+                }
+            }
+
+        }
+        )
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+            ^ when () {
+                R|<local>/c| ->  {
+                    R|<local>/s|
+                }
+                else ->  {
+                    R|<local>/e1|
+                }
+            }
+
+        }
+        )
+        lval b: R|kotlin/Any| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+            when () {
+                R|<local>/c| ->  {
+                    ^@myRun R|<local>/e1|
+                }
+            }
+
+            ^ R|<local>/s|
+        }
+        )
+        lval d: R|union(primary=kotlin/String, errors=E1)| = R|/myLet|<R|union(primary=kotlin/String, errors=E1)|, R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, <L> = myLet@fun <anonymous>(it: R|union(primary=kotlin/String, errors=E1)|): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            ^ R|<local>/it|
+        }
+        )
+        lval f: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/myLet|<R|union(primary=kotlin/String, errors=E1 | E2)|, R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|, <L> = myLet@fun <anonymous>(x: R|union(primary=kotlin/String, errors=E1 | E2)|): R|union(primary=kotlin/String, errors=E1 | E2)| <inline=NoInline>  {
+            ^ when () {
+                (R|<local>/x| is R|E1|) ->  {
+                    R|<local>/s|
+                }
+                else ->  {
+                    R|<local>/x|
+                }
+            }
+
+        }
+        )
+        lval g: R|kotlin/Int| = R|/myLet|<R|union(primary=kotlin/String, errors=E1)|, R|kotlin/Int|>(R|<local>/u1|, <L> = myLet@fun <anonymous>(x: R|union(primary=kotlin/String, errors=E1)|): R|kotlin/Int| <inline=NoInline>  {
+            when () {
+                (R|<local>/x| is R|E1|) ->  {
+                    ^@myLet Int(1)
+                }
+            }
+
+            ^ R|<local>/x|.R|kotlin/String.length<Inapplicable(UNSAFE_CALL): kotlin/String.length>#|
+        }
+        )
+        lval h: R|union(primary=kotlin/String, errors=E1)| = R|/myRun<CS errors: /myRun>#|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+            ^ R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+                ^ R|<local>/u1|
+            }
+            )
+        }
+        )
+    }
