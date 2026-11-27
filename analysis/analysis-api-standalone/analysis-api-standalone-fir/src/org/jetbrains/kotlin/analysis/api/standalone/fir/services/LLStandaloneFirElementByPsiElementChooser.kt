@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitNullableAnyTypeRef
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.hasActualModifier
@@ -36,8 +38,17 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
     override fun isMatchingValueParameter(psi: KtParameter, fir: FirValueParameter): Boolean {
         if (fir.realPsi != null) return fir.realPsi === psi
 
-        return fir.name == psi.nameAsSafeName
+        return psi.hasDeserializedName(fir.name)
     }
+
+    /**
+     * Whether [this] decompiled value parameter has the [name] of a deserialized one: the deserializers give unnamed context parameters
+     * `_` the special name [SpecialNames.UNDERSCORE_FOR_UNUSED_VAR], while a regular parameter `` `_` `` keeps its name.
+     *
+     * The names are compared as strings: the deserializers make a name such as `<p>` special, while PSI makes it an identifier.
+     */
+    private fun KtParameter.hasDeserializedName(name: Name): Boolean =
+        name.asString() == nameAsSafeName.asString() || name == SpecialNames.UNDERSCORE_FOR_UNUSED_VAR && this.name == "_"
 
     override fun isMatchingTypeParameter(psi: KtTypeParameter, fir: FirTypeParameter): Boolean {
         if (fir.realPsi != null) return fir.realPsi === psi
@@ -122,7 +133,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         }
 
         firParameters.forEachZipped(psiParameters) { expectedParameter, candidateParameter ->
-            if (expectedParameter.name.asString() != candidateParameter.nameAsSafeName.asString()) return false
+            if (!candidateParameter.hasDeserializedName(expectedParameter.name)) return false
             if (expectedParameter.isVararg != candidateParameter.isVarArg) return false
             val candidateParameterType = candidateParameter.typeReference ?: return false
             if (!areSameTypes(candidateParameterType, expectedParameter.returnTypeRef, isVararg = expectedParameter.isVararg)) {
