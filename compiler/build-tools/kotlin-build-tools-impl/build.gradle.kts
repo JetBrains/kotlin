@@ -2,6 +2,8 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.github.jengelman.gradle.plugins.shadow.transformers.DontIncludeResourceTransformer
 import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
+import org.jetbrains.kotlin.testFederation.Domain.Native
+import org.jetbrains.kotlin.testFederation.testFederation
 
 plugins {
     id("common-configuration")
@@ -74,6 +76,7 @@ dependencies {
     testCompileOnly(intellijPlatformUtil())
     testImplementation(project(":compiler:incremental-compilation-impl"))
     testImplementation(project(":native:kotlin-native-utils"))
+    testImplementation(project(":repo:test-runtime"))
     testImplementation(project(":daemon-common"))
     testImplementation(project(":kotlin-daemon-client"))
     testImplementation(kotlinTest("junit5"))
@@ -109,6 +112,10 @@ tasks.named<ShadowJar>(EMBEDDABLE_COMPILER_TASK_NAME) {
 projectTests {
     testTask {
         useJUnitPlatform()
+
+        testFederation {
+            contractTestsFor(Native)
+        }
     }
 }
 

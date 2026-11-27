@@ -2293,9 +2293,17 @@ public final class org/jetbrains/kotlin/buildtools/api/klib/operations/KlibSnaps
 	public final fun getAvailableSinceVersion ()Lorg/jetbrains/kotlin/buildtools/api/KotlinReleaseVersion;
 }
 
+public abstract interface class org/jetbrains/kotlin/buildtools/api/konan/NativeHost {
+	public abstract fun getBinaryTargets ()Ljava/util/Set;
+	public abstract fun getCinteropTargets ()Ljava/util/Set;
+	public abstract fun getKlibTargets ()Ljava/util/Set;
+	public abstract fun getTarget ()Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
+}
+
 public abstract interface class org/jetbrains/kotlin/buildtools/api/konan/NativePlatformToolchain : org/jetbrains/kotlin/buildtools/api/KotlinToolchains$Toolchain {
 	public static final field Companion Lorg/jetbrains/kotlin/buildtools/api/konan/NativePlatformToolchain$Companion;
 	public static fun from (Lorg/jetbrains/kotlin/buildtools/api/KotlinToolchains;)Lorg/jetbrains/kotlin/buildtools/api/konan/NativePlatformToolchain;
+	public fun getSupportedHosts ()Ljava/util/List;
 	public abstract fun nativeKlibCompilationOperationBuilder (Ljava/util/List;Ljava/nio/file/Path;)Lorg/jetbrains/kotlin/buildtools/api/konan/operations/NativeKlibCompilationOperation$Builder;
 }
 
