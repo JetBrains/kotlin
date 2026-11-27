@@ -186,6 +186,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         val rendered = when (typeElement) {
             is KtUserType -> renderUserType(typeElement)
             is KtFunctionType -> renderFunctionType(typeElement, isSuspend)
+            is KtIntersectionType -> renderIntersectionType(typeElement)
             else -> errorWithAttachment("Unsupported type element: ${typeElement?.let { it::class.simpleName }}") {
                 withPsiEntry("typeReference", this@renderTypeAsKotlinType)
             }
@@ -235,6 +236,20 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         )
     }
 
+    /**
+     * Decompiled declarations only have intersection types as definitely non-nullable types `T & kotlin.Any`.
+     */
+    private fun renderIntersectionType(intersectionType: KtIntersectionType): String {
+        val leftTypeReference = intersectionType.getLeftTypeRef()
+        val rightTypeReference = intersectionType.getRightTypeRef()
+        if (leftTypeReference == null || rightTypeReference == null) {
+            errorWithAttachment("Incomplete intersection type") {
+                withPsiEntry("intersectionType", intersectionType)
+            }
+        }
+        return renderIntersectionType(leftTypeReference.renderTypeAsKotlinType(), rightTypeReference.renderTypeAsKotlinType())
+    }
+
     private fun KtTypeProjection.renderTypeAsKotlinType(): String {
         val variance = when (projectionKind) {
             KtProjectionKind.STAR -> return STAR_PROJECTION
@@ -264,6 +279,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             is ConeClassLikeType -> renderClassType(lookupTag.classId.asFqNameString(), typeArguments.map { it.renderTypeAsKotlinType() })
             is ConeTypeVariableType -> typeConstructor.name.asString()
             is ConeLookupTagBasedType -> lookupTag.name.asString()
+            is ConeDefinitelyNotNullType -> renderIntersectionType(original.renderTypeAsKotlinType(), StandardClassIds.Any.asFqNameString())
 
             // NOTE: Flexible types can occur not only as implicit return types,
             // but also as implicit parameter types, for example in setters with implicit types
@@ -290,6 +306,9 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
     private fun renderTypeProjection(variance: Variance, renderedType: String): String =
         if (variance == Variance.INVARIANT) renderedType else "${variance.label} $renderedType"
+
+    private fun renderIntersectionType(renderedLeftType: String, renderedRightType: String): String =
+        "$renderedLeftType & $renderedRightType"
 
     private fun String.withNullability(isNullable: Boolean): String = if (isNullable) "$this?" else this
 
