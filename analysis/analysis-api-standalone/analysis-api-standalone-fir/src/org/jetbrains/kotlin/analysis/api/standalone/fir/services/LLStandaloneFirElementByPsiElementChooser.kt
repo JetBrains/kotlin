@@ -208,13 +208,12 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         }
     }
 
+    /**
+     * Renders [functionType] as its function class type, which has the type arguments for the context parameters, the receiver, the
+     * value parameters and the return type, in this order.
+     */
     private fun renderFunctionType(functionType: KtFunctionType, isSuspend: Boolean): String {
-        if (functionType.contextParameterList != null) {
-            errorWithAttachment("Function types with context parameters are not supported") {
-                withPsiEntry("functionType", functionType)
-            }
-        }
-
+        val contextParameterTypeReferences = functionType.contextReceiversTypeReferences
         val receiverTypeReference = functionType.receiverTypeReference
         val parameterTypeReferences = functionType.parameters.map { parameter ->
             parameter.typeReference ?: errorWithAttachment("Function type parameter without a type") {
@@ -226,6 +225,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         }
 
         val argumentTypeReferences = buildList {
+            addAll(contextParameterTypeReferences)
             addIfNotNull(receiverTypeReference)
             addAll(parameterTypeReferences)
             add(returnTypeReference)
