@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitNullableAnyTypeRef
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.hasActualModifier
@@ -36,8 +38,15 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
     override fun isMatchingValueParameter(psi: KtParameter, fir: FirValueParameter): Boolean {
         if (fir.realPsi != null) return fir.realPsi === psi
 
-        return fir.name == psi.nameAsSafeName
+        return fir.name == psi.deserializedName
     }
+
+    /**
+     * The name of the deserialized value parameter for [this] decompiled one: the deserializers give unnamed context parameters `_` the
+     * special name [SpecialNames.UNDERSCORE_FOR_UNUSED_VAR].
+     */
+    private val KtParameter.deserializedName: Name
+        get() = if (name == "_") SpecialNames.UNDERSCORE_FOR_UNUSED_VAR else nameAsSafeName
 
     override fun isMatchingTypeParameter(psi: KtTypeParameter, fir: FirTypeParameter): Boolean {
         if (fir.realPsi != null) return fir.realPsi === psi
@@ -122,7 +131,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         }
 
         firParameters.forEachZipped(psiParameters) { expectedParameter, candidateParameter ->
-            if (expectedParameter.name.toString() != candidateParameter.name) return false
+            if (expectedParameter.name != candidateParameter.deserializedName) return false
             if (expectedParameter.isVararg != candidateParameter.isVarArg) return false
             val candidateParameterType = candidateParameter.typeReference ?: return false
             if (!areSameTypes(candidateParameterType, expectedParameter.returnTypeRef, isVararg = expectedParameter.isVararg)) {
