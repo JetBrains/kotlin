@@ -119,6 +119,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("functionWithUnderscoreValueParameter.kt")
+  public void testFunctionWithUnderscoreValueParameter() {
+    run("functionWithUnderscoreValueParameter.kt");
+  }
+
+  @Test
   @TestMetadata("genericsOnNestedClasses.kt")
   public void testGenericsOnNestedClasses() {
     run("genericsOnNestedClasses.kt");
@@ -371,6 +377,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("secondUnnamedContextParameter.kt")
+  public void testSecondUnnamedContextParameter() {
+    run("secondUnnamedContextParameter.kt");
+  }
+
+  @Test
   @TestMetadata("secondaryConstructor.kt")
   public void testSecondaryConstructor() {
     run("secondaryConstructor.kt");
@@ -428,6 +440,18 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   @TestMetadata("typealiasUnsignedConst.kt")
   public void testTypealiasUnsignedConst() {
     run("typealiasUnsignedConst.kt");
+  }
+
+  @Test
+  @TestMetadata("underscoreValueParameter.kt")
+  public void testUnderscoreValueParameter() {
+    run("underscoreValueParameter.kt");
+  }
+
+  @Test
+  @TestMetadata("unnamedContextParameter.kt")
+  public void testUnnamedContextParameter() {
+    run("unnamedContextParameter.kt");
   }
 
   @Test
