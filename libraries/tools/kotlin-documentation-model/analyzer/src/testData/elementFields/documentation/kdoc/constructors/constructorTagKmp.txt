@@ -1,6 +1,6 @@
 fragment commonMain
 fragment jvmMain
-constructor() [sample/A/A/#/PointingToDeclaration/].documentation:
+constructor() [sample/A##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",

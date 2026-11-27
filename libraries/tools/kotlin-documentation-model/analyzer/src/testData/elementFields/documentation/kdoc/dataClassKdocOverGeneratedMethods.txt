@@ -1,5 +1,5 @@
 fragment main
-constructor(xd: String) [sample/XD/XD/#kotlin.String/PointingToDeclaration/].documentation:
+constructor(xd: String) [sample/XD##P7n-P2YFLsg].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor(xd: String) [sample/XD/XD/#kotlin.String/PointingToDeclaration/].doc
   }
 ]
 
-fun custom(): String [sample/XD/custom/#/PointingToDeclaration/].documentation:
+fun custom(): String [sample/XD#custom#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -15,7 +15,7 @@ fun custom(): String [sample/XD/custom/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun equals(other: Any?): Boolean [sample/XD/equals/#kotlin.Any?/PointingToDeclaration/].documentation:
+fun equals(other: Any?): Boolean [sample/XD#equals#M6SLt1k650Y].documentation:
 [
   {
     "kind": "markdown",
@@ -23,7 +23,7 @@ fun equals(other: Any?): Boolean [sample/XD/equals/#kotlin.Any?/PointingToDeclar
   }
 ]
 
-class XD [sample/XD///PointingToDeclaration/].documentation:
+class XD [sample/XD].documentation:
 [
   {
     "kind": "markdown",

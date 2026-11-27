@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/ParentInKotlin/ParentInKotlin/#/PointingToDeclaration/].documentation:
+constructor() [sample/ParentInKotlin##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,21 +7,21 @@ constructor() [sample/ParentInKotlin/ParentInKotlin/#/PointingToDeclaration/].do
   }
 ]
 
-fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin/parentFun/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin#parentFun#BkAGU63BPB0].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "first docs"
   }
 ]
-fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin/parentFun/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].documentation:
+fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin#parentFun#BkAGU63BPB0].valueParameters[1].documentation:
 [
   {
     "kind": "markdown",
     "content": "second docs"
   }
 ]
-fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin/parentFun/#kotlin.String#kotlin.Int/PointingToDeclaration/].documentation:
+fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin#parentFun#BkAGU63BPB0].documentation:
 [
   {
     "kind": "markdown",
@@ -29,7 +29,7 @@ fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin/parentFun/#kot
   }
 ]
 
-class ParentInKotlin [sample/ParentInKotlin///PointingToDeclaration/].documentation:
+class ParentInKotlin [sample/ParentInKotlin].documentation:
 [
   {
     "kind": "markdown",
@@ -37,7 +37,7 @@ class ParentInKotlin [sample/ParentInKotlin///PointingToDeclaration/].documentat
   }
 ]
 
-fun parentFun(fst: String, snd: Int): Unit [sample/ChildInJava/parentFun/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].documentation:
+fun parentFun(fst: String, snd: Int): Unit [sample/ChildInJava#parentFun#BkAGU63BPB0].valueParameters[0].documentation:
 [
   {
     "kind": "html",
@@ -53,7 +53,7 @@ fun parentFun(fst: String, snd: Int): Unit [sample/ChildInJava/parentFun/#java.l
     "content": " end"
   }
 ]
-fun parentFun(fst: String, snd: Int): Unit [sample/ChildInJava/parentFun/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].documentation:
+fun parentFun(fst: String, snd: Int): Unit [sample/ChildInJava#parentFun#BkAGU63BPB0].valueParameters[1].documentation:
 [
   {
     "kind": "html",

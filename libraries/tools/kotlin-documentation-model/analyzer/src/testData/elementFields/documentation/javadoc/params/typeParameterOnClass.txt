@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Foo/Foo/#/PointingToDeclaration/].documentation:
+constructor() [sample/Foo##skRkTaxiOaI].documentation:
 [
   {
     "kind": "html",
@@ -7,14 +7,14 @@ constructor() [sample/Foo/Foo/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Foo [sample/Foo///PointingToDeclaration/].typeParameters[0].documentation:
+class Foo [sample/Foo].typeParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "type parameter,\n  long type parameter description"
   }
 ]
-class Foo [sample/Foo///PointingToDeclaration/].documentation:
+class Foo [sample/Foo].documentation:
 [
   {
     "kind": "html",

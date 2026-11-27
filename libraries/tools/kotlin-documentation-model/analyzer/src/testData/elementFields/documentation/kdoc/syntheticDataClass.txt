@@ -1,12 +1,12 @@
 fragment main
-constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+constructor(x: Int) [sample/Point##hDKzvCWNlUY].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the x coordinate"
   }
 ]
-constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].documentation:
+constructor(x: Int) [sample/Point##hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",
@@ -14,7 +14,7 @@ constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].docu
   }
 ]
 
-fun getX(): Int [sample/Point/getX/#/PointingToDeclaration/].documentation:
+val x: Int [sample/Point#x#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
@@ -22,15 +22,7 @@ fun getX(): Int [sample/Point/getX/#/PointingToDeclaration/].documentation:
   }
 ]
 
-val x: Int [sample/Point/x/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the x coordinate"
-  }
-]
-
-class Point [sample/Point///PointingToDeclaration/].documentation:
+class Point [sample/Point].documentation:
 [
   {
     "kind": "markdown",
@@ -38,7 +30,7 @@ class Point [sample/Point///PointingToDeclaration/].documentation:
   }
 ]
 
-constructor(value: Int) [sample/Wrapper/Wrapper/#kotlin.Int/PointingToDeclaration/].documentation:
+constructor(value: Int) [sample/Wrapper##hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",
@@ -46,7 +38,7 @@ constructor(value: Int) [sample/Wrapper/Wrapper/#kotlin.Int/PointingToDeclaratio
   }
 ]
 
-class Wrapper [sample/Wrapper///PointingToDeclaration/].documentation:
+class Wrapper [sample/Wrapper].documentation:
 [
   {
     "kind": "markdown",

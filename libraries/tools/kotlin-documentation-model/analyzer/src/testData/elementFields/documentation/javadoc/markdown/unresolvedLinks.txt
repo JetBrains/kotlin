@@ -1,5 +1,5 @@
 fragment main
-constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+constructor() [example/Test##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "link",
@@ -37,7 +37,7 @@ constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Test [example/Test///PointingToDeclaration/].documentation:
+class Test [example/Test].documentation:
 [
   {
     "kind": "link",

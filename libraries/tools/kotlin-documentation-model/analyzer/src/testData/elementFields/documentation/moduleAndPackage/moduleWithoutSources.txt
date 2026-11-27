@@ -1,6 +1,6 @@
 fragment moduleA
 fragment moduleB
-package example [example////PointingToDeclaration/].documentation:
+package example [example].documentation:
 [
   {
     "kind": "markdown",
@@ -38,7 +38,7 @@ package example [example////PointingToDeclaration/].documentation:
   }
 ]
 
-module moduleWithoutSources [////PointingToDeclaration/].documentation:
+module moduleWithoutSources [#module].documentation:
 [
   {
     "kind": "markdown",

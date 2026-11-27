@@ -1,12 +1,12 @@
 fragment main
-fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].documentation:
+fun test(): String! [sample/Superclass#test#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "Sample super method"
   }
 ]
-fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].tags:
+fun test(): String! [sample/Superclass#test#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -21,7 +21,7 @@ fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun test(): String! [sample/Subclass/test/#/PointingToDeclaration/].documentation:
+fun test(): String! [sample/Subclass#test#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -33,7 +33,7 @@ fun test(): String! [sample/Subclass/test/#/PointingToDeclaration/].documentatio
     "subject": null
   }
 ]
-fun test(): String! [sample/Subclass/test/#/PointingToDeclaration/].tags:
+fun test(): String! [sample/Subclass#test#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",

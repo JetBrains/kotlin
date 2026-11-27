@@ -1,12 +1,12 @@
 fragment main
-fun m(): Int [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
+fun m(): Int [sample/KotlinImpl#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "Base doc."
   }
 ]
-fun m(): Int [sample/KotlinImpl/m/#/PointingToDeclaration/].tags:
+fun m(): Int [sample/KotlinImpl#m#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -21,14 +21,14 @@ fun m(): Int [sample/KotlinImpl/m/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun m(): Int [sample/Impl/m/#/PointingToDeclaration/].documentation:
+fun m(): Int [sample/Impl#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "Base doc."
   }
 ]
-fun m(): Int [sample/Impl/m/#/PointingToDeclaration/].tags:
+fun m(): Int [sample/Impl#m#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -43,14 +43,14 @@ fun m(): Int [sample/Impl/m/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun m(): Int [sample/Base/m/#/PointingToDeclaration/].documentation:
+fun m(): Int [sample/Base#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "Base doc."
   }
 ]
-fun m(): Int [sample/Base/m/#/PointingToDeclaration/].tags:
+fun m(): Int [sample/Base#m#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -65,14 +65,14 @@ fun m(): Int [sample/Base/m/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun m(): Int [sample/Middle/m/#/PointingToDeclaration/].documentation:
+fun m(): Int [sample/Middle#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "Base doc."
   }
 ]
-fun m(): Int [sample/Middle/m/#/PointingToDeclaration/].tags:
+fun m(): Int [sample/Middle#m#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",

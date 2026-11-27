@@ -1,5 +1,5 @@
 fragment main
-package javasample [javasample////PointingToDeclaration/].documentation:
+package javasample [javasample].documentation:
 [
   {
     "kind": "html",
@@ -23,7 +23,7 @@ package javasample [javasample////PointingToDeclaration/].documentation:
     "content": " link."
   }
 ]
-package javasample [javasample////PointingToDeclaration/].tags:
+package javasample [javasample].tags:
 [
   {
     "kind": "tag",

@@ -1,5 +1,5 @@
 fragment main
-fun m(a: Int, b: Int): R [sample/KotlinImpl/m/#kotlin.Int#kotlin.Int/PointingToDeclaration/].documentation:
+fun m(a: Int, b: Int): R [sample/KotlinImpl#m#SXNMO_rJkuU].documentation:
 [
   {
     "kind": "html",
@@ -7,14 +7,14 @@ fun m(a: Int, b: Int): R [sample/KotlinImpl/m/#kotlin.Int#kotlin.Int/PointingToD
   }
 ]
 
-fun m(a: Int, b: Int): R! [sample/PartialImpl/m/#int#int/PointingToDeclaration/].valueParameters[0].documentation:
+fun m(a: Int, b: Int): R! [sample/PartialImpl#m#2HipIKfiTWs].valueParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "own a"
   }
 ]
-fun m(a: Int, b: Int): R! [sample/PartialImpl/m/#int#int/PointingToDeclaration/].valueParameters[1].documentation:
+fun m(a: Int, b: Int): R! [sample/PartialImpl#m#2HipIKfiTWs].valueParameters[1].documentation:
 [
   {
     "kind": "tag",
@@ -22,7 +22,7 @@ fun m(a: Int, b: Int): R! [sample/PartialImpl/m/#int#int/PointingToDeclaration/]
     "subject": null
   }
 ]
-fun m(a: Int, b: Int): R! [sample/PartialImpl/m/#int#int/PointingToDeclaration/].documentation:
+fun m(a: Int, b: Int): R! [sample/PartialImpl#m#2HipIKfiTWs].documentation:
 [
   {
     "kind": "html",
@@ -30,14 +30,14 @@ fun m(a: Int, b: Int): R! [sample/PartialImpl/m/#int#int/PointingToDeclaration/]
   }
 ]
 
-fun m(a: Int, b: Int): R! [sample/Impl/m/#int#int/PointingToDeclaration/].typeParameters[0].documentation:
+fun m(a: Int, b: Int): R! [sample/Impl#m#2HipIKfiTWs].typeParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "base R"
   }
 ]
-fun m(a: Int, b: Int): R! [sample/Impl/m/#int#int/PointingToDeclaration/].documentation:
+fun m(a: Int, b: Int): R! [sample/Impl#m#2HipIKfiTWs].documentation:
 [
   {
     "kind": "html",
@@ -45,28 +45,28 @@ fun m(a: Int, b: Int): R! [sample/Impl/m/#int#int/PointingToDeclaration/].docume
   }
 ]
 
-fun m(a: Int, b: Int): R! [sample/Base/m/#int#int/PointingToDeclaration/].typeParameters[0].documentation:
+fun m(a: Int, b: Int): R! [sample/Base#m#2HipIKfiTWs].typeParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "base R"
   }
 ]
-fun m(a: Int, b: Int): R! [sample/Base/m/#int#int/PointingToDeclaration/].valueParameters[0].documentation:
+fun m(a: Int, b: Int): R! [sample/Base#m#2HipIKfiTWs].valueParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "base a"
   }
 ]
-fun m(a: Int, b: Int): R! [sample/Base/m/#int#int/PointingToDeclaration/].valueParameters[1].documentation:
+fun m(a: Int, b: Int): R! [sample/Base#m#2HipIKfiTWs].valueParameters[1].documentation:
 [
   {
     "kind": "html",
     "content": "base b"
   }
 ]
-fun m(a: Int, b: Int): R! [sample/Base/m/#int#int/PointingToDeclaration/].documentation:
+fun m(a: Int, b: Int): R! [sample/Base#m#2HipIKfiTWs].documentation:
 [
   {
     "kind": "html",
@@ -74,7 +74,7 @@ fun m(a: Int, b: Int): R! [sample/Base/m/#int#int/PointingToDeclaration/].docume
   }
 ]
 
-fun renamed(original: Int): Unit [sample/Base/renamed/#int/PointingToDeclaration/].valueParameters[0].documentation:
+fun renamed(original: Int): Unit [sample/Base#renamed#hDKzvCWNlUY].valueParameters[0].documentation:
 [
   {
     "kind": "html",

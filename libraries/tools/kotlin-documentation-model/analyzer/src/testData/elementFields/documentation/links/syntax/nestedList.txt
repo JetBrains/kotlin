@@ -1,5 +1,5 @@
 fragment main
-fun currentSystemDefault(): Unit [sample//currentSystemDefault/#/PointingToDeclaration/].documentation:
+fun currentSystemDefault(): Unit [sample#currentSystemDefault#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",

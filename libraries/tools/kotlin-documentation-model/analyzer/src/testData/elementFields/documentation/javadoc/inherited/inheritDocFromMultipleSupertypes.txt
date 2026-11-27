@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Superclass/Superclass/#/PointingToDeclaration/].documentation:
+constructor() [sample/Superclass##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -7,7 +7,7 @@ constructor() [sample/Superclass/Superclass/#/PointingToDeclaration/].documentat
   }
 ]
 
-class Superclass [sample/Superclass///PointingToDeclaration/].documentation:
+class Superclass [sample/Superclass].documentation:
 [
   {
     "kind": "html",
@@ -15,7 +15,7 @@ class Superclass [sample/Superclass///PointingToDeclaration/].documentation:
   }
 ]
 
-constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].documentation:
+constructor() [sample/Subclass##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -32,7 +32,7 @@ constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Subclass [sample/Subclass///PointingToDeclaration/].documentation:
+class Subclass [sample/Subclass].documentation:
 [
   {
     "kind": "html",
@@ -49,7 +49,7 @@ class Subclass [sample/Subclass///PointingToDeclaration/].documentation:
   }
 ]
 
-interface SuperInterface [sample/SuperInterface///PointingToDeclaration/].documentation:
+interface SuperInterface [sample/SuperInterface].documentation:
 [
   {
     "kind": "html",

@@ -1,5 +1,5 @@
 fragment main
-fun doc(): Unit [sample/Overloads/doc/#/PointingToDeclaration/].documentation:
+fun doc(): Unit [sample/Overloads#doc#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",

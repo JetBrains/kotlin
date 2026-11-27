@@ -1,19 +1,19 @@
 fragment main
-constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration/].valueParameters[0].documentation:
+constructor(name: String) [sample/User##P7n-P2YFLsg].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the stored user name"
   }
 ]
-constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration/].documentation:
+constructor(name: String) [sample/User##P7n-P2YFLsg].documentation:
 [
   {
     "kind": "markdown",
     "content": "Creates a user with the provided name."
   }
 ]
-constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration/].tags:
+constructor(name: String) [sample/User##P7n-P2YFLsg].tags:
 [
   {
     "kind": "tag",
@@ -22,14 +22,14 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
   }
 ]
 
-constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+constructor(count: Int) [sample/User##hDKzvCWNlUY].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the number used to generate a name"
   }
 ]
-constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].documentation:
+constructor(count: Int) [sample/User##hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",
@@ -37,14 +37,14 @@ constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].do
   }
 ]
 
-fun getName(): String [sample/User/getName/#/PointingToDeclaration/].documentation:
+val name: String [sample/User#name#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
     "content": "the stored user name"
   }
 ]
-fun getName(): String [sample/User/getName/#/PointingToDeclaration/].tags:
+val name: String [sample/User#name#ctE8McQtNZQ].tags:
 [
   {
     "kind": "tag",
@@ -53,30 +53,14 @@ fun getName(): String [sample/User/getName/#/PointingToDeclaration/].tags:
   }
 ]
 
-val name: String [sample/User/name/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the stored user name"
-  }
-]
-val name: String [sample/User/name/#/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": "kotlin/String"
-  }
-]
-
-class User [sample/User///PointingToDeclaration/].documentation:
+class User [sample/User].documentation:
 [
   {
     "kind": "markdown",
     "content": "A class with a documented explicit primary constructor.\n\n"
   }
 ]
-class User [sample/User///PointingToDeclaration/].tags:
+class User [sample/User].tags:
 [
   {
     "kind": "tag",

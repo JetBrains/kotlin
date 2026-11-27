@@ -1,99 +1,92 @@
 fragment main
-fun transform(value: T): T [sample/First/transform/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].overridens:
+fun transform(value: T): T [sample/First#transform#Yxai-43B-g4].overridens:
 []
 
-val text: T [sample/First/text/#/PointingToDeclaration/].overridens:
+val text: T [sample/First#text#ctE8McQtNZQ].overridens:
 []
 
-fun transform(value: String): String [sample/Second/transform/#kotlin.String/PointingToDeclaration/].overridens:
+fun transform(value: String): String [sample/Second#transform#P7n-P2YFLsg].overridens:
 []
 
-val text: String [sample/Second/text/#/PointingToDeclaration/].overridens:
+val text: String [sample/Second#text#ctE8McQtNZQ].overridens:
 []
 
-fun transform(value: String): String [sample/Base/transform/#kotlin.String/PointingToDeclaration/].overridens:
+fun transform(value: String): String [sample/Base#transform#P7n-P2YFLsg].overridens:
 [
-  "sample/First/transform/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
-  "sample/Second/transform/#kotlin.String/PointingToDeclaration/"
+  "sample/First#transform#Yxai-43B-g4",
+  "sample/Second#transform#P7n-P2YFLsg"
 ]
 
-fun toString(): String [sample/Base/toString/#/PointingToDeclaration/].overridens:
+fun toString(): String [sample/Base#toString#KK4ERoLQuv0].overridens:
 [
-  "kotlin/Any/toString/#/PointingToDeclaration/"
+  "kotlin/Any#toString#KK4ERoLQuv0"
 ]
 
-fun plain(): Unit [sample/Base/plain/#/PointingToDeclaration/].overridens:
+fun plain(): Unit [sample/Base#plain#KK4ERoLQuv0].overridens:
 []
 
-fun setText(value: String): Unit [sample/Base/setText/#kotlin.String/PointingToDeclaration/].overridens:
-[]
-
-var text: String [sample/Base/text/#/PointingToDeclaration/].overridens:
+var text: String [sample/Base#text#ctE8McQtNZQ].overridens:
 [
-  "sample/First/text/#/PointingToDeclaration/",
-  "sample/Second/text/#/PointingToDeclaration/"
+  "sample/First#text#ctE8McQtNZQ",
+  "sample/Second#text#ctE8McQtNZQ"
 ]
 
-fun transform(value: String): String [sample/Child/transform/#kotlin.String/PointingToDeclaration/].overridens:
+fun transform(value: String): String [sample/Child#transform#P7n-P2YFLsg].overridens:
 [
-  "sample/Base/transform/#kotlin.String/PointingToDeclaration/"
+  "sample/Base#transform#P7n-P2YFLsg"
 ]
 
-fun setText(value: String): Unit [sample/Child/setText/#kotlin.String/PointingToDeclaration/].overridens:
-[]
-
-var text: String [sample/Child/text/#/PointingToDeclaration/].overridens:
+var text: String [sample/Child#text#ctE8McQtNZQ].overridens:
 [
-  "sample/Base/text/#/PointingToDeclaration/"
+  "sample/Base#text#ctE8McQtNZQ"
 ]
 
-val length: Int [sample/Text/length/#/PointingToDeclaration/].overridens:
+val length: Int [sample/Text#length#ctE8McQtNZQ].overridens:
 [
-  "kotlin/CharSequence/length/#/PointingToDeclaration/"
+  "kotlin/CharSequence#length#ctE8McQtNZQ"
 ]
 
-fun transform(value: String): String [sample/KotlinChild/transform/#kotlin.String/PointingToDeclaration/].overridens:
+fun transform(value: String): String [sample/KotlinChild#transform#P7n-P2YFLsg].overridens:
 [
-  "sample/JavaBase/transform/#T/PointingToDeclaration/"
+  "sample/JavaBase#transform#CeXHNJTbLxc"
 ]
 
-fun transform(value: T!): T! [sample/JavaBase/transform/#T/PointingToDeclaration/].overridens:
+fun transform(value: T!): T! [sample/JavaBase#transform#CeXHNJTbLxc].overridens:
 []
 
-fun transform(value: String!): String! [sample/JavaChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
+fun transform(value: String!): String! [sample/JavaChild#transform#VMudsCHwk_c].overridens:
 [
-  "sample/JavaBase/transform/#T/PointingToDeclaration/"
+  "sample/JavaBase#transform#CeXHNJTbLxc"
 ]
 
-fun transform(value: String!): String! [sample/JavaGrandChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
+fun transform(value: String!): String! [sample/JavaGrandChild#transform#VMudsCHwk_c].overridens:
 [
-  "sample/JavaChild/transform/#java.lang.String/PointingToDeclaration/"
+  "sample/JavaChild#transform#VMudsCHwk_c"
 ]
 
-embeddedElements: fun get(index: Int): Char [kotlin/CharSequence/get/#kotlin.Int/PointingToDeclaration/].overridens:
+embeddedElements: fun get(index: Int): Char [kotlin/CharSequence#get#hDKzvCWNlUY].overridens:
 []
 
-embeddedElements: fun subSequence(startIndex: Int, endIndex: Int): CharSequence [kotlin/CharSequence/subSequence/#kotlin.Int#kotlin.Int/PointingToDeclaration/].overridens:
+embeddedElements: fun subSequence(startIndex: Int, endIndex: Int): CharSequence [kotlin/CharSequence#subSequence#BurVeEXUv5c].overridens:
 []
 
-embeddedElements: fun isEmpty(): Boolean [kotlin/CharSequence/isEmpty/#/PointingToDeclaration/].overridens:
+embeddedElements: fun isEmpty(): Boolean [kotlin/CharSequence#isEmpty#KK4ERoLQuv0].overridens:
 []
 
-embeddedElements: fun chars(): IntStream! [kotlin/CharSequence/chars/#/PointingToDeclaration/].overridens:
+embeddedElements: fun chars(): IntStream! [kotlin/CharSequence#chars#KK4ERoLQuv0].overridens:
 []
 
-embeddedElements: fun codePoints(): IntStream! [kotlin/CharSequence/codePoints/#/PointingToDeclaration/].overridens:
+embeddedElements: fun codePoints(): IntStream! [kotlin/CharSequence#codePoints#KK4ERoLQuv0].overridens:
 []
 
-embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].overridens:
+embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any#equals#M6SLt1k650Y].overridens:
 []
 
-embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].overridens:
+embeddedElements: fun hashCode(): Int [kotlin/Any#hashCode#KK4ERoLQuv0].overridens:
 []
 
-embeddedElements: fun toString(): String [kotlin/Any/toString/#/PointingToDeclaration/].overridens:
+embeddedElements: fun toString(): String [kotlin/Any#toString#KK4ERoLQuv0].overridens:
 []
 
-embeddedElements: val length: Int [kotlin/CharSequence/length/#/PointingToDeclaration/].overridens:
+embeddedElements: val length: Int [kotlin/CharSequence#length#ctE8McQtNZQ].overridens:
 []
-

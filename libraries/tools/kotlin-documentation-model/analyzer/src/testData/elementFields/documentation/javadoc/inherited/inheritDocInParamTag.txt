@@ -1,12 +1,12 @@
 fragment main
-fun test2(xd: String!, asd: Int!): Unit [sample/Superclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[0].documentation:
+fun test2(xd: String!, asd: Int!): Unit [sample/Superclass#test2#3d8wBLFD5oU].valueParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "String superclass"
   }
 ]
-fun test2(xd: String!, asd: Int!): Unit [sample/Superclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[1].documentation:
+fun test2(xd: String!, asd: Int!): Unit [sample/Superclass#test2#3d8wBLFD5oU].valueParameters[1].documentation:
 [
   {
     "kind": "html",
@@ -14,7 +14,7 @@ fun test2(xd: String!, asd: Int!): Unit [sample/Superclass/test2/#java.lang.Stri
   }
 ]
 
-fun test2(xd2: String!, asd2: Int!): Unit [sample/Subclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[0].documentation:
+fun test2(xd2: String!, asd2: Int!): Unit [sample/Subclass#test2#3d8wBLFD5oU].valueParameters[0].documentation:
 [
   {
     "kind": "html",
@@ -26,7 +26,7 @@ fun test2(xd2: String!, asd2: Int!): Unit [sample/Subclass/test2/#java.lang.Stri
     "subject": null
   }
 ]
-fun test2(xd2: String!, asd2: Int!): Unit [sample/Subclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[1].documentation:
+fun test2(xd2: String!, asd2: Int!): Unit [sample/Subclass#test2#3d8wBLFD5oU].valueParameters[1].documentation:
 [
   {
     "kind": "html",

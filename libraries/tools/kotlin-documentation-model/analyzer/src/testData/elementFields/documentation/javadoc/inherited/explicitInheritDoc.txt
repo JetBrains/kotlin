@@ -1,5 +1,5 @@
 fragment main
-fun m(): Unit [sample/Impl/m/#/PointingToDeclaration/].documentation:
+fun m(): Unit [sample/Impl#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -16,7 +16,7 @@ fun m(): Unit [sample/Impl/m/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun m(): Unit [sample/Base/m/#/PointingToDeclaration/].documentation:
+fun m(): Unit [sample/Base#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",

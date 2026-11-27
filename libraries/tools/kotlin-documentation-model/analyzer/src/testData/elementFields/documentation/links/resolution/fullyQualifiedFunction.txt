@@ -1,5 +1,5 @@
 fragment main
-fun fn(p: Int): Unit [sample//fn/#kotlin.Int/PointingToDeclaration/].documentation:
+fun fn(p: Int): Unit [sample#fn#hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",
@@ -37,45 +37,7 @@ fun fn(p: Int): Unit [sample//fn/#kotlin.Int/PointingToDeclaration/].documentati
   }
 ]
 
-fun getX(): Int [sample//getX/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "refs to the function "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "element",
-      "elementId": "sample#fn#hDKzvCWNlUY"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "sample.fn"
-      }
-    ]
-  },
-  {
-    "kind": "markdown",
-    "content": " and the property "
-  },
-  {
-    "kind": "link",
-    "target": {
-      "kind": "element",
-      "elementId": "sample#x#ctE8McQtNZQ"
-    },
-    "label": [
-      {
-        "kind": "markdown",
-        "content": "sample.x"
-      }
-    ]
-  }
-]
-
-val x: Int [sample//x/#/PointingToDeclaration/].documentation:
+val x: Int [sample#x#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",

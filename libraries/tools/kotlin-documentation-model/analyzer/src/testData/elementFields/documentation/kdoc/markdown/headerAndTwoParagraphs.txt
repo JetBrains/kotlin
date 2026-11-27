@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/HeaderAndTwoParagraphs/HeaderAndTwoParagraphs/#/PointingToDeclaration/].documentation:
+constructor() [sample/HeaderAndTwoParagraphs##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/HeaderAndTwoParagraphs/HeaderAndTwoParagraphs/#/PointingTo
   }
 ]
 
-class HeaderAndTwoParagraphs [sample/HeaderAndTwoParagraphs///PointingToDeclaration/].documentation:
+class HeaderAndTwoParagraphs [sample/HeaderAndTwoParagraphs].documentation:
 [
   {
     "kind": "markdown",

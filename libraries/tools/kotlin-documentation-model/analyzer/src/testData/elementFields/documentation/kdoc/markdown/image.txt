@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Image/Image/#/PointingToDeclaration/].documentation:
+constructor() [sample/Image##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/Image/Image/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Image [sample/Image///PointingToDeclaration/].documentation:
+class Image [sample/Image].documentation:
 [
   {
     "kind": "markdown",

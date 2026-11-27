@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/KotlinBase/KotlinBase/#/PointingToDeclaration/].documentation:
+constructor() [sample/KotlinBase##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/KotlinBase/KotlinBase/#/PointingToDeclaration/].documentat
   }
 ]
 
-fun foo(): Unit [sample/KotlinBase/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/KotlinBase#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -15,7 +15,7 @@ fun foo(): Unit [sample/KotlinBase/foo/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
+class KotlinBase [sample/KotlinBase].documentation:
 [
   {
     "kind": "markdown",
@@ -23,7 +23,7 @@ class KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
   }
 ]
 
-fun foo(): Unit [sample/JavaImpl/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/JavaImpl#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",

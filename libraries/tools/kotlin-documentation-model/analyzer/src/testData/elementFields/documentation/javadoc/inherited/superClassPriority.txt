@@ -1,5 +1,5 @@
 fragment main
-fun m(): Unit [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
+fun m(): Unit [sample/KotlinImpl#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -7,7 +7,7 @@ fun m(): Unit [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun m(): Unit [sample/Impl/m/#/PointingToDeclaration/].documentation:
+fun m(): Unit [sample/Impl#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -15,7 +15,7 @@ fun m(): Unit [sample/Impl/m/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun m(): Unit [sample/I/m/#/PointingToDeclaration/].documentation:
+fun m(): Unit [sample/I#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -23,7 +23,7 @@ fun m(): Unit [sample/I/m/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun m(): Unit [sample/S/m/#/PointingToDeclaration/].documentation:
+fun m(): Unit [sample/S#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",

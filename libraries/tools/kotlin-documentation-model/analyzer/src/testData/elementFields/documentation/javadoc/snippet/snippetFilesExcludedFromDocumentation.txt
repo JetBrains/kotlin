@@ -1,5 +1,5 @@
 fragment main
-constructor() [example/Visible/Visible/#/PointingToDeclaration/].documentation:
+constructor() [example/Visible##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -7,7 +7,7 @@ constructor() [example/Visible/Visible/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Visible [example/Visible///PointingToDeclaration/].documentation:
+class Visible [example/Visible].documentation:
 [
   {
     "kind": "html",

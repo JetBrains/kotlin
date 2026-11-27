@@ -1,5 +1,5 @@
 fragment main
-fun x(): Unit [sample/BaseClass1/x/#/PointingToDeclaration/].documentation:
+fun x(): Unit [sample/BaseClass1#x#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -7,7 +7,7 @@ fun x(): Unit [sample/BaseClass1/x/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun x(): Unit [sample/BaseClass2/x/#/PointingToDeclaration/].documentation:
+fun x(): Unit [sample/BaseClass2#x#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -15,7 +15,7 @@ fun x(): Unit [sample/BaseClass2/x/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun x(): Unit [sample/X/x/#/PointingToDeclaration/].documentation:
+fun x(): Unit [sample/X#x#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",

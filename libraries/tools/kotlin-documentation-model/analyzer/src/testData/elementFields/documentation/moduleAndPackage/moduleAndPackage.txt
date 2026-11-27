@@ -1,5 +1,5 @@
 fragment main
-package sample [sample////PointingToDeclaration/].documentation:
+package sample [sample].documentation:
 [
   {
     "kind": "markdown",
@@ -23,7 +23,7 @@ package sample [sample////PointingToDeclaration/].documentation:
     "content": " link.\n\n"
   }
 ]
-package sample [sample////PointingToDeclaration/].tags:
+package sample [sample].tags:
 [
   {
     "kind": "tag",
@@ -38,7 +38,7 @@ package sample [sample////PointingToDeclaration/].tags:
   }
 ]
 
-module moduleAndPackage [////PointingToDeclaration/].documentation:
+module moduleAndPackage [#module].documentation:
 [
   {
     "kind": "markdown",

@@ -1,5 +1,5 @@
 fragment main
-fun isEmpty(): Boolean [inheritors/Collection2/isEmpty/#/PointingToDeclaration/].documentation:
+fun isEmpty(): Boolean [inheritors/Collection2#isEmpty#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ fun isEmpty(): Boolean [inheritors/Collection2/isEmpty/#/PointingToDeclaration/]
   }
 ]
 
-fun contains(element: E): Boolean [inheritors/Collection2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+fun contains(element: E): Boolean [inheritors/Collection2#contains#Yxai-43B-g4].documentation:
 [
   {
     "kind": "markdown",
@@ -15,7 +15,7 @@ fun contains(element: E): Boolean [inheritors/Collection2/contains/#TypeParam(bo
   }
 ]
 
-fun isEmpty(): Boolean [inheritors/List2/isEmpty/#/PointingToDeclaration/].documentation:
+fun isEmpty(): Boolean [inheritors/List2#isEmpty#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -23,7 +23,7 @@ fun isEmpty(): Boolean [inheritors/List2/isEmpty/#/PointingToDeclaration/].docum
   }
 ]
 
-fun contains(element: E): Boolean [inheritors/List2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+fun contains(element: E): Boolean [inheritors/List2#contains#Yxai-43B-g4].documentation:
 [
   {
     "kind": "markdown",
@@ -31,7 +31,7 @@ fun contains(element: E): Boolean [inheritors/List2/contains/#TypeParam(bounds=[
   }
 ]
 
-fun isEmpty(): Boolean [inheritors/AbstractMutableList2/isEmpty/#/PointingToDeclaration/].documentation:
+fun isEmpty(): Boolean [inheritors/AbstractMutableList2#isEmpty#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -39,7 +39,7 @@ fun isEmpty(): Boolean [inheritors/AbstractMutableList2/isEmpty/#/PointingToDecl
   }
 ]
 
-fun contains(element: E): Boolean [inheritors/AbstractMutableList2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+fun contains(element: E): Boolean [inheritors/AbstractMutableList2#contains#Yxai-43B-g4].documentation:
 [
   {
     "kind": "markdown",
@@ -47,7 +47,7 @@ fun contains(element: E): Boolean [inheritors/AbstractMutableList2/contains/#Typ
   }
 ]
 
-fun isEmpty(): Boolean [inheritors/ArrayDeque2/isEmpty/#/PointingToDeclaration/].documentation:
+fun isEmpty(): Boolean [inheritors/ArrayDeque2#isEmpty#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -55,7 +55,7 @@ fun isEmpty(): Boolean [inheritors/ArrayDeque2/isEmpty/#/PointingToDeclaration/]
   }
 ]
 
-fun contains(element: E): Boolean [inheritors/ArrayDeque2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+fun contains(element: E): Boolean [inheritors/ArrayDeque2#contains#Yxai-43B-g4].documentation:
 [
   {
     "kind": "markdown",

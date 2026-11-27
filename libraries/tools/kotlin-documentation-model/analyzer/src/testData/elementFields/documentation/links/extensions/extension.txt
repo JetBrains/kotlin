@@ -1,5 +1,5 @@
 fragment main
-fun usage(): Unit [sample//usage/#/PointingToDeclaration/].documentation:
+fun usage(): Unit [sample#usage#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "link",

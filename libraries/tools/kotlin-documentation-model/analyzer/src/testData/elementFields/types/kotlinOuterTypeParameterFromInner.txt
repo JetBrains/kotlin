@@ -1,5 +1,5 @@
 fragment main
-fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+fun recursiveBound(t: T, s: S, r: R): Unit [sample#recursiveBound#e99elHIrtI8].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -11,7 +11,7 @@ fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bo
           "type": {
             "kind": "typeParameter",
             "name": "S",
-            "containerElementId": "sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/",
+            "containerElementId": "sample#recursiveBound#e99elHIrtI8",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -20,11 +20,11 @@ fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bo
       ]
     }
   ],
-  "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+  "classLikeId": "kotlin.collections/List",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/].typeParameters[1].upperBounds[0]:
+fun recursiveBound(t: T, s: S, r: R): Unit [sample#recursiveBound#e99elHIrtI8].typeParameters[1].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -36,7 +36,7 @@ fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bo
           "type": {
             "kind": "typeParameter",
             "name": "R",
-            "containerElementId": "sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/",
+            "containerElementId": "sample#recursiveBound#e99elHIrtI8",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -45,11 +45,11 @@ fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bo
       ]
     }
   ],
-  "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+  "classLikeId": "kotlin.collections/List",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/].typeParameters[2].upperBounds[0]:
+fun recursiveBound(t: T, s: S, r: R): Unit [sample#recursiveBound#e99elHIrtI8].typeParameters[2].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -61,7 +61,7 @@ fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bo
           "type": {
             "kind": "typeParameter",
             "name": "S",
-            "containerElementId": "sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/",
+            "containerElementId": "sample#recursiveBound#e99elHIrtI8",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -70,35 +70,35 @@ fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bo
       ]
     }
   ],
-  "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+  "classLikeId": "kotlin.collections/List",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/].valueParameters[0].type:
+fun recursiveBound(t: T, s: S, r: R): Unit [sample#recursiveBound#e99elHIrtI8].valueParameters[0].type:
 {
   "kind": "typeParameter",
   "name": "T",
-  "containerElementId": "sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/",
+  "containerElementId": "sample#recursiveBound#e99elHIrtI8",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/].valueParameters[1].type:
+fun recursiveBound(t: T, s: S, r: R): Unit [sample#recursiveBound#e99elHIrtI8].valueParameters[1].type:
 {
   "kind": "typeParameter",
   "name": "S",
-  "containerElementId": "sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/",
+  "containerElementId": "sample#recursiveBound#e99elHIrtI8",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/].valueParameters[2].type:
+fun recursiveBound(t: T, s: S, r: R): Unit [sample#recursiveBound#e99elHIrtI8].valueParameters[2].type:
 {
   "kind": "typeParameter",
   "name": "R",
-  "containerElementId": "sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/",
+  "containerElementId": "sample#recursiveBound#e99elHIrtI8",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^^]])]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])#TypeParam(bounds=[kotlin.collections.List[TypeParam(bounds=[kotlin.collections.List[^]])]])/PointingToDeclaration/].returnType:
+fun recursiveBound(t: T, s: S, r: R): Unit [sample#recursiveBound#e99elHIrtI8].returnType:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -107,21 +107,21 @@ fun recursiveBound(t: T, s: S, r: R): Unit [sample//recursiveBound/#TypeParam(bo
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+  "classLikeId": "kotlin/Unit",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-fun foo(): OUTER [sample/Outer.Inner/foo/#/PointingToDeclaration/].returnType:
+fun foo(): OUTER [sample/Outer.Inner#foo#KK4ERoLQuv0].returnType:
 {
   "kind": "typeParameter",
   "name": "OUTER",
-  "containerElementId": "sample/Outer///PointingToDeclaration/",
+  "containerElementId": "sample/Outer",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-class Inner [sample/Outer.Inner///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+class Inner [sample/Outer.Inner].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -130,12 +130,12 @@ class Inner [sample/Outer.Inner///PointingToDeclaration/].typeParameters[0].uppe
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+  "classLikeId": "kotlin/Any",
   "isMarkedNullable": true,
   "annotations": []
 }
 
-class Outer [sample/Outer///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+class Outer [sample/Outer].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -144,7 +144,7 @@ class Outer [sample/Outer///PointingToDeclaration/].typeParameters[0].upperBound
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+  "classLikeId": "kotlin/Any",
   "isMarkedNullable": true,
   "annotations": []
 }

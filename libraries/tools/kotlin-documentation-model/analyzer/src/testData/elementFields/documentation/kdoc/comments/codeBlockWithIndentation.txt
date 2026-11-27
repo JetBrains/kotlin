@@ -1,13 +1,5 @@
 fragment main
-fun getProp1(): String [sample//getProp1/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "1.\n    ```\n    line 1\n    line 2\n    ```"
-  }
-]
-
-val prop1: String [sample//prop1/#/PointingToDeclaration/].documentation:
+val prop1: String [sample#prop1#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",

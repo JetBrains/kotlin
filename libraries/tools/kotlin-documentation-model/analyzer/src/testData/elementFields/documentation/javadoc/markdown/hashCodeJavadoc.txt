@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+constructor() [sample/Test##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -57,7 +57,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "content": " method, then\n    calling the `hashCode` method on each of the two objects\n    must produce distinct integer results.  However, the programmer\n    should be aware that producing distinct integer results for\n    unequal objects may improve the performance of hash tables."
   }
 ]
-constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
+constructor() [sample/Test##KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -82,7 +82,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   }
 ]
 
-class Test [sample/Test///PointingToDeclaration/].documentation:
+class Test [sample/Test].documentation:
 [
   {
     "kind": "markdown",
@@ -140,7 +140,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "content": " method, then\n    calling the `hashCode` method on each of the two objects\n    must produce distinct integer results.  However, the programmer\n    should be aware that producing distinct integer results for\n    unequal objects may improve the performance of hash tables."
   }
 ]
-class Test [sample/Test///PointingToDeclaration/].tags:
+class Test [sample/Test].tags:
 [
   {
     "kind": "tag",

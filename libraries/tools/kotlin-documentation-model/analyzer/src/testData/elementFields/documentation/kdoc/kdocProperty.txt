@@ -1,5 +1,5 @@
 fragment main
-fun getAdult(): Boolean [sample//getAdult/sample.Person#/PointingToDeclaration/].documentation:
+val adult: Boolean [sample#adult#pfPRt-TwaE0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,22 +7,14 @@ fun getAdult(): Boolean [sample//getAdult/sample.Person#/PointingToDeclaration/]
   }
 ]
 
-val adult: Boolean [sample//adult/sample.Person#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "A member property with its own KDoc."
-  }
-]
-
-fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/PointingToDeclaration/].extensionReceiver.documentation:
+val firstCharacter: Char [sample#firstCharacter#WSmK5ikHlMg].extensionReceiver.documentation:
 [
   {
     "kind": "markdown",
     "content": "the string to measure"
   }
 ]
-fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/PointingToDeclaration/].documentation:
+val firstCharacter: Char [sample#firstCharacter#WSmK5ikHlMg].documentation:
 [
   {
     "kind": "markdown",
@@ -30,36 +22,21 @@ fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/Pointing
   }
 ]
 
-val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclaration/].extensionReceiver.documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the string to measure"
-  }
-]
-val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "An extension property.\n\n"
-  }
-]
-
-constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+constructor(name: String, age: Int) [sample/Person##BkAGU63BPB0].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the person name"
   }
 ]
-constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].documentation:
+constructor(name: String, age: Int) [sample/Person##BkAGU63BPB0].valueParameters[1].documentation:
 [
   {
     "kind": "markdown",
     "content": "the person age"
   }
 ]
-constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.Int/PointingToDeclaration/].documentation:
+constructor(name: String, age: Int) [sample/Person##BkAGU63BPB0].documentation:
 [
   {
     "kind": "markdown",
@@ -67,7 +44,7 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
   }
 ]
 
-fun getName(): String [sample/Person/getName/#/PointingToDeclaration/].documentation:
+val name: String [sample/Person#name#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
@@ -75,15 +52,7 @@ fun getName(): String [sample/Person/getName/#/PointingToDeclaration/].documenta
   }
 ]
 
-val name: String [sample/Person/name/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the person name"
-  }
-]
-
-fun getAge(): Int [sample/Person/getAge/#/PointingToDeclaration/].documentation:
+var age: Int [sample/Person#age#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
@@ -91,23 +60,7 @@ fun getAge(): Int [sample/Person/getAge/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun setAge(value: Int): Unit [sample/Person/setAge/#kotlin.Int/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the person age"
-  }
-]
-
-var age: Int [sample/Person/age/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the person age"
-  }
-]
-
-class Person [sample/Person///PointingToDeclaration/].documentation:
+class Person [sample/Person].documentation:
 [
   {
     "kind": "markdown",

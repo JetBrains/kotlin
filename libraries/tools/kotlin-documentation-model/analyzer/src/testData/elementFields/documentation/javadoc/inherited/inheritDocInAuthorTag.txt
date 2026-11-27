@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Superclass/Superclass/#/PointingToDeclaration/].tags:
+constructor() [sample/Superclass##KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -14,7 +14,7 @@ constructor() [sample/Superclass/Superclass/#/PointingToDeclaration/].tags:
   }
 ]
 
-class Superclass [sample/Superclass///PointingToDeclaration/].tags:
+class Superclass [sample/Superclass].tags:
 [
   {
     "kind": "tag",
@@ -29,7 +29,7 @@ class Superclass [sample/Superclass///PointingToDeclaration/].tags:
   }
 ]
 
-constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].tags:
+constructor() [sample/Subclass##KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -49,7 +49,7 @@ constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].tags:
   }
 ]
 
-class Subclass [sample/Subclass///PointingToDeclaration/].tags:
+class Subclass [sample/Subclass].tags:
 [
   {
     "kind": "tag",

@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/TestForCodeInDocs/TestForCodeInDocs/#/PointingToDeclaration/].documentation:
+constructor() [sample/TestForCodeInDocs##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/TestForCodeInDocs/TestForCodeInDocs/#/PointingToDeclaratio
   }
 ]
 
-class TestForCodeInDocs [sample/TestForCodeInDocs///PointingToDeclaration/].documentation:
+class TestForCodeInDocs [sample/TestForCodeInDocs].documentation:
 [
   {
     "kind": "markdown",

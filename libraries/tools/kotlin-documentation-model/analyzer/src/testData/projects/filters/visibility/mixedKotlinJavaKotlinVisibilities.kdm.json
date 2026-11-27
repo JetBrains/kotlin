@@ -4,7 +4,7 @@
     {
       "name": "main",
       "elements": {
-        "sample/A/A/#/PointingToDeclaration/": {
+        "sample/A##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -17,7 +17,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/privateFun/#/PointingToDeclaration/": {
+        "sample/A#privateFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "privateFun",
           "isCompanion": false,
@@ -36,7 +36,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -52,7 +52,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/protectedFun/#/PointingToDeclaration/": {
+        "sample/A#protectedFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "protectedFun",
           "isCompanion": false,
@@ -71,7 +71,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -87,7 +87,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/internalFun/#/PointingToDeclaration/": {
+        "sample/A#internalFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "internalFun",
           "isCompanion": false,
@@ -106,7 +106,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -122,7 +122,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/publicFun/#/PointingToDeclaration/": {
+        "sample/A#publicFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "publicFun",
           "isCompanion": false,
@@ -141,7 +141,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -157,7 +157,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/funToOverride/#/PointingToDeclaration/": {
+        "sample/A#funToOverride#KK4ERoLQuv0": {
           "kind": "function",
           "name": "funToOverride",
           "isCompanion": false,
@@ -176,7 +176,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -192,7 +192,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/privateProperty/#/PointingToDeclaration/": {
+        "sample/A#privateProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "privateProperty",
           "isLateinit": false,
@@ -214,7 +214,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -229,7 +229,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/protectedProperty/#/PointingToDeclaration/": {
+        "sample/A#protectedProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "protectedProperty",
           "isLateinit": false,
@@ -251,7 +251,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -266,7 +266,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/internalProperty/#/PointingToDeclaration/": {
+        "sample/A#internalProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "internalProperty",
           "isLateinit": false,
@@ -288,7 +288,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -303,7 +303,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/publicProperty/#/PointingToDeclaration/": {
+        "sample/A#publicProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "publicProperty",
           "isLateinit": false,
@@ -325,7 +325,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -340,7 +340,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/propertyToOverride/#/PointingToDeclaration/": {
+        "sample/A#propertyToOverride#ctE8McQtNZQ": {
           "kind": "property",
           "name": "propertyToOverride",
           "isLateinit": false,
@@ -362,7 +362,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -377,7 +377,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A///PointingToDeclaration/": {
+        "sample/A": {
           "kind": "class",
           "name": "A",
           "classKind": "CLASS",
@@ -392,17 +392,17 @@
           "typeParameters": [],
           "superTypes": [],
           "declarations": [
-            "sample/A/A/#/PointingToDeclaration/",
-            "sample/A/privateFun/#/PointingToDeclaration/",
-            "sample/A/protectedFun/#/PointingToDeclaration/",
-            "sample/A/internalFun/#/PointingToDeclaration/",
-            "sample/A/publicFun/#/PointingToDeclaration/",
-            "sample/A/funToOverride/#/PointingToDeclaration/",
-            "sample/A/privateProperty/#/PointingToDeclaration/",
-            "sample/A/protectedProperty/#/PointingToDeclaration/",
-            "sample/A/internalProperty/#/PointingToDeclaration/",
-            "sample/A/publicProperty/#/PointingToDeclaration/",
-            "sample/A/propertyToOverride/#/PointingToDeclaration/"
+            "sample/A##KK4ERoLQuv0",
+            "sample/A#privateFun#KK4ERoLQuv0",
+            "sample/A#protectedFun#KK4ERoLQuv0",
+            "sample/A#internalFun#KK4ERoLQuv0",
+            "sample/A#publicFun#KK4ERoLQuv0",
+            "sample/A#funToOverride#KK4ERoLQuv0",
+            "sample/A#privateProperty#ctE8McQtNZQ",
+            "sample/A#protectedProperty#ctE8McQtNZQ",
+            "sample/A#internalProperty#ctE8McQtNZQ",
+            "sample/A#publicProperty#ctE8McQtNZQ",
+            "sample/A#propertyToOverride#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -410,7 +410,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample/B/B/#/PointingToDeclaration/": {
+        "sample/B##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -423,7 +423,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B/funToOverride/#/PointingToDeclaration/": {
+        "sample/B#funToOverride#KK4ERoLQuv0": {
           "kind": "function",
           "name": "funToOverride",
           "isCompanion": false,
@@ -442,7 +442,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -451,7 +451,7 @@
           "valueParameters": [],
           "contextParameters": [],
           "overridens": [
-            "sample/A/funToOverride/#/PointingToDeclaration/"
+            "sample/A#funToOverride#KK4ERoLQuv0"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -460,19 +460,19 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B/protectedFun/#/PointingToDeclaration/": {
+        "sample/B#protectedFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/protectedFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#protectedFun#KK4ERoLQuv0"
         },
-        "sample/B/internalFun/#/PointingToDeclaration/": {
+        "sample/B#internalFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/internalFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#internalFun#KK4ERoLQuv0"
         },
-        "sample/B/publicFun/#/PointingToDeclaration/": {
+        "sample/B#publicFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/publicFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#publicFun#KK4ERoLQuv0"
         },
-        "sample/B/propertyToOverride/#/PointingToDeclaration/": {
+        "sample/B#propertyToOverride#ctE8McQtNZQ": {
           "kind": "property",
           "name": "propertyToOverride",
           "isLateinit": false,
@@ -494,7 +494,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -502,7 +502,7 @@
           "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [
-            "sample/A/propertyToOverride/#/PointingToDeclaration/"
+            "sample/A#propertyToOverride#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -511,19 +511,19 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B/protectedProperty/#/PointingToDeclaration/": {
+        "sample/B#protectedProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/protectedProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#protectedProperty#ctE8McQtNZQ"
         },
-        "sample/B/internalProperty/#/PointingToDeclaration/": {
+        "sample/B#internalProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/internalProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#internalProperty#ctE8McQtNZQ"
         },
-        "sample/B/publicProperty/#/PointingToDeclaration/": {
+        "sample/B#publicProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/publicProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#publicProperty#ctE8McQtNZQ"
         },
-        "sample/B///PointingToDeclaration/": {
+        "sample/B": {
           "kind": "class",
           "name": "B",
           "classKind": "CLASS",
@@ -545,21 +545,21 @@
                   "typeArguments": []
                 }
               ],
-              "classLikeId": "sample/A///PointingToDeclaration/",
+              "classLikeId": "sample/A",
               "isMarkedNullable": false,
               "annotations": []
             }
           ],
           "declarations": [
-            "sample/B/B/#/PointingToDeclaration/",
-            "sample/B/funToOverride/#/PointingToDeclaration/",
-            "sample/B/protectedFun/#/PointingToDeclaration/",
-            "sample/B/internalFun/#/PointingToDeclaration/",
-            "sample/B/publicFun/#/PointingToDeclaration/",
-            "sample/B/propertyToOverride/#/PointingToDeclaration/",
-            "sample/B/protectedProperty/#/PointingToDeclaration/",
-            "sample/B/internalProperty/#/PointingToDeclaration/",
-            "sample/B/publicProperty/#/PointingToDeclaration/"
+            "sample/B##KK4ERoLQuv0",
+            "sample/B#funToOverride#KK4ERoLQuv0",
+            "sample/B#protectedFun#KK4ERoLQuv0",
+            "sample/B#internalFun#KK4ERoLQuv0",
+            "sample/B#publicFun#KK4ERoLQuv0",
+            "sample/B#propertyToOverride#ctE8McQtNZQ",
+            "sample/B#protectedProperty#ctE8McQtNZQ",
+            "sample/B#internalProperty#ctE8McQtNZQ",
+            "sample/B#publicProperty#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -567,7 +567,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample/BJava/BJava/#/PointingToDeclaration/": {
+        "sample/BJava##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -580,7 +580,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/BJava/funToOverride/#/PointingToDeclaration/": {
+        "sample/BJava#funToOverride#KK4ERoLQuv0": {
           "kind": "function",
           "name": "funToOverride",
           "isCompanion": false,
@@ -599,7 +599,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -615,15 +615,15 @@
           "throws": [],
           "annotations": []
         },
-        "sample/BJava/publicMethod/#/PointingToDeclaration/": {
+        "sample/BJava#publicMethod#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/publicMethod/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#publicMethod#KK4ERoLQuv0"
         },
-        "sample/BJava/methodToOverride/#/PointingToDeclaration/": {
+        "sample/BJava#methodToOverride#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/methodToOverride/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#methodToOverride#KK4ERoLQuv0"
         },
-        "sample/BJava/propertyToOverride/#/PointingToDeclaration/": {
+        "sample/BJava#propertyToOverride#ctE8McQtNZQ": {
           "kind": "property",
           "name": "propertyToOverride",
           "isLateinit": false,
@@ -645,7 +645,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -660,15 +660,15 @@
           "throws": [],
           "annotations": []
         },
-        "sample/BJava/publicField/#/PointingToDeclaration/": {
+        "sample/BJava#publicField#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/publicField/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#publicField#ctE8McQtNZQ"
         },
-        "sample/BJava/fieldToOverride/#/PointingToDeclaration/": {
+        "sample/BJava#fieldToOverride#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/fieldToOverride/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#fieldToOverride#ctE8McQtNZQ"
         },
-        "sample/BJava///PointingToDeclaration/": {
+        "sample/BJava": {
           "kind": "class",
           "name": "BJava",
           "classKind": "CLASS",
@@ -690,19 +690,19 @@
                   "typeArguments": []
                 }
               ],
-              "classLikeId": "sample/AJava///PointingToDeclaration/",
+              "classLikeId": "sample/AJava",
               "isMarkedNullable": false,
               "annotations": []
             }
           ],
           "declarations": [
-            "sample/BJava/BJava/#/PointingToDeclaration/",
-            "sample/BJava/funToOverride/#/PointingToDeclaration/",
-            "sample/BJava/publicMethod/#/PointingToDeclaration/",
-            "sample/BJava/methodToOverride/#/PointingToDeclaration/",
-            "sample/BJava/propertyToOverride/#/PointingToDeclaration/",
-            "sample/BJava/publicField/#/PointingToDeclaration/",
-            "sample/BJava/fieldToOverride/#/PointingToDeclaration/"
+            "sample/BJava##KK4ERoLQuv0",
+            "sample/BJava#funToOverride#KK4ERoLQuv0",
+            "sample/BJava#publicMethod#KK4ERoLQuv0",
+            "sample/BJava#methodToOverride#KK4ERoLQuv0",
+            "sample/BJava#propertyToOverride#ctE8McQtNZQ",
+            "sample/BJava#publicField#ctE8McQtNZQ",
+            "sample/BJava#fieldToOverride#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -710,7 +710,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample/AJava/AJava/#/PointingToDeclaration/": {
+        "sample/AJava##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -723,7 +723,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/AJava/privateMethod/#/PointingToDeclaration/": {
+        "sample/AJava#privateMethod#KK4ERoLQuv0": {
           "kind": "function",
           "name": "privateMethod",
           "isCompanion": false,
@@ -742,7 +742,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -758,7 +758,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/AJava/publicMethod/#/PointingToDeclaration/": {
+        "sample/AJava#publicMethod#KK4ERoLQuv0": {
           "kind": "function",
           "name": "publicMethod",
           "isCompanion": false,
@@ -777,7 +777,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -793,7 +793,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/AJava/methodToOverride/#/PointingToDeclaration/": {
+        "sample/AJava#methodToOverride#KK4ERoLQuv0": {
           "kind": "function",
           "name": "methodToOverride",
           "isCompanion": false,
@@ -812,7 +812,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -828,7 +828,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/AJava/privateField/#/PointingToDeclaration/": {
+        "sample/AJava#privateField#ctE8McQtNZQ": {
           "kind": "property",
           "name": "privateField",
           "isLateinit": false,
@@ -850,7 +850,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -865,7 +865,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/AJava/publicField/#/PointingToDeclaration/": {
+        "sample/AJava#publicField#ctE8McQtNZQ": {
           "kind": "property",
           "name": "publicField",
           "isLateinit": false,
@@ -887,7 +887,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -902,7 +902,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/AJava/fieldToOverride/#/PointingToDeclaration/": {
+        "sample/AJava#fieldToOverride#ctE8McQtNZQ": {
           "kind": "property",
           "name": "fieldToOverride",
           "isLateinit": false,
@@ -924,7 +924,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -939,7 +939,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/AJava///PointingToDeclaration/": {
+        "sample/AJava": {
           "kind": "class",
           "name": "AJava",
           "classKind": "CLASS",
@@ -954,13 +954,13 @@
           "typeParameters": [],
           "superTypes": [],
           "declarations": [
-            "sample/AJava/AJava/#/PointingToDeclaration/",
-            "sample/AJava/privateMethod/#/PointingToDeclaration/",
-            "sample/AJava/publicMethod/#/PointingToDeclaration/",
-            "sample/AJava/methodToOverride/#/PointingToDeclaration/",
-            "sample/AJava/privateField/#/PointingToDeclaration/",
-            "sample/AJava/publicField/#/PointingToDeclaration/",
-            "sample/AJava/fieldToOverride/#/PointingToDeclaration/"
+            "sample/AJava##KK4ERoLQuv0",
+            "sample/AJava#privateMethod#KK4ERoLQuv0",
+            "sample/AJava#publicMethod#KK4ERoLQuv0",
+            "sample/AJava#methodToOverride#KK4ERoLQuv0",
+            "sample/AJava#privateField#ctE8McQtNZQ",
+            "sample/AJava#publicField#ctE8McQtNZQ",
+            "sample/AJava#fieldToOverride#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -968,7 +968,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample/B1/B1/#/PointingToDeclaration/": {
+        "sample/B1##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -981,7 +981,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B1///PointingToDeclaration/": {
+        "sample/B1": {
           "kind": "class",
           "name": "B1",
           "classKind": "CLASS",
@@ -996,7 +996,7 @@
           "typeParameters": [],
           "superTypes": [],
           "declarations": [
-            "sample/B1/B1/#/PointingToDeclaration/"
+            "sample/B1##KK4ERoLQuv0"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -1004,7 +1004,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample/B2/B2/#/PointingToDeclaration/": {
+        "sample/B2##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -1017,23 +1017,23 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B2/publicMethod/#/PointingToDeclaration/": {
+        "sample/B2#publicMethod#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/publicMethod/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#publicMethod#KK4ERoLQuv0"
         },
-        "sample/B2/methodToOverride/#/PointingToDeclaration/": {
+        "sample/B2#methodToOverride#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/methodToOverride/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#methodToOverride#KK4ERoLQuv0"
         },
-        "sample/B2/publicField/#/PointingToDeclaration/": {
+        "sample/B2#publicField#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/publicField/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#publicField#ctE8McQtNZQ"
         },
-        "sample/B2/fieldToOverride/#/PointingToDeclaration/": {
+        "sample/B2#fieldToOverride#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/AJava/fieldToOverride/#/PointingToDeclaration/"
+          "originalId": "sample/AJava#fieldToOverride#ctE8McQtNZQ"
         },
-        "sample/B2///PointingToDeclaration/": {
+        "sample/B2": {
           "kind": "class",
           "name": "B2",
           "classKind": "CLASS",
@@ -1055,17 +1055,17 @@
                   "typeArguments": []
                 }
               ],
-              "classLikeId": "sample/AJava///PointingToDeclaration/",
+              "classLikeId": "sample/AJava",
               "isMarkedNullable": false,
               "annotations": []
             }
           ],
           "declarations": [
-            "sample/B2/B2/#/PointingToDeclaration/",
-            "sample/B2/publicMethod/#/PointingToDeclaration/",
-            "sample/B2/methodToOverride/#/PointingToDeclaration/",
-            "sample/B2/publicField/#/PointingToDeclaration/",
-            "sample/B2/fieldToOverride/#/PointingToDeclaration/"
+            "sample/B2##KK4ERoLQuv0",
+            "sample/B2#publicMethod#KK4ERoLQuv0",
+            "sample/B2#methodToOverride#KK4ERoLQuv0",
+            "sample/B2#publicField#ctE8McQtNZQ",
+            "sample/B2#fieldToOverride#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -1073,24 +1073,24 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample////PointingToDeclaration/": {
+        "sample": {
           "kind": "package",
           "name": "sample",
           "declarations": [
-            "sample/A///PointingToDeclaration/",
-            "sample/B///PointingToDeclaration/",
-            "sample/BJava///PointingToDeclaration/",
-            "sample/AJava///PointingToDeclaration/",
-            "sample/B1///PointingToDeclaration/",
-            "sample/B2///PointingToDeclaration/"
+            "sample/A",
+            "sample/B",
+            "sample/BJava",
+            "sample/AJava",
+            "sample/B1",
+            "sample/B2"
           ],
           "annotations": []
         },
-        "////PointingToDeclaration/": {
+        "#module": {
           "kind": "module",
           "name": "mixedKotlinJavaKotlinVisibilities",
           "packages": [
-            "sample////PointingToDeclaration/"
+            "sample"
           ],
           "annotations": []
         }

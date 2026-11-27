@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+constructor() [sample/Test##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "sample",
@@ -8,7 +8,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun processItems(items: MutableList<String!>..List<String!>?): Unit [sample/Test/processItems/#java.util.List<java.lang.String>/PointingToDeclaration/].documentation:
+fun processItems(items: MutableList<String!>..List<String!>?): Unit [sample/Test#processItems#5N3mTHEx0K8].documentation:
 [
   {
     "kind": "html",
@@ -16,7 +16,7 @@ fun processItems(items: MutableList<String!>..List<String!>?): Unit [sample/Test
   }
 ]
 
-class Test [sample/Test///PointingToDeclaration/].documentation:
+class Test [sample/Test].documentation:
 [
   {
     "kind": "sample",

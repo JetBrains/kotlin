@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/HorizontalRule/HorizontalRule/#/PointingToDeclaration/].documentation:
+constructor() [sample/HorizontalRule##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/HorizontalRule/HorizontalRule/#/PointingToDeclaration/].do
   }
 ]
 
-class HorizontalRule [sample/HorizontalRule///PointingToDeclaration/].documentation:
+class HorizontalRule [sample/HorizontalRule].documentation:
 [
   {
     "kind": "markdown",

@@ -1,5 +1,5 @@
 fragment main
-fun x(): Unit [sample//x/#/PointingToDeclaration/].documentation:
+fun x(): Unit [sample#x#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",

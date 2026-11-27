@@ -1,5 +1,5 @@
 fragment main
-fun something(bar: Bar!): Unit [sample/Foo/something/#Bar/PointingToDeclaration/].documentation:
+fun something(bar: Bar!): Unit [sample/Foo#something#6vF1btIPkGE].documentation:
 [
   {
     "kind": "html",

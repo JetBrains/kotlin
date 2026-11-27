@@ -1,5 +1,5 @@
 fragment main
-fun b(): E [inheritors/A/b/#/PointingToDeclaration/].documentation:
+fun b(): E [inheritors/A#b#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ fun b(): E [inheritors/A/b/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun getA(): Int [inheritors/A/getA/#/PointingToDeclaration/].documentation:
+val a: Int [inheritors/A#a#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
@@ -15,7 +15,7 @@ fun getA(): Int [inheritors/A/getA/#/PointingToDeclaration/].documentation:
   }
 ]
 
-val a: Int [inheritors/A/a/#/PointingToDeclaration/].documentation:
+fun b(): E [inheritors/B#b#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -23,23 +23,7 @@ val a: Int [inheritors/A/a/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun b(): E [inheritors/B/b/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "some text"
-  }
-]
-
-fun getA(): Int [inheritors/B/getA/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "some text"
-  }
-]
-
-val a: Int [inheritors/B/a/#/PointingToDeclaration/].documentation:
+val a: Int [inheritors/B#a#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",

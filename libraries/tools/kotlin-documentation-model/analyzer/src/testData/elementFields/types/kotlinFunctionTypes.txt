@@ -1,14 +1,14 @@
 fragment main
-constructor(value: T) [example/Types/Types/#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].valueParameters[0].type:
+constructor(value: T) [example/Types##QyF3JRolhKo].valueParameters[0].type:
 {
   "kind": "typeParameter",
   "name": "T",
-  "containerElementId": "example/Types///PointingToDeclaration/",
+  "containerElementId": "example/Types",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+fun convert(input: R?, block: (T) -> R): R [example/Types#convert#3w6crsG5h-0].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -17,25 +17,25 @@ fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bou
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+  "classLikeId": "kotlin/Any",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/].valueParameters[0].type:
+fun convert(input: R?, block: (T) -> R): R [example/Types#convert#3w6crsG5h-0].valueParameters[0].type:
 {
   "kind": "typeParameter",
   "name": "R",
-  "containerElementId": "example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/",
+  "containerElementId": "example/Types#convert#3w6crsG5h-0",
   "isMarkedNullable": true,
   "annotations": []
 }
-fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/].valueParameters[1].type:
+fun convert(input: R?, block: (T) -> R): R [example/Types#convert#3w6crsG5h-0].valueParameters[1].type:
 {
   "kind": "functional",
   "returnType": {
     "kind": "typeParameter",
     "name": "R",
-    "containerElementId": "example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/",
+    "containerElementId": "example/Types#convert#3w6crsG5h-0",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -46,7 +46,7 @@ fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bou
       "type": {
         "kind": "typeParameter",
         "name": "T",
-        "containerElementId": "example/Types///PointingToDeclaration/",
+        "containerElementId": "example/Types",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -57,16 +57,16 @@ fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bou
   "isMarkedNullable": false,
   "annotations": []
 }
-fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/].returnType:
+fun convert(input: R?, block: (T) -> R): R [example/Types#convert#3w6crsG5h-0].returnType:
 {
   "kind": "typeParameter",
   "name": "R",
-  "containerElementId": "example/Types/convert/#TypeParam(bounds=[kotlin.Any])?#kotlin.Function1[TypeParam(bounds=[kotlin.CharSequence]),TypeParam(bounds=[kotlin.Any])]/PointingToDeclaration/",
+  "containerElementId": "example/Types#convert#3w6crsG5h-0",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-fun extension(other: T): String [example/Types/extension/kotlin.String#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].extensionReceiver.type:
+fun extension(other: T): String [example/Types#extension#AdUaelOMfFo].extensionReceiver.type:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -75,19 +75,19 @@ fun extension(other: T): String [example/Types/extension/kotlin.String#TypeParam
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
+  "classLikeId": "kotlin/String",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun extension(other: T): String [example/Types/extension/kotlin.String#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].valueParameters[0].type:
+fun extension(other: T): String [example/Types#extension#AdUaelOMfFo].valueParameters[0].type:
 {
   "kind": "typeParameter",
   "name": "T",
-  "containerElementId": "example/Types///PointingToDeclaration/",
+  "containerElementId": "example/Types",
   "isMarkedNullable": false,
   "annotations": []
 }
-fun extension(other: T): String [example/Types/extension/kotlin.String#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].returnType:
+fun extension(other: T): String [example/Types#extension#AdUaelOMfFo].returnType:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -96,21 +96,21 @@ fun extension(other: T): String [example/Types/extension/kotlin.String#TypeParam
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
+  "classLikeId": "kotlin/String",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-val value: T [example/Types/value/#/PointingToDeclaration/].type:
+val value: T [example/Types#value#ctE8McQtNZQ].type:
 {
   "kind": "typeParameter",
   "name": "T",
-  "containerElementId": "example/Types///PointingToDeclaration/",
+  "containerElementId": "example/Types",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-val function: (T) -> String [example/Types/function/#/PointingToDeclaration/].type:
+val function: (T) -> String [example/Types#function#ctE8McQtNZQ].type:
 {
   "kind": "functional",
   "returnType": {
@@ -121,7 +121,7 @@ val function: (T) -> String [example/Types/function/#/PointingToDeclaration/].ty
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -132,7 +132,7 @@ val function: (T) -> String [example/Types/function/#/PointingToDeclaration/].ty
       "type": {
         "kind": "typeParameter",
         "name": "T",
-        "containerElementId": "example/Types///PointingToDeclaration/",
+        "containerElementId": "example/Types",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -144,7 +144,7 @@ val function: (T) -> String [example/Types/function/#/PointingToDeclaration/].ty
   "annotations": []
 }
 
-val nullableFunction: ((T) -> String)? [example/Types/nullableFunction/#/PointingToDeclaration/].type:
+val nullableFunction: ((T) -> String)? [example/Types#nullableFunction#ctE8McQtNZQ].type:
 {
   "kind": "functional",
   "returnType": {
@@ -155,7 +155,7 @@ val nullableFunction: ((T) -> String)? [example/Types/nullableFunction/#/Pointin
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -166,7 +166,7 @@ val nullableFunction: ((T) -> String)? [example/Types/nullableFunction/#/Pointin
       "type": {
         "kind": "typeParameter",
         "name": "T",
-        "containerElementId": "example/Types///PointingToDeclaration/",
+        "containerElementId": "example/Types",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -178,7 +178,7 @@ val nullableFunction: ((T) -> String)? [example/Types/nullableFunction/#/Pointin
   "annotations": []
 }
 
-val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/PointingToDeclaration/].type:
+val extensionFunction: String.(T) -> Int [example/Types#extensionFunction#ctE8McQtNZQ].type:
 {
   "kind": "functional",
   "returnType": {
@@ -189,7 +189,7 @@ val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/Poin
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/Int///PointingToDeclaration/",
+    "classLikeId": "kotlin/Int",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -201,7 +201,7 @@ val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/Poin
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -211,7 +211,7 @@ val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/Poin
       "type": {
         "kind": "typeParameter",
         "name": "T",
-        "containerElementId": "example/Types///PointingToDeclaration/",
+        "containerElementId": "example/Types",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -223,7 +223,7 @@ val extensionFunction: String.(T) -> Int [example/Types/extensionFunction/#/Poin
   "annotations": []
 }
 
-val suspendFunction: suspend (T) -> Unit [example/Types/suspendFunction/#/PointingToDeclaration/].type:
+val suspendFunction: suspend (T) -> Unit [example/Types#suspendFunction#ctE8McQtNZQ].type:
 {
   "kind": "functional",
   "returnType": {
@@ -234,7 +234,7 @@ val suspendFunction: suspend (T) -> Unit [example/Types/suspendFunction/#/Pointi
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+    "classLikeId": "kotlin/Unit",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -245,7 +245,7 @@ val suspendFunction: suspend (T) -> Unit [example/Types/suspendFunction/#/Pointi
       "type": {
         "kind": "typeParameter",
         "name": "T",
-        "containerElementId": "example/Types///PointingToDeclaration/",
+        "containerElementId": "example/Types",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -257,7 +257,7 @@ val suspendFunction: suspend (T) -> Unit [example/Types/suspendFunction/#/Pointi
   "annotations": []
 }
 
-val namedParametersFunction: (value: T, Int, alias: Alias) -> String [example/Types/namedParametersFunction/#/PointingToDeclaration/].type:
+val namedParametersFunction: (value: T, Int, alias: Alias) -> String [example/Types#namedParametersFunction#ctE8McQtNZQ].type:
 {
   "kind": "functional",
   "returnType": {
@@ -268,7 +268,7 @@ val namedParametersFunction: (value: T, Int, alias: Alias) -> String [example/Ty
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -279,7 +279,7 @@ val namedParametersFunction: (value: T, Int, alias: Alias) -> String [example/Ty
       "type": {
         "kind": "typeParameter",
         "name": "T",
-        "containerElementId": "example/Types///PointingToDeclaration/",
+        "containerElementId": "example/Types",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -294,7 +294,7 @@ val namedParametersFunction: (value: T, Int, alias: Alias) -> String [example/Ty
             "typeArguments": []
           }
         ],
-        "classLikeId": "kotlin/Int///PointingToDeclaration/",
+        "classLikeId": "kotlin/Int",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -309,7 +309,7 @@ val namedParametersFunction: (value: T, Int, alias: Alias) -> String [example/Ty
             "typeArguments": []
           }
         ],
-        "classLikeId": "example/Alias///PointingToDeclaration/",
+        "classLikeId": "example/Alias",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -321,7 +321,7 @@ val namedParametersFunction: (value: T, Int, alias: Alias) -> String [example/Ty
   "annotations": []
 }
 
-val reflectFunction: KFunction1<T, String> [example/Types/reflectFunction/#/PointingToDeclaration/].type:
+val reflectFunction: KFunction1<T, String> [example/Types#reflectFunction#ctE8McQtNZQ].type:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -333,7 +333,7 @@ val reflectFunction: KFunction1<T, String> [example/Types/reflectFunction/#/Poin
           "type": {
             "kind": "typeParameter",
             "name": "T",
-            "containerElementId": "example/Types///PointingToDeclaration/",
+            "containerElementId": "example/Types",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -349,7 +349,7 @@ val reflectFunction: KFunction1<T, String> [example/Types/reflectFunction/#/Poin
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "classLikeId": "kotlin/String",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -358,12 +358,12 @@ val reflectFunction: KFunction1<T, String> [example/Types/reflectFunction/#/Poin
       ]
     }
   ],
-  "classLikeId": "kotlin.reflect/KFunction1///PointingToDeclaration/",
+  "classLikeId": "kotlin.reflect/KFunction1",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-val starProjectedFunction: Function1<*, String> [example/Types/starProjectedFunction/#/PointingToDeclaration/].type:
+val starProjectedFunction: Function1<*, String> [example/Types#starProjectedFunction#ctE8McQtNZQ].type:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -383,7 +383,7 @@ val starProjectedFunction: Function1<*, String> [example/Types/starProjectedFunc
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "classLikeId": "kotlin/String",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -392,12 +392,12 @@ val starProjectedFunction: Function1<*, String> [example/Types/starProjectedFunc
       ]
     }
   ],
-  "classLikeId": "kotlin/Function1///PointingToDeclaration/",
+  "classLikeId": "kotlin/Function1",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-class Types [example/Types///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+class Types [example/Types].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -406,12 +406,12 @@ class Types [example/Types///PointingToDeclaration/].typeParameters[0].upperBoun
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/CharSequence///PointingToDeclaration/",
+  "classLikeId": "kotlin/CharSequence",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-typealias Alias = String [example/Alias///PointingToDeclaration/].underlyingType:
+typealias Alias = String [example/Alias].underlyingType:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -420,12 +420,12 @@ typealias Alias = String [example/Alias///PointingToDeclaration/].underlyingType
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
+  "classLikeId": "kotlin/String",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-typealias FunctionalAlias = String.(text: String) -> Int [example/FunctionalAlias///PointingToDeclaration/].underlyingType:
+typealias FunctionalAlias = String.(text: String) -> Int [example/FunctionalAlias].underlyingType:
 {
   "kind": "functional",
   "returnType": {
@@ -436,7 +436,7 @@ typealias FunctionalAlias = String.(text: String) -> Int [example/FunctionalAlia
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/Int///PointingToDeclaration/",
+    "classLikeId": "kotlin/Int",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -448,7 +448,7 @@ typealias FunctionalAlias = String.(text: String) -> Int [example/FunctionalAlia
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -463,7 +463,7 @@ typealias FunctionalAlias = String.(text: String) -> Int [example/FunctionalAlia
             "typeArguments": []
           }
         ],
-        "classLikeId": "kotlin/String///PointingToDeclaration/",
+        "classLikeId": "kotlin/String",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -475,7 +475,7 @@ typealias FunctionalAlias = String.(text: String) -> Int [example/FunctionalAlia
   "annotations": []
 }
 
-typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAlias///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAlias].typeParameters[0].upperBounds[0]:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -484,11 +484,11 @@ typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAli
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+  "classLikeId": "kotlin/Any",
   "isMarkedNullable": true,
   "annotations": []
 }
-typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAlias///PointingToDeclaration/].underlyingType:
+typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAlias].underlyingType:
 {
   "kind": "functional",
   "returnType": {
@@ -499,7 +499,7 @@ typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAli
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/Int///PointingToDeclaration/",
+    "classLikeId": "kotlin/Int",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -511,7 +511,7 @@ typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAli
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -521,7 +521,7 @@ typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAli
       "type": {
         "kind": "typeParameter",
         "name": "T",
-        "containerElementId": "example/ParameterizedAlias///PointingToDeclaration/",
+        "containerElementId": "example/ParameterizedAlias",
         "isMarkedNullable": false,
         "annotations": []
       }
@@ -532,4 +532,3 @@ typealias ParameterizedAlias = String.(text: T) -> Int [example/ParameterizedAli
   "isMarkedNullable": false,
   "annotations": []
 }
-

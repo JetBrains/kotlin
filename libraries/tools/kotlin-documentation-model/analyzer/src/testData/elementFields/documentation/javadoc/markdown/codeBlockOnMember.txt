@@ -1,5 +1,5 @@
 fragment main
-fun method(): Unit [sample/Test/method/#/PointingToDeclaration/].documentation:
+fun method(): Unit [sample/Test#method#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ fun method(): Unit [sample/Test/method/#/PointingToDeclaration/].documentation:
   }
 ]
 
-var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+var field: Int [sample/Test#field#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
@@ -15,7 +15,7 @@ var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun nestedMethod(): Unit [sample/Test.Nested/nestedMethod/#/PointingToDeclaration/].documentation:
+fun nestedMethod(): Unit [sample/Test.Nested#nestedMethod#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",

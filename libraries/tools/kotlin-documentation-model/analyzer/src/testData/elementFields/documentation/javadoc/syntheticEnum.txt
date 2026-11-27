@@ -1,12 +1,12 @@
 fragment main
-fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
+fun values(): Array<Test> [sample/Test#values#jIdvB92_wHY].documentation:
 [
   {
     "kind": "html",
     "content": "Returns an array containing the constants of this enum\n type, in the order they're declared.  This method may be\n used to iterate over the constants."
   }
 ]
-fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].tags:
+fun values(): Array<Test> [sample/Test#values#jIdvB92_wHY].tags:
 [
   {
     "kind": "tag",
@@ -21,14 +21,14 @@ fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/
   }
 ]
 
-fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
+fun valueOf(value: String): Test [sample/Test#valueOf#CB-uEgm-Cpk].documentation:
 [
   {
     "kind": "html",
     "content": "Returns the enum constant of this type with the specified\n name.\n The string must match exactly an identifier used to declare\n an enum constant in this type.  (Extraneous whitespace\n characters are not permitted.)"
   }
 ]
-fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].tags:
+fun valueOf(value: String): Test [sample/Test#valueOf#CB-uEgm-Cpk].tags:
 [
   {
     "kind": "tag",
@@ -54,7 +54,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
   }
 ]
 
-enum class Test [sample/Test///PointingToDeclaration/].documentation:
+enum class Test [sample/Test].documentation:
 [
   {
     "kind": "html",

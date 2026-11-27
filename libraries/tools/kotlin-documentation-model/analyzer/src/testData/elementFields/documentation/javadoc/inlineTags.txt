@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+constructor() [sample/Test##skRkTaxiOaI].documentation:
 [
   {
     "kind": "html",
@@ -100,7 +100,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "content": "."
   }
 ]
-constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
+constructor() [sample/Test##skRkTaxiOaI].tags:
 [
   {
     "kind": "tag",
@@ -126,28 +126,28 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].typeParameters[0].documentation:
+fun m(p: Int): R! [sample/Test#m#SVcVFZmZdDo].typeParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "the result type"
   }
 ]
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+fun m(p: Int): R! [sample/Test#m#SVcVFZmZdDo].valueParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "the parameter"
   }
 ]
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].documentation:
+fun m(p: Int): R! [sample/Test#m#SVcVFZmZdDo].documentation:
 [
   {
     "kind": "html",
     "content": "Method with a type parameter."
   }
 ]
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].tags:
+fun m(p: Int): R! [sample/Test#m#SVcVFZmZdDo].tags:
 [
   {
     "kind": "tag",
@@ -195,7 +195,7 @@ fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].tags:
   }
 ]
 
-val CONST: Int [sample/Test/CONST/#/companion/PointingToDeclaration/].documentation:
+val CONST: Int [sample/Test#CONST#IfqD6rn7vBU].documentation:
 [
   {
     "kind": "html",
@@ -203,14 +203,14 @@ val CONST: Int [sample/Test/CONST/#/companion/PointingToDeclaration/].documentat
   }
 ]
 
-class Test [sample/Test///PointingToDeclaration/].typeParameters[0].documentation:
+class Test [sample/Test].typeParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "type parameter doc"
   }
 ]
-class Test [sample/Test///PointingToDeclaration/].documentation:
+class Test [sample/Test].documentation:
 [
   {
     "kind": "html",
@@ -311,7 +311,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "content": "."
   }
 ]
-class Test [sample/Test///PointingToDeclaration/].tags:
+class Test [sample/Test].tags:
 [
   {
     "kind": "tag",

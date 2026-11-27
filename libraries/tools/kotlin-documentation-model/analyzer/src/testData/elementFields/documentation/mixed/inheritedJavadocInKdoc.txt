@@ -1,5 +1,5 @@
 fragment main
-fun foo(): Unit [sample/KotlinImpl/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/KotlinImpl#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -7,7 +7,7 @@ fun foo(): Unit [sample/KotlinImpl/foo/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun foo(): Unit [sample/JavaBase/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/JavaBase#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",

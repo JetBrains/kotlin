@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/ParentInKotlin/ParentInKotlin/#/PointingToDeclaration/].documentation:
+constructor() [sample/ParentInKotlin##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/ParentInKotlin/ParentInKotlin/#/PointingToDeclaration/].do
   }
 ]
 
-fun parentFun(): Unit [sample/ParentInKotlin/parentFun/#/PointingToDeclaration/].documentation:
+fun parentFun(): Unit [sample/ParentInKotlin#parentFun#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -32,7 +32,7 @@ fun parentFun(): Unit [sample/ParentInKotlin/parentFun/#/PointingToDeclaration/]
   }
 ]
 
-class ParentInKotlin [sample/ParentInKotlin///PointingToDeclaration/].documentation:
+class ParentInKotlin [sample/ParentInKotlin].documentation:
 [
   {
     "kind": "markdown",
@@ -40,7 +40,7 @@ class ParentInKotlin [sample/ParentInKotlin///PointingToDeclaration/].documentat
   }
 ]
 
-fun parentFun(): Unit [sample/ChildInJava/parentFun/#/PointingToDeclaration/].documentation:
+fun parentFun(): Unit [sample/ChildInJava#parentFun#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "tag",

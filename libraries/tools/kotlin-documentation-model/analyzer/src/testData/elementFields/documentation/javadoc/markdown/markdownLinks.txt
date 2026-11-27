@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+constructor() [sample/Test##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -138,7 +138,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     ]
   }
 ]
-constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
+constructor() [sample/Test##KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -158,21 +158,21 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].typeParameters[0].documentation:
+fun m(p: Int): R! [sample/Test#m#SVcVFZmZdDo].typeParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the result type"
   }
 ]
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+fun m(p: Int): R! [sample/Test#m#SVcVFZmZdDo].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the parameter"
   }
 ]
-fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].documentation:
+fun m(p: Int): R! [sample/Test#m#SVcVFZmZdDo].documentation:
 [
   {
     "kind": "markdown",
@@ -180,7 +180,7 @@ fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].documentation:
   }
 ]
 
-var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+var field: Int [sample/Test#field#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
@@ -193,7 +193,7 @@ var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Test [sample/Test///PointingToDeclaration/].documentation:
+class Test [sample/Test].documentation:
 [
   {
     "kind": "markdown",
@@ -332,7 +332,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     ]
   }
 ]
-class Test [sample/Test///PointingToDeclaration/].tags:
+class Test [sample/Test].tags:
 [
   {
     "kind": "tag",

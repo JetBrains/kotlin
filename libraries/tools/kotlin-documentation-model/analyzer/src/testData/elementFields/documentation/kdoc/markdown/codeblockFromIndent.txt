@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/CodeBlockFromIndent/CodeBlockFromIndent/#/PointingToDeclaration/].documentation:
+constructor() [sample/CodeBlockFromIndent##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/CodeBlockFromIndent/CodeBlockFromIndent/#/PointingToDeclar
   }
 ]
 
-class CodeBlockFromIndent [sample/CodeBlockFromIndent///PointingToDeclaration/].documentation:
+class CodeBlockFromIndent [sample/CodeBlockFromIndent].documentation:
 [
   {
     "kind": "markdown",

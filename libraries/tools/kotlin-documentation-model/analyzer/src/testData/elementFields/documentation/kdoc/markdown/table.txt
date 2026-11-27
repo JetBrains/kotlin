@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Table/Table/#/PointingToDeclaration/].documentation:
+constructor() [sample/Table##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/Table/Table/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Table [sample/Table///PointingToDeclaration/].documentation:
+class Table [sample/Table].documentation:
 [
   {
     "kind": "markdown",

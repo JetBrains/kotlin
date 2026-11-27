@@ -4,7 +4,7 @@
     {
       "name": "main",
       "elements": {
-        "example/Transformer/convert/#T#R/PointingToDeclaration/": {
+        "example/Transformer#convert#E4M-CFCxlLE": {
           "kind": "function",
           "name": "convert",
           "isCompanion": false,
@@ -20,14 +20,14 @@
             "lowerBound": {
               "kind": "typeParameter",
               "name": "R",
-              "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+              "containerElementId": "example/Transformer#convert#E4M-CFCxlLE",
               "isMarkedNullable": false,
               "annotations": []
             },
             "upperBound": {
               "kind": "typeParameter",
               "name": "R",
-              "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+              "containerElementId": "example/Transformer#convert#E4M-CFCxlLE",
               "isMarkedNullable": true,
               "annotations": []
             }
@@ -47,7 +47,7 @@
                         "typeArguments": []
                       }
                     ],
-                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "classLikeId": "kotlin/Any",
                     "isMarkedNullable": false,
                     "annotations": []
                   },
@@ -59,7 +59,7 @@
                         "typeArguments": []
                       }
                     ],
-                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "classLikeId": "kotlin/Any",
                     "isMarkedNullable": true,
                     "annotations": []
                   }
@@ -78,14 +78,14 @@
                 "lowerBound": {
                   "kind": "typeParameter",
                   "name": "T",
-                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "containerElementId": "example/Transformer",
                   "isMarkedNullable": false,
                   "annotations": []
                 },
                 "upperBound": {
                   "kind": "typeParameter",
                   "name": "T",
-                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "containerElementId": "example/Transformer",
                   "isMarkedNullable": true,
                   "annotations": []
                 }
@@ -104,14 +104,14 @@
                 "lowerBound": {
                   "kind": "typeParameter",
                   "name": "R",
-                  "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+                  "containerElementId": "example/Transformer#convert#E4M-CFCxlLE",
                   "isMarkedNullable": false,
                   "annotations": []
                 },
                 "upperBound": {
                   "kind": "typeParameter",
                   "name": "R",
-                  "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+                  "containerElementId": "example/Transformer#convert#E4M-CFCxlLE",
                   "isMarkedNullable": true,
                   "annotations": []
                 }
@@ -133,7 +133,7 @@
           "throws": [],
           "annotations": []
         },
-        "example/Transformer/transform/#T/PointingToDeclaration/": {
+        "example/Transformer#transform#CeXHNJTbLxc": {
           "kind": "function",
           "name": "transform",
           "isCompanion": false,
@@ -149,14 +149,14 @@
             "lowerBound": {
               "kind": "typeParameter",
               "name": "T",
-              "containerElementId": "example/Transformer///PointingToDeclaration/",
+              "containerElementId": "example/Transformer",
               "isMarkedNullable": false,
               "annotations": []
             },
             "upperBound": {
               "kind": "typeParameter",
               "name": "T",
-              "containerElementId": "example/Transformer///PointingToDeclaration/",
+              "containerElementId": "example/Transformer",
               "isMarkedNullable": true,
               "annotations": []
             }
@@ -171,14 +171,14 @@
                 "lowerBound": {
                   "kind": "typeParameter",
                   "name": "T",
-                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "containerElementId": "example/Transformer",
                   "isMarkedNullable": false,
                   "annotations": []
                 },
                 "upperBound": {
                   "kind": "typeParameter",
                   "name": "T",
-                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "containerElementId": "example/Transformer",
                   "isMarkedNullable": true,
                   "annotations": []
                 }
@@ -200,7 +200,7 @@
           "throws": [],
           "annotations": []
         },
-        "example/Transformer///PointingToDeclaration/": {
+        "example/Transformer": {
           "kind": "class",
           "name": "Transformer",
           "classKind": "INTERFACE",
@@ -227,7 +227,7 @@
                         "typeArguments": []
                       }
                     ],
-                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "classLikeId": "kotlin/Any",
                     "isMarkedNullable": false,
                     "annotations": []
                   },
@@ -239,7 +239,7 @@
                         "typeArguments": []
                       }
                     ],
-                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "classLikeId": "kotlin/Any",
                     "isMarkedNullable": true,
                     "annotations": []
                   }
@@ -251,8 +251,8 @@
           ],
           "superTypes": [],
           "declarations": [
-            "example/Transformer/convert/#T#R/PointingToDeclaration/",
-            "example/Transformer/transform/#T/PointingToDeclaration/"
+            "example/Transformer#convert#E4M-CFCxlLE",
+            "example/Transformer#transform#CeXHNJTbLxc"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -260,19 +260,19 @@
           "deprecated": null,
           "annotations": []
         },
-        "example////PointingToDeclaration/": {
+        "example": {
           "kind": "package",
           "name": "example",
           "declarations": [
-            "example/Transformer///PointingToDeclaration/"
+            "example/Transformer"
           ],
           "annotations": []
         },
-        "////PointingToDeclaration/": {
+        "#module": {
           "kind": "module",
           "name": "Transformer",
           "packages": [
-            "example////PointingToDeclaration/"
+            "example"
           ],
           "annotations": []
         }

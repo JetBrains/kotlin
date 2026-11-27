@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/VariousLinks/VariousLinks/#/PointingToDeclaration/].documentation:
+constructor() [sample/VariousLinks##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/VariousLinks/VariousLinks/#/PointingToDeclaration/].docume
   }
 ]
 
-class VariousLinks [sample/VariousLinks///PointingToDeclaration/].documentation:
+class VariousLinks [sample/VariousLinks].documentation:
 [
   {
     "kind": "markdown",

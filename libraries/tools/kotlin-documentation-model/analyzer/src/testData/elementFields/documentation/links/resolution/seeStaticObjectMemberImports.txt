@@ -1,5 +1,5 @@
 fragment main
-fun foo(): Unit [com.example//foo/#/PointingToDeclaration/].tags:
+fun foo(): Unit [com.example#foo#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",

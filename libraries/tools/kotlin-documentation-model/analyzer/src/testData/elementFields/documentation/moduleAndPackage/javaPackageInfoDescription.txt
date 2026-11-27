@@ -1,5 +1,5 @@
 fragment main
-package sample [sample////PointingToDeclaration/].documentation:
+package sample [sample].documentation:
 [
   {
     "kind": "html",

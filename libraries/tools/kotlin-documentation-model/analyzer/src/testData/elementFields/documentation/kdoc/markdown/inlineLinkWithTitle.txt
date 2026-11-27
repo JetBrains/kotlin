@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/InlineLinkWithTitle/InlineLinkWithTitle/#/PointingToDeclaration/].documentation:
+constructor() [sample/InlineLinkWithTitle##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/InlineLinkWithTitle/InlineLinkWithTitle/#/PointingToDeclar
   }
 ]
 
-class InlineLinkWithTitle [sample/InlineLinkWithTitle///PointingToDeclaration/].documentation:
+class InlineLinkWithTitle [sample/InlineLinkWithTitle].documentation:
 [
   {
     "kind": "markdown",

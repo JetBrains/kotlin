@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/HtmlComments/HtmlComments/#/PointingToDeclaration/].documentation:
+constructor() [sample/HtmlComments##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/HtmlComments/HtmlComments/#/PointingToDeclaration/].docume
   }
 ]
 
-class HtmlComments [sample/HtmlComments///PointingToDeclaration/].documentation:
+class HtmlComments [sample/HtmlComments].documentation:
 [
   {
     "kind": "markdown",

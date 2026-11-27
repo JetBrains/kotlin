@@ -1,5 +1,5 @@
 fragment main
-constructor() [java/Foo/Foo/#/PointingToDeclaration/].tags:
+constructor() [java/Foo##KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -8,7 +8,7 @@ constructor() [java/Foo/Foo/#/PointingToDeclaration/].tags:
   }
 ]
 
-class Foo [java/Foo///PointingToDeclaration/].tags:
+class Foo [java/Foo].tags:
 [
   {
     "kind": "tag",

@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/OrderedListBeginningFromOtherNumber/OrderedListBeginningFromOtherNumber/#/PointingToDeclaration/].documentation:
+constructor() [sample/OrderedListBeginningFromOtherNumber##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/OrderedListBeginningFromOtherNumber/OrderedListBeginningFr
   }
 ]
 
-class OrderedListBeginningFromOtherNumber [sample/OrderedListBeginningFromOtherNumber///PointingToDeclaration/].documentation:
+class OrderedListBeginningFromOtherNumber [sample/OrderedListBeginningFromOtherNumber].documentation:
 [
   {
     "kind": "markdown",

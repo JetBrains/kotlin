@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Date2/Date2/#/PointingToDeclaration/].tags:
+constructor() [sample/Date2##KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -36,7 +36,7 @@ constructor() [sample/Date2/Date2/#/PointingToDeclaration/].tags:
   }
 ]
 
-class Date2 [sample/Date2///PointingToDeclaration/].tags:
+class Date2 [sample/Date2].tags:
 [
   {
     "kind": "tag",

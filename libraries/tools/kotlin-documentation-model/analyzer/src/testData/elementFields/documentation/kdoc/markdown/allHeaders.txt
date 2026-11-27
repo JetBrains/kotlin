@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/AllHeaders/AllHeaders/#/PointingToDeclaration/].documentation:
+constructor() [sample/AllHeaders##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/AllHeaders/AllHeaders/#/PointingToDeclaration/].documentat
   }
 ]
 
-class AllHeaders [sample/AllHeaders///PointingToDeclaration/].documentation:
+class AllHeaders [sample/AllHeaders].documentation:
 [
   {
     "kind": "markdown",

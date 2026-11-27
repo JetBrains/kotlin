@@ -1,5 +1,5 @@
 fragment main
-package org.jetbrains.dokka.pckg.docs.test [org.jetbrains.dokka.pckg.docs.test////PointingToDeclaration/].documentation:
+package org.jetbrains.dokka.pckg.docs.test [org.jetbrains.dokka.pckg.docs.test].documentation:
 [
   {
     "kind": "markdown",

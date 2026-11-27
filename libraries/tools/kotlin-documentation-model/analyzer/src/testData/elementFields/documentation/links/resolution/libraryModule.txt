@@ -1,5 +1,5 @@
 fragment main
-fun f(): Int [sample//f/#/PointingToDeclaration/].documentation:
+fun f(): Int [sample#f#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",

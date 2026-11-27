@@ -1,5 +1,5 @@
 fragment main
-fun sampleFunction(): Int [sample//sampleFunction/#/PointingToDeclaration/].documentation:
+fun sampleFunction(): Int [sample#sampleFunction#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,14 +7,14 @@ fun sampleFunction(): Int [sample//sampleFunction/#/PointingToDeclaration/].docu
   }
 ]
 
-fun documented(): Unit [sample//documented/#/PointingToDeclaration/].documentation:
+fun documented(): Unit [sample#documented#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
     "content": "A declaration with metadata tags.\n\n"
   }
 ]
-fun documented(): Unit [sample//documented/#/PointingToDeclaration/].tags:
+fun documented(): Unit [sample#documented#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",

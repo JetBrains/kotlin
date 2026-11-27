@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/ImageWithNewline/ImageWithNewline/#/PointingToDeclaration/].documentation:
+constructor() [sample/ImageWithNewline##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/ImageWithNewline/ImageWithNewline/#/PointingToDeclaration/
   }
 ]
 
-class ImageWithNewline [sample/ImageWithNewline///PointingToDeclaration/].documentation:
+class ImageWithNewline [sample/ImageWithNewline].documentation:
 [
   {
     "kind": "markdown",

@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/BlockquoteNestedWithFancyText/BlockquoteNestedWithFancyText/#/PointingToDeclaration/].documentation:
+constructor() [sample/BlockquoteNestedWithFancyText##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/BlockquoteNestedWithFancyText/BlockquoteNestedWithFancyTex
   }
 ]
 
-class BlockquoteNestedWithFancyText [sample/BlockquoteNestedWithFancyText///PointingToDeclaration/].documentation:
+class BlockquoteNestedWithFancyText [sample/BlockquoteNestedWithFancyText].documentation:
 [
   {
     "kind": "markdown",

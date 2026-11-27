@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/CodeWithBackticks/CodeWithBackticks/#/PointingToDeclaration/].documentation:
+constructor() [sample/CodeWithBackticks##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/CodeWithBackticks/CodeWithBackticks/#/PointingToDeclaratio
   }
 ]
 
-class CodeWithBackticks [sample/CodeWithBackticks///PointingToDeclaration/].documentation:
+class CodeWithBackticks [sample/CodeWithBackticks].documentation:
 [
   {
     "kind": "markdown",

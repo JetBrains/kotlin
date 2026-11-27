@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/StrongNewLineStrong/StrongNewLineStrong/#/PointingToDeclaration/].documentation:
+constructor() [sample/StrongNewLineStrong##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/StrongNewLineStrong/StrongNewLineStrong/#/PointingToDeclar
   }
 ]
 
-class StrongNewLineStrong [sample/StrongNewLineStrong///PointingToDeclaration/].documentation:
+class StrongNewLineStrong [sample/StrongNewLineStrong].documentation:
 [
   {
     "kind": "markdown",

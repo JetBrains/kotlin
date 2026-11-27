@@ -1,7 +1,7 @@
 fragment commonMain
 fragment jvmAndJsMain
 fragment jvmMain
-package example [example////PointingToDeclaration/].documentation:
+package example [example].documentation:
 [
   {
     "kind": "markdown",
@@ -9,7 +9,7 @@ package example [example////PointingToDeclaration/].documentation:
   }
 ]
 
-module includeModuleAndPackageDocumentation [////PointingToDeclaration/].documentation:
+module includeModuleAndPackageDocumentation [#module].documentation:
 [
   {
     "kind": "markdown",
@@ -18,7 +18,7 @@ module includeModuleAndPackageDocumentation [////PointingToDeclaration/].documen
 ]
 
 fragment jsMain
-package greeter [greeter////PointingToDeclaration/].documentation:
+package greeter [greeter].documentation:
 [
   {
     "kind": "markdown",
@@ -26,7 +26,7 @@ package greeter [greeter////PointingToDeclaration/].documentation:
   }
 ]
 
-module includeModuleAndPackageDocumentation [////PointingToDeclaration/].documentation:
+module includeModuleAndPackageDocumentation [#module].documentation:
 [
   {
     "kind": "markdown",

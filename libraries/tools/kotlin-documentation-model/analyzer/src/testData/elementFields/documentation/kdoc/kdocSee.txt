@@ -1,12 +1,12 @@
 fragment main
-fun seeAlso(): Unit [sample//seeAlso/#/PointingToDeclaration/].documentation:
+fun seeAlso(): Unit [sample#seeAlso#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
     "content": "A function with see-also links.\n\n"
   }
 ]
-fun seeAlso(): Unit [sample//seeAlso/#/PointingToDeclaration/].tags:
+fun seeAlso(): Unit [sample#seeAlso#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -20,14 +20,14 @@ fun seeAlso(): Unit [sample//seeAlso/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun getTarget(): Target [sample//getTarget/#/PointingToDeclaration/].documentation:
+val target: Target [sample#target#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
     "content": "A property with a see-also link.\n\n"
   }
 ]
-fun getTarget(): Target [sample//getTarget/#/PointingToDeclaration/].tags:
+val target: Target [sample#target#ctE8McQtNZQ].tags:
 [
   {
     "kind": "tag",
@@ -36,23 +36,7 @@ fun getTarget(): Target [sample//getTarget/#/PointingToDeclaration/].tags:
   }
 ]
 
-val target: Target [sample//target/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "A property with a see-also link.\n\n"
-  }
-]
-val target: Target [sample//target/#/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "see",
-    "subject": "sample/Target"
-  }
-]
-
-constructor() [sample/Target/Target/#/PointingToDeclaration/].documentation:
+constructor() [sample/Target##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -60,7 +44,7 @@ constructor() [sample/Target/Target/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Target [sample/Target///PointingToDeclaration/].documentation:
+class Target [sample/Target].documentation:
 [
   {
     "kind": "markdown",

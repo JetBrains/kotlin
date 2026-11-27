@@ -1,5 +1,5 @@
 fragment main
-fun bar(): Unit [sample/Impl/bar/#/PointingToDeclaration/].documentation:
+fun bar(): Unit [sample/Impl#bar#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ fun bar(): Unit [sample/Impl/bar/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun foo(): Unit [sample/Impl/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/Impl#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -15,7 +15,7 @@ fun foo(): Unit [sample/Impl/foo/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun baz(): Unit [sample/Impl/baz/#/PointingToDeclaration/].documentation:
+fun baz(): Unit [sample/Impl#baz#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -23,7 +23,7 @@ fun baz(): Unit [sample/Impl/baz/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun bar(): Unit [sample/KotlinBase/bar/#/PointingToDeclaration/].documentation:
+fun bar(): Unit [sample/KotlinBase#bar#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -31,7 +31,7 @@ fun bar(): Unit [sample/KotlinBase/bar/#/PointingToDeclaration/].documentation:
   }
 ]
 
-interface KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
+interface KotlinBase [sample/KotlinBase].documentation:
 [
   {
     "kind": "markdown",
@@ -39,7 +39,7 @@ interface KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
   }
 ]
 
-constructor() [sample/Middle/Middle/#/PointingToDeclaration/].documentation:
+constructor() [sample/Middle##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -47,7 +47,7 @@ constructor() [sample/Middle/Middle/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun bar(): Unit [sample/Middle/bar/#/PointingToDeclaration/].documentation:
+fun bar(): Unit [sample/Middle#bar#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -55,7 +55,7 @@ fun bar(): Unit [sample/Middle/bar/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun baz(): Unit [sample/Middle/baz/#/PointingToDeclaration/].documentation:
+fun baz(): Unit [sample/Middle#baz#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -63,7 +63,7 @@ fun baz(): Unit [sample/Middle/baz/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Middle [sample/Middle///PointingToDeclaration/].documentation:
+class Middle [sample/Middle].documentation:
 [
   {
     "kind": "markdown",
@@ -71,7 +71,7 @@ class Middle [sample/Middle///PointingToDeclaration/].documentation:
   }
 ]
 
-fun foo(): Unit [sample/JavaBase/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/JavaBase#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",

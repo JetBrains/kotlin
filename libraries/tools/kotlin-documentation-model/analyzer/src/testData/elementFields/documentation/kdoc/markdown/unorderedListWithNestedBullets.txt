@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/UnorderedListWithNestedBullets/UnorderedListWithNestedBullets/#/PointingToDeclaration/].documentation:
+constructor() [sample/UnorderedListWithNestedBullets##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/UnorderedListWithNestedBullets/UnorderedListWithNestedBull
   }
 ]
 
-class UnorderedListWithNestedBullets [sample/UnorderedListWithNestedBullets///PointingToDeclaration/].documentation:
+class UnorderedListWithNestedBullets [sample/UnorderedListWithNestedBullets].documentation:
 [
   {
     "kind": "markdown",

@@ -1,8 +1,8 @@
 fragment main
-fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].typeParameters[0].annotations:
+fun annotatedTypeParameters(value: T, other: U): Unit [sample#annotatedTypeParameters#4I-YinfFwYM].typeParameters[0].annotations:
 [
   {
-    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
+    "classLikeId": "sample/TypeParameterLabel",
     "arguments": {
       "text": {
         "kind": "const",
@@ -17,16 +17,16 @@ fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypePara
     }
   }
 ]
-fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].typeParameters[1].annotations:
+fun annotatedTypeParameters(value: T, other: U): Unit [sample#annotatedTypeParameters#4I-YinfFwYM].typeParameters[1].annotations:
 []
-fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].valueParameters[0].annotations:
+fun annotatedTypeParameters(value: T, other: U): Unit [sample#annotatedTypeParameters#4I-YinfFwYM].valueParameters[0].annotations:
 []
-fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].valueParameters[1].annotations:
+fun annotatedTypeParameters(value: T, other: U): Unit [sample#annotatedTypeParameters#4I-YinfFwYM].valueParameters[1].annotations:
 []
-fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypeParameters/#TypeParam(bounds=[kotlin.Any?])#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].annotations:
+fun annotatedTypeParameters(value: T, other: U): Unit [sample#annotatedTypeParameters#4I-YinfFwYM].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -42,10 +42,10 @@ fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypePara
   }
 ]
 
-fun annotatedReceiver(): Unit [sample//annotatedReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiver.annotations:
+fun annotatedReceiver(): Unit [sample#annotatedReceiver#QtNBXYb2PnE].extensionReceiver.annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -60,13 +60,13 @@ fun annotatedReceiver(): Unit [sample//annotatedReceiver/kotlin.String#/Pointing
     }
   }
 ]
-fun annotatedReceiver(): Unit [sample//annotatedReceiver/kotlin.String#/PointingToDeclaration/].annotations:
+fun annotatedReceiver(): Unit [sample#annotatedReceiver#QtNBXYb2PnE].annotations:
 []
 
-fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int##/PointingToDeclaration/].contextParameters[0].annotations:
+fun annotatedContext(): Unit [sample#annotatedContext#oLslH_gzQ2Q].contextParameters[0].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -81,18 +81,18 @@ fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int#
     }
   }
 ]
-fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int##/PointingToDeclaration/].contextParameters[1].annotations:
+fun annotatedContext(): Unit [sample#annotatedContext#oLslH_gzQ2Q].contextParameters[1].annotations:
 []
-fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int##/PointingToDeclaration/].annotations:
-[]
-
-fun plain(): Unit [sample//plain/#/PointingToDeclaration/].annotations:
+fun annotatedContext(): Unit [sample#annotatedContext#oLslH_gzQ2Q].annotations:
 []
 
-val annotatedPropertyReceiver: Int [sample//annotatedPropertyReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiver.annotations:
+fun plain(): Unit [sample#plain#KK4ERoLQuv0].annotations:
+[]
+
+val annotatedPropertyReceiver: Int [sample#annotatedPropertyReceiver#WSmK5ikHlMg].extensionReceiver.annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -107,13 +107,13 @@ val annotatedPropertyReceiver: Int [sample//annotatedPropertyReceiver/kotlin.Str
     }
   }
 ]
-val annotatedPropertyReceiver: Int [sample//annotatedPropertyReceiver/kotlin.String#/PointingToDeclaration/].annotations:
+val annotatedPropertyReceiver: Int [sample#annotatedPropertyReceiver#WSmK5ikHlMg].annotations:
 []
 
-val annotatedPropertyContext: Int [sample//annotatedPropertyContext/kotlin.String##/PointingToDeclaration/].contextParameters[0].annotations:
+val annotatedPropertyContext: Int [sample#annotatedPropertyContext#JXVEV-IR234].contextParameters[0].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -128,29 +128,29 @@ val annotatedPropertyContext: Int [sample//annotatedPropertyContext/kotlin.Strin
     }
   }
 ]
-val annotatedPropertyContext: Int [sample//annotatedPropertyContext/kotlin.String##/PointingToDeclaration/].annotations:
+val annotatedPropertyContext: Int [sample#annotatedPropertyContext#JXVEV-IR234].annotations:
 []
 
-constructor(text: String, number: Int) [sample/Label/Label/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].annotations:
+constructor(text: String, number: Int) [sample/Label##BkAGU63BPB0].valueParameters[0].annotations:
 []
-constructor(text: String, number: Int) [sample/Label/Label/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].annotations:
+constructor(text: String, number: Int) [sample/Label##BkAGU63BPB0].valueParameters[1].annotations:
 []
-constructor(text: String, number: Int) [sample/Label/Label/#kotlin.String#kotlin.Int/PointingToDeclaration/].annotations:
-[]
-
-val text: String [sample/Label/text/#/PointingToDeclaration/].annotations:
+constructor(text: String, number: Int) [sample/Label##BkAGU63BPB0].annotations:
 []
 
-val number: Int [sample/Label/number/#/PointingToDeclaration/].annotations:
+val text: String [sample/Label#text#ctE8McQtNZQ].annotations:
 []
 
-annotation class Label [sample/Label///PointingToDeclaration/].annotations:
+val number: Int [sample/Label#number#ctE8McQtNZQ].annotations:
 []
 
-constructor() [sample/Annotated/Annotated/#/PointingToDeclaration/].annotations:
+annotation class Label [sample/Label].annotations:
+[]
+
+constructor() [sample/Annotated##KK4ERoLQuv0].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -166,10 +166,10 @@ constructor() [sample/Annotated/Annotated/#/PointingToDeclaration/].annotations:
   }
 ]
 
-constructor(value: String) [sample/Annotated/Annotated/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
+constructor(value: String) [sample/Annotated##P7n-P2YFLsg].valueParameters[0].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -184,13 +184,13 @@ constructor(value: String) [sample/Annotated/Annotated/#kotlin.String/PointingTo
     }
   }
 ]
-constructor(value: String) [sample/Annotated/Annotated/#kotlin.String/PointingToDeclaration/].annotations:
+constructor(value: String) [sample/Annotated##P7n-P2YFLsg].annotations:
 []
 
-fun annotated(): Unit [sample/Annotated/annotated/#/PointingToDeclaration/].annotations:
+fun annotated(): Unit [sample/Annotated#annotated#KK4ERoLQuv0].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -216,10 +216,10 @@ fun annotated(): Unit [sample/Annotated/annotated/#/PointingToDeclaration/].anno
   }
 ]
 
-fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[0].annotations:
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated#annotatedParameters#mxtyHzqDUO8].valueParameters[0].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -234,12 +234,12 @@ fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sampl
     }
   }
 ]
-fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[1].annotations:
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated#annotatedParameters#mxtyHzqDUO8].valueParameters[1].annotations:
 []
-fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[2].annotations:
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated#annotatedParameters#mxtyHzqDUO8].valueParameters[2].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -264,16 +264,16 @@ fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sampl
     }
   }
 ]
-fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated/annotatedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].annotations:
+fun annotatedParameters(first: String, second: Int, third: Boolean): Unit [sample/Annotated#annotatedParameters#mxtyHzqDUO8].annotations:
 []
 
-fun plain(): Unit [sample/Annotated/plain/#/PointingToDeclaration/].annotations:
+fun plain(): Unit [sample/Annotated#plain#KK4ERoLQuv0].annotations:
 []
 
-val property: String [sample/Annotated/property/#/PointingToDeclaration/].annotations:
+val property: String [sample/Annotated#property#ctE8McQtNZQ].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -289,53 +289,13 @@ val property: String [sample/Annotated/property/#/PointingToDeclaration/].annota
   }
 ]
 
-fun getAccessors(): String [sample/Annotated/getAccessors/#/PointingToDeclaration/].annotations:
-[
-  {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
-    "arguments": {
-      "text": {
-        "kind": "const",
-        "expression": {
-          "value": {
-            "kind": "string",
-            "value": "getter"
-          },
-          "expression": null
-        }
-      }
-    }
-  }
-]
-
-fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
-[]
-fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.String/PointingToDeclaration/].annotations:
-[
-  {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
-    "arguments": {
-      "text": {
-        "kind": "const",
-        "expression": {
-          "value": {
-            "kind": "string",
-            "value": "setter"
-          },
-          "expression": null
-        }
-      }
-    }
-  }
-]
-
-var accessors: String [sample/Annotated/accessors/#/PointingToDeclaration/].annotations:
+var accessors: String [sample/Annotated#accessors#ctE8McQtNZQ].annotations:
 []
 
-class Annotated [sample/Annotated///PointingToDeclaration/].annotations:
+class Annotated [sample/Annotated].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -351,25 +311,25 @@ class Annotated [sample/Annotated///PointingToDeclaration/].annotations:
   }
 ]
 
-constructor(text: String) [sample/TypeParameterLabel/TypeParameterLabel/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
+constructor(text: String) [sample/TypeParameterLabel##P7n-P2YFLsg].valueParameters[0].annotations:
 []
-constructor(text: String) [sample/TypeParameterLabel/TypeParameterLabel/#kotlin.String/PointingToDeclaration/].annotations:
-[]
-
-val text: String [sample/TypeParameterLabel/text/#/PointingToDeclaration/].annotations:
+constructor(text: String) [sample/TypeParameterLabel##P7n-P2YFLsg].annotations:
 []
 
-annotation class TypeParameterLabel [sample/TypeParameterLabel///PointingToDeclaration/].annotations:
+val text: String [sample/TypeParameterLabel#text#ctE8McQtNZQ].annotations:
+[]
+
+annotation class TypeParameterLabel [sample/TypeParameterLabel].annotations:
 [
   {
-    "classLikeId": "kotlin.annotation/Target///PointingToDeclaration/",
+    "classLikeId": "kotlin.annotation/Target",
     "arguments": {
       "allowedTargets": {
         "kind": "array",
         "elements": [
           {
             "kind": "enumEntry",
-            "enumEntryId": "kotlin.annotation/AnnotationTarget.TYPE_PARAMETER///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}"
+            "enumEntryId": "kotlin.annotation/AnnotationTarget#TYPE_PARAMETER#CDaqKadASEI"
           }
         ]
       }
@@ -377,13 +337,13 @@ annotation class TypeParameterLabel [sample/TypeParameterLabel///PointingToDecla
   }
 ]
 
-constructor() [sample/AnnotatedTypeParameters/AnnotatedTypeParameters/#/PointingToDeclaration/].annotations:
+constructor() [sample/AnnotatedTypeParameters##Fmzj7F1uZgQ].annotations:
 []
 
-class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclaration/].typeParameters[0].annotations:
+class AnnotatedTypeParameters [sample/AnnotatedTypeParameters].typeParameters[0].annotations:
 [
   {
-    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
+    "classLikeId": "sample/TypeParameterLabel",
     "arguments": {
       "text": {
         "kind": "const",
@@ -398,93 +358,93 @@ class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclar
     }
   }
 ]
-class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclaration/].typeParameters[1].annotations:
+class AnnotatedTypeParameters [sample/AnnotatedTypeParameters].typeParameters[1].annotations:
 []
-class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclaration/].annotations:
+class AnnotatedTypeParameters [sample/AnnotatedTypeParameters].annotations:
 []
 
-constructor(value: String) [sample/PackageLabel/PackageLabel/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
+constructor(value: String) [sample/PackageLabel##P7n-P2YFLsg].valueParameters[0].annotations:
 []
-constructor(value: String) [sample/PackageLabel/PackageLabel/#kotlin.String/PointingToDeclaration/].annotations:
+constructor(value: String) [sample/PackageLabel##P7n-P2YFLsg].annotations:
 [
   {
-    "classLikeId": "java.lang.annotation/Documented///PointingToDeclaration/",
+    "classLikeId": "java.lang.annotation/Documented",
     "arguments": {}
   },
   {
-    "classLikeId": "java.lang.annotation/Target///PointingToDeclaration/",
+    "classLikeId": "java.lang.annotation/Target",
     "arguments": {
       "value": {
         "kind": "enumEntry",
-        "enumEntryId": "java.lang.annotation/ElementType///PointingToDeclaration/"
+        "enumEntryId": "java.lang.annotation/ElementType#PACKAGE#CDaqKadASEI"
       }
     }
   }
 ]
 
-val value: String [sample/PackageLabel/value/#/PointingToDeclaration/].annotations:
+val value: String [sample/PackageLabel#value#ctE8McQtNZQ].annotations:
 []
 
-annotation class PackageLabel [sample/PackageLabel///PointingToDeclaration/].annotations:
+annotation class PackageLabel [sample/PackageLabel].annotations:
 [
   {
-    "classLikeId": "java.lang.annotation/Documented///PointingToDeclaration/",
+    "classLikeId": "java.lang.annotation/Documented",
     "arguments": {}
   },
   {
-    "classLikeId": "java.lang.annotation/Target///PointingToDeclaration/",
+    "classLikeId": "java.lang.annotation/Target",
     "arguments": {
       "value": {
         "kind": "enumEntry",
-        "enumEntryId": "java.lang.annotation/ElementType///PointingToDeclaration/"
+        "enumEntryId": "java.lang.annotation/ElementType#PACKAGE#CDaqKadASEI"
       }
     }
   }
 ]
 
-constructor() [sample/AnnotatedJava/AnnotatedJava/#/PointingToDeclaration/].annotations:
+constructor() [sample/AnnotatedJava##KK4ERoLQuv0].annotations:
 [
   {
-    "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
+    "classLikeId": "java.lang/Deprecated",
     "arguments": {}
   }
 ]
 
-fun annotated(): Unit [sample/AnnotatedJava/annotated/#/PointingToDeclaration/].annotations:
+fun annotated(): Unit [sample/AnnotatedJava#annotated#KK4ERoLQuv0].annotations:
 [
   {
-    "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
+    "classLikeId": "java.lang/Deprecated",
     "arguments": {}
   }
 ]
 
-fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava#annotatedParameters#iy6kGqzhT54].valueParameters[0].annotations:
 [
   {
-    "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
+    "classLikeId": "java.lang/Deprecated",
     "arguments": {}
   }
 ]
-fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava#annotatedParameters#iy6kGqzhT54].valueParameters[1].annotations:
 []
-fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].annotations:
-[]
-
-fun plain(): Unit [sample/AnnotatedJava/plain/#/PointingToDeclaration/].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava#annotatedParameters#iy6kGqzhT54].annotations:
 []
 
-class AnnotatedJava [sample/AnnotatedJava///PointingToDeclaration/].annotations:
+fun plain(): Unit [sample/AnnotatedJava#plain#KK4ERoLQuv0].annotations:
+[]
+
+class AnnotatedJava [sample/AnnotatedJava].annotations:
 [
   {
-    "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
+    "classLikeId": "java.lang/Deprecated",
     "arguments": {}
   }
 ]
 
-typealias AnnotatedAlias = String [sample/AnnotatedAlias///PointingToDeclaration/].annotations:
+typealias AnnotatedAlias = String [sample/AnnotatedAlias].annotations:
 [
   {
-    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "classLikeId": "sample/Label",
     "arguments": {
       "text": {
         "kind": "const",
@@ -500,10 +460,10 @@ typealias AnnotatedAlias = String [sample/AnnotatedAlias///PointingToDeclaration
   }
 ]
 
-typealias AnnotatedAliasTypeParameters = List<T> [sample/AnnotatedAliasTypeParameters///PointingToDeclaration/].typeParameters[0].annotations:
+typealias AnnotatedAliasTypeParameters = List<T> [sample/AnnotatedAliasTypeParameters].typeParameters[0].annotations:
 [
   {
-    "classLikeId": "sample/TypeParameterLabel///PointingToDeclaration/",
+    "classLikeId": "sample/TypeParameterLabel",
     "arguments": {
       "text": {
         "kind": "const",
@@ -518,17 +478,17 @@ typealias AnnotatedAliasTypeParameters = List<T> [sample/AnnotatedAliasTypeParam
     }
   }
 ]
-typealias AnnotatedAliasTypeParameters = List<T> [sample/AnnotatedAliasTypeParameters///PointingToDeclaration/].annotations:
+typealias AnnotatedAliasTypeParameters = List<T> [sample/AnnotatedAliasTypeParameters].annotations:
 []
 
-package sample [sample////PointingToDeclaration/].annotations:
+package sample [sample].annotations:
 [
   {
-    "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
+    "classLikeId": "java.lang/Deprecated",
     "arguments": {}
   },
   {
-    "classLikeId": "sample/PackageLabel///PointingToDeclaration/",
+    "classLikeId": "sample/PackageLabel",
     "arguments": {
       "value": {
         "kind": "const",
@@ -544,8 +504,8 @@ package sample [sample////PointingToDeclaration/].annotations:
   }
 ]
 
-package <root> [package:////PointingToDeclaration/].annotations:
+package <root> [/].annotations:
 []
 
-module annotations [////PointingToDeclaration/].annotations:
+module annotations [#module].annotations:
 []

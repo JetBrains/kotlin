@@ -1,5 +1,5 @@
 fragment main
-constructor(paramInt: Int, paramStr: String) [sample/AllKDocTagsClass/AllKDocTagsClass/#kotlin.Int#kotlin.String/PointingToDeclaration/].documentation:
+constructor(paramInt: Int, paramStr: String) [sample/AllKDocTagsClass##6M0KQuJ6DB8].documentation:
 [
   {
     "kind": "markdown",
@@ -20,7 +20,7 @@ constructor(paramInt: Int, paramStr: String) [sample/AllKDocTagsClass/AllKDocTag
   }
 ]
 
-constructor(text: String) [sample/A/A/#kotlin.String/PointingToDeclaration/].documentation:
+constructor(text: String) [sample/A##P7n-P2YFLsg].documentation:
 [
   {
     "kind": "markdown",

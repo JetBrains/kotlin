@@ -1,8 +1,8 @@
 fragment main
-fun plain(): Unit [sample//plain/#/PointingToDeclaration/].deprecated:
+fun plain(): Unit [sample#plain#KK4ERoLQuv0].deprecated:
 null
 
-constructor() [sample/OldClass/OldClass/#/PointingToDeclaration/].deprecated:
+constructor() [sample/OldClass##KK4ERoLQuv0].deprecated:
 {
   "since": null,
   "message": [
@@ -15,7 +15,7 @@ constructor() [sample/OldClass/OldClass/#/PointingToDeclaration/].deprecated:
   "replaceWith": null
 }
 
-fun oldFunction(): Unit [sample/OldClass/oldFunction/#/PointingToDeclaration/].deprecated:
+fun oldFunction(): Unit [sample/OldClass#oldFunction#KK4ERoLQuv0].deprecated:
 {
   "since": null,
   "message": [
@@ -28,7 +28,7 @@ fun oldFunction(): Unit [sample/OldClass/oldFunction/#/PointingToDeclaration/].d
   "replaceWith": null
 }
 
-val oldProperty: String [sample/OldClass/oldProperty/#/PointingToDeclaration/].deprecated:
+val oldProperty: String [sample/OldClass#oldProperty#ctE8McQtNZQ].deprecated:
 {
   "since": null,
   "message": [
@@ -41,36 +41,10 @@ val oldProperty: String [sample/OldClass/oldProperty/#/PointingToDeclaration/].d
   "replaceWith": null
 }
 
-fun getAccessors(): String [sample/OldClass/getAccessors/#/PointingToDeclaration/].deprecated:
-{
-  "since": null,
-  "message": [
-    {
-      "kind": "text",
-      "content": "Old getter"
-    }
-  ],
-  "level": "WARNING",
-  "replaceWith": null
-}
-
-fun setAccessors(value: String): Unit [sample/OldClass/setAccessors/#kotlin.String/PointingToDeclaration/].deprecated:
-{
-  "since": null,
-  "message": [
-    {
-      "kind": "text",
-      "content": "Old setter"
-    }
-  ],
-  "level": "WARNING",
-  "replaceWith": null
-}
-
-var accessors: String [sample/OldClass/accessors/#/PointingToDeclaration/].deprecated:
+var accessors: String [sample/OldClass#accessors#ctE8McQtNZQ].deprecated:
 null
 
-class OldClass [sample/OldClass///PointingToDeclaration/].deprecated:
+class OldClass [sample/OldClass].deprecated:
 {
   "since": null,
   "message": [
@@ -89,37 +63,37 @@ class OldClass [sample/OldClass///PointingToDeclaration/].deprecated:
   }
 }
 
-constructor() [sample/NewClass/NewClass/#/PointingToDeclaration/].deprecated:
+constructor() [sample/NewClass##KK4ERoLQuv0].deprecated:
 null
 
-class NewClass [sample/NewClass///PointingToDeclaration/].deprecated:
+class NewClass [sample/NewClass].deprecated:
 null
 
-constructor() [sample/OldJava/OldJava/#/PointingToDeclaration/].deprecated:
+constructor() [sample/OldJava##KK4ERoLQuv0].deprecated:
 {
   "since": null,
   "level": "WARNING",
   "replaceWith": null
 }
 
-fun oldMethod(): Unit [sample/OldJava/oldMethod/#/PointingToDeclaration/].deprecated:
+fun oldMethod(): Unit [sample/OldJava#oldMethod#KK4ERoLQuv0].deprecated:
 {
   "since": null,
   "level": "WARNING",
   "replaceWith": null
 }
 
-fun plain(): Unit [sample/OldJava/plain/#/PointingToDeclaration/].deprecated:
+fun plain(): Unit [sample/OldJava#plain#KK4ERoLQuv0].deprecated:
 null
 
-class OldJava [sample/OldJava///PointingToDeclaration/].deprecated:
+class OldJava [sample/OldJava].deprecated:
 {
   "since": null,
   "level": "WARNING",
   "replaceWith": null
 }
 
-typealias OldAlias = String [sample/OldAlias///PointingToDeclaration/].deprecated:
+typealias OldAlias = String [sample/OldAlias].deprecated:
 {
   "since": null,
   "message": [

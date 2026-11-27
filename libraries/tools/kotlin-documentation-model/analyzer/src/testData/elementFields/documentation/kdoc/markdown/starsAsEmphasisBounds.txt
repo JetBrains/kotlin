@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/StarsAsEmphasisBounds/StarsAsEmphasisBounds/#/PointingToDeclaration/].documentation:
+constructor() [sample/StarsAsEmphasisBounds##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/StarsAsEmphasisBounds/StarsAsEmphasisBounds/#/PointingToDe
   }
 ]
 
-class StarsAsEmphasisBounds [sample/StarsAsEmphasisBounds///PointingToDeclaration/].documentation:
+class StarsAsEmphasisBounds [sample/StarsAsEmphasisBounds].documentation:
 [
   {
     "kind": "markdown",

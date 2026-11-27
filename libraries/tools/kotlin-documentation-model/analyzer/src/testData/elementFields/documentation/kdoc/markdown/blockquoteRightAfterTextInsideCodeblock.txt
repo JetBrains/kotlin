@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/BlockquoteInsideCodeBlock/BlockquoteInsideCodeBlock/#/PointingToDeclaration/].documentation:
+constructor() [sample/BlockquoteInsideCodeBlock##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/BlockquoteInsideCodeBlock/BlockquoteInsideCodeBlock/#/Poin
   }
 ]
 
-class BlockquoteInsideCodeBlock [sample/BlockquoteInsideCodeBlock///PointingToDeclaration/].documentation:
+class BlockquoteInsideCodeBlock [sample/BlockquoteInsideCodeBlock].documentation:
 [
   {
     "kind": "markdown",

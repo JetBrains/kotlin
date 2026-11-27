@@ -1,12 +1,12 @@
 fragment main
-fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].documentation:
+fun half(value: Int): Int [sample#half#hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",
     "content": "A function returning a documented value.\n\n"
   }
 ]
-fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].tags:
+fun half(value: Int): Int [sample#half#hDKzvCWNlUY].tags:
 [
   {
     "kind": "tag",
@@ -21,14 +21,14 @@ fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].tags
   }
 ]
 
-fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclaration/].documentation:
+fun rounded(value: Double): Int [sample#rounded#1jSlOhghNQg].documentation:
 [
   {
     "kind": "markdown",
     "content": "A function whose return documentation contains a link.\n\n"
   }
 ]
-fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclaration/].tags:
+fun rounded(value: Double): Int [sample#rounded#1jSlOhghNQg].tags:
 [
   {
     "kind": "tag",

@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/FullReferenceLinkWithNumber/FullReferenceLinkWithNumber/#/PointingToDeclaration/].documentation:
+constructor() [sample/FullReferenceLinkWithNumber##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/FullReferenceLinkWithNumber/FullReferenceLinkWithNumber/#/
   }
 ]
 
-class FullReferenceLinkWithNumber [sample/FullReferenceLinkWithNumber///PointingToDeclaration/].documentation:
+class FullReferenceLinkWithNumber [sample/FullReferenceLinkWithNumber].documentation:
 [
   {
     "kind": "markdown",

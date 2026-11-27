@@ -1,53 +1,49 @@
 fragment main
-fun plain(): Unit [sample//plain/#/PointingToDeclaration/].since:
+fun plain(): Unit [sample#plain#KK4ERoLQuv0].since:
 null
 
-constructor() [sample/Introduced/Introduced/#/PointingToDeclaration/].since:
+constructor() [sample/Introduced##KK4ERoLQuv0].since:
 "release-one"
 
-constructor(first: String, second: Int) [sample/Introduced/Introduced/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].since:
+constructor(first: String, second: Int) [sample/Introduced##BkAGU63BPB0].valueParameters[0].since:
 null
-constructor(first: String, second: Int) [sample/Introduced/Introduced/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].since:
+constructor(first: String, second: Int) [sample/Introduced##BkAGU63BPB0].valueParameters[1].since:
 "1"
-constructor(first: String, second: Int) [sample/Introduced/Introduced/#kotlin.String#kotlin.Int/PointingToDeclaration/].since:
+constructor(first: String, second: Int) [sample/Introduced##BkAGU63BPB0].since:
 null
 
-fun introducedFunction(): Unit [sample/Introduced/introducedFunction/#/PointingToDeclaration/].since:
+fun introducedFunction(): Unit [sample/Introduced#introducedFunction#KK4ERoLQuv0].since:
 "1.3"
 
-fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced/introducedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[0].since:
+fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced#introducedParameters#mxtyHzqDUO8].valueParameters[0].since:
 null
-fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced/introducedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[1].since:
+fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced#introducedParameters#mxtyHzqDUO8].valueParameters[1].since:
 "1"
-fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced/introducedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].valueParameters[2].since:
+fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced#introducedParameters#mxtyHzqDUO8].valueParameters[2].since:
 "2"
-fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced/introducedParameters/#kotlin.String#kotlin.Int#kotlin.Boolean/PointingToDeclaration/].since:
+fun introducedParameters(first: String, second: Int, third: Boolean): Unit [sample/Introduced#introducedParameters#mxtyHzqDUO8].since:
 null
 
-fun plain(): Unit [sample/Introduced/plain/#/PointingToDeclaration/].since:
+fun plain(): Unit [sample/Introduced#plain#KK4ERoLQuv0].since:
 null
 
-fun getIntroducedProperty(): String [sample/Introduced/getIntroducedProperty/#/PointingToDeclaration/].since:
+val introducedProperty: String [sample/Introduced#introducedProperty#ctE8McQtNZQ].since:
 "release-three"
 
-val introducedProperty: String [sample/Introduced/introducedProperty/#/PointingToDeclaration/].since:
-"release-three"
-
-class Introduced [sample/Introduced///PointingToDeclaration/].since:
+class Introduced [sample/Introduced].since:
 "release-one"
 
-constructor() [sample/IntroducedJava/IntroducedJava/#/PointingToDeclaration/].since:
+constructor() [sample/IntroducedJava##KK4ERoLQuv0].since:
 "java-two"
 
-fun introducedMethod(): Unit [sample/IntroducedJava/introducedMethod/#/PointingToDeclaration/].since:
+fun introducedMethod(): Unit [sample/IntroducedJava#introducedMethod#KK4ERoLQuv0].since:
 "java-three"
 
-fun plain(): Unit [sample/IntroducedJava/plain/#/PointingToDeclaration/].since:
+fun plain(): Unit [sample/IntroducedJava#plain#KK4ERoLQuv0].since:
 null
 
-class IntroducedJava [sample/IntroducedJava///PointingToDeclaration/].since:
+class IntroducedJava [sample/IntroducedJava].since:
 "java-one"
 
-typealias IntroducedAlias = String [sample/IntroducedAlias///PointingToDeclaration/].since:
+typealias IntroducedAlias = String [sample/IntroducedAlias].since:
 "release-four"
-

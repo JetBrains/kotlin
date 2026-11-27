@@ -1,5 +1,5 @@
 fragment main
-fun ensureActive(): Unit [sample//ensureActive/sample.B#/PointingToDeclaration/].documentation:
+fun ensureActive(): Unit [sample#ensureActive#Ak-Kt5iMQ-8].documentation:
 [
   {
     "kind": "link",
@@ -16,7 +16,7 @@ fun ensureActive(): Unit [sample//ensureActive/sample.B#/PointingToDeclaration/]
   }
 ]
 
-constructor() [sample/B/B/#/PointingToDeclaration/].documentation:
+constructor() [sample/B##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "link",
@@ -33,7 +33,7 @@ constructor() [sample/B/B/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class B [sample/B///PointingToDeclaration/].documentation:
+class B [sample/B].documentation:
 [
   {
     "kind": "link",

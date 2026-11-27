@@ -4,7 +4,7 @@
     {
       "name": "main",
       "elements": {
-        "sample/A/A/#/PointingToDeclaration/": {
+        "sample/A##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -17,7 +17,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/privateFun/#/PointingToDeclaration/": {
+        "sample/A#privateFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "privateFun",
           "isCompanion": false,
@@ -36,7 +36,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -52,7 +52,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/protectedFun/#/PointingToDeclaration/": {
+        "sample/A#protectedFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "protectedFun",
           "isCompanion": false,
@@ -71,7 +71,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -87,7 +87,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/internalFun/#/PointingToDeclaration/": {
+        "sample/A#internalFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "internalFun",
           "isCompanion": false,
@@ -106,7 +106,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -122,7 +122,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/publicFun/#/PointingToDeclaration/": {
+        "sample/A#publicFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "publicFun",
           "isCompanion": false,
@@ -141,7 +141,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -157,7 +157,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/funToOverride/#/PointingToDeclaration/": {
+        "sample/A#funToOverride#KK4ERoLQuv0": {
           "kind": "function",
           "name": "funToOverride",
           "isCompanion": false,
@@ -176,7 +176,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -192,7 +192,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/privateProperty/#/PointingToDeclaration/": {
+        "sample/A#privateProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "privateProperty",
           "isLateinit": false,
@@ -214,7 +214,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -229,7 +229,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/protectedProperty/#/PointingToDeclaration/": {
+        "sample/A#protectedProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "protectedProperty",
           "isLateinit": false,
@@ -251,7 +251,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -266,7 +266,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/internalProperty/#/PointingToDeclaration/": {
+        "sample/A#internalProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "internalProperty",
           "isLateinit": false,
@@ -288,7 +288,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -303,7 +303,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/publicProperty/#/PointingToDeclaration/": {
+        "sample/A#publicProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "publicProperty",
           "isLateinit": false,
@@ -325,7 +325,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -340,7 +340,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A/propertyToOverride/#/PointingToDeclaration/": {
+        "sample/A#propertyToOverride#ctE8McQtNZQ": {
           "kind": "property",
           "name": "propertyToOverride",
           "isLateinit": false,
@@ -362,7 +362,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -377,7 +377,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/A///PointingToDeclaration/": {
+        "sample/A": {
           "kind": "class",
           "name": "A",
           "classKind": "CLASS",
@@ -392,17 +392,17 @@
           "typeParameters": [],
           "superTypes": [],
           "declarations": [
-            "sample/A/A/#/PointingToDeclaration/",
-            "sample/A/privateFun/#/PointingToDeclaration/",
-            "sample/A/protectedFun/#/PointingToDeclaration/",
-            "sample/A/internalFun/#/PointingToDeclaration/",
-            "sample/A/publicFun/#/PointingToDeclaration/",
-            "sample/A/funToOverride/#/PointingToDeclaration/",
-            "sample/A/privateProperty/#/PointingToDeclaration/",
-            "sample/A/protectedProperty/#/PointingToDeclaration/",
-            "sample/A/internalProperty/#/PointingToDeclaration/",
-            "sample/A/publicProperty/#/PointingToDeclaration/",
-            "sample/A/propertyToOverride/#/PointingToDeclaration/"
+            "sample/A##KK4ERoLQuv0",
+            "sample/A#privateFun#KK4ERoLQuv0",
+            "sample/A#protectedFun#KK4ERoLQuv0",
+            "sample/A#internalFun#KK4ERoLQuv0",
+            "sample/A#publicFun#KK4ERoLQuv0",
+            "sample/A#funToOverride#KK4ERoLQuv0",
+            "sample/A#privateProperty#ctE8McQtNZQ",
+            "sample/A#protectedProperty#ctE8McQtNZQ",
+            "sample/A#internalProperty#ctE8McQtNZQ",
+            "sample/A#publicProperty#ctE8McQtNZQ",
+            "sample/A#propertyToOverride#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -410,7 +410,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample/B/B/#/PointingToDeclaration/": {
+        "sample/B##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -423,7 +423,7 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B/funToOverride/#/PointingToDeclaration/": {
+        "sample/B#funToOverride#KK4ERoLQuv0": {
           "kind": "function",
           "name": "funToOverride",
           "isCompanion": false,
@@ -442,7 +442,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -451,7 +451,7 @@
           "valueParameters": [],
           "contextParameters": [],
           "overridens": [
-            "sample/A/funToOverride/#/PointingToDeclaration/"
+            "sample/A#funToOverride#KK4ERoLQuv0"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -460,19 +460,19 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B/protectedFun/#/PointingToDeclaration/": {
+        "sample/B#protectedFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/protectedFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#protectedFun#KK4ERoLQuv0"
         },
-        "sample/B/internalFun/#/PointingToDeclaration/": {
+        "sample/B#internalFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/internalFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#internalFun#KK4ERoLQuv0"
         },
-        "sample/B/publicFun/#/PointingToDeclaration/": {
+        "sample/B#publicFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/publicFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#publicFun#KK4ERoLQuv0"
         },
-        "sample/B/propertyToOverride/#/PointingToDeclaration/": {
+        "sample/B#propertyToOverride#ctE8McQtNZQ": {
           "kind": "property",
           "name": "propertyToOverride",
           "isLateinit": false,
@@ -494,7 +494,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -502,7 +502,7 @@
           "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [
-            "sample/A/propertyToOverride/#/PointingToDeclaration/"
+            "sample/A#propertyToOverride#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -511,19 +511,19 @@
           "throws": [],
           "annotations": []
         },
-        "sample/B/protectedProperty/#/PointingToDeclaration/": {
+        "sample/B#protectedProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/protectedProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#protectedProperty#ctE8McQtNZQ"
         },
-        "sample/B/internalProperty/#/PointingToDeclaration/": {
+        "sample/B#internalProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/internalProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#internalProperty#ctE8McQtNZQ"
         },
-        "sample/B/publicProperty/#/PointingToDeclaration/": {
+        "sample/B#publicProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/publicProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#publicProperty#ctE8McQtNZQ"
         },
-        "sample/B///PointingToDeclaration/": {
+        "sample/B": {
           "kind": "class",
           "name": "B",
           "classKind": "CLASS",
@@ -545,21 +545,21 @@
                   "typeArguments": []
                 }
               ],
-              "classLikeId": "sample/A///PointingToDeclaration/",
+              "classLikeId": "sample/A",
               "isMarkedNullable": false,
               "annotations": []
             }
           ],
           "declarations": [
-            "sample/B/B/#/PointingToDeclaration/",
-            "sample/B/funToOverride/#/PointingToDeclaration/",
-            "sample/B/protectedFun/#/PointingToDeclaration/",
-            "sample/B/internalFun/#/PointingToDeclaration/",
-            "sample/B/publicFun/#/PointingToDeclaration/",
-            "sample/B/propertyToOverride/#/PointingToDeclaration/",
-            "sample/B/protectedProperty/#/PointingToDeclaration/",
-            "sample/B/internalProperty/#/PointingToDeclaration/",
-            "sample/B/publicProperty/#/PointingToDeclaration/"
+            "sample/B##KK4ERoLQuv0",
+            "sample/B#funToOverride#KK4ERoLQuv0",
+            "sample/B#protectedFun#KK4ERoLQuv0",
+            "sample/B#internalFun#KK4ERoLQuv0",
+            "sample/B#publicFun#KK4ERoLQuv0",
+            "sample/B#propertyToOverride#ctE8McQtNZQ",
+            "sample/B#protectedProperty#ctE8McQtNZQ",
+            "sample/B#internalProperty#ctE8McQtNZQ",
+            "sample/B#publicProperty#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
@@ -567,7 +567,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample/C/C/#/PointingToDeclaration/": {
+        "sample/C##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -580,39 +580,39 @@
           "throws": [],
           "annotations": []
         },
-        "sample/C/funToOverride/#/PointingToDeclaration/": {
+        "sample/C#funToOverride#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/B/funToOverride/#/PointingToDeclaration/"
+          "originalId": "sample/B#funToOverride#KK4ERoLQuv0"
         },
-        "sample/C/protectedFun/#/PointingToDeclaration/": {
+        "sample/C#protectedFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/protectedFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#protectedFun#KK4ERoLQuv0"
         },
-        "sample/C/internalFun/#/PointingToDeclaration/": {
+        "sample/C#internalFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/internalFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#internalFun#KK4ERoLQuv0"
         },
-        "sample/C/publicFun/#/PointingToDeclaration/": {
+        "sample/C#publicFun#KK4ERoLQuv0": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/publicFun/#/PointingToDeclaration/"
+          "originalId": "sample/A#publicFun#KK4ERoLQuv0"
         },
-        "sample/C/propertyToOverride/#/PointingToDeclaration/": {
+        "sample/C#propertyToOverride#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/B/propertyToOverride/#/PointingToDeclaration/"
+          "originalId": "sample/B#propertyToOverride#ctE8McQtNZQ"
         },
-        "sample/C/protectedProperty/#/PointingToDeclaration/": {
+        "sample/C#protectedProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/protectedProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#protectedProperty#ctE8McQtNZQ"
         },
-        "sample/C/internalProperty/#/PointingToDeclaration/": {
+        "sample/C#internalProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/internalProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#internalProperty#ctE8McQtNZQ"
         },
-        "sample/C/publicProperty/#/PointingToDeclaration/": {
+        "sample/C#publicProperty#ctE8McQtNZQ": {
           "kind": "inheritedMember",
-          "originalId": "sample/A/publicProperty/#/PointingToDeclaration/"
+          "originalId": "sample/A#publicProperty#ctE8McQtNZQ"
         },
-        "sample/C///PointingToDeclaration/": {
+        "sample/C": {
           "kind": "class",
           "name": "C",
           "classKind": "CLASS",
@@ -634,21 +634,21 @@
                   "typeArguments": []
                 }
               ],
-              "classLikeId": "sample/B///PointingToDeclaration/",
+              "classLikeId": "sample/B",
               "isMarkedNullable": false,
               "annotations": []
             }
           ],
           "declarations": [
-            "sample/C/C/#/PointingToDeclaration/",
-            "sample/C/funToOverride/#/PointingToDeclaration/",
-            "sample/C/protectedFun/#/PointingToDeclaration/",
-            "sample/C/internalFun/#/PointingToDeclaration/",
-            "sample/C/publicFun/#/PointingToDeclaration/",
-            "sample/C/propertyToOverride/#/PointingToDeclaration/",
-            "sample/C/protectedProperty/#/PointingToDeclaration/",
-            "sample/C/internalProperty/#/PointingToDeclaration/",
-            "sample/C/publicProperty/#/PointingToDeclaration/"
+            "sample/C##KK4ERoLQuv0",
+            "sample/C#funToOverride#KK4ERoLQuv0",
+            "sample/C#protectedFun#KK4ERoLQuv0",
+            "sample/C#internalFun#KK4ERoLQuv0",
+            "sample/C#publicFun#KK4ERoLQuv0",
+            "sample/C#propertyToOverride#ctE8McQtNZQ",
+            "sample/C#protectedProperty#ctE8McQtNZQ",
+            "sample/C#internalProperty#ctE8McQtNZQ",
+            "sample/C#publicProperty#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -656,21 +656,21 @@
           "deprecated": null,
           "annotations": []
         },
-        "sample////PointingToDeclaration/": {
+        "sample": {
           "kind": "package",
           "name": "sample",
           "declarations": [
-            "sample/A///PointingToDeclaration/",
-            "sample/B///PointingToDeclaration/",
-            "sample/C///PointingToDeclaration/"
+            "sample/A",
+            "sample/B",
+            "sample/C"
           ],
           "annotations": []
         },
-        "////PointingToDeclaration/": {
+        "#module": {
           "kind": "module",
           "name": "allVisibilities",
           "packages": [
-            "sample////PointingToDeclaration/"
+            "sample"
           ],
           "annotations": []
         }

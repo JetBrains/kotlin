@@ -1,5 +1,5 @@
 fragment main
-fun m(): Int [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
+fun m(): Int [sample/KotlinImpl#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ fun m(): Int [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun m(): Int [sample/Impl/m/#/PointingToDeclaration/].documentation:
+fun m(): Int [sample/Impl#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -15,14 +15,14 @@ fun m(): Int [sample/Impl/m/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun m(): Int [sample/Base/m/#/PointingToDeclaration/].documentation:
+fun m(): Int [sample/Base#m#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "Base doc."
   }
 ]
-fun m(): Int [sample/Base/m/#/PointingToDeclaration/].tags:
+fun m(): Int [sample/Base#m#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",

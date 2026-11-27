@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/EmbeddedStar/EmbeddedStar/#/PointingToDeclaration/].documentation:
+constructor() [sample/EmbeddedStar##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/EmbeddedStar/EmbeddedStar/#/PointingToDeclaration/].docume
   }
 ]
 
-class EmbeddedStar [sample/EmbeddedStar///PointingToDeclaration/].documentation:
+class EmbeddedStar [sample/EmbeddedStar].documentation:
 [
   {
     "kind": "markdown",

@@ -4,7 +4,7 @@
     {
       "name": "main",
       "elements": {
-        "/Parent/Parent/#/PointingToDeclaration/": {
+        "/Parent##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -17,7 +17,7 @@
           "throws": [],
           "annotations": []
         },
-        "/Parent///PointingToDeclaration/": {
+        "/Parent": {
           "kind": "class",
           "name": "Parent",
           "classKind": "CLASS",
@@ -32,7 +32,7 @@
           "typeParameters": [],
           "superTypes": [],
           "declarations": [
-            "/Parent/Parent/#/PointingToDeclaration/"
+            "/Parent##KK4ERoLQuv0"
           ],
           "visibility": "PUBLIC",
           "modality": "ABSTRACT",
@@ -40,7 +40,7 @@
           "deprecated": null,
           "annotations": []
         },
-        "/Child/Child/#/PointingToDeclaration/": {
+        "/Child##KK4ERoLQuv0": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -53,7 +53,7 @@
           "throws": [],
           "annotations": []
         },
-        "/Child/internalFun/#/PointingToDeclaration/": {
+        "/Child#internalFun#KK4ERoLQuv0": {
           "kind": "function",
           "name": "internalFun",
           "isCompanion": false,
@@ -72,7 +72,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "classLikeId": "kotlin/Unit",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -88,7 +88,7 @@
           "throws": [],
           "annotations": []
         },
-        "/Child/internalProperty/#/PointingToDeclaration/": {
+        "/Child#internalProperty#ctE8McQtNZQ": {
           "kind": "property",
           "name": "internalProperty",
           "isLateinit": false,
@@ -110,7 +110,7 @@
                 "typeArguments": []
               }
             ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "classLikeId": "kotlin/Int",
             "isMarkedNullable": false,
             "annotations": []
           },
@@ -125,7 +125,7 @@
           "throws": [],
           "annotations": []
         },
-        "/Child///PointingToDeclaration/": {
+        "/Child": {
           "kind": "class",
           "name": "Child",
           "classKind": "CLASS",
@@ -147,15 +147,15 @@
                   "typeArguments": []
                 }
               ],
-              "classLikeId": "/Parent///PointingToDeclaration/",
+              "classLikeId": "/Parent",
               "isMarkedNullable": false,
               "annotations": []
             }
           ],
           "declarations": [
-            "/Child/Child/#/PointingToDeclaration/",
-            "/Child/internalFun/#/PointingToDeclaration/",
-            "/Child/internalProperty/#/PointingToDeclaration/"
+            "/Child##KK4ERoLQuv0",
+            "/Child#internalFun#KK4ERoLQuv0",
+            "/Child#internalProperty#ctE8McQtNZQ"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -163,20 +163,20 @@
           "deprecated": null,
           "annotations": []
         },
-        "package:////PointingToDeclaration/": {
+        "/": {
           "kind": "package",
           "name": "",
           "declarations": [
-            "/Parent///PointingToDeclaration/",
-            "/Child///PointingToDeclaration/"
+            "/Parent",
+            "/Child"
           ],
           "annotations": []
         },
-        "////PointingToDeclaration/": {
+        "#module": {
           "kind": "module",
           "name": "internal2Public",
           "packages": [
-            "package:////PointingToDeclaration/"
+            "/"
           ],
           "annotations": []
         }

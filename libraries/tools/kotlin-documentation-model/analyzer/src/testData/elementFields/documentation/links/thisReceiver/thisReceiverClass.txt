@@ -1,5 +1,5 @@
 fragment main
-fun stop(): Unit [sample//stop/kotlin.String#/PointingToDeclaration/].documentation:
+fun stop(): Unit [sample#stop#QtNBXYb2PnE].documentation:
 [
   {
     "kind": "markdown",

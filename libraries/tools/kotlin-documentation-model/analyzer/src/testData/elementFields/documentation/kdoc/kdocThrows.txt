@@ -1,12 +1,12 @@
 fragment main
-fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration/].documentation:
+fun checked(value: Int): Unit [sample#checked#hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",
     "content": "A function with exception documentation.\n\n"
   }
 ]
-fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration/].tags:
+fun checked(value: Int): Unit [sample#checked#hDKzvCWNlUY].tags:
 [
   {
     "kind": "tag",

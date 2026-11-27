@@ -1,5 +1,5 @@
 fragment main
-interface Subclass [sample/Subclass///PointingToDeclaration/].documentation:
+interface Subclass [sample/Subclass].documentation:
 [
   {
     "kind": "html",
@@ -16,7 +16,7 @@ interface Subclass [sample/Subclass///PointingToDeclaration/].documentation:
   }
 ]
 
-interface SuperInterface [sample/SuperInterface///PointingToDeclaration/].documentation:
+interface SuperInterface [sample/SuperInterface].documentation:
 [
   {
     "kind": "html",

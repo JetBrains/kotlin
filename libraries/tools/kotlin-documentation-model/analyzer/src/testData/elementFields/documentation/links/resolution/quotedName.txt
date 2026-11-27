@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Quoted Class Name/Quoted Class Name/#/PointingToDeclaration/].documentation:
+constructor() [sample/Quoted%20Class%20Name##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -37,7 +37,7 @@ constructor() [sample/Quoted Class Name/Quoted Class Name/#/PointingToDeclaratio
   }
 ]
 
-class Quoted Class Name [sample/Quoted Class Name///PointingToDeclaration/].documentation:
+class Quoted Class Name [sample/Quoted%20Class%20Name].documentation:
 [
   {
     "kind": "markdown",

@@ -1,5 +1,5 @@
 fragment main
-constructor(a: Int) [sample/A/A/#kotlin.Int/PointingToDeclaration/].documentation:
+constructor(a: Int) [sample/A##hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",

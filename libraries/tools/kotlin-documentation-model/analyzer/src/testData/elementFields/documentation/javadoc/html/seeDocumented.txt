@@ -1,5 +1,5 @@
 fragment main
-fun getProperty(k: String!): String! [sample/Source/getProperty/#java.lang.String/PointingToDeclaration/].tags:
+fun getProperty(k: String!): String! [sample/Source#getProperty#VMudsCHwk_c].tags:
 [
   {
     "kind": "tag",

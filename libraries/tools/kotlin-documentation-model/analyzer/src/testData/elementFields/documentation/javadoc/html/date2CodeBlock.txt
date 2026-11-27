@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Date2/Date2/#/PointingToDeclaration/].documentation:
+constructor() [sample/Date2##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -7,7 +7,7 @@ constructor() [sample/Date2/Date2/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Date2 [sample/Date2///PointingToDeclaration/].documentation:
+class Date2 [sample/Date2].documentation:
 [
   {
     "kind": "html",

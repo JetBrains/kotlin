@@ -1,5 +1,5 @@
 fragment main
-fun stop(): Unit [sample//stop/[dynamic]#/PointingToDeclaration/].documentation:
+fun stop(): Unit [sample#stop#r8ufyLLWQIc].documentation:
 [
   {
     "kind": "markdown",

@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/HardLineBreak/HardLineBreak/#/PointingToDeclaration/].documentation:
+constructor() [sample/HardLineBreak##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/HardLineBreak/HardLineBreak/#/PointingToDeclaration/].docu
   }
 ]
 
-class HardLineBreak [sample/HardLineBreak///PointingToDeclaration/].documentation:
+class HardLineBreak [sample/HardLineBreak].documentation:
 [
   {
     "kind": "markdown",

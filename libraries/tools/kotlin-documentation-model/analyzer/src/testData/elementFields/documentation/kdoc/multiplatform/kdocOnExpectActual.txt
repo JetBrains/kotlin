@@ -1,5 +1,5 @@
 fragment commonMain
-constructor() [sample/A/A/#/PointingToDeclaration/].documentation:
+constructor() [sample/A##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/A/A/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun foo(): Unit [sample/A/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/A#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -15,7 +15,7 @@ fun foo(): Unit [sample/A/foo/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun bar(): Unit [sample/A/bar/#/PointingToDeclaration/].documentation:
+fun bar(): Unit [sample/A#bar#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -24,7 +24,7 @@ fun bar(): Unit [sample/A/bar/#/PointingToDeclaration/].documentation:
 ]
 
 fragment jvmMain
-constructor() [sample/A/A/#/PointingToDeclaration/].documentation:
+constructor() [sample/A##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -32,7 +32,7 @@ constructor() [sample/A/A/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun foo(): Unit [sample/A/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/A#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -40,7 +40,7 @@ fun foo(): Unit [sample/A/foo/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun bar(): Unit [sample/A/bar/#/PointingToDeclaration/].documentation:
+fun bar(): Unit [sample/A#bar#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",

@@ -1,5 +1,5 @@
 fragment main
-fun test(x: ClassLoader): Unit [sample//test/#java.lang.ClassLoader/PointingToDeclaration/].documentation:
+fun test(x: ClassLoader): Unit [sample#test#NN5uzbK7Sbs].documentation:
 [
   {
     "kind": "markdown",

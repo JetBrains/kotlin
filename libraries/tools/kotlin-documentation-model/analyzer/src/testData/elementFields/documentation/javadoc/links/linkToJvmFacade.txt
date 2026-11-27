@@ -1,5 +1,5 @@
 fragment main
-fun foo(): Unit [sample/Foo/foo/#/PointingToDeclaration/].documentation:
+fun foo(): Unit [sample/Foo#foo#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "link",
@@ -32,7 +32,7 @@ fun foo(): Unit [sample/Foo/foo/#/PointingToDeclaration/].documentation:
     ]
   }
 ]
-fun foo(): Unit [sample/Foo/foo/#/PointingToDeclaration/].tags:
+fun foo(): Unit [sample/Foo#foo#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",

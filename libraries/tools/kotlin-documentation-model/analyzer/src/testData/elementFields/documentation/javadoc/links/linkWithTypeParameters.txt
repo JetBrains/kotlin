@@ -1,5 +1,5 @@
 fragment main
-fun foo(): MutableList<I!>..List<I!>? [sample/Foo/foo/#/PointingToDeclaration/].documentation:
+fun foo(): MutableList<I!>..List<I!>? [sample/Foo#foo#S5nlR9CKfqE].documentation:
 [
   {
     "kind": "link",
@@ -15,7 +15,7 @@ fun foo(): MutableList<I!>..List<I!>? [sample/Foo/foo/#/PointingToDeclaration/].
     ]
   }
 ]
-fun foo(): MutableList<I!>..List<I!>? [sample/Foo/foo/#/PointingToDeclaration/].tags:
+fun foo(): MutableList<I!>..List<I!>? [sample/Foo#foo#S5nlR9CKfqE].tags:
 [
   {
     "kind": "tag",

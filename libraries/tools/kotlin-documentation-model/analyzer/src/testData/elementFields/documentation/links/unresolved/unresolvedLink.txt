@@ -1,5 +1,5 @@
 fragment main
-fun usage(): Int [sample//usage/#/PointingToDeclaration/].documentation:
+fun usage(): Int [sample#usage#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "link",
@@ -19,7 +19,7 @@ fun usage(): Int [sample//usage/#/PointingToDeclaration/].documentation:
     "content": " is unresolved\n\n"
   }
 ]
-fun usage(): Int [sample//usage/#/PointingToDeclaration/].tags:
+fun usage(): Int [sample#usage#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",

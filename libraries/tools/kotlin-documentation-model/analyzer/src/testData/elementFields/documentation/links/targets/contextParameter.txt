@@ -1,5 +1,5 @@
 fragment main
-fun saveFromResponse(): Unit [sample//saveFromResponse/kotlin.String##/PointingToDeclaration/].documentation:
+fun saveFromResponse(): Unit [sample#saveFromResponse#GXn-IuN_dvE].documentation:
 [
   {
     "kind": "link",

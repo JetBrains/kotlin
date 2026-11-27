@@ -1,12 +1,12 @@
 fragment main
-fun parentFunction(): Unit [sample/Child/parentFunction/#/PointingToDeclaration/].documentation:
+fun parentFunction(): Unit [sample/Child#parentFunction#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "parent function docs"
   }
 ]
-fun parentFunction(): Unit [sample/Child/parentFunction/#/PointingToDeclaration/].tags:
+fun parentFunction(): Unit [sample/Child#parentFunction#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -21,7 +21,7 @@ fun parentFunction(): Unit [sample/Child/parentFunction/#/PointingToDeclaration/
   }
 ]
 
-constructor() [sample/Parent/Parent/#/PointingToDeclaration/].documentation:
+constructor() [sample/Parent##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -29,14 +29,14 @@ constructor() [sample/Parent/Parent/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun parentFunction(): Unit [sample/Parent/parentFunction/#/PointingToDeclaration/].documentation:
+fun parentFunction(): Unit [sample/Parent#parentFunction#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
     "content": "parent function docs"
   }
 ]
-fun parentFunction(): Unit [sample/Parent/parentFunction/#/PointingToDeclaration/].tags:
+fun parentFunction(): Unit [sample/Parent#parentFunction#KK4ERoLQuv0].tags:
 [
   {
     "kind": "tag",
@@ -51,7 +51,7 @@ fun parentFunction(): Unit [sample/Parent/parentFunction/#/PointingToDeclaration
   }
 ]
 
-class Parent [sample/Parent///PointingToDeclaration/].documentation:
+class Parent [sample/Parent].documentation:
 [
   {
     "kind": "html",

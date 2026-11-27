@@ -1,5 +1,5 @@
 fragment main
-fun saveFromResponse(url: String): Unit [sample//saveFromResponse/#kotlin.String/PointingToDeclaration/].documentation:
+fun saveFromResponse(url: String): Unit [sample#saveFromResponse#P7n-P2YFLsg].documentation:
 [
   {
     "kind": "markdown",

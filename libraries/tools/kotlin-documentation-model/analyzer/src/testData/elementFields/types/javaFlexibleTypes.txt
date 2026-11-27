@@ -1,5 +1,5 @@
 fragment main
-fun inferredPlatform(): String! [example//inferredPlatform/#/PointingToDeclaration/].returnType:
+fun inferredPlatform(): String! [example#inferredPlatform#KK4ERoLQuv0].returnType:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -10,7 +10,7 @@ fun inferredPlatform(): String! [example//inferredPlatform/#/PointingToDeclarati
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -22,13 +22,13 @@ fun inferredPlatform(): String! [example//inferredPlatform/#/PointingToDeclarati
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-fun inferredPlatformList(): MutableList<String!>..List<String!>? [example//inferredPlatformList/#/PointingToDeclaration/].returnType:
+fun inferredPlatformList(): MutableList<String!>..List<String!>? [example#inferredPlatformList#KK4ERoLQuv0].returnType:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -49,7 +49,7 @@ fun inferredPlatformList(): MutableList<String!>..List<String!>? [example//infer
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -61,7 +61,7 @@ fun inferredPlatformList(): MutableList<String!>..List<String!>? [example//infer
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -71,7 +71,7 @@ fun inferredPlatformList(): MutableList<String!>..List<String!>? [example//infer
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/MutableList",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -93,7 +93,7 @@ fun inferredPlatformList(): MutableList<String!>..List<String!>? [example//infer
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -105,7 +105,7 @@ fun inferredPlatformList(): MutableList<String!>..List<String!>? [example//infer
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -115,13 +115,13 @@ fun inferredPlatformList(): MutableList<String!>..List<String!>? [example//infer
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/List",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-fun platformString(): String! [example/JavaTypes/platformString/#/companion/PointingToDeclaration/].returnType:
+fun platformString(): String! [example/JavaTypes#platformString#jIdvB92_wHY].returnType:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -132,7 +132,7 @@ fun platformString(): String! [example/JavaTypes/platformString/#/companion/Poin
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -144,13 +144,13 @@ fun platformString(): String! [example/JavaTypes/platformString/#/companion/Poin
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes/platformList/#/companion/PointingToDeclaration/].returnType:
+fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes#platformList#jIdvB92_wHY].returnType:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -171,7 +171,7 @@ fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes/plat
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -183,7 +183,7 @@ fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes/plat
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -193,7 +193,7 @@ fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes/plat
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/MutableList",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -215,7 +215,7 @@ fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes/plat
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -227,7 +227,7 @@ fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes/plat
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -237,13 +237,13 @@ fun platformList(): MutableList<String!>..List<String!>? [example/JavaTypes/plat
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/List",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-var platform: String! [example/JavaTypes/platform/#/PointingToDeclaration/].type:
+var platform: String! [example/JavaTypes#platform#ctE8McQtNZQ].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -254,7 +254,7 @@ var platform: String! [example/JavaTypes/platform/#/PointingToDeclaration/].type
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -266,13 +266,13 @@ var platform: String! [example/JavaTypes/platform/#/PointingToDeclaration/].type
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "classLikeId": "kotlin/String",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-var collection: MutableList<String!>..List<String!>? [example/JavaTypes/collection/#/PointingToDeclaration/].type:
+var collection: MutableList<String!>..List<String!>? [example/JavaTypes#collection#ctE8McQtNZQ].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -293,7 +293,7 @@ var collection: MutableList<String!>..List<String!>? [example/JavaTypes/collecti
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -305,7 +305,7 @@ var collection: MutableList<String!>..List<String!>? [example/JavaTypes/collecti
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -315,7 +315,7 @@ var collection: MutableList<String!>..List<String!>? [example/JavaTypes/collecti
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/MutableList",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -337,7 +337,7 @@ var collection: MutableList<String!>..List<String!>? [example/JavaTypes/collecti
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -349,7 +349,7 @@ var collection: MutableList<String!>..List<String!>? [example/JavaTypes/collecti
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -359,13 +359,13 @@ var collection: MutableList<String!>..List<String!>? [example/JavaTypes/collecti
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/List",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, MutableList<T!>..List<T!>?>? [example/JavaTypes/nested/#/PointingToDeclaration/].type:
+var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, MutableList<T!>..List<T!>?>? [example/JavaTypes#nested#ctE8McQtNZQ].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -386,7 +386,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -398,7 +398,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -422,14 +422,14 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                           "lowerBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": false,
                             "annotations": []
                           },
                           "upperBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": true,
                             "annotations": []
                           }
@@ -439,7 +439,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     ]
                   }
                 ],
-                "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+                "classLikeId": "kotlin.collections/MutableList",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -456,14 +456,14 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                           "lowerBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": false,
                             "annotations": []
                           },
                           "upperBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": true,
                             "annotations": []
                           }
@@ -473,7 +473,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     ]
                   }
                 ],
-                "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+                "classLikeId": "kotlin.collections/List",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -483,7 +483,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/MutableMap///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/MutableMap",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -505,7 +505,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -517,7 +517,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -541,14 +541,14 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                           "lowerBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": false,
                             "annotations": []
                           },
                           "upperBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": true,
                             "annotations": []
                           }
@@ -558,7 +558,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     ]
                   }
                 ],
-                "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+                "classLikeId": "kotlin.collections/MutableList",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -575,14 +575,14 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                           "lowerBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": false,
                             "annotations": []
                           },
                           "upperBound": {
                             "kind": "typeParameter",
                             "name": "T",
-                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "containerElementId": "example/JavaTypes",
                             "isMarkedNullable": true,
                             "annotations": []
                           }
@@ -592,7 +592,7 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
                     ]
                   }
                 ],
-                "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+                "classLikeId": "kotlin.collections/List",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -602,13 +602,13 @@ var nested: MutableMap<String!, MutableList<T!>..List<T!>?>..Map<String!, Mutabl
         ]
       }
     ],
-    "classLikeId": "kotlin.collections/Map///PointingToDeclaration/",
+    "classLikeId": "kotlin.collections/Map",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-var array: Array<String!>..Array<out String!>? [example/JavaTypes/array/#/PointingToDeclaration/].type:
+var array: Array<String!>..Array<out String!>? [example/JavaTypes#array#ctE8McQtNZQ].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -629,7 +629,7 @@ var array: Array<String!>..Array<out String!>? [example/JavaTypes/array/#/Pointi
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -641,7 +641,7 @@ var array: Array<String!>..Array<out String!>? [example/JavaTypes/array/#/Pointi
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -651,7 +651,7 @@ var array: Array<String!>..Array<out String!>? [example/JavaTypes/array/#/Pointi
         ]
       }
     ],
-    "classLikeId": "kotlin/Array///PointingToDeclaration/",
+    "classLikeId": "kotlin/Array",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -673,7 +673,7 @@ var array: Array<String!>..Array<out String!>? [example/JavaTypes/array/#/Pointi
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": false,
                 "annotations": []
               },
@@ -685,7 +685,7 @@ var array: Array<String!>..Array<out String!>? [example/JavaTypes/array/#/Pointi
                     "typeArguments": []
                   }
                 ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "classLikeId": "kotlin/String",
                 "isMarkedNullable": true,
                 "annotations": []
               }
@@ -695,32 +695,32 @@ var array: Array<String!>..Array<out String!>? [example/JavaTypes/array/#/Pointi
         ]
       }
     ],
-    "classLikeId": "kotlin/Array///PointingToDeclaration/",
+    "classLikeId": "kotlin/Array",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-var typeParameter: T! [example/JavaTypes/typeParameter/#/PointingToDeclaration/].type:
+var typeParameter: T! [example/JavaTypes#typeParameter#ctE8McQtNZQ].type:
 {
   "kind": "flexible",
   "lowerBound": {
     "kind": "typeParameter",
     "name": "T",
-    "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+    "containerElementId": "example/JavaTypes",
     "isMarkedNullable": false,
     "annotations": []
   },
   "upperBound": {
     "kind": "typeParameter",
     "name": "T",
-    "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+    "containerElementId": "example/JavaTypes",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
 
-var notNull: String [example/JavaTypes/notNull/#/PointingToDeclaration/].type:
+var notNull: String [example/JavaTypes#notNull#ctE8McQtNZQ].type:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -729,12 +729,12 @@ var notNull: String [example/JavaTypes/notNull/#/PointingToDeclaration/].type:
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
+  "classLikeId": "kotlin/String",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-var nullable: String? [example/JavaTypes/nullable/#/PointingToDeclaration/].type:
+var nullable: String? [example/JavaTypes#nullable#ctE8McQtNZQ].type:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -743,12 +743,12 @@ var nullable: String? [example/JavaTypes/nullable/#/PointingToDeclaration/].type
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
+  "classLikeId": "kotlin/String",
   "isMarkedNullable": true,
   "annotations": []
 }
 
-var primitive: Int [example/JavaTypes/primitive/#/PointingToDeclaration/].type:
+var primitive: Int [example/JavaTypes#primitive#ctE8McQtNZQ].type:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -757,12 +757,12 @@ var primitive: Int [example/JavaTypes/primitive/#/PointingToDeclaration/].type:
       "typeArguments": []
     }
   ],
-  "classLikeId": "kotlin/Int///PointingToDeclaration/",
+  "classLikeId": "kotlin/Int",
   "isMarkedNullable": false,
   "annotations": []
 }
 
-class JavaTypes [example/JavaTypes///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+class JavaTypes [example/JavaTypes].typeParameters[0].upperBounds[0]:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -773,7 +773,7 @@ class JavaTypes [example/JavaTypes///PointingToDeclaration/].typeParameters[0].u
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+    "classLikeId": "kotlin/Any",
     "isMarkedNullable": false,
     "annotations": []
   },
@@ -785,9 +785,8 @@ class JavaTypes [example/JavaTypes///PointingToDeclaration/].typeParameters[0].u
         "typeArguments": []
       }
     ],
-    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+    "classLikeId": "kotlin/Any",
     "isMarkedNullable": true,
     "annotations": []
   }
 }
-

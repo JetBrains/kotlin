@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/InlineCode/InlineCode/#/PointingToDeclaration/].documentation:
+constructor() [sample/InlineCode##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/InlineCode/InlineCode/#/PointingToDeclaration/].documentat
   }
 ]
 
-class InlineCode [sample/InlineCode///PointingToDeclaration/].documentation:
+class InlineCode [sample/InlineCode].documentation:
 [
   {
     "kind": "markdown",

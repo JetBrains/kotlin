@@ -1,5 +1,5 @@
 fragment main
-val REFRESH: AnEnumType [sample/AnEnumType.REFRESH///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+val REFRESH: sample/AnEnumType [sample/AnEnumType#REFRESH#CDaqKadASEI].documentation:
 [
   {
     "kind": "html",
@@ -7,14 +7,14 @@ val REFRESH: AnEnumType [sample/AnEnumType.REFRESH///PointingToDeclaration/{"org
   }
 ]
 
-fun values(): Array<AnEnumType> [sample/AnEnumType/values/#/companion/PointingToDeclaration/].documentation:
+fun values(): Array<AnEnumType> [sample/AnEnumType#values#jIdvB92_wHY].documentation:
 [
   {
     "kind": "html",
     "content": "Returns an array containing the constants of this enum\n type, in the order they're declared.  This method may be\n used to iterate over the constants."
   }
 ]
-fun values(): Array<AnEnumType> [sample/AnEnumType/values/#/companion/PointingToDeclaration/].tags:
+fun values(): Array<AnEnumType> [sample/AnEnumType#values#jIdvB92_wHY].tags:
 [
   {
     "kind": "tag",
@@ -29,14 +29,14 @@ fun values(): Array<AnEnumType> [sample/AnEnumType/values/#/companion/PointingTo
   }
 ]
 
-fun valueOf(value: String): AnEnumType [sample/AnEnumType/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
+fun valueOf(value: String): AnEnumType [sample/AnEnumType#valueOf#CB-uEgm-Cpk].documentation:
 [
   {
     "kind": "html",
     "content": "Returns the enum constant of this type with the specified\n name.\n The string must match exactly an identifier used to declare\n an enum constant in this type.  (Extraneous whitespace\n characters are not permitted.)"
   }
 ]
-fun valueOf(value: String): AnEnumType [sample/AnEnumType/valueOf/#kotlin.String/companion/PointingToDeclaration/].tags:
+fun valueOf(value: String): AnEnumType [sample/AnEnumType#valueOf#CB-uEgm-Cpk].tags:
 [
   {
     "kind": "tag",
@@ -62,7 +62,7 @@ fun valueOf(value: String): AnEnumType [sample/AnEnumType/valueOf/#kotlin.String
   }
 ]
 
-enum class AnEnumType [sample/AnEnumType///PointingToDeclaration/].documentation:
+enum class AnEnumType [sample/AnEnumType].documentation:
 [
   {
     "kind": "html",

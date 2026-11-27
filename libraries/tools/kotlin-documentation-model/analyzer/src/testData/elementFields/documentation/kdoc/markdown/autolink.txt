@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Autolink/Autolink/#/PointingToDeclaration/].documentation:
+constructor() [sample/Autolink##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/Autolink/Autolink/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Autolink [sample/Autolink///PointingToDeclaration/].documentation:
+class Autolink [sample/Autolink].documentation:
 [
   {
     "kind": "markdown",

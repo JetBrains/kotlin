@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+constructor() [sample/Test##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -12,7 +12,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   }
 ]
 
-var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+var field: Int [sample/Test#field#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "html",
@@ -25,7 +25,7 @@ var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Test [sample/Test///PointingToDeclaration/].documentation:
+class Test [sample/Test].documentation:
 [
   {
     "kind": "html",

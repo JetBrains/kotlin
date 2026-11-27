@@ -1,5 +1,5 @@
 fragment main
-fun plain(): Unit [sample//plain/#/PointingToDeclaration/].documentation:
+fun plain(): Unit [sample#plain#KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ fun plain(): Unit [sample//plain/#/PointingToDeclaration/].documentation:
   }
 ]
 
-val FIRST: Test [sample/Test.FIRST///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+val FIRST: sample/Test [sample/Test#FIRST#CDaqKadASEI].documentation:
 [
   {
     "kind": "markdown",
@@ -15,7 +15,7 @@ val FIRST: Test [sample/Test.FIRST///PointingToDeclaration/{"org.jetbrains.dokka
   }
 ]
 
-val SECOND: Test [sample/Test.SECOND///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+val SECOND: sample/Test [sample/Test#SECOND#CDaqKadASEI].documentation:
 [
   {
     "kind": "markdown",
@@ -40,7 +40,7 @@ val SECOND: Test [sample/Test.SECOND///PointingToDeclaration/{"org.jetbrains.dok
   }
 ]
 
-fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+fun tagged(p: Int): Test [sample/Test#tagged#hDKzvCWNlUY].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
@@ -60,14 +60,14 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
     ]
   }
 ]
-fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].documentation:
+fun tagged(p: Int): Test [sample/Test#tagged#hDKzvCWNlUY].documentation:
 [
   {
     "kind": "markdown",
     "content": "Tagged function with an indented code block:\n\n    val code = \"block\"\n\n"
   }
 ]
-fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].tags:
+fun tagged(p: Int): Test [sample/Test#tagged#hDKzvCWNlUY].tags:
 [
   {
     "kind": "tag",
@@ -115,7 +115,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
   }
 ]
 
-fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
+fun values(): Array<Test> [sample/Test#values#jIdvB92_wHY].documentation:
 [
   {
     "kind": "markdown",
@@ -123,14 +123,14 @@ fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/
   }
 ]
 
-fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
+fun valueOf(value: String): Test [sample/Test#valueOf#CB-uEgm-Cpk].documentation:
 [
   {
     "kind": "markdown",
     "content": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used\nto declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)\n\n"
   }
 ]
-fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].tags:
+fun valueOf(value: String): Test [sample/Test#valueOf#CB-uEgm-Cpk].tags:
 [
   {
     "kind": "tag",
@@ -145,7 +145,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
   }
 ]
 
-fun getName(): String [sample/Test/getName/#/PointingToDeclaration/].documentation:
+val name: String [sample/Test#name#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "markdown",
@@ -153,15 +153,7 @@ fun getName(): String [sample/Test/getName/#/PointingToDeclaration/].documentati
   }
 ]
 
-val name: String [sample/Test/name/#/PointingToDeclaration/].documentation:
-[
-  {
-    "kind": "markdown",
-    "content": "the name of the entry"
-  }
-]
-
-val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclaration/].documentation:
+val entries: EnumEntries<Test> [sample/Test#entries#IfqD6rn7vBU].documentation:
 [
   {
     "kind": "markdown",
@@ -186,7 +178,7 @@ val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclar
   }
 ]
 
-enum class Test [sample/Test///PointingToDeclaration/].documentation:
+enum class Test [sample/Test].documentation:
 [
   {
     "kind": "markdown",
@@ -211,7 +203,7 @@ enum class Test [sample/Test///PointingToDeclaration/].documentation:
   }
 ]
 
-typealias Alias = Test [sample/Alias///PointingToDeclaration/].documentation:
+typealias Alias = Test [sample/Alias].documentation:
 [
   {
     "kind": "markdown",

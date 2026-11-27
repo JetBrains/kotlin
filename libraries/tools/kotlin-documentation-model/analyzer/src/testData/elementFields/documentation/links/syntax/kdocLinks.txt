@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+constructor() [sample/Test##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "link",
@@ -37,7 +37,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   }
 ]
 
-fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+fun f(p: Int): Unit [sample/Test#f#hDKzvCWNlUY].valueParameters[0].documentation:
 [
   {
     "kind": "link",
@@ -57,7 +57,7 @@ fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].valuePara
     "content": " - link in a tag"
   }
 ]
-fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].tags:
+fun f(p: Int): Unit [sample/Test#f#hDKzvCWNlUY].tags:
 [
   {
     "kind": "tag",
@@ -85,7 +85,7 @@ fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].tags:
   }
 ]
 
-class Test [sample/Test///PointingToDeclaration/].documentation:
+class Test [sample/Test].documentation:
 [
   {
     "kind": "link",

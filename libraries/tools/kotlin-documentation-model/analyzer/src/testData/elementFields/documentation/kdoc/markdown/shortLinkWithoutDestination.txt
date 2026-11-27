@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/ShortLinkWithoutDestination/ShortLinkWithoutDestination/#/PointingToDeclaration/].documentation:
+constructor() [sample/ShortLinkWithoutDestination##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "markdown",
@@ -7,7 +7,7 @@ constructor() [sample/ShortLinkWithoutDestination/ShortLinkWithoutDestination/#/
   }
 ]
 
-class ShortLinkWithoutDestination [sample/ShortLinkWithoutDestination///PointingToDeclaration/].documentation:
+class ShortLinkWithoutDestination [sample/ShortLinkWithoutDestination].documentation:
 [
   {
     "kind": "markdown",

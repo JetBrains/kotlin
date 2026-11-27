@@ -1,12 +1,12 @@
 fragment main
-constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].documentation:
+constructor() [sample/SubjectTags##skRkTaxiOaI].documentation:
 [
   {
     "kind": "html",
     "content": "JavaDoc block tags with subjects."
   }
 ]
-constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
+constructor() [sample/SubjectTags##skRkTaxiOaI].tags:
 [
   {
     "kind": "tag",
@@ -76,7 +76,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   }
 ]
 
-fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+fun m(p: Int): Unit [sample/SubjectTags#m#hDKzvCWNlUY].valueParameters[0].documentation:
 [
   {
     "kind": "html",
@@ -100,14 +100,14 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].valuePara
     "content": " for details"
   }
 ]
-fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].documentation:
+fun m(p: Int): Unit [sample/SubjectTags#m#hDKzvCWNlUY].documentation:
 [
   {
     "kind": "html",
     "content": "Method with a value parameter."
   }
 ]
-fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
+fun m(p: Int): Unit [sample/SubjectTags#m#hDKzvCWNlUY].tags:
 [
   {
     "kind": "tag",
@@ -146,7 +146,7 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   }
 ]
 
-var serialField: String! [sample/SubjectTags/serialField/#/PointingToDeclaration/].documentation:
+var serialField: String! [sample/SubjectTags#serialField#ctE8McQtNZQ].documentation:
 [
   {
     "kind": "html",
@@ -154,14 +154,14 @@ var serialField: String! [sample/SubjectTags/serialField/#/PointingToDeclaration
   }
 ]
 
-val serialPersistentFields: Array<ObjectStreamField!>..Array<out ObjectStreamField!>? [sample/SubjectTags/serialPersistentFields/#/companion/PointingToDeclaration/].documentation:
+val serialPersistentFields: Array<ObjectStreamField!>..Array<out ObjectStreamField!>? [sample/SubjectTags#serialPersistentFields#IfqD6rn7vBU].documentation:
 [
   {
     "kind": "html",
     "content": "Components of the serialized form."
   }
 ]
-val serialPersistentFields: Array<ObjectStreamField!>..Array<out ObjectStreamField!>? [sample/SubjectTags/serialPersistentFields/#/companion/PointingToDeclaration/].tags:
+val serialPersistentFields: Array<ObjectStreamField!>..Array<out ObjectStreamField!>? [sample/SubjectTags#serialPersistentFields#IfqD6rn7vBU].tags:
 [
   {
     "kind": "tag",
@@ -187,21 +187,21 @@ val serialPersistentFields: Array<ObjectStreamField!>..Array<out ObjectStreamFie
   }
 ]
 
-class SubjectTags [sample/SubjectTags///PointingToDeclaration/].typeParameters[0].documentation:
+class SubjectTags [sample/SubjectTags].typeParameters[0].documentation:
 [
   {
     "kind": "html",
     "content": "the type parameter"
   }
 ]
-class SubjectTags [sample/SubjectTags///PointingToDeclaration/].documentation:
+class SubjectTags [sample/SubjectTags].documentation:
 [
   {
     "kind": "html",
     "content": "JavaDoc block tags with subjects."
   }
 ]
-class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
+class SubjectTags [sample/SubjectTags].tags:
 [
   {
     "kind": "tag",

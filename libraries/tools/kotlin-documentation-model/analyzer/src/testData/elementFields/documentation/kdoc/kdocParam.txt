@@ -1,19 +1,19 @@
 fragment main
-fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].valueParameters[0].documentation:
+fun printValue(value: Int, label: String?): Unit [sample#printValue#whP_lkwRy4Y].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the value to print\nwith a second line"
   }
 ]
-fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].valueParameters[1].documentation:
+fun printValue(value: Int, label: String?): Unit [sample#printValue#whP_lkwRy4Y].valueParameters[1].documentation:
 [
   {
     "kind": "markdown",
     "content": "an optional label"
   }
 ]
-fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int#kotlin.String?/PointingToDeclaration/].documentation:
+fun printValue(value: Int, label: String?): Unit [sample#printValue#whP_lkwRy4Y].documentation:
 [
   {
     "kind": "markdown",
@@ -21,21 +21,21 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
   }
 ]
 
-fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].extensionReceiver.documentation:
+fun toRadixString(radix: Int): String [sample#toRadixString#mNEMUML5N6A].extensionReceiver.documentation:
 [
   {
     "kind": "markdown",
     "content": "the number to convert"
   }
 ]
-fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+fun toRadixString(radix: Int): String [sample#toRadixString#mNEMUML5N6A].valueParameters[0].documentation:
 [
   {
     "kind": "markdown",
     "content": "the radix used for conversion"
   }
 ]
-fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].documentation:
+fun toRadixString(radix: Int): String [sample#toRadixString#mNEMUML5N6A].documentation:
 [
   {
     "kind": "markdown",

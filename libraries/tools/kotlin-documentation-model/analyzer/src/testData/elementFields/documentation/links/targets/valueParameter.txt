@@ -1,5 +1,5 @@
 fragment main
-fun stop(hammerTime: String, waitAMinute: String): Unit [sample//stop/#kotlin.String#kotlin.String/PointingToDeclaration/].documentation:
+fun stop(hammerTime: String, waitAMinute: String): Unit [sample#stop#70vAuuBWtk0].documentation:
 [
   {
     "kind": "markdown",

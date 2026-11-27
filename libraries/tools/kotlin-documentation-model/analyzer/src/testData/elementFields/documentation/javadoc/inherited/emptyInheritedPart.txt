@@ -1,5 +1,5 @@
 fragment main
-constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].documentation:
+constructor() [sample/Subclass##KK4ERoLQuv0].documentation:
 [
   {
     "kind": "html",
@@ -16,7 +16,7 @@ constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].documentation:
   }
 ]
 
-class Subclass [sample/Subclass///PointingToDeclaration/].documentation:
+class Subclass [sample/Subclass].documentation:
 [
   {
     "kind": "html",
