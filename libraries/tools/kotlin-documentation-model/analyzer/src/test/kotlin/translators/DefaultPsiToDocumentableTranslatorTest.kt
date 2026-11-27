@@ -4,11 +4,10 @@
 
 package translators
 
-import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
-import org.jetbrains.dokka.links.DRI
-import org.jetbrains.dokka.links.PointingToDeclaration
-import org.jetbrains.dokka.model.*
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
+import org.jetbrains.dokka.model.*
+import org.jetbrains.kotlin.documentation.KdElementId
 import kotlin.test.*
 
 class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
@@ -38,7 +37,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
         ) {
             documentablesMergingStage = { module ->
                 assertEquals(
-                    Annotations.Annotation(DRI("sample", "PackageAnnotation"), emptyMap()),
+                    Annotations.Annotation(KdElementId("sample/PackageAnnotation"), emptyMap()),
                     module.packages.single().extra[Annotations]?.directAnnotations?.values?.single()?.single()
                 )
             }
@@ -151,7 +150,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val annotation = (testedClass as DClass).extra[Annotations]?.directAnnotations?.values?.single()?.single()
                 assertNotNull(annotation)
 
-                assertEquals("JavaAnnotation", annotation.dri.classNames)
+                assertEquals(KdElementId("test/JavaAnnotation"), annotation.classLikeId)
 
                 assertEquals(IntValue(3), annotation.params["byteValue"])
                 assertEquals(IntValue(4), annotation.params["shortValue"])
@@ -290,7 +289,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val setter = property.setter
                 assertNotNull(setter)
                 assertEquals(1, setter.parameters.size)
-                assertEquals(GenericTypeConstructor(DRI("kotlin", "Int"), emptyList()), setter.parameters[0].type)
+                assertEquals(GenericTypeConstructor(KdElementId("kotlin/Int"), emptyList()), setter.parameters[0].type)
 
                 val regularSetterFunctions = testClass.functions.filter { it.name == "setA" }
                 assertEquals(4, regularSetterFunctions.size)
@@ -562,14 +561,14 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             documentablesMergingStage = { module ->
                 // Java types are platform types: `JavaEnum!` and `Array<(out) JavaEnum!>!`
                 val enumType = GenericTypeConstructor(
-                    dri = DRI(packageName = "test", classNames = "JavaEnum", target = PointingToDeclaration),
+                    declarationId = KdElementId("test/JavaEnum"),
                     projections = emptyList()
                 )
                 val expectedType = FlexibleType(enumType, Nullable(enumType))
-                val arrayDri = DRI("kotlin", "Array", target = PointingToDeclaration)
+                val arrayId = KdElementId("kotlin/Array")
                 val expectedArrayType = FlexibleType(
-                    lowerBound = GenericTypeConstructor(arrayDri, listOf(Invariance(expectedType))),
-                    upperBound = Nullable(GenericTypeConstructor(arrayDri, listOf(Covariance(expectedType)))),
+                    lowerBound = GenericTypeConstructor(arrayId, listOf(Invariance(expectedType))),
+                    upperBound = Nullable(GenericTypeConstructor(arrayId, listOf(Covariance(expectedType)))),
                 )
 
                 val classWithEnumUsage = module.packages.single().classlikes.single { it.name == "ContainingEnumType" }
@@ -609,17 +608,11 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val valuesFunction = kotlinEnum.functions.single { it.name == "values" }
 
                 val expectedValuesType = GenericTypeConstructor(
-                    dri = DRI(
-                        packageName = "kotlin",
-                        classNames = "Array"
-                    ),
+                    declarationId = KdElementId("kotlin/Array"),
                     projections = listOf(
                         Invariance(
                             GenericTypeConstructor(
-                                dri = DRI(
-                                    packageName = "test",
-                                    classNames = "JavaEnum"
-                                ),
+                                declarationId = KdElementId("test/JavaEnum"),
                                 projections = emptyList()
                             )
                         )
@@ -652,17 +645,14 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 val valueOfFunction = javaEnum.functions.single { it.name == "valueOf" }
 
                 val expectedValueOfType = GenericTypeConstructor(
-                    dri = DRI(
-                        packageName = "test",
-                        classNames = "JavaEnum"
-                    ),
+                    declarationId = KdElementId("test/JavaEnum"),
                     projections = emptyList()
                 )
                 assertEquals(expectedValueOfType, valueOfFunction.type)
 
-                val valueOfParamDRI = (valueOfFunction.parameters.single().type as GenericTypeConstructor).dri
+                val valueOfParamId = (valueOfFunction.parameters.single().type as GenericTypeConstructor).declarationId
                 // Symbols analysis maps the java.lang.String parameter of the synthetic valueOf to kotlin.String
-                assertEquals(DRI(packageName = "kotlin", classNames = "String"), valueOfParamDRI)
+                assertEquals(KdElementId("kotlin/String"), valueOfParamId)
             }
         }
     }
@@ -803,9 +793,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
 
                 assertEquals(1, testedClass.constructors.size, "Expect 1 default constructor")
 
-                val constructorDRI = testedClass.constructors.first().dri
-                assertEquals("org.test", constructorDRI.packageName)
-                assertEquals("A", constructorDRI.classNames)
+                assertEquals(KdElementId("org.test/A##KK4ERoLQuv0"), testedClass.constructors.first().declarationId)
             }
         }
     }

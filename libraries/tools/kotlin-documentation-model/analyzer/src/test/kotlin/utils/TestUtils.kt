@@ -4,10 +4,10 @@
 
 package utils
 
-import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
-import org.jetbrains.dokka.model.*
 import org.jetbrains.kotlin.documentation.KdDocumentationNode
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
+import org.jetbrains.dokka.model.*
 import kotlin.collections.orEmpty
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -107,7 +107,8 @@ internal val Bound.name: String?
         is FlexibleType -> lowerBound.name
         is TypeParameter -> name
         is PrimitiveJavaType -> name
-        is TypeConstructor -> dri.classNames
+        // TODO
+        is TypeConstructor -> declarationId.value.substringAfter('/', "").ifEmpty { null }
         is JavaObject -> "Object"
         is Void -> "void"
         is Dynamic -> "dynamic"

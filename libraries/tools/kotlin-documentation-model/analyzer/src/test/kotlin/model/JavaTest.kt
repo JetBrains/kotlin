@@ -4,12 +4,11 @@
 
 package model
 
-import org.jetbrains.dokka.Platform
-import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.driOrNull
-import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
-import org.jetbrains.dokka.links.*
-import org.jetbrains.dokka.model.*
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.dokka.Platform
+import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
+import org.jetbrains.dokka.model.*
+import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.assertContains
@@ -45,6 +44,13 @@ class JavaTest : BaseAbstractTest() {
     private infix fun Any?.equals(other: Any?) = assertEquals(other, this)
     private infix fun <T> Collection<T>?.counts(n: Int) =
         assertEquals(n, this.orEmpty().size, "Expected $n, got ${this.orEmpty().size}")
+
+    /** The classifier declaration ID of a (possibly nullable) class type. */
+    private fun Bound.classifierDeclarationId(): KdElementId {
+        val bound = lowerBoundIfFlexible.let { if (it is Nullable) it.inner else it }
+        return (bound as? GenericTypeConstructor)?.declarationId
+            ?: throw AssertionError("Expected a class type, got $this")
+    }
 
     @Test
     @MustRunAlways
@@ -95,8 +101,9 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Tested").cast<DClass>()) {
-                    extra[ImplementedInterfaces]?.interfaces?.entries?.single()?.value?.map { it.dri.sureClassNames }
-                        ?.sorted() equals listOf("Highest", "Lower").sorted()
+                    extra[ImplementedInterfaces]?.interfaces?.entries?.single()?.value
+                        ?.map { it.declarationId }
+                        ?.sortedBy { it.value } equals listOf(KdElementId("java/Highest"), KdElementId("java/Lower"))
                 }
             }
         }
@@ -123,10 +130,10 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Tested").cast<DClass>()) {
                     val implementedInterfaces = extra[ImplementedInterfaces]?.interfaces?.entries?.single()?.value!!
-                    implementedInterfaces.map { it.dri.sureClassNames }.sorted() equals listOf(
-                        "Highest",
-                        "Lower"
-                    ).sorted()
+                    implementedInterfaces.map { it.declarationId }.sortedBy { it.value } equals listOf(
+                        KdElementId("java/Highest"),
+                        KdElementId("java/Lower"),
+                    )
                     for (implementedInterface in implementedInterfaces) {
                         assertEquals(
                             ((implementedInterface.projections.single() as Invariance<*>).inner.lowerBoundIfFlexible as TypeParameter).name,
@@ -158,10 +165,10 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Tested").cast<DClass>()) {
-                    supertypes.entries.single().value.map { it.typeConstructor.dri.sureClassNames to it.kind }
-                        .sortedBy { it.first } equals listOf(
-                        "Extendable" to JavaClassKindTypes.CLASS,
-                        "Lower" to JavaClassKindTypes.INTERFACE
+                    supertypes.entries.single().value.map { it.typeConstructor.declarationId to it.kind }
+                        .sortedBy { it.first.value } equals listOf(
+                        KdElementId("java/Extendable") to JavaClassKindTypes.CLASS,
+                        KdElementId("java/Lower") to JavaClassKindTypes.INTERFACE
                     )
                 }
             }
@@ -184,10 +191,10 @@ class JavaTest : BaseAbstractTest() {
                 with((module / "java" / "Foo").cast<DClass>()) {
                     val interfaceType = supertypes.values.flatten().single()
                     assertEquals(interfaceType.kind, JavaClassKindTypes.INTERFACE)
-                    assertEquals(interfaceType.typeConstructor.dri.classNames, "Bar")
+                    assertEquals(KdElementId("java/Bar"), interfaceType.typeConstructor.declarationId)
                     val generic =
                         (interfaceType.typeConstructor.projections.single() as Invariance<*>).inner.lowerBoundIfFlexible as GenericTypeConstructor
-                    assertEquals(generic.dri.classNames, "String")
+                    assertEquals(KdElementId("kotlin/String"), generic.declarationId)
                 }
             }
         }
@@ -204,10 +211,9 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Foo").cast<DClass>()) {
-                    val sups = listOf("Exception", "Cloneable")
-                    assertTrue(
-                        sups.all { s -> supertypes.values.flatten().any { it.typeConstructor.dri.classNames == s } },
-                        "Foo must extend ${sups.joinToString(", ")}"
+                    assertEquals(
+                        setOf(KdElementId("java.lang/Exception"), KdElementId("kotlin/Cloneable")),
+                        supertypes.values.flatten().map { it.typeConstructor.declarationId }.toSet(),
                     )
                 }
             }
@@ -230,10 +236,10 @@ class JavaTest : BaseAbstractTest() {
                 with((module / "java" / "Foo").cast<DClass>()) {
                     val superclassType = supertypes.values.flatten().single()
                     assertEquals(superclassType.kind, JavaClassKindTypes.CLASS)
-                    assertEquals(superclassType.typeConstructor.dri.classNames, "Bar")
+                    assertEquals(KdElementId("java/Bar"), superclassType.typeConstructor.declarationId)
                     val generic =
                         (superclassType.typeConstructor.projections.single() as Invariance<*>).inner.lowerBoundIfFlexible as GenericTypeConstructor
-                    assertEquals(generic.dri.classNames, "String")
+                    assertEquals(KdElementId("kotlin/String"), generic.declarationId)
                 }
             }
         }
@@ -284,12 +290,10 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Foo").cast<DClass>()) {
                     generics counts 1
-                    generics[0].dri.classNames equals "Foo"
-                    (functions[0].type as? TypeParameter)?.dri?.run {
-                        packageName equals "java"
-                        name equals "Foo"
-                        callable?.name equals "foo"
-                    }
+                    // A type parameter is not a declaration: its ID hangs off the owning class's ID
+                    generics[0].declarationId equals KdElementId("java/Foo#type-param[0]")
+                    // the type parameter `E` is declared by the `foo` method
+                    (functions[0].type.lowerBoundIfFlexible as TypeParameter).containerDeclarationId equals KdElementId("java/Foo#foo#S5nlR9CKfqE")
                 }
             }
         }
@@ -321,13 +325,14 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "DocumentClassFactory").cast<DInterface>()) {
                     generics counts 1
-                    generics[0].dri.classNames equals "DocumentClassFactory"
+                    generics[0].declarationId equals KdElementId("java/DocumentClassFactory#type-param[0]")
                 }
                 with((module / "java" / "DocumentClassFactoryRegistry").cast<DClass>()) {
                     functions.forEach {
                         val type = it.type.lowerBoundIfFlexible as GenericTypeConstructor
-                        type.dri.classNames equals "DocumentClassFactory"
-                        ((type.projections[0] as Invariance<*>).inner.lowerBoundIfFlexible as TypeParameter).dri.classNames equals "DocumentClassFactoryRegistry"
+                        type.declarationId equals KdElementId("java/DocumentClassFactory")
+                        val typeParameter = (type.projections[0] as Invariance<*>).inner.lowerBoundIfFlexible as TypeParameter
+                        typeParameter.containerDeclarationId equals KdElementId("java/DocumentClassFactoryRegistry#getOrCreateFactory#6vF1btIPkGE")
                     }
                 }
             }
@@ -484,11 +489,6 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "C" / "foo").cast<DFunction>()) {
                     extra[IsCompanion].assertNotNull("CompanionBlockMember on Java static method")
-                    assertEquals(
-                        true,
-                        dri.callable?.isCompanion,
-                        "Java static method's DRI.callable should be marked isStatic=true"
-                    )
                 }
             }
         }
@@ -508,7 +508,6 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "C" / "instanceFoo").cast<DFunction>()) {
                     assertEquals(null, extra[IsCompanion])
-                    assertEquals(false, dri.callable?.isCompanion)
                 }
             }
         }
@@ -529,15 +528,9 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "C" / "s").cast<DProperty>()) {
                     extra[IsCompanion].assertNotNull("CompanionBlockMember on Java static field")
-                    assertEquals(
-                        true,
-                        dri.callable?.isCompanion,
-                        "Java static field's DRI.callable should be marked isStatic=true"
-                    )
                 }
                 with((module / "java" / "C" / "i").cast<DProperty>()) {
                     assertEquals(null, extra[IsCompanion])
-                    assertEquals(false, dri.callable?.isCompanion)
                 }
             }
         }
@@ -563,16 +556,6 @@ class JavaTest : BaseAbstractTest() {
 
                     values.extra[IsCompanion].assertNotNull("CompanionBlockMember on enum 'values'")
                     valueOf.extra[IsCompanion].assertNotNull("CompanionBlockMember on enum 'valueOf'")
-                    assertEquals(
-                        true,
-                        values.dri.callable?.isCompanion,
-                        "DRI for 'values' should be marked isStatic=true"
-                    )
-                    assertEquals(
-                        true,
-                        valueOf.dri.callable?.isCompanion,
-                        "DRI for 'valueOf' should be marked isStatic=true"
-                    )
                 }
             }
         }
@@ -593,10 +576,7 @@ class JavaTest : BaseAbstractTest() {
                 with((module / "java" / "C" / "foo").cast<DFunction>()) {
                     with(extra[CheckedExceptions]?.exceptions?.entries?.single()?.value.assertNotNull("CheckedExceptions")) {
                         this counts 2
-                        first().packageName equals "java.io"
-                        first().classNames equals "IOException"
-                        get(1).packageName equals "java.lang"
-                        get(1).classNames equals "ArithmeticException"
+                        this equals listOf(KdElementId("java.io/IOException"), KdElementId("java.lang/ArithmeticException"))
                     }
                 }
             }
@@ -621,11 +601,11 @@ class JavaTest : BaseAbstractTest() {
                 with((module / "java" / "Attribute").cast<DAnnotation>()) {
                     with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
                         with(single()) {
-                            dri.classNames equals "Target"
+                            classLikeId equals KdElementId("java.lang.annotation/Target")
                             (params["value"].assertNotNull("value") as ArrayValue).value equals listOf(
-                                EnumValue("ElementType.FIELD", DRI("java.lang.annotation", "ElementType")),
-                                EnumValue("ElementType.TYPE", DRI("java.lang.annotation", "ElementType")),
-                                EnumValue("ElementType.METHOD", DRI("java.lang.annotation", "ElementType"))
+                                EnumValue("ElementType.FIELD", KdElementId("java.lang.annotation/ElementType#FIELD#CDaqKadASEI")),
+                                EnumValue("ElementType.TYPE", KdElementId("java.lang.annotation/ElementType#TYPE#CDaqKadASEI")),
+                                EnumValue("ElementType.METHOD", KdElementId("java.lang.annotation/ElementType#METHOD#CDaqKadASEI"))
                             )
                         }
                     }
@@ -647,7 +627,8 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Test" / "fn").cast<DFunction>()) {
-                    assertEquals(DRI("kotlin", "Any"), type.driOrNull)
+                    // Java `Object` is mapped to `kotlin.Any` by the Analysis API
+                    assertEquals(KdElementId("kotlin/Any"), type.classifierDeclarationId())
                 }
             }
         }
@@ -697,21 +678,53 @@ class JavaTest : BaseAbstractTest() {
                         ?.firstOrNull()?.value //First sourceset
                         ?.firstOrNull()
 
-                    val expectedDri = DRI("java.lang.annotation", "Retention", null, PointingToDeclaration)
+                    val expectedAnnotationId = KdElementId("java.lang.annotation/Retention")
                     val expectedParams = "value" to EnumValue(
                         "RUNTIME",
-                        DRI(
-                            "java.lang.annotation",
-                            "RetentionPolicy.RUNTIME",
-                            null,
-                            PointingToDeclaration,
-                            DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-                        )
+                        KdElementId("java.lang.annotation/RetentionPolicy#RUNTIME#CDaqKadASEI")
                     )
 
-                    assertEquals(expectedDri, annotation?.dri)
+                    assertEquals(expectedAnnotationId, annotation?.classLikeId)
                     assertEquals(expectedParams.first, annotation?.params?.entries?.first()?.key)
                     assertEquals(expectedParams.second, annotation?.params?.entries?.first()?.value)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `source enum constant in annotation param gets canonical enum-entry id`() {
+        testInline(
+            """
+            |/src/java/Level.java
+            |package java;
+            |public enum Level {
+            |    LOW, HIGH
+            |}
+            |
+            |/src/java/Marker.java
+            |package java;
+            |public @interface Marker {
+            |    Level value();
+            |}
+            |
+            |/src/java/Annotated.java
+            |package java;
+            |@Marker(Level.HIGH)
+            |public class Annotated {
+            |}
+            """.trimIndent(), configuration
+        ) {
+            documentablesTransformationStage = { module ->
+                with((module / "java" / "Annotated").cast<DClass>()) {
+                    val annotation = extra[Annotations]?.directAnnotations?.entries
+                        ?.firstOrNull()?.value // First source set
+                        ?.firstOrNull()
+
+                    assertEquals(
+                        KdElementId("java/Marker") to EnumValue("Level.HIGH", KdElementId("java/Level#HIGH#CDaqKadASEI")),
+                        annotation?.let { it.classLikeId to it.params.entries.firstOrNull()?.value }
+                    )
                 }
             }
         }
@@ -746,13 +759,13 @@ class JavaTest : BaseAbstractTest() {
                             "superBound" -> {
                                 assertTrue(variance is Contravariance<*>)
                                 val bound = variance.inner
-                                assertEquals((bound.lowerBoundIfFlexible as GenericTypeConstructor).dri.classNames, "String")
+                                assertEquals(KdElementId("kotlin/String"), (bound.lowerBoundIfFlexible as GenericTypeConstructor).declarationId)
                             }
 
                             "extendsBound" -> {
                                 assertTrue(variance is Covariance<*>)
                                 val bound = variance.inner
-                                assertEquals((bound.lowerBoundIfFlexible as GenericTypeConstructor).dri.classNames, "String")
+                                assertEquals(KdElementId("kotlin/String"), (bound.lowerBoundIfFlexible as GenericTypeConstructor).declarationId)
                             }
 
                             "unbounded" -> {
@@ -778,7 +791,7 @@ class JavaTest : BaseAbstractTest() {
         ) {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Foo" / "a").cast<DProperty>()) {
-                    assertEquals(DRI("kotlin", "String"), this.type.driOrNull)
+                    assertEquals(KdElementId("kotlin/String"), type.classifierDeclarationId())
                 }
             }
         }
@@ -806,10 +819,10 @@ class JavaTest : BaseAbstractTest() {
                 val child = module / "test" / "Child"
 
                 // Java types are mapped to Kotlin types by the Analysis API
-                (child / "s").cast<DProperty>().type.driOrNull equals DRI("kotlin", "String")
-                (child / "i").cast<DProperty>().type.driOrNull equals DRI("kotlin", "Int")
-                (child / "integer").cast<DProperty>().type.driOrNull equals DRI("kotlin", "Int")
-                (child / "method").cast<DFunction>().type.driOrNull equals DRI("kotlin", "Int")
+                (child / "s").cast<DProperty>().type.classifierDeclarationId() equals KdElementId("kotlin/String")
+                (child / "i").cast<DProperty>().type.classifierDeclarationId() equals KdElementId("kotlin/Int")
+                (child / "integer").cast<DProperty>().type.classifierDeclarationId() equals KdElementId("kotlin/Int")
+                (child / "method").cast<DFunction>().type.classifierDeclarationId() equals KdElementId("kotlin/Int")
             }
         }
     }

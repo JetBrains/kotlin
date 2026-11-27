@@ -4,12 +4,8 @@
 
 package model
 
-import org.jetbrains.dokka.links.DRI
-import org.jetbrains.dokka.links.DRIExtraContainer
-import org.jetbrains.dokka.links.EnumEntryDRIExtra
-import org.jetbrains.dokka.links.PointingToDeclaration
-import org.jetbrains.dokka.links.TypeConstructor
 import org.jetbrains.dokka.model.*
+import org.jetbrains.kotlin.documentation.KdElementId
 import utils.AbstractModelTest
 import utils.assertNotNull
 import utils.comments
@@ -155,7 +151,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                 with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
-                        dri.classNames equals "Suppress"
+                        classLikeId equals KdElementId("kotlin/Suppress")
                         params.entries counts 1
                         (params["names"].assertNotNull("param") as ArrayValue).value equals listOf(StringValue("FOO"))
                     }
@@ -255,34 +251,23 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
             with((this / "function" / "Fancy").cast<DAnnotation>()) {
                 with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 3
-                    with(associate { it.dri.classNames to it }) {
-                        with(this["Target"].assertNotNull("Target")) {
-                            (params["allowedTargets"].assertNotNull("allowedTargets") as ArrayValue).value equals listOf(
-                                EnumValue(
-                                    "AnnotationTarget.VALUE_PARAMETER",
-                                    DRI(
-                                        "kotlin.annotation",
-                                        "AnnotationTarget.VALUE_PARAMETER",
-                                        null,
-                                        PointingToDeclaration,
-                                        DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-                                    )
-                                )
-                            )
+                    with(associate { it.classLikeId to it }) {
+                        with(this[KdElementId("kotlin.annotation/Target")].assertNotNull("Target")) {
+                            with(params["allowedTargets"].assertNotNull("allowedTargets") as ArrayValue) {
+                                value counts 1
+                                with(value.single() as EnumValue) {
+                                    enumName equals "AnnotationTarget.VALUE_PARAMETER"
+                                    enumEntryId equals KdElementId("kotlin.annotation/AnnotationTarget#VALUE_PARAMETER#CDaqKadASEI")
+                                }
+                            }
                         }
-                        with(this["Retention"].assertNotNull("Retention")) {
-                            (params["value"].assertNotNull("value") as EnumValue) equals EnumValue(
-                                "AnnotationRetention.SOURCE",
-                                DRI(
-                                    "kotlin.annotation",
-                                    "AnnotationRetention.SOURCE",
-                                    null,
-                                    PointingToDeclaration,
-                                    DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-                                )
-                            )
+                        with(this[KdElementId("kotlin.annotation/Retention")].assertNotNull("Retention")) {
+                            with(params["value"].assertNotNull("value") as EnumValue) {
+                                enumName equals "AnnotationRetention.SOURCE"
+                                enumEntryId equals KdElementId("kotlin.annotation/AnnotationRetention#SOURCE#CDaqKadASEI")
+                            }
                         }
-                        this["MustBeDocumented"].assertNotNull("MustBeDocumented").params.entries counts 0
+                        this[KdElementId("kotlin.annotation/MustBeDocumented")].assertNotNull("MustBeDocumented").params.entries counts 0
                     }
                 }
 
@@ -291,7 +276,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                 with(this.extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
-                        dri.classNames equals "Fancy"
+                        classLikeId equals KdElementId("function/Fancy")
                         params.entries counts 0
                     }
                 }
@@ -337,34 +322,23 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
 
                 with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 3
-                    with(associate { it.dri.classNames to it }) {
-                        with(this["Target"].assertNotNull("Target")) {
-                            (params["allowedTargets"].assertNotNull("allowedTargets") as ArrayValue).value equals listOf(
-                                EnumValue(
-                                    "AnnotationTarget.VALUE_PARAMETER",
-                                    DRI(
-                                        "kotlin.annotation",
-                                        "AnnotationTarget.VALUE_PARAMETER",
-                                        null,
-                                        PointingToDeclaration,
-                                        DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-                                    )
-                                )
-                            )
+                    with(associate { it.classLikeId to it }) {
+                        with(this[KdElementId("kotlin.annotation/Target")].assertNotNull("Target")) {
+                            with(params["allowedTargets"].assertNotNull("allowedTargets") as ArrayValue) {
+                                value counts 1
+                                with(value.single() as EnumValue) {
+                                    enumName equals "AnnotationTarget.VALUE_PARAMETER"
+                                    enumEntryId equals KdElementId("kotlin.annotation/AnnotationTarget#VALUE_PARAMETER#CDaqKadASEI")
+                                }
+                            }
                         }
-                        with(this["Retention"].assertNotNull("Retention")) {
-                            (params["value"].assertNotNull("value") as EnumValue) equals EnumValue(
-                                "AnnotationRetention.SOURCE",
-                                DRI(
-                                    "kotlin.annotation",
-                                    "AnnotationRetention.SOURCE",
-                                    null,
-                                    PointingToDeclaration,
-                                    DRIExtraContainer().also { it[EnumEntryDRIExtra] = EnumEntryDRIExtra }.encode()
-                                )
-                            )
+                        with(this[KdElementId("kotlin.annotation/Retention")].assertNotNull("Retention")) {
+                            with(params["value"].assertNotNull("value") as EnumValue) {
+                                enumName equals "AnnotationRetention.SOURCE"
+                                enumEntryId equals KdElementId("kotlin.annotation/AnnotationRetention#SOURCE#CDaqKadASEI")
+                            }
                         }
-                        this["MustBeDocumented"].assertNotNull("MustBeDocumented").params.entries counts 0
+                        this[KdElementId("kotlin.annotation/MustBeDocumented")].assertNotNull("MustBeDocumented").params.entries counts 0
                     }
                 }
 
@@ -373,7 +347,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                 with(this.extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(this.first()) {
-                        dri.classNames equals "Fancy"
+                        classLikeId equals KdElementId("function/Fancy")
                         params.entries counts 1
                         (params["size"] as IntValue).value equals 1
                     }
@@ -457,7 +431,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                 with(extra[Annotations]!!.directAnnotations.entries.single().value.assertNotNull("Annotations")) {
                     this counts 1
                     with(first()) {
-                        dri.classNames equals "SinceKotlin"
+                        classLikeId equals KdElementId("kotlin/SinceKotlin")
                         params.entries counts 1
                         (params["version"].assertNotNull("version") as StringValue).value equals "1.1"
                     }
@@ -467,7 +441,7 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
     }
 
     @Test
-    fun `function with context parameters should have them, correct DRI, and documentation`() {
+    fun `function with context parameters should have them, correct declaration id, and documentation`() {
             inlineModelTest(
                 """
                 |/src/sample/ParentInKotlin.kt
@@ -479,20 +453,16 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                 """.trimIndent()
             ) {
                 with((this / "sample" / "f").cast<DFunction>()) {
-                    dri.callable equals org.jetbrains.dokka.links.Callable(
-                        name = "f",
-                        receiver = TypeConstructor("kotlin.Int", emptyList()),
-                        params = listOf(TypeConstructor("kotlin.Boolean", emptyList())),
-                        contextParameters = listOf(
-                            TypeConstructor("kotlin.String", emptyList()),
-                            TypeConstructor("kotlin.Int", emptyList())
-                        )
-                    )
-                    dri.toString() equals "sample//f/kotlin.String#kotlin.Int#kotlin.Int#kotlin.Boolean/PointingToDeclaration/"
+                    declarationId equals KdElementId("sample#f#5u-0EaKA0Wo")
+                    with(receiver.assertNotNull("receiver").type.assertNotNull("receiver type")) {
+                        name equals "Int"
+                    }
                     comments() equals "Some doc"
                     contextParameters counts 2
                     contextParameters[0].name equals "s"
                     contextParameters[1].name equals "_"
+                    contextParameters[0].declarationId equals KdElementId("sample#f#5u-0EaKA0Wo#context-param[0]")
+                    contextParameters[1].declarationId equals KdElementId("sample#f#5u-0EaKA0Wo#context-param[1]")
                     with(contextParameters[0].type.assertNotNull("type")) {
                         name equals "String"
                     }

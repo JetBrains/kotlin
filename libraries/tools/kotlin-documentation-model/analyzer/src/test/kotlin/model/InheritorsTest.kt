@@ -4,8 +4,9 @@
 
 package model
 
-import org.jetbrains.dokka.links.DRI
+import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.model.*
+import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.AbstractModelTest
 import kotlin.test.Test
@@ -319,43 +320,43 @@ class InheritorsTest : AbstractModelTest("/src/main/kotlin/inheritors/Test.kt", 
     }
 
     @Test
-    fun `DRI of generic inherited members (fake override) should lead to super member`() {
+    fun `declaration id of generic inherited members (fake override) should lead to super member`() {
         inlineModelTest(
             """
                 |interface A<T> { fun x(): T }
                 |interface B : A<Int> { }
                 """
         ) {
+            val superXId = (this / "inheritors" / "A" / "x").cast<DFunction>().declarationId
             with((this / "inheritors" / "A" / "x").cast<DFunction>()) {
-                dri.classNames equals "A"
-                dri.packageName equals "inheritors"
+                declarationId equals KdElementId("inheritors/A#x#KK4ERoLQuv0")
             }
             with((this / "inheritors" / "B" / "x").cast<DFunction>()) {
-                dri.classNames equals "A"
-                dri.packageName equals "inheritors"
+                declarationId equals KdElementId("inheritors/A#x#KK4ERoLQuv0")
+                declarationId equals superXId
             }
         }
     }
     @Test
-    fun `DRI of inherited members should lead to super member`() {
+    fun `declaration id of inherited members should lead to super member`() {
         inlineModelTest(
             """
                 |interface A { fun x() = 0 }
                 |interface B : A { }
                 """
         ) {
+            val superXId = (this / "inheritors" / "A" / "x").cast<DFunction>().declarationId
             with((this / "inheritors" / "A" / "x").cast<DFunction>()) {
-                dri.classNames equals "A"
-                dri.packageName equals "inheritors"
+                declarationId equals KdElementId("inheritors/A#x#KK4ERoLQuv0")
             }
             with((this / "inheritors" / "B" / "x").cast<DFunction>()) {
-                dri.classNames equals "A"
-                dri.packageName equals "inheritors"
+                declarationId equals KdElementId("inheritors/A#x#KK4ERoLQuv0")
+                declarationId equals superXId
             }
         }
     }
     @Test
-    fun `DRI of generic override members should lead to themself`() {
+    fun `declaration id of generic override members should lead to themself`() {
         inlineModelTest(
             """
                 |open class A<T> { open fun x(p: T):T  { return p } }
@@ -363,12 +364,10 @@ class InheritorsTest : AbstractModelTest("/src/main/kotlin/inheritors/Test.kt", 
                 """
         ) {
             with((this / "inheritors" / "A" / "x").cast<DFunction>()) {
-                dri.classNames equals "A"
-                dri.packageName equals "inheritors"
+                declarationId equals KdElementId("inheritors/A#x#Yxai-43B-g4")
             }
             with((this / "inheritors" / "B" / "x").cast<DFunction>()) {
-                dri.classNames equals "B"
-                dri.packageName equals "inheritors"
+                declarationId equals KdElementId("inheritors/B#x#hDKzvCWNlUY")
             }
         }
     }
@@ -478,14 +477,17 @@ class InheritorsTest : AbstractModelTest("/src/main/kotlin/inheritors/Test.kt", 
             |}
         """
         ) {
+            val delegateGetNamerId =
+                (this / "inheritors" / "NamedDomainObjectContainerDelegate" / "getNamer").cast<DFunction>().declarationId
             with((this / "inheritors" / "NamedDomainObjectContainerScope" / "getNamer").cast<DFunction>()) {
-                dri equals DRI("inheritors", "NamedDomainObjectContainerDelegate", org.jetbrains.dokka.links.Callable("getNamer", null, emptyList()) )
+                declarationId equals KdElementId("inheritors/NamedDomainObjectContainerDelegate#getNamer#KK4ERoLQuv0")
+                declarationId equals delegateGetNamerId
             }
         }
     }
 
     @Test
-    fun `fake intersected and overridden fake property should have correct DRI`() {
+    fun `fake intersected and overridden fake property should have correct declaration id`() {
         inlineModelTest(
             """
             |class NamedDomainObjectContainerScope<T : Any> 
@@ -502,8 +504,11 @@ class InheritorsTest : AbstractModelTest("/src/main/kotlin/inheritors/Test.kt", 
             |}
         """
         ) {
+            val delegateNamerId =
+                (this / "inheritors" / "NamedDomainObjectContainerDelegate" / "namer").cast<DProperty>().declarationId
             with((this / "inheritors" / "NamedDomainObjectContainerScope" / "namer").cast<DProperty>()) {
-                dri equals DRI("inheritors", "NamedDomainObjectContainerDelegate", org.jetbrains.dokka.links.Callable("namer", null, emptyList(), isProperty = true) )
+                declarationId equals KdElementId("inheritors/NamedDomainObjectContainerDelegate#namer#ctE8McQtNZQ")
+                declarationId equals delegateNamerId
             }
         }
     }

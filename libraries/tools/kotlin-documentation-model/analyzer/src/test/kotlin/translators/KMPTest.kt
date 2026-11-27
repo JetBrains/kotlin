@@ -5,6 +5,7 @@
 package translators
 
 import org.jetbrains.dokka.model.*
+import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.AbstractModelTest
 import java.io.File
@@ -95,8 +96,7 @@ class KMPTest : AbstractModelTest("/src/main/kotlin/kmp/Test.kt", "kmp") {
         ) {
             with((this / "example" / "f").cast<DFunction>()) {
                 val annotation = extra[Annotations]?.directAnnotations?.values?.first()?.first().notNull("annotation")
-                assertEquals("ExperimentalWasmInterop", annotation.dri.classNames)
-                assertEquals("kotlin.wasm", annotation.dri.packageName)
+                assertEquals(KdElementId("kotlin.wasm/ExperimentalWasmInterop"), annotation.classLikeId)
                 assertEquals(0, logger.warnMessages.size)
             }
         }
@@ -126,7 +126,7 @@ class KMPTest : AbstractModelTest("/src/main/kotlin/kmp/Test.kt", "kmp") {
         ) {
             with((this / "example" / "f").cast<DFunction>()) {
                 val annotation = extra[Annotations]?.directAnnotations?.values?.first()?.first().notNull("annotation")
-                assertEquals("<ERROR CLASS>", annotation.dri.classNames)
+                assertEquals(KdElementId("<UNRESOLVED>"), annotation.classLikeId)
                 assertEquals(1, logger.warnMessages.size)
             }
         }

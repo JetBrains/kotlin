@@ -4,10 +4,10 @@
 
 package testApi.testRunner
 
-import org.jetbrains.dokka.*
-import org.jetbrains.dokka.links.DRI
-import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
+import org.jetbrains.dokka.*
+import org.jetbrains.dokka.model.*
+import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
@@ -181,7 +181,7 @@ internal fun dModule(
 )
 
 internal fun dPackage(
-    dri: DRI,
+    declarationId: KdElementId,
     functions: List<DFunction> = emptyList(),
     properties: List<DProperty> = emptyList(),
     classlikes: List<DClasslike> = emptyList(),
@@ -191,7 +191,7 @@ internal fun dPackage(
     sourceSets: Set<DokkaConfiguration.DokkaSourceSet> = emptySet(),
     extra: PropertyContainer<DPackage> = PropertyContainer.empty()
 ): DPackage = DPackage(
-    dri = dri,
+    declarationId = declarationId,
     functions = functions,
     properties = properties,
     classlikes = classlikes,

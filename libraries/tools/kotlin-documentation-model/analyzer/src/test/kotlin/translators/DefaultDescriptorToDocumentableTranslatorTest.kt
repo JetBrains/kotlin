@@ -4,11 +4,11 @@
 
 package translators
 
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.modifiers
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
-import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
-import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.javaVisibilities
 import kotlin.test.*
@@ -299,7 +299,7 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
             documentablesMergingStage = { module ->
                 val type = module.packages.single().functions.single().type as GenericTypeConstructor
                 assertEquals(
-                    Annotations.Annotation(DRI("sample", "Hello"), emptyMap()),
+                    Annotations.Annotation(KdElementId("sample/Hello"), emptyMap()),
                     type.extra[Annotations]?.directAnnotations?.values?.single()?.single()
                 )
             }
@@ -326,10 +326,10 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
             documentablesMergingStage = { module ->
                 val type = module.packages.single().functions.single().type as GenericTypeConstructor
                 assertEquals(
-                    Annotations.Annotation(DRI("sample", "Hello"), emptyMap()),
+                    Annotations.Annotation(KdElementId("sample/Hello"), emptyMap()),
                     type.extra[Annotations]?.directAnnotations?.values?.single()?.single()
                 )
-                assertEquals("kotlin/Int///PointingToDeclaration/", type.dri.toString())
+                assertEquals(KdElementId("kotlin/Int"), type.declarationId)
             }
         }
     }
@@ -410,17 +410,11 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
                 val valuesFunction = kotlinEnum.functions.single { it.name == "values" }
 
                 val expectedValuesType = GenericTypeConstructor(
-                    dri = DRI(
-                        packageName = "kotlin",
-                        classNames = "Array"
-                    ),
+                    declarationId = KdElementId("kotlin/Array"),
                     projections = listOf(
                         Invariance(
                             GenericTypeConstructor(
-                                dri = DRI(
-                                    packageName = "test",
-                                    classNames = "KotlinEnum"
-                                ),
+                                declarationId = KdElementId("test/KotlinEnum"),
                                 projections = emptyList()
                             )
                         )
@@ -453,17 +447,11 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
 
                 val entriesProperty = kotlinEnum.properties.single { it.name == "entries" }
                 val expectedEntriesType = GenericTypeConstructor(
-                    dri = DRI(
-                        packageName = "kotlin.enums",
-                        classNames = "EnumEntries"
-                    ),
+                    declarationId = KdElementId("kotlin.enums/EnumEntries"),
                     projections = listOf(
                         Invariance(
                             GenericTypeConstructor(
-                                dri = DRI(
-                                    packageName = "test",
-                                    classNames = "KotlinEnum"
-                                ),
+                                declarationId = KdElementId("test/KotlinEnum"),
                                 projections = emptyList()
                             )
                         )
@@ -494,17 +482,14 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
                 assertNotNull(kotlinEnum)
 
                 val expectedValueOfType = GenericTypeConstructor(
-                    dri = DRI(
-                        packageName = "test",
-                        classNames = "KotlinEnum"
-                    ),
+                    declarationId = KdElementId("test/KotlinEnum"),
                     projections = emptyList()
                 )
                 val valueOfFunction = kotlinEnum.functions.single { it.name == "valueOf" }
                 assertEquals(expectedValueOfType, valueOfFunction.type)
 
-                val valueOfParamDRI = (valueOfFunction.parameters.single().type as GenericTypeConstructor).dri
-                assertEquals(DRI(packageName = "kotlin", classNames = "String"), valueOfParamDRI)
+                val valueOfParamId = (valueOfFunction.parameters.single().type as GenericTypeConstructor).declarationId
+                assertEquals(KdElementId("kotlin/String"), valueOfParamId)
             }
         }
     }
