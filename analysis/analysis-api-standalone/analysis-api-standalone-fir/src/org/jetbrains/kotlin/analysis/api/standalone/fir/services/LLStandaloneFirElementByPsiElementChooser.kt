@@ -187,6 +187,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             is KtUserType -> renderUserType(typeElement)
             is KtFunctionType -> renderFunctionType(typeElement, isSuspend)
             is KtIntersectionType -> renderIntersectionType(typeElement)
+            is KtDynamicType -> DYNAMIC_TYPE
             else -> errorWithAttachment("Unsupported type element: ${typeElement?.let { it::class.simpleName }}") {
                 withPsiEntry("typeReference", this@renderTypeAsKotlinType)
             }
@@ -281,6 +282,9 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             is ConeLookupTagBasedType -> lookupTag.name.asString()
             is ConeDefinitelyNotNullType -> renderIntersectionType(original.renderTypeAsKotlinType(), StandardClassIds.Any.asFqNameString())
 
+            // Must precede `ConeFlexibleType`, as `dynamic` is a flexible type with the bounds `Nothing` and `Any?`
+            is ConeDynamicType -> DYNAMIC_TYPE
+
             // NOTE: Flexible types can occur not only as implicit return types,
             // but also as implicit parameter types, for example in setters with implicit types
             is ConeFlexibleType -> {
@@ -314,6 +318,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
     private companion object {
         private const val STAR_PROJECTION = "*"
+        private const val DYNAMIC_TYPE = "dynamic"
 
         private val arrayTypeByElementType: Map<String, String> =
             (StandardClassIds.primitiveArrayTypeByElementType + StandardClassIds.unsignedArrayTypeByElementType).entries
