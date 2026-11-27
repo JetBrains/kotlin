@@ -44,10 +44,10 @@ fun testMaterializeOrError() {
 }
 
 fun testBounded() {
-    val a: String | E1 = <!TYPE_MISMATCH!><!INITIALIZER_TYPE_MISMATCH!>materializeNonError<!>()<!>
-    val b: String | E1 = <!TYPE_MISMATCH!><!INITIALIZER_TYPE_MISMATCH!>materializeError<!>()<!>
+    val a: String | E1 = materializeNonError()
+    val b: String | E1 = materializeError()
     val c: E1 | E2 = materializeError()
-    val d: E1 | E2 = <!TYPE_MISMATCH!><!INITIALIZER_TYPE_MISMATCH!>materializeNonError<!>()<!>
+    val d: E1 | E2 = materializeNonError()
     val f: String = materializeNonError()
     val g: E1 = materializeError()
 }

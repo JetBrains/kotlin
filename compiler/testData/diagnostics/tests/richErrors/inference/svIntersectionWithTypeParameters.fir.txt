@@ -21,18 +21,18 @@ FILE: svIntersectionWithTypeParameters.kt
         ^twoIns Null(null)!!
     }
     public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|, A : R|kotlin/Any|, N, R : R|kotlin/RichError|> test(inT: R|In<T>|, inA: R|In<A>|, inN: R|In<N>|, inR: R|In<R>|, inS12: R|In<union(primary=kotlin/String, errors=E1 | E2)>|): R|kotlin/Unit| {
-        lval a: R|it(T & union(primary=kotlin/String, errors=E1 | E2))| = R|/twoIns<CS errors: /twoIns>#|<R|it(T & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inT|, R|<local>/inS12|)
-        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/twoIns<CS errors: /twoIns>#|<R|it(T & union(primary=kotlin/String, errors=E1))|>(R|<local>/inT|, R|<local>/inS12|)
-        lval a2: R|T| = R|/twoIns<CS errors: /twoIns>#|<R|it(T & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inT|, R|<local>/inS12|)
-        lval b: R|it(A & union(primary=kotlin/String, errors=E1 | E2))| = R|/twoIns<CS errors: /twoIns>#|<R|it(A & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inA|, R|<local>/inS12|)
-        lval b1: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/twoIns<CS errors: /twoIns>#|<R|it(A & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inA|, R|<local>/inS12|)
-        lval b2: R|A| = R|/twoIns<CS errors: /twoIns>#|<R|it(A & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inA|, R|<local>/inS12|)
-        lval c: R|it(N & Any & union(primary=kotlin/String, errors=E1 | E2))| = R|/twoIns<CS errors: /twoIns>#|<R|it(N & Any & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inN|, R|<local>/inS12|)
-        lval c1: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/twoIns<CS errors: /twoIns>#|<R|it(N & Any & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inN|, R|<local>/inS12|)
-        lval c2: R|N| = R|/twoIns<CS errors: /twoIns>#|<R|it(N & Any & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inN|, R|<local>/inS12|)
-        lval d: R|it(R & union(primary=kotlin/String, errors=E1 | E2))| = R|/twoIns<CS errors: /twoIns>#|<R|it(R & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
-        lval d1: R|union(errors=E1 | E2)| = R|/twoIns<CS errors: /twoIns>#|<R|it(R & union(errors=E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
-        lval d2: R|R| = R|/twoIns<CS errors: /twoIns>#|<R|it(R & union(primary=kotlin/String, errors=E1 | E2))|>(R|<local>/inR|, R|<local>/inS12|)
+        lval a: R|union(primary=it(T & kotlin/String), errors=it(E1 & T))| = R|/twoIns|<R|union(primary=it(T & kotlin/String), errors=it(E1 & T))|>(R|<local>/inT|, R|<local>/inS12|)
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/twoIns|<R|union(primary=it(T & kotlin/String), errors=it(E1 & T))|>(R|<local>/inT|, R|<local>/inS12|)
+        lval a2: R|T| = R|/twoIns|<R|union(primary=it(T & kotlin/String), errors=it(E1 & T))|>(R|<local>/inT|, R|<local>/inS12|)
+        lval b: R|union(primary=it(A & kotlin/String), errors=it(E1 & A) | it(E2 & A))| = R|/twoIns|<R|union(primary=it(A & kotlin/String), errors=it(E1 & A) | it(E2 & A))|>(R|<local>/inA|, R|<local>/inS12|)
+        lval b1: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/twoIns|<R|union(primary=it(A & kotlin/String), errors=it(E1 & A) | it(E2 & A))|>(R|<local>/inA|, R|<local>/inS12|)
+        lval b2: R|A| = R|/twoIns|<R|union(primary=it(A & kotlin/String), errors=it(E1 & A) | it(E2 & A))|>(R|<local>/inA|, R|<local>/inS12|)
+        lval c: R|union(primary=it(N & Any & kotlin/String), errors=it(E1 & N & Any) | it(E2 & N & Any))| = R|/twoIns|<R|union(primary=it(N & Any & kotlin/String), errors=it(E1 & N & Any) | it(E2 & N & Any))|>(R|<local>/inN|, R|<local>/inS12|)
+        lval c1: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/twoIns|<R|union(primary=it(N & Any & kotlin/String), errors=it(E1 & N & Any) | it(E2 & N & Any))|>(R|<local>/inN|, R|<local>/inS12|)
+        lval c2: R|N| = R|/twoIns|<R|union(primary=it(N & Any & kotlin/String), errors=it(E1 & N & Any) | it(E2 & N & Any))|>(R|<local>/inN|, R|<local>/inS12|)
+        lval d: R|union(errors=it(E1 & R) | it(E2 & R))| = R|/twoIns|<R|union(errors=it(E1 & R) | it(E2 & R))|>(R|<local>/inR|, R|<local>/inS12|)
+        lval d1: R|union(errors=E1 | E2)| = R|/twoIns|<R|union(errors=it(E1 & R) | it(E2 & R))|>(R|<local>/inR|, R|<local>/inS12|)
+        lval d2: R|R| = R|/twoIns|<R|union(errors=it(E1 & R) | it(E2 & R))|>(R|<local>/inR|, R|<local>/inS12|)
     }
     public final fun <T : R|union(primary=kotlin/CharSequence, errors=E1)|> smartCast(x: R|union(primary=kotlin/String, errors=E1 | E2)|, t: R|T|): R|kotlin/Unit| {
         when () {

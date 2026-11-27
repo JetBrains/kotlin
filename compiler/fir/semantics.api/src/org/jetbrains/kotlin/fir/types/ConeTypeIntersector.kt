@@ -7,10 +7,117 @@ package org.jetbrains.kotlin.fir.types
 
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.languageVersionSettings
+import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
+import org.jetbrains.kotlin.types.model.richErrorDimension
 
 object ConeTypeIntersector {
+    /**
+     * TODO: review
+     * `(P1 | E1 | E2) & (P2 | E2 | E3) = (P1 & P2) | E2`
+     *
+     * A type without rich errors is considered as a union with no error components, a sole rich error class as a union with `Nothing`
+     * as the primary component, and `Any` as a union containing all the errors.
+     *
+     * Other types that might hold rich errors (e.g., type parameters) are distributed over the components:
+     * `T & (P | E1 | E2) = (T & P) | (T & E1) | (T & E2)`, where `T & Ei` is simplified to `Ei` if `Ei <: T`, and dropped if `T`
+     * can't contain `Ei`.
+     */
+    private fun intersectTypesWithUnions(
+        context: ConeTypeContext,
+        inputTypes: List<ConeKotlinType>,
+        upperBoundForApproximation: ConeKotlinType?,
+    ): ConeKotlinType {
+        val primaryTypes = mutableListOf<ConeKotlinType>()
+        val distributedTypes = mutableListOf<ConeKotlinType>()
+        var commonErrors: List<ConeKotlinType>? = null
+
+        fun intersectErrors(errors: List<ConeKotlinType>) {
+            commonErrors = commonErrors?.filter { it in errors } ?: errors
+        }
+
+        for (type in inputTypes) {
+            when (type) {
+                is ConeUnionType -> {
+                    primaryTypes += type.primaryType
+                    intersectErrors(type.richErrorTypes)
+                }
+                is ConeClassLikeType if type.classId == StandardClassIds.Any -> primaryTypes += type
+                is ConeClassLikeType, is ConeTypeParameterType, is ConeTypeVariableType, is ConeCapturedType, is ConeDefinitelyNotNullType,
+                is ConeIntersectionType, is ConeFlexibleType, is ConeStubType, is ConeIntegerLiteralType,
+                    -> when (type.richErrorDimension(c = context)) {
+                    NON_ERROR -> {
+                        primaryTypes += type
+                        intersectErrors(emptyList())
+                    }
+                    ERROR if type is ConeClassLikeType -> {
+                        primaryTypes += StandardTypes.Nothing
+                        intersectErrors([type])
+                    }
+                    ERROR -> {
+                        primaryTypes += StandardTypes.Nothing
+                        distributedTypes += type
+                    }
+                    MIXED -> {
+                        primaryTypes += type
+                        distributedTypes += type
+                    }
+                }
+            }
+        }
+
+        val primaryType = intersectTypes(context, primaryTypes, upperBoundForApproximation)
+        // TODO: review
+        // `commonErrors` is not null here, as there's at least one union among `inputTypes`
+        val errors = commonErrors.orEmpty().mapNotNull { error ->
+            distributedTypes.fold<ConeKotlinType, ConeKotlinType?>(error) { result, type ->
+                result?.let { intersectRichErrorWith(context, result, type) }
+            }
+        }
+        if (errors.isEmpty()) return primaryType
+        return ConeTypeUnifier.unify(primaryType, errors, ConeAttributes.Empty, context)
+    }
+
+    private fun intersectRichErrorWith(context: ConeTypeContext, richError: ConeKotlinType, type: ConeKotlinType): ConeKotlinType? =
+        when {
+            AbstractTypeChecker.isSubtypeOf(context, richError, type) -> richError
+            !type.mayContainRichError(context, richError, visited = mutableSetOf()) -> null
+            else -> intersectTypes(context, [richError, type])
+        }
+
+    /**
+     * TODO: review
+     * Rich error classes are final and have no type arguments, so an intersection of such a class [richError] with a type is empty
+     * unless [richError] is a subtype of all its upper bounds.
+     * For other kinds of [richError] (`RichError` itself, type parameters), the intersection is conservatively considered non-empty.
+     */
+    private fun ConeKotlinType.mayContainRichError(
+        context: ConeTypeContext,
+        richError: ConeKotlinType,
+        visited: MutableSet<ConeKotlinType>,
+    ): Boolean {
+        if (richError !is ConeClassLikeType || richError.classId == StandardClassIds.RichError) return true
+        if (AbstractTypeChecker.isSubtypeOf(context, richError, this)) return true
+        val upperBounds: Collection<ConeKotlinType> = when (this) {
+            is ConeErrorType -> return true
+            is ConeClassLikeType, is ConeUnionType, is ConeIntegerLiteralType -> return false
+            is ConeFlexibleType -> return upperBound.mayContainRichError(context, richError, visited)
+            is ConeDefinitelyNotNullType -> return original.mayContainRichError(context, richError, visited)
+            is ConeTypeParameterType -> lookupTag.typeParameterSymbol.resolvedBounds.map { it.coneType }
+            is ConeTypeVariableType -> (typeConstructor.originalTypeParameter as? ConeTypeParameterLookupTag)
+                ?.typeParameterSymbol?.resolvedBounds?.map { it.coneType }
+                ?: return true
+            is ConeCapturedType -> constructor.supertypes ?: return true
+            is ConeIntersectionType -> intersectedTypes
+            is ConeStubType -> return true
+        }
+        if (!visited.add(this)) return true
+        return upperBounds.all { it.mayContainRichError(context, richError, visited) }
+    }
+
     fun intersectTypes(
         context: ConeTypeContext,
         types: Collection<ConeKotlinType>,
@@ -41,6 +148,10 @@ object ConeTypeIntersector {
             // under the assumption that it is purely nullable.
             return if (lowerBound.isNothing) upperBound else coneFlexibleOrSimpleType(context, lowerBound, upperBound, isTrivial = false)
         }
+        if (inputTypes.any { it is ConeUnionType }) {
+            return intersectTypesWithUnions(context, inputTypes, upperBoundForApproximation)
+        }
+
         val isResultNotNullable = inputTypes.any { !it.canBeNull(context.session) }
         val inputTypesMadeNotNullIfNeeded = inputTypes.mapTo(LinkedHashSet()) {
             if (isResultNotNullable) it.makeConeTypeDefinitelyNotNullOrNotNull(context) else it

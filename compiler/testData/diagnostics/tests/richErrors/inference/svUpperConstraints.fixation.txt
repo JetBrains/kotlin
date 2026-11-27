@@ -119,8 +119,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/String, errors=E1 | E2)
      <: union(primary=kotlin/CharSequence, errors=E1)
-     = it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E1)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E1))
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -162,8 +162,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/String, errors=E1 | E2)
      <: kotlin/CharSequence
-     = it(union(primary=kotlin/String, errors=E1 | E2) & kotlin/CharSequence) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/String, errors=E1 | E2) & kotlin/CharSequence)
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -205,8 +205,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/String, errors=E1 | E2)
      <: union(primary=kotlin/CharSequence, errors=E2 | E3)
-     = it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E2 | E3)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/String, errors=E1 | E2) & union(primary=kotlin/CharSequence, errors=E2 | E3))
+     = union(primary=kotlin/String, errors=E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E2)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -395,8 +395,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/CharSequence, errors=E1)
      <: union(primary=kotlin/Int, errors=E1)
-     = it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/Int, errors=E1)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/Int, errors=E1))
+     = union(primary=it(kotlin/CharSequence & kotlin/Int), errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=it(kotlin/CharSequence & kotlin/Int), errors=E1)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -590,8 +590,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/CharSequence, errors=E1)
      <: union(primary=kotlin/String, errors=E1 | E2)
-     = it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E1 | E2)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E1 | E2))
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -611,8 +611,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/CharSequence, errors=E1)
      <: union(primary=kotlin/String, errors=E2)
-     = it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E2)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E2))
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -632,8 +632,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/CharSequence, errors=E1)
      <: union(errors=E1 | E2)
-     = it(union(primary=kotlin/CharSequence, errors=E1) & union(errors=E1 | E2)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/CharSequence, errors=E1) & union(errors=E1 | E2))
+     = E1 (inferred during fixation)
+    FIXED TO: E1
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -653,8 +653,8 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/CharSequence, errors=E1)
      <: union(primary=kotlin/String, errors=E1 | E2)
-     = it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E1 | E2)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E1 | E2))
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -674,6 +674,6 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      <: union(primary=kotlin/CharSequence, errors=E1)
      <: union(primary=kotlin/String, errors=E2)
-     = it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E2)) (inferred during fixation)
-    FIXED TO: it(union(primary=kotlin/CharSequence, errors=E1) & union(primary=kotlin/String, errors=E2))
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 ********************************

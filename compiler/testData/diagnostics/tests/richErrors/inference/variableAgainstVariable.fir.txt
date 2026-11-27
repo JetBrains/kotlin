@@ -54,7 +54,7 @@ FILE: variableAgainstVariable.kt
         lval a: R|kotlin/Nothing| = R|/bar|<R|kotlin/Nothing|>(R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|))
         lval b: R|E2| = R|/bar|<R|E2|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|))
         lval b1: R|E2| = R|/bar|<R|E2|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|))
-        lval c: R|E2| = R|/bar<CS errors: /bar>#|<R|E2|>(R|/materializeError|<R|it(kotlin/RichError & union(primary=kotlin/String, errors=E2 | E1))|>())
+        lval c: R|E2| = R|/bar|<R|E2|>(R|/materializeError|<R|kotlin/Nothing|>())
     }
     public final fun testChain(u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
         lval a: R|union(primary=kotlin/String, errors=E2)| = R|/foo|<R|union(primary=kotlin/String, errors=E2)|>(R|/foo|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/u12|))

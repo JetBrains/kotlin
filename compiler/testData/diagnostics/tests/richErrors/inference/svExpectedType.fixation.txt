@@ -626,8 +626,8 @@ CHOSEN for fixation: TypeVariable(M) --- Readiness(
     )
      <: kotlin/NonError?
      <: union(primary=kotlin/String, errors=E1)
-     = it(kotlin/NonError & union(primary=kotlin/String, errors=E1)) (inferred during fixation)
-    FIXED TO: it(kotlin/NonError & union(primary=kotlin/String, errors=E1))
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 ********************************
 CHOSEN for fixation: TypeVariable(M) --- Readiness(
     	 true ALLOWED
@@ -647,8 +647,8 @@ CHOSEN for fixation: TypeVariable(M) --- Readiness(
     )
      <: kotlin/RichError
      <: union(primary=kotlin/String, errors=E1)
-     = it(kotlin/RichError & union(primary=kotlin/String, errors=E1)) (inferred during fixation)
-    FIXED TO: it(kotlin/RichError & union(primary=kotlin/String, errors=E1))
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(M) --- Readiness(
     	 true ALLOWED
@@ -668,8 +668,8 @@ CHOSEN for fixation: TypeVariable(M) --- Readiness(
     )
      <: kotlin/RichError
      <: union(errors=E1 | E2)
-     = union(errors=E1 | E2) (inferred during fixation)
-    FIXED TO: union(errors=E1 | E2)
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(M) --- Readiness(
     	 true ALLOWED
@@ -689,8 +689,8 @@ CHOSEN for fixation: TypeVariable(M) --- Readiness(
     )
      <: kotlin/NonError?
      <: union(errors=E1 | E2)
-     = it(kotlin/NonError & union(errors=E1 | E2)) (inferred during fixation)
-    FIXED TO: it(kotlin/NonError & union(errors=E1 | E2))
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(M) --- Readiness(
     	 true ALLOWED

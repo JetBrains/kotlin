@@ -1012,8 +1012,8 @@ CHOSEN for fixation: TypeVariable(M) --- Readiness(
     )
      <: kotlin/RichError
      <: union(primary=kotlin/String, errors=E2 | E1)
-     = it(kotlin/RichError & union(primary=kotlin/String, errors=E2 | E1)) (inferred during fixation)
-    FIXED TO: it(kotlin/RichError & union(primary=kotlin/String, errors=E2 | E1))
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED

@@ -48,7 +48,7 @@ fun nullableUnionMissingError(x: (Foo | Bar)?): Int = <!NO_ELSE_IN_WHEN!>when<!>
 
 fun richErrorCoversNullableUnion(x: (Foo | Bar)?): Int = when (x) {
     is RichError -> 1
-    null -> 2
+    <!SENSELESS_COMPARISON!>null<!> -> 2
 }
 
 fun nullableNothingPrimary(x: Nothing? | Foo | Bar): Int = when (x) {
