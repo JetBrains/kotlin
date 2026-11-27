@@ -5,30 +5,32 @@
 package org.jetbrains.dokka.model
 
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
-import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.dokka.model.properties.WithExtraProperties
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.analyzer.ids.MODULE_DECLARATION_ID
+import org.jetbrains.kotlin.documentation.KdElementId
+import org.jetbrains.kotlin.documentation.analyzer.ids.declarationIdToPackageName
 
 internal interface AnnotationTarget
 
 internal abstract class Documentable : WithChildren<Documentable>,
     AnnotationTarget {
     abstract val name: String?
-    abstract val dri: DRI
+    abstract val declarationId: KdElementId
     abstract val documentation: SourceSetDependent<KdParsedDocumentation>
     abstract val sourceSets: Set<DokkaSourceSet>
     abstract val expectPresentInSet: DokkaSourceSet?
     abstract override val children: List<Documentable>
 
     override fun toString(): String =
-        "${javaClass.simpleName}($dri)"
+        "${javaClass.simpleName}($declarationId)"
 
     override fun equals(other: Any?): Boolean =
-        other is Documentable && this.dri == other.dri // TODO: https://github.com/Kotlin/dokka/pull/667#discussion_r382555806
+        other is Documentable && this.declarationId == other.declarationId // TODO: https://github.com/Kotlin/dokka/pull/667#discussion_r382555806
 
-    override fun hashCode(): Int = dri.hashCode()
+    override fun hashCode(): Int = declarationId.hashCode()
 }
 
 internal typealias SourceSetDependent<T> = Map<DokkaSourceSet, T>
@@ -115,7 +117,7 @@ internal data class DModule(
     override val sourceSets: Set<DokkaSourceSet>,
     override val extra: PropertyContainer<DModule> = PropertyContainer.empty()
 ) : Documentable(), WithExtraProperties<DModule> {
-    override val dri: DRI = DRI.topLevel
+    override val declarationId: KdElementId = MODULE_DECLARATION_ID
     override val children: List<Documentable>
         get() = packages
 
@@ -123,7 +125,7 @@ internal data class DModule(
 }
 
 internal data class DPackage(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val functions: List<DFunction>,
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
@@ -134,13 +136,13 @@ internal data class DPackage(
     override val extra: PropertyContainer<DPackage> = PropertyContainer.empty()
 ) : Documentable(), WithScope, WithTypealiases, WithExtraProperties<DPackage> {
 
-    val packageName: String = dri.packageName.orEmpty()
+    val packageName: String = declarationIdToPackageName(declarationId)
 
     /**
      * !!! WARNING !!!
      * This name is not guaranteed to be a be a canonical/real package name.
      * e.g. this will return a human readable version for root packages.
-     * Use [packageName] or `dri.packageName` instead to obtain the real packageName
+     * Use [packageName] instead to obtain the real packageName
      */
     override val name: String = packageName.ifBlank { "[root]" }
 
@@ -150,7 +152,7 @@ internal data class DPackage(
 }
 
 internal data class DClass(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String,
     override val constructors: List<DFunction>,
     override val functions: List<DFunction>,
@@ -178,7 +180,7 @@ internal data class DClass(
 }
 
 internal data class DEnum(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String,
     val entries: List<DEnumEntry>,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
@@ -203,7 +205,7 @@ internal data class DEnum(
 }
 
 internal data class DEnumEntry(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
@@ -220,7 +222,7 @@ internal data class DEnumEntry(
 }
 
 internal data class DFunction(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String,
     val isConstructor: Boolean,
     val parameters: List<DParameter>,
@@ -245,7 +247,7 @@ internal data class DFunction(
 }
 
 internal data class DInterface(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
@@ -272,7 +274,7 @@ internal data class DInterface(
 
 internal data class DObject(
     override val name: String?,
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
@@ -294,7 +296,7 @@ internal data class DObject(
 
 internal data class DAnnotation(
     override val name: String,
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
@@ -316,7 +318,7 @@ internal data class DAnnotation(
 }
 
 internal data class DProperty(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
@@ -342,7 +344,7 @@ internal data class DProperty(
 
 // TODO: treat named Parameters and receivers differently
 internal data class DParameter(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String?,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
@@ -357,6 +359,7 @@ internal data class DParameter(
 }
 
 internal data class DTypeParameter(
+    override val declarationId: KdElementId,
     val variantTypeParameter: Variance<TypeParameter>,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
@@ -365,7 +368,6 @@ internal data class DTypeParameter(
     override val extra: PropertyContainer<DTypeParameter> = PropertyContainer.empty()
 ) : Documentable(), WithExtraProperties<DTypeParameter> {
 
-    override val dri: DRI by variantTypeParameter.inner::dri
     override val name: String by variantTypeParameter.inner::name
 
     override val children: List<Nothing>
@@ -375,7 +377,7 @@ internal data class DTypeParameter(
 }
 
 internal data class DTypeAlias(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val name: String,
     override val type: Bound,
     val underlyingType: SourceSetDependent<Bound>,
@@ -396,7 +398,8 @@ internal data class DTypeAlias(
 internal sealed class Projection
 internal sealed class Bound : Projection()
 internal data class TypeParameter(
-    val dri: DRI,
+    /** The declaration ID of the declaration that declares this type parameter. */
+    val containerDeclarationId: KdElementId,
     val name: String,
     override val extra: PropertyContainer<TypeParameter> = PropertyContainer.empty()
 ) : Bound(), AnnotationTarget, WithExtraProperties<TypeParameter> {
@@ -405,12 +408,13 @@ internal data class TypeParameter(
 }
 
 internal sealed class TypeConstructor : Bound(), AnnotationTarget {
-    abstract val dri: DRI
+    /** The classifier declaration ID of the type (see `generateDeclarationId`). */
+    abstract val declarationId: KdElementId
     abstract val projections: List<Projection>
 }
 
 internal data class GenericTypeConstructor(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val projections: List<Projection>,
     override val extra: PropertyContainer<GenericTypeConstructor> = PropertyContainer.empty()
 ) : TypeConstructor(), WithExtraProperties<GenericTypeConstructor> {
@@ -419,7 +423,7 @@ internal data class GenericTypeConstructor(
 }
 
 internal data class FunctionalTypeConstructor(
-    override val dri: DRI,
+    override val declarationId: KdElementId,
     override val projections: List<Projection>,
     val isExtensionFunction: Boolean = false,
     val isSuspendable: Boolean = false,

@@ -6,8 +6,6 @@ package org.jetbrains.dokka.analysis.java.util
 
 import com.intellij.psi.*
 import com.intellij.psi.util.PsiTreeUtil
-import org.jetbrains.dokka.analysis.kotlin.symbols.translators.getDRIFromSymbol
-import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.DocumentableSource
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.javaInterop.callableSymbol
@@ -16,6 +14,8 @@ import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
 import org.jetbrains.kotlin.analysis.api.session.canBeAnalysed
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
 import org.jetbrains.kotlin.asJava.elements.KtLightElement
+import org.jetbrains.kotlin.documentation.KdElementId
+import org.jetbrains.kotlin.documentation.analyzer.ids.generateDeclarationId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtDeclaration
@@ -25,7 +25,7 @@ internal val PsiElement.parentsWithSelf: Sequence<PsiElement>
     get() = generateSequence(this) { if (it is PsiFile) null else it.parent }
 
 /**
- * Creates a [DRI] for the given resolved [psi] element using Analysis API symbols exclusively,
+ * The declaration ID of the given resolved [psi] element, built via Analysis API symbols exclusively,
  * or `null` if no symbol can be obtained for [psi].
  *
  * Requires an ambient [KaSession] which must see [psi] (for binary declarations,
@@ -34,9 +34,9 @@ internal val PsiElement.parentsWithSelf: Sequence<PsiElement>
  * yield `null`.
  */
 context(_: KaSession)
-internal fun DRI.Companion.from(psi: PsiElement): DRI? {
+internal fun declarationIdFrom(psi: PsiElement): KdElementId? {
     val symbol = psi.toKaSymbol() ?: return null
-    return getDRIFromSymbol(symbol)
+    return generateDeclarationId(symbol)
 }
 
 /**
@@ -89,7 +89,7 @@ private fun PsiClass.classSymbol(): KaNamedClassSymbol? {
  * For source members, [org.jetbrains.kotlin.analysis.api.javaInterop.callableSymbol] is used;
  * other out-of-scope PSI (e.g. a source class of another source set) yields no symbol.
  *
- * Java enum constants are represented by [KaEnumEntrySymbol], so their DRI is generated
+ * Java enum constants are represented by [KaEnumEntrySymbol], so their declaration ID is generated
  * the same way as for Kotlin enum entries.
  */
 context(_: KaSession)

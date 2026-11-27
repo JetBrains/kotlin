@@ -31,7 +31,7 @@ import org.jetbrains.dokka.analysis.java.parsers.doctag.clearSnippetMarkupSpec
 import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
 import org.jetbrains.dokka.analysis.java.util.toKaSymbol
 import org.jetbrains.dokka.analysis.java.util.referenceElementOrSelf
-import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
+import org.jetbrains.dokka.analysis.java.util.resolveToGetDeclarationId
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
@@ -226,9 +226,9 @@ private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List
 context(_: KaSession)
 private fun resolveKdSymbol(subjectElement: PsiElement): KaSymbol? {
     (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdSymbol() }
-    val resolvedElement = (subjectElement as? PsiDocParamRef)?.resolveToGetDri()
-        ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDri()
-        ?: subjectElement.takeIf { it.node.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF }?.resolveToGetDri()
+    val resolvedElement = (subjectElement as? PsiDocParamRef)?.resolveToGetDeclarationId()
+        ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDeclarationId()
+        ?: subjectElement.takeIf { it.node.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF }?.resolveToGetDeclarationId()
     return resolvedElement?.toKaSymbol()
 }
 
@@ -251,7 +251,7 @@ context(_: KaSession)
 private fun PsiMarkdownReferenceLink.resolveKdSymbol(): KaSymbol? {
     val linkElement = linkElement ?: return null
     val reference = linkElement.text
-    return (linkElement.referenceElementOrSelf()?.resolveToGetDri()
+    return (linkElement.referenceElementOrSelf()?.resolveToGetDeclarationId()
         ?: JavaDocUtil.findReferenceTarget(manager, reference, this)
         ?: if (isShortLink) JavaDocUtil.findReferenceTarget(manager, "#$reference", this) else null)
         ?.toKaSymbol()
