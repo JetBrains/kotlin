@@ -8,20 +8,10 @@ package org.jetbrains.kotlin.analysis.api.standalone.fir.services
 import com.intellij.psi.util.parentsOfType
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.services.LLFirElementByPsiElementChooser
-import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.cache.createEmptySession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
 import org.jetbrains.kotlin.builtins.StandardNames
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
-import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.builder.BodyBuildingMode
-import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.realPsi
-import org.jetbrains.kotlin.fir.resolve.ScopeSession
-import org.jetbrains.kotlin.fir.scopes.FirContainingNamesAwareScope
-import org.jetbrains.kotlin.fir.scopes.FirScope
-import org.jetbrains.kotlin.fir.scopes.FirScopeProvider
-import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitNullableAnyTypeRef
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -88,7 +78,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
     private fun receiverTypeMatches(psi: KtCallableDeclaration, fir: FirCallableDeclaration): Boolean {
         if ((fir.receiverParameter != null) != (psi.receiverTypeReference != null)) return false
-        if (fir.receiverParameter != null && !isTheSameTypes(
+        if (fir.receiverParameter != null && !areSameTypes(
                 psi.receiverTypeReference!!,
                 fir.receiverParameter!!.typeRef,
                 isVararg = false,
@@ -101,7 +91,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
     private fun returnTypesMatch(psi: KtCallableDeclaration, fir: FirCallableDeclaration): Boolean {
         if (psi is KtConstructor<*>) return true
-        return isTheSameTypes(psi.typeReference!!, fir.returnTypeRef, isVararg = false)
+        return areSameTypes(psi.typeReference!!, fir.returnTypeRef, isVararg = false)
     }
 
     private fun typeParametersMatch(psiFunction: KtCallableDeclaration, firFunction: FirCallableDeclaration): Boolean {
@@ -117,7 +107,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             val expectedBounds = expectedTypeParameter.symbol.resolvedBounds.filter { it !is FirImplicitNullableAnyTypeRef }
             if (candidateBounds.size != expectedBounds.size) return false
             expectedBounds.forEachZipped(candidateBounds) { expectedBound, candidateBound ->
-                if (!isTheSameTypes(
+                if (!areSameTypes(
                         candidateBound,
                         expectedBound,
                         isVararg = false
@@ -143,7 +133,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
             if (expectedParameter.name.toString() != candidateParameter.name) return false
             if (expectedParameter.isVararg != candidateParameter.isVarArg) return false
             val candidateParameterType = candidateParameter.typeReference ?: return false
-            if (!isTheSameTypes(candidateParameterType, expectedParameter.returnTypeRef, isVararg = expectedParameter.isVararg)) {
+            if (!areSameTypes(candidateParameterType, expectedParameter.returnTypeRef, isVararg = expectedParameter.isVararg)) {
                 return false
             }
         }
@@ -170,7 +160,7 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
                 firContextParameters.forEachZipped(contextReceivers) { expectedParameter, candidateParameterType ->
                     val typeReference = candidateParameterType.typeReference() ?: return false
-                    if (!isTheSameTypes(typeReference, expectedParameter.returnTypeRef, isVararg = false)) {
+                    if (!areSameTypes(typeReference, expectedParameter.returnTypeRef, isVararg = false)) {
                         return false
                     }
                 }
@@ -250,22 +240,15 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         is FirPlaceholderProjection -> "_"
     }
 
-    private fun isTheSameTypes(
+    private fun areSameTypes(
         psiTypeReference: KtTypeReference,
         coneTypeReference: FirTypeRef,
         isVararg: Boolean
     ): Boolean =
         psiTypeReference.toKotlinTypeReference().renderTypeAsKotlinType(isVararg) == coneTypeReference.renderTypeAsKotlinType()
 
-    @Suppress("DEPRECATION_ERROR")
     private fun KtTypeReference.toKotlinTypeReference(): FirTypeRef {
-        // Maybe resolve all types here to not to work with FirTypeRef directly
-        // TODO: KT-92074
-        return PsiRawFirBuilder(
-            createEmptySession(LanguageVersionSettingsImpl.DEFAULT),
-            DummyScopeProvider,
-            bodyBuildingMode = BodyBuildingMode.NORMAL
-        ).buildTypeReference(this)
+        TODO("KT-92074: Render decompiled type references without building raw FIR")
     }
 
     private fun ConeKotlinType.renderTypeAsKotlinType(): String {
@@ -300,40 +283,5 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
         is ConeKotlinTypeProjectionOut -> "out ${type.renderTypeAsKotlinType()}"
         is ConeKotlinTypeConflictingProjection -> "CONFLICTING-PROJECTION ${type.renderTypeAsKotlinType()}"
         is ConeKotlinType -> renderTypeAsKotlinType()
-    }
-
-    private object DummyScopeProvider : FirScopeProvider() {
-        override fun getUseSiteMemberScope(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession,
-            memberRequiredPhase: FirResolvePhase?,
-        ): FirTypeScope = shouldNotBeCalled()
-
-        override fun getTypealiasConstructorScope(
-            typeAlias: FirTypeAlias,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession,
-        ): FirScope = shouldNotBeCalled()
-
-        override fun getStaticCallableMemberScope(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession
-        ): FirContainingNamesAwareScope = shouldNotBeCalled()
-
-        override fun getStaticCallableMemberScopeForBackend(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession,
-        ): FirContainingNamesAwareScope = shouldNotBeCalled()
-
-        override fun getNestedClassifierScope(
-            klass: FirClass,
-            useSiteSession: FirSession,
-            scopeSession: ScopeSession
-        ): FirContainingNamesAwareScope = shouldNotBeCalled()
-
-        private fun shouldNotBeCalled(): Nothing = error("Should not be called in RawFirBuilder while converting KtTypeReference")
     }
 }
