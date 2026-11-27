@@ -413,6 +413,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("unnamedContextParameter.kt")
+  public void testUnnamedContextParameter() {
+    run("unnamedContextParameter.kt");
+  }
+
+  @Test
   @TestMetadata("unsignedAnnotationDefaultsFromOldMetadata.kt")
   public void testUnsignedAnnotationDefaultsFromOldMetadata() {
     run("unsignedAnnotationDefaultsFromOldMetadata.kt");

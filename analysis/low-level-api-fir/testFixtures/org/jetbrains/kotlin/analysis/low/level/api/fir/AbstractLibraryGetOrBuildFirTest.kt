@@ -107,6 +107,9 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
             if (decl is KtDeclarationContainer) {
                 findFirstDeclaration(decl.declarations, expectedClass)?.let { return it }
             }
+            if (decl is KtCallableDeclaration) {
+                findFirstDeclaration(decl.contextParameters, expectedClass)?.let { return it }
+            }
             if (decl is KtFunction) {
                 findFirstDeclaration(decl.valueParameters, expectedClass)?.let { return it }
             }
