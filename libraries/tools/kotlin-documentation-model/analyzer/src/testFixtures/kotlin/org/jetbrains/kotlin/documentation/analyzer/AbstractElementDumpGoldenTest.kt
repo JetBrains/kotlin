@@ -63,6 +63,7 @@ private fun jsonElement(value: Any?): JsonElement = when (value) {
     is KdDeprecated -> json.encodeToJsonElement(KdDeprecated.serializer(), value)
     is KdThrows -> json.encodeToJsonElement(KdThrows.serializer(), value)
     is KdElementId -> json.encodeToJsonElement(KdElementId.serializer(), value)
+    is KdDocumentation -> json.encodeToJsonElement(KdDocumentation.serializer(), value)
     is List<*> -> JsonArray(value.map(::jsonElement))
     else -> error("Unsupported golden-dump value: $value")
 }
