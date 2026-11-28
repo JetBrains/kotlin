@@ -466,6 +466,18 @@ gradlePlugin {
                 }
             }
         }
+        create("kotlinBuildToolsApiVersionPlugin") {
+            id = "org.jetbrains.kotlin.build-tools-api-version"
+            description = "Kotlin Build Tools API version selector plugin (KT-91738 prototype)"
+            displayName = description
+            implementationClass = "org.jetbrains.kotlin.gradle.plugin.buildtoolsapi.BuildToolsApiVersionSelectorPlugin"
+
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
+        }
         create("kotlinMultiplatformPlugin") {
             id = "org.jetbrains.kotlin.multiplatform"
             description = "Kotlin Multiplatform plugin"
