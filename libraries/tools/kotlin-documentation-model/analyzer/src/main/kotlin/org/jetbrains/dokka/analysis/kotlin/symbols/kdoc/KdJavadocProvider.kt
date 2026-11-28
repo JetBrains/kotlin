@@ -184,3 +184,51 @@ private fun PsiInlineDocTag.toKdInlineDocNode(): KdDocNode {
         else -> KdUnknownInlineJavaDocTag(name = name, content = data)
     }
 }
+
+private fun String.toKdRawText(isMarkdownComment: Boolean): KdDocNode =
+    if (isMarkdownComment) KdRawMarkdown(this) else KdRawHtml(this)
+
+/**
+ * Extracts the structured form of a JavaDoc `{@snippet ...}` inline tag: its attributes and
+ * inline body are kept as written, and the markup tags found in the body are exposed separately.
+ */
+private fun PsiSnippetDocTag.toKdSnippet(): KdSnippet {
+    val value = valueElement
+    val attributes = value?.attributeList?.attributes.orEmpty()
+        .associate { it.name to it.value?.value.orEmpty() }
+    val bodyLines = value?.body?.readSnippetBodyLines()?.joinToString("")?.trimIndent()?.trim().orEmpty()
+        .lines()
+    return KdSnippet(
+        attributes = attributes,
+        body = bodyLines.withoutSnippetMarkupSpecs(),
+        markupTags = bodyLines.parseSnippetMarkupTags(),
+    )
+}
+
+// TODO: check snippet markup tags?
+/**
+ * Parses the semantic markup tags of a snippet body into their KDM representation.
+ */
+private fun List<String>.parseSnippetMarkupTags(): List<KdSnippetMarkupTag> =
+    asSequence().flatMap { line ->
+        val markupSpec = line.findSnippetMarkupSpec() ?: return@flatMap emptyList()
+        markupSpec
+            .splitSnippetMarkupTags()
+            .mapNotNull { markupTag ->
+                val (name, attributes) = markupTag.parseSnippetMarkupTag() ?: return@mapNotNull null
+                KdSnippetMarkupTag(
+                    name = name,
+                    attributes = attributes.mapValues { it.value.orEmpty() },
+                    body = line.clearSnippetMarkupSpec().trim(),
+                )
+            }
+    }.toList()
+
+/**
+ * Removes markup comments from a snippet body, keeping only the code lines.
+ */
+private fun List<String>.withoutSnippetMarkupSpecs(): String =
+    asSequence()
+        .map { line -> line.clearSnippetMarkupSpec().trim() }
+        .filter { it.isNotEmpty() }
+        .joinToString("\n")
