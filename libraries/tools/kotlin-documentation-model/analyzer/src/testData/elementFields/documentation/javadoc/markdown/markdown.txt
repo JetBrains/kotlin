@@ -37,6 +37,25 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   ]
 }
 
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "parameter of type "
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "address": "sample/Test///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "Test"
+        }
+      ]
+    }
+  ]
+}
 fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
 {
   "content": [

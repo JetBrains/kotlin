@@ -22,6 +22,15 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   ]
 }
 
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "content": "param doc"
+    }
+  ]
+}
 fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
 {
   "content": [
