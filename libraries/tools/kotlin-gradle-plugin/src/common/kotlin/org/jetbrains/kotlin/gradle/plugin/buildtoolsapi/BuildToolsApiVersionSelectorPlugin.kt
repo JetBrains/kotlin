@@ -34,8 +34,10 @@ private const val KOTLIN_JVM_PLUGIN_ID = "org.jetbrains.kotlin.jvm"
  *
  * Once KGP applies, picking up this plugin:
  * - forwards the chosen version into `kotlin.compilerVersion`, so existing BTA plumbing is reused as-is;
- * - pins `kotlinCompilerPluginClasspath` to the same version, removing the manual `resolutionStrategy`
- *   workaround that KT-81629 currently requires (see that issue's build-script snippet).
+ * - pins the per-compilation `kotlinCompilerPluginClasspath*` configurations (e.g. `kotlinCompilerPluginClasspathMain`)
+ *   to the same version, removing the manual `resolutionStrategy` workaround that KT-81629 currently requires
+ *   (see that issue's build-script snippet). The bare `kotlinCompilerPluginClasspath` configuration is only
+ *   extended from by those, and is never resolved directly, so pinning it alone would be a no-op.
  *
  * Projects that do not apply this plugin see no behavior change: `kotlin.compilerVersion` keeps its
  * current default and DSL.
@@ -51,7 +53,10 @@ class BuildToolsApiVersionSelectorPlugin : Plugin<Project> {
             val kotlinExtension = project.kotlinExtensionOrNull ?: return@withId
             kotlinExtension.compilerVersion.set(extension.version)
 
-            project.configurations.named(PLUGIN_CLASSPATH_CONFIGURATION_NAME).configure { configuration ->
+            project.configurations.matching { configuration ->
+                configuration.name.startsWith(PLUGIN_CLASSPATH_CONFIGURATION_NAME) &&
+                    configuration.name != PLUGIN_CLASSPATH_CONFIGURATION_NAME
+            }.configureEach { configuration ->
                 configuration.resolutionStrategy.eachDependency { details ->
                     if (details.requested.group == KOTLIN_MODULE_GROUP) {
                         details.useVersion(extension.version.get())
