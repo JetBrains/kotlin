@@ -91,6 +91,15 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
     }
   ]
 }
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "content": "param doc"
+    }
+  ]
+}
 
 var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
 {
@@ -124,3 +133,4 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     }
   ]
 }
+

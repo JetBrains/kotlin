@@ -79,6 +79,15 @@ constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration
     }
   ]
 }
+constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "the name of the entry"
+    }
+  ]
+}
 
 fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].documentation:
 {
@@ -148,6 +157,25 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
       "name": "see",
       "subject": "Test",
       "link": "sample/Test///PointingToDeclaration/"
+    }
+  ]
+}
+fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "parameter of type "
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "address": "kotlin/Int///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "Int"
+        }
+      ]
     }
   ]
 }

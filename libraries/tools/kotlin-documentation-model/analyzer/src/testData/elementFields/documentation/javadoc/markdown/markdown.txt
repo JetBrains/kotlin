@@ -135,6 +135,25 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
     }
   ]
 }
+fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "parameter of type "
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "address": "sample/Test///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "Test"
+        }
+      ]
+    }
+  ]
+}
 
 var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
 {
@@ -183,3 +202,4 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     }
   ]
 }
+
