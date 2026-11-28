@@ -10,6 +10,10 @@ import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.JavaDocTokenType
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNamedElement
+import com.intellij.psi.PsiParameter
+import com.intellij.psi.PsiParameterList
+import com.intellij.psi.PsiTypeParameter
+import com.intellij.psi.PsiTypeParameterList
 import com.intellij.psi.impl.source.javadoc.PsiDocParamRef
 import com.intellij.psi.javadoc.PsiDocComment
 import com.intellij.psi.javadoc.PsiDocTag
@@ -69,13 +73,15 @@ internal fun getKdJavaDocDocumentationFrom(
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
 ): KdDocumentation? {
     if (symbol.origin == KaSymbolOrigin.JAVA_SOURCE) {
-        return (symbol.psi as? PsiNamedElement)?.let { findPsiDocComment(it, docCommentFinder) }?.toKdDocumentation()
+        val element = symbol.psi as? PsiNamedElement ?: return null
+        return findPsiDocComment(element, docCommentFinder)?.toKdDocumentation(element)
     } else if (symbol.origin == KaSymbolOrigin.SOURCE && symbol is KaCallableSymbol) {
         // a Kotlin declaration may inherit the documentation from an overridden Java declaration
         val allOverriddenSymbolsWithIntersection = symbol.intersectionOverriddenSymbols.asSequence() + symbol.allOverriddenSymbols
         allOverriddenSymbolsWithIntersection.forEach { overrider ->
             if (overrider.origin == KaSymbolOrigin.JAVA_SOURCE) {
-                return (overrider.psi as? PsiNamedElement)?.let { findPsiDocComment(it, docCommentFinder) }?.toKdDocumentation()
+                val element = overrider.psi as? PsiNamedElement ?: return null
+                return findPsiDocComment(element, docCommentFinder)?.toKdDocumentation(element)
             }
         }
     } else if (symbol is KaNamedFunctionSymbol && syntheticJavaDocProvider != null) {
@@ -89,13 +95,24 @@ internal fun getKdJavaDocDocumentationFrom(
 }
 
 private fun findPsiDocComment(element: PsiNamedElement, docCommentFinder: DocCommentFinder): PsiDocComment? =
-    (docCommentFinder.findClosestToElement(element) as? JavaDocComment)?.comment
+    (docCommentFinder.findClosestToElement(element.docCommentOwner()) as? JavaDocComment)?.comment
+
+/**
+ * JavaDoc comments are attached to the owning method or class, not to type parameters.
+ */
+private fun PsiNamedElement.docCommentOwner(): PsiNamedElement =
+    if (this is PsiTypeParameter && parent is PsiTypeParameterList) {
+        parent.parent as? PsiNamedElement ?: this
+    } else {
+        this
+    }
 
 /**
  * The raw [KdDocumentation] of a JavaDoc comment: raw text runs interleaved with inline JavaDoc
- * tag nodes, and one [KdDocTag] per block tag.
+ * tag nodes, and one [KdDocTag] per block tag. For a value or type parameter, only the content
+ * of the matching `@param` tag is exposed.
  */
-private fun PsiDocComment.toKdDocumentation(): KdDocumentation? {
+private fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement? = null): KdDocumentation? {
     val file = containingFile ?: return null
     // `DocCommentFinder` may follow a source method to a compiled super method, so even a
     // `JAVA_SOURCE` declaration can inherit a binary/decompiled JavaDoc comment
@@ -104,11 +121,41 @@ private fun PsiDocComment.toKdDocumentation(): KdDocumentation? {
     // is slow anyway); Dokka's own HTML pipeline handles them, but raw extraction cannot
     if (file.fileType.isBinary || file.name.endsWith(".class")) return null
     val isMarkdownComment = isMarkdownComment
+
+    // JavaDoc documents parameters only through the matching `@param` block tag; unlike a method
+    // or class, a parameter must not inherit the main description or other block tags.
+    if (documentedElement is PsiParameter && documentedElement.parent is PsiParameterList) {
+        return KdDocumentation(content = tags.paramTagContent(documentedElement.name, isMarkdownComment))
+    }
+    if (documentedElement is PsiTypeParameter && documentedElement.parent is PsiTypeParameterList) {
+        val name = documentedElement.name ?: return null
+        return KdDocumentation(
+            content = tags.paramTagContent(
+                name = name,
+                isMarkdownComment = isMarkdownComment,
+                stripAngleBrackets = true,
+            )
+        )
+    }
     return KdDocumentation(
         content = descriptionElements.toList().toKdDocContent(isMarkdownComment),
         tags = tags.map { it.toKdDocTag(isMarkdownComment) },
     )
 }
+
+private fun Array<PsiDocTag>.paramTagContent(
+    name: String,
+    isMarkdownComment: Boolean,
+    stripAngleBrackets: Boolean = false,
+): List<KdDocNode> = asSequence()
+    .filter { it.name == "param" }
+    .filter { tag ->
+        val subject = tag.dataElements.firstOrNull()?.kdSubjectText()
+        val normalizedSubject = if (stripAngleBrackets) subject?.removeSurrounding("<", ">") else subject
+        normalizedSubject == name
+    }
+    .flatMap { it.toKdDocTag(isMarkdownComment).content.asSequence() }
+    .toList()
 
 /**
  * Block tags whose first content element names a subject: the parameter name of `@param`, the
