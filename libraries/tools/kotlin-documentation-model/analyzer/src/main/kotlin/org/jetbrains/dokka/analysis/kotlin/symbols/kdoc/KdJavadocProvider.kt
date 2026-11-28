@@ -5,6 +5,7 @@
 
 package org.jetbrains.dokka.analysis.kotlin.symbols.kdoc
 
+import com.intellij.codeInsight.javadoc.JavaDocUtil
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.JavaDocTokenType
 import com.intellij.psi.PsiElement
@@ -14,10 +15,18 @@ import com.intellij.psi.javadoc.PsiDocComment
 import com.intellij.psi.javadoc.PsiDocTag
 import com.intellij.psi.javadoc.PsiDocToken
 import com.intellij.psi.javadoc.PsiInlineDocTag
+import com.intellij.psi.javadoc.PsiMarkdownReferenceLink
+import com.intellij.psi.javadoc.PsiSnippetDocTag
+import org.jetbrains.dokka.analysis.java.parsers.doctag.clearSnippetMarkupSpec
+import org.jetbrains.dokka.analysis.java.parsers.doctag.findSnippetMarkupSpec
+import org.jetbrains.dokka.analysis.java.parsers.doctag.parseSnippetMarkupTag
+import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
+import org.jetbrains.dokka.analysis.java.parsers.doctag.splitSnippetMarkupTags
 import org.jetbrains.dokka.analysis.java.doccomment.DocCommentFinder
 import org.jetbrains.dokka.analysis.java.doccomment.JavaDocComment
 import org.jetbrains.dokka.analysis.java.util.from
 import org.jetbrains.dokka.analysis.java.util.referenceElement
+import org.jetbrains.dokka.analysis.java.util.referenceElementOrSelf
 import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
 import org.jetbrains.dokka.analysis.java.util.resolveToElement
 import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
@@ -37,13 +46,17 @@ import org.jetbrains.kotlin.documentation.KdDocumentationLink
 import org.jetbrains.kotlin.documentation.KdInheritDoc
 import org.jetbrains.kotlin.documentation.KdInlineCode
 import org.jetbrains.kotlin.documentation.KdRawHtml
+import org.jetbrains.kotlin.documentation.KdRawMarkdown
+import org.jetbrains.kotlin.documentation.KdSnippet
+import org.jetbrains.kotlin.documentation.KdSnippetMarkupTag
 import org.jetbrains.kotlin.documentation.KdUnknownInlineJavaDocTag
 import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
 
 /**
  * Builds the KDM [KdDocumentation] of a symbol from its JavaDoc, in the flat "raw text + semantic
- * tags" form: the description and the block tag contents are kept as raw HTML ([KdRawHtml]), with
- * only inline JavaDoc tags (`{@link}`, `{@code}`, `{@inheritDoc}`, ...) extracted as structured nodes.
+ * tags" form: the description and the block tag contents are kept as raw HTML ([KdRawHtml]) for
+ * plain JavaDoc comments and as raw Markdown ([KdRawMarkdown]) for Markdown JavaDoc comments, with
+ * only JavaDoc inline tags and Markdown reference links extracted as structured nodes.
  *
  * Mirrors [getJavaDocDocumentationFrom][org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getJavaDocDocumentationFrom]:
  * Java declarations are documented by their own (possibly inherited, see [DocCommentFinder])
@@ -79,8 +92,8 @@ private fun findPsiDocComment(element: PsiNamedElement, docCommentFinder: DocCom
     (docCommentFinder.findClosestToElement(element) as? JavaDocComment)?.comment
 
 /**
- * The raw [KdDocumentation] of a JavaDoc comment: raw HTML description runs interleaved with
- * inline JavaDoc tag nodes, and one [KdDocTag] per block tag.
+ * The raw [KdDocumentation] of a JavaDoc comment: raw text runs interleaved with inline JavaDoc
+ * tag nodes, and one [KdDocTag] per block tag.
  */
 private fun PsiDocComment.toKdDocumentation(): KdDocumentation? {
     val file = containingFile ?: return null
@@ -90,9 +103,10 @@ private fun PsiDocComment.toKdDocumentation(): KdDocumentation? {
     // through the platform, which fails outside of a properly initialized project (and decompiling
     // is slow anyway); Dokka's own HTML pipeline handles them, but raw extraction cannot
     if (file.fileType.isBinary || file.name.endsWith(".class")) return null
+    val isMarkdownComment = isMarkdownComment
     return KdDocumentation(
-        content = descriptionElements.toList().toKdDocContent(),
-        tags = tags.map { it.toKdDocTag() },
+        content = descriptionElements.toList().toKdDocContent(isMarkdownComment),
+        tags = tags.map { it.toKdDocTag(isMarkdownComment) },
     )
 }
 
@@ -102,9 +116,9 @@ private fun PsiDocComment.toKdDocumentation(): KdDocumentation? {
  */
 private val tagsWithSubject = setOf("param", "throws", "exception", "see", "property", "serialField")
 
-private fun PsiDocTag.toKdDocTag(): KdDocTag {
+private fun PsiDocTag.toKdDocTag(isMarkdownComment: Boolean): KdDocTag {
     // `dataElements` excludes whitespace, so the subject (e.g. the parameter name of @param) is clean
-    val subject = if (name in tagsWithSubject) dataElements.firstOrNull()?.text else null
+    val subject = if (name in tagsWithSubject) dataElements.firstOrNull()?.kdSubjectText() else null
     val contentElements = children
         .filterNot { it.node.elementType == JavaDocTokenType.DOC_TAG_NAME }
         .filterNot { subject != null && it == dataElements.firstOrNull() }
@@ -112,52 +126,99 @@ private fun PsiDocTag.toKdDocTag(): KdDocTag {
         name = name,
         subject = subject,
         link = resolveKdElementId(),
-        content = contentElements.toKdDocContent(),
+        content = contentElements.toKdDocContent(isMarkdownComment),
     )
 }
 
-private fun PsiDocTag.resolveKdElementId(): KdElementId? =
-    ((dataElements.firstOrNull() as? PsiDocParamRef)?.resolveToGetDri()
+private fun PsiDocTag.resolveKdElementId(): KdElementId? {
+    val subjectElement = dataElements.firstOrNull()
+    (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdElementId() }
+    return ((subjectElement as? PsiDocParamRef)?.resolveToGetDri()
         ?: resolveToElement()
         ?: referenceElement()?.resolveToGetDri())?.let { DRI.from(it).toKdElementId() }
+}
+
+private fun PsiMarkdownReferenceLink.resolveKdElementId(): KdElementId? {
+    val linkElement = linkElement ?: return null
+    val reference = linkElement.text
+    return (linkElement.referenceElementOrSelf()?.resolveToGetDri()
+        ?: JavaDocUtil.findReferenceTarget(manager, reference, this)
+        ?: if (isShortLink) JavaDocUtil.findReferenceTarget(manager, "#$reference", this) else null)
+        ?.let { DRI.from(it).toKdElementId() }
+}
+
+private fun PsiElement.kdSubjectText(): String? = when (this) {
+    is PsiMarkdownReferenceLink -> label?.text
+    else -> text
+}
+
+private fun String.withoutMarkdownLinePrefixSpacing(): String =
+    if (startsWith(" ")) drop(1) else this
 
 /**
- * Builds the flat content of a JavaDoc description or tag: raw HTML text runs interleaved with
- * inline JavaDoc tag nodes. Adjacent non-tag elements are merged into a single [KdRawHtml] run.
+ * Builds the flat content of a JavaDoc description or tag: raw text runs interleaved with inline
+ * JavaDoc tag nodes. Adjacent non-tag elements are merged into a single raw text run.
  *
- * Whitespace runs (including the ` * ` continuation-line prefixes of the comment) are reduced to
- * their line breaks, and leading whitespace before the content is dropped, mirroring the raw text
- * extraction of KDoc ([org.jetbrains.kotlin.kdoc.psi.impl.KDocTag.getContent]).
+ * Whitespace runs (including the ` * ` or `///` continuation-line prefixes of the comment) are
+ * reduced to their line breaks, and leading whitespace before the content is dropped, mirroring the
+ * raw text extraction of KDoc ([org.jetbrains.kotlin.kdoc.psi.impl.KDocTag.getContent]).
  */
-private fun List<PsiElement>.toKdDocContent(): List<KdDocNode> {
+private fun List<PsiElement>.toKdDocContent(isMarkdownComment: Boolean): List<KdDocNode> {
     val nodes = mutableListOf<KdDocNode>()
     val text = StringBuilder()
     var contentStarted = false
+    var afterPrefix = false
 
     fun flushText(trimEnd: Boolean) {
         if (text.isNotEmpty()) {
-            nodes += KdRawHtml(if (trimEnd) text.toString().trimEnd(' ', '\t', '\n') else text.toString())
+            val rawText = if (trimEnd) text.toString().trimEnd(' ', '\t', '\n') else text.toString()
+            if (rawText.isNotEmpty()) nodes += rawText.toKdRawText(isMarkdownComment)
             text.setLength(0)
         }
     }
 
     forEach { element ->
         when {
+            element is PsiMarkdownReferenceLink -> {
+                flushText(trimEnd = false)
+                val label = element.label?.text ?: element.linkElement?.text.orEmpty()
+                nodes += KdDocumentationLink(
+                    address = element.resolveKdElementId(),
+                    children = listOf(label.toKdRawText(isMarkdownComment)),
+                )
+                contentStarted = true
+                afterPrefix = false
+            }
             element is PsiInlineDocTag -> {
                 flushText(trimEnd = false)
-                nodes += element.toKdInlineDocNode()
+                nodes += element.toKdInlineDocNode(isMarkdownComment)
                 contentStarted = true
+                afterPrefix = false
             }
-            element.text.isBlank() || element is PsiDocToken && element.text.all { it == '*' } -> {
-                // whitespace and the `*` continuation-line prefixes are reduced to line breaks;
-                // a standalone all-asterisk token is always a continuation prefix, never list markup
+            element.text.isBlank() ||
+                    element is PsiDocToken && element.tokenType == JavaDocTokenType.DOC_COMMENT_LEADING_ASTERISKS -> {
+                // whitespace and the `*` or `///` continuation-line prefixes are reduced to line breaks;
+                // a standalone prefix token is never comment content or list markup
                 if (contentStarted) {
                     text.append("\n".repeat(StringUtil.countNewLines(element.text)))
                 }
+                if (isMarkdownComment && element.text.contains("\n")) {
+                    afterPrefix = true
+                }
+                if (element is PsiDocToken && element.tokenType == JavaDocTokenType.DOC_COMMENT_LEADING_ASTERISKS) {
+                    afterPrefix = true
+                }
             }
             else -> {
-                // the first data token may carry the leading ` * ` of the first comment line
-                text.append(if (contentStarted) element.text else element.text.trimStart())
+                // the first data token of a line may carry the whitespace after the line prefix
+                text.append(
+                    if (!contentStarted || afterPrefix && isMarkdownComment) {
+                        if (isMarkdownComment) element.text.withoutMarkdownLinePrefixSpacing() else element.text.trimStart()
+                    } else {
+                        element.text
+                    }
+                )
+                afterPrefix = false
                 contentStarted = true
             }
         }
@@ -166,7 +227,7 @@ private fun List<PsiElement>.toKdDocContent(): List<KdDocNode> {
     return nodes
 }
 
-private fun PsiInlineDocTag.toKdInlineDocNode(): KdDocNode {
+private fun PsiInlineDocTag.toKdInlineDocNode(isMarkdownComment: Boolean): KdDocNode {
     val data = dataElements.joinToString("") { it.text }
     return when (name) {
         "link", "linkplain" -> {
@@ -175,12 +236,13 @@ private fun PsiInlineDocTag.toKdInlineDocNode(): KdDocNode {
             val label = dataElements.drop(1).joinToString("") { it.text }.ifBlank { reference }
             KdDocumentationLink(
                 address = resolveKdElementId(),
-                children = listOf(KdRawHtml(label.orEmpty())),
+                children = listOf(label.orEmpty().toKdRawText(isMarkdownComment)),
             )
         }
-        "code" -> KdInlineCode(children = listOf(KdRawHtml(data)))
+        "code" -> KdInlineCode(children = listOf(data.toKdRawText(isMarkdownComment)))
         "inheritDoc" -> KdInheritDoc(address = null) // TODO: resolve the address
-        // TODO: a dedicated KdSnippet representation once markup tags are needed
+        "snippet" -> (this as? PsiSnippetDocTag)?.toKdSnippet()
+            ?: KdUnknownInlineJavaDocTag(name = name, content = data)
         else -> KdUnknownInlineJavaDocTag(name = name, content = data)
     }
 }
