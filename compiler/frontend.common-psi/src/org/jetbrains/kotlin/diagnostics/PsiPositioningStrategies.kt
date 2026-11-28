@@ -15,7 +15,6 @@ import com.intellij.psi.util.elementType
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.cfg.UnreachableCode
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.lexer.KtTokens.*
@@ -1200,7 +1199,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
             @Suppress("UNCHECKED_CAST")
             val typed = diagnostic as KtDiagnosticWithParameters2<Set<KtPsiSourceElement>, Set<KtPsiSourceElement>>
             val source = diagnostic.element as KtPsiSourceElement
-            return UnreachableCode.getUnreachableTextRanges(
+            return UnreachableCodePsiHelper.getUnreachableTextRanges(
                 source.psi as KtElement,
                 typed.a.mapNotNull { it.psi as? KtElement }.toSet(),
                 typed.b.mapNotNull { it.psi as? KtElement }.toSet()
