@@ -1,0 +1,250 @@
+fragment main
+fun plain(): Unit [sample//plain/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Undocumented on purpose. "
+    }
+  ]
+}
+
+val FIRST: Test [sample/Test.FIRST///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "FIRST entry "
+    }
+  ]
+}
+
+val SECOND: Test [sample/Test.SECOND///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "SECOND entry with a "
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "address": "sample/Test/name/#/PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "name"
+        }
+      ]
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": " link "
+    }
+  ]
+}
+
+constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Enum class documentation with a "
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "address": "sample/Test///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "Test"
+        }
+      ]
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": " link and a `code span`.\n\nA second paragraph with HTML:\n<iframe src=\"https://example.com\" title=\"Example\"></iframe>\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "property",
+      "subject": "name",
+      "link": "sample/Test/name/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "the name of the entry"
+        }
+      ]
+    }
+  ]
+}
+
+fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Tagged function with an indented code block:\n\n    val code = \"block\"\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "p",
+      "link": "sample/Test/tagged/#kotlin.Int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "parameter of type "
+        },
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+          "address": "kotlin/Int///PointingToDeclaration/",
+          "children": [
+            {
+              "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+              "content": "Int"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "the "
+        },
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+          "address": "sample/Test.FIRST///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}",
+          "children": [
+            {
+              "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+              "content": "FIRST"
+            }
+          ]
+        },
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": " entry"
+        }
+      ]
+    },
+    {
+      "name": "throws",
+      "subject": "IllegalStateException",
+      "link": "kotlin/IllegalStateException///PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "never thrown"
+        }
+      ]
+    },
+    {
+      "name": "see",
+      "subject": "Test",
+      "link": "sample/Test///PointingToDeclaration/"
+    }
+  ]
+}
+
+fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Returns an array containing the constants of this enum type, in the order they're declared.\n\nThis method may be used to iterate over the constants.\n\nThe function returns a new instance of the array on every call.\nThe array could be mutated, so working with it may also require defensive copying.\nConsider using `entries` property as a more efficient alternative returning an immutable list of enum entries.\n"
+    }
+  ]
+}
+
+fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used\nto declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)\n\n@throws kotlin.IllegalArgumentException if this enum type has no constant with the specified name\n"
+    }
+  ]
+}
+
+fun getName(): String [sample/Test/getName/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "the name of the entry"
+    }
+  ]
+}
+
+val name: String [sample/Test/name/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "the name of the entry"
+    }
+  ]
+}
+
+val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Returns an immutable [kotlin.enums.EnumEntries] list containing the constants of this enum type, in the order they're declared."
+    }
+  ]
+}
+
+enum class Test [sample/Test///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Enum class documentation with a "
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "address": "sample/Test///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "Test"
+        }
+      ]
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": " link and a `code span`.\n\nA second paragraph with HTML:\n<iframe src=\"https://example.com\" title=\"Example\"></iframe>\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "property",
+      "subject": "name",
+      "link": "sample/Test/name/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "the name of the entry"
+        }
+      ]
+    }
+  ]
+}
+
+typealias Alias = Test [sample/Alias///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "Typealias with its own KDoc. "
+    }
+  ]
+}
