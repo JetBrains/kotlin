@@ -52,7 +52,8 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  *   (`values`/`valueOf`/`entries`), or, for a generated constructor, the KDoc resolved by the
  *   Analysis API;
  * - `JAVA_SOURCE`: the raw JavaDoc comment of the declaration (see
- *   [getKdJavaDocDocumentationFrom]);
+ *   [getKdJavaDocDocumentationFrom]), falling back to the KDoc resolved by the Analysis API
+ *   (including KDoc inherited from an overridden Kotlin declaration);
  * - `JAVA_LIBRARY`: no raw documentation; JavaDoc of compiled Java code is not extracted;
  * - everything else: the KDoc resolved by the Analysis API (including KDoc inherited from
  *   overridden or expect declarations), falling back to the JavaDoc inherited from an overridden
@@ -79,6 +80,7 @@ internal fun getKdDocumentationFrom(
     }
     KaSymbolOrigin.JAVA_SOURCE ->
         getKdJavaDocDocumentationFrom(symbol, docCommentFinder, syntheticJavaDocProvider)
+            ?: getKdKDocDocumentationFrom(symbol)
     KaSymbolOrigin.JAVA_LIBRARY -> null
     else ->
         getKdKDocDocumentationFrom(symbol)
