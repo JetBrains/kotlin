@@ -43,6 +43,25 @@ val SECOND: Test [sample/Test.SECOND///PointingToDeclaration/{"org.jetbrains.dok
   ]
 }
 
+fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "content": "parameter of type "
+    },
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "address": "kotlin/Int///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "content": "Int"
+        }
+      ]
+    }
+  ]
+}
 fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/].documentation:
 {
   "content": [
