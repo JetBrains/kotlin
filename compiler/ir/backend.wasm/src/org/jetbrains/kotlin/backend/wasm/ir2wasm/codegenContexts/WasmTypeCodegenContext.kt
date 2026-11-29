@@ -38,7 +38,7 @@ open class WasmTypeCodegenContext(
 ) : WasmCodegenContext(idSignatureRetriever) {
 
     fun getDeclarationTag(declaration: IrDeclaration): String {
-        val referenceString = declaration.symbol.getReferenceKey().toString()
+        val referenceString = declaration.symbol.getReferenceKey().renderForLinkage()
         return encode63BitsToUtf8String(cityHash64(referenceString.toByteArray()))
     }
 
