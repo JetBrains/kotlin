@@ -223,13 +223,11 @@ internal class JsIrLinkerLoader(
                         }
                     }
                 }
+            }
 
-                for (stubbedSignature in stubbedSignatures) {
-                    // A declaration that was replaced with a stub may reappear in any of the modified modules, or in none of them.
-                    if (stubbedSignature.signature in moduleDeserializer) {
-                        moduleDeserializer.addModuleReachableTopLevel(stubbedSignature.signature.topLevelSignature())
-                    }
-                }
+            for (stubbedSignature in stubbedSignatures) {
+                @OptIn(IrLinkerInternalApi::class)
+                linker.findAndEnqueueSymbolOrUnbound(stubbedSignature)
             }
         }
 
