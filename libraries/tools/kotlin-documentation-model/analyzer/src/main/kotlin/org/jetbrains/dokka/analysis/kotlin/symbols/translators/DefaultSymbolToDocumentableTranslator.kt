@@ -1073,7 +1073,7 @@ internal class DokkaSymbolVisitor(
      * [getKdDocumentationFrom]), embedded into the created Documentable as a [KdDocumentationExtra].
      */
     context(_: KaSession)
-    private fun kdDocumentationExtraFrom(symbol: KaSymbol): KdDocumentationExtra? =
+    private fun kdDocumentationExtraFrom(symbol: KaDeclarationSymbol): KdDocumentationExtra? =
         getKdDocumentationFrom(
             symbol = symbol,
             docCommentFinder = if(javadocParser != null) docCommentFinder else null,

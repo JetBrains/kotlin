@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc as findKDocInKaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.documentation.KdDocTag
 import org.jetbrains.kotlin.documentation.KdDocNode
@@ -64,7 +63,7 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  */
 context(_: KaSession)
 internal fun getKdDocumentationFrom(
-    symbol: KaSymbol,
+    symbol: KaDeclarationSymbol,
     docCommentFinder: DocCommentFinder?,
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
 ): KdDocumentation? = when (symbol.origin) {
@@ -89,8 +88,8 @@ internal fun getKdDocumentationFrom(
 /** The KDM documentation built from the KDoc resolved for the symbol by the Analysis API. */
 @OptIn(KaNonPublicApi::class, KtNonPublicApi::class)
 context(_: KaSession)
-private fun getKdKDocDocumentationFrom(symbol: KaSymbol): KdDocumentation? {
-    val kdoc = (symbol as? KaDeclarationSymbol)?.findKDocInKaSession() ?: return null
+private fun getKdKDocDocumentationFrom(symbol: KaDeclarationSymbol): KdDocumentation? {
+    val kdoc = symbol.findKDocInKaSession() ?: return null
     return buildKdDocumentationFromSections(kdoc.primaryTag, kdoc.additionalSections)
 }
 
