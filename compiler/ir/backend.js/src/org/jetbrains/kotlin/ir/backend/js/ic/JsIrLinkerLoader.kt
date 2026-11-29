@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.backend.common.IrModuleDependencies
 import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.IrLinkerInternalApi
 import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
-import org.jetbrains.kotlin.backend.common.serialization.checkIsFunctionInterface
 import org.jetbrains.kotlin.builtins.KotlinBuiltIns
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.parseTreeKind
@@ -211,25 +210,15 @@ internal class JsIrLinkerLoader(
                 val moduleDeserializer = linker.moduleDeserializer(loadingIrModule)
                 for (loadingSrcFileSignatures in loadingSrcFiles.values) {
                     for (loadingSignature in loadingSrcFileSignatures.getExportedSignatures()) {
-                        if (checkIsFunctionInterface(loadingSignature.signature)) {
-                            // The signature may refer to a function type interface, or to its property (e.g. name) or method.
-                            // When loading a property or a method the entire function type interface is loaded.
-                            // And vice versa, a loading of function type interface loads properties and methods as well.
-                            // So, whatever the signature refers to, the module deserializer generates the whole interface.
-                            @OptIn(IrLinkerInternalApi::class)
-                            moduleDeserializer.findAndEnqueueSymbolOrNull(loadingSignature)
-                        } else if (loadingSignature.signature in moduleDeserializer) {
-                            moduleDeserializer.addModuleReachableTopLevel(loadingSignature.signature.topLevelSignature())
-                        }
+                        @OptIn(IrLinkerInternalApi::class)
+                        moduleDeserializer.findAndEnqueueSymbolOrNull(loadingSignature)
                     }
                 }
+            }
 
-                for (stubbedSignature in stubbedSignatures) {
-                    // A declaration that was replaced with a stub may reappear in any of the modified modules, or in none of them.
-                    if (stubbedSignature.signature in moduleDeserializer) {
-                        moduleDeserializer.addModuleReachableTopLevel(stubbedSignature.signature.topLevelSignature())
-                    }
-                }
+            for (stubbedSignature in stubbedSignatures) {
+                @OptIn(IrLinkerInternalApi::class)
+                linker.findAndEnqueueSymbolOrUnbound(stubbedSignature)
             }
         }
 
