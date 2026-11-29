@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.backend.js.*
 import org.jetbrains.kotlin.ir.backend.js.utils.getVoid
 import org.jetbrains.kotlin.ir.backend.js.utils.irEmpty
-import org.jetbrains.kotlin.ir.builders.declarations.buildFun
+import org.jetbrains.kotlin.ir.builders.declarations.v2.irFunction
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.IrCallImpl
@@ -96,14 +96,12 @@ class ES6ConstructorBoxParameterOptimizationLowering(private val context: JsIrBa
         if (constructedClass.needsBoxParameter || parameters.none { it.isBoxParameter }) return null
 
         val original = this
-        val newReplacement = factory.buildFun {
+        val newReplacement = factory.irFunction {
             updateFrom(original)
-            name = original.name
-            returnType = original.returnType
-        }.apply {
             parent = original.parent
-            copyAttributes(original)
             annotations = original.annotations
+        }.apply {
+            copyAttributes(original)
             typeParameters = original.typeParameters
             parameters = original.parameters.memoryOptimizedFilterNot { it.isBoxParameter }
             effects = original.effects
