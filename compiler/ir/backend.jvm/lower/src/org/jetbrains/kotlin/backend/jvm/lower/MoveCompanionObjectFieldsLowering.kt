@@ -104,8 +104,8 @@ internal class MoveOrCopyCompanionObjectFieldsLowering(val context: JvmBackendCo
             updateFrom(oldField)
             metadata = oldField.metadata
             isStatic = true
-        }.apply {
             correspondingPropertySymbol = oldProperty.symbol
+        }.apply {
             initializer = oldField.initializer?.run {
                 context.irFactory.createExpressionBody(startOffset, endOffset, (expression as IrConst).shallowCopy())
             }

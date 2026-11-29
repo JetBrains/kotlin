@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.symbols.IrFieldSymbol
+import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFieldSymbolImpl
 import org.jetbrains.kotlin.ir.types.IrType
 
@@ -34,6 +35,8 @@ class IrFieldBuilder @PublishedApi internal constructor() : IrDeclarationWithNam
     var isFinal: Boolean = false
 
     var isStatic: Boolean = false
+
+    var correspondingPropertySymbol: IrPropertySymbol? = null
 
     internal val symbol: IrFieldSymbol = IrFieldSymbolImpl()
 
@@ -65,6 +68,7 @@ internal fun IrFactory.build(builder: IrFieldBuilder): IrField {
     )
     node.annotations = builder.annotations
     node.metadata = builder.metadata
+    node.correspondingPropertySymbol = builder.correspondingPropertySymbol
     builder.parent?.let { node.parent = it }
     return node
 }

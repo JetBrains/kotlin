@@ -96,6 +96,7 @@ private fun IrProperty.buildAccessor(accessor: IrSimpleFunctionBuilder, prefix: 
 
 private fun <B : IrDeclarationBuilder> asPropertyChild(child: B, property: IrProperty): B {
     checkNoExplicitParent(child)
+    checkNoExplicitCorrespondingProperty(child)
     child.parent = property.parent
     return child
 }
@@ -118,6 +119,17 @@ private inline fun <B : IrDeclarationBuilder, D : IrDeclaration> IrClass.addMemb
 
 private fun checkNoExplicitParent(builder: IrDeclarationBuilder) {
     check(builder.parent == null) { "The parent of ${builder.nameForMessages} is set by its owner, it must not be set in the builder" }
+}
+
+private fun checkNoExplicitCorrespondingProperty(builder: IrDeclarationBuilder) {
+    val propertySymbol = when (builder) {
+        is IrFieldBuilder -> builder.correspondingPropertySymbol
+        is IrSimpleFunctionBuilder -> builder.correspondingPropertySymbol
+        else -> null
+    }
+    check(propertySymbol == null) {
+        "The corresponding property of ${builder.nameForMessages} is set by the property, it must not be set in the builder"
+    }
 }
 
 /*
@@ -174,6 +186,7 @@ internal fun applyDefaults(builder: IrVariableBuilder) {
 
 private fun <B : IrDeclarationBuilder> asPropertyChild(child: B, property: IrPropertyBuilder): B {
     checkNoExplicitParent(child)
+    checkNoExplicitCorrespondingProperty(child)
     child.parent = property.parent
     return child
 }

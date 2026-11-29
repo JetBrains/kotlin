@@ -21,8 +21,12 @@ object DeclarationBuilderConfigurator {
     /**
      * Header properties that `updateFrom` doesn't copy: relations to other declarations, which a copy doesn't inherit,
      * and annotations, which are usually filtered and have to be deep-copied (`copyAnnotations()`).
+     *
+     * `correspondingPropertySymbol` of the children of a property is set by the property, it must not be set in their builders.
      */
-    private val notCopiedFields = setOf("annotations", "metadata", "overriddenSymbols", "sealedSubclasses", "companionExtensionClass")
+    private val notCopiedFields = setOf(
+        "annotations", "metadata", "overriddenSymbols", "sealedSubclasses", "companionExtensionClass", "correspondingPropertySymbol",
+    )
 
     private val irPackage = Packages.tree
 
@@ -165,7 +169,6 @@ object DeclarationBuilderConfigurator {
         }
 
         val simpleFunctionBuilder = builder("IrSimpleFunctionBuilder", simpleFunction, functionBuilder) {
-            excludedFields += "correspondingPropertySymbol" // Set by the property.
             preallocatesSymbol = true
             build = BuildConfig(Creation.FactoryMethod("createSimpleFunction")).apply {
                 extraArguments += "returnType"
@@ -223,7 +226,6 @@ object DeclarationBuilderConfigurator {
         )
 
         val fieldBuilder = builder("IrFieldBuilder", field, declarationWithNameBuilder) {
-            excludedFields += "correspondingPropertySymbol" // Set by the property.
             preallocatesSymbol = true
             build = BuildConfig(Creation.FactoryMethod("createField"))
             creators += backingFieldCreator

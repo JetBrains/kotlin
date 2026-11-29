@@ -18,6 +18,7 @@ import kotlin.contracts.contract
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
+import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrSimpleFunctionSymbolImpl
 
@@ -35,6 +36,8 @@ class IrSimpleFunctionBuilder @PublishedApi internal constructor() : IrFunctionB
     var isOperator: Boolean = false
 
     var isInfix: Boolean = false
+
+    var correspondingPropertySymbol: IrPropertySymbol? = null
 
     var companionExtensionClass: IrClassSymbol? = null
 
@@ -78,6 +81,7 @@ internal fun IrFactory.build(builder: IrSimpleFunctionBuilder): IrSimpleFunction
     node.annotations = builder.annotations
     node.metadata = builder.metadata
     node.overriddenSymbols = builder.overriddenSymbols
+    node.correspondingPropertySymbol = builder.correspondingPropertySymbol
     builder.parent?.let { node.parent = it }
     buildChildren(builder, node)
     return node

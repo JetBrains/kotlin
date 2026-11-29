@@ -197,9 +197,9 @@ private class PropertyReferenceDelegationTransformer(val context: JvmBackendCont
                 name = Name.identifier("${this@transform.name}\$receiver")
                 type = boundValueOrNull.type
                 parent = oldField.parent
+                correspondingPropertySymbol = oldField.correspondingPropertySymbol
             }.apply {
                 initializer = context.irFactory.createExpressionBody(it)
-                correspondingPropertySymbol = oldField.correspondingPropertySymbol
             }
         }
         val originalThis = parentAsClass.thisReceiver
