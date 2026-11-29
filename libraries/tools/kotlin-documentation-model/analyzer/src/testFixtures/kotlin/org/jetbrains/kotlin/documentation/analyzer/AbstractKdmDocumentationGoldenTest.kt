@@ -68,7 +68,8 @@ abstract class AbstractKdmDocumentationGoldenTest : AbstractElementDumpGoldenTes
 
 /**
  * Prints only the KDoc links of every element: the [KdDocumentationLink] nodes extracted from the
- * description and the block tags, one line per link. Elements without links are omitted.
+ * description and the block tags, grouped into one list per declaration.
+ * Elements without links are omitted.
  */
 abstract class AbstractKdmDocumentationLinksGoldenTest : AbstractElementDumpGoldenTest() {
     override val extension: String get() = ".txt"
@@ -79,7 +80,7 @@ abstract class AbstractKdmDocumentationLinksGoldenTest : AbstractElementDumpGold
         // the resolved target element ID, or "unresolved" when the link target could not be resolved
         val addresses = nodes.filterIsInstance<KdDocumentationLink>()
             .map { it.address?.value ?: "unresolved" }
-        return addresses.mapIndexed { index, address -> ".documentation.links[$index]" to address }.toMap()
+        return if (addresses.isEmpty()) emptyMap() else mapOf(".documentation.links" to addresses)
     }
 }
 
