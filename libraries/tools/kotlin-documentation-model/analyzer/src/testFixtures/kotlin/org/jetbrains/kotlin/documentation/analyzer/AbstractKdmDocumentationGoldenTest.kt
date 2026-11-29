@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.documentation.analyzer
 
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import org.jetbrains.kotlin.documentation.*
 
@@ -32,19 +33,20 @@ abstract class AbstractKdmDocumentationGoldenTest : AbstractElementDumpGoldenTes
 
 /**
  * Prints only the KDoc links of every element: the [KdDocumentationLink] nodes extracted from the
- * description and the block tags, one line per link. Elements without links are omitted.
+ * description and the block tags, grouped into one list per declaration.
+ * Elements without links are omitted.
  */
-abstract class AbstractKdmDocumentationLinksGoldenTest : AbstractElementDumpGoldenTest<String>(
-    serializer = String.serializer(),
-    fieldName = null,
+abstract class AbstractKdmDocumentationLinksGoldenTest : AbstractElementDumpGoldenTest<List<String>>(
+    serializer = ListSerializer(String.serializer()),
+    fieldName = "documentation.links",
 ) {
-    override fun DumpScope<String>.element(element: KdElement) {
+    override fun DumpScope<List<String>>.element(element: KdElement) {
         val documentation = elementDocumentation(element)
         val nodes = documentation.content + documentation.tags.flatMap { it.content }
         // the resolved target element ID, or "unresolved" when the link target could not be resolved
         val addresses = nodes.filterIsInstance<KdDocumentationLink>()
             .map { it.address?.value ?: "unresolved" }
-        putEach("documentation.links", addresses)
+        if (addresses.isNotEmpty()) put(addresses)
     }
 }
 
