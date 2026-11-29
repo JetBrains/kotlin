@@ -33,14 +33,11 @@ import org.jetbrains.dokka.analysis.java.util.referenceElement
 import org.jetbrains.dokka.analysis.java.util.referenceElementOrSelf
 import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
 import org.jetbrains.dokka.analysis.java.util.resolveToElement
-import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
-import org.jetbrains.kotlin.analysis.api.symbols.intersectionOverriddenSymbols
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.documentation.KdDocNode
@@ -69,29 +66,19 @@ import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
 context(_: KaSession)
 internal fun getKdJavaDocDocumentationFrom(
     symbol: KaSymbol,
-    docCommentFinder: DocCommentFinder,
-    syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
+    docCommentFinder: DocCommentFinder?,
 ): KdDocumentation? {
-    if (symbol.origin == KaSymbolOrigin.JAVA_SOURCE) {
-        val element = symbol.psi as? PsiNamedElement ?: return null
-        return findPsiDocComment(element, docCommentFinder)?.toKdDocumentation(element)
-    } else if (symbol.origin == KaSymbolOrigin.SOURCE && symbol is KaCallableSymbol) {
-        // a Kotlin declaration may inherit the documentation from an overridden Java declaration
-        val allOverriddenSymbolsWithIntersection = symbol.intersectionOverriddenSymbols.asSequence() + symbol.allOverriddenSymbols
-        allOverriddenSymbolsWithIntersection.forEach { overrider ->
-            if (overrider.origin == KaSymbolOrigin.JAVA_SOURCE) {
-                val element = overrider.psi as? PsiNamedElement ?: return null
-                return findPsiDocComment(element, docCommentFinder)?.toKdDocumentation(element)
-            }
-        }
-    } else if (symbol is KaNamedFunctionSymbol && syntheticJavaDocProvider != null) {
-        // synthetic enum methods of a Java enum are documented by built-in templates
-        when {
-            isEnumValuesMethod(symbol) -> return syntheticJavaDocProvider.getRawDocCommentForEnumValuesMethod()?.toKdDocumentation()
-            isEnumValueOfMethod(symbol) -> return syntheticJavaDocProvider.getRawDocCommentForEnumValueOfMethod()?.toKdDocumentation()
-        }
+    if (docCommentFinder == null) return null
+
+    val javaDocOwner = when {
+        symbol.origin == KaSymbolOrigin.JAVA_SOURCE -> symbol
+        symbol is KaCallableSymbol -> symbol.allOverriddenSymbols.firstOrNull { it.origin == KaSymbolOrigin.JAVA_SOURCE }
+        else -> null
     }
-    return null
+
+    val element = javaDocOwner?.psi as? PsiNamedElement ?: return null
+
+    return findPsiDocComment(element, docCommentFinder)?.toKdDocumentation(element)
 }
 
 private fun findPsiDocComment(element: PsiNamedElement, docCommentFinder: DocCommentFinder): PsiDocComment? =
@@ -112,7 +99,7 @@ private fun PsiNamedElement.docCommentOwner(): PsiNamedElement =
  * tag nodes, and one [KdDocTag] per block tag. For a value or type parameter, only the content
  * of the matching `@param` tag is exposed.
  */
-private fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement? = null): KdDocumentation? {
+internal fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement? = null): KdDocumentation? {
     val file = containingFile ?: return null
     // `DocCommentFinder` may follow a source method to a compiled super method, so even a
     // `JAVA_SOURCE` declaration can inherit a binary/decompiled JavaDoc comment

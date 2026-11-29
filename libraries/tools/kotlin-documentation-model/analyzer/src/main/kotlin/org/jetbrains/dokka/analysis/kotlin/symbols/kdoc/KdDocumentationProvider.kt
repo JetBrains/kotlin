@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc as findKDocInKaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.documentation.KdDocTag
 import org.jetbrains.kotlin.documentation.KdDocNode
@@ -54,7 +53,8 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  * - `JAVA_SOURCE`: the raw JavaDoc comment of the declaration (see
  *   [getKdJavaDocDocumentationFrom]), falling back to the KDoc resolved by the Analysis API
  *   (including KDoc inherited from an overridden Kotlin declaration);
- * - `JAVA_LIBRARY`: no raw documentation; JavaDoc of compiled Java code is not extracted;
+ * - `JAVA_LIBRARY` and `LIBRARY`: no raw documentation; raw comments are not extracted from
+ *   compiled declarations;
  * - everything else: the KDoc resolved by the Analysis API (including KDoc inherited from
  *   overridden or expect declarations), falling back to the JavaDoc inherited from an overridden
  *   Java declaration.
@@ -68,55 +68,47 @@ internal fun getKdDocumentationFrom(
     docCommentFinder: DocCommentFinder?,
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
 ): KdDocumentation? = when (symbol.origin) {
-    KaSymbolOrigin.SOURCE_MEMBER_GENERATED -> {
-        val containingOrigin = symbol.containingSymbol?.origin
-        if (containingOrigin == KaSymbolOrigin.JAVA_SOURCE || containingOrigin == KaSymbolOrigin.JAVA_LIBRARY) {
-            getKdJavaDocDocumentationFrom(symbol, docCommentFinder, syntheticJavaDocProvider)
+    SOURCE_MEMBER_GENERATED -> {
+        if (symbol.containingSymbol?.origin?.isFromJava == true) {
+            getGeneratedJavadocKdDocumentationFrom(symbol, syntheticJavaDocProvider)
         } else {
-            // the raw Markdown text of the built-in KDoc template, e.g. of enum `values`
-            getGeneratedKDocRawTextFrom(symbol)?.let { KdDocumentation(content = listOf(KdRawMarkdown(it))) }
+            getGeneratedKDocKdDocumentationFrom(symbol)
                 ?: if (symbol is KaConstructorSymbol) getKdKDocDocumentationFrom(symbol) else null
         }
     }
-    KaSymbolOrigin.JAVA_SOURCE ->
-        getKdJavaDocDocumentationFrom(symbol, docCommentFinder, syntheticJavaDocProvider)
+    JAVA_SOURCE ->
+        getKdJavaDocDocumentationFrom(symbol, docCommentFinder)
             ?: getKdKDocDocumentationFrom(symbol)
-    KaSymbolOrigin.JAVA_LIBRARY -> null
+    JAVA_LIBRARY, LIBRARY -> null
     else ->
         getKdKDocDocumentationFrom(symbol)
-            ?: getKdJavaDocDocumentationFrom(symbol, docCommentFinder, syntheticJavaDocProvider)
+            ?: getKdJavaDocDocumentationFrom(symbol, docCommentFinder)
 }
 
-/** Builds the JavaDoc documentation only when the comment finder is available. */
-context(_: KaSession)
-private fun getKdJavaDocDocumentationFrom(
-    symbol: KaSymbol,
-    docCommentFinder: DocCommentFinder?,
-    syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
-): KdDocumentation? =
-    if (docCommentFinder != null) {
-        getKdJavaDocDocumentationFrom(symbol, docCommentFinder, syntheticJavaDocProvider)
-    } else null
 
 /** The KDM documentation built from the KDoc resolved for the symbol by the Analysis API. */
 @OptIn(KaNonPublicApi::class, KtNonPublicApi::class)
 context(_: KaSession)
 private fun getKdKDocDocumentationFrom(symbol: KaSymbol): KdDocumentation? {
     val kdoc = (symbol as? KaDeclarationSymbol)?.findKDocInKaSession() ?: return null
-    val primaryTag = kdoc.primaryTag
+    return buildKdDocumentationFromSections(kdoc.primaryTag, kdoc.additionalSections)
+}
 
+/** Builds the KDM documentation from the primary KDoc section and all additional sections. */
+context(_: KaSession)
+internal fun buildKdDocumentationFromSections(mainTag: KDocTag, sections: List<KDocSection>): KdDocumentation {
     // the tag whose content is already the primary content, e.g. the `@constructor` tag of a
     // primary constructor's primary section; it must not be duplicated as a block tag
-    val primaryContentTag = (primaryTag as? KDocSection)?.firstChild as? KDocTag
+    val primaryContentTag = (mainTag as? KDocSection)?.firstChild as? KDocTag
 
     // `@param` and most other tags do not start their own PSI section (only `@constructor` and
     // `@property` do, see [KDocKnownTag.isSectionStart]), so block tags are gathered from the tag
     // tree instead of using [KDocCommentDescriptor.additionalSections] alone
     val blockTags = LinkedHashSet<KDocTag>()
-    (listOf(primaryTag) + kdoc.additionalSections).forEach { it.collectKDocTagsInto(blockTags) }
+    (listOf(mainTag) + sections).forEach { it.collectKDocTagsInto(blockTags) }
 
     return KdDocumentation(
-        content = primaryTag.buildKdDocContent(),
+        content = mainTag.buildKdDocContent(),
         tags = blockTags.filterNot { it === primaryContentTag }.mapNotNull { it.toKdDocTag() },
     )
 }
