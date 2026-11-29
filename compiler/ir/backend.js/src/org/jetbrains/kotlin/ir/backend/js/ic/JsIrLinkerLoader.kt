@@ -218,8 +218,9 @@ internal class JsIrLinkerLoader(
                             // So, whatever the signature refers to, the module deserializer generates the whole interface.
                             @OptIn(IrLinkerInternalApi::class)
                             moduleDeserializer.findAndEnqueueSymbolOrNull(loadingSignature)
-                        } else if (loadingSignature.signature in moduleDeserializer) {
-                            moduleDeserializer.addModuleReachableTopLevel(loadingSignature.signature.topLevelSignature())
+                        } else {
+                            @OptIn(IrLinkerInternalApi::class)
+                            moduleDeserializer.findAndEnqueueSymbolOrNull(loadingSignature)
                         }
                     }
                 }
