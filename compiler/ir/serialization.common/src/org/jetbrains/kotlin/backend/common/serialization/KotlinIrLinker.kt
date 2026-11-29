@@ -212,9 +212,6 @@ abstract class KotlinIrLinker(
             referenceDeserializedSymbol(symbolTable, null, symbolKind, idSignature)
     }
 
-    private fun resolveModuleDeserializer(idSignature: IdSignature): IrModuleDeserializer? =
-        firstModuleDeserializerOrNull(idSignature.packageFqName()) { idSignature in it }
-
     /**
      * Returns the first module deserializer that may define declarations in the package [packageFqName]
      * and matches the given [filter], or `null` if no such module deserializer is found.
