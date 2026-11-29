@@ -15,6 +15,8 @@ import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.MetadataSource
 import org.jetbrains.kotlin.ir.symbols.IrValueParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrType
@@ -37,6 +39,18 @@ abstract class IrFunctionBuilder internal constructor() : IrTypeParametersContai
     var returnType: IrType? = null
 
     internal val parameters: MutableList<IrParameterBuilder> = []
+
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrFunction) {
+            isExternal = from.isExternal
+            visibility = from.visibility
+            containerSource = from.containerSource
+            isInline = from.isInline
+            isExpect = from.isExpect
+            returnType = from.returnType
+        }
+    }
 
     fun dispatchReceiver(builder: IrDispatchReceiverBuilder.() -> Unit): IrValueParameterSymbol {
         contract { callsInPlace(builder, InvocationKind.EXACTLY_ONCE) }

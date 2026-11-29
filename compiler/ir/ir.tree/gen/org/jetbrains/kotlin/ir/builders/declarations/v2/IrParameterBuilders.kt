@@ -11,6 +11,7 @@
 
 package org.jetbrains.kotlin.ir.builders.declarations.v2
 
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFactory
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
@@ -39,16 +40,16 @@ abstract class IrParameterBuilder internal constructor() : IrDeclarationWithName
     internal val isTypeInitialized: Boolean
         get() = ::type.isInitialized
 
-    fun copyFrom(from: IrValueParameter) {
-        setSourceRange(from)
-        origin = from.origin
-        name = from.name
-        type = from.type
-        varargElementType = from.varargElementType
-        isCrossinline = from.isCrossinline
-        isNoinline = from.isNoinline
-        isHidden = from.isHidden
-        isAssignable = from.isAssignable
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrValueParameter) {
+            type = from.type
+            isAssignable = from.isAssignable
+            varargElementType = from.varargElementType
+            isCrossinline = from.isCrossinline
+            isNoinline = from.isNoinline
+            isHidden = from.isHidden
+        }
     }
 }
 

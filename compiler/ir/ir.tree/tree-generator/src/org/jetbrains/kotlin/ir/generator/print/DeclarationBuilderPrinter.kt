@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.generators.tree.TypeRef
 import org.jetbrains.kotlin.generators.tree.printer.ImportCollectingPrinter
 import org.jetbrains.kotlin.generators.tree.printer.printKDoc
 import org.jetbrains.kotlin.generators.tree.type
+import org.jetbrains.kotlin.ir.generator.DeclarationBuilderConfigurator.copiedProperties
 import org.jetbrains.kotlin.ir.generator.DeclarationBuilderConfigurator.headerProperties
 import org.jetbrains.kotlin.ir.generator.DeclarationBuilderConfigurator.headerPropertiesOfNode
 import org.jetbrains.kotlin.ir.generator.Packages
@@ -99,6 +100,10 @@ internal class DeclarationBuilderPrinter(private val printer: ImportCollectingPr
                     println("}")
                 }
             }
+            val copied = copiedProperties(builder)
+            if (builder.parent == null || copied.isNotEmpty()) {
+                members += { printUpdateFrom(builder, copied) }
+            }
             for (child in builder.children) {
                 when (child) {
                     is Child.Built -> child.functions.forEach { function -> members += { printChildFunction(child, function) } }
@@ -117,6 +122,44 @@ internal class DeclarationBuilderPrinter(private val printer: ImportCollectingPr
             }
         }
         println("}")
+    }
+
+    /**
+     * `updateFrom` is virtual, with the declaration to copy from checked at runtime, like in the old builders:
+     * the static type of the source is often more general (e.g. `IrFunction` copied into a simple function),
+     * and overloads would silently skip the fields of the more specific node.
+     */
+    private fun ImportCollectingPrinter.printUpdateFrom(builder: DeclarationBuilder, properties: List<HeaderProperty>) {
+        val root = generateSequence(builder) { it.parent }.last()
+        val parameterType = root.element.render()
+        if (builder.parent == null) {
+            printKDoc(
+                """
+                Copies the header of [from] as is: the fields that [from] has in common with the declaration built by this builder.
+                Relations to other declarations, metadata, annotations and children aren't copied.
+                """.trimIndent()
+            )
+            println("open fun updateFrom(from: ", parameterType, ") {")
+        } else {
+            println("override fun updateFrom(from: ", parameterType, ") {")
+        }
+        withIndent {
+            if (builder.parent == null) {
+                printAssignments(properties)
+            } else {
+                println("super.updateFrom(from)")
+                println("if (from is ", builder.element.render(), ") {")
+                withIndent { printAssignments(properties) }
+                println("}")
+            }
+        }
+        println("}")
+    }
+
+    private fun ImportCollectingPrinter.printAssignments(properties: List<HeaderProperty>) {
+        for (property in properties) {
+            println(property.field.name, " = from.", property.field.name)
+        }
     }
 
     private fun ImportCollectingPrinter.printExpr(expr: Expr) {

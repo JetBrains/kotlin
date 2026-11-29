@@ -15,6 +15,7 @@ package org.jetbrains.kotlin.ir.builders.declarations.v2
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFactory
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
@@ -31,6 +32,14 @@ class IrTypeParameterBuilder internal constructor() : IrDeclarationWithNameBuild
     var superTypes: List<IrType> = []
 
     internal val symbol: IrTypeParameterSymbol = IrTypeParameterSymbolImpl()
+
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrTypeParameter) {
+            variance = from.variance
+            isReified = from.isReified
+        }
+    }
 }
 
 internal fun IrFactory.build(builder: IrTypeParameterBuilder, index: Int): IrTypeParameter {

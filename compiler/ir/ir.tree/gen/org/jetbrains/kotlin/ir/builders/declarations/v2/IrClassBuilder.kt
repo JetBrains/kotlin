@@ -61,6 +61,26 @@ class IrClassBuilder @PublishedApi internal constructor() : IrTypeParametersCont
     internal var thisReceiver: IrDispatchReceiverBuilder? = null
     internal val declarations: MutableList<IrDeclaration> = []
 
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrClass) {
+            isExternal = from.isExternal
+            visibility = from.visibility
+            kind = from.kind
+            modality = from.modality
+            isCompanion = from.isCompanion
+            isInner = from.isInner
+            isData = from.isData
+            isValue = from.isValue
+            isExpect = from.isExpect
+            isFun = from.isFun
+            hasEnumEntries = from.hasEnumEntries
+            source = from.source
+            superTypes = from.superTypes
+            valueClassRepresentation = from.valueClassRepresentation
+        }
+    }
+
     /**
      * Unless set explicitly, offsets, origin ([org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.INSTANCE_RECEIVER])
      * and type (the class type with its type parameters) are taken from the class when it's built.

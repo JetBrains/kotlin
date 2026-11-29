@@ -16,10 +16,7 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import org.jetbrains.kotlin.descriptors.Modality
-import org.jetbrains.kotlin.ir.declarations.IrClass
-import org.jetbrains.kotlin.ir.declarations.IrFactory
-import org.jetbrains.kotlin.ir.declarations.IrProperty
-import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrSimpleFunctionSymbolImpl
@@ -42,6 +39,18 @@ class IrSimpleFunctionBuilder @PublishedApi internal constructor() : IrFunctionB
     var companionExtensionClass: IrClassSymbol? = null
 
     internal val symbol: IrSimpleFunctionSymbol = IrSimpleFunctionSymbolImpl()
+
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrSimpleFunction) {
+            modality = from.modality
+            isFakeOverride = from.isFakeOverride
+            isTailrec = from.isTailrec
+            isSuspend = from.isSuspend
+            isOperator = from.isOperator
+            isInfix = from.isInfix
+        }
+    }
 }
 
 @PublishedApi

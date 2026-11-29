@@ -17,6 +17,7 @@ import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFactory
 import org.jetbrains.kotlin.ir.symbols.impl.IrConstructorSymbolImpl
 import org.jetbrains.kotlin.name.SpecialNames
@@ -26,6 +27,13 @@ class IrConstructorBuilder @PublishedApi internal constructor() : IrFunctionBuil
 
     init {
         name = SpecialNames.INIT
+    }
+
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrConstructor) {
+            isPrimary = from.isPrimary
+        }
     }
 }
 

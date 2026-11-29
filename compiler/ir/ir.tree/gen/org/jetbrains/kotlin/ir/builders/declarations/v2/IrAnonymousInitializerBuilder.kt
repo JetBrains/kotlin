@@ -17,11 +17,19 @@ import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import org.jetbrains.kotlin.ir.declarations.IrAnonymousInitializer
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFactory
 import org.jetbrains.kotlin.ir.symbols.impl.IrAnonymousInitializerSymbolImpl
 
 class IrAnonymousInitializerBuilder @PublishedApi internal constructor() : IrDeclarationBuilder() {
     var isStatic: Boolean = false
+
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrAnonymousInitializer) {
+            isStatic = from.isStatic
+        }
+    }
 }
 
 @PublishedApi

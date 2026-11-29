@@ -8,6 +8,8 @@
 
 package org.jetbrains.kotlin.ir.builders.declarations.v2
 
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationWithName
 import org.jetbrains.kotlin.name.Name
 
 abstract class IrDeclarationWithNameBuilder internal constructor() : IrDeclarationBuilder() {
@@ -15,4 +17,11 @@ abstract class IrDeclarationWithNameBuilder internal constructor() : IrDeclarati
 
     internal val isNameInitialized: Boolean
         get() = ::name.isInitialized
+
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrDeclarationWithName) {
+            name = from.name
+        }
+    }
 }

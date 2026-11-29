@@ -36,6 +36,17 @@ class IrFieldBuilder @PublishedApi internal constructor() : IrDeclarationWithNam
     var isStatic: Boolean = false
 
     internal val symbol: IrFieldSymbol = IrFieldSymbolImpl()
+
+    override fun updateFrom(from: IrDeclaration) {
+        super.updateFrom(from)
+        if (from is IrField) {
+            isExternal = from.isExternal
+            visibility = from.visibility
+            type = from.type
+            isFinal = from.isFinal
+            isStatic = from.isStatic
+        }
+    }
 }
 
 @PublishedApi
