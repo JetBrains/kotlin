@@ -25,8 +25,8 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.ModuleDescriptor
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
-import org.jetbrains.kotlin.ir.builders.declarations.buildProperty
 import org.jetbrains.kotlin.ir.builders.declarations.buildTypeParameter
+import org.jetbrains.kotlin.ir.builders.declarations.v2.irProperty
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.overrides.FakeOverrideBuilderStrategy
 import org.jetbrains.kotlin.ir.overrides.IrExternalOverridabilityCondition
@@ -252,13 +252,12 @@ private class IrLinkerFakeOverrideBuilderStrategy(
         }
 
     private fun buildPropertyWithDisambiguatedSignature(property: IrProperty): IrProperty =
-        property.factory.buildProperty {
+        property.factory.irProperty {
             updateFrom(property)
-            name = property.name
-        }.apply {
+            modality = Modality.FINAL
             parent = property.parent
-            copyAnnotationsFrom(property)
-
+            annotations = property.copyAnnotations()
+        }.apply {
             getter = property.getter?.let { buildFunctionWithDisambiguatedSignature(it) }
             setter = property.setter?.let { buildFunctionWithDisambiguatedSignature(it) }
         }
