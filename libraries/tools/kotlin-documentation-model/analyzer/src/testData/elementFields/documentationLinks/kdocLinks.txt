@@ -1,19 +1,20 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation.links[0]:
-"sample/Test///PointingToDeclaration/"
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation.links[1]:
-"sample/Foo///PointingToDeclaration/"
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation.links[2]:
-"unresolved"
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation.links:
+[
+  "sample/Test///PointingToDeclaration/",
+  "sample/Foo///PointingToDeclaration/",
+  "unresolved"
+]
 
-fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].documentation.links[0]:
-"sample/Test///PointingToDeclaration/"
-fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].documentation.links[1]:
-"sample/Foo///PointingToDeclaration/"
+fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].documentation.links:
+[
+  "sample/Test///PointingToDeclaration/",
+  "sample/Foo///PointingToDeclaration/"
+]
 
-class Test [sample/Test///PointingToDeclaration/].documentation.links[0]:
-"sample/Test///PointingToDeclaration/"
-class Test [sample/Test///PointingToDeclaration/].documentation.links[1]:
-"sample/Foo///PointingToDeclaration/"
-class Test [sample/Test///PointingToDeclaration/].documentation.links[2]:
-"unresolved"
+class Test [sample/Test///PointingToDeclaration/].documentation.links:
+[
+  "sample/Test///PointingToDeclaration/",
+  "sample/Foo///PointingToDeclaration/",
+  "unresolved"
+]
