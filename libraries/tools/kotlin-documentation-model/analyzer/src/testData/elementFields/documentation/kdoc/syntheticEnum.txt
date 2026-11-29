@@ -1,14 +1,4 @@
 fragment main
-constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
-{
-  "content": [
-    {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
-      "content": "Kotlin enum with synthetic members. "
-    }
-  ]
-}
-
 fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
 {
   "content": [
