@@ -174,10 +174,12 @@ private fun resolveKDocLinkToDRI(kDocLink: KDocLink): DRI? {
  * If the link is ambiguous, i.e. leads to more than one declaration,
  * it returns deterministically any declaration.
  */
-context(_: KaSession)
 internal fun KDocLink.resolveKDocLinkToKdElementId(): KdElementId? {
-    val symbol = resolveToSymbol(this) ?: return null
-    return getDRIFromSymbol(symbol).toKdElementId()
+    analyze(this) {
+        val symbol = resolveToSymbol(this@resolveKDocLinkToKdElementId)
+            ?: return null
+        return getDRIFromSymbol(symbol).toKdElementId()
+    }
 }
 
 context(_: KaSession)

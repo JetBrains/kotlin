@@ -61,7 +61,7 @@ internal fun getGeneratedKDocDocumentationFrom(symbol: KaSymbol): DocumentationN
 
 /**
  * The raw Markdown text of the KDoc template for a generated declaration (e.g. `values`,
- * `valueOf` or `entries` of an enum), for embedding into the KDM documentation model as-is.
+ * `valueOf` or `entries` of an enum), for building the KDM documentation model.
  */
 context(_: KaSession)
 internal fun getGeneratedKDocRawTextFrom(symbol: KaSymbol): String? =
