@@ -365,7 +365,7 @@ class WasmCompiledModuleFragment(
         val vtableSeed = Hash128Bits(0xc3a5c85c97cb3127U, 0xb492b66fbe98f273U)
         val getStableId: (WasmStructDeclaration) -> Hash128Bits = fun(declaration: WasmStructDeclaration): Hash128Bits {
             val gcType = gcTypesReversed[declaration]
-            val signatureString = (gcType ?: vtTypeReversed.getValue(declaration)).toString()
+            val signatureString = (gcType ?: vtTypeReversed.getValue(declaration)).renderForLinkage()
             val signatureHash = cityHash128(signatureString.toByteArray())
             return if (gcType != null) signatureHash else vtableSeed.combineWith(signatureHash)
         }
@@ -383,7 +383,7 @@ class WasmCompiledModuleFragment(
             }
 
             if (firstGroupGcTypeSignature != null) {
-                val mixin64BitIndex = firstGroupGcTypeSignature.toString().cityHash64().toULong()
+                val mixin64BitIndex = firstGroupGcTypeSignature.renderForLinkage().cityHash64().toULong()
 
                 val mixIn = WasmStructDeclaration(
                     name = "mixin_type",

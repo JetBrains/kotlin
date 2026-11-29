@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageIssueSi
 import org.jetbrains.kotlin.backend.common.linkage.partial.reflectionTargetLinkageError
 import org.jetbrains.kotlin.backend.common.lower.*
 import org.jetbrains.kotlin.backend.wasm.WasmBackendContext
+import org.jetbrains.kotlin.backend.wasm.ir2wasm.renderForLinkage
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
@@ -736,7 +737,7 @@ private fun IrRichFunctionReference.getId(backendContext: WasmBackendContext): S
         invokeFunction.returnType.getClass()!!
     else
         reflectionTargetSymbol!!.owner
-    return backendContext.idSignatureRetriever.declarationSignature(target).toString()
+    return backendContext.idSignatureRetriever.declarationSignature(target)!!.renderForLinkage()
 }
 
 private fun IrRichFunctionReference.getLinkageErrorIfAny(backendContext: WasmBackendContext): String? =
