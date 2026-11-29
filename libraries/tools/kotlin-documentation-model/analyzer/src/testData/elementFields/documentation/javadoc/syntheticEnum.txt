@@ -1,0 +1,63 @@
+fragment main
+fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "content": "Returns an array containing the constants of this enum\n type, in the order they're declared.  This method may be\n used to iterate over the constants."
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "content": "an array containing the constants of this enum\n type, in the order they're declared"
+        }
+      ]
+    }
+  ]
+}
+
+fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "content": "Returns the enum constant of this type with the specified\n name.\n The string must match exactly an identifier used to declare\n an enum constant in this type.  (Extraneous whitespace\n characters are not permitted.)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "content": "the enum constant with the specified name"
+        }
+      ]
+    },
+    {
+      "name": "throws",
+      "subject": "IllegalArgumentException",
+      "link": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "content": "if this enum type has no\n constant with the specified name"
+        }
+      ]
+    }
+  ]
+}
+
+enum class Test [sample/Test///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "content": "Java enum with synthetic members."
+    }
+  ]
+}
