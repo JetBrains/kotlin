@@ -11,15 +11,15 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.contextModule
 import org.jetbrains.kotlin.analysis.api.session.useSiteModule
+import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.documentation.KdDocumentation
 import org.jetbrains.kotlin.kdoc.psi.api.KDoc
 import org.jetbrains.kotlin.psi.KtPsiFactory
 
 /** The KDM documentation built from a built-in KDoc template of a generated declaration. */
 context(_: KaSession)
-internal fun getGeneratedKDocKdDocumentationFrom(symbol: KaSymbol): KdDocumentation? {
+internal fun getGeneratedKDocKdDocumentationFrom(symbol: KaDeclarationSymbol): KdDocumentation? {
     val rawText = getGeneratedKDocRawTextFrom(symbol) ?: return null
     val kdoc = createSyntheticKDoc(rawText) ?: return null
     return buildKdDocumentationFromSections(kdoc.getDefaultSection(), kdoc.getAllSections().drop(1))
@@ -49,7 +49,7 @@ private fun createSyntheticKDoc(rawText: String): KDoc? {
 /** The KDM documentation built from a built-in JavaDoc template of a generated declaration. */
 context(_: KaSession)
 internal fun getGeneratedJavadocKdDocumentationFrom(
-    symbol: KaSymbol,
+    symbol: KaDeclarationSymbol,
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
 ): KdDocumentation? {
     if (symbol !is KaNamedFunctionSymbol || syntheticJavaDocProvider == null) return null

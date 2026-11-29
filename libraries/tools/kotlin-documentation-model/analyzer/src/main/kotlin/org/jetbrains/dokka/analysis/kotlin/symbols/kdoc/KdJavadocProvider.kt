@@ -35,10 +35,10 @@ import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
 import org.jetbrains.dokka.analysis.java.util.resolveToElement
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
 import org.jetbrains.dokka.links.DRI
+import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.documentation.KdDocNode
 import org.jetbrains.kotlin.documentation.KdDocTag
@@ -65,7 +65,7 @@ import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
  */
 context(_: KaSession)
 internal fun getKdJavaDocDocumentationFrom(
-    symbol: KaSymbol,
+    symbol: KaDeclarationSymbol,
     docCommentFinder: DocCommentFinder?,
 ): KdDocumentation? {
     if (docCommentFinder == null) return null
@@ -100,14 +100,12 @@ private fun PsiNamedElement.docCommentOwner(): PsiNamedElement =
  * of the matching `@param` tag is exposed.
  */
 internal fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement? = null): KdDocumentation? {
-    val file = containingFile ?: return null
-    // `DocCommentFinder` may follow a source method to a compiled super method, so even a
-    // `JAVA_SOURCE` declaration can inherit a binary/decompiled JavaDoc comment
-    // decompiled doc comments (e.g. inherited from JDK classes) lazily materialize their text
-    // through the platform, which fails outside of a properly initialized project (and decompiling
-    // is slow anyway); Dokka's own HTML pipeline handles them, but raw extraction cannot
-    if (file.fileType.isBinary || file.name.endsWith(".class")) return null
-    val isMarkdownComment = isMarkdownComment
+    // Skip JavaDoc that comes from compiled classes (e.g. JDK): a `JAVA_SOURCE` symbol may still point
+    // to a compiled declaration (like the hidden `java.lang.Enum.finalize` mapped into Kotlin enums),
+    // and `DocCommentFinder` may follow a source method up to a compiled super method.
+    // Such comments are skipped: decompiling them is slow and gives no useful documentation.
+    if (containingFile?.fileType?.isBinary == true)
+        return null
 
     // JavaDoc documents parameters only through the matching `@param` block tag; unlike a method
     // or class, a parameter must not inherit the main description or other block tags.
@@ -154,7 +152,7 @@ private fun PsiDocTag.toKdDocTag(isMarkdownComment: Boolean): KdDocTag {
     // `dataElements` excludes whitespace, so the subject (e.g. the parameter name of @param) is clean
     val subject = if (name in tagsWithSubject) dataElements.firstOrNull()?.kdSubjectText() else null
     val contentElements = children
-        .filterNot { it.node.elementType == JavaDocTokenType.DOC_TAG_NAME }
+        .filterNot { it.node?.elementType == JavaDocTokenType.DOC_TAG_NAME }
         .filterNot { subject != null && it == dataElements.firstOrNull() }
     return KdDocTag(
         name = name,
@@ -306,7 +304,7 @@ private fun PsiSnippetDocTag.toKdSnippet(): KdSnippet {
  * Parses the semantic markup tags of a snippet body into their KDM representation.
  */
 private fun List<String>.parseSnippetMarkupTags(): List<KdSnippetMarkupTag> =
-    asSequence().flatMap { line ->
+    flatMap { line ->
         val markupSpec = line.findSnippetMarkupSpec() ?: return@flatMap emptyList()
         markupSpec
             .splitSnippetMarkupTags()
@@ -318,7 +316,7 @@ private fun List<String>.parseSnippetMarkupTags(): List<KdSnippetMarkupTag> =
                     body = line.clearSnippetMarkupSpec().trim(),
                 )
             }
-    }.toList()
+    }
 
 /**
  * Removes markup comments from a snippet body, keeping only the code lines.
