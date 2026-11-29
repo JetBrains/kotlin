@@ -18,8 +18,8 @@ import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.IrBlockBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilder
 import org.jetbrains.kotlin.ir.builders.createTmpVariable
-import org.jetbrains.kotlin.ir.builders.declarations.buildField
 import org.jetbrains.kotlin.ir.builders.declarations.buildVariable
+import org.jetbrains.kotlin.ir.builders.declarations.v2.irField
 import org.jetbrains.kotlin.ir.builders.irBlock
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGet
@@ -191,12 +191,13 @@ private class PropertyReferenceDelegationTransformer(val context: JvmBackendCont
         val oldField = backingField ?: return null
         val boundValueOrNull = delegate.boundValues.singleOrNull()?.transform(this@PropertyReferenceDelegationTransformer, null)
         backingField = boundValueOrNull?.takeIf { !it.canInline(parents.toSet()) }?.let {
-            context.irFactory.buildField {
+            context.irFactory.irField {
                 updateFrom(oldField)
+                metadata = oldField.metadata
                 name = Name.identifier("${this@transform.name}\$receiver")
                 type = boundValueOrNull.type
-            }.apply {
                 parent = oldField.parent
+            }.apply {
                 initializer = context.irFactory.createExpressionBody(it)
                 correspondingPropertySymbol = oldField.correspondingPropertySymbol
             }

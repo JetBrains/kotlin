@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.addJavaLangDeprecatedAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.createJvmIrBuilder
 import org.jetbrains.kotlin.backend.jvm.ir.replaceThisByStaticReference
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.ir.builders.declarations.addField
+import org.jetbrains.kotlin.ir.builders.declarations.v2.irField
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrExpression
@@ -100,12 +100,11 @@ internal class MoveOrCopyCompanionObjectFieldsLowering(val context: JvmBackendCo
 
     private fun copyConstProperty(oldProperty: IrProperty, newParent: IrClass): IrField {
         val oldField = oldProperty.backingField ?: error("No backing field for const property ${oldProperty.render()}")
-        return newParent.addField {
+        return newParent.irField {
             updateFrom(oldField)
-            name = oldField.name
+            metadata = oldField.metadata
             isStatic = true
         }.apply {
-            parent = newParent
             correspondingPropertySymbol = oldProperty.symbol
             initializer = oldField.initializer?.run {
                 context.irFactory.createExpressionBody(startOffset, endOffset, (expression as IrConst).shallowCopy())

@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.builders.declarations.addConstructor
 import org.jetbrains.kotlin.ir.builders.declarations.buildClass
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
-import org.jetbrains.kotlin.ir.builders.declarations.buildProperty
+import org.jetbrains.kotlin.ir.builders.declarations.v2.irProperty
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
 import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
@@ -278,12 +278,10 @@ private class CorrespondingPropertyCache(private val context: JvmBackendContext,
     fun getOrCopyProperty(from: IrProperty): IrProperty {
         val cache = cache ?: mutableMapOf<IrProperty, IrProperty>().also { cache = it }
         return cache.getOrPut(from) {
-            context.irFactory.buildProperty {
+            context.irFactory.irProperty {
                 updateFrom(from)
-                name = from.name
-            }.apply {
                 parent = facadeClass
-                copyAnnotationsFrom(from)
+                annotations = from.copyAnnotations()
             }
         }
     }

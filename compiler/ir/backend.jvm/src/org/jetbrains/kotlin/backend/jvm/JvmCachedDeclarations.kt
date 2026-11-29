@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.descriptors.deserialization.PLATFORM_DEPENDENT_ANNOT
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.builders.declarations.*
+import org.jetbrains.kotlin.ir.builders.declarations.v2.irField
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.types.typeWith
@@ -73,9 +74,9 @@ class JvmCachedDeclarations(
         val oldParent = irProperty.parent as? IrClass ?: return null
         if (!oldParent.isObject) return null
         return irProperty::staticBackingFields.getOrSetIfNull {
-            context.irFactory.buildField {
+            context.irFactory.irField {
                 updateFrom(oldField)
-                name = oldField.name
+                metadata = oldField.metadata
                 isStatic = true
             }.apply {
                 // We don't move fields to interfaces unless all fields are annotated with @JvmField.
@@ -418,4 +419,3 @@ class CachedFieldsForObjectInstances(private val irFactory: IrFactory) {
             getFieldForObjectInstance(singleton)
 
 }
-
