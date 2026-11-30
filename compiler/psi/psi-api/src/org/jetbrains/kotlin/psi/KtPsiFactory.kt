@@ -537,6 +537,10 @@ class KtPsiFactory private constructor(
     }
 
     /** Creates an empty modifier list. */
+    @Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING,
+    )
     fun createEmptyModifierList() = createModifierList(KtTokens.PRIVATE_KEYWORD).apply { firstChild.delete() }
 
     /** Creates a single modifier keyword token. */
@@ -1231,6 +1235,10 @@ class KtPsiFactory private constructor(
      */
     // special hack used in ControlStructureTypingVisitor
     // TODO: get rid of it
+    @Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING,
+    )
     fun wrapInABlockWrapper(expression: KtExpression): KtBlockExpression {
         if (expression is KtBlockExpression) {
             return expression
@@ -1240,6 +1248,7 @@ class KtPsiFactory private constructor(
         return BlockWrapper(block, expression)
     }
 
+    @Suppress("DEPRECATION")
     @OptIn(KtImplementationDetail::class)
     private class BlockWrapper(fakeBlockExpression: KtBlockExpression, private val expression: KtExpression) :
         KtBlockExpression(fakeBlockExpression.text), KtPsiUtil.KtExpressionWrapper {

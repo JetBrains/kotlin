@@ -624,10 +624,18 @@ val PsiElement.endOffset: Int
     get() = textRange.endOffset
 
 /** The start offset of this element's source, excluding any leading comments. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 val KtPureElement.pureStartOffset: Int
     get() = psiOrParent.textRangeWithoutComments.startOffset
 
 /** The end offset of this element's source. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 val KtPureElement.pureEndOffset: Int
     get() = psiOrParent.textRangeWithoutComments.endOffset
 
@@ -662,6 +670,10 @@ val PsiChildRange.textRange: TextRange?
     }
 
 /** Returns the concatenated text of all elements in this range, or an empty string if the range is empty. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun PsiChildRange.getText(): String {
     if (isEmpty) return ""
     return this.map { it.text }.joinToString("")
@@ -713,6 +725,10 @@ fun PsiElement.startsWithComment(): Boolean = firstChild is PsiComment
 fun PsiElement.getElementTextWithContext(): String = org.jetbrains.kotlin.utils.getElementTextWithContext(this)
 
 /** Returns this element's text together with its source location, for use in diagnostics and log messages. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun PsiElement.getTextWithLocation(): String = "'${this.text}' at ${PsiDiagnosticUtils.atLocation(this)}"
 
 @Deprecated(
@@ -767,6 +783,10 @@ fun KtModifierList.hasActualModifier() = hasModifier(KtTokens.ACTUAL_KEYWORD)
 fun KtModifierList.hasSuspendModifier() = hasModifier(KtTokens.SUSPEND_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `fun` modifier (a functional interface). */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun KtModifierList.hasFunModifier() = hasModifier(KtTokens.FUN_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `value` modifier (a value class). */
@@ -854,6 +874,10 @@ fun PsiElement?.unwrapParenthesesLabelsAndAnnotations(): PsiElement? {
 /**
  * Walks up through immediately enclosing parentheses, labels, and annotations, returning the first parent outside that wrapper chain.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun PsiElement.unwrapParenthesesLabelsAndAnnotationsDeeply(): PsiElement {
     var current: PsiElement = this
     var unwrapped: PsiElement?

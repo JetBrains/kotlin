@@ -61,6 +61,10 @@ interface ValueArgument {
  * A synthetic positional [ValueArgument] used when modeling the arguments of a callable reference, where arguments have no corresponding
  * source PSI.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 interface FakePositionalValueArgumentForCallableReference : ValueArgument {
     /** The zero-based position of this argument. */
     val index: Int
@@ -69,6 +73,10 @@ interface FakePositionalValueArgumentForCallableReference : ValueArgument {
 /**
  * A synthetic spread [ValueArgument] used when modeling the implicit vararg spread of a callable reference.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 interface FakeImplicitSpreadValueArgumentForCallableReference : ValueArgument {
     /** The wrapped argument that is being spread. */
     val expression: ValueArgument

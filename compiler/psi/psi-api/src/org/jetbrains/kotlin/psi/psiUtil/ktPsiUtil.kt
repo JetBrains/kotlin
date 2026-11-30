@@ -65,6 +65,10 @@ fun KtSimpleNameExpression.getQualifiedElementOrCallableRef(): KtElement {
 }
 
 /** Returns the outermost qualified expression in which this name is (transitively) the selector, or `null`. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun KtSimpleNameExpression.getTopmostParentQualifiedExpressionForSelector(): KtQualifiedExpression? {
     return generateSequence<KtExpression>(this) {
         val parentQualified = it.parent as? KtQualifiedExpression
@@ -307,6 +311,10 @@ private fun KtAnnotationsContainer.collectAnnotationEntriesFromPsi(): List<KtAnn
  * Returns a recursive visitor that calls [block] on each visited element of type [T], including the element passed to `accept`. Calls
  * happen in DFS-exit order, so deeper nodes are visited before their ancestors.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 inline fun <reified T : KtElement> forEachDescendantOfTypeVisitor(noinline block: (T) -> Unit): KtVisitorVoid {
     return object : KtTreeVisitorVoid() {
         override fun visitKtElement(element: KtElement) {
@@ -322,6 +330,11 @@ inline fun <reified T : KtElement> forEachDescendantOfTypeVisitor(noinline block
  * Returns a recursive visitor that maps each visited element of type [T], including the element passed to `accept`, and adds all results
  * to [accumulator] in DFS-exit order.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("DEPRECATION")
 inline fun <reified T : KtElement, R> flatMapDescendantsOfTypeVisitor(
     accumulator: MutableCollection<R>,
     noinline map: (T) -> Collection<R>,
@@ -521,12 +534,20 @@ fun KtModifierListOwner.isPrivate(): Boolean = hasModifier(KtTokens.PRIVATE_KEYW
 fun KtModifierListOwner.isProtected(): Boolean = hasModifier(KtTokens.PROTECTED_KEYWORD)
 
 /** Returns `true` if this name is part of an `import` directive. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun KtSimpleNameExpression.isImportDirectiveExpression(): Boolean {
     val parent = parent
     return parent is KtImportDirective || parent.parent is KtImportDirective
 }
 
 /** Returns `true` if this name is part of a `package` directive. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun KtSimpleNameExpression.isPackageDirectiveExpression(): Boolean {
     val parent = parent
     return parent is KtPackageDirective || parent.parent is KtPackageDirective
@@ -1128,6 +1149,10 @@ fun isTopLevelInFileOrScript(element: PsiElement): Boolean {
 }
 
 /** Returns the top-level declarations of this file, taking them from the script if the file is a script. */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun KtFile.getFileOrScriptDeclarations() = if (isScript()) script!!.declarations else declarations
 
 /**
@@ -1185,6 +1210,10 @@ fun getTrailingCommaByElementsList(elementList: PsiElement?): PsiElement? {
 }
 
 /** `true` if this reference is the backtick-escaped underscore identifier `` `_` `` (distinct from the plain `_` placeholder). */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 val KtNameReferenceExpression.isUnderscoreInBackticks
     get() = getReferencedName() == "`_`"
 

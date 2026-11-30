@@ -15,7 +15,14 @@ import org.jetbrains.annotations.NotNull;
  * {@code visit*} methods inherited from {@link KtVisitor}, which they cannot override because of the differing return type.
  *
  * @param <P> the type of the data threaded through the traversal
+ *
+ * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
  */
+@kotlin.Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING
+)
+@Deprecated
 public class KtVisitorVoidWithParameter<P> extends KtVisitor<Void, P> {
 
     // methods with parameter

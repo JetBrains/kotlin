@@ -9,6 +9,7 @@ import com.intellij.lang.ASTNode;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.util.PsiTreeUtil;
+import kotlin.DeprecationLevel;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -64,7 +65,16 @@ public class KtArrayAccessExpression extends KtExpressionImpl implements KtRefer
         return indicesNode;
     }
 
-    /** Returns the text ranges of the opening and closing brackets, or an empty list if either bracket is missing. */
+    /**
+     * Returns the text ranges of the opening and closing brackets, or an empty list if either bracket is missing.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @NotNull
     public List<TextRange> getBracketRanges() {
         PsiElement lBracket = getLeftBracket();

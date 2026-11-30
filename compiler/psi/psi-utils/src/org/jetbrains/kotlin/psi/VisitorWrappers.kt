@@ -12,6 +12,10 @@ fun classOrObjectVisitor(block: (KtClassOrObject) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun classOrObjectRecursiveVisitor(block: (KtClassOrObject) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitClassOrObject(classOrObject: KtClassOrObject) {
@@ -27,6 +31,10 @@ fun classVisitor(block: (KtClass) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun classRecursiveVisitor(block: (KtClass) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitClass(klass: KtClass) {
@@ -42,6 +50,10 @@ fun expressionVisitor(block: (KtExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun expressionRecursiveVisitor(block: (KtExpression) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitExpression(expression: KtExpression) {
@@ -57,6 +69,10 @@ fun parameterVisitor(block: (KtParameter) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun parameterRecursiveVisitor(block: (KtParameter) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitParameter(parameter: KtParameter) {
@@ -72,6 +88,10 @@ fun propertyVisitor(block: (KtProperty) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun propertyRecursiveVisitor(block: (KtProperty) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitProperty(property: KtProperty) {
@@ -87,6 +107,10 @@ fun ifExpressionVisitor(block: (KtIfExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun ifExpressionRecursiveVisitor(block: (KtIfExpression) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitIfExpression(ifExpression: KtIfExpression) {
@@ -117,6 +141,10 @@ fun primaryConstructorVisitor(block: (KtPrimaryConstructor) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun primaryConstructorRecursiveVisitor(block: (KtPrimaryConstructor) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitPrimaryConstructor(primaryConstructor: KtPrimaryConstructor) {
@@ -132,6 +160,10 @@ fun destructuringDeclarationVisitor(block: (KtDestructuringDeclaration) -> Unit)
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun destructuringDeclarationRecursiveVisitor(block: (KtDestructuringDeclaration) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitDestructuringDeclaration(destructuringDeclaration: KtDestructuringDeclaration) {
@@ -147,6 +179,10 @@ fun dotQualifiedExpressionVisitor(block: (KtDotQualifiedExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun dotQualifiedExpressionRecursiveVisitor(block: (KtDotQualifiedExpression) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitDotQualifiedExpression(dotQualifiedExpression: KtDotQualifiedExpression) {
@@ -162,6 +198,10 @@ fun prefixExpressionVisitor(block: (KtPrefixExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun prefixExpressionRecursiveVisitor(block: (KtPrefixExpression) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitPrefixExpression(prefixExpression: KtPrefixExpression) {
@@ -170,6 +210,10 @@ fun prefixExpressionRecursiveVisitor(block: (KtPrefixExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun typeReferenceRecursiveVisitor(block: (KtTypeReference) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitTypeReference(typeReference: KtTypeReference) {
@@ -185,6 +229,10 @@ fun namedFunctionVisitor(block: (KtNamedFunction) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun namedFunctionRecursiveVisitor(block: (KtNamedFunction) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitNamedFunction(namedFunction: KtNamedFunction) {
@@ -200,6 +248,10 @@ fun annotationEntryVisitor(block: (KtAnnotationEntry) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun annotationEntryRecursiveVisitor(block: (KtAnnotationEntry) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitAnnotationEntry(annotationEntry: KtAnnotationEntry) {
@@ -230,6 +282,10 @@ fun enumEntryVisitor(block: (KtEnumEntry) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun enumEntryRecursiveVisitor(block: (KtEnumEntry) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitEnumEntry(enumEntry: KtEnumEntry) {
@@ -245,6 +301,10 @@ fun packageDirectiveVisitor(block: (KtPackageDirective) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun packageDirectiveRecursiveVisitor(block: (KtPackageDirective) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitPackageDirective(packageDirective: KtPackageDirective) {
@@ -260,6 +320,10 @@ fun binaryExpressionVisitor(block: (KtBinaryExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun binaryWithTypeRHSExpressionVisitor(block: (KtBinaryExpressionWithTypeRHS) -> Unit) =
     object : KtVisitorVoid() {
         override fun visitBinaryWithTypeRHSExpression(expression: KtBinaryExpressionWithTypeRHS) {
@@ -267,6 +331,10 @@ fun binaryWithTypeRHSExpressionVisitor(block: (KtBinaryExpressionWithTypeRHS) ->
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun binaryExpressionRecursiveVisitor(block: (KtBinaryExpression) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitBinaryExpression(binaryExpression: KtBinaryExpression) {
@@ -282,6 +350,10 @@ fun declarationVisitor(block: (KtDeclaration) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun declarationRecursiveVisitor(block: (KtDeclaration) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitDeclaration(declaration: KtDeclaration) {
@@ -312,6 +384,10 @@ fun propertyAccessorVisitor(block: (KtPropertyAccessor) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun propertyAccessorRecursiveVisitor(block: (KtPropertyAccessor) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitPropertyAccessor(propertyAccessor: KtPropertyAccessor) {
@@ -349,6 +425,10 @@ fun valueArgumentVisitor(block: (KtValueArgument) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun valueArgumentRecursiveVisitor(block: (KtValueArgument) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitArgument(valueArgument: KtValueArgument) {
@@ -364,6 +444,10 @@ fun whenExpressionVisitor(block: (KtWhenExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun whenExpressionRecursiveVisitor(block: (KtWhenExpression) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitWhenExpression(whenExpression: KtWhenExpression) {
@@ -379,6 +463,10 @@ fun modifierListVisitor(block: (KtModifierList) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun modifierListRecursiveVisitor(block: (KtModifierList) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitModifierList(modifierList: KtModifierList) {
@@ -394,6 +482,10 @@ fun namedDeclarationVisitor(block: (KtNamedDeclaration) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun namedDeclarationRecursiveVisitor(block: (KtNamedDeclaration) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitNamedDeclaration(namedDeclaration: KtNamedDeclaration) {
@@ -409,6 +501,10 @@ fun qualifiedExpressionVisitor(block: (KtQualifiedExpression) -> Unit) =
         }
     }
 
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun qualifiedExpressionRecursiveVisitor(block: (KtQualifiedExpression) -> Unit) =
     object : KtTreeVisitorVoid() {
         override fun visitQualifiedExpression(qualifiedExpression: KtQualifiedExpression) {

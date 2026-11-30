@@ -108,6 +108,10 @@ class KtClassBody : KtElementImplStub<KotlinPlaceHolderStub<KtClassBody>>, KtDec
     /**
      * @return annotations that do not belong to any declaration due to incomplete code or syntax errors
      */
+    @Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING,
+    )
     val danglingAnnotations: List<KtAnnotationEntry>
         get() = danglingModifierLists.flatMap { it.annotationEntries }
 

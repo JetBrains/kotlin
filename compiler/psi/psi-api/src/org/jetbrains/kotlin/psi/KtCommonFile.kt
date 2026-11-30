@@ -189,6 +189,10 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
     /**
      * @return annotations that do not belong to any declaration due to incomplete code or syntax errors
      */
+    @Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING,
+    )
     val danglingAnnotations: List<KtAnnotationEntry>
         get() = danglingModifierLists.flatMap { obj: KtModifierList -> obj.annotationEntries }
 
@@ -286,6 +290,10 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
     /**
      * Returns the original short name that the given alias [name] refers to, or `null` if [name] is not an alias declared in this file.
      */
+    @Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING,
+    )
     fun getNameForGivenImportAlias(name: Name): Name? {
         if (!hasImportAlias()) return null
 

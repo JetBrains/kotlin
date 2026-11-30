@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.resolve
 
 import org.jetbrains.kotlin.psi.KtBlockExpression
@@ -24,6 +26,10 @@ import org.jetbrains.kotlin.psi.KtPsiUtil
  * Selects which statements of a block should be taken into account (for example, during analysis). The base implementation applies no
  * filtering; subclasses may restrict the considered statements by overriding [filter].
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 open class StatementFilter {
     /**
      * A predicate that returns `true` for the statements to keep, or `null` to keep all statements.
@@ -45,6 +51,10 @@ open class StatementFilter {
 /**
  * Returns the statements of [block] that pass this filter, or all of them if this filter keeps everything.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun StatementFilter.filterStatements(block: KtBlockExpression): List<KtExpression> {
     if (filter == null || block is KtPsiUtil.KtExpressionWrapper) return block.statements
     return block.statements.filter { filter!!(it) }
@@ -53,4 +63,8 @@ fun StatementFilter.filterStatements(block: KtBlockExpression): List<KtExpressio
 /**
  * Returns the last statement of [block] that passes this filter, or `null` if none do.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun StatementFilter.getLastStatementInABlock(block: KtBlockExpression) = filterStatements(block).lastOrNull()

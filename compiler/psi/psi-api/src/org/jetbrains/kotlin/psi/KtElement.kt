@@ -61,6 +61,11 @@ interface KtElement : NavigatablePsiElement, KtPureElement {
  * Returns the modification stamp of the nearest enclosing element that tracks one (a file, a stub-based declaration, or a supertype list).
  * The stamp changes whenever that element's subtree is modified, so it can be used to invalidate caches keyed on this element.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("DEPRECATION")
 fun KtElement.getModificationStamp(): Long = when (this) {
     is PsiFile -> this.modificationStamp
     is KtDeclarationStub<*> -> this.modificationStamp

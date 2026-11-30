@@ -28,7 +28,6 @@ import org.jetbrains.kotlin.name.Name;
 import org.jetbrains.kotlin.name.SpecialNames;
 import org.jetbrains.kotlin.name.StandardClassIds;
 import org.jetbrains.kotlin.psi.psiUtil.KtPsiUtilKt;
-import org.jetbrains.kotlin.resolve.StatementFilter;
 import org.jetbrains.kotlin.resolve.StatementFilterKt;
 
 import java.util.ArrayList;
@@ -51,7 +50,16 @@ public class KtPsiUtil {
     private KtPsiUtil() {
     }
 
-    /** An element that wraps a base expression, such as a parenthesized or annotated expression. */
+    /**
+     * An element that wraps a base expression, such as a parenthesized or annotated expression.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public interface KtExpressionWrapper {
         /** Returns the wrapped base expression. */
         KtExpression getBaseExpression();
@@ -210,7 +218,14 @@ public class KtPsiUtil {
     /**
      * Returns the enclosing element of type {@code aClass} for which {@code block} is a direct body (an {@code if} branch, a {@code when}
      * entry, a lambda body, or a {@code try}/{@code catch} body), or {@code null} otherwise.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
      */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static <T extends PsiElement> T getDirectParentOfTypeForBlock(@NotNull KtBlockExpression block, @NotNull Class<T> aClass) {
         T parent = PsiTreeUtil.getParentOfType(block, aClass);
@@ -264,7 +279,14 @@ public class KtPsiUtil {
 
     /**
      * Returns {@code true} if {@code expression} is on the left-hand side (the receiver) of a qualified {@code .}/{@code ?.} expression.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
      */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public static boolean isLHSOfDot(@NotNull KtExpression expression) {
         PsiElement parent = expression.getParent();
         if (!(parent instanceof KtQualifiedExpression)) return false;
@@ -272,7 +294,16 @@ public class KtPsiUtil {
         return qualifiedParent.getReceiverExpression() == expression || isLHSOfDot(qualifiedParent);
     }
 
-    /** Returns {@code true} if {@code namedDeclaration} is a top-level declaration of a script. */
+    /**
+     * Returns {@code true} if {@code namedDeclaration} is a top-level declaration of a script.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public static boolean isScriptDeclaration(@NotNull KtDeclaration namedDeclaration) {
         return getScript(namedDeclaration) != null;
     }
@@ -293,7 +324,14 @@ public class KtPsiUtil {
      * Returns {@code true} if {@code declaration} has a PSI form supported by unused-variable cleanup: a property can be removed and a
      * destructuring entry can be replaced with {@code _}. This is a syntactic classification; it does not determine whether the declaration
      * is unused or whether removing it preserves behavior.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
      */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public static boolean isRemovableVariableDeclaration(@NotNull KtDeclaration declaration) {
         if (!(declaration instanceof KtVariableDeclaration)) return false;
         if (declaration instanceof KtProperty) return true;
@@ -305,7 +343,14 @@ public class KtPsiUtil {
     /**
      * Returns the topmost ancestor of {@code element} (or the enclosing file) whose type is one of {@code parentTypes}, or {@code null} if
      * there is none.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
      */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     @SafeVarargs
     @Contract("null, _ -> null")
@@ -357,7 +402,16 @@ public class KtPsiUtil {
         return declaration.getBodyExpression() == null;
     }
 
-    /** Returns the last statement of {@code expression} if it is a block, otherwise {@code expression} itself. */
+    /**
+     * Returns the last statement of {@code expression} if it is a block, otherwise {@code expression} itself.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static KtExpression getExpressionOrLastStatementInBlock(@Nullable KtExpression expression) {
         if (expression instanceof KtBlockExpression) {
@@ -366,7 +420,16 @@ public class KtPsiUtil {
         return expression;
     }
 
-    /** Returns the last statement of the given block, or {@code null} if the block is {@code null} or empty. */
+    /**
+     * Returns the last statement of the given block, or {@code null} if the block is {@code null} or empty.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static KtExpression getLastStatementInABlock(@Nullable KtBlockExpression blockExpression) {
         if (blockExpression == null) return null;
@@ -707,13 +770,31 @@ public class KtPsiUtil {
                KtTokens.ALL_ASSIGNMENTS.contains(((KtBinaryExpression) element).getOperationToken());
     }
 
-    /** Returns {@code true} if {@code element} is a plain assignment ({@code =}), excluding augmented assignments. */
+    /**
+     * Returns {@code true} if {@code element} is a plain assignment ({@code =}), excluding augmented assignments.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public static boolean isOrdinaryAssignment(@NotNull PsiElement element) {
         return element instanceof KtBinaryExpression &&
                ((KtBinaryExpression) element).getOperationToken().equals(KtTokens.EQ);
     }
 
-    /** Returns {@code true} if {@code expression} is a cast, whether safe ({@code as?}) or unsafe ({@code as}). */
+    /**
+     * Returns {@code true} if {@code expression} is a cast, whether safe ({@code as?}) or unsafe ({@code as}).
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public static boolean isCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
         return isSafeCast(expression) || isUnsafeCast(expression);
     }
@@ -768,7 +849,16 @@ public class KtPsiUtil {
         return prev;
     }
 
-    /** Returns the previous leaf if it is the identifier {@code word} (skipping whitespace and comments), or {@code null}. */
+    /**
+     * Returns the previous leaf if it is the identifier {@code word} (skipping whitespace and comments), or {@code null}.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static PsiElement getPreviousWord(@NotNull PsiElement element, @NotNull String word) {
         PsiElement prev = prevLeafIgnoringWhitespaceAndComments(element);
@@ -779,13 +869,31 @@ public class KtPsiUtil {
         return null;
     }
 
-    /** Returns the text of {@code element}, or an empty string if {@code element} is {@code null}. */
+    /**
+     * Returns the text of {@code element}, or an empty string if {@code element} is {@code null}.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @NotNull
     public static String getText(@Nullable PsiElement element) {
         return element != null ? element.getText() : "";
     }
 
-    /** Returns the text of {@code element}, or {@code null} if {@code element} is {@code null}. */
+    /**
+     * Returns the text of {@code element}, or {@code null} if {@code element} is {@code null}.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static String getNullableText(@Nullable PsiElement element) {
         return element != null ? element.getText() : null;
@@ -899,7 +1007,16 @@ public class KtPsiUtil {
         return null;
     }
 
-    /** If {@code element} is a property accessor, returns its owning property; otherwise returns {@code element} unchanged. */
+    /**
+     * If {@code element} is a property accessor, returns its owning property; otherwise returns {@code element} unchanged.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public static PsiElement ascendIfPropertyAccessor(PsiElement element) {
         if (element instanceof KtPropertyAccessor) {
             return element.getParent();
@@ -1059,7 +1176,16 @@ public class KtPsiUtil {
         return getEnclosingElementForLocalDeclaration(declaration) != null;
     }
 
-    /** Returns the operation token of {@code expression} (for example, {@code PLUS}), or {@code null} if unavailable. */
+    /**
+     * Returns the operation token of {@code expression} (for example, {@code PLUS}), or {@code null} if unavailable.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static KtToken getOperationToken(@NotNull KtOperationExpression expression) {
         KtSimpleNameExpression operationExpression = expression.getOperationReference();
@@ -1125,7 +1251,16 @@ public class KtPsiUtil {
         return null;
     }
 
-    /** Returns {@code true} if {@code functionLiteral}'s enclosing lambda expression carries a label. */
+    /**
+     * Returns {@code true} if {@code functionLiteral}'s enclosing lambda expression carries a label.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
+     */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     public static boolean isLabeledFunctionLiteral(@NotNull KtFunctionLiteral functionLiteral) {
         // KtFunctionLiteral -> KtLambdaExpression -> KtLabeledExpression
         return functionLiteral.getParent().getParent() instanceof KtLabeledExpression;
@@ -1134,11 +1269,18 @@ public class KtPsiUtil {
     /**
      * Deparenthesizes {@code expression} and, if it is a block, recurses into the block's last statement (respecting
      * {@code statementFilter}), returning the innermost "result" expression.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
      */
+    @kotlin.Deprecated(
+            message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static KtExpression getLastElementDeparenthesized(
             @Nullable KtExpression expression,
-            @NotNull StatementFilter statementFilter
+            @NotNull org.jetbrains.kotlin.resolve.StatementFilter statementFilter
     ) {
         KtExpression deparenthesizedExpression = deparenthesize(expression);
         if (deparenthesizedExpression instanceof KtBlockExpression) {

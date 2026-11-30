@@ -11,6 +11,10 @@ import org.jetbrains.kotlin.psi.utils.OperatorTokens
  * Returns `true` if this operation sign corresponds to a convention operator that maps to a named operator function (for example, `+`
  * maps to `plus`). Returns `false` for non-convention signs such as `&&`.
  */
+@Deprecated(
+    message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+    level = DeprecationLevel.WARNING,
+)
 fun KtOperationReferenceExpression.isConventionOperator(): Boolean {
     val tokenType = operationSignTokenType ?: return false
     return OperatorTokens.operationName(tokenType) != null

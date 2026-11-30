@@ -81,6 +81,10 @@ interface KtDoubleColonExpression : KtExpression, KtResolvable {
     /**
      * `true` if the left-hand side is empty, as in `::foo` where the receiver is inferred from the context.
      */
+    @Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING,
+    )
     val isEmptyLHS: Boolean
         get() = lhs == null
 

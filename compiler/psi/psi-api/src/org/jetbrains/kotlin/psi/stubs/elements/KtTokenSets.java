@@ -61,7 +61,10 @@ public interface KtTokenSets {
 
     /**
      * The set of constant expressions.
+     *
+     * @deprecated Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.
      */
+    @Deprecated
     @NotNull
     TokenSet CONSTANT_EXPRESSIONS = TokenSet.create(
             NULL,

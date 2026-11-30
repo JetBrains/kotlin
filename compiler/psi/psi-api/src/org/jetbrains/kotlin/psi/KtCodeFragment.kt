@@ -236,6 +236,10 @@ abstract class KtCodeFragment(
      * Returns the [KtFile] that ultimately contains this fragment's context (see [getOriginalContext]), or `null` if the context is invalid
      * or not a Kotlin element.
      */
+    @Deprecated(
+        message = "Unused by the Kotlin compiler and the IntelliJ Kotlin plugin, so it will be removed.",
+        level = DeprecationLevel.WARNING,
+    )
     fun getContextContainingFile(): KtFile? {
         return getOriginalContext()?.takeIf { it.isValid }?.containingKtFile
     }
