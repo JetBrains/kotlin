@@ -461,6 +461,8 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                 metadata = FirMetadataSource.Function(propertyAccessor)
                 // Note that deserialized annotations are stored in the accessor, not the property.
                 convertAnnotationsForNonDeclaredMembers(propertyAccessor, origin)
+            } else if (isSetter && property.isLateinitVal) {
+                metadata = FirMetadataSource.Property(property)
             }
 
             if (propertyAccessorForAnnotations != null) {

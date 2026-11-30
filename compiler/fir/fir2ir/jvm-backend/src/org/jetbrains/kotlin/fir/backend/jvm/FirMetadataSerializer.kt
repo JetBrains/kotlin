@@ -143,6 +143,8 @@ class FirMetadataSerializer(
                 fir.syntheticMethodForFirVariable = signature
             IrDeclarationOrigin.PROPERTY_DELEGATE ->
                 fir.delegateMethodForFirVariable = signature
+            IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR, IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR ->
+                fir.setterMethodForLateinitVal = signature
             else -> throw IllegalStateException("invalid origin $origin for property-related method $signature")
         }
     }
