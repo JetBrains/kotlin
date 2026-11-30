@@ -1,15 +1,15 @@
 actual class Primary {
-  constructor()
+  actual constructor()
 }
 
 actual class PrimaryWithProperty {
-  constructor(x: Int)
+  actual constructor(x: Int)
 
   val x: Int
 }
 
 actual class PrimaryWithVisibility {
-  internal constructor(x: Int)
+  internal actual constructor(x: Int)
 }
 
 actual class NonActualPrimary {
@@ -17,9 +17,9 @@ actual class NonActualPrimary {
 }
 
 actual class PrimaryAndSecondary {
-  constructor(x: Int)
+  actual constructor(x: Int)
 
-  constructor()
+  actual constructor()
 }
 
 expect class ExpectPrimary {

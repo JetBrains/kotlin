@@ -210,9 +210,7 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
 
     /**
      * The modifiers which [symbol] carries in source code, in no particular order (the caller sorts them).
-     *
-     * A declaration only contributes the modifiers which are meaningful for its kind, so a constructor contributes just its visibility,
-     * while a named function also contributes its modality and modifiers such as `suspend` and `operator`.
+     * A declaration only contributes the modifiers which are meaningful for its kind.
      */
     context(session: KaSession)
     private fun defaultModifiers(symbol: KaDeclarationSymbol): List<KtModifierKeywordToken> = buildList {
@@ -224,6 +222,8 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
             }
             is KaConstructorSymbol -> {
                 addIfNotNull(visibilityModifier(symbol))
+                // `expect` is not applicable to a constructor: a constructor is `expect` when its class is.
+                if (hasActualModifier(symbol)) add(KtTokens.ACTUAL_KEYWORD)
             }
             is KaFunctionSymbol -> {
                 addAll(commonModifiers(symbol))
@@ -404,4 +404,22 @@ private fun implicitVisibility(symbol: KaDeclarationSymbol): KaSymbolVisibility 
     }
 
     return KaSymbolVisibility.PUBLIC
+}
+
+/**
+ * Whether the [constructor] is rendered with the `actual` modifier.
+ *
+ * The primary constructor of an `actual` annotation or value class is `actual` without the modifier being written in source code, so
+ * the modifier is not rendered for it.
+ */
+context(session: KaSession)
+internal fun hasActualModifier(constructor: KaConstructorSymbol): Boolean {
+    if (!constructor.isActual) return false
+    if (!constructor.isPrimary) return true
+
+    val containingClass = constructor.containingDeclaration as? KaNamedClassSymbol ?: return true
+    val isImplicitlyActual = containingClass.isActual &&
+            (containingClass.classKind == KaClassKind.ANNOTATION_CLASS || containingClass.isInline || containingClass.isValue)
+
+    return !isImplicitlyActual
 }
