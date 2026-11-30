@@ -277,6 +277,9 @@ testing {
         for (implVersion in compatibilityTestsVersions) {
             register<JvmTestSuite>("testCompatibility${implVersion}") {
                 sources.configureCompatibilitySourceDirectories("testCompatibility")
+                dependencies {
+                    implementation(project(":compiler:build-tools:kotlin-build-tools-api-jps"))
+                }
                 if (implVersion.isCurrent) {
                     addSpecificBuildToolsImpl()
                 } else {
