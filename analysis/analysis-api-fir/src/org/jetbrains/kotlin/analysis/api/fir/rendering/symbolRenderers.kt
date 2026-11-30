@@ -296,7 +296,7 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
     context(session: KaSession)
     private fun commonModifiers(symbol: KaDeclarationSymbol): List<KtModifierKeywordToken> = buildList {
         addIfNotNull(visibilityModifier(symbol))
-        if (symbol.isExpect) add(KtTokens.EXPECT_KEYWORD)
+        if (symbol.isExpect && symbol.location != KaSymbolLocation.CLASS) add(KtTokens.EXPECT_KEYWORD)
         if (symbol.isActual) add(KtTokens.ACTUAL_KEYWORD)
         if (symbol.isExternal) add(KtTokens.EXTERNAL_KEYWORD)
     }
