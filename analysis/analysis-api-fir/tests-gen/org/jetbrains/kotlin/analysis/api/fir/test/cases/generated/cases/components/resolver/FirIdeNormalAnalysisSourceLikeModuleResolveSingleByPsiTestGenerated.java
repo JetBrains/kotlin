@@ -6811,6 +6811,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleResolveSingleByPsiTestGenerated
       run("TypeAliasRHS.kt");
     }
 
+    @Test
+    @TestMetadata("TypeAliasToPrimitiveInVarargPosition.kt")
+    public void testTypeAliasToPrimitiveInVarargPosition() {
+      run("TypeAliasToPrimitiveInVarargPosition.kt");
+    }
+
     @Nested
     @TestMetadata("analysis/analysis-api/testData/components/resolver/singleByPsi/typeAlias/missingDependency")
     @TestDataPath("$PROJECT_ROOT")
