@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.jvm
 
+import com.intellij.openapi.vfs.VirtualFileSystem
 import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.util.io.URLUtil.JAR_SEPARATOR
 import org.jetbrains.kotlin.cli.jvm.compiler.ClasspathRootsResolver
@@ -21,7 +22,9 @@ import org.jetbrains.org.objectweb.asm.Opcodes
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayOutputStream
 import java.nio.file.Path
+import java.util.zip.ZipOutputStream
 
 /** [ClasspathRootsResolver] reads module descriptors and manifests of module-path jars the same through VFS and NIO root entries. */
 class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBase() {
@@ -48,6 +51,7 @@ class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBa
     private fun resolveModules(
         jars: List<Path>,
         withArchives: Boolean = false,
+        jarFileSystem: VirtualFileSystem = CoreJarFileSystem(),
         rootEntries: (JavaRootRegistry) -> JvmRootEntryFactory,
     ): List<String> {
         val configuration = KotlinTestUtils.newConfiguration()
@@ -56,7 +60,7 @@ class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBa
             configuration,
             additionalModules = emptyList(),
             locationToVirtualFile = { location ->
-                CoreJarFileSystem().findFileByPath((location as JvmRootLocation.ArchiveDirectory).archive.pathForVfs() + JAR_SEPARATOR)
+                jarFileSystem.findFileByPath((location as JvmRootLocation.ArchiveDirectory).archive.pathForVfs() + JAR_SEPARATOR)
             },
             javaModuleFinder = CliJavaModuleFinder(jdkHome = null, configuration, javaFileManager = null, jdkRelease = 8, rootRegistry),
             requireStdlibModule = false,
@@ -114,10 +118,23 @@ class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBa
     fun unreadableArchiveIsNotAModule() {
         val jars = listOf(
             tempDir.resolve("bad/lib.jar").createParentsAndWrite("not an archive".toByteArray()),
-            jar("empty.jar", "META-INF/"),
+            jar("without-classes.jar", "META-INF/"),
             jar("good/lib.jar", "p/A.class"),
         )
-        val expected = listOf("empty: automatic empty.jar", "lib: automatic good/lib.jar")
+        val expected = listOf("without.classes: automatic without-classes.jar", "lib: automatic good/lib.jar")
         assertEquals(expected, resolveModules(jars, withArchives = true) { it.vfsEntries })
+        assertEquals(expected, resolveModules(jars, withArchives = true, fastJarFileSystem) { it.vfsEntries })
+        assertEquals(expected, resolveModules(jars, withArchives = true) { NioRootEntryFactory(fastJarFileSystem.archives, it) })
     }
+
+    /** The core VFS cannot open an archive without any entries; FastJar and NIO entries read it as an empty root. */
+    @Test
+    fun archiveWithoutEntriesIsAModuleWithFastJar() {
+        val jars = listOf(tempDir.resolve("empty.jar").createParentsAndWrite(emptyZip()))
+        assertEquals(emptyList<String>(), resolveModules(jars) { it.vfsEntries })
+        assertEquals(listOf("empty: automatic"), resolveModules(jars, jarFileSystem = fastJarFileSystem) { it.vfsEntries })
+        assertEquals(listOf("empty: automatic"), resolveModules(jars) { NioRootEntryFactory(fastJarFileSystem.archives, it) })
+    }
+
+    private fun emptyZip(): ByteArray = ByteArrayOutputStream().also { ZipOutputStream(it).close() }.toByteArray()
 }

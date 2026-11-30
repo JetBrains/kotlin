@@ -9,6 +9,7 @@ import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchive
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchiveCache
+import org.jetbrains.kotlin.cli.jvm.index.EmptyRootEntry
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
@@ -49,17 +50,26 @@ class NioRootEntryFactory(private val jarArchives: JarArchiveCache?, private val
         is JvmRootLocation.JrtModule -> PathRootEntry.root(location.path, location.pathForDiagnostics)
         is JvmRootLocation.ArchiveDirectory -> jarEntry(location)
         is JvmRootLocation.CtSym -> {
-            val parts = location.parts.map { jarEntry(it) ?: return null }
+            val parts = location.parts.map { part ->
+                when (val entry = jarEntry(part)) {
+                    is JarRootEntry -> entry
+                    null -> return null
+                    else -> return entry
+                }
+            }
             CtSymRootEntry.root(parts, location.packages, location.skipPackageCheck)
         }
         is JvmRootLocation.LocalFile, JvmRootLocation.VirtualOnly -> null
     }
 
-    private fun jarEntry(location: JvmRootLocation.ArchiveDirectory): JarRootEntry? {
+    /** The entry of the directory in the archive, or [EmptyRootEntry] if the archive cannot be read, like an archive the VFS cannot open. */
+    private fun jarEntry(location: JvmRootLocation.ArchiveDirectory): JvmRootEntry? {
         val archives = jarArchives ?: return null
         // The key of the archive in FastJarFileSystem.
         val archivePath = location.archive.toAbsoluteRootPath().toString()
-        val root = jarRoots.computeIfAbsent(archives[archivePath], JarRootEntry::build)
+        val archive = archives[archivePath]
+        if (!archive.isReadable) return EmptyRootEntry
+        val root = jarRoots.computeIfAbsent(archive, JarRootEntry::build)
         return root.findByRelativePath(location.pathInArchive)?.takeIf { it.isDirectory }
     }
 }

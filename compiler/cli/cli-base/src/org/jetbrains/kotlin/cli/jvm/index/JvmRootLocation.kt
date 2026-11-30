@@ -77,7 +77,8 @@ sealed class JvmRootLocation {
         private val VirtualFile.isInArchiveOnDisk: Boolean
             get() = fileSystem.let { it is FastJarFileSystem || it is CoreJarFileSystem }
 
-        private fun localPath(path: String): Path? =
+        /** The local [Path] spelled by [path], or `null` if it is not a valid path on this platform. */
+        internal fun localPath(path: String): Path? =
             try {
                 Paths.get(path)
             } catch (_: InvalidPathException) {
