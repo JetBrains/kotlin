@@ -30,6 +30,7 @@ dependencies {
     testFixturesApi(testFixtures(project(":analysis:analysis-api-fir")))
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
     testFixturesApi(project(":analysis:decompiled:decompiler"))
+    testFixturesImplementation(project(":core:language.targets.common"))
     testFixturesApi(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
 

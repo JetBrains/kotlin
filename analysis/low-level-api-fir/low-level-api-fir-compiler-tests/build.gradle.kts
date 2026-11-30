@@ -18,6 +18,7 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(testFixtures(project(":analysis:analysis-test-framework")))
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
+    testFixturesImplementation(project(":core:language.targets.common"))
     testFixturesImplementation(testFixtures(project(":js:js.tests")))
 }
 

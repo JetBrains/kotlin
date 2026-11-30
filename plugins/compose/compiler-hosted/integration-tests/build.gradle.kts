@@ -57,6 +57,7 @@ dependencies {
     testImplementation(project(":core:descriptors"))
     testImplementation(project(":core:descriptors.jvm"))
     testImplementation(project(":core:deserialization.common.jvm"))
+    testImplementation(project(":core:language.targets.common"))
     testImplementation(project(":core:language.targets.jvm"))
     testImplementation(testFixtures(project(":compiler:test-infrastructure-utils")))
     testImplementation(intellijCore())

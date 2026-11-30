@@ -16,6 +16,7 @@ dependencies {
     testFixturesApi(project(":compiler:cli"))
     testFixturesApi(project(":compiler:ir.backend.native"))
 
+    testFixturesImplementation(project(":core:language.targets.common"))
     testFixturesImplementation(project(":core:language.targets.jvm"))
     testFixturesImplementation(project(":compiler:config.jvm"))
     testFixturesImplementation(project(":compiler:frontend.common-psi"))
