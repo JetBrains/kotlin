@@ -31,8 +31,6 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 import kotlin.collections.plus
 
-private var IrClass.outerThisAccessor: IrSimpleFunction? by irAttribute(copyByDefault = false)
-private var IrProperty.lateinitPropertyAccessor: IrSimpleFunction? by irAttribute(copyByDefault = false)
 private var IrField.topLevelFieldAccessor: IrSimpleFunction? by irAttribute(copyByDefault = false)
 private var IrSimpleFunction.fakeOverrideAccessor: IrSimpleFunction? by irAttribute(copyByDefault = false)
 
@@ -66,26 +64,6 @@ internal val INTERNAL_ABI_ORIGIN = IrDeclarationOriginImpl("INTERNAL_ABI")
  * and we have to explicitly add an external declaration.
  */
 internal class CachesAbiSupport(private val irFactory: IrFactory) {
-    fun getOuterThisAccessor(irClass: IrClass): IrSimpleFunction {
-        require(irClass.isInner) { "Expected an inner class but was: ${irClass.render()}" }
-        return irClass::outerThisAccessor.getOrSetIfNull {
-            irFactory.buildFun {
-                name = getMangledNameFor("outerThis", irClass)
-                origin = INTERNAL_ABI_ORIGIN
-                returnType = irClass.parentAsClass.defaultType
-            }.apply {
-                parent = irClass.getPackageFragment()
-                attributeOwnerId = irClass // To be able to get the file.
-
-                addValueParameter {
-                    name = Name.identifier("innerClass")
-                    origin = INTERNAL_ABI_ORIGIN
-                    type = irClass.defaultType
-                }
-            }
-        }
-    }
-
     // This is workaround for KT-68797, should be dropped in KT-68916
     fun getTopLevelFieldAccessor(irField: IrField): IrSimpleFunction {
         require(irField.isTopLevel)
@@ -96,30 +74,6 @@ internal class CachesAbiSupport(private val irFactory: IrFactory) {
                 returnType = irField.type
             }.apply {
                 parent = irField.parent
-            }
-        }
-    }
-
-    fun getLateinitPropertyAccessor(irProperty: IrProperty): IrSimpleFunction {
-        require(irProperty.isLateinit) { "Expected a lateinit property but was: ${irProperty.render()}" }
-        return irProperty::lateinitPropertyAccessor.getOrSetIfNull {
-            val backingField = irProperty.backingField ?: error("Lateinit property ${irProperty.render()} should have a backing field")
-            val owner = irProperty.parent
-            irFactory.buildFun {
-                name = getMangledNameFor("${irProperty.name}_field", owner)
-                origin = INTERNAL_ABI_ORIGIN
-                returnType = backingField.type
-            }.apply {
-                parent = irProperty.getPackageFragment()
-                attributeOwnerId = irProperty // To be able to get the file.
-
-                (owner as? IrClass)?.let {
-                    addValueParameter {
-                        name = Name.identifier("owner")
-                        origin = INTERNAL_ABI_ORIGIN
-                        type = it.defaultType
-                    }
-                }
             }
         }
     }
@@ -195,23 +149,7 @@ internal class ExportCachesAbiVisitor(val context: NativeLoweringContext) : File
         override fun visitClass(declaration: IrClass) {
             declaration.acceptChildrenVoid(this)
 
-            if (declaration.isOriginallyLocal) return
-
-
-            if (declaration.isInner) {
-                val function = cachesAbiSupport.getOuterThisAccessor(declaration)
-                context.createIrBuilder(function.symbol).apply {
-                    function.body = irBlockBody {
-                        +irReturn(irGetField(
-                                irGet(function.parameters[0]),
-                                this@ExportCachesAbiVisitor.context.innerClassesSupport.getOuterThisField(declaration))
-                        )
-                    }
-                }
-                addedFunctions.add(function)
-            }
-
-            if (DescriptorVisibilities.isPrivate(declaration.visibility)) return
+            if (declaration.isOriginallyLocal || DescriptorVisibilities.isPrivate(declaration.visibility)) return
             for (irFunction in declaration.simpleFunctions()) {
                 if (!irFunction.needsFakeOverrideAccessor) continue
 
@@ -239,24 +177,6 @@ internal class ExportCachesAbiVisitor(val context: NativeLoweringContext) : File
             }
         }
 
-        override fun visitProperty(declaration: IrProperty) {
-            declaration.acceptChildrenVoid(this)
-
-            if (!declaration.isLateinit || declaration.isFakeOverride
-                    || DescriptorVisibilities.isPrivate(declaration.visibility) || declaration.isOriginallyLocal)
-                return
-
-            val backingField = declaration.backingField ?: error("Lateinit property ${declaration.render()} should have a backing field")
-            val ownerClass = declaration.parentClassOrNull
-            val function = cachesAbiSupport.getLateinitPropertyAccessor(declaration)
-            context.createIrBuilder(function.symbol).apply {
-                function.body = irBlockBody {
-                    +irReturn(irGetField(ownerClass?.let { irGet(function.parameters[0]) }, backingField))
-                }
-            }
-            addedFunctions.add(function)
-        }
-
         // This is workaround for KT-68797, should be dropped in KT-68916
         override fun visitField(declaration: IrField) {
             declaration.acceptChildrenVoid(this)
@@ -281,7 +201,6 @@ internal class ImportCachesAbiTransformer(val generationState: NativeGenerationS
 
     private inner class Transformer(val irFile: IrFile) : IrElementTransformerVoid() {
         private val cachesAbiSupport = generationState.cachesAbiSupport
-        private val innerClassesSupport = generationState.innerClassesSupport
         private val dependenciesTracker = generationState.dependenciesTracker
 
         override fun visitCall(expression: IrCall): IrExpression {
@@ -300,12 +219,11 @@ internal class ImportCachesAbiTransformer(val generationState: NativeGenerationS
             return irCall(expression, accessor)
         }
 
+        // This is workaround for KT-68797, should be dropped in KT-68916
         override fun visitGetField(expression: IrGetField): IrExpression {
             expression.transformChildrenVoid(this)
 
             val field = expression.symbol.owner
-            val irClass = field.parentClassOrNull
-            val property = field.correspondingPropertySymbol?.owner
 
             // Actual scope for builder is the current function that we don't have access to. So we put a new symbol as scope here,
             // but it will not affect the result because we are not creating any declarations here.
@@ -315,27 +233,6 @@ internal class ImportCachesAbiTransformer(val generationState: NativeGenerationS
 
             return when {
                 generationState.llvmModuleSpecification.containsDeclaration(field) -> expression
-
-                irClass?.isInner == true && innerClassesSupport.getOuterThisField(irClass) == field -> {
-                    val accessor = cachesAbiSupport.getOuterThisAccessor(irClass)
-                    dependenciesTracker.add(irClass)
-                    createIrBuilder().run {
-                        irCall(accessor).apply {
-                            arguments[0] = expression.receiver
-                        }
-                    }
-                }
-
-                property?.isLateinit == true -> {
-                    val accessor = cachesAbiSupport.getLateinitPropertyAccessor(property)
-                    dependenciesTracker.add(property)
-                    createIrBuilder().run {
-                        irCall(accessor).apply {
-                            if (irClass != null)
-                                arguments[0] = expression.receiver
-                        }
-                    }
-                }
 
                 field.isTopLevel -> {
                     val accessor = cachesAbiSupport.getTopLevelFieldAccessor(field)
