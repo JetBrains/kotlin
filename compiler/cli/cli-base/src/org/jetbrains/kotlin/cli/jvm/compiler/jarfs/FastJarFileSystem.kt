@@ -18,12 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 class FastJarFileSystem private constructor(unmapBuffer: MappedByteBuffer.() -> Unit) : DeprecatedVirtualFileSystem() {
 
-    val archives = JarArchiveCache(unmapBuffer) { path, e ->
-        // copying the behavior of ArchiveHandler (and therefore ZipHandler)
-        // TODO: consider propagating to compiler error or warning, but take into account that both javac and K1 simply ignore invalid jars in such cases
-        System.err.println("WARN: Error while reading zip file: $path: $e")
-        e.printStackTrace(System.err)
-    }
+    val archives = JarArchiveCache(unmapBuffer, ::reportInvalidArchive)
 
     private val myHandlers = ConcurrentHashMap<String, FastJarHandler>()
 
@@ -71,10 +66,20 @@ class FastJarFileSystem private constructor(unmapBuffer: MappedByteBuffer.() -> 
             return Couple.of(localPath, pathInJar)
         }
 
+        /** The callback to unmap a buffer, looked up once per JVM. */
+        private val cleanerCallback: ((ByteBuffer) -> Unit)? by lazy { prepareCleanerCallback() }
+
         fun createIfUnmappingPossible(): FastJarFileSystem? {
-            val cleanerCallBack = prepareCleanerCallback() ?: return null
+            val cleanerCallBack = cleanerCallback ?: return null
             return FastJarFileSystem(cleanerCallBack)
         }
+
+        /**
+         * A cache of parsed archives of its own, for code that reads jars by NIO outside the application's file system, e.g. in the IDE;
+         * `null` where mapped buffers cannot be unmapped, as for [createIfUnmappingPossible]. The owner clears it.
+         */
+        fun createArchiveCacheIfUnmappingPossible(): JarArchiveCache? =
+            cleanerCallback?.let { JarArchiveCache(it, ::reportInvalidArchive) }
     }
 }
 
@@ -114,3 +119,12 @@ private fun prepareCleanerCallback(): ((ByteBuffer) -> Unit)? {
         null
     }
 }
+
+private fun reportInvalidArchive(path: Path, e: Exception) {
+    // copying the behavior of ArchiveHandler (and therefore ZipHandler)
+    // TODO (KT-92472): consider propagating to compiler error or warning, but take into account that both javac and K1 simply
+    //  ignore invalid jars in such cases
+    System.err.println("WARN: Error while reading zip file: $path: $e")
+    e.printStackTrace(System.err)
+}
+
