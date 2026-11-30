@@ -5,11 +5,14 @@
 
 package org.jetbrains.kotlin.incremental.storage
 
-import com.intellij.util.containers.MultiMap
 import org.jetbrains.kotlin.incremental.IncrementalCompilationContext
 import org.jetbrains.kotlin.incremental.LookupStorage
 import org.jetbrains.kotlin.incremental.LookupSymbol
 import org.jetbrains.kotlin.incremental.testingUtils.assertEqualDirectories
+import org.jetbrains.kotlin.utils.SetMultiMap
+import org.jetbrains.kotlin.utils.SmartSetMultiMap
+import org.jetbrains.kotlin.utils.setMultiMapOf
+import org.jetbrains.kotlin.utils.smartSetMultiMapOf
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -60,7 +63,7 @@ class RelocatableCachesTest {
         val lookupStorage = LookupStorage(storageRoot, icContext)
         val files = LinkedHashSet<String>()
         val symbols = LinkedHashSet<LookupSymbol>()
-        val lookups = MultiMap.createOrderedSet<LookupSymbol, String>()
+        val lookups = smartSetMultiMapOf<LookupSymbol, String>()
 
         for (i in 0..10) {
             val newSymbol = LookupSymbol(name = "MyClass_$i", scope = "myscope_$i")
@@ -68,7 +71,7 @@ class RelocatableCachesTest {
             symbols.add(newSymbol)
 
             for (lookedUpSymbol in symbols) {
-                lookups.putValue(lookedUpSymbol, newSourcePath)
+                lookups.put(lookedUpSymbol, newSourcePath)
             }
 
             files.add(newSourcePath)
@@ -83,10 +86,10 @@ class RelocatableCachesTest {
     private val File.storageRoot: File
         get() = resolve("storage")
 
-    private fun <K, V> MultiMap<K, V>.reversedMultiMap(): MultiMap<K, V> {
-        val newMap = MultiMap.createOrderedSet<K, V>()
-        for ([key, values] in entrySet().reversedSet()) {
-            newMap.putValues(key, values.reversed())
+    private fun <K, V> SmartSetMultiMap<K, V>.reversedMultiMap(): SmartSetMultiMap<K, V> {
+        val newMap = smartSetMultiMapOf<K, V>()
+        for ([key, values] in this.reversed()) {
+            newMap.putAll(key, values.reversed())
         }
         return newMap
     }

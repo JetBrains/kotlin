@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.backend
 
-import com.intellij.util.containers.MultiMap
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtPsiSourceFileLinesMapping
 import org.jetbrains.kotlin.KtSourceFileLinesMappingFromLineStartOffsets
@@ -53,6 +52,8 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.utils.ListMultiMap
+import org.jetbrains.kotlin.utils.listMultiMapOf
 
 class Fir2IrConverter(
     private val c: Fir2IrComponents,
@@ -225,7 +226,7 @@ class Fir2IrConverter(
             declarationStorage.createAndCacheIrConstructor(it.fir, { irClass }, isLocal = klass.isLocal)
         }
 
-        val delegateFieldToPropertyMap = MultiMap<FirProperty, FirField>()
+        val delegateFieldToPropertyMap = listMultiMapOf<FirProperty, FirField>()
 
         // At least on enum entry creation we may need a default constructor, so ctors should be converted first
         for (declaration in syntheticPropertiesLast(allDeclarations)) {
@@ -444,7 +445,7 @@ class Fir2IrConverter(
         declaration: FirDeclaration,
         containingClass: FirClass?,
         parent: IrDeclarationParent,
-        delegateFieldToPropertyMap: MultiMap<FirProperty, FirField>?
+        delegateFieldToPropertyMap: ListMultiMap<FirProperty, FirField>?
     ) {
         /*
          * This function is needed to preserve the source order of declaration in file
@@ -496,7 +497,7 @@ class Fir2IrConverter(
                     // Note: we have to do it, because backend without the feature
                     // cannot process Enum.entries properly
                     val irProperty = declarationStorage.createAndCacheIrProperty(declaration, parent)
-                    delegateFieldToPropertyMap?.remove(declaration)?.let { delegateFields ->
+                    delegateFieldToPropertyMap?.removeKey(declaration)?.takeIf { it.isNotEmpty() }?.let { delegateFields ->
                         val backingField = irProperty.backingField!!
                         for (delegateField in delegateFields) {
                             declarationStorage.recordSupertypeDelegateFieldMappedToBackingField(delegateField, backingField.symbol)
@@ -515,7 +516,7 @@ class Fir2IrConverter(
                 val irFieldSymbol = if (correspondingClassProperty == null || correspondingClassProperty.isVar) {
                     declarationStorage.createSupertypeDelegateIrField(declaration, parent).symbol
                 } else {
-                    delegateFieldToPropertyMap.putValue(correspondingClassProperty, declaration)
+                    delegateFieldToPropertyMap.put(correspondingClassProperty, declaration)
                     val correspondingIrProperty = declarationStorage.getIrPropertySymbol(correspondingClassProperty.symbol)
                     declarationStorage.findBackingFieldOfProperty(correspondingIrProperty as IrPropertySymbol)
                         ?: error("Backing field not found for property ${correspondingClassProperty.returnTypeRef}")
