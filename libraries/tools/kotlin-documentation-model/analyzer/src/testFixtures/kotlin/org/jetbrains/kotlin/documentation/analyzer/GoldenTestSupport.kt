@@ -198,7 +198,17 @@ internal fun KdType.render(): String = when (this) {
     }
     is KdTypeParameterType -> name + (if (isMarkedNullable) "?" else "")
     is KdDynamicType -> "dynamic"
-    is KdFlexibleType -> "${lowerBound.render()}..${upperBound.render()}"
+    is KdFlexibleType -> {
+        // Simplify rendering for case with nullability
+        val lower = lowerBound.render()
+        val upper = upperBound.render()
+
+        if ("$lower?" == upper) {
+            "$lower!"
+        } else {
+            "$lower..$upper"
+        }
+    }
     is KdDefinitelyNotNullType -> "${original.render()} & Any"
     is KdErrorUnionType -> primaryType.render()
 }
