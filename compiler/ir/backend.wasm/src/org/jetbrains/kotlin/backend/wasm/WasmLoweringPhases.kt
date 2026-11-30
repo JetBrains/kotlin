@@ -214,9 +214,10 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::WasmBridgesConstruction,
 
     ::GenericReturnTypeLowering,
-    ::UnitToVoidLowering,
 
     ::WasmSafeCallChainFoldingLowering,
+
+    ::UnitToVoidLowering,
 
     // Replace builtins before autoboxing
     ::BuiltInsLowering,
