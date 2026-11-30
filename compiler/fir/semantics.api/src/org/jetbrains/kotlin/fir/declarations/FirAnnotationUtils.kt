@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.declarations
 
+import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
@@ -78,6 +79,15 @@ fun List<FirAnnotation>.nonSourceAnnotations(session: FirSession): List<FirAnnot
 
 fun FirAnnotationContainer.nonSourceAnnotations(session: FirSession): List<FirAnnotation> =
     annotations.nonSourceAnnotations(session)
+
+fun List<FirAnnotation>.onlySetterTargeted(): List<FirAnnotation> =
+    filter { it.useSiteTarget == AnnotationUseSiteTarget.PROPERTY_SETTER }
+
+fun List<FirAnnotation>.onlySetterParameterTargeted(): List<FirAnnotation> =
+    filter { it.useSiteTarget == AnnotationUseSiteTarget.SETTER_PARAMETER }
+
+fun List<FirAnnotation>.withoutSetterAndSetterParameterTargeted(): List<FirAnnotation> =
+    filter { it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER && it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER }
 
 fun FirDeclaration?.hasAnnotation(classId: ClassId, session: FirSession): Boolean {
     return this != null && annotations.hasAnnotation(classId, session)

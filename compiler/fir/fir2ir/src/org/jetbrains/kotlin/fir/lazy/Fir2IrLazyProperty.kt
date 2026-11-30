@@ -60,7 +60,10 @@ class Fir2IrLazyProperty(
         classifierStorage.preCacheTypeParameters(fir)
     }
 
-    override var annotations: List<IrAnnotation> by createLazyAnnotations()
+    override var annotations: List<IrAnnotation> by when {
+        fir.setter == null && fir.isLateinitVal -> createLazyAnnotations { it.withoutSetterAndSetterParameterTargeted() }
+        else -> createLazyAnnotations()
+    }
 
     override var isVar: Boolean
         get() = fir.isVarOrLateinitVal
@@ -284,7 +287,11 @@ class Fir2IrLazyProperty(
                     name = valueParameter?.name?.takeUnless { firAccessor is FirDefaultPropertySetter },
                     isCrossinline = valueParameter?.isCrossinline == true,
                     isNoinline = valueParameter?.isNoinline == true
-                )
+                ).also {
+                    if (firAccessor == null && fir.isLateinitVal) {
+                        annotationGenerator.generateForSetterParameterWithoutFirDeclaration(it, fir)
+                    }
+                }
             }
         }
 
