@@ -1,0 +1,25 @@
+test1: ---
+hello
+inplace0 {
+    suspendId(x)
+}
+---
+test2: ---
+hello
+inplace1(x) {
+         |
+         "hello"
+
+    suspendId(x)
+}
+---
+test3: ---
+world
+inplace2(x, y) {
+         |  |
+         |  "world"
+         "hello"
+
+    suspendId(y)
+}
+---
