@@ -243,19 +243,25 @@ private object PrimaryConstructorRenderer : KaPieceRenderer<KaConstructorSymbol>
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
     override fun render(value: KaConstructorSymbol, next: () -> Unit): Boolean {
         // The `constructor` keyword is rendered when the primary constructor carries its own annotations, or a custom visibility.
-        if (value.annotations.isNotEmpty() || visibilityModifier(value) != null) {
+        val hasConstructorKeyword = value.annotations.isNotEmpty() || visibilityModifier(value) != null
+        if (hasConstructorKeyword) {
             output.space()
             render(value to null, KaPiece.Annotations)
             render(value, KaPiece.SymbolModifiers)
             output.keyword(KtTokens.CONSTRUCTOR_KEYWORD, trailingSpace = false)
         }
 
-        if (value.valueParameters.isNotEmpty()) {
-            // Unlike a function, a class without primary constructor parameters is rendered without parentheses, as in `class Foo`.
+        if (hasConstructorKeyword || value.valueParameters.isNotEmpty() || requiresValueParameterList(value)) {
             render(value, KaPiece.ValueParameterList)
         }
 
         return true
+    }
+
+    context(session: KaSession)
+    private fun requiresValueParameterList(constructor: KaConstructorSymbol): Boolean {
+        val containingClass = constructor.containingDeclaration as? KaClassSymbol ?: return false
+        return containingClass.isExpect || containingClass.declaredMemberScope.constructors.any { !it.isPrimary }
     }
 }
 

@@ -12,7 +12,7 @@ class ImplicitPrimary : Base()
 
 class ExplicitPrimary(x: Int) : BaseWithParameter(), Interface
 
-class PrivatePrimary private constructor : Base()
+class PrivatePrimary private constructor() : Base()
 
 class PrimaryAndSecondary(x: Int) : BaseWithParameter() {
   constructor()
