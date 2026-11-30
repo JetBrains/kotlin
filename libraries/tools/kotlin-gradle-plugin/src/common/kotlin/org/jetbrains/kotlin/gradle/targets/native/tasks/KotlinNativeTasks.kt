@@ -485,30 +485,34 @@ internal constructor(
             languageVersion = resolveLanguageVersion()
         ) {
             val arguments = createCompilerArguments()
-            val buildArguments = buildMetrics.measure(OUT_OF_WORKER_TASK_ACTION) {
-                val output = outputFile.get()
-                output.parentFile.mkdirs()
+            outputFile.get().parentFile.mkdirs()
+            compileViaNativeToolRunner(arguments, buildMetrics)
+        }
+    }
 
-                val buildArguments = ArgumentUtils.convertArgumentsToStringList(arguments)
+    private fun compileViaNativeToolRunner(
+        arguments: K2NativeCompilerArguments,
+        buildMetrics: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>,
+    ) {
+        val buildArguments = buildMetrics.measure(OUT_OF_WORKER_TASK_ACTION) {
+            val buildArguments = ArgumentUtils.convertArgumentsToStringList(arguments)
 
-                buildFusService.orNull?.reportFusMetrics {
-                    CompilerArgumentMetrics.collectMetrics(arguments, buildArguments.toTypedArray(), logger, it)
-                }
-
-                buildArguments
+            buildFusService.orNull?.reportFusMetrics {
+                CompilerArgumentMetrics.collectMetrics(arguments, buildArguments.toTypedArray(), logger, it)
             }
 
-            nativeCompilerRunner.runToolWithWorkers(
-                KotlinNativeToolRunner.ToolArguments(
-                    shouldRunInProcessMode = !forceDisableRunningInProcess.get(),
-                    compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
-                    arguments = buildArguments,
-                ),
-                taskPath = path,
-                parallelismProbe = kotlinNativeToolParallelismProbe,
-            )
+            buildArguments
         }
 
+        nativeCompilerRunner.runToolWithWorkers(
+            KotlinNativeToolRunner.ToolArguments(
+                shouldRunInProcessMode = !forceDisableRunningInProcess.get(),
+                compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
+                arguments = buildArguments,
+            ),
+            taskPath = path,
+            parallelismProbe = kotlinNativeToolParallelismProbe,
+        )
     }
 
     private fun resolveLanguageVersion() =
