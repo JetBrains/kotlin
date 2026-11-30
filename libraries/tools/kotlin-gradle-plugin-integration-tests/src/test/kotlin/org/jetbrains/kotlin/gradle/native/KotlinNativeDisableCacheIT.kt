@@ -75,13 +75,6 @@ internal class KotlinNativeDisableCacheIT : KGPBaseTest() {
         gradleVersion: GradleVersion
     ) {
         nativeProject("native-simple-project", gradleVersion) {
-            gradleProperties.modify {
-                """
-                |$it
-                |org.gradle.caching=true 
-                """.trimMargin()
-            }
-
             val target = """
                 |kotlin {
                 |    mingwX64 {
