@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +LateinitVals
 // ISSUE: KT-92128
 
@@ -12,11 +12,11 @@ open class Base {
 
 class ClassFirst : Base(), Named
 
-<!LATEINIT_VAL_OVERRIDDEN_BY_VAL!>class InterfaceFirst : Named, Base()<!>
+class InterfaceFirst : Named, Base()
 
 fun test(a: ClassFirst, b: InterfaceFirst) {
     a.value = ""
-    b.<!VAL_REASSIGNMENT!>value<!> = ""
+    b.value = ""
 }
 
 /* GENERATED_FIR_TAGS: assignment, classDeclaration, functionDeclaration, interfaceDeclaration, propertyDeclaration,
