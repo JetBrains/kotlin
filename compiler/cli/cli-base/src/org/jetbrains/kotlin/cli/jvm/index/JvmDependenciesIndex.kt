@@ -116,9 +116,9 @@ fun interface ClassFileFilter {
  * A classpath root: its identity, type and package prefix. What the root points to is registered in the [JavaRootRegistry] of the
  * environment by the code creating the root.
  *
- * @param id The identity of this root for class-file attribution and Java module membership. It is derived from the virtual file of
- *  the root unless several roots share one virtual file path, as the `ct.sym` roots of `-Xjdk-release` do, in which case the creator
- *  passes a unique synthetic id.
+ * @param id The identity of this root for class-file attribution and Java module membership. It is derived from the path of the root
+ *  (see [JvmClasspathRootId]) unless several roots share one path, as the `ct.sym` roots of `-Xjdk-release` do, in which case the
+ *  creator passes a unique synthetic id.
  */
 data class JavaRoot(
     val id: JvmClasspathRootId,

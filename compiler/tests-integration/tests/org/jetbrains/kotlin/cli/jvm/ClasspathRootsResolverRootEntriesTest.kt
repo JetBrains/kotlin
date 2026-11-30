@@ -5,10 +5,13 @@
 
 package org.jetbrains.kotlin.cli.jvm
 
+import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
+import com.intellij.util.io.URLUtil.JAR_SEPARATOR
 import org.jetbrains.kotlin.cli.jvm.compiler.ClasspathRootsResolver
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
 import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
@@ -42,13 +45,19 @@ class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBa
         (listOf("Manifest-Version: 1.0") + attributes.map { "${it.first}: ${it.second}" }).joinToString("\r\n", postfix = "\r\n\r\n")
             .toByteArray()
 
-    private fun resolveModules(jars: List<Path>, rootEntries: (JavaRootRegistry) -> JvmRootEntryFactory): List<String> {
+    private fun resolveModules(
+        jars: List<Path>,
+        withArchives: Boolean = false,
+        rootEntries: (JavaRootRegistry) -> JvmRootEntryFactory,
+    ): List<String> {
         val configuration = KotlinTestUtils.newConfiguration()
         val rootRegistry = JavaRootRegistry()
         val resolver = ClasspathRootsResolver(
             configuration,
             additionalModules = emptyList(),
-            contentRootToVirtualFile = { (it as JvmModulePathRoot).file.toPath().asJarRootVirtualFile() },
+            locationToVirtualFile = { location ->
+                CoreJarFileSystem().findFileByPath((location as JvmRootLocation.ArchiveDirectory).archive.pathForVfs() + JAR_SEPARATOR)
+            },
             javaModuleFinder = CliJavaModuleFinder(jdkHome = null, configuration, javaFileManager = null, jdkRelease = 8, rootRegistry),
             requireStdlibModule = false,
             outputDirectory = null,
@@ -64,7 +73,10 @@ class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBa
                     val requires = module.moduleInfo.requires.map { it.moduleName }
                     "${module.name}: ${module.moduleInfoFile.path.substringAfter("!/")}, requires $requires"
                 }
-                else -> "${module.name}: automatic"
+                else -> "${module.name}: automatic" + if (withArchives) {
+                    val location = rootRegistry.location(module.moduleRoots.single().id) as JvmRootLocation.ArchiveDirectory
+                    " " + tempDir.relativize(location.archive).joinToString("/")
+                } else ""
             }
         }
     }
@@ -96,5 +108,16 @@ class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBa
             vfs,
         )
         assertEquals(vfs, resolveModules(jars) { NioRootEntryFactory(fastJarFileSystem.archives, it) })
+    }
+
+    @Test
+    fun unreadableArchiveIsNotAModule() {
+        val jars = listOf(
+            tempDir.resolve("bad/lib.jar").createParentsAndWrite("not an archive".toByteArray()),
+            jar("empty.jar", "META-INF/"),
+            jar("good/lib.jar", "p/A.class"),
+        )
+        val expected = listOf("empty: automatic empty.jar", "lib: automatic good/lib.jar")
+        assertEquals(expected, resolveModules(jars, withArchives = true) { it.vfsEntries })
     }
 }

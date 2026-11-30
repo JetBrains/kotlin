@@ -17,26 +17,31 @@
 package org.jetbrains.kotlin.cli.jvm.compiler
 
 import com.intellij.ide.highlighter.JavaFileType
-import com.intellij.openapi.vfs.StandardFileSystems
+import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiJavaModule
 import com.intellij.psi.impl.light.LightJavaModule
+import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_WARNING
 import org.jetbrains.kotlin.cli.jvm.modules.javaModuleInfoSourceReader
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
-import org.jetbrains.kotlin.cli.common.messages.MessageUtil
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
 import org.jetbrains.kotlin.cli.jvm.modules.ModuleInfoClassSelection
+import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRootBase
 import org.jetbrains.kotlin.cli.jvm.config.JvmContentRootBase
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
+import org.jetbrains.kotlin.cli.jvm.config.VirtualJvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
+import org.jetbrains.kotlin.cli.jvm.index.isReadableRoot
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleAccess
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
@@ -47,7 +52,7 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
-import org.jetbrains.kotlin.jvm.environment.asJvmClasspathRootId
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassIdToJavaClass
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.isValidJavaFqName
@@ -56,11 +61,15 @@ import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import org.jetbrains.kotlin.resolve.jvm.modules.KOTLIN_STDLIB_MODULE_NAME
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
 import java.util.jar.Attributes
 import java.util.jar.Manifest
 import kotlin.LazyThreadSafetyMode.NONE
+import kotlin.io.path.extension
+import kotlin.io.path.invariantSeparatorsPathString
 
 /**
+ * @param locationToVirtualFile Finds the [VirtualFile] of a local or archive root on the first request for it.
  * @param findClassOnClasspath Resolves the annotation classes of a `module-info` anywhere on the classpath, lazily: the
  *  classpath index is built from the roots computed here, so the lookup fails if it runs while the roots are computed.
  * @param outputDirectory The identity of the output directory, which is a root of the compiled source module if it is also on the
@@ -71,7 +80,7 @@ import kotlin.LazyThreadSafetyMode.NONE
 class ClasspathRootsResolver(
     private val configuration: CompilerConfiguration,
     private val additionalModules: List<String>,
-    private val contentRootToVirtualFile: (JvmContentRootBase) -> VirtualFile?,
+    private val locationToVirtualFile: (JvmRootLocation) -> VirtualFile?,
     private val javaModuleFinder: CliJavaModuleFinder,
     private val requireStdlibModule: Boolean,
     private val outputDirectory: JvmClasspathRootId?,
@@ -105,7 +114,7 @@ class ClasspathRootsResolver(
     private var hasConvertedRoots = false
 
     private val javaModuleOptionsResolver = JavaModuleOptionsResolver(
-        configuration, javaModuleFinder, contentRootToVirtualFile, rootRegistry, jdkRelease, reportError = { reportError(it) },
+        configuration, javaModuleFinder, registerPatchRoot = { registerLocalRoot(it, "Patch path", fileIsArchive = true) }, jdkRelease, reportError = { reportError(it) },
         reportWarning = { reportWarning(it) },
     )
 
@@ -116,28 +125,28 @@ class ClasspathRootsResolver(
      */
     data class RootsAndModules(val roots: List<JavaRoot>, val modules: List<JavaModule>, val singleJavaFileRoots: List<JavaRoot>)
 
-    private data class RootWithPrefix(val root: VirtualFile, val packagePrefix: String?)
+    private data class RootWithPrefix(val root: JvmClasspathRootId, val packagePrefix: String?)
 
-    private data class ModulePathRoot(val root: VirtualFile, val contentRoot: JvmModulePathRoot, val isJar: Boolean)
+    private data class ModulePathRoot(val root: JvmClasspathRootId, val contentRoot: JvmModulePathRoot, val isJar: Boolean)
 
     fun convertClasspathRoots(contentRoots: List<ContentRoot>): RootsAndModules {
         val javaSourceRoots = mutableListOf<RootWithPrefix>()
-        val jvmClasspathRoots = mutableListOf<VirtualFile>()
+        val jvmClasspathRoots = mutableListOf<JvmClasspathRootId>()
         val jvmModulePathRoots = mutableListOf<ModulePathRoot>()
-        val jvmModulePathRootsFromClasspath = mutableSetOf<VirtualFile>()
-        val jvmModulePathRootsGiven = mutableSetOf<VirtualFile>()
+        val jvmModulePathRootsFromClasspath = mutableSetOf<JvmClasspathRootId>()
+        val jvmModulePathRootsGiven = mutableSetOf<JvmClasspathRootId>()
         val sourceRootFiles = mutableListOf<SourceRootFile>()
 
         for (contentRoot in contentRoots) {
             if (contentRoot is KotlinSourceRoot) sourceRootFiles += SourceRootFile(File(contentRoot.path), KotlinFileType.EXTENSION)
             if (contentRoot !is JvmContentRootBase) continue
             if (contentRoot is JavaSourceRoot) sourceRootFiles += SourceRootFile(contentRoot.file, JavaFileType.DEFAULT_EXTENSION)
-            val root = contentRootToVirtualFile(contentRoot) ?: continue
+            val root = registerContentRoot(contentRoot) ?: continue
             when (contentRoot) {
                 is JavaSourceRoot -> javaSourceRoots += RootWithPrefix(root, contentRoot.packagePrefix)
                 is JvmClasspathRootBase -> jvmClasspathRoots += root
                 is JvmModulePathRoot -> {
-                    jvmModulePathRoots += ModulePathRoot(root, contentRoot, root.fileSystem.protocol == StandardFileSystems.JAR_PROTOCOL)
+                    jvmModulePathRoots += ModulePathRoot(root, contentRoot, rootRegistry.location(root) is JvmRootLocation.ArchiveDirectory)
                     (if (contentRoot.isFromClasspath) jvmModulePathRootsFromClasspath else jvmModulePathRootsGiven) += root
                 }
                 else -> error("Unknown root type: $contentRoot")
@@ -155,19 +164,45 @@ class ClasspathRootsResolver(
         }
     }
 
+    /** Registers [contentRoot] in [rootRegistry] and returns its id, or `null` if it does not exist. */
+    private fun registerContentRoot(contentRoot: JvmContentRootBase): JvmClasspathRootId? = when (contentRoot) {
+        is VirtualJvmClasspathRoot -> rootRegistry.register(contentRoot.file)
+        is JvmClasspathRoot -> registerLocalRoot(contentRoot.file, "Classpath entry", fileIsArchive = true)
+        is JvmModulePathRoot -> registerLocalRoot(contentRoot.file, "Java module root", fileIsArchive = true)
+        is JavaSourceRoot -> registerLocalRoot(contentRoot.file, "Java source root", fileIsArchive = false)
+        else -> error("Unexpected root: $contentRoot")
+    }
+
+    /**
+     * The id and the location of a root are its absolute path, see [toAbsoluteRootPath]. An archive is registered without opening it; if it
+     * cannot be opened, the root has no entries.
+     */
+    private fun registerLocalRoot(file: File, rootDescription: String, fileIsArchive: Boolean): JvmClasspathRootId? {
+        val path = file.toPath().toAbsoluteRootPath()
+        val location = when {
+            fileIsArchive && Files.isRegularFile(path) -> JvmRootLocation.ArchiveDirectory(path, "")
+            Files.isDirectory(path) -> JvmRootLocation.LocalDirectory(path)
+            Files.exists(path) -> JvmRootLocation.LocalFile(path)
+            else -> {
+                configuration.report(ROOTS_RESOLUTION_WARNING, "$rootDescription points to a non-existent location: $file")
+                return null
+            }
+        }
+        return rootRegistry.register(JvmClasspathRootId.of(path), location) { locationToVirtualFile(location) }
+    }
+
     private fun computeRoots(
         javaSourceRoots: List<RootWithPrefix>,
-        jvmClasspathRoots: List<VirtualFile>,
+        jvmClasspathRoots: List<JvmClasspathRootId>,
         jvmModulePathRoots: List<ModulePathRoot>,
-        jvmModulePathRootsFromClasspath: Set<VirtualFile>,
+        jvmModulePathRootsFromClasspath: Set<JvmClasspathRootId>,
         sourceRootFiles: List<SourceRootFile>,
     ): RootsAndModules {
         val result = mutableListOf<JavaRoot>()
         val modules = mutableListOf<JavaModule>()
 
-        val outputDirectoryRoot = outputDirectory?.let { outputDirectory ->
-            (jvmClasspathRoots.asSequence() + jvmModulePathRoots.asSequence().map { it.root })
-                .firstOrNull { it.asJvmClasspathRootId() == outputDirectory }
+        val outputDirectoryRoot = outputDirectory?.takeIf { outputDirectory ->
+            outputDirectory in jvmClasspathRoots || jvmModulePathRoots.any { it.root == outputDirectory }
         }
 
         for ((root, packagePrefix) in javaSourceRoots) {
@@ -175,7 +210,7 @@ class ClasspathRootsResolver(
             if (modularRoot != null) {
                 modules += modularRoot
             } else {
-                result += rootRegistry.javaRoot(root, JavaRoot.RootType.SOURCE, packagePrefix?.let { prefix ->
+                result += JavaRoot(root, JavaRoot.RootType.SOURCE, packagePrefix?.let { prefix ->
                     if (isValidJavaFqName(prefix)) FqName(prefix)
                     else null.also {
                         reportWarning("Invalid package prefix name is ignored: $prefix")
@@ -192,7 +227,7 @@ class ClasspathRootsResolver(
             } else null
 
         for (root in jvmClasspathRoots) {
-            result += rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
+            result += JavaRoot(root, JavaRoot.RootType.BINARY)
         }
 
         val outputDirectoryAddedAsPartOfModule =
@@ -201,7 +236,7 @@ class ClasspathRootsResolver(
         for (root in jvmModulePathRoots) {
             // Do not add output directory as a separate module if we're compiling an explicit named module.
             // It's going to be included as a root of our module in modularSourceRoot.
-            if (outputDirectoryAddedAsPartOfModule && root.root.asJvmClasspathRootId() == outputDirectory) continue
+            if (outputDirectoryAddedAsPartOfModule && root.root == outputDirectory) continue
 
             val module = modularBinaryRoot(root)
             if (module != null) {
@@ -222,11 +257,15 @@ class ClasspathRootsResolver(
     }
 
     /** Whatever the type of the root: a host may pass a Java file as a [VirtualJvmClasspathRoot], which is a binary root. */
-    private fun isSingleJavaFileRoot(root: JavaRoot): Boolean =
-        rootRegistry.virtualFile(root).let { file -> !file.isDirectory && file.extension == JavaFileType.DEFAULT_EXTENSION }
+    private fun isSingleJavaFileRoot(root: JavaRoot): Boolean = when (val location = rootRegistry.location(root.id)) {
+        is JvmRootLocation.LocalFile -> location.path.extension == JavaFileType.DEFAULT_EXTENSION
+        JvmRootLocation.VirtualOnly ->
+            rootRegistry.virtualFile(root.id).let { !it.isDirectory && it.extension == JavaFileType.DEFAULT_EXTENSION }
+        else -> false
+    }
 
-    private fun findSourceModuleInfo(root: VirtualFile): Pair<VirtualFile, JavaModuleInfo>? {
-        val javaRoot = rootRegistry.javaRoot(root, JavaRoot.RootType.SOURCE)
+    private fun findSourceModuleInfo(root: JvmClasspathRootId): Pair<VirtualFile, JavaModuleInfo>? {
+        val javaRoot = JavaRoot(root, JavaRoot.RootType.SOURCE)
         val rootEntry = rootEntries.createRootEntry(javaRoot)
         val moduleInfoEntry =
             when {
@@ -234,7 +273,9 @@ class ClasspathRootsResolver(
                 rootEntry.name == PsiJavaModule.MODULE_INFO_FILE -> rootEntry
                 else -> null
             } ?: return null
-        val moduleInfoFile = (if (rootEntry.isDirectory) root.findChild(PsiJavaModule.MODULE_INFO_FILE) else root) ?: return null
+        val moduleInfoFile = rootRegistry.virtualFile(root).let { file ->
+            if (rootEntry.isDirectory) file.findChild(PsiJavaModule.MODULE_INFO_FILE) else file
+        } ?: return null
 
         val reader = configuration.javaModuleInfoSourceReader ?: run {
             // Not gated by `reportErrors`: this is a misconfiguration of the compiler, and silently treating a modular source root as
@@ -243,7 +284,7 @@ class ClasspathRootsResolver(
                 CliDiagnostics.CLASSPATH_RESOLUTION_ERROR,
                 "Cannot read '${PsiJavaModule.MODULE_INFO_FILE}': no reader is configured. " +
                         "Set it with 'CompilerConfiguration.putJavaModuleInfoSourceReader' or 'configureJavaModulesContentRoots'",
-                moduleInfoFile
+                moduleInfoFile.path
             )
             return null
         }
@@ -258,20 +299,23 @@ class ClasspathRootsResolver(
         return moduleInfoFile to moduleInfo
     }
 
-    private fun modularSourceRoot(root: VirtualFile, outputDirectoryRoot: VirtualFile?): JavaModule.Explicit? {
+    private fun modularSourceRoot(root: JvmClasspathRootId, outputDirectoryRoot: JvmClasspathRootId?): JavaModule.Explicit? {
         val [moduleInfoFile, moduleInfo] = findSourceModuleInfo(root) ?: return null
-        val sourceRoot = rootRegistry.moduleRoot(root, isBinary = false)
+        val sourceRoot = JavaModule.Root(root, isBinary = false)
         val roots =
             if (outputDirectoryRoot != null)
-                listOf(sourceRoot, rootRegistry.moduleRoot(outputDirectoryRoot, isBinary = true))
+                listOf(sourceRoot, JavaModule.Root(outputDirectoryRoot, isBinary = true))
             else listOf(sourceRoot)
         return JavaModule.Explicit(moduleInfo, roots, moduleInfoFile)
     }
 
     private fun modularBinaryRoot(modulePathRoot: ModulePathRoot): JavaModule? {
         val [root, contentRoot, isJar] = modulePathRoot
-        val javaRoot = rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
+        val javaRoot = JavaRoot(root, JavaRoot.RootType.BINARY)
         val rootEntry = rootEntries.createRootEntry(javaRoot)
+        // Skipped like a module path archive which the jar file system could not open before roots were registered by location; a valid
+        // archive without classes is still an automatic module.
+        if (!rootEntry.isReadableRoot) return null
         val metaInf by lazy(NONE) { rootEntry.findChild(META_INF) }
         val manifest = lazy(NONE) { readManifestAttributes(metaInf, javaRoot) }
 
@@ -285,15 +329,15 @@ class ClasspathRootsResolver(
         )
 
         if (moduleInfoEntry != null) {
-            val moduleInfoFile = root.findFileByRelativePath(moduleInfoEntry.relativePath) ?: return null
+            val moduleInfoFile = rootRegistry.virtualFile(root).findFileByRelativePath(moduleInfoEntry.relativePath) ?: return null
             val moduleInfo =
                 readJavaModuleInfo(moduleInfoEntry.entry.toHandle(javaRoot), findClassOnClasspathAfterRoots) ?: return null
-            return JavaModule.Explicit(moduleInfo, listOf(rootRegistry.moduleRoot(root, isBinary = true)), moduleInfoFile)
+            return JavaModule.Explicit(moduleInfo, listOf(JavaModule.Root(root, isBinary = true)), moduleInfoFile)
         }
 
         // Only .jar files can be automatic modules
         if (isJar) {
-            val moduleRoot = listOf(rootRegistry.moduleRoot(root, isBinary = true))
+            val moduleRoot = listOf(JavaModule.Root(root, isBinary = true))
 
             val automaticModuleName = manifest.value?.getValue(AUTOMATIC_MODULE_NAME)
             if (automaticModuleName != null) {
@@ -302,7 +346,7 @@ class ClasspathRootsResolver(
 
             val moduleName = LightJavaModule.moduleName(contentRoot.file.nameWithoutExtension)
             if (moduleName.isEmpty()) {
-                reportError("Cannot infer automatic module name for the file", VfsUtilCore.getVirtualFileForJar(root) ?: root)
+                reportError("Cannot infer automatic module name for the file", rootPathForDiagnostics(root))
                 return null
             }
             return JavaModule.Automatic(moduleName, moduleRoot)
@@ -336,9 +380,9 @@ class ClasspathRootsResolver(
     private fun addModularRoots(
         modules: MutableList<JavaModule>,
         result: MutableList<JavaRoot>,
-        rootsFromClasspath: Set<VirtualFile>,
+        rootsFromClasspath: Set<JvmClasspathRootId>,
         patchedSourceModuleName: String?,
-        outputDirectoryRoot: VirtualFile?,
+        outputDirectoryRoot: JvmClasspathRootId?,
     ) {
         // In current implementation, at most one source module is supported. This can be relaxed in the future if we support another
         // compilation mode, similar to java's --module-source-path
@@ -356,21 +400,18 @@ class ClasspathRootsResolver(
             if (existing == null) {
                 javaModuleFinder.addUserModule(module)
             } else if (module.moduleRoots != existing.moduleRoots) {
-                fun JavaModule.getRootFile() =
-                    moduleRoots.firstOrNull()?.let(rootRegistry::virtualFile)?.let { VfsUtilCore.getVirtualFileForJar(it) ?: it }
-
-                val thisFile = module.getRootFile()
-                val existingFile = existing.getRootFile()
-                val atExistingPath = if (existingFile == null) "" else " at: ${existingFile.path}"
+                val thisPath = module.moduleRoots.firstOrNull()?.let { rootPathForDiagnostics(it.id) }
+                val existingPath = existing.moduleRoots.firstOrNull()?.let { rootPathForDiagnostics(it.id) }
+                val atExistingPath = if (existingPath == null) "" else " at: $existingPath"
                 reportWarning(
                     "The root is ignored because a module with the same name '${module.name}' " +
-                            "has been found earlier on the module path$atExistingPath", thisFile
+                            "has been found earlier on the module path$atExistingPath", thisPath
                 )
             }
         }
         val sourceModule = sourceModules.singleOrNull() ?: patchedSourceModuleName?.let { moduleName ->
             // Classes compiled earlier from the sources are in the output directory, which incremental compilation puts on the classpath.
-            val outputDirectoryModuleRoot = outputDirectoryRoot?.let { rootRegistry.moduleRoot(it, isBinary = true) }
+            val outputDirectoryModuleRoot = outputDirectoryRoot?.let { JavaModule.Root(it, isBinary = true) }
             // As for any patched module, the patch paths are binary roots, so the classes in them are members of the module. The sources
             // in them are members because the module is the source module, see CliJavaModuleResolver.findJavaModule.
             val roots = javaModuleOptionsResolver.patchRoots(moduleName) + listOfNotNull(outputDirectoryModuleRoot)
@@ -417,9 +458,8 @@ class ClasspathRootsResolver(
         if (!hasConvertedRoots) {
             // Modules read only from classpath roots that are also added to the module path. A module of the same name given with the
             // module path is added first, so the root from the classpath is ignored.
-            val rootIdsFromClasspath = rootsFromClasspath.mapTo(hashSetOf()) { it.asJvmClasspathRootId() }
             val modulesFromClasspath = modules.mapTo(hashSetOf(), JavaModule::name).filterTo(hashSetOf()) { name ->
-                javaModuleFinder.findUnpatchedModule(name)?.moduleRoots.orEmpty().any { it.id in rootIdsFromClasspath }
+                javaModuleFinder.findUnpatchedModule(name)?.moduleRoots.orEmpty().any { it.id in rootsFromClasspath }
             }
             javaModuleAccess = javaModuleOptionsResolver.resolve(allDependencies, modulesFromClasspath, patchedSourceModuleName)
         }
@@ -463,17 +503,33 @@ class ClasspathRootsResolver(
         }
     }
 
+    /** The local directory or file of [root] (the archive of an archive root, the JDK home of a JRT root), spelled as a VFS path. */
+    private fun rootPathForDiagnostics(root: JvmClasspathRootId): String =
+        when (val location = rootRegistry.location(root)) {
+            is JvmRootLocation.LocalDirectory -> location.path.invariantSeparatorsPathString
+            is JvmRootLocation.LocalFile -> location.path.invariantSeparatorsPathString
+            is JvmRootLocation.ArchiveDirectory -> location.archive.invariantSeparatorsPathString
+            is JvmRootLocation.JrtModule -> location.pathForDiagnostics.substringBefore(URLUtil.JAR_SEPARATOR)
+            is JvmRootLocation.CtSym, JvmRootLocation.VirtualOnly ->
+                rootRegistry.virtualFile(root).let { VfsUtilCore.getVirtualFileForJar(it) ?: it }.path
+        }
+
     private fun reportError(message: String, file: VirtualFile? = null) {
+        reportError(message, file?.path)
+    }
+
+    private fun reportError(message: String, path: String?) {
         if (!reportErrors) return
-        report(CliDiagnostics.CLASSPATH_RESOLUTION_ERROR, message, file)
+        report(CliDiagnostics.CLASSPATH_RESOLUTION_ERROR, message, path)
     }
 
-    private fun reportWarning(message: String, file: VirtualFile? = null) {
-        report(CliDiagnostics.CLASSPATH_RESOLUTION_WARNING, message, file)
+    private fun reportWarning(message: String, path: String? = null) {
+        report(CliDiagnostics.CLASSPATH_RESOLUTION_WARNING, message, path)
     }
 
-    private fun report(factory: KtSourcelessDiagnosticFactory, message: String, file: VirtualFile? = null) {
-        val location = file?.let { CompilerMessageLocation.create(MessageUtil.virtualFileToPath(it)) }
+    /** [path] is spelled as a virtual file path. */
+    private fun report(factory: KtSourcelessDiagnosticFactory, message: String, path: String?) {
+        val location = path?.let { CompilerMessageLocation.create(FileUtil.toSystemDependentName(it)) }
         configuration.report(factory, message, location)
     }
 

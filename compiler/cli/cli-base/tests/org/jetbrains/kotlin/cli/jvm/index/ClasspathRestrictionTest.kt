@@ -138,7 +138,10 @@ class ClasspathRestrictionTest {
         val root = tempDir.resolve("out")
         val rootId = JvmClasspathRootId.of(root)
 
-        assertEquals(rootId, JvmClasspathRootId.of(root.resolve("nested/..")))
+        assertEquals(rootId, JvmClasspathRootId.of(tempDir.resolve("./out")))
+        assertEquals(rootId, JvmClasspathRootId.of(root.fileSystem.getPath("${tempDir}//out")))
+        // `..` is kept, see testSymbolicLinkHasDistinctRootIdentity: after a symbolic link `nested`, `nested/..` is not `out`.
+        assertNotEquals(rootId, JvmClasspathRootId.of(root.resolve("nested/..")))
         assertEquals(rootId, JvmClasspathRootId.of(root.fileSystem.getPath("${root}/")))
         assertNotEquals(JvmClasspathRootId.of(tempDir.resolve("CaseRoot")), JvmClasspathRootId.of(tempDir.resolve("caseroot")))
     }

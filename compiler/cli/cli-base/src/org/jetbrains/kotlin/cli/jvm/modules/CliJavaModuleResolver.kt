@@ -22,6 +22,7 @@ import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
 import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
@@ -49,7 +50,7 @@ class CliJavaModuleResolver(
     private val systemModulesByPatchRoot: Map<JvmClasspathRootId, JavaModule.Explicit> = buildMap {
         for (module in systemModules) {
             for (root in module.moduleRoots) {
-                if (!root.isBinarySignature && rootRegistry.virtualFile(root).fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
+                if (!root.isBinarySignature && rootRegistry.location(root.id) !is JvmRootLocation.JrtModule) {
                     putIfAbsent(root.id, module)
                 }
             }
@@ -100,7 +101,9 @@ class CliJavaModuleResolver(
     }
 
     private operator fun JavaModule.contains(file: VirtualFile): Boolean =
-        moduleRoots.any { root -> root.isBinary && VfsUtilCore.isAncestor(rootRegistry.virtualFile(root), file, false) }
+        moduleRoots.any { root ->
+            root.isBinary && rootRegistry.findVirtualFile(root.id)?.let { VfsUtilCore.isAncestor(it, file, false) } == true
+        }
 
     /** The module that the binary classpath root [rootId] belongs to, looked up in the patched system modules first. */
     private fun findJavaModule(rootId: JvmClasspathRootId): JavaModule? =
