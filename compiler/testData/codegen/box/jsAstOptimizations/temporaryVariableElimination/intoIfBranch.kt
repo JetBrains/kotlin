@@ -1,6 +1,6 @@
 // TARGET_BACKEND: JS_IR
 // CHECK_OPTIMIZED_JS
-// EXPECT_GENERATED_JS: function=box expect=intoIfBranch.optimized.js TARGET_BACKENDS=JS_IR_ES6
+// EXPECT_GENERATED_JS: function=box expect=intoIfBranch.optimized.es6.js TARGET_BACKENDS=JS_IR_ES6
 
 fun write(): Int {
     js("globalThis.x = 5")
