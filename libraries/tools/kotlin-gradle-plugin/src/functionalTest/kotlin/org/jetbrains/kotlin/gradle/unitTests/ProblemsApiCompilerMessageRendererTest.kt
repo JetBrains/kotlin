@@ -58,6 +58,22 @@ class ProblemsApiCompilerMessageRendererTest {
     }
 
     @Test
+    fun `render in Xcode style with location`() {
+        val renderer = ProblemsApiCompilerMessageRenderer(useXcodeMessageStyle = true)
+
+        val result = renderer.render(Severity.ERROR, "Unresolved reference", SourceLocation("/tmp/src/Main.kt", 10, 5, -1, -1, null))
+
+        assertEquals("/tmp/src/Main.kt:10:5: error: Unresolved reference", result)
+    }
+
+    @Test
+    fun `messages in Xcode style are not suppressed`() {
+        val renderer = ProblemsApiCompilerMessageRenderer(suppressLogForProblemsApi = true, useXcodeMessageStyle = true)
+
+        assertEquals("warning: Something", renderer.render(Severity.WARNING, "Something", null))
+    }
+
+    @Test
     fun `render with zero line and column omits position`() {
         val renderer = ProblemsApiCompilerMessageRenderer()
 

@@ -85,6 +85,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         val metricsReporter: Property<BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>>
         val compilerDiagnosticsProblemsReporterFactory: Property<CompilerDiagnosticsProblemsReporter.Factory>
         val warningModeIsAll: Property<Boolean>
+        val useXcodeMessageStyle: Property<Boolean>
     }
 
     private val workArguments
@@ -191,6 +192,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         metrics.addTimeMetric(START_WORKER_EXECUTION)
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
         val buildSession = obtainBuildSession()
+        val useXcodeMessageStyle = parameters.useXcodeMessageStyle.getOrElse(false)
         val exceptionReportingKotlinLogger = ExceptionReportingKotlinLogger()
         val printingLogger =
             CapturingDelegatingKotlinLogger(
@@ -198,7 +200,9 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
                     taskPath,
                     null,
                     BuildToolsApiCompilationWork::class.java.simpleName,
-                    addLevelAsPrefix = !buildSession.kotlinToolchains.has(CompilerVersionTrait.COMPILER_RENDERS_LEVEL_PREFIX),
+                    // Xcode-style messages already contain the severity, and Xcode doesn't recognize them if they are prefixed
+                    addLevelAsPrefix = !useXcodeMessageStyle &&
+                            !buildSession.kotlinToolchains.has(CompilerVersionTrait.COMPILER_RENDERS_LEVEL_PREFIX),
                 ),
                 workArguments.reportingSettings.buildReportMode,
             )
@@ -210,6 +214,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         )
         val compilerMessageRenderer = ProblemsApiCompilerMessageRenderer(
             suppressLogForProblemsApi = parameters.warningModeIsAll.getOrElse(false),
+            useXcodeMessageStyle = useXcodeMessageStyle,
         )
         val runner = createRunner(
             workArguments.btaToolchain ?: error("btaToolchain is not set for task ${workArguments.taskPath}"),

@@ -35,6 +35,7 @@ internal class GradleBuildToolsApiCompilerRunner(
     private val buildIdService: Provider<BuildIdService>,
     private val buildSessionService: Provider<BuildSessionService>,
     fusMetricsConsumer: Provider<StatisticsValuesConsumer>,
+    private val useXcodeMessageStyle: Provider<Boolean>? = null,
 ) : GradleCompilerRunner(taskProvider, jdkToolsJar, compilerExecutionSettings, buildMetrics, fusMetricsConsumer) {
 
 
@@ -53,6 +54,7 @@ internal class GradleBuildToolsApiCompilerRunner(
             params.buildSessionService.set(buildSessionService)
             params.compilerDiagnosticsProblemsReporterFactory.set(taskProvider.compilerDiagnosticsProblemsReporterFactory)
             params.warningModeIsAll.set(taskProvider.warningModeIsAll)
+            useXcodeMessageStyle?.let { params.useXcodeMessageStyle.set(it) }
             if (taskOutputsBackup != null) {
                 params.taskOutputsToRestore.set(taskOutputsBackup.outputsToRestore)
                 params.snapshotsDir.set(taskOutputsBackup.snapshotsDir)
