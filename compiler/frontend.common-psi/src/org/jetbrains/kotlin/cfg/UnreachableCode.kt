@@ -24,6 +24,7 @@ import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtElement
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtPsiUtil
 import java.util.*
 
@@ -135,6 +136,7 @@ class UnreachableCodeImpl(
 ) : UnreachableCode {
 
     // This is needed in order to highlight only '1 < 2' and not '1', '<' and '2' as well
+    @OptIn(KtImplementationDetail::class)
     override val elements: Set<KtElement> = KtPsiUtil.findRootExpressions(unreachableElements)
 
 }

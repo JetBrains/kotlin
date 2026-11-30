@@ -41,6 +41,7 @@ public final class KtNamedDeclarationUtil {
      * determined or the declaration is local. A destructuring declaration entry is enclosed by the container of its destructuring
      * declaration.
      */
+    @KtImplementationDetail
     @Nullable
     public static FqName getParentFqName(@NotNull KtNamedDeclaration namedDeclaration) {
         PsiElement parent = namedDeclaration instanceof KtDestructuringDeclarationEntry

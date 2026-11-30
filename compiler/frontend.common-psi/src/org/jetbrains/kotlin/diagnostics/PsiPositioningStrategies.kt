@@ -1169,6 +1169,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
     }.registerAs(PositioningStrategyKinds.PACKAGE_DIRECTIVE_NAME_EXPRESSION)
 
     val OUTERMOST_PARENTHESES_IN_ASSIGNMENT_LHS: PsiPositioningStrategy<PsiElement> = object : PsiPositioningStrategy<PsiElement>() {
+        @OptIn(KtImplementationDetail::class)
         override fun mark(element: PsiElement): List<TextRange> {
             val parenthesized = element.getAssignmentLhsIfUnwrappable() ?: return super.mark(element)
             return super.mark(parenthesized)

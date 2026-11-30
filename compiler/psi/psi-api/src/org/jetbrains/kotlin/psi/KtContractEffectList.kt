@@ -37,5 +37,6 @@ class KtContractEffectList : KtElementImplStub<KotlinPlaceHolderStub<KtContractE
 /**
  * Returns the individual contract effects declared in this list, in source order.
  */
+@KtImplementationDetail
 fun KtContractEffectList.getContractEffects(): List<KtContractEffect> =
     getStubOrPsiChildren(KtNodeTypes.CONTRACT_EFFECT, KtContractEffect.EMPTY_ARRAY).asList()

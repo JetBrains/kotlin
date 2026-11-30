@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.parsing
 
 import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.utils.hasIllegallyPositionedUnderscore
 import org.jetbrains.kotlin.psi.utils.hasLongNumericLiteralSuffix
 import org.jetbrains.kotlin.psi.utils.hasUnsignedLongNumericLiteralSuffix
@@ -14,6 +15,7 @@ import org.jetbrains.kotlin.psi.utils.hasUnsignedNumericLiteralSuffix
 import org.jetbrains.kotlin.psi.utils.parseBooleanLiteral
 import org.jetbrains.kotlin.psi.utils.parseNumericLiteral
 
+@KtImplementationDetail
 fun hasIllegalUnderscore(text: String, elementType: IElementType): Boolean {
     return when {
         elementType === KtNodeTypes.INTEGER_CONSTANT -> hasIllegallyPositionedUnderscore(text, isFloatingPoint = false)
@@ -21,10 +23,14 @@ fun hasIllegalUnderscore(text: String, elementType: IElementType): Boolean {
     }
 }
 
+@KtImplementationDetail
 fun hasLongSuffix(text: String) = hasLongNumericLiteralSuffix(text)
+@KtImplementationDetail
 fun hasUnsignedSuffix(text: String) = hasUnsignedNumericLiteralSuffix(text)
+@KtImplementationDetail
 fun hasUnsignedLongSuffix(text: String) = hasUnsignedLongNumericLiteralSuffix(text)
 
+@OptIn(KtImplementationDetail::class)
 fun parseNumericLiteral(text: String, type: IElementType): Number? {
     return when (type) {
         KtNodeTypes.INTEGER_CONSTANT -> parseNumericLiteral(text, isFloatingPointLiteral = false)
@@ -33,4 +39,5 @@ fun parseNumericLiteral(text: String, type: IElementType): Number? {
     }
 }
 
+@OptIn(KtImplementationDetail::class)
 fun parseBoolean(text: String): Boolean = parseBooleanLiteral(text)

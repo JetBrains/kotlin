@@ -226,6 +226,7 @@ fun KtClass.isAbstract(): Boolean = isInterface() || hasModifier(KtTokens.ABSTRA
  * @return the list of possible superclass names
  */
 fun StubBasedPsiElementBase<out KotlinClassOrObjectStub<out KtClassOrObject>>.getSuperNames(): List<String> {
+    @OptIn(KtImplementationDetail::class)
     fun addSuperName(result: MutableList<String>, referencedName: String) {
         result.add(referencedName)
 
@@ -1126,6 +1127,7 @@ private fun Name?.safeNameForLazyResolve(): Name = this?.takeUnless(Name::isSpec
  *
  * A destructuring declaration entry is named like a property declared in place of its destructuring declaration.
  */
+@KtImplementationDetail
 fun KtNamedDeclaration.safeFqNameForLazyResolve(): FqName? {
     val container = if (this is KtDestructuringDeclarationEntry) destructuringDeclaration.parent else parent
     val containingClass = (container as? KtClassBody)?.containingClassOrObject
@@ -1235,6 +1237,7 @@ internal fun isKtFile(parent: PsiElement?): Boolean {
 }
 
 /** Returns the original short name imported under the alias [aliasName] in [file], or `null` if there is no such alias. */
+@KtImplementationDetail
 fun getImportedSimpleNameByImportAlias(file: KtFile, aliasName: String): String? {
     val directive = file.findImportByAlias(aliasName) ?: return null
 

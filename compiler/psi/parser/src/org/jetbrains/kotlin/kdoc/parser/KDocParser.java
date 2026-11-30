@@ -22,7 +22,9 @@ import com.intellij.lang.PsiParser;
 import com.intellij.psi.tree.IElementType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.kdoc.lexer.KDocTokens;
+import org.jetbrains.kotlin.psi.KtImplementationDetail;
 
+@KtImplementationDetail
 public class KDocParser implements PsiParser {
     @Override
     @NotNull

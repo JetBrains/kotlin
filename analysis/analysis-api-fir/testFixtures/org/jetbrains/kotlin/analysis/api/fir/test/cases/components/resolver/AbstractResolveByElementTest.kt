@@ -107,6 +107,7 @@ abstract class AbstractResolveByElementTest : AbstractResolveTest<KtElement>() {
             else -> this
         }
 
+    @OptIn(KtImplementationDetail::class)
     protected fun collectAllKtElements(file: KtFile): Collection<ResolveKtElementTestCaseContext> = buildSet {
         file.forEachDescendantOfTypeInPreorder<PsiElement> { element ->
             if (element is KtElement) {

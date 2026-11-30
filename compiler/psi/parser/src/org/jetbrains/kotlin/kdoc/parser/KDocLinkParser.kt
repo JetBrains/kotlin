@@ -23,10 +23,12 @@ import com.intellij.lang.PsiParser
 import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.lexer.KotlinLexer
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 
 /**
  * Parses the contents of a Markdown link in KDoc. Uses the standard Kotlin lexer.
  */
+@KtImplementationDetail
 class KDocLinkParser : PsiParser {
     companion object {
         @JvmStatic

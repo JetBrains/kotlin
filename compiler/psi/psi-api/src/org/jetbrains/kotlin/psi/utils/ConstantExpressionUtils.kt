@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.psi.stubs.ConstantValueKind
 /**
  * Checks whether the [text] representation of a number literal has a long number suffix.
  */
+@KtImplementationDetail
 fun hasLongNumericLiteralSuffix(text: String): Boolean {
     return text.endsWith('l') || text.endsWith('L')
 }
@@ -27,6 +28,7 @@ fun hasLongNumericLiteralSuffix(text: String): Boolean {
 /**
  * Checks whether the [text] representation of a number literal has an unsigned number suffix.
  */
+@KtImplementationDetail
 fun hasUnsignedNumericLiteralSuffix(text: String): Boolean {
     return text.endsWith('u') || text.endsWith('U')
 }
@@ -34,6 +36,7 @@ fun hasUnsignedNumericLiteralSuffix(text: String): Boolean {
 /**
  * Checks whether the [text] representation of a number literal has both a long and an unsigned number suffix.
  */
+@KtImplementationDetail
 fun hasUnsignedLongNumericLiteralSuffix(text: String): Boolean {
     return text.endsWith("ul") || text.endsWith("uL") ||
             text.endsWith("Ul") || text.endsWith("UL")
@@ -56,11 +59,13 @@ private fun hasFloatNumericLiteralSuffix(text: String): Boolean {
  * @param isFloatingPointLiteral Specifies whether the number is floating-point (`Float` or `Double`)
  * or integer (`Byte`, `Short`, `Int` or `Long`).
  */
+@KtImplementationDetail
 fun parseNumericLiteral(text: String, isFloatingPointLiteral: Boolean): Number? {
     val canonicalText = LiteralFormatUtil.removeUnderscores(text)
     return if (isFloatingPointLiteral) parseDecimalNumberLiteral(canonicalText) else parseLongNumericLiteral(canonicalText)
 }
 
+@OptIn(KtImplementationDetail::class)
 private fun parseLongNumericLiteral(text: String): Long? {
     fun String.removeSuffix(i: Int): String = this.substring(0, this.length - i)
 
@@ -126,6 +131,7 @@ private fun parseFloat(text: String): Float? {
  *
  * @throws IllegalStateException if the [text] does not represent a valid boolean value.
  */
+@KtImplementationDetail
 @Throws(IllegalStateException::class)
 fun parseBooleanLiteral(text: String): Boolean {
     return when (text) {
@@ -141,6 +147,7 @@ private val FP_LITERAL_PARTS = "([_\\d]*)\\.?([_\\d]*)e?[+-]?([_\\d]*)[f]?".toRe
  * Checks whether the given [text] contains an underscore in an illegal position.
  * Underscores are allowed only between digits, not at the beginning or end of the number or one of its parts.
  */
+@KtImplementationDetail
 fun hasIllegallyPositionedUnderscore(text: String, isFloatingPoint: Boolean): Boolean {
     val parts: List<String?> = if (isFloatingPoint) {
         FP_LITERAL_PARTS.findAll(text).flatMap { it.groupValues }.toList()

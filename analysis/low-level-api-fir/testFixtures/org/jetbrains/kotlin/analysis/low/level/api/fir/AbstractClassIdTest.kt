@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.ClassIdBasedLocality
 import org.jetbrains.kotlin.psi.KtClassLikeDeclaration
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.psiUtil.safeFqNameForLazyResolve
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
@@ -198,6 +199,7 @@ abstract class AbstractClassIdTest : AbstractAnalysisApiBasedTest() {
         }
     }
 
+    @OptIn(KtImplementationDetail::class)
     private fun comparePsiClassIdWithPsiFqName(declaration: KtClassLikeDeclaration, psiClassId: ClassId?): String? {
         val fqName = declaration.safeFqNameForLazyResolve()
         return if (psiClassId?.asSingleFqName() != fqName) {

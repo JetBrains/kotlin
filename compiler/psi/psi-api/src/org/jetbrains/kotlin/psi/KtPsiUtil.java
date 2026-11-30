@@ -141,12 +141,14 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code name} as a {@link Name}, or the special "no name provided" name if {@code name} is {@code null}. */
+    @KtImplementationDetail
     @NotNull
     public static Name safeName(@Nullable String name) {
         return name == null ? SpecialNames.NO_NAME_PROVIDED : Name.identifier(name);
     }
 
     /** Returns the subset of {@code unreachableElements} that are not contained within any other element of the set. */
+    @KtImplementationDetail
     @NotNull
     public static Set<KtElement> findRootExpressions(@NotNull Collection<KtElement> unreachableElements) {
         Set<KtElement> rootElements = new HashSet<>();
@@ -271,6 +273,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code nameExpression} is the selector of a qualified expression or qualified user type. */
+    @KtImplementationDetail
     public static boolean isSelectorInQualified(@NotNull KtSimpleNameExpression nameExpression) {
         KtElement qualifiedElement = KtPsiUtilKt.getQualifiedElement(nameExpression);
         return qualifiedElement instanceof KtQualifiedExpression
@@ -479,6 +482,7 @@ public class KtPsiUtil {
      * @param classOrObject the class to start the search from
      * @return the outermost enclosing class; never {@code null} — at minimum {@code classOrObject} itself
      */
+    @KtImplementationDetail
     @NotNull
     public static KtClassOrObject getOutermostClassOrObject(@NotNull KtClassOrObject classOrObject) {
         KtClassOrObject current = classOrObject;

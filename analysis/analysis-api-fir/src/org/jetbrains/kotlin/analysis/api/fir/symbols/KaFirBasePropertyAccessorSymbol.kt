@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtPropertyAccessor
 import org.jetbrains.kotlin.psi.psiUtil.hasExternalModifier
@@ -132,6 +133,7 @@ internal sealed interface KaFirBasePropertyAccessorSymbol : KaFirKtBasedSymbol<K
     val hasStableParameterNamesImpl: Boolean
         get() = entryPointImplementation { true }
 
+    @OptIn(KtImplementationDetail::class)
     val isExternalImpl: Boolean
         get() = entryPointImplementation {
             backingPsi?.hasExternalModifier() == true || owningKaProperty.isExternal

@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.lexer.KtTokens.*
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
 import org.jetbrains.kotlin.util.getChildren
 import org.jetbrains.kotlin.utils.addToStdlib.runUnless
@@ -1616,6 +1617,7 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.byKeyword(node: Lighte
 private fun FlyweightCapableTreeStructure<LighterASTNode>.operationReference(node: LighterASTNode): LighterASTNode? =
     findChildByType(node, KtNodeTypes.OPERATION_REFERENCE)
 
+@OptIn(KtImplementationDetail::class)
 fun LighterASTNode.isExpression(): Boolean {
     return isExpression()
 }
@@ -1633,6 +1635,7 @@ fun LighterASTNode.isExpression(): Boolean {
  * }
  * ```
  */
+@OptIn(KtImplementationDetail::class)
 private fun FlyweightCapableTreeStructure<LighterASTNode>.referenceExpression(
     node: LighterASTNode,
     locateReferencedName: Boolean
@@ -1648,6 +1651,7 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.referenceExpression(
     return result
 }
 
+@OptIn(KtImplementationDetail::class)
 private fun FlyweightCapableTreeStructure<LighterASTNode>.findExpressionDeep(node: LighterASTNode): LighterASTNode? =
     findFirstDescendant(node) { it.isExpression() }
 
@@ -1738,6 +1742,7 @@ private fun FlyweightCapableTreeStructure<LighterASTNode>.defaultValue(node: Lig
     return null
 }
 
+@OptIn(KtImplementationDetail::class)
 fun FlyweightCapableTreeStructure<LighterASTNode>.selector(node: LighterASTNode): LighterASTNode? {
     val childrenRef = Ref<Array<LighterASTNode?>>()
     getChildren(node, childrenRef)
@@ -1758,12 +1763,14 @@ fun FlyweightCapableTreeStructure<LighterASTNode>.selector(node: LighterASTNode)
 
 }
 
+@OptIn(KtImplementationDetail::class)
 fun FlyweightCapableTreeStructure<LighterASTNode>.firstChildExpression(node: LighterASTNode): LighterASTNode? {
     val childrenRef = Ref<Array<LighterASTNode?>>()
     getChildren(node, childrenRef)
     return childrenRef.get()?.firstOrNull { it?.isExpression() == true }
 }
 
+@OptIn(KtImplementationDetail::class)
 fun FlyweightCapableTreeStructure<LighterASTNode>.lastChildExpression(node: LighterASTNode): LighterASTNode? {
     val childrenRef = Ref<Array<LighterASTNode?>>()
     getChildren(node, childrenRef)

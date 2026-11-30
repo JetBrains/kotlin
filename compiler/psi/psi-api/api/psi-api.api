@@ -1333,10 +1333,6 @@ public final class org/jetbrains/kotlin/psi/KtContractEffectKt {
 public final class org/jetbrains/kotlin/psi/KtContractEffectList : org/jetbrains/kotlin/psi/KtElementImplStub {
 }
 
-public final class org/jetbrains/kotlin/psi/KtContractEffectListKt {
-	public static final fun getContractEffects (Lorg/jetbrains/kotlin/psi/KtContractEffectList;)Ljava/util/List;
-}
-
 public abstract interface class org/jetbrains/kotlin/psi/KtDeclaration : org/jetbrains/kotlin/psi/KtExpression, org/jetbrains/kotlin/psi/KtModifierListOwner {
 	public static final field ARRAY_FACTORY Lcom/intellij/util/ArrayFactory;
 	public static final field EMPTY_ARRAY [Lorg/jetbrains/kotlin/psi/KtDeclaration;
@@ -1901,7 +1897,6 @@ public abstract class org/jetbrains/kotlin/psi/KtNamedDeclarationStub : org/jetb
 }
 
 public final class org/jetbrains/kotlin/psi/KtNamedDeclarationUtil {
-	public static fun getParentFqName (Lorg/jetbrains/kotlin/psi/KtNamedDeclaration;)Lorg/jetbrains/kotlin/name/FqName;
 }
 
 public class org/jetbrains/kotlin/psi/KtNamedFunction : org/jetbrains/kotlin/psi/KtTypeParameterListOwnerStub, org/jetbrains/kotlin/psi/KtDeclarationWithInitializer, org/jetbrains/kotlin/psi/KtFunction {
@@ -2392,7 +2387,6 @@ public class org/jetbrains/kotlin/psi/KtPsiUtil {
 	public static fun deparenthesizeOnce (Lorg/jetbrains/kotlin/psi/KtExpression;)Lorg/jetbrains/kotlin/psi/KtExpression;
 	public static fun deparenthesizeOnce (Lorg/jetbrains/kotlin/psi/KtExpression;Z)Lorg/jetbrains/kotlin/psi/KtExpression;
 	public static fun findChildByType (Lcom/intellij/psi/PsiElement;Lcom/intellij/psi/tree/IElementType;)Lcom/intellij/psi/PsiElement;
-	public static fun findRootExpressions (Ljava/util/Collection;)Ljava/util/Set;
 	public static fun getClassIfParameterIsProperty (Lorg/jetbrains/kotlin/psi/KtParameter;)Lorg/jetbrains/kotlin/psi/KtClassOrObject;
 	public static fun getDirectParentOfTypeForBlock (Lorg/jetbrains/kotlin/psi/KtBlockExpression;Ljava/lang/Class;)Lcom/intellij/psi/PsiElement;
 	public static fun getEnclosingElementForLocalDeclaration (Lorg/jetbrains/kotlin/psi/KtDeclaration;)Lorg/jetbrains/kotlin/psi/KtElement;
@@ -2403,7 +2397,6 @@ public class org/jetbrains/kotlin/psi/KtPsiUtil {
 	public static fun getLastStatementInABlock (Lorg/jetbrains/kotlin/psi/KtBlockExpression;)Lorg/jetbrains/kotlin/psi/KtExpression;
 	public static fun getNullableText (Lcom/intellij/psi/PsiElement;)Ljava/lang/String;
 	public static fun getOperationToken (Lorg/jetbrains/kotlin/psi/KtOperationExpression;)Lorg/jetbrains/kotlin/lexer/KtToken;
-	public static fun getOutermostClassOrObject (Lorg/jetbrains/kotlin/psi/KtClassOrObject;)Lorg/jetbrains/kotlin/psi/KtClassOrObject;
 	public static fun getOutermostDescendantElement (Lcom/intellij/psi/PsiElement;ZLjava/util/function/Predicate;)Lorg/jetbrains/kotlin/psi/KtElement;
 	public static fun getOutermostParent (Lcom/intellij/psi/PsiElement;Lcom/intellij/psi/PsiElement;Z)Lcom/intellij/psi/PsiElement;
 	public static fun getPackageName (Lorg/jetbrains/kotlin/psi/KtElement;)Ljava/lang/String;
@@ -2427,7 +2420,6 @@ public class org/jetbrains/kotlin/psi/KtPsiUtil {
 	public static fun isOrdinaryAssignment (Lcom/intellij/psi/PsiElement;)Z
 	public static fun isRemovableVariableDeclaration (Lorg/jetbrains/kotlin/psi/KtDeclaration;)Z
 	public static fun isScriptDeclaration (Lorg/jetbrains/kotlin/psi/KtDeclaration;)Z
-	public static fun isSelectorInQualified (Lorg/jetbrains/kotlin/psi/KtSimpleNameExpression;)Z
 	public static fun isStatement (Lcom/intellij/psi/PsiElement;)Z
 	public static fun isStatementContainer (Lcom/intellij/psi/PsiElement;)Z
 	public static fun isTrait (Lorg/jetbrains/kotlin/psi/KtClassOrObject;)Z
@@ -2436,7 +2428,6 @@ public class org/jetbrains/kotlin/psi/KtPsiUtil {
 	public static fun replaceModifierList (Lorg/jetbrains/kotlin/psi/KtModifierListOwner;Lorg/jetbrains/kotlin/psi/KtModifierList;)Lorg/jetbrains/kotlin/psi/KtModifierList;
 	public static fun safeDeparenthesize (Lorg/jetbrains/kotlin/psi/KtExpression;)Lorg/jetbrains/kotlin/psi/KtExpression;
 	public static fun safeDeparenthesize (Lorg/jetbrains/kotlin/psi/KtExpression;Z)Lorg/jetbrains/kotlin/psi/KtExpression;
-	public static fun safeName (Ljava/lang/String;)Lorg/jetbrains/kotlin/name/Name;
 	public static fun skipSiblingsBackwardByPredicate (Lcom/intellij/psi/PsiElement;Ljava/util/function/Predicate;)Lcom/intellij/psi/PsiElement;
 	public static fun skipTrailingWhitespacesAndComments (Lcom/intellij/psi/PsiElement;)Lcom/intellij/psi/PsiElement;
 	public static fun unquoteIdentifier (Ljava/lang/String;)Ljava/lang/String;
@@ -3688,7 +3679,6 @@ public final class org/jetbrains/kotlin/psi/psiUtil/KtPsiUtilKt {
 	public static final fun getContainingClassOrObject (Lorg/jetbrains/kotlin/psi/KtDeclaration;)Lorg/jetbrains/kotlin/psi/KtClassOrObject;
 	public static final fun getContentRange (Lorg/jetbrains/kotlin/psi/KtStringTemplateExpression;)Lcom/intellij/openapi/util/TextRange;
 	public static final fun getFileOrScriptDeclarations (Lorg/jetbrains/kotlin/psi/KtFile;)Ljava/util/List;
-	public static final fun getImportedSimpleNameByImportAlias (Lorg/jetbrains/kotlin/psi/KtFile;Ljava/lang/String;)Ljava/lang/String;
 	public static final fun getLabeledParent (Lorg/jetbrains/kotlin/psi/KtExpression;Ljava/lang/String;)Lorg/jetbrains/kotlin/psi/KtLabeledExpression;
 	public static final synthetic fun getOrCreateParameterList (Lorg/jetbrains/kotlin/psi/KtFunctionLiteral;)Lorg/jetbrains/kotlin/psi/KtParameterList;
 	public static final synthetic fun getOrCreateValueArgumentList (Lorg/jetbrains/kotlin/psi/KtCallExpression;)Lorg/jetbrains/kotlin/psi/KtValueArgumentList;
@@ -3747,7 +3737,6 @@ public final class org/jetbrains/kotlin/psi/psiUtil/KtPsiUtilKt {
 	public static final fun parameterIndex (Lcom/intellij/psi/PsiElement;)I
 	public static final fun quoteIfNeeded (Ljava/lang/String;)Ljava/lang/String;
 	public static final fun referenceExpression (Lorg/jetbrains/kotlin/psi/KtExpression;)Lorg/jetbrains/kotlin/psi/KtReferenceExpression;
-	public static final fun safeFqNameForLazyResolve (Lorg/jetbrains/kotlin/psi/KtNamedDeclaration;)Lorg/jetbrains/kotlin/name/FqName;
 	public static final fun topParenthesizedParentOrMe (Lorg/jetbrains/kotlin/psi/KtExpression;)Lorg/jetbrains/kotlin/psi/KtExpression;
 	public static final fun unwrapNullability (Lorg/jetbrains/kotlin/psi/KtTypeElement;)Lorg/jetbrains/kotlin/psi/KtTypeElement;
 	public static final fun visibilityModifier (Lorg/jetbrains/kotlin/psi/KtModifierList;)Lcom/intellij/psi/PsiElement;
@@ -3787,11 +3776,9 @@ public final class org/jetbrains/kotlin/psi/psiUtil/PsiUtilsKt {
 	public static final synthetic fun createSmartPointer (Lcom/intellij/psi/PsiElement;)Lcom/intellij/psi/SmartPsiElementPointer;
 	public static final fun elementsInRange (Lcom/intellij/psi/PsiFile;Lcom/intellij/openapi/util/TextRange;)Ljava/util/List;
 	public static final fun getAllChildren (Lcom/intellij/psi/PsiElement;)Lorg/jetbrains/kotlin/psi/psiUtil/PsiChildRange;
-	public static final fun getAssignmentLhsIfUnwrappable (Lcom/intellij/psi/PsiElement;)Lcom/intellij/psi/PsiElement;
 	public static final fun getContainingKtFile (Lcom/intellij/psi/impl/source/tree/LazyParseablePsiElement;)Lorg/jetbrains/kotlin/psi/KtFile;
 	public static final fun getElementTextWithContext (Lcom/intellij/psi/PsiElement;)Ljava/lang/String;
 	public static final fun getEndOffset (Lcom/intellij/psi/PsiElement;)I
-	public static final fun getExplicitReceiverOfDotQualified (Lcom/intellij/psi/PsiElement;)Lcom/intellij/psi/PsiElement;
 	public static final fun getIfChildIsInBranch (Lcom/intellij/psi/PsiElement;Lcom/intellij/psi/PsiElement;Lkotlin/jvm/functions/Function1;)Lcom/intellij/psi/PsiElement;
 	public static final fun getIfChildIsInBranches (Lcom/intellij/psi/PsiElement;Lcom/intellij/psi/PsiElement;Lkotlin/jvm/functions/Function1;)Lcom/intellij/psi/PsiElement;
 	public static final fun getNextLeafs (Lcom/intellij/psi/PsiElement;)Lkotlin/sequences/Sequence;
@@ -3825,7 +3812,6 @@ public final class org/jetbrains/kotlin/psi/psiUtil/PsiUtilsKt {
 	public static final fun hasActualModifier (Lorg/jetbrains/kotlin/psi/KtModifierListOwner;)Z
 	public static final fun hasExpectModifier (Lorg/jetbrains/kotlin/psi/KtModifierList;)Z
 	public static final fun hasExpectModifier (Lorg/jetbrains/kotlin/psi/KtModifierListOwner;)Z
-	public static final fun hasExternalModifier (Lorg/jetbrains/kotlin/psi/KtModifierListOwner;)Z
 	public static final fun hasFunModifier (Lorg/jetbrains/kotlin/psi/KtModifierList;)Z
 	public static final fun hasInnerModifier (Lorg/jetbrains/kotlin/psi/KtModifierListOwner;)Z
 	public static final fun hasSuspendModifier (Lorg/jetbrains/kotlin/psi/KtModifierList;)Z
@@ -4014,15 +4000,6 @@ public final class org/jetbrains/kotlin/psi/typeRefHelpers/TypeRefHelpersKt {
 	public static final synthetic fun setReceiverTypeReference (Lorg/jetbrains/kotlin/psi/KtCallableDeclaration;Lorg/jetbrains/kotlin/psi/KtTypeReference;)Lorg/jetbrains/kotlin/psi/KtTypeReference;
 	public static final synthetic fun setReceiverTypeReference (Lorg/jetbrains/kotlin/psi/KtFunctionType;Lorg/jetbrains/kotlin/psi/KtTypeReference;)Lorg/jetbrains/kotlin/psi/KtTypeReference;
 	public static final synthetic fun setTypeReference (Lorg/jetbrains/kotlin/psi/KtCallableDeclaration;Lcom/intellij/psi/PsiElement;Lorg/jetbrains/kotlin/psi/KtTypeReference;)Lorg/jetbrains/kotlin/psi/KtTypeReference;
-}
-
-public final class org/jetbrains/kotlin/psi/utils/ConstantExpressionUtils {
-	public static final fun hasIllegallyPositionedUnderscore (Ljava/lang/String;Z)Z
-	public static final fun hasLongNumericLiteralSuffix (Ljava/lang/String;)Z
-	public static final fun hasUnsignedLongNumericLiteralSuffix (Ljava/lang/String;)Z
-	public static final fun hasUnsignedNumericLiteralSuffix (Ljava/lang/String;)Z
-	public static final fun parseBooleanLiteral (Ljava/lang/String;)Z
-	public static final fun parseNumericLiteral (Ljava/lang/String;Z)Ljava/lang/Number;
 }
 
 public abstract interface class org/jetbrains/kotlin/references/KotlinPsiReferenceProviderContributor {

@@ -124,10 +124,12 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         return unwrap().psi.node?.findChildByType(KtTokens.VAL_VAR)?.psi?.toKtPsiSourceElement()
     }
 
+    @OptIn(KtImplementationDetail::class)
     override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KtSourceElement? {
         return unwrap().psi.getExplicitReceiverOfDotQualified()?.toKtPsiSourceElement()
     }
 
+    @OptIn(KtImplementationDetail::class)
     override fun KtSourceElement.hasUnwrappableAsAssignmentLhs(): Boolean {
         return unwrap().psi.getAssignmentLhsIfUnwrappable() != null
     }

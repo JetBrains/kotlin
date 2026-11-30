@@ -2295,6 +2295,7 @@ open class PsiRawFirBuilder(
             }
         }
 
+        @OptIn(KtImplementationDetail::class)
         private fun KtContractEffectList.extractRawEffects(destination: MutableList<FirExpression>) {
             getContractEffects().mapTo(destination) { effect ->
                 buildOrLazyExpression(effect.toFirSourceElement()) {

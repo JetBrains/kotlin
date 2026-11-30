@@ -13,7 +13,9 @@ import org.jetbrains.kotlin.KtNodeTypes.*
 import org.jetbrains.kotlin.lexer.KotlinLexer
 import org.jetbrains.kotlin.lexer.KtToken
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 
+@KtImplementationDetail
 object ElementTypeUtils {
     @JvmStatic
     fun getKotlinBlockImbalanceCount(seq: CharSequence): Int {

@@ -48,6 +48,7 @@ import org.jetbrains.kotlin.fir.types.impl.FirImplicitTypeRefImplWithoutSource
 import org.jetbrains.kotlin.fir.types.impl.ResolvedImplicitTypeRef
 import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.parsing.*
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtPsiUtil
 import org.jetbrains.kotlin.psi.utils.hasIllegallyPositionedUnderscore
 import org.jetbrains.kotlin.psi.utils.parseNumericLiteral
@@ -610,6 +611,7 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
         return this
     }
 
+    @OptIn(KtImplementationDetail::class)
     protected fun generateConstantExpressionByLiteral(expression: Node): FirExpression {
         val type = expression.elementType
         val text: String = expression.asText
@@ -751,10 +753,12 @@ abstract class AbstractRawFirBuilder<Node : Any, Type : Any>(
         }
     }
 
+    @OptIn(KtImplementationDetail::class)
     private fun String.hasIllegalUnderscore(kind: ConstantValueKind): Boolean {
         return hasIllegallyPositionedUnderscore(this, isFloatingPoint = kind == ConstantValueKind.Float)
     }
 
+    @OptIn(KtImplementationDetail::class)
     private fun String.parseNumericLiteral(kind: ConstantValueKind): Number? {
         return when (kind) {
             ConstantValueKind.Int -> parseNumericLiteral(this, isFloatingPointLiteral = false)

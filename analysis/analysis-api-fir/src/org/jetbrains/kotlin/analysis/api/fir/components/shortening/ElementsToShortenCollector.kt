@@ -529,6 +529,7 @@ internal class ElementsToShortenCollector(
 
             override fun visitPackageDirective(directive: KtPackageDirective) {}
 
+            @OptIn(KtImplementationDetail::class)
             override fun visitSimpleNameExpression(expression: KtSimpleNameExpression) {
                 if (importAffectsUsages) return
                 if (KtPsiUtil.isSelectorInQualified(expression)) return

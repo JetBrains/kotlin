@@ -410,18 +410,17 @@ val UNWRAPPABLE_TOKEN_TYPES: TokenSet = TokenSet.create(PARENTHESIZED, LABELED_E
  *
  * This should only be called for a source element corresponding to one of those constructs.
  */
+@KtImplementationDetail
 fun PsiElement.getAssignmentLhsIfUnwrappable(): PsiElement? =
     when {
         // In `++(x)` the LHS source `(x)` is the last child
         elementType == PREFIX_EXPRESSION -> children.lastOrNull()
         // In `(x)++` or `(x) = ...` the LHS source is the first child
         else -> children.firstOrNull()
-    }.takeIf {
-        @OptIn(KtImplementationDetail::class)
-        it?.elementType in UNWRAPPABLE_TOKEN_TYPES
-    }
+    }.takeIf { it?.elementType in UNWRAPPABLE_TOKEN_TYPES }
 
 /** Returns the source of the explicit receiver if this element is a dot-qualified expression, or `null` otherwise. */
+@KtImplementationDetail
 fun PsiElement.getExplicitReceiverOfDotQualified(): PsiElement? =
     when {
         elementType == DOT_QUALIFIED_EXPRESSION -> children.firstOrNull()
@@ -493,6 +492,7 @@ inline fun <reified T : PsiElement> PsiElement.forEachDescendantOfType(
 }
 
 /** Applies [action] to this element and every descendant of type [T], in pre-order (parents before children). */
+@KtImplementationDetail
 inline fun <reified T : PsiElement> PsiElement.forEachDescendantOfTypeInPreorder(noinline action: (T) -> Unit) {
     forEachDescendantOfTypeInPreorder({ true }, action)
 }
@@ -501,6 +501,7 @@ inline fun <reified T : PsiElement> PsiElement.forEachDescendantOfTypeInPreorder
  * Applies [action] to this element and every descendant of type [T], in pre-order. [canGoInside] controls whether each visited element's
  * children are traversed; the element itself is still passed to [action] when it is a [T], even if [canGoInside] returns `false` for it.
  */
+@KtImplementationDetail
 inline fun <reified T : PsiElement> PsiElement.forEachDescendantOfTypeInPreorder(
     crossinline canGoInside: (PsiElement) -> Boolean,
     noinline action: (T) -> Unit,
@@ -796,6 +797,7 @@ fun KtModifierList.hasValueModifier() = hasModifier(KtTokens.VALUE_KEYWORD)
 fun KtModifierListOwner.hasInnerModifier() = hasModifier(KtTokens.INNER_KEYWORD)
 
 /** Returns `true` if this declaration has the `external` modifier. */
+@KtImplementationDetail
 fun KtModifierListOwner.hasExternalModifier(): Boolean = hasModifier(KtTokens.EXTERNAL_KEYWORD)
 
 /** The direct child nodes of this AST node, as a lazy sequence. */

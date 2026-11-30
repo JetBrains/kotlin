@@ -61,6 +61,7 @@ internal object ClassIdCalculator {
     /**
      * Infers the [ClassId] of the given constant expression's type from PSI only, without semantic resolution.
      */
+    @OptIn(KtImplementationDetail::class)
     fun inferConstantExpressionClassIdByPsi(expression: KtConstantExpression): ClassId? {
         val elementType = expression.iElementType
         val text = expression.text

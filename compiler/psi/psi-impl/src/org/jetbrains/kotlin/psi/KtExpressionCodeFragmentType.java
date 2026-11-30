@@ -27,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.idea.KotlinLanguage;
 import org.jetbrains.kotlin.parsing.KotlinParser;
 
+@KtImplementationDetail
 public class KtExpressionCodeFragmentType extends ICodeFragmentElementType {
     private static final String NAME = "kotlin.EXPRESSION_CODE_FRAGMENT";
 

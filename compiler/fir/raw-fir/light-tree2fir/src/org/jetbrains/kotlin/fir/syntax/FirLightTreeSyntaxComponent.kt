@@ -124,6 +124,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         return source.lighterASTNode.findContextParameterList(tree)?.toKtLightSourceElement(tree)
     }
 
+    @OptIn(KtImplementationDetail::class)
     override fun KtSourceElement.findDefaultValueSource(): KtSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
@@ -301,6 +302,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         return runIf(parent.tokenType == KtNodeTypes.DELEGATED_SUPER_TYPE_ENTRY) { parent.toKtLightSourceElement(tree) }
     }
 
+    @OptIn(KtImplementationDetail::class)
     override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KtSourceElement, operation: SyntaxId) -> Unit) {
         val source = unwrap()
         val tree = source.treeStructure

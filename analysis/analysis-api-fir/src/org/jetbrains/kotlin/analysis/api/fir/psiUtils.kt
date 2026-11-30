@@ -256,6 +256,7 @@ internal fun LLDiagnostic.asKaDiagnostic(): KaDiagnosticWithPsi<*> {
  * It is not fully semantically correct on its own (for example, not all declarations marked with the `external` modifier
  * are actually considered external).
  */
+@OptIn(KtImplementationDetail::class)
 internal val KtDeclaration.isExternalDeclaration: Boolean
     get() {
         if (hasExternalModifier()) return true

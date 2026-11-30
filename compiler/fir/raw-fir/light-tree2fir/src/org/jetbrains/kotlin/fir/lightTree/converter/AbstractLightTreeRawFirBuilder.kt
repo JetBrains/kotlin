@@ -75,6 +75,7 @@ abstract class AbstractLightTreeRawFirBuilder(
             return null
         }
 
+    @OptIn(KtImplementationDetail::class)
     override val LighterASTNode.indexExpressions: List<LighterASTNode>?
         get() = getLastChildExpression()?.getChildrenAsArray()?.filterNotNull()?.filter { it.isExpression() }
 
