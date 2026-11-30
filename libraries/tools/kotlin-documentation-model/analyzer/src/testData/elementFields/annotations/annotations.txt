@@ -458,16 +458,16 @@ fun annotated(): Unit [sample/AnnotatedJava/annotated/#/PointingToDeclaration/].
   }
 ]
 
-fun annotatedParameters(first: String..String?, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].annotations:
 [
   {
     "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
     "arguments": {}
   }
 ]
-fun annotatedParameters(first: String..String?, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].annotations:
 []
-fun annotatedParameters(first: String..String?, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].annotations:
 []
 
 fun plain(): Unit [sample/AnnotatedJava/plain/#/PointingToDeclaration/].annotations:

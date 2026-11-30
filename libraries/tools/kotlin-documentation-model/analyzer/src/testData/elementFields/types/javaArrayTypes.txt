@@ -1,5 +1,5 @@
 fragment main
-fun varargs(values: String..String?): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].valueParameters[0].type:
+fun varargs(values: String!): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].valueParameters[0].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -27,7 +27,7 @@ fun varargs(values: String..String?): Unit [example/JavaTypes/varargs/#java.lang
     "annotations": []
   }
 }
-fun varargs(values: String..String?): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].returnType:
+fun varargs(values: String!): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].returnType:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -41,7 +41,7 @@ fun varargs(values: String..String?): Unit [example/JavaTypes/varargs/#java.lang
   "annotations": []
 }
 
-var primitiveArray: IntArray..IntArray? [example/JavaTypes/primitiveArray/#/PointingToDeclaration/].type:
+var primitiveArray: IntArray! [example/JavaTypes/primitiveArray/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -70,7 +70,7 @@ var primitiveArray: IntArray..IntArray? [example/JavaTypes/primitiveArray/#/Poin
   }
 }
 
-var referenceArray: Array<Array<String..String?>..Array<out String..String?>?>..Array<out Array<String..String?>..Array<out String..String?>?>? [example/JavaTypes/referenceArray/#/PointingToDeclaration/].type:
+var referenceArray: Array<Array<String!>..Array<out String!>?>..Array<out Array<String!>..Array<out String!>?>? [example/JavaTypes/referenceArray/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {

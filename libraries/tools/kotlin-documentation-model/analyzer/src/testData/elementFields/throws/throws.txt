@@ -90,22 +90,22 @@ fun externalException(): Unit [sample/JavaDeclarations/externalException/#/Point
 fun plain(): Unit [sample/JavaDeclarations/plain/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: fun initCause(cause: Throwable..Throwable?): Throwable..Throwable? [kotlin/Throwable/initCause/#java.lang.Throwable/PointingToDeclaration/].throws:
+embeddedElements: fun initCause(cause: Throwable!): Throwable! [kotlin/Throwable/initCause/#java.lang.Throwable/PointingToDeclaration/].throws:
 []
 
 embeddedElements: fun printStackTrace(): Unit [kotlin/Throwable/printStackTrace/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: fun printStackTrace(s: PrintStream..PrintStream?): Unit [kotlin/Throwable/printStackTrace/#java.io.PrintStream/PointingToDeclaration/].throws:
+embeddedElements: fun printStackTrace(s: PrintStream!): Unit [kotlin/Throwable/printStackTrace/#java.io.PrintStream/PointingToDeclaration/].throws:
 []
 
-embeddedElements: fun printStackTrace(s: PrintWriter..PrintWriter?): Unit [kotlin/Throwable/printStackTrace/#java.io.PrintWriter/PointingToDeclaration/].throws:
+embeddedElements: fun printStackTrace(s: PrintWriter!): Unit [kotlin/Throwable/printStackTrace/#java.io.PrintWriter/PointingToDeclaration/].throws:
 []
 
-embeddedElements: fun fillInStackTrace(): Throwable..Throwable? [kotlin/Throwable/fillInStackTrace/#/PointingToDeclaration/].throws:
+embeddedElements: fun fillInStackTrace(): Throwable! [kotlin/Throwable/fillInStackTrace/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: fun addSuppressed(exception: Throwable..Throwable?): Unit [kotlin/Throwable/addSuppressed/#java.lang.Throwable/PointingToDeclaration/].throws:
+embeddedElements: fun addSuppressed(exception: Throwable!): Unit [kotlin/Throwable/addSuppressed/#java.lang.Throwable/PointingToDeclaration/].throws:
 []
 
 embeddedElements: val message: String? [kotlin/Throwable/message/#/PointingToDeclaration/].throws:
@@ -114,28 +114,28 @@ embeddedElements: val message: String? [kotlin/Throwable/message/#/PointingToDec
 embeddedElements: val cause: Throwable? [kotlin/Throwable/cause/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: val localizedMessage: String..String? [kotlin/Throwable/localizedMessage/#/PointingToDeclaration/].throws:
+embeddedElements: val localizedMessage: String! [kotlin/Throwable/localizedMessage/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: val suppressed: Array<Throwable..Throwable?>..Array<out Throwable..Throwable?>? [kotlin/Throwable/suppressed/#/PointingToDeclaration/].throws:
+embeddedElements: val suppressed: Array<Throwable!>..Array<out Throwable!>? [kotlin/Throwable/suppressed/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: var stackTrace: Array<StackTraceElement..StackTraceElement?>..Array<out StackTraceElement..StackTraceElement?>? [kotlin/Throwable/stackTrace/#/PointingToDeclaration/].throws:
+embeddedElements: var stackTrace: Array<StackTraceElement!>..Array<out StackTraceElement!>? [kotlin/Throwable/stackTrace/#/PointingToDeclaration/].throws:
 []
 
 embeddedElements: constructor() [java.lang/Exception/Exception/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: constructor(message: String..String?) [java.lang/Exception/Exception/#kotlin.String/PointingToDeclaration/].throws:
+embeddedElements: constructor(message: String!) [java.lang/Exception/Exception/#kotlin.String/PointingToDeclaration/].throws:
 []
 
-embeddedElements: constructor(message: String..String?, cause: Throwable..Throwable?) [java.lang/Exception/Exception/#kotlin.String#kotlin.Throwable/PointingToDeclaration/].throws:
+embeddedElements: constructor(message: String!, cause: Throwable!) [java.lang/Exception/Exception/#kotlin.String#kotlin.Throwable/PointingToDeclaration/].throws:
 []
 
-embeddedElements: constructor(cause: Throwable..Throwable?) [java.lang/Exception/Exception/#kotlin.Throwable/PointingToDeclaration/].throws:
+embeddedElements: constructor(cause: Throwable!) [java.lang/Exception/Exception/#kotlin.Throwable/PointingToDeclaration/].throws:
 []
 
-embeddedElements: constructor(message: String..String?, cause: Throwable..Throwable?, enableSuppression: Boolean, writableStackTrace: Boolean) [java.lang/Exception/Exception/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/].throws:
+embeddedElements: constructor(message: String!, cause: Throwable!, enableSuppression: Boolean, writableStackTrace: Boolean) [java.lang/Exception/Exception/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/].throws:
 []
 
 embeddedElements: fun toString(): String [kotlin/Any/toString/#/PointingToDeclaration/].throws:
@@ -147,7 +147,7 @@ embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.An
 embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: constructor(message: String..String?, cause: Throwable..Throwable?, enableSuppression: Boolean, writableStackTrace: Boolean) [kotlin/Throwable/Throwable/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/].throws:
+embeddedElements: constructor(message: String!, cause: Throwable!, enableSuppression: Boolean, writableStackTrace: Boolean) [kotlin/Throwable/Throwable/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/].throws:
 []
 
 embeddedElements: constructor(message: String?, cause: Throwable?) [kotlin/Throwable/Throwable/#kotlin.String?#kotlin.Throwable?/PointingToDeclaration/].throws:
