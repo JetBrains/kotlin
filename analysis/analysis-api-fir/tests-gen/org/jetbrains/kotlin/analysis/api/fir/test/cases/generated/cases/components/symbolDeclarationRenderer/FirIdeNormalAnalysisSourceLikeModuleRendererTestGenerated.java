@@ -174,6 +174,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleRendererTestGenerated extends A
     }
 
     @Test
+    @TestMetadata("externalClassMembers.kt")
+    public void testExternalClassMembers() {
+      run("externalClassMembers.kt");
+    }
+
+    @Test
     @TestMetadata("finalOverride.kt")
     public void testFinalOverride() {
       run("finalOverride.kt");
