@@ -5,14 +5,16 @@
 
 package org.jetbrains.kotlin.testFederation
 
-import org.jetbrains.kotlin.testFederation.TestSubset.*
+import org.jetbrains.kotlin.testFederation.TestSubset.AllTests
 
 internal const val TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_KEY = "test.federation.auto.smoke.test.percentage"
 internal const val TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_ENV_KEY = "TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE"
+
 internal const val TEST_FEDERATION_SUBSETS_KEY = "test.federation.subsets"
 internal const val TEST_FEDERATION_SUBSETS_ENV_KEY = "TEST_FEDERATION_SUBSETS"
-const val TEST_FEDERATION_DOMAINS_KEY = "test.federation.domains"
-const val TEST_FEDERATION_DOMAINS_ENV_KEY = "TEST_FEDERATION_DOMAINS"
+
+internal const val TEST_FEDERATION_DOMAINS_KEY = "test.federation.domains"
+internal const val TEST_FEDERATION_DOMAINS_ENV_KEY = "TEST_FEDERATION_DOMAINS"
 
 /**
  * Use this property to shrink dynamic variants of your tests unless the `AllTests` subset is requested.
@@ -27,13 +29,18 @@ val testFederationDomains: Set<Domain> =
     resolve(TEST_FEDERATION_DOMAINS_KEY, TEST_FEDERATION_DOMAINS_ENV_KEY)?.let(Domain::fromArgumentString).orEmpty()
 
 /**
- * Provides the requested test subsets.
- * Defaults to `AllTests` when [TEST_FEDERATION_SUBSETS_KEY] is not explicitly configured.
+ * Test subsets that have been requested to run
  */
 internal val testFederationSubsets: Set<TestSubset> =
-    resolve(TEST_FEDERATION_SUBSETS_KEY, TEST_FEDERATION_SUBSETS_ENV_KEY)?.toTestSubsets() ?: setOf(AllTests)
+    resolve(TEST_FEDERATION_SUBSETS_KEY, TEST_FEDERATION_SUBSETS_ENV_KEY)
+        ?.toTestSubsets()
+        ?: setOf(AllTests)
 
-private fun String.toTestSubsets(): Set<TestSubset> {
+internal val autoSmokeTestPercentage: Int = run {
+    resolve(TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_KEY, TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_ENV_KEY)?.toInt() ?: -1
+}
+
+internal fun String.toTestSubsets(): Set<TestSubset> {
     val trimmed = trim()
     return when {
         trimmed.isBlank() -> emptySet()
@@ -41,10 +48,5 @@ private fun String.toTestSubsets(): Set<TestSubset> {
     }
 }
 
-internal val autoSmokeTestPercentage: Int = run {
-    resolve(TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_KEY, TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_ENV_KEY)?.toInt() ?: -1
-}
-
-private fun resolve(key: String, envKey: String): String? =
+internal fun resolve(key: String, envKey: String): String? =
     System.getProperty(key) ?: System.getenv(envKey)
-

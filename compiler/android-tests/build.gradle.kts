@@ -89,9 +89,7 @@ projectTests {
         }
 
         testFederation {
-            // KTI-3196
-            smokeTests { skip() }
-            contractTests { skip() }
+            notCompatibleWithTestFederation("KTI-3196")
         }
 
 
