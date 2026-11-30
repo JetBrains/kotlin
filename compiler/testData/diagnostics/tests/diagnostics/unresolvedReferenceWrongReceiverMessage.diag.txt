@@ -2,8 +2,8 @@
 
 /unresolvedReferenceWrongReceiverMessage.kt:12:10: error: None of the following candidates is applicable for expression 'true.bar()':
 
-fun String.bar(): Unit:
+fun String.bar(): Unit defined in root package in module <main>:
   Candidate 'fun String.bar(): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'Boolean'.
 
-fun Int.bar(): Unit:
+fun Int.bar(): Unit defined in root package in module <main>:
   Candidate 'fun Int.bar(): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'Boolean'.

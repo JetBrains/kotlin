@@ -1,7 +1,7 @@
 /noneApplicableMessageWithEscapedQuotes.kt:8:5: error: None of the following candidates is applicable for expression 'foo('a')':
 
-fun foo(a: Int): Unit:
+fun foo(a: Int): Unit defined in root package in module <main>:
   Expression ''a'' of type 'Char' does not conform to value parameter 'a' of type 'Int'.
 
-fun foo(a: String): Unit:
+fun foo(a: String): Unit defined in root package in module <main>:
   Expression ''a'' of type 'Char' does not conform to value parameter 'a' of type 'String'.
