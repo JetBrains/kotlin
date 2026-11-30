@@ -79,6 +79,7 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Paths
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.createDirectories
@@ -162,13 +163,15 @@ class IncrementalCompilationCustomScopeTest {
     }
 
     @Test
-    @OptIn(VirtualFileBasedApi::class)
     fun testTheRootIdFinderRestrictsLookupToTheLocalOutputDirectory(@TempDir tempDir: File) {
         val localOutputClass = localClassFile(tempDir)
         val [_, context] = prepareClasspaths(tempDir, PlainComponents())
         val finder = projectEnvironment.getKotlinClassFinder(context!!.precompiledBinaries!!) as JvmIndexKotlinClassFinder
 
-        assertEquals(localOutputClass.path, finder.findBinaryClassFile(ClassId.fromString("p/Local"))?.virtualFile?.path)
+        // The environment's class finder has NIO or VFS entries depending on the configuration, so its handles are compared by path; a NIO
+        // path is spelled with the platform separator.
+        val foundPath = finder.findBinaryClassFile(ClassId.fromString("p/Local"))?.pathForDiagnostics
+        assertEquals(Paths.get(localOutputClass.path), foundPath?.let(Paths::get))
     }
 
     @Test
