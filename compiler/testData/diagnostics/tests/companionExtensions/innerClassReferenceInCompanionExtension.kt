@@ -2,13 +2,13 @@
 // LANGUAGE: +CompanionBlocks +CompanionExtensions
 open class C<T> { inner class U }
 companion fun C.a1() {
-    val x: U? = null
+    val x: <!OUTER_CLASS_ARGUMENTS_REQUIRED!>U?<!> = null
 
     class Local {
         val x: <!OUTER_CLASS_ARGUMENTS_REQUIRED!>U?<!> = null
     }
 
-    class Local2 : C<U>()
+    class Local2 : C<<!OUTER_CLASS_ARGUMENTS_REQUIRED!>U<!>>()
 }
 
 class D : C<String>()
