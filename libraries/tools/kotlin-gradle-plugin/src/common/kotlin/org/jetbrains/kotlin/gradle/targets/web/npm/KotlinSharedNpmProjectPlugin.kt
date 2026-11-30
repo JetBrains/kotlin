@@ -5,18 +5,32 @@
 
 package org.jetbrains.kotlin.gradle.targets.web.npm
 
+import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.ProviderFactory
+import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApiKind.REQUIRES_KNOWLEDGE
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.registerIfAbsent
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallNpmDependenciesTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.addSharedNpmProjectsFromRegistry
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.createNpmDependenciesReportResolver
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmSharedDependenciesConfigurationName
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import javax.inject.Inject
@@ -33,24 +47,36 @@ internal constructor(
     private val providers: ProviderFactory,
     private val layout: ProjectLayout,
 ) : Plugin<Project> {
-
     override fun apply(project: Project) {
         // TODO KT-91824 Warn when several projects apply this plugin.
 
         // base plugin: adds `clean` task for `build/<platform>/shared-npm-project`
         project.plugins.apply(BasePlugin::class.java)
 
+        // The same name and group as the npm install task of the legacy NodeJsRootPlugin, so existing build scripts and CI keep working.
+        // This plugin is normally applied only with Preview, but it is public and can be applied directly.
+        val npmInstallLifecycleTask = if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview) {
+            project.registerTask<DefaultTask>(npmInstallLifecycleTaskName) { task ->
+                task.group = "nodeJs"
+                task.description = "Installs the npm dependencies of the shared npm projects of all platforms"
+            }
+        } else {
+            null
+        }
+
         KotlinWebPlatformType.entries.forEach { platform ->
-            setupSharedNpmProject(project, platform)
+            setupSharedNpmProject(project, platform, npmInstallLifecycleTask)
         }
     }
 
     /**
      * Sets up the consumer side of the shared-npm-project flow on the root project for [platform].
      */
+    @OptIn(ExperimentalNodeJsToolchainDsl::class)
     private fun setupSharedNpmProject(
         project: Project,
         platform: KotlinWebPlatformType,
+        npmInstallLifecycleTask: TaskProvider<DefaultTask>?,
     ) {
         val npmDependenciesReportResolver = project.createNpmDependenciesReportResolver(platform)
         addSharedNpmProjectsFromRegistry(
@@ -60,9 +86,10 @@ internal constructor(
         )
 
         val rootDirectoryName = platform.platformName
-        val setupSharedNpmProjectTaskName = lowerCamelCaseName("kotlin", platform.platformName, "setupSharedNpmProject")
 
-        project.registerTask<KotlinSetupSharedNpmProjectTask>(setupSharedNpmProjectTaskName) { task ->
+        val setupSharedNpmProjectTask = project.registerTask<KotlinSetupSharedNpmProjectTask>(
+            setupSharedNpmProjectTaskName(platform)
+        ) { task ->
             task.description =
                 "Assembles the '$rootDirectoryName' shared npm project from the projects declared on '${platform.npmSharedDependenciesConfigurationName}'"
             task.reportFiles.from(
@@ -74,5 +101,51 @@ internal constructor(
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
         }
+
+        val nodeJsRequest = project.requestDefaultNodeJs()
+        // The same locations as the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin,
+        // so the lock files users have committed keep working.
+        val storedLockFilePath = when (platform) {
+            KotlinWebPlatformType.JS -> "${LockCopyTask.KOTLIN_JS_STORE}/${LockCopyTask.PACKAGE_LOCK}"
+            KotlinWebPlatformType.WasmJS -> "${LockCopyTask.KOTLIN_JS_STORE}/wasm/${LockCopyTask.PACKAGE_LOCK}"
+        }
+
+        val platformNpmInstallTask = project.registerTask<KotlinInstallNpmDependenciesTask>(
+            installNpmDependenciesTaskName(platform)
+        ) { task ->
+            // When the Kotlin plugin is applied to this project too, it has already set the toolchain service
+            // of every UsesNodeJsToolchainService task, and disallowed changing it.
+            if (!task.nodeJsToolchainService.isPresent) {
+                // The toolchain service is selected lazily: selecting it may report diagnostics,
+                // which require the Kotlin plugin variant, applied by the subprojects, not by this plugin.
+                val nodeJsToolchainService = registerIfAbsent(project)
+                task.nodeJsToolchainService.convention(nodeJsToolchainService)
+                task.usesService(nodeJsToolchainService)
+            }
+            task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
+            task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.outputDirectory })
+            task.lockFile.convention(layout.projectDirectory.file(storedLockFilePath))
+            task.args.convention(emptyList())
+            task.ignoreScripts.convention(true)
+            task.nodeJsRequest.convention(nodeJsRequest)
+            task.kotlinPluginVersion.convention(project.getKotlinPluginVersion())
+            task.offline.convention(project.gradle.startParameter.isOffline)
+            task.installDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-install"))
+            task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
+            task.setupKotlinToolingDiagnosticsParameters(project)
+        }
+
+        npmInstallLifecycleTask?.configure { it.dependsOn(platformNpmInstallTask) }
+    }
+
+    internal companion object {
+        internal fun installNpmDependenciesTaskName(platform: KotlinWebPlatformType): String =
+            lowerCamelCaseName("kotlinInstall", platform.platformName, "npmDependencies")
+
+        internal fun setupSharedNpmProjectTaskName(platform: KotlinWebPlatformType) =
+            lowerCamelCaseName("kotlin", platform.platformName, "setupSharedNpmProject")
+
+        internal val npmInstallLifecycleTaskName: String =
+            lowerCamelCaseName("kotlin", KotlinNpmInstallTask.BASE_NAME)
     }
 }
