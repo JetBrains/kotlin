@@ -1,35 +1,35 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.fir.util
+package org.jetbrains.kotlin.utils
 
 import org.jetbrains.kotlin.utils.addToStdlib.ChainedIterator
 
 /**
- * `Multimap` is a flexible, type-safe way to represent a key-to-collection mapping.
+ * [MultiMap] is a flexible, type-safe way to represent a key-to-collection mapping.
  * It:
  * * Generalizes the concept of a `Map` by allowing multiple values per key.
- * * Supports different collection types (e.g., [SetMultimap], [ListMultimap]).
+ * * Supports different collection types (e.g., [SetMultiMap], [ListMultiMap]).
  *
  * ### Example usage
  *
  * ```kotlin
- * val setMultimap = setMultimapOf<String, Int>()
+ * val setMultimap = setMultiMapOf<String, Int>()
  * setMultimap.put("even", 2)
  * setMultimap.put("even", 4)
  * setMultimap.put("even", 2) // Duplicate ignored
  * println(setMultimap["even"]) // {2, 4}
  *
- * val listMultimap = listMultimapOf<String, Int>()
+ * val listMultimap = listMultiMapOf<String, Int>()
  * listMultimap.put("odds", 1)
  * listMultimap.put("odds", 3)
  * listMultimap.put("odds", 1) // Duplicate allowed
  * println(listMultimap["odds"]) // [1, 3, 1]
  * ```
  */
-interface Multimap<K, out V, out C : Collection<V>> : Iterable<Map.Entry<K, C>> {
+interface MultiMap<K, out V, out C : Collection<V>> : Iterable<Map.Entry<K, C>> {
     operator fun get(key: K): C
     operator fun contains(key: K): Boolean
     val keys: Set<K>
@@ -38,7 +38,7 @@ interface Multimap<K, out V, out C : Collection<V>> : Iterable<Map.Entry<K, C>> 
     override operator fun iterator(): Iterator<Map.Entry<K, C>>
 }
 
-interface MutableMultimap<K, V, C : Collection<V>> : Multimap<K, V, C> {
+interface MutableMultiMap<K, V, C : Collection<V>> : MultiMap<K, V, C> {
     fun put(key: K, value: V)
     fun putAll(key: K, values: Collection<V>) {
         values.forEach { put(key, it) }
@@ -50,7 +50,7 @@ interface MutableMultimap<K, V, C : Collection<V>> : Multimap<K, V, C> {
     fun clear()
 }
 
-abstract class BaseMultimap<K, V, C : Collection<V>, MC : MutableCollection<V>> : MutableMultimap<K, V, C> {
+abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> : MutableMultiMap<K, V, C> {
     private val map: MutableMap<K, MC> = mutableMapOf()
     protected abstract fun createContainer(): MC
     protected abstract fun createEmptyContainer(): C
@@ -105,7 +105,7 @@ abstract class BaseMultimap<K, V, C : Collection<V>, MC : MutableCollection<V>> 
     }
 }
 
-class SetMultimap<K, V> : BaseMultimap<K, V, Set<V>, MutableSet<V>>() {
+class SetMultiMap<K, V> : BaseMultiMap<K, V, Set<V>, MutableSet<V>>() {
     override fun createContainer(): MutableSet<V> {
         return mutableSetOf()
     }
@@ -115,9 +115,9 @@ class SetMultimap<K, V> : BaseMultimap<K, V, Set<V>, MutableSet<V>>() {
     }
 }
 
-class ListMultimap<K, V> : BaseMultimap<K, V, List<V>, MutableList<V>>() {
+class ListMultiMap<K, V> : BaseMultiMap<K, V, List<V>, MutableList<V>>() {
     override fun createContainer(): MutableList<V> {
-        return mutableListOf()
+        return SmartList()
     }
 
     override fun createEmptyContainer(): List<V> {
@@ -125,10 +125,10 @@ class ListMultimap<K, V> : BaseMultimap<K, V, List<V>, MutableList<V>>() {
     }
 }
 
-fun <K, V> setMultimapOf(): SetMultimap<K, V> = SetMultimap()
-fun <K, V> listMultimapOf(): ListMultimap<K, V> = ListMultimap()
+fun <K, V> setMultiMapOf(): SetMultiMap<K, V> = SetMultiMap()
+fun <K, V> listMultiMapOf(): ListMultiMap<K, V> = ListMultiMap()
 
-operator fun <K, V> MutableMultimap<K, V, *>.plusAssign(map: Map<K, Collection<V>>) {
+operator fun <K, V> MutableMultiMap<K, V, *>.plusAssign(map: Map<K, Collection<V>>) {
     for ([key, values] in map) {
         this.putAll(key, values)
     }

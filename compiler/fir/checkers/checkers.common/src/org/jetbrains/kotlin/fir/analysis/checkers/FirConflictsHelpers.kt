@@ -36,12 +36,12 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.util.ListMultimap
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.resolve.ReturnValueStatus
+import org.jetbrains.kotlin.utils.ListMultiMap
 import org.jetbrains.kotlin.utils.SmartSet
 
 private fun FirResolvedCallableDeclarationStatus.isAllowedForMainFunction(): Boolean {
@@ -597,7 +597,7 @@ context(context: CheckerContext, reporter: DiagnosticReporter)
 fun checkForLocalRedeclarations(elements: List<FirElement>) {
     if (elements.size <= 1) return
 
-    val multimap = ListMultimap<Name, FirBasedSymbol<*>>()
+    val multimap = ListMultiMap<Name, FirBasedSymbol<*>>()
 
     for (element in elements) {
         val [symbol, name] = when (element) {

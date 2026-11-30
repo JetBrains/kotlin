@@ -45,10 +45,10 @@ import org.jetbrains.kotlin.fir.symbols.lazyDeclarationResolver
 import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
 import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.util.ListMultimap
-import org.jetbrains.kotlin.fir.util.Multimap
-import org.jetbrains.kotlin.fir.util.listMultimapOf
-import org.jetbrains.kotlin.fir.util.plusAssign
+import org.jetbrains.kotlin.utils.ListMultiMap
+import org.jetbrains.kotlin.utils.MultiMap
+import org.jetbrains.kotlin.utils.listMultiMapOf
+import org.jetbrains.kotlin.utils.plusAssign
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
 import org.jetbrains.kotlin.name.FqNameUnsafe
 import org.jetbrains.kotlin.platform.isCommon
@@ -619,7 +619,7 @@ fun KtDiagnostic.toMetaInfos(
     }
 }
 
-typealias DiagnosticsMap = Multimap<FirFile, DiagnosticWithKmpCompilationMode, List<DiagnosticWithKmpCompilationMode>>
+typealias DiagnosticsMap = MultiMap<FirFile, DiagnosticWithKmpCompilationMode, List<DiagnosticWithKmpCompilationMode>>
 
 data class DiagnosticWithKmpCompilationMode(val diagnostic: KtDiagnostic, val kmpCompilationMode: KmpCompilationMode)
 
@@ -671,7 +671,7 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
         val allFiles = info.partsForDependsOnModules.flatMap { it.firFilesByTestFile.values }
         val platformPart = info.partsForDependsOnModules.last()
         val lazyDeclarationResolver = platformPart.session.lazyDeclarationResolver
-        val result = listMultimapOf<FirFile, DiagnosticWithKmpCompilationMode>()
+        val result = listMultiMapOf<FirFile, DiagnosticWithKmpCompilationMode>()
 
         lazyDeclarationResolver.disableLazyResolveContractChecksInside {
             fun processDiagnosticsFromCliPhase(diagnosticsCollector: BaseDiagnosticsCollector, mode: KmpCompilationMode) {
@@ -735,7 +735,7 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
                 }
             }
 
-            val lostDiagnostics = listMultimapOf<FirFile, DiagnosticWithKmpCompilationMode>()
+            val lostDiagnostics = listMultiMapOf<FirFile, DiagnosticWithKmpCompilationMode>()
             for (file in allFiles) {
                 val diagnostics = result[file]
                 if (diagnostics.none { it.diagnostic.severity == Severity.ERROR }) {
@@ -774,7 +774,7 @@ open class FirDiagnosticCollectorService(val testServices: TestServices) : TestS
 
     protected fun collectSyntaxDiagnostics(
         part: FirOutputPartForDependsOnModule,
-        destination: ListMultimap<FirFile, DiagnosticWithKmpCompilationMode>,
+        destination: ListMultiMap<FirFile, DiagnosticWithKmpCompilationMode>,
     ) {
         for ([_, firFile] in part.firFilesByTestFile) {
             val syntaxErrors = if (firFile.psi != null) {

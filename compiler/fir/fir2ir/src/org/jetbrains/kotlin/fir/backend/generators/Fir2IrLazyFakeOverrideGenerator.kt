@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.fir.scopes.impl.FirFakeOverrideGenerator
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
 import org.jetbrains.kotlin.fir.types.typeContext
-import org.jetbrains.kotlin.fir.util.setMultimapOf
+import org.jetbrains.kotlin.utils.setMultiMapOf
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
@@ -160,7 +160,7 @@ class Fir2IrLazyFakeOverrideGenerator(private val c: Fir2IrComponents) : Fir2IrC
         val classLookupTag = klass.symbol.toLookupTag()
         val overriddenFirSymbols = computeBaseSymbols(originalSymbol, directOverridden, scope, classLookupTag)
         val typeContext = session.typeContext
-        val overriddenPerSupertype = setMultimapOf<ConeClassLikeLookupTag, S>()
+        val overriddenPerSupertype = setMultiMapOf<ConeClassLikeLookupTag, S>()
         val supertypes =
             if (configuration.skipBodies) klass.superConeTypes.filter { it.lookupTag.toClassSymbol() != null }
             else klass.superConeTypes

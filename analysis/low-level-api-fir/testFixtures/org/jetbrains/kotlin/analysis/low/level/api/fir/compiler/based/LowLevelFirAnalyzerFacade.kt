@@ -15,8 +15,6 @@ import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.fir.pipeline.SingleModuleFrontendOutput
 import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
-import org.jetbrains.kotlin.fir.util.listMultimapOf
-import org.jetbrains.kotlin.fir.util.plusAssign
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.test.frontend.fir.FirOutputArtifact
 import org.jetbrains.kotlin.test.frontend.fir.handlers.DiagnosticWithKmpCompilationMode
@@ -26,6 +24,8 @@ import org.jetbrains.kotlin.test.frontend.fir.handlers.KmpCompilationMode
 import org.jetbrains.kotlin.test.model.TestFile
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
+import org.jetbrains.kotlin.utils.listMultiMapOf
+import org.jetbrains.kotlin.utils.plusAssign
 
 open class LowLevelFirAnalyzerFacade(
     val resolutionFacade: LLResolutionFacade,
@@ -65,7 +65,7 @@ open class LowLevelFirAnalyzerFacade(
 
 class AnalysisApiFirDiagnosticCollectorService(testServices: TestServices) : FirDiagnosticCollectorService(testServices) {
     override fun computeDiagnostics(info: FirOutputArtifact): DiagnosticsMap {
-        val result = listMultimapOf<FirFile, DiagnosticWithKmpCompilationMode>()
+        val result = listMultiMapOf<FirFile, DiagnosticWithKmpCompilationMode>()
         for (part in info.partsForDependsOnModules) {
             val facade = part.firAnalyzerFacade
             require(facade is LowLevelFirAnalyzerFacade)

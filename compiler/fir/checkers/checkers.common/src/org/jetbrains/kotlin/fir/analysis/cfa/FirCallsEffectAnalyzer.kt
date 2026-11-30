@@ -36,8 +36,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isNonReflectFunctionType
 import org.jetbrains.kotlin.fir.types.isSomeFunctionType
-import org.jetbrains.kotlin.fir.util.SetMultimap
-import org.jetbrains.kotlin.fir.util.setMultimapOf
+import org.jetbrains.kotlin.utils.SetMultiMap
+import org.jetbrains.kotlin.utils.setMultiMapOf
 
 object FirCallsEffectAnalyzer : FirControlFlowChecker(MppCheckerKind.Common) {
     context(reporter: DiagnosticReporter, context: CheckerContext)
@@ -102,8 +102,8 @@ object FirCallsEffectAnalyzer : FirControlFlowChecker(MppCheckerKind.Common) {
     private fun ControlFlowGraph.findNonInPlaceUsesOf(
         lambdaSymbols: Set<FirCallableSymbol<*>>,
         session: FirSession,
-    ): SetMultimap<FirCallableSymbol<*>, FirExpression> {
-        val result = setMultimapOf<FirCallableSymbol<*>, FirExpression>()
+    ): SetMultiMap<FirCallableSymbol<*>, FirExpression> {
+        val result = setMultiMapOf<FirCallableSymbol<*>, FirExpression>()
 
         fun FirExpression.mark() {
             val symbol = qualifiedAccessSymbol() ?: return
