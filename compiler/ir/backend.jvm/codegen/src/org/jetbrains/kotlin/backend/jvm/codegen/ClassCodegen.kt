@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.jvm.codegen
 
-import com.intellij.util.ArrayUtil
 import org.jetbrains.kotlin.backend.common.lower.ANNOTATION_IMPLEMENTATION
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.codegen.AnnotationCodegen.Companion.annotationClass
@@ -380,7 +379,7 @@ class ClassCodegen private constructor(
             if (metadata != null) {
                 metadataSerializer.serialize(metadata)?.let { [proto, stringTable] ->
                     AsmUtil.writeAnnotationData(
-                        av, JvmProtoBufUtil.writeData(proto, stringTable), ArrayUtil.toStringArray(stringTable.strings),
+                        av, JvmProtoBufUtil.writeData(proto, stringTable), stringTable.strings.toTypedArray(),
                     )
                 }
             }

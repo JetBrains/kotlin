@@ -17,7 +17,6 @@ import com.intellij.psi.impl.java.stubs.impl.*
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.stubs.StubBase
 import com.intellij.psi.stubs.StubElement
-import com.intellij.util.ArrayUtil
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -141,8 +140,8 @@ class FirJavaElementFinder(
 
         PsiModifierListStubImpl(stub, ModifierFlags.PUBLIC_MASK or ModifierFlags.FINAL_MASK)
         PsiTypeParameterListStubImpl(stub)
-        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, stub, ArrayUtil.EMPTY_STRING_ARRAY)
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, stub, ArrayUtil.EMPTY_STRING_ARRAY)
+        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, stub, EMPTY_STRING_ARRAY)
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, stub, EMPTY_STRING_ARRAY)
         return stub
     }
 
@@ -345,15 +344,15 @@ private fun PsiClassStubImpl<*>.addSupertypesReferencesLists(
         if (interfaceNames.isNotEmpty() && this.isAnnotationType) {
             interfaceNames.remove(CommonClassNames.JAVA_LANG_ANNOTATION_ANNOTATION)
         }
-        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, ArrayUtil.toStringArray(interfaceNames))
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, ArrayUtil.EMPTY_STRING_ARRAY)
+        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, interfaceNames.toTypedArray())
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, EMPTY_STRING_ARRAY)
     } else {
         if (superName == null || "java/lang/Object" == superName || this.isEnum && "java/lang/Enum" == superName) {
-            newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, ArrayUtil.EMPTY_STRING_ARRAY)
+            newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, EMPTY_STRING_ARRAY)
         } else {
             newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, arrayOf(superName))
         }
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, ArrayUtil.toStringArray(interfaceNames))
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, interfaceNames.toTypedArray())
     }
 
 }
@@ -455,3 +454,5 @@ private fun ConeTypeProjection.mapToCanonicalString(session: FirSession): String
         }
     }
 }
+
+private val EMPTY_STRING_ARRAY = emptyArray<String>()
