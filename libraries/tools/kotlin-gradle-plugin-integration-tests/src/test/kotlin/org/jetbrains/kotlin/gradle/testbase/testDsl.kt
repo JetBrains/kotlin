@@ -471,6 +471,7 @@ private fun TestProject.ensureKotlinCompilerArgumentsPluginAppliedCorrectly(buil
     }
 }
 
+
 fun TestProject.enableLocalBuildCache(
     buildCacheLocation: Path,
 ) {
@@ -953,9 +954,12 @@ val konanDir
             ?: error("Please specify a shared konan directory using \"${konanDataDirForIntegrationTests}\" system property")
 
 /**
- * On changing test kit dir location update related location in 'cleanTestKitCache' task.
+ * TestKit home, configured by the `kotlin.test.gradle.it.testKitDir` Gradle property in the build script.
  */
-internal val testKitDir: Path get() = Path("./build/testKitCache")
+internal val testKitDir: Path
+    get() = System.getProperty("kotlin.test.gradle.it.testKitDir").orEmpty()
+        .ifBlank { "./build/testKitCache" }
+        .let { Path(it) }
 
 /**
  * Use this directory to store some cross-test information, such as [BuildOptions.customKotlinDaemonRunFilesDirectory]
