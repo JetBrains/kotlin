@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.documentation.*
 import org.jetbrains.kotlin.documentation.analyzer.internal.visitElementIds
 import org.jetbrains.kotlin.test.services.JUnit5Assertions
 import java.io.File
-import kotlin.text.ifEmpty
 
 /** Shared golden-file assertions for the golden test suites. */
 abstract class AbstractKdmGoldenTest {
@@ -232,8 +231,8 @@ private fun typeParameters(parameters: List<KdTypeParameter>): String =
                 bounds.singleOrNull()?.let { " : ${it.render()}" }.orEmpty()
     }
 
-private fun receiver(parameter: KdExtensionReceiverParameter?): String =
-    parameter?.let { "${it.type.render()}." }.orEmpty()
+private fun receiver(receiver: KdExtensionReceiver?): String =
+    receiver?.let { "${it.type.render()}." }.orEmpty()
 
 private fun valueParameter(parameter: KdValueParameter): String {
     val defaultValue = when (val expression = parameter.defaultValueExpression) {
@@ -324,7 +323,7 @@ internal fun StringBuilder.appendSignature(
             append("fun ")
             val parameters = typeParameters(element.typeParameters)
             if (parameters.isNotEmpty()) append(parameters).append(' ')
-            append(receiver(element.extensionReceiverParameter)).append(element.name)
+            append(receiver(element.extensionReceiver)).append(element.name)
             append(element.valueParameters.joinToString(", ", "(", ")", transform = ::valueParameter))
             append(": ").append(element.returnType.render())
         }
@@ -341,7 +340,7 @@ internal fun StringBuilder.appendSignature(
             append(if (element.isMutable) "var " else "val ")
             val parameters = typeParameters(element.typeParameters)
             if (parameters.isNotEmpty()) append(parameters).append(' ')
-            append(receiver(element.extensionReceiverParameter)).append(element.name)
+            append(receiver(element.extensionReceiver)).append(element.name)
             append(": ").append(element.type.render())
             element.constExpression?.let { append(" = ").append(requireNotNull(it.expression).text) }
         }
