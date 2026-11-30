@@ -1,0 +1,38 @@
+lateinit val valToLateinitVal: String
+val lateinitValToVal: String = "v2"
+var lateinitValToVar: String = "v2"
+lateinit var lateinitValToLateinitVar: String
+lateinit val lateinitVarToLateinitVal: String
+lateinit val varToLateinitVal: String
+
+class Container {
+    lateinit val valToLateinitVal: String
+    val lateinitValToVal: String = "v2"
+    var lateinitValToVar: String = "v2"
+    lateinit var lateinitValToLateinitVar: String
+    lateinit val lateinitVarToLateinitVal: String
+    lateinit val varToLateinitVal: String
+}
+
+open class OpenValToLateinitVal {
+    open lateinit val value: String
+
+    fun read(): String = value
+
+    fun assign(newValue: String) {
+        value = newValue
+    }
+}
+
+open class OpenLateinitValToVal {
+    open val value: String
+        get() = "OpenLateinitValToVal.v2"
+
+    fun read(): String = value
+}
+
+open class OpenLateinitValToVar {
+    open var value: String = "OpenLateinitValToVar.v2"
+
+    fun read(): String = value
+}
