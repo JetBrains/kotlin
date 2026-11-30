@@ -10,6 +10,7 @@ import com.intellij.ide.highlighter.JavaFileType
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.name.FqName
@@ -25,6 +26,7 @@ import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
 abstract class AbstractJavaModuleResolver(
     private val moduleGraph: JavaModuleGraph,
     private val systemModules: List<JavaModule.Explicit>,
+    protected val rootRegistry: JavaRootRegistry,
     private val access: JavaModuleAccess = JavaModuleAccess.EMPTY,
 ) : JavaModuleResolver {
     protected abstract fun findSourceModule(file: VirtualFile): JavaModule?
@@ -53,7 +55,7 @@ abstract class AbstractJavaModuleResolver(
         file.fileSystem.protocol == StandardFileSystems.JRT_PROTOCOL || file.extension == "sig"
 
     protected operator fun JavaModule.contains(file: VirtualFile): Boolean =
-        moduleRoots.any { (val root = file, val isBinary) -> isBinary && VfsUtilCore.isAncestor(root, file, false) }
+        moduleRoots.any { root -> root.isBinary && VfsUtilCore.isAncestor(rootRegistry.virtualFile(root), file, false) }
 
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?,

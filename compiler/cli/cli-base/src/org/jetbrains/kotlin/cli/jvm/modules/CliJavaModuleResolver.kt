@@ -19,6 +19,7 @@ package org.jetbrains.kotlin.cli.jvm.modules
 import com.intellij.ide.highlighter.JavaFileType
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
@@ -36,15 +37,16 @@ class CliJavaModuleResolver(
     private val userModules: List<JavaModule>,
     systemModules: List<JavaModule.Explicit>,
     private val classpathFinder: JvmIndexKotlinClassFinder,
+    rootRegistry: JavaRootRegistry,
     access: JavaModuleAccess = JavaModuleAccess.EMPTY,
-) : AbstractJavaModuleResolver(moduleGraph, systemModules, access) {
+) : AbstractJavaModuleResolver(moduleGraph, systemModules, rootRegistry, access) {
 
     // JDK modules by their roots given with -Xpatch-module, which are the roots outside the runtime image and ct.sym. Like javac, the
     // classes in such a root are members of the JDK module, even when the root is also a user module.
     private val systemModulesByPatchRoot: Map<JvmClasspathRootId, JavaModule.Explicit> = buildMap {
         for (module in systemModules) {
             for (root in module.moduleRoots) {
-                if (!root.isBinarySignature && root.file.fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
+                if (!root.isBinarySignature && rootRegistry.virtualFile(root).fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
                     putIfAbsent(root.id, module)
                 }
             }
@@ -64,7 +66,7 @@ class CliJavaModuleResolver(
             for (root in module.moduleRoots) {
                 val systemModuleName = systemModuleNames[root.id] ?: continue
                 check(systemModuleName == module.name) {
-                    "The classpath root ${root.file} belongs to the system module $systemModuleName and the user module ${module.name}"
+                    "The classpath root ${root.id.id} belongs to the system module $systemModuleName and the user module ${module.name}"
                 }
             }
         }

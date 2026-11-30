@@ -56,7 +56,7 @@ class KotlinCoreEnvironment private constructor(
 
         val jdkHome = configuration.jdkHome
         val releaseTarget = configuration.jdkRelease
-        val javaModuleFinder = CliJavaModuleFinder(jdkHome, configuration, javaFileManager, releaseTarget)
+        val javaModuleFinder = CliJavaModuleFinder(jdkHome, configuration, javaFileManager, releaseTarget, classpathIndexes.rootRegistry)
 
         val outputDirectory = configuration.modules.singleOrNull()?.getOutputDirectory() ?: configuration.outputDirectory?.absolutePath
         val contentRoots = configuration.contentRoots
@@ -71,6 +71,7 @@ class KotlinCoreEnvironment private constructor(
             javaFileManager::findClassOnClasspath,
             jdkRelease = releaseTarget,
             hasKotlinSources = contentRoots.any { it is KotlinSourceRoot },
+            rootRegistry = classpathIndexes.rootRegistry,
             rootEntries = classpathIndexes.rootEntryFactory,
         )
 
@@ -85,7 +86,7 @@ class KotlinCoreEnvironment private constructor(
         javaFileManager.initialize(
             classpathIndexes.javaFileManagerIndex,
             packagePartProviders,
-            SingleJavaFileRootsIndex(singleJavaFileRoots),
+            SingleJavaFileRootsIndex(singleJavaFileRoots, classpathIndexes.rootRegistry),
             configuration.usePsiClassFilesReading,
             javaModuleFinder,
             perfManager,
@@ -103,6 +104,7 @@ class KotlinCoreEnvironment private constructor(
             CliJavaModuleResolver(
                 classpathRootsResolver.javaModuleGraph, javaModules, javaModuleFinder.systemModules.toList(),
                 fileFinderFactory.create(JvmClasspath.ProjectLibraries()),
+                classpathIndexes.rootRegistry,
                 classpathRootsResolver.javaModuleAccess,
             )
         )
@@ -131,11 +133,11 @@ class KotlinCoreEnvironment private constructor(
      * system; see `VfsBasedProjectEnvironment.registerIndexedClasspathRoots`.
      */
     val indexedClasspathRoots: List<VirtualFile>
-        get() = classpathIndexes.javaFileManagerIndex.indexedRoots.map { it.file }.toList()
+        get() = classpathIndexes.javaFileManagerIndex.indexedRoots.map(classpathIndexes.rootRegistry::virtualFile).toList()
 
     private fun updateClasspathFromRootsIndex(index: JvmDependenciesIndex) {
         index.indexedRoots.forEach {
-            projectEnvironment.addSourcesToClasspath(it.file)
+            projectEnvironment.addSourcesToClasspath(classpathIndexes.rootRegistry.virtualFile(it))
         }
     }
 
@@ -159,7 +161,7 @@ class KotlinCoreEnvironment private constructor(
 
         configuration.addAll(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots - configuration.contentRoots)
 
-        return newIndex.indexedRoots.map { (file) ->
+        return newIndex.indexedRoots.map(classpathIndexes.rootRegistry::virtualFile).map { file ->
             VfsUtilCore.virtualToIoFile(VfsUtilCore.getVirtualFileForJar(file) ?: file)
         }.toList()
     }

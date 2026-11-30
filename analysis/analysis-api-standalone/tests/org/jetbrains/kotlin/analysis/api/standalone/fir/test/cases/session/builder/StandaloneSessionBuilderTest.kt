@@ -43,6 +43,7 @@ import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -743,11 +744,13 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
                 )
             }
         }
+        val rootRegistry = JavaRootRegistry()
         val javaModuleFinder = CliJavaModuleFinder(
             Paths.get(System.getProperty("java.home")).toFile(),
             CompilerConfiguration.create(),
             javaFileManager = null,
             jdkRelease = null,
+            rootRegistry,
         )
         val checker = StandaloneJavaModuleResolver(
             JavaModuleGraph(javaModuleFinder, LockBasedStorageManager("StandaloneJavaModuleResolverTest")),
@@ -755,6 +758,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             session.project.getService(KotlinProjectStructureProvider::class.java) as KotlinStaticProjectStructureProvider,
             session.project,
             VirtualFileFinderFactory.getInstance(session.project) as CliVirtualFileFinderFactory,
+            rootRegistry,
         )
         val dependencyFile = session.modulesWithFiles.getValue(dependency).single { it.name == "Dependency.java" }
         val sourceBFile = session.modulesWithFiles.getValue(sourceB).single()

@@ -68,6 +68,7 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.jvm.compiler.*
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesDynamicCompoundIndex
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
@@ -242,11 +243,12 @@ object StandaloneProjectFactory {
         val project = environment.project
         val sourceFiles = projectStructureProvider.allSourceFiles
         val javaFileManager = project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
-        val javaFileManagerModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager)
+        val rootRegistry = JavaRootRegistry()
+        val javaFileManagerModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager, rootRegistry)
 
-        val allSourceFileRoots = sourceFiles.map { JavaRoot(it.virtualFile, JavaRoot.RootType.SOURCE) }
+        val allSourceFileRoots = sourceFiles.map { rootRegistry.javaRoot(it.virtualFile, JavaRoot.RootType.SOURCE) }
         val jdkRoots = getDefaultJdkModuleRoots(javaFileManagerModuleFinder)
-        val libraryRoots = getAllBinaryRoots(modules, environment.environment)
+        val libraryRoots = getAllBinaryRoots(modules, environment.environment, rootRegistry)
 
         val rootsWithSingleJavaFileRoots = buildList {
             addAll(libraryRoots)
@@ -255,7 +257,10 @@ object StandaloneProjectFactory {
         }
 
         val [roots, singleJavaFileRoots] =
-            rootsWithSingleJavaFileRoots.partition { (file) -> file.isDirectory || file.extension != JavaFileType.DEFAULT_EXTENSION }
+            rootsWithSingleJavaFileRoots.partition { root ->
+                val file = rootRegistry.virtualFile(root)
+                file.isDirectory || file.extension != JavaFileType.DEFAULT_EXTENSION
+            }
 
         val corePackageIndex = project.getService(PackageIndex::class.java) as CorePackageIndex
 
@@ -265,9 +270,10 @@ object StandaloneProjectFactory {
          * with a scope. See [org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex.findClassFiles] for a more detailed explanation.
          */
         val rootsIndex = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = false).apply {
-            addIndex(KotlinStandaloneJvmDependenciesIndex(roots))
+            addIndex(KotlinStandaloneJvmDependenciesIndex(roots, rootRegistry.vfsEntries))
             indexedRoots.forEach { javaRoot ->
-                if (javaRoot.file.isDirectory) {
+                val rootFile = rootRegistry.virtualFile(javaRoot)
+                if (rootFile.isDirectory) {
                     if (javaRoot.type == JavaRoot.RootType.SOURCE) {
                         // NB: [JavaCoreProjectEnvironment#addSourcesToClasspath] calls:
                         //   1) [CoreJavaFileManager#addToClasspath], which is used to look up Java roots;
@@ -277,10 +283,10 @@ object StandaloneProjectFactory {
                         //   1) create [PsiPackage] as a package resolution result; and
                         //   2) find directories by package name.
                         // With both supports, annotations defined in package-info.java can be properly propagated.
-                        javaFileManager.addToClasspath(javaRoot.file)
-                        corePackageIndex.addToClasspath(javaRoot.file)
+                        javaFileManager.addToClasspath(rootFile)
+                        corePackageIndex.addToClasspath(rootFile)
                     } else {
-                        environment.addSourcesToClasspath(javaRoot.file)
+                        environment.addSourcesToClasspath(rootFile)
                     }
                 }
             }
@@ -289,10 +295,10 @@ object StandaloneProjectFactory {
         javaFileManager.initialize(
             rootsIndex,
             listOf(
-                createPackagePartsProvider(libraryRoots + jdkRoots, languageVersionSettings)
+                createPackagePartsProvider(libraryRoots + jdkRoots, rootRegistry, languageVersionSettings)
                     .invoke(ProjectScope.getLibrariesScope(project))
             ),
-            SingleJavaFileRootsIndex(singleJavaFileRoots),
+            SingleJavaFileRootsIndex(singleJavaFileRoots, rootRegistry),
             usePsiClassFilesReading = true,
             javaModuleFinder = javaFileManagerModuleFinder,
             perfManager = null, // Don't care about pure compiler performance in Analysis API
@@ -306,7 +312,7 @@ object StandaloneProjectFactory {
         // The resolver registers source modules lazily. Sharing its finder with the Java file manager would make `findModules`
         // order-dependent. A separate finder keeps lookup stable, but Java PSI cannot resolve source modules in Standalone. Supporting
         // that requires eager registration in a shared finder.
-        val resolverJavaModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager)
+        val resolverJavaModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager, rootRegistry)
         val resolverJavaModuleGraph = JavaModuleGraph(resolverJavaModuleFinder, LockBasedStorageManager("StandaloneJavaModuleGraph"))
 
         // To implement the platform components required by the Analysis API for its own implementation of `JavaModuleResolver`, we use a
@@ -322,6 +328,7 @@ object StandaloneProjectFactory {
             projectStructureProvider,
             project,
             fileFinderFactory,
+            rootRegistry,
         )
         project.registerService(
             KotlinJavaModuleAccessibilityChecker::class.java,
@@ -338,20 +345,23 @@ object StandaloneProjectFactory {
         jdkHome: Path?,
     ): List<Path> {
         val javaFileManager = project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
-        val javaModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager)
+        val rootRegistry = JavaRootRegistry()
+        val javaModuleFinder = createJavaModuleFinder(jdkHome, javaFileManager, rootRegistry)
 
         val javaRoots = getDefaultJdkModuleRoots(javaModuleFinder)
-        return javaRoots.map { getBinaryPath(it.file) }
+        return javaRoots.map { getBinaryPath(rootRegistry.virtualFile(it)) }
     }
 
     private fun createJavaModuleFinder(
         jdkHome: Path?,
-        javaFileManager: KotlinCliJavaFileManagerImpl
+        javaFileManager: KotlinCliJavaFileManagerImpl,
+        rootRegistry: JavaRootRegistry,
     ): CliJavaModuleFinder = CliJavaModuleFinder(
         jdkHome?.toFile(),
         createStubConfigurationForReporting(),
         javaFileManager,
-        jdkRelease = null
+        jdkRelease = null,
+        rootRegistry,
     )
 
     /**
@@ -401,18 +411,32 @@ object StandaloneProjectFactory {
         }
     }
 
-    fun getAllBinaryRoots(modules: List<KaModule>, environment: CoreApplicationEnvironment): List<JavaRoot> {
+    /** The binary roots of [modules] and their dependencies, registered in [rootRegistry]. */
+    fun getAllBinaryRoots(
+        modules: List<KaModule>,
+        environment: CoreApplicationEnvironment,
+        rootRegistry: JavaRootRegistry,
+    ): List<JavaRoot> {
         return buildList {
             for (module in withAllTransitiveDependencies(modules)) {
                 val roots = when (module) {
-                    is KaLibraryModule -> module.getJavaRoots(environment)
-                    is KaLibrarySourceModule -> module.binaryLibrary.getJavaRoots(environment)
+                    is KaLibraryModule -> module.getJavaRoots(environment, rootRegistry)
+                    is KaLibrarySourceModule -> module.binaryLibrary.getJavaRoots(environment, rootRegistry)
                     else -> emptyList()
                 }
 
                 addAll(roots)
             }
         }
+    }
+
+    /** The [VirtualFile]s of the binary roots of [modules] and their dependencies. */
+    fun getAllBinaryRootFiles(
+        modules: List<KaModule>,
+        environment: CoreApplicationEnvironment,
+    ): List<VirtualFile> {
+        val rootRegistry = JavaRootRegistry()
+        return getAllBinaryRoots(modules, environment, rootRegistry).map(rootRegistry::virtualFile)
     }
 
     fun createLibraryModuleSearchScope(
@@ -503,10 +527,10 @@ object StandaloneProjectFactory {
         }
     }
 
-    private fun KaLibraryModule.getJavaRoots(environment: CoreApplicationEnvironment): List<JavaRoot> {
+    private fun KaLibraryModule.getJavaRoots(environment: CoreApplicationEnvironment, rootRegistry: JavaRootRegistry): List<JavaRoot> {
         val binaryRootsAsVirtualFiles = getVirtualFilesForLibraryRoots(binaryRoots, environment) + binaryVirtualFiles
         return binaryRootsAsVirtualFiles.map { root ->
-            JavaRoot(root, JavaRoot.RootType.BINARY)
+            rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
         }
     }
 
@@ -551,9 +575,10 @@ object StandaloneProjectFactory {
 
     fun createPackagePartsProvider(
         libraryRoots: List<JavaRoot>,
+        rootRegistry: JavaRootRegistry,
         languageVersionSettings: LanguageVersionSettings = latestLanguageVersionSettings,
     ): (GlobalSearchScope) -> JvmPackagePartProvider = { scope ->
-        JvmPackagePartProvider(languageVersionSettings) { it in scope }.apply {
+        JvmPackagePartProvider(languageVersionSettings, rootRegistry) { it in scope }.apply {
             addRoots(libraryRoots, createStubConfigurationForReporting())
         }
     }

@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRootBase
 import org.jetbrains.kotlin.cli.jvm.config.JvmContentRootBase
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
@@ -74,6 +75,7 @@ class ClasspathRootsResolver(
     private val findClassOnClasspath: ClassIdToJavaClass,
     private val jdkRelease: Int?,
     hasKotlinSources: Boolean,
+    private val rootRegistry: JavaRootRegistry,
     private val rootEntries: JvmRootEntryFactory,
 ) {
     val javaModuleGraph = JavaModuleGraph(javaModuleFinder, LockBasedStorageManager.NO_LOCKS)
@@ -100,7 +102,7 @@ class ClasspathRootsResolver(
     private var hasConvertedRoots = false
 
     private val javaModuleOptionsResolver = JavaModuleOptionsResolver(
-        configuration, javaModuleFinder, contentRootToVirtualFile, jdkRelease, reportError = { reportError(it) },
+        configuration, javaModuleFinder, contentRootToVirtualFile, rootRegistry, jdkRelease, reportError = { reportError(it) },
         reportWarning = { reportWarning(it) },
     )
 
@@ -165,7 +167,7 @@ class ClasspathRootsResolver(
             if (modularRoot != null) {
                 modules += modularRoot
             } else {
-                result += JavaRoot(root, JavaRoot.RootType.SOURCE, packagePrefix?.let { prefix ->
+                result += rootRegistry.javaRoot(root, JavaRoot.RootType.SOURCE, packagePrefix?.let { prefix ->
                     if (isValidJavaFqName(prefix)) FqName(prefix)
                     else null.also {
                         reportWarning("Invalid package prefix name is ignored: $prefix")
@@ -182,7 +184,7 @@ class ClasspathRootsResolver(
             } else null
 
         for (root in jvmClasspathRoots) {
-            result += JavaRoot(root, JavaRoot.RootType.BINARY)
+            result += rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
         }
 
         val outputDirectoryAddedAsPartOfModule =
@@ -203,7 +205,7 @@ class ClasspathRootsResolver(
         } else {
             //TODO: see also `addJvmSdkRoots` usages, some refactoring is required with moving such logic into one place
             javaModuleFinder.nonModuleRoot?.let { nonModuleRoot ->
-                result += JavaRoot(nonModuleRoot.file, JavaRoot.RootType.BINARY_SIG, id = nonModuleRoot.id)
+                result += JavaRoot(nonModuleRoot.id, JavaRoot.RootType.BINARY_SIG)
             }
         }
 
@@ -213,10 +215,10 @@ class ClasspathRootsResolver(
 
     /** Whatever the type of the root: a host may pass a Java file as a [VirtualJvmClasspathRoot], which is a binary root. */
     private fun isSingleJavaFileRoot(root: JavaRoot): Boolean =
-        root.file.let { file -> !file.isDirectory && file.extension == JavaFileType.DEFAULT_EXTENSION }
+        rootRegistry.virtualFile(root).let { file -> !file.isDirectory && file.extension == JavaFileType.DEFAULT_EXTENSION }
 
     private fun findSourceModuleInfo(root: VirtualFile): Pair<VirtualFile, JavaModuleInfo>? {
-        val javaRoot = JavaRoot(root, JavaRoot.RootType.SOURCE)
+        val javaRoot = rootRegistry.javaRoot(root, JavaRoot.RootType.SOURCE)
         val rootEntry = rootEntries.createRootEntry(javaRoot)
         val moduleInfoEntry =
             when {
@@ -250,17 +252,17 @@ class ClasspathRootsResolver(
 
     private fun modularSourceRoot(root: VirtualFile, outputDirectoryRoot: VirtualFile?): JavaModule.Explicit? {
         val [moduleInfoFile, moduleInfo] = findSourceModuleInfo(root) ?: return null
-        val sourceRoot = JavaModule.Root(root, isBinary = false)
+        val sourceRoot = rootRegistry.moduleRoot(root, isBinary = false)
         val roots =
             if (outputDirectoryRoot != null)
-                listOf(sourceRoot, JavaModule.Root(outputDirectoryRoot, isBinary = true))
+                listOf(sourceRoot, rootRegistry.moduleRoot(outputDirectoryRoot, isBinary = true))
             else listOf(sourceRoot)
         return JavaModule.Explicit(moduleInfo, roots, moduleInfoFile)
     }
 
     private fun modularBinaryRoot(modulePathRoot: ModulePathRoot): JavaModule? {
         val [root, contentRoot, isJar] = modulePathRoot
-        val javaRoot = JavaRoot(root, JavaRoot.RootType.BINARY)
+        val javaRoot = rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
         val rootEntry = rootEntries.createRootEntry(javaRoot)
         val metaInf by lazy(NONE) { rootEntry.findChild(META_INF) }
         val manifest = lazy(NONE) { readManifestAttributes(metaInf, javaRoot) }
@@ -278,12 +280,12 @@ class ClasspathRootsResolver(
             val moduleInfoFile = root.findFileByRelativePath(moduleInfoEntry.relativePath) ?: return null
             val moduleInfo =
                 readJavaModuleInfo(moduleInfoEntry.entry.toHandle(javaRoot), findClassOnClasspathAfterRoots) ?: return null
-            return JavaModule.Explicit(moduleInfo, listOf(JavaModule.Root(root, isBinary = true)), moduleInfoFile)
+            return JavaModule.Explicit(moduleInfo, listOf(rootRegistry.moduleRoot(root, isBinary = true)), moduleInfoFile)
         }
 
         // Only .jar files can be automatic modules
         if (isJar) {
-            val moduleRoot = listOf(JavaModule.Root(root, isBinary = true))
+            val moduleRoot = listOf(rootRegistry.moduleRoot(root, isBinary = true))
 
             val automaticModuleName = manifest.value?.getValue(AUTOMATIC_MODULE_NAME)
             if (automaticModuleName != null) {
@@ -347,7 +349,7 @@ class ClasspathRootsResolver(
                 javaModuleFinder.addUserModule(module)
             } else if (module.moduleRoots != existing.moduleRoots) {
                 fun JavaModule.getRootFile() =
-                    moduleRoots.firstOrNull()?.file?.let { VfsUtilCore.getVirtualFileForJar(it) ?: it }
+                    moduleRoots.firstOrNull()?.let(rootRegistry::virtualFile)?.let { VfsUtilCore.getVirtualFileForJar(it) ?: it }
 
                 val thisFile = module.getRootFile()
                 val existingFile = existing.getRootFile()
@@ -360,7 +362,7 @@ class ClasspathRootsResolver(
         }
         val sourceModule = sourceModules.singleOrNull() ?: patchedSourceModuleName?.let { moduleName ->
             // Classes compiled earlier from the sources are in the output directory, which incremental compilation puts on the classpath.
-            val outputDirectoryModuleRoot = outputDirectoryRoot?.let { JavaModule.Root(it, isBinary = true) }
+            val outputDirectoryModuleRoot = outputDirectoryRoot?.let { rootRegistry.moduleRoot(it, isBinary = true) }
             // As for any patched module, the patch paths are binary roots, so the classes in them are members of the module. The sources
             // in them are members because the module is the source module, see CliJavaModuleResolver.findJavaModule.
             val roots = javaModuleOptionsResolver.patchRoots(moduleName) + listOfNotNull(outputDirectoryModuleRoot)
@@ -407,8 +409,9 @@ class ClasspathRootsResolver(
         if (!hasConvertedRoots) {
             // Modules read only from classpath roots that are also added to the module path. A module of the same name given with the
             // module path is added first, so the root from the classpath is ignored.
+            val rootIdsFromClasspath = rootsFromClasspath.mapTo(hashSetOf()) { it.asJvmClasspathRootId() }
             val modulesFromClasspath = modules.mapTo(hashSetOf(), JavaModule::name).filterTo(hashSetOf()) { name ->
-                javaModuleFinder.findUnpatchedModule(name)?.moduleRoots.orEmpty().any { it.file in rootsFromClasspath }
+                javaModuleFinder.findUnpatchedModule(name)?.moduleRoots.orEmpty().any { it.id in rootIdsFromClasspath }
             }
             javaModuleAccess = javaModuleOptionsResolver.resolve(allDependencies, modulesFromClasspath, patchedSourceModuleName)
         }
@@ -424,13 +427,13 @@ class ClasspathRootsResolver(
         log("Loading modules: $allDependencies")
 
         // Like javac, the classes in a patch path replace those of the module, also when the module is given with the classpath too.
-        val patchRootFiles = javaModuleOptionsResolver.patchRootFiles
+        val patchRootIds = javaModuleOptionsResolver.patchRootIds
         for (moduleName in allDependencies) {
             val module = javaModuleFinder.findModule(moduleName)
             if (module == null) {
                 reportError("Module $moduleName cannot be found in the module graph")
             } else {
-                val [patched, unpatched] = module.getJavaModuleRoots().partition { it.file in patchRootFiles }
+                val [patched, unpatched] = module.getJavaModuleRoots().partition { it.id in patchRootIds }
                 result.addAll(0, patched)
                 result.addAll(unpatched)
             }
