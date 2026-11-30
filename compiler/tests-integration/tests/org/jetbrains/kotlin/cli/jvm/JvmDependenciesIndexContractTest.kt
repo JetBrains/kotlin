@@ -647,7 +647,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
 
     @Test
     fun handleOfDirectoryEntryKnowsItsRootAndSiblings() {
-        val sub = dir("cp/out/sub", "p/A\$B.class", "p/A\$1.class", content = mapOf("p/A.class" to byteArrayOf(42)))
+        val sub = dir("cp/out/sub", "p/A\$B.class", "p/A\$1.class", "p/A\$sub/C.class", content = mapOf("p/A.class" to byteArrayOf(42)))
         val index = createIndex(listOf(sub.dirRoot()))
         val a = index.findClassFiles(classId("p/A"), CLASS).single()
         assertEquals(JvmClasspathRootId.of(sub), a.rootId)
@@ -660,6 +660,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
         assertEquals(a.rootId, nested.rootId)
         assertEquals("A\$1", checkNotNull(a.sibling("A\$1.class")) { "a literal `\$` is kept in the name" }.nameWithoutExtension)
         assertNull(a.sibling("Missing.class"))
+        assertNull(a.sibling("A\$sub"), "a directory is not a sibling file")
 
         assertTrue(a.isAcceptedBy(sub), "root equal to the classpath root")
         assertTrue(a.isAcceptedBy(tempDir.resolve("cp/out")), "directory root under a classpath directory")
@@ -670,7 +671,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
 
     @Test
     fun handleOfJarEntryKnowsItsRootAndSiblings() {
-        val lib = jar("cp/lib.jar", "p/B.class", content = mapOf("p/A.class" to byteArrayOf(1, 2)))
+        val lib = jar("cp/lib.jar", "p/B.class", "p/A\$sub/C.class", content = mapOf("p/A.class" to byteArrayOf(1, 2)))
         val index = createIndex(listOf(lib.jarRoot()))
         val a = index.findClassFiles(classId("p/A"), CLASS).single()
         assertEquals(lib.pathForVfs() + JAR_SEPARATOR + "p/A.class", a.pathForDiagnostics)
@@ -679,6 +680,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
         assertArrayEquals(byteArrayOf(1, 2), a.readBytes())
         assertEquals(a.rootId, checkNotNull(a.sibling("B.class")).rootId)
         assertNull(a.sibling("C.class"))
+        assertNull(a.sibling("A\$sub"), "a directory is not a sibling file")
 
         assertTrue(a.isAcceptedBy(lib), "jar root equal to the classpath root")
         assertFalse(a.isAcceptedBy(tempDir.resolve("cp")), "jar inside a classpath directory")
