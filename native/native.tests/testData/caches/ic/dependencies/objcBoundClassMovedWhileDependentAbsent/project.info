@@ -3,7 +3,7 @@
 // (Uses the Objective-C binding machinery; verified on macOS arm64.)
 
 // Leave-and-return staleness with the ObjC adapter replay in the loop, sibling of the open
-// corpus cases dependencies/dependentLibraryLeavesAndReturns (inline-body change) and
+// corpus cases dependencies/dependentLibraryLeavesAndReturns (superclass vtable change) and
 // dependencies/propertyTypeChangedWhileDependentAbsent (renamed getter symbol).
 //
 // x.kt binds y.Bound to an ObjC name; y.kt binds its own Local, so replaying y's adapter at
