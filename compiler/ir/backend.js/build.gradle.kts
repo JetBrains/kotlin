@@ -27,8 +27,6 @@ dependencies {
     // TODO(KT-79631): Remove these dependencies when we rewrite TS export to Analysis API
     api(project(":js:typescript-export-model"))
     api(project(":js:typescript-printer"))
-
-    compileOnly(intellijCore())
 }
 
 optInToUnsafeDuringIrConstructionAPI()

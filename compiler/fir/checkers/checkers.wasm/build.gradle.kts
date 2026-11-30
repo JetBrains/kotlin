@@ -17,8 +17,6 @@ dependencies {
     implementation(project(":js:js.ast"))
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":compiler:psi:psi-api"))
-
-    compileOnly(intellijCore())
 }
 
 sourceSets {
