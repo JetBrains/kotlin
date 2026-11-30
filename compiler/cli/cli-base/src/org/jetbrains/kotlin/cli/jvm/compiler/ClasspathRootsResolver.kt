@@ -67,6 +67,7 @@ import java.util.jar.Manifest
 import kotlin.LazyThreadSafetyMode.NONE
 import kotlin.io.path.extension
 import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.name
 
 /**
  * @param locationToVirtualFile Finds the [VirtualFile] of a local or archive root on the first request for it.
@@ -246,6 +247,8 @@ class ClasspathRootsResolver(
     }
 
     private fun findSourceModuleInfo(root: JvmClasspathRootId): Pair<VirtualFile, JavaModuleInfo>? {
+        val location = rootRegistry.location(root)
+        if (location is JvmRootLocation.LocalFile && location.path.name != PsiJavaModule.MODULE_INFO_FILE) return null
         val javaRoot = JavaRoot(root, JavaRoot.RootType.SOURCE)
         val rootEntry = rootEntries.createRootEntry(javaRoot)
         val moduleInfoEntry =

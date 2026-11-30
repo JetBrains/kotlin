@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler
 
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.testFramework.LightVirtualFile
 import org.jetbrains.kotlin.cli.CliDiagnostics
@@ -154,6 +155,19 @@ class ClasspathRootsResolverRootIdsTest {
     }
 
     @Test
+    fun testSingleJavaSourceIsNotOpenedWhenRootsAreConverted(@TempDir tempDir: Path) {
+        val javaFile = tempDir.resolve("A.java").also { it.writeText("class A {}\n") }
+        val lookups = mutableListOf<JvmRootLocation>()
+        val rootRegistry = JavaRootRegistry()
+
+        val result = CompilerConfiguration.create().resolver(rootRegistry) { lookups += it; null }
+            .convertClasspathRoots(listOf(JavaSourceRoot(javaFile.toFile(), null)))
+
+        assertEquals(1, result.singleJavaFileRoots.size)
+        assertEquals(emptyList<JvmRootLocation>(), lookups)
+    }
+
+    @Test
     fun testNonExistentRootIsReportedAndSkipped(@TempDir tempDir: Path) {
         val missing = tempDir.resolve("missing").toFile()
         val configuration = CompilerConfiguration.create()
@@ -166,11 +180,14 @@ class ClasspathRootsResolverRootIdsTest {
         assertEquals(listOf("Classpath entry points to a non-existent location: $missing"), warnings)
     }
 
-    private fun CompilerConfiguration.resolver(rootRegistry: JavaRootRegistry): ClasspathRootsResolver =
+    private fun CompilerConfiguration.resolver(
+        rootRegistry: JavaRootRegistry,
+        locationToVirtualFile: (JvmRootLocation) -> VirtualFile? = { it.findVirtualFile(localFileSystem, jarFileSystem) },
+    ): ClasspathRootsResolver =
         ClasspathRootsResolver(
             this,
             additionalModules = emptyList(),
-            locationToVirtualFile = { it.findVirtualFile(localFileSystem, jarFileSystem) },
+            locationToVirtualFile = locationToVirtualFile,
             javaModuleFinder = CliJavaModuleFinder(jdkHome = null, this, javaFileManager = null, jdkRelease = 8, rootRegistry),
             requireStdlibModule = false,
             outputDirectory = null,
