@@ -182,6 +182,30 @@ public class FirStandaloneNormalAnalysisSourceModuleTypePointerConsistencyTestGe
   }
 
   @Test
+  @TestMetadata("functionTypeAliasAbbreviation.kt")
+  public void testFunctionTypeAliasAbbreviation() {
+    run("functionTypeAliasAbbreviation.kt");
+  }
+
+  @Test
+  @TestMetadata("functionTypeAliasAbbreviationGeneric.kt")
+  public void testFunctionTypeAliasAbbreviationGeneric() {
+    run("functionTypeAliasAbbreviationGeneric.kt");
+  }
+
+  @Test
+  @TestMetadata("functionTypeAliasAbbreviationGenericNullable.kt")
+  public void testFunctionTypeAliasAbbreviationGenericNullable() {
+    run("functionTypeAliasAbbreviationGenericNullable.kt");
+  }
+
+  @Test
+  @TestMetadata("functionTypeAliasAbbreviationNullable.kt")
+  public void testFunctionTypeAliasAbbreviationNullable() {
+    run("functionTypeAliasAbbreviationNullable.kt");
+  }
+
+  @Test
   @TestMetadata("functionTypeSuspend.kt")
   public void testFunctionTypeSuspend() {
     run("functionTypeSuspend.kt");

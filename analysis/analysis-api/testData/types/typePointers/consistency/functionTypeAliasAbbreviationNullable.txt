@@ -1,0 +1,24 @@
+Type has changed on restoration
+
+Before:
+
+KaUsualClassType:
+  abbreviation: null
+  annotations: []
+  classId: F
+  qualifiers: [
+    KaResolvedClassTypeQualifier:
+      name: F
+      symbol: KaTypeAliasSymbol(F)
+      typeArguments: []
+  ]
+  symbol: KaTypeAliasSymbol(F)
+  typeArguments: []
+  isMarkedNullable: true
+  isNullable: true
+  hasFlexibleNullability: false
+  isRaw: false
+
+After:
+
+Type pointer restoration failed
