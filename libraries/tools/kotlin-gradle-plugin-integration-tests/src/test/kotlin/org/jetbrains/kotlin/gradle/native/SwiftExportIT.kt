@@ -156,6 +156,16 @@ class SwiftExportIT : KGPBaseTest() {
                     ":iosArm64ReleaseBuildSPMPackage",
                     ":copyReleaseSPMIntermediates",
                 )
+
+                // KT-92174: without SwiftPM dependencies, SwiftPM import tasks don't run again
+                assertTasksAreNotInTaskGraph(":validateLocalSwiftPMDependencies")
+                assertTasksUpToDate(
+                    ":computeLocalPackageDependencyInputFiles",
+                    ":serializeSwiftPMDependenciesMetadataForLockFiles",
+                    ":fingerprintSyntheticPackage",
+                    ":fingerprintXcodebuildIphoneos",
+                    ":convertSyntheticImportProjectIntoDefFileIphoneos",
+                )
             }
         }
     }
