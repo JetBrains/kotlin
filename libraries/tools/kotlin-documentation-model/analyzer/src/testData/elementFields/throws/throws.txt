@@ -53,80 +53,8 @@ var accessors: String [sample//accessors/#/PointingToDeclaration/].throws:
 constructor() [sample/FirstException/FirstException/#/PointingToDeclaration/].throws:
 []
 
-KdInheritedMember [sample/FirstException/initCause/#java.lang.Throwable/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/printStackTrace/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/printStackTrace/#java.io.PrintStream/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/printStackTrace/#java.io.PrintWriter/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/fillInStackTrace/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/addSuppressed/#java.lang.Throwable/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/message/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/cause/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/localizedMessage/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/suppressed/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/FirstException/stackTrace/#/PointingToDeclaration/].throws:
-null
-
-class FirstException [sample/FirstException///PointingToDeclaration/].throws:
-null
-
 constructor() [sample/SecondException/SecondException/#/PointingToDeclaration/].throws:
 []
-
-KdInheritedMember [sample/SecondException/initCause/#java.lang.Throwable/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/printStackTrace/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/printStackTrace/#java.io.PrintStream/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/printStackTrace/#java.io.PrintWriter/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/fillInStackTrace/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/addSuppressed/#java.lang.Throwable/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/message/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/cause/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/localizedMessage/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/suppressed/#/PointingToDeclaration/].throws:
-null
-
-KdInheritedMember [sample/SecondException/stackTrace/#/PointingToDeclaration/].throws:
-null
-
-class SecondException [sample/SecondException///PointingToDeclaration/].throws:
-null
 
 constructor() [sample/Constructed/Constructed/#/PointingToDeclaration/].throws:
 [
@@ -134,9 +62,6 @@ constructor() [sample/Constructed/Constructed/#/PointingToDeclaration/].throws:
     "classLikeId": "sample/FirstException///PointingToDeclaration/"
   }
 ]
-
-class Constructed [sample/Constructed///PointingToDeclaration/].throws:
-null
 
 constructor() [sample/JavaDeclarations/JavaDeclarations/#/PointingToDeclaration/].throws:
 [
@@ -164,15 +89,6 @@ fun externalException(): Unit [sample/JavaDeclarations/externalException/#/Point
 
 fun plain(): Unit [sample/JavaDeclarations/plain/#/PointingToDeclaration/].throws:
 []
-
-class JavaDeclarations [sample/JavaDeclarations///PointingToDeclaration/].throws:
-null
-
-package sample [sample////PointingToDeclaration/].throws:
-null
-
-module throws [////PointingToDeclaration/].throws:
-null
 
 embeddedElements: fun initCause(cause: Throwable): Throwable [kotlin/Throwable/initCause/#java.lang.Throwable/PointingToDeclaration/].throws:
 []
@@ -222,62 +138,17 @@ embeddedElements: constructor(cause: Throwable) [java.lang/Exception/Exception/#
 embeddedElements: constructor(message: String, cause: Throwable, enableSuppression: Boolean, writableStackTrace: Boolean) [java.lang/Exception/Exception/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/].throws:
 []
 
-embeddedElements: KdInheritedMember [java.lang/Exception/initCause/#java.lang.Throwable/PointingToDeclaration/].throws:
-null
-
 embeddedElements: fun toString(): String [kotlin/Any/toString/#/PointingToDeclaration/].throws:
 []
-
-embeddedElements: KdInheritedMember [java.lang/Exception/toString/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/printStackTrace/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/printStackTrace/#java.io.PrintStream/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/printStackTrace/#java.io.PrintWriter/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/fillInStackTrace/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/addSuppressed/#java.lang.Throwable/PointingToDeclaration/].throws:
-null
 
 embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].throws:
 []
 
-embeddedElements: KdInheritedMember [java.lang/Exception/equals/#kotlin.Any?/PointingToDeclaration/].throws:
-null
-
 embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].throws:
 []
 
-embeddedElements: KdInheritedMember [java.lang/Exception/hashCode/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/message/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/cause/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/localizedMessage/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/suppressed/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.lang/Exception/stackTrace/#/PointingToDeclaration/].throws:
-null
-
 embeddedElements: val serialVersionUID: Long [java.lang/Exception/serialVersionUID/#/companion/PointingToDeclaration/].throws:
 []
-
-embeddedElements: class Exception [java.lang/Exception///PointingToDeclaration/].throws:
-null
 
 embeddedElements: constructor(message: String, cause: Throwable, enableSuppression: Boolean, writableStackTrace: Boolean) [kotlin/Throwable/Throwable/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/].throws:
 []
@@ -293,28 +164,4 @@ embeddedElements: constructor(cause: Throwable?) [kotlin/Throwable/Throwable/#ko
 
 embeddedElements: constructor() [kotlin/Throwable/Throwable/#/PointingToDeclaration/].throws:
 []
-
-embeddedElements: KdInheritedMember [kotlin/Throwable/toString/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [kotlin/Throwable/equals/#kotlin.Any?/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [kotlin/Throwable/hashCode/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: class Throwable [kotlin/Throwable///PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.io/Serializable/equals/#kotlin.Any?/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.io/Serializable/hashCode/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: KdInheritedMember [java.io/Serializable/toString/#/PointingToDeclaration/].throws:
-null
-
-embeddedElements: interface Serializable [java.io/Serializable///PointingToDeclaration/].throws:
-null
 

@@ -51,9 +51,3 @@ class IntroducedJava [sample/IntroducedJava///PointingToDeclaration/].since:
 typealias IntroducedAlias = String [sample/IntroducedAlias///PointingToDeclaration/].since:
 "release-four"
 
-package sample [sample////PointingToDeclaration/].since:
-null
-
-module since [////PointingToDeclaration/].since:
-null
-
