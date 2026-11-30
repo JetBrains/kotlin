@@ -97,7 +97,20 @@ abstract class FirSerializerExtensionBase(
             destination += annotation
         }
 
-        property.serializeAnnotations(proto, protocol.propertyAnnotation, proto::addAnnotation)
+        if (property.isLateinitValWithoutSetterDeclaration) {
+            val annotations = property.allRequiredAnnotations(session, additionalMetadataProvider)
+            annotations
+                .filter {
+                    it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER &&
+                            it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER
+                }
+                .serializeAnnotations(proto, protocol.propertyAnnotation, proto::addAnnotation)
+            annotations
+                .filter { it.useSiteTarget == AnnotationUseSiteTarget.PROPERTY_SETTER }
+                .serializeAnnotations(proto, protocol.propertySetterAnnotation, proto::addSetterAnnotation)
+        } else {
+            property.serializeAnnotations(proto, protocol.propertyAnnotation, proto::addAnnotation)
+        }
         fieldPropertyAnnotations.serializeAnnotations(
             proto,
             protocol.propertyBackingFieldAnnotation,

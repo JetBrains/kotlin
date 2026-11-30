@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.serialization
 
+import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.builtins.functions.isBuiltin
@@ -17,6 +18,7 @@ import org.jetbrains.kotlin.constant.ConstantValue
 import org.jetbrains.kotlin.constant.EnumValue
 import org.jetbrains.kotlin.constant.IntValue
 import org.jetbrains.kotlin.descriptors.*
+import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.comparators.FirCallableDeclarationComparator
@@ -493,7 +495,17 @@ class FirElementSerializer private constructor(
         var hasGetter = false
         var hasSetter = false
 
-        val hasAnnotations = property.nonSourceAnnotations(session).isNotEmpty()
+        val propertyAnnotations = property.nonSourceAnnotations(session).let { annotations ->
+            if (property.isLateinitValWithoutSetterDeclaration) {
+                annotations.filter {
+                    it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER &&
+                            it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER
+                }
+            } else {
+                annotations
+            }
+        }
+        val hasAnnotations = propertyAnnotations.isNotEmpty()
                 || property.backingField?.nonSourceAnnotations(session)?.isNotEmpty() == true
                 || extension.hasAdditionalAnnotations(property)
                 || property.backingField?.let { extension.hasAdditionalAnnotations(it) } == true
@@ -534,19 +546,22 @@ class FirElementSerializer private constructor(
         }
 
         val setter = property.setter ?: with(property) {
-            if (origin == FirDeclarationOrigin.Delegated && isVar) {
+            if (origin == FirDeclarationOrigin.Delegated && isVar || isLateinitValWithoutSetterDeclaration) {
                 // since we generate the default accessor on fir2ir anyway (Fir2IrDeclarationStorage.createIrProperty), we have to
-                // serialize it accordingly at least for delegates to fix issues like #KT-57373
+                // serialize it accordingly at least for delegates to fix issues like #KT-57373 and for `lateinit val` properties
                 // TODO: rewrite accordingly after fixing #KT-58233
                 FirDefaultPropertySetter(
-                    source = null,
+                    source = source?.fakeElement(KtFakeSourceElementKind.DefaultAccessor.Setter),
                     moduleData = moduleData,
                     origin = origin,
                     propertyTypeRef = returnTypeRef,
                     visibility = visibility,
                     propertySymbol = symbol,
                     modality = modality,
-                )
+                    parameterAnnotations = annotations.filter { it.useSiteTarget == AnnotationUseSiteTarget.SETTER_PARAMETER },
+                ).apply {
+                    replaceAnnotations(property.annotations.filter { it.useSiteTarget == AnnotationUseSiteTarget.PROPERTY_SETTER })
+                }
             } else null
         }
         if (setter != null) {
