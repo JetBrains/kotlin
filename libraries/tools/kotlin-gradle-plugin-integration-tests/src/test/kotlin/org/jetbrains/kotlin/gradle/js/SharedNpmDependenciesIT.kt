@@ -54,6 +54,8 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         versions.mocha.name to versions.mocha.version,
     )
 
+    private val nodeJsToolchainDownload = "-Pkotlin.js.nodeJsToolchainMode=download"
+
     @DisplayName("Shared npm projects contain a package.json per compilation of the declared JS and WasmJS projects")
     @GradleTest
     fun testSharedNpmProjectContent(gradleVersion: GradleVersion) {
@@ -232,9 +234,9 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                     kotlinMultiplatform.apply {
                         js { nodejs() }
                         sourceSets.getByName("jsMain").dependencies {
-                            implementation(npm("is-even", "1.0.0"))
+                            npm("is-even", "1.0.0")
                             if (project.hasProperty("addLeftPad")) {
-                                implementation(npm("left-pad", "1.3.0"))
+                                npm("left-pad", "1.3.0")
                             }
                         }
                     }
@@ -289,7 +291,7 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                     kotlinMultiplatform.apply {
                         js { nodejs() }
                         sourceSets.getByName("jsMain").dependencies {
-                            implementation(npm("is-even", "1.0.0"))
+                            npm("is-even", "1.0.0")
                         }
                         sourceSets.getByName("jsTest").dependencies {
                             implementation(project(":test-utils"))
@@ -305,7 +307,7 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                         js { nodejs() }
                         sourceSets.getByName("jsMain").dependencies {
                             implementation(project(":core"))
-                            implementation(npm("left-pad", "1.3.0"))
+                            npm("left-pad", "1.3.0")
                         }
                     }
                 }
@@ -366,7 +368,7 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                 project.applyMultiplatform {
                     js { nodejs() }
                     sourceSets.getByName("jsMain").dependencies {
-                        implementation(npm("published-klib-dep", "3.0.1"))
+                        npm("published-klib-dep", "3.0.1")
                     }
                 }
             }
@@ -434,13 +436,13 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                     wasmJs { nodejs() }
                     wasmWasi { wasmtime() }
                     sourceSets.getByName("jsMain").dependencies {
-                        implementation(npm("published-js-dep", "3.0.1"))
+                        npm("published-js-dep", "3.0.1")
                     }
                     sourceSets.getByName("wasmJsMain").dependencies {
-                        implementation(npm("published-wasm-js-dep", "3.0.2"))
+                        npm("published-wasm-js-dep", "3.0.2")
                     }
                     sourceSets.getByName("wasmWasiMain").dependencies {
-                        implementation(npm("published-wasm-wasi-dep", "3.0.3"))
+                        npm("published-wasm-wasi-dep", "3.0.3")
                     }
                 }
             }
@@ -536,10 +538,10 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                             browser()
                         }
                         sourceSets.getByName("firstMain").dependencies {
-                            implementation(npm("is-even", "1.0.0"))
+                            npm("is-even", "1.0.0")
                         }
                         sourceSets.getByName("secondMain").dependencies {
-                            implementation(npm("is-odd", "3.0.1"))
+                            npm("is-odd", "3.0.1")
                         }
                     }
                 }
@@ -600,6 +602,119 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                     name = "emptyKts-lib-b-second",
                     dependencies = secondDependencies,
                 )
+            }
+        }
+    }
+
+    @DisplayName("Shared npm projects install the npm dependencies of the declared JS and WasmJS projects")
+    @GradleTest
+    fun testSharedNpmProjectInstall(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            val installTasks = arrayOf(":kotlinInstallJsNpmDependencies", ":kotlinInstallWasmJsNpmDependencies")
+
+            build(":kotlinNpmInstall", nodeJsToolchainDownload) {
+                assertTasksExecuted(*installTasks)
+                for (platform in listOf("js", "wasmJs")) {
+                    val install = projectPath.resolve("build/$platform/shared-npm-install")
+                    assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
+                    assertEquals("emptyKts-lib-a", readPackageJson(install.resolve("node_modules/emptyKts-lib-a/package.json")).name)
+                    assertFileExists(install.resolve("package-lock.json"))
+                    assertFileNotExists(install.resolve("node_modules/left-pad"))
+                }
+            }
+
+            build(":kotlinNpmInstall", nodeJsToolchainDownload) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(*installTasks)
+            }
+
+            build(":kotlinNpmInstall", nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(*installTasks)
+                for (platform in listOf("js", "wasmJs")) {
+                    val install = projectPath.resolve("build/$platform/shared-npm-install")
+                    assertEquals("1.3.0", readPackageJson(install.resolve("node_modules/left-pad/package.json")).version)
+                }
+            }
+        }
+    }
+
+    @DisplayName("Shared npm projects are installed again when node_modules is deleted")
+    @GradleTest
+    fun testSharedNpmProjectReinstallsDeletedNodeModules(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            val installTask = ":kotlinInstallJsNpmDependencies"
+            val install = projectPath.resolve("build/js/shared-npm-install")
+
+            build(installTask, nodeJsToolchainDownload) {
+                assertTasksExecuted(installTask)
+            }
+
+            install.resolve("node_modules").toFile().deleteRecursively()
+
+            build(installTask, nodeJsToolchainDownload) {
+                assertTasksExecuted(installTask)
+                assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
+            }
+        }
+    }
+
+    @DisplayName("Installing a shared npm project with an unknown npm package fails")
+    @GradleTest
+    fun testSharedNpmProjectInstallFailsForUnknownPackage(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            buildAndFail(":kotlinInstallJsNpmDependencies", nodeJsToolchainDownload, "-PaddUnknownPackage=true") {
+                assertTasksFailed(":kotlinInstallJsNpmDependencies")
+            }
+        }
+    }
+
+    @DisplayName("Installing a shared npm project requires the Node.js toolchain")
+    @GradleTest
+    fun testSharedNpmProjectInstallRequiresNodeJsToolchain(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            buildAndFail(":kotlinInstallJsNpmDependencies") {
+                assertHasDiagnostic(KotlinToolingDiagnostics.SharedNpmProjectNodeJsToolchainDisabled)
+            }
+        }
+    }
+
+    /**
+     * Adds `:lib-a`, with the JS and WasmJS targets depending on `is-even`.
+     * The settings plugin applies the shared npm project to the root project, and `:lib-a` registers itself with it.
+     *
+     * `left-pad` is added with the `addLeftPad` Gradle property, and an npm package that does not exist with `addUnknownPackage`.
+     */
+    private fun TestProject.setupSharedNpmProjectForInstall() {
+        enableWebIsolatedProjectsSupportPreview()
+        applyKotlinEcosystemSettingsPlugin()
+        plugins {
+            kotlin("multiplatform").apply(false)
+        }
+
+        includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib-a") {
+            buildScriptInjection {
+                project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                kotlinMultiplatform.apply {
+                    js { nodejs() }
+                    wasmJs { nodejs() }
+                    sourceSets.getByName("commonMain").dependencies {
+                        npm("is-even", "1.0.0")
+                        if (project.hasProperty("addLeftPad")) {
+                            npm("left-pad", "1.3.0")
+                        }
+                        if (project.hasProperty("addUnknownPackage")) {
+                            npm("kotlin-shared-npm-project-unknown-package-kt-91655", "1.0.0")
+                        }
+                    }
+                }
             }
         }
     }

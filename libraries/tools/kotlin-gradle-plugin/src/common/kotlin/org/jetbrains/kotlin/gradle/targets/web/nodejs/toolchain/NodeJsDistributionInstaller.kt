@@ -76,7 +76,6 @@ internal class NodeJsDistributionInstaller(
             if (distributionPath.exists()) {
                 logger.info("'$distributionPath' is exist")
             }
-            //TODO should we clean the directory at some point?
 
             val tempDir = File("${distributionPath.path}$TEMP_DIR_SUFFIX")
 

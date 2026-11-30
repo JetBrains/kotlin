@@ -73,7 +73,7 @@ internal fun <P : NodeJsToolchainService.Parameters, T : NodeJsToolchainService<
     }
 }
 
-private fun registerIfAbsent(
+internal fun registerIfAbsent(
     project: Project,
 ): Provider<out NodeJsToolchainService<out NodeJsToolchainService.Parameters>> {
     project.gradle.sharedServices.registrations.findByName(nodeJsServiceName)?.let {
