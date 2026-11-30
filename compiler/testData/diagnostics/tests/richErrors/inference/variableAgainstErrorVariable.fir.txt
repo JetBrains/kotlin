@@ -1,0 +1,64 @@
+FILE: variableAgainstErrorVariable.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <E : R|kotlin/RichError|> bar(x: R|union(primary=kotlin/String, errors=E | E1)|): R|E| {
+        ^bar Null(null)!!
+    }
+    public final fun <E : R|kotlin/RichError|> barAndValue(x: R|union(primary=kotlin/String, errors=E | E1)|, y: R|E|): R|E| {
+        ^barAndValue Null(null)!!
+    }
+    public final fun <E : R|kotlin/RichError|> barAndConsumer(x: R|union(primary=kotlin/String, errors=E | E1)|, y: R|(E) -> kotlin/Unit|): R|E| {
+        ^barAndConsumer Null(null)!!
+    }
+    public final fun <U> id(x: R|U|): R|U| {
+        ^id R|<local>/x|
+    }
+    public final fun <M> materialize(): R|M| {
+        ^materialize Null(null)!!
+    }
+    public final fun testSingleArgument(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
+        lval a: R|kotlin/Nothing| = R|/bar|<R|kotlin/Nothing|>(R|/id|<R|kotlin/String|>(R|<local>/s|))
+        lval b: R|kotlin/Nothing| = R|/bar|<R|kotlin/Nothing|>(R|/id|<R|E1|>(R|<local>/e1|))
+        lval c: R|E2| = R|/bar|<R|E2|>(R|/id|<R|E2|>(R|<local>/e2|))
+        lval d: R|kotlin/Nothing| = R|/bar|<R|kotlin/Nothing|>(R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|))
+        lval f: R|E2| = R|/bar|<R|E2|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|))
+    }
+    public final fun testWithValue(e3: R|E3|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, u123: R|union(primary=kotlin/String, errors=E1 | E2 | E3)|): R|kotlin/Unit| {
+        lval a: R|E3| = R|/barAndValue|<R|E3|>(R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|), R|<local>/e3|)
+        lval a1: R|E3| = R|/barAndValue|<R|E3|>(R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|), R|<local>/e3|)
+        lval b: R|union(errors=E2 | E3)| = R|/barAndValue|<R|union(errors=E2 | E3)|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|), R|<local>/e3|)
+        lval b1: R|union(errors=E2 | E3)| = R|/barAndValue|<R|union(errors=E2 | E3)|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|), R|<local>/e3|)
+        lval c: R|union(errors=E2 | E3)| = R|/barAndValue|<R|union(errors=E2 | E3)|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2 | E3)|>(R|<local>/u123|), R|<local>/e3|)
+        lval c1: R|union(errors=E2 | E3)| = R|/barAndValue|<R|union(errors=E2 | E3)|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2 | E3)|>(R|<local>/u123|), R|<local>/e3|)
+    }
+    public final fun testWithConsumer(u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
+        R|/barAndConsumer|<R|kotlin/Nothing|>(R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|), <L> = barAndConsumer@fun <anonymous>(it: R|kotlin/Nothing|): R|kotlin/Unit| <inline=NoInline>  {
+            ^@barAndConsumer Unit
+        }
+        )
+        R|/barAndConsumer|<R|E2|>(R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|), <L> = barAndConsumer@fun <anonymous>(it: R|E2|): R|kotlin/Unit| <inline=NoInline>  {
+            lval x: R|E2| = R|<local>/it|
+        }
+        )
+    }
+    public final fun testMaterialize(e3: R|E3|): R|kotlin/Unit| {
+        lval a: R|E2| = R|/bar|<R|E2|>(R|/materialize|<R|union(primary=kotlin/String, errors=E2 | E1)|>())
+        lval b: R|union(errors=E2 | E3)| = R|/barAndValue|<R|E3|>(R|/materialize|<R|union(primary=kotlin/String, errors=E3 | E1)|>(), R|<local>/e3|)
+        lval c: R|union(errors=E2 | E3)| = R|/barAndValue|<R|union(errors=E2 | E3)|>(R|/materialize|<R|union(primary=kotlin/String, errors=E1 | E2)|>(), R|<local>/e3|)
+    }

@@ -1,0 +1,46 @@
+// RUN_PIPELINE_TILL: CODEGEN
+// FIR_DUMP
+// DUMP_INFERENCE_LOGS: FIXATION
+error class E1
+error class E2
+error class E3
+
+fun <E : RichError> bar(x: String | E | E1): E = null!!
+fun <E : RichError> barAndValue(x: String | E | E1, y: E): E = null!!
+fun <E : RichError> barAndConsumer(x: String | E | E1, y: (E) -> Unit): E = null!!
+
+fun <U> id(x: U): U = x
+fun <M> materialize(): M = null!!
+
+fun testSingleArgument(s: String, e1: E1, e2: E2, u1: String | E1, u12: String | E1 | E2) {
+    val a = bar(id(s))
+    val b = bar(id(e1))
+    val c = bar(id(e2))
+    val d = bar(id(u1))
+    val f = bar(id(u12))
+}
+
+fun testWithValue(e3: E3, u1: String | E1, u12: String | E1 | E2, u123: String | E1 | E2 | E3) {
+    val a = barAndValue(id(u1), e3)
+    val a1: E3 = barAndValue(id(u1), e3)
+
+    val b = barAndValue(id(u12), e3)
+    val b1: E2 | E3 = barAndValue(id(u12), e3)
+
+    val c = barAndValue(id(u123), e3)
+    val c1: E2 | E3 = barAndValue(id(u123), e3)
+}
+
+fun testWithConsumer(u1: String | E1, u12: String | E1 | E2) {
+    barAndConsumer(id(u1)) { }
+    barAndConsumer(id(u12)) { val x: E2 = it }
+}
+
+fun testMaterialize(e3: E3) {
+    val a: E2 = bar(materialize())
+    val b: E2 | E3 = barAndValue(materialize(), e3)
+    val c = barAndValue(materialize<String | E1 | E2>(), e3)
+}
+
+/* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, functionalType, lambdaLiteral,
+localProperty, nullableType, propertyDeclaration, typeConstraint, typeParameter */
