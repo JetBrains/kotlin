@@ -87,9 +87,9 @@ sealed class JvmRootLocation {
     }
 }
 
-fun JvmRootLocation.findVirtualFile(localFileSystem: VirtualFileSystem, jarFileSystem: VirtualFileSystem): VirtualFile? = when (this) {
-    is JvmRootLocation.LocalDirectory -> localFileSystem.findFileByPath(path.invariantSeparatorsPathString)
-    is JvmRootLocation.LocalFile -> localFileSystem.findFileByPath(path.invariantSeparatorsPathString)
-    is JvmRootLocation.ArchiveDirectory -> jarFileSystem.findFileByPath("${archive.invariantSeparatorsPathString}$JAR_SEPARATOR$pathInArchive")
+fun JvmRootLocation.findVirtualFile(localFileSystem: VirtualFileSystem?, jarFileSystem: VirtualFileSystem?): VirtualFile? = when (this) {
+    is JvmRootLocation.LocalDirectory -> localFileSystem?.findFileByPath(path.invariantSeparatorsPathString)
+    is JvmRootLocation.LocalFile -> localFileSystem?.findFileByPath(path.invariantSeparatorsPathString)
+    is JvmRootLocation.ArchiveDirectory -> jarFileSystem?.findFileByPath("${archive.invariantSeparatorsPathString}$JAR_SEPARATOR$pathInArchive")
     is JvmRootLocation.JrtModule, is JvmRootLocation.CtSym, JvmRootLocation.VirtualOnly -> null
 }

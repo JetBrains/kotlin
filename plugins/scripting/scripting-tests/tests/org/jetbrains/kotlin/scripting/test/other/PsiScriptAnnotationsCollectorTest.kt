@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.scripting.test.other
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
@@ -18,8 +19,10 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.impl.PsiScriptAnnotationsC
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptDiagnosticsMessageCollector
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.createCompilationContextFromEnvironment
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.getScriptKtFile
+import org.jetbrains.kotlin.scripting.resolve.InvalidScriptResolverAnnotation
 import org.jetbrains.kotlin.scripting.test.TestDisposable
 import org.jetbrains.kotlin.scripting.test.definitions.TestAnnotation
+import org.jetbrains.kotlin.scripting.test.definitions.testAnnotationConstOption
 import org.jetbrains.kotlin.scripting.test.updateWithBaseCompilerArguments
 import org.jetbrains.kotlin.test.ConfigurationKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
@@ -27,10 +30,16 @@ import org.jetbrains.kotlin.test.TestJdkKind
 import org.jetbrains.kotlin.test.testFramework.RunAll
 import java.io.File
 import java.io.IOException
+import java.net.URLClassLoader
 import java.nio.file.Files
+import java.nio.file.Path
+import java.util.jar.JarFile
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlin.script.experimental.api.*
+import kotlin.script.experimental.host.with
 import kotlin.script.experimental.host.toScriptSource
-import kotlin.script.experimental.jvm.JvmDependency
+import kotlin.script.experimental.jvm.*
 import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 import kotlin.script.experimental.jvm.util.classpathFromClass
 import kotlin.test.AfterTest
@@ -38,6 +47,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 private const val testDataPath = "plugins/scripting/scripting-tests/testData/definitions/constructAnnotations"
 
@@ -131,6 +141,52 @@ class PsiScriptAnnotationsCollectorTest {
     }
 
     @Test
+    @OptIn(CoreEnvironmentDeprecation::class)
+    fun testAnnotationClassesAreResolvedFromNioJarWithoutVirtualFile() {
+        val environment = createEnvironment()
+        val tempDirectory = Files.createTempDirectory("scriptAnnotationClasspath")
+        val annotationJar = createAnnotationJar(tempDirectory.toFile())
+        val annotationClassLoader = annotationClassLoader(annotationJar)
+        val fastJarFileSystem = checkNotNull(KotlinCoreApplicationEnvironment.instance?.fastJarFileSystem)
+        try {
+            assertSame(fastJarFileSystem, environment.projectEnvironment.jarFileSystem)
+            assertFalse(fastJarFileSystem.hasHandler(annotationJar))
+            val hostConfiguration = defaultJvmScriptingHostConfiguration.with {
+                jvm { baseClassLoader(annotationClassLoader) }
+            }
+            val annotationClass = annotationClassLoader.loadClass(TestAnnotation::class.java.name)
+            // the VFS fallback of the collector reads the roots through the JAR file system of the VirtualFileManager, which is not
+            // the project's FastJarFileSystem and cannot be asked about its handlers, so the roots it opens are observed through the
+            // root lookup of the collector
+            val rootsOpenedThroughVfs = mutableListOf<Path>()
+            val collector = PsiScriptAnnotationsCollector(
+                findRootFile = { path, find ->
+                    rootsOpenedThroughVfs.add(path)
+                    find()
+                },
+            ) { listOf(annotationJar.toFile()) }
+            val annotations = collector.collectAnnotations(
+                scriptFile(environment, "SimpleTestAnnotation.kts"), baseConfiguration, hostConfiguration
+            ).valueOrThrow()
+
+            assertCollectedAnnotations(annotations, annotationClass)
+            assertFalse(fastJarFileSystem.hasHandler(annotationJar))
+
+            // the constant is resolved from the file facade of ConstructAnnotationTest.kt, through the package-part mapping of the jar
+            val constAnnotations = collector.collectAnnotations(
+                scriptFile(environment, "TestAnnotationWithConstArgument.kts"), baseConfiguration, hostConfiguration
+            ).valueOrThrow()
+            val constAnnotation = assertCollectedAnnotations(constAnnotations, annotationClass).single()
+            val options = annotationClass.getMethod("options").invoke(constAnnotation) as Array<*>
+            assertEquals(listOf(testAnnotationConstOption), options.toList())
+            assertEquals(emptyList<Path>(), rootsOpenedThroughVfs, "the classpath roots are not expected to be opened through the VFS")
+        } finally {
+            annotationClassLoader.close()
+            tempDirectory.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun testAnnotationClassesAreResolvedWithoutDeclaredClasspath() {
         val environment = createEnvironment()
         PsiScriptAnnotationsCollector().collect(environment, "SimpleTestAnnotation.kts", baseConfiguration)
@@ -166,6 +222,19 @@ class PsiScriptAnnotationsCollectorTest {
         assertEquals(1, annotations[ScriptCollectedData.collectedAnnotations]?.count { it.annotation is TestAnnotation })
     }
 
+    private fun assertCollectedAnnotations(annotations: ScriptCollectedData, annotationClass: Class<*>): List<Annotation> {
+        val collectedAnnotations = annotations[ScriptCollectedData.collectedAnnotations].orEmpty()
+        assertEquals(
+            1,
+            collectedAnnotations.count { annotationClass.isInstance(it.annotation) },
+            "collected annotations: ${collectedAnnotations.joinToString { annotation ->
+                (annotation.annotation as? InvalidScriptResolverAnnotation)?.let { "invalid ${it.name}: ${it.error?.message}" }
+                    ?: "${annotation.annotation.javaClass.name}: ${annotation.annotation}"
+            }}",
+        )
+        return collectedAnnotations.map { it.annotation }.filter { annotationClass.isInstance(it) }
+    }
+
     private fun scriptFile(environment: KotlinCoreEnvironment, fileName: String): KtFile {
         val file = ForTestCompileRuntime.transformTestDataPath(testDataPath + File.separator + fileName)
         val messageCollector = ScriptDiagnosticsMessageCollector(null)
@@ -183,5 +252,56 @@ class PsiScriptAnnotationsCollectorTest {
         }
         @OptIn(CoreEnvironmentDeprecation::class)
         return KotlinCoreEnvironment.create(testRootDisposable, compilerConfiguration)
+    }
+
+    private fun createAnnotationJar(directory: File): java.nio.file.Path {
+        val classpathEntry = classpathFromClass(TestAnnotation::class).orEmpty().first()
+        val annotationClassEntry = TestAnnotation::class.java.name.replace('.', '/') + ".class"
+        // the file facade of ConstructAnnotationTest.kt, which declares the constant used as an annotation argument by the scripts
+        val constFacadeClassEntry = "org/jetbrains/kotlin/scripting/test/definitions/ConstructAnnotationTestKt.class"
+        val moduleMappingEntries = if (classpathEntry.isDirectory) {
+            File(classpathEntry, "META-INF").listFiles { file -> file.name.endsWith(".kotlin_module") }.orEmpty()
+                .map { it.name to it.readBytes() }
+        } else {
+            JarFile(classpathEntry).use { jarFile ->
+                jarFile.entries().asSequence().filter { it.name.startsWith("META-INF/") && it.name.endsWith(".kotlin_module") }
+                    .map { it.name.removePrefix("META-INF/") to jarFile.getInputStream(it).use { input -> input.readBytes() } }
+                    .toList()
+            }
+        }
+        val jar = File(directory, "annotations.jar").toPath()
+        ZipOutputStream(Files.newOutputStream(jar)).use { output ->
+            for (classEntry in listOf(annotationClassEntry, constFacadeClassEntry)) {
+                output.putNextEntry(ZipEntry(classEntry))
+                TestAnnotation::class.java.getResourceAsStream("/$classEntry")!!.use { input -> output.write(input.readBytes()) }
+                output.closeEntry()
+            }
+            for ([fileName, contents] in moduleMappingEntries) {
+                output.putNextEntry(ZipEntry("META-INF/$fileName"))
+                output.write(contents)
+                output.closeEntry()
+            }
+        }
+        return jar
+    }
+
+    private fun annotationClassLoader(jar: java.nio.file.Path): URLClassLoader {
+        val annotationClassName = TestAnnotation::class.java.name
+        val parentClassLoader = TestAnnotation::class.java.classLoader
+        return object : URLClassLoader(arrayOf(jar.toUri().toURL()), null) {
+            override fun loadClass(name: String, resolve: Boolean): Class<*> {
+                if (name != annotationClassName) return parentClassLoader.loadClass(name)
+                synchronized(getClassLoadingLock(name)) {
+                    val loadedClass = findLoadedClass(name)
+                        ?: try {
+                            findClass(name)
+                        } catch (_: ClassNotFoundException) {
+                            super.loadClass(name, false)
+                        }
+                    if (resolve) resolveClass(loadedClass)
+                    return loadedClass
+                }
+            }
+        }
     }
 }
