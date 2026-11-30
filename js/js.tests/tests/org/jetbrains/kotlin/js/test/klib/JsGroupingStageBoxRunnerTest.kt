@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.js.engine.ScriptExecutionException
 import org.jetbrains.kotlin.test.GroupingStageInputsHolder
 import org.jetbrains.kotlin.test.NonGroupingStageOutput
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
-import org.jetbrains.kotlin.test.grouping.GroupedTestsResultProtocol
 import org.jetbrains.kotlin.test.model.JsIrArtifact
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.AssertionsService
@@ -31,20 +30,22 @@ class JsGroupingStageBoxRunnerTest {
         val notReached = GroupedTest("testNotReached")
         val batch = listOf(reached, crasher, notReached)
 
-        val completedOutput = buildString {
-            appendLine(GroupedTestsResultProtocol.BEGIN)
-            for (test in batch) {
-                appendResultLine(test, GroupedTestsResultProtocol.STARTED)
-                appendResultLine(test, GroupedTestsResultProtocol.PASSED)
-            }
-            appendLine(GroupedTestsResultProtocol.END)
-        }
-        val crashedOutput = buildString {
-            appendLine(GroupedTestsResultProtocol.BEGIN)
-            appendResultLine(reached, GroupedTestsResultProtocol.STARTED)
-            appendResultLine(reached, GroupedTestsResultProtocol.PASSED)
-            appendResultLine(crasher, GroupedTestsResultProtocol.STARTED)
-        }
+        val completedOutput = """
+            ##KGTI_BEGIN##
+            ##KGTI##|_jsGroupedTests_.testReached|STARTED||
+            ##KGTI##|_jsGroupedTests_.testReached|PASSED||
+            ##KGTI##|_jsGroupedTests_.testCrasher|STARTED||
+            ##KGTI##|_jsGroupedTests_.testCrasher|PASSED||
+            ##KGTI##|_jsGroupedTests_.testNotReached|STARTED||
+            ##KGTI##|_jsGroupedTests_.testNotReached|PASSED||
+            ##KGTI_END##
+        """.trimIndent()
+        val crashedOutput = """
+            ##KGTI_BEGIN##
+            ##KGTI##|_jsGroupedTests_.testReached|STARTED||
+            ##KGTI##|_jsGroupedTests_.testReached|PASSED||
+            ##KGTI##|_jsGroupedTests_.testCrasher|STARTED||
+        """.trimIndent()
 
         runBatch(
             batch,
@@ -98,10 +99,6 @@ class JsGroupingStageBoxRunnerTest {
             languageVersionSettings = LanguageVersionSettingsImpl.DEFAULT,
         )
         runner.processArtifact(JsGroupedBatchArtifact(JsIrArtifact(File("launcher.js"), CompilerResult(emptyMap())), launcherModule))
-    }
-
-    private fun StringBuilder.appendResultLine(test: GroupedTest, status: String) {
-        appendLine(listOf(GroupedTestsResultProtocol.LINE_PREFIX, test.id, status, "", "").joinToString(GroupedTestsResultProtocol.SEP))
     }
 
     private companion object {
