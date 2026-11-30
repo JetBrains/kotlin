@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.cli.jvm.index
 
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.jvm.environment.asJvmClasspathRootId
 import org.jetbrains.kotlin.name.FqName
@@ -76,6 +77,11 @@ class JavaRootRegistry {
 
     /** Where the root [id] lies; for a root registered by its [VirtualFile], derived from that file on the first request. */
     fun location(id: JvmClasspathRootId): JvmRootLocation = registered(id).location.value
+
+    /** The roots whose [VirtualFile] has been asked for; for tests of code that must not touch the VFS. */
+    @get:TestOnly
+    val rootsWithResolvedFiles: Set<JvmClasspathRootId>
+        get() = roots.filterValues { it.file.isInitialized() }.keys
 
     /** Entries over the [VirtualFile]s of the roots; a root without a [VirtualFile] has no entries. */
     val vfsEntries: JvmRootEntryFactory = JvmRootEntryFactory { root -> findVirtualFile(root.id)?.let(::VfsRootEntry) ?: EmptyRootEntry }

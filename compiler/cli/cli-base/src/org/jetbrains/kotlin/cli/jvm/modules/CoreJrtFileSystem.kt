@@ -26,6 +26,7 @@ import java.net.URI
 import java.net.URLClassLoader
 import java.nio.file.FileSystem
 import java.nio.file.FileSystems
+import java.nio.file.Path
 
 // There's JrtFileSystem in idea-full which we can't use in the compiler because it depends on NewVirtualFileSystem, absent in intellij-core
 class CoreJrtFileSystem : DeprecatedVirtualFileSystem() {
@@ -60,6 +61,12 @@ class CoreJrtFileSystem : DeprecatedVirtualFileSystem() {
 
         fun isModularJdk(jdkHome: File): Boolean =
             loadJrtFsJar(jdkHome) != null
+
+        /**
+         * The root of the image of the JDK at [jdkHomePath] in its NIO `jrt:` file system, or `null` if the JDK has no image. The paths
+         * below it are those of the [CoreJrtVirtualFile]s of the JDK.
+         */
+        fun imageRoot(jdkHomePath: String): Path? = globalJrtFsCache[jdkHomePath]?.getPath("")
 
         fun splitPath(path: String): Pair<String, String> {
             val separator = path.indexOf(URLUtil.JAR_SEPARATOR)

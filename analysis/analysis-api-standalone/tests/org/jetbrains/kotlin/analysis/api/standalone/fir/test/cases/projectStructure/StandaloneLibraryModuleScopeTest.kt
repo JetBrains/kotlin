@@ -23,10 +23,13 @@ import org.jetbrains.kotlin.library.components.KlibMetadataConstants.KLIB_METADA
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import kotlin.io.path.createDirectories
 
 @OptIn(StandaloneWorkaroundApi::class)
 class StandaloneLibraryModuleScopeTest : AbstractStandaloneTest() {
@@ -181,6 +184,46 @@ class StandaloneLibraryModuleScopeTest : AbstractStandaloneTest() {
         )
 
         return LibraryFiles(containedFiles, nonContainedFiles)
+    }
+
+    @Test
+    fun testJdkModuleRootWithNonNormalizedJdkHome() {
+        val session = buildJvmSession()
+        val jdkHome = testJdkHome()
+        val nonNormalizedJdkHome = jdkHome.resolve(".")
+
+        Assertions.assertSame(javaBaseRoots(jdkHome, session).single(), javaBaseRoots(nonNormalizedJdkHome, session).single())
+    }
+
+    /** `link/..` of a JDK home is resolved by the file system, after following the symbolic link `link`, as by the compiler. */
+    @Test
+    fun testJdkModuleRootWithJdkHomeBehindSymbolicLinkAndParentSegment(@TempDir tempDir: Path) {
+        val link = tempDir.resolve("link")
+        val linksCreated = runCatching {
+            Files.createSymbolicLink(tempDir.resolve("real").createDirectories().resolve("jdk"), testJdkHome())
+            Files.createSymbolicLink(link, tempDir.resolve("real/child").createDirectories())
+        }
+        Assumptions.assumeTrue(linksCreated.isSuccess, "symbolic links must be supported")
+        // a JDK home without a module image beside the link, which removing `link/..` from the text would name instead
+        tempDir.resolve("jdk/lib").createDirectories()
+
+        val javaBase = javaBaseRoots(link.resolve("../jdk"), buildJvmSession()).single()
+
+        Assertions.assertNotNull(javaBase.findFileByRelativePath("java/lang/Object.class"), "$javaBase")
+    }
+
+    private fun buildJvmSession(): StandaloneAnalysisAPISession =
+        buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+            }
+        }
+
+    private fun testJdkHome(): Path = Paths.get(System.getProperty("java.home")).toAbsolutePath().normalize()
+
+    private fun javaBaseRoots(jdkHome: Path, session: StandaloneAnalysisAPISession): List<VirtualFile> {
+        val root = Paths.get("$jdkHome!/java.base")
+        return StandaloneProjectFactory.getVirtualFilesForLibraryRoots(listOf(root), session.coreApplicationEnvironment)
     }
 
     private fun getJarRootVirtualFile(jar: Path, session: StandaloneAnalysisAPISession): VirtualFile =
