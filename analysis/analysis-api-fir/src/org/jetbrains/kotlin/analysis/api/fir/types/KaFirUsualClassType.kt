@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypeProjection
 import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
 import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
-import org.jetbrains.kotlin.fir.types.isSomeFunctionType
+import org.jetbrains.kotlin.fir.types.functionTypeKind
 import org.jetbrains.kotlin.fir.types.renderForDebugging
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
@@ -81,7 +81,10 @@ private class KaFirUsualClassTypePointer(
         requireIsInstance<KaFirSession>(session)
 
         val coneType = coneTypePointer.restore(analysisSession = session, guard = ConeTypeRecursionGuard()) ?: return null
-        if (coneType.isSomeFunctionType(session.resolutionFacade.useSiteFirSession)) {
+
+        // Type aliases are not expanded, as in `KaSymbolByFirBuilder.TypeBuilder.buildKtType`: an alias to a function type, such as the
+        // abbreviation of an expanded function type, is a `KaUsualClassType`.
+        if (coneType.functionTypeKind(session.firSession, expandTypeAliases = false) != null) {
             return null
         }
 

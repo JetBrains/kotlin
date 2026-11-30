@@ -135,7 +135,7 @@ private class KaFirFunctionalClassTypePointer(
         requireIsInstance<KaFirSession>(session)
 
         val coneType = coneTypePointer.restore(analysisSession = session, guard = ConeTypeRecursionGuard()) ?: return null
-        if (!coneType.isSomeFunctionType(session.resolutionFacade.useSiteFirSession)) {
+        if (coneType.functionTypeKind(session.firSession, expandTypeAliases = false) == null) {
             return null
         }
 
