@@ -231,6 +231,9 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
                 }
             }
 
+            // `outerClasses` is intentionally called twice: every call visits all outer qualifiers again,
+            // and the type arguments registered in it are added to the ones from the previous calls.
+            // `Middle` is nested in `Outer`, not inner, so the type argument of `Outer` is ignored.
             outerClasses { index, symbol ->
                 when (symbol.name?.asString()) {
                     "Outer" -> invariantTypeArgument(getTypeByCaret("long"))
