@@ -75,6 +75,17 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     private val allScope = GlobalSearchScope.allScope(myPsiManager.project)
     private var usePsiClassFilesReading = false
 
+    /**
+     * Registers the classpath roots that are deferred until the first request of the PSI Java view (see `PsiClasspathRoots`).
+     *
+     * Every lookup override of [CoreJavaFileManager] and [KotlinCliJavaFileManager] calls it first: their results are filtered by PSI
+     * search scopes, which miss the library roots until they are registered. [findClass] by [ClassId] and [findClassOnClasspath] do not:
+     * the former is called from within such a request, the latter while the classpath roots are resolved, before they can be registered.
+     */
+    private var beforePsiAccess: () -> Unit = {}
+
+    /** @param beforePsiAccess Called before each request of the PSI Java view; see [KotlinCliJavaFileManagerImpl.beforePsiAccess]. */
+    @JvmOverloads
     fun initialize(
         index: JvmDependenciesIndex,
         packagePartProviders: List<PackagePartProvider>,
@@ -82,6 +93,7 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
         usePsiClassFilesReading: Boolean,
         javaModuleFinder: JavaModuleFinder,
         perfManager: PerformanceManager?,
+        beforePsiAccess: () -> Unit = {},
     ) {
         this.index = index
         this.packagePartProviders = packagePartProviders
@@ -89,6 +101,7 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
         this.usePsiClassFilesReading = usePsiClassFilesReading
         this.javaModuleFinder = javaModuleFinder
         this.perfManager = perfManager
+        this.beforePsiAccess = beforePsiAccess
     }
 
     private fun findPsiClass(classId: ClassId, searchScope: GlobalSearchScope): PsiClass? {
@@ -125,12 +138,17 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     private val binaryCache = BinaryJavaClasses()
     private val signatureParsingComponent = BinaryClassSignatureParser()
 
-    fun findClass(classId: ClassId, searchScope: GlobalSearchScope) = findClass(JavaClassFinder.Request(classId), searchScope)
+    fun findClass(classId: ClassId, searchScope: GlobalSearchScope) = findClassInternal(JavaClassFinder.Request(classId), searchScope)
 
     /** [findClass] over the whole classpath, for classpath setup, which selects nothing by scope. */
-    fun findClassOnClasspath(classId: ClassId): JavaClass? = findClass(JavaClassFinder.Request(classId), allScope)
+    fun findClassOnClasspath(classId: ClassId): JavaClass? = findClassInternal(JavaClassFinder.Request(classId), allScope)
 
     override fun findClass(request: JavaClassFinder.Request, searchScope: GlobalSearchScope): JavaClass? {
+        beforePsiAccess()
+        return findClassInternal(request, searchScope)
+    }
+
+    private fun findClassInternal(request: JavaClassFinder.Request, searchScope: GlobalSearchScope): JavaClass? {
         (val classId, val classFileContentFromRequest = previouslyFoundClassFileContent, val outerClassFromRequest = outerClass) = request
         val classFile = findFileForTopLevelClass(classId, searchScope) ?: return null
         val virtualFile = @OptIn(VirtualFileBasedApi::class) classFile.virtualFile
@@ -171,6 +189,7 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     // this method is called from IDEA to resolve dependencies in Java code
     // which supposedly shouldn't have errors so the dependencies exist in general
     override fun findClass(qName: String, scope: GlobalSearchScope): PsiClass? {
+        beforePsiAccess()
         // String cannot be reliably converted to ClassId because we don't know where the package name ends and class names begin.
         // For example, if qName is "a.b.c.d.e", we should either look for a top level class "e" in the package "a.b.c.d",
         // or, for example, for a nested class with the relative qualified name "c.d.e" in the package "a.b".
@@ -201,8 +220,9 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
         }
     }
 
-    override fun findClasses(qName: String, scope: GlobalSearchScope): Array<PsiClass> =
-        perfManager.tryMeasureSideTime(PhaseSideType.FindJavaClass) {
+    override fun findClasses(qName: String, scope: GlobalSearchScope): Array<PsiClass> {
+        beforePsiAccess()
+        return perfManager.tryMeasureSideTime(PhaseSideType.FindJavaClass) {
             val result = ArrayList<PsiClass>(1)
             forEachClassId(qName) { classId ->
                 val relativeClassName = classId.relativeClassName.asString()
@@ -231,8 +251,10 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
 
             PsiClass.EMPTY_ARRAY
         }
+    }
 
     override fun findPackage(packageName: String): PsiPackage? {
+        beforePsiAccess()
         val packageFqName = packageName.toSafeFqName() ?: return null
         var found = index.hasPackage(packageFqName)
         if (!found) {
@@ -262,6 +284,7 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     }
 
     override fun knownClassNamesInPackage(packageFqName: FqName): Set<String> {
+        beforePsiAccess()
         val result = ObjectOpenHashSet<String>()
         index.traverseFilesInPackage(packageFqName, RELEVANT_JAVA_FILE_EXTENSIONS) { file ->
             result.add(file.nameWithoutExtension)
@@ -277,6 +300,7 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     }
 
     override fun findModules(moduleName: String, scope: GlobalSearchScope): Collection<PsiJavaModule> {
+        beforePsiAccess()
         // Module import declarations (`import module M;` in Java sources, JEP 511) are resolved by the platform via
         // `JavaPsiFacade.findModules`, which delegates here.
         val moduleInfoFile = javaModuleFinder.findModule(moduleName)?.moduleInfoFile ?: return emptySet()

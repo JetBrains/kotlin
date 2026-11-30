@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.cli.jvm.compiler.*
 import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmClasspathIndexes
+import org.jetbrains.kotlin.cli.jvm.index.PsiClasspathRoots
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
@@ -522,9 +523,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         (val roots, val javaModules = modules, val singleJavaFileRoots) = classpathRootsResolver.convertClasspathRoots(contentRoots)
 
         // REPL updates classpath dynamically
-        classpathIndexes.addRoots(roots).indexedRoots.forEach {
-            rootRegistry.findVirtualFile(it.id)?.let(projectEnvironment::addSourcesToClasspath)
-        }
+        classpathIndexes.addRoots(roots)
         val rootsIndex = classpathIndexes.javaFileManagerIndex
 
         val perfManager = configuration.perfManager
@@ -560,7 +559,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             classpathRootsResolver,
             classpathIndexes,
         ).also {
-            it.registerIndexedClasspathRoots(rootsIndex.indexedRoots.mapNotNull { rootRegistry.findVirtualFile(it.id) }.asIterable())
+            it.registerIndexedClasspathRoots(rootsIndex.indexedRoots.map(JavaRoot::id).asIterable(), rootRegistry::findVirtualFile)
             javaFileManager.initialize(
                 rootsIndex,
                 it.packagePartProviders,
@@ -568,6 +567,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
                 configuration.usePsiClassFilesReading,
                 javaModuleFinder,
                 perfManager,
+                beforePsiAccess = it::ensurePsiClasspathRootsRegistered,
             )
         }
     }
@@ -584,8 +584,17 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
     ) : VfsBasedProjectEnvironment(project, knownFileSystems, getPackagePartProviderFn) {
 
         private val currentRoots = initialRoots.toMutableList()
+        private val psiClasspathRoots = PsiClasspathRoots(classpathIndexes.defersPsiClasspath) { rootId ->
+            classpathIndexes.rootRegistry.findVirtualFile(rootId)?.let(projectEnvironment::addSourcesToClasspath)
+        }
 
         val packagePartProviders = mutableListOf<JvmPackagePartProvider>()
+
+        init {
+            psiClasspathRoots.addRoots(initialRoots.map(JavaRoot::id))
+        }
+
+        override fun ensurePsiClasspathRootsRegistered() = psiClasspathRoots.ensureRegistered()
 
         override fun getPackagePartProvider(classpath: JvmClasspath): PackagePartProvider {
             return super.getPackagePartProvider(classpath).also {
@@ -604,10 +613,9 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
 
             val newIndex = classpathIndexes.addRoots(unindexedRoots)
             val rootRegistry = classpathIndexes.rootRegistry
-            newIndex.indexedRoots.forEach {
-                rootRegistry.findVirtualFile(it.id)?.let(projectEnvironment::addSourcesToClasspath)
-            }
-            registerIndexedClasspathRoots(newIndex.indexedRoots.mapNotNull { rootRegistry.findVirtualFile(it.id) }.asIterable())
+            val rootIds = newIndex.indexedRoots.map(JavaRoot::id).toList()
+            psiClasspathRoots.addRoots(rootIds)
+            registerIndexedClasspathRoots(rootIds, rootRegistry::findVirtualFile)
 
             currentRoots.addAll(newRoots)
             for (packagePartProvider in packagePartProviders) {
