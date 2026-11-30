@@ -7,16 +7,29 @@ package test
 import android.os.Parcelable
 import kotlinx.parcelize.*
 
+enum class Color { RED, BLUE }
+
 data class Box<T : List<Int>>(val x: T)
+data class EnumBox<T : Enum<T>>(val x: T)
+data class EnumListBox<T : Enum<T>>(val x: List<T>)
 
 @Parcelize
 data class Holder(
     val inProjection: @DataClass Box<in ArrayList<Int>>,
     val starProjection: @DataClass Box<*>,
+    val enumStarProjection: @DataClass EnumBox<*>,
+    val enumInProjection: @DataClass EnumBox<in Color>,
+    val enumListStarProjection: @DataClass EnumListBox<*>,
 ) : Parcelable
 
 fun box() = parcelTest { parcel ->
-    val holder = Holder(Box<List<Int>>(listOf(1, 2)), Box(listOf(3)))
+    val holder = Holder(
+        Box<List<Int>>(listOf(1, 2)),
+        Box(listOf(3)),
+        EnumBox(Color.RED),
+        EnumBox(Color.BLUE),
+        EnumListBox(listOf(Color.RED, Color.BLUE)),
+    )
     holder.writeToParcel(parcel, 0)
 
     val bytes = parcel.marshall()
