@@ -3,6 +3,7 @@ package org.jetbrains.kotlin.gradle.targets.js
 import org.gradle.api.DefaultTask
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.ArchiveOperations
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
@@ -70,16 +71,30 @@ abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
     }
 
     @get:OutputDirectory
-    val destinationProvider: RegularFileProperty = project.objects.fileProperty()
+    val destinationDirectory: DirectoryProperty = project.objects.directoryProperty()
         .fileProvider(env.map { it.dir })
         .also {
             it.disallowChanges()
         }
 
+    /**
+     * Replaced by [destinationDirectory].
+     *
+     * This property is incompatible with Gradle 9.10, which no longer supports [OutputDirectory] task properties that return
+     * [RegularFileProperty] instead of [DirectoryProperty].
+     */
+    @Deprecated(
+        "Use destinationDirectory instead. Deprecated to support Gradle 9.10. Scheduled for removal in Kotlin 2.7.",
+        ReplaceWith("destinationDirectory"),
+    )
+    @get:Internal
+    val destinationProvider: RegularFileProperty = project.objects.fileProperty()
+        .fileProvider(destinationDirectory.map { it.asFile })
+
     @get:OutputFile
     val destinationHashFileProvider: RegularFileProperty = project.objects.fileProperty()
         .fileProvider(
-            destinationProvider.locationOnly.map {
+            destinationDirectory.locationOnly.map {
                 val file = it.asFile
                 file.parentFile.resolve("${file.name}.hash")
             }
@@ -123,7 +138,7 @@ abstract class AbstractSetupTask<Env : AbstractEnv, Spec : EnvSpec<Env>>(
         logger.kotlinInfo("Using distribution from '$dist'")
 
         extractWithUpToDate(
-            destinationProvider.getFile(),
+            destinationDirectory.getFile(),
             destinationHashFileProvider.getFile(),
             dist!!,
             fileHasher,

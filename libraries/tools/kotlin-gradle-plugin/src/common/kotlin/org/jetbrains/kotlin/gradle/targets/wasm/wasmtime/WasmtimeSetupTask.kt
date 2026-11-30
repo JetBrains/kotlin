@@ -44,7 +44,7 @@ abstract class WasmtimeSetupTask @Inject constructor(
     private val executable = env.map { it.executable }
 
     override fun extract(archive: File) {
-        val destination = destinationProvider.getFile()
+        val destination = destinationDirectory.getFile()
         val isWindows = isWindows.get()
 
         // Repack .tar.xz archives into .tar so that Gradle can read them,

@@ -35,8 +35,8 @@ abstract class NodeJsSetupTask @Inject constructor(
     private val executable = env.map { it.executable }
 
     override fun extract(archive: File) {
-        archiveOperations.extractNodeJs(fs, archive, destinationProvider.getFile().parentFile)
-        setUpNodeJs(logger, archive, destinationProvider.getFile(), isWindows.get(), executable.get())
+        archiveOperations.extractNodeJs(fs, archive, destinationDirectory.getFile().parentFile)
+        setUpNodeJs(logger, archive, destinationDirectory.getFile(), isWindows.get(), executable.get())
     }
 
     @ObsoleteJsAndWasmToolingProvisioning

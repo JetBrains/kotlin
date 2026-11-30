@@ -34,7 +34,7 @@ abstract class YarnSetupTask @Inject constructor(
     override fun extract(archive: File) {
         fs.copy {
             it.from(archiveOperations.tarTree(archive))
-            it.into(destinationProvider.getFile().parentFile)
+            it.into(destinationDirectory.getFile().parentFile)
             it.includeEmptyDirs = false
         }
     }

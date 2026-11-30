@@ -41,7 +41,7 @@ abstract class D8SetupTask @Inject constructor(
     override fun extract(archive: File) {
         fs.copy {
             it.from(archiveOperations.zipTree(archive))
-            it.into(destinationProvider.getFile())
+            it.into(destinationDirectory.getFile())
         }
 
         if (!isWindows.get()) {
