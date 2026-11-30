@@ -25,13 +25,6 @@ abstract class GeneralTestArgumentProvider @Inject constructor() : CommandLineAr
     @get:Inject
     protected abstract val providers: ProviderFactory
 
-    @get:InputFile
-    @get:Optional
-    @get:PathSensitive(PathSensitivity.NONE)
-    val excludesFile: Provider<File> = providers.environmentVariable("TEAMCITY_PARALLEL_TESTS_ARTIFACT_PATH")
-        .map { File(it) }
-        .filter { it.exists() }
-
     @get:Internal
     abstract val tempDir: DirectoryProperty
 
@@ -47,7 +40,6 @@ abstract class GeneralTestArgumentProvider @Inject constructor() : CommandLineAr
     abstract val javaMajorVersion: Property<Int>
 
     override fun asArguments(): Iterable<String?> = buildList {
-        excludesFile.orNull?.let { add("-Dteamcity.build.parallelTests.excludesFile=${it.path}") }
         tempDir.orNull?.let { add("-Djava.io.tmpdir=${it.asFile.path}") }
         if (javaMajorVersion.get() < 25) {
             // With many concurrent test threads, an allocation stalled by the GC locker (JNI critical sections,
@@ -214,16 +206,6 @@ internal fun Project.createGeneralTestTask(
                 .let { dir ->
                     testArgumentProvider.tempDir.set(Files.createTempDirectory(File(dir).toPath(), prefix).toFile())
                 }
-
-            // workaround for a Gradle bug: https://github.com/gradle/gradle/issues/37539
-            // the tests won't be skipped by Gradle but will be disabled by TCParallelTestsExecutionCondition
-            // this can be removed after Gradle updated to a version with the fix (likely 9.6.0)
-            val excludesFile = testArgumentProvider.excludesFile
-            if (excludesFile.isPresent) {
-                logger.warn("Removing excludes set by TeamCity")
-                val parallelTestsExcludes = File(excludesFile.get().path).readLines().filter { !it.startsWith("#") }.toSet()
-                filter.excludePatterns.removeAll(parallelTestsExcludes)
-            }
         }
 
         val fs = project.serviceOf<FileSystemOperations>()
