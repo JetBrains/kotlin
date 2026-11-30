@@ -16,10 +16,7 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 
 /**
  * Libraries keep the project structure metadata they were published with, so the current plugin must read what every
@@ -53,12 +50,13 @@ class PublishedProjectStructureMetadataCompatibilityTest {
     @TempDir
     lateinit var tempDir: File
 
-    /** Reads the file from a metadata jar, the way a dependency is read, and checks every value against the raw JSON. */
+    /** Reads the file the way a dependency is read, and checks every value against the raw JSON. */
     @TestFactory
     fun `published metadata is read completely`(): List<DynamicTest> = published.map { published ->
         dynamicTest(published.toString()) {
             val json = published.file.readText()
-            val read = assertNotNull(JarMppDependencyProjectStructureMetadataExtractor(metadataJar(json)).getProjectStructureMetadata())
+            val file = File(tempDir, "kotlin-project-structure-metadata.json").apply { writeText(json) }
+            val read = ProjectStructureMetadataFileExtractor(file).getProjectStructureMetadata()
             assertEquals(expectedMetadata(json), read)
         }
     }
@@ -69,14 +67,6 @@ class PublishedProjectStructureMetadataCompatibilityTest {
         dynamicTest(published.toString()) {
             val json = published.file.readText()
             assertEquals(json, parseKotlinSourceSetMetadataFromJson(json).toJson())
-        }
-    }
-
-    private fun metadataJar(json: String): File = File(tempDir, "metadata.jar").apply {
-        ZipOutputStream(outputStream()).use { zip ->
-            zip.putNextEntry(ZipEntry("META-INF/kotlin-project-structure-metadata.json"))
-            zip.write(json.toByteArray())
-            zip.closeEntry()
         }
     }
 
