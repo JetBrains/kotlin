@@ -257,6 +257,10 @@
     public protected *;
 }
 
+-keep class org.jetbrains.org.objectweb.asm.TypeReference {
+    public static org.jetbrains.org.objectweb.asm.TypeReference newExceptionReference(int);
+}
+
 -keepclassmembers class org.jetbrains.org.objectweb.asm.ClassReader {
     *** SKIP_CODE;
     *** SKIP_DEBUG;
