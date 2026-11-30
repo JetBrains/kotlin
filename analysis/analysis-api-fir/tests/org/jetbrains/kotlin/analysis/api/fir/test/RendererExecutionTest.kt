@@ -429,6 +429,114 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
         }
     }
 
+    @Test
+    fun definitelyNotNullTypeLinks(mainFile: KtFile) {
+        analyze(mainFile) {
+            val returnType = (mainFile.declaration("elvisLike").symbol as KaNamedFunctionSymbol).returnType
+
+            val renderer = KaRenderer.default.copy {
+                set(KaRenderingOption.LinkSymbols, true)
+            }
+
+            assertEquals("T{T} & Any", renderer.renderWithLinks(returnType, KaPiece.Type))
+
+            val qualifyingRenderer = renderer.copy {
+                set(KaRenderingOption.ClassTypeQualification, KaClassTypeQualification.FULLY_QUALIFIED)
+            }
+
+            assertEquals("T{T} & Any", qualifyingRenderer.renderWithLinks(returnType, KaPiece.Type))
+        }
+    }
+
+    @Test
+    fun annotationEnumEntryLinks(mainFile: KtFile) {
+        analyze(mainFile) {
+            val renderer = KaRenderer.default.copy {
+                set(KaRenderingOption.LinkSymbols, true)
+            }
+
+            fun renderAnnotationWithLinks(className: String): String {
+                val annotation = mainFile.declaration(className).symbol.annotations.single()
+                return renderer.renderWithLinks(annotation to null, KaPiece.Annotation)
+            }
+
+            assertEquals("@Tag{Tag}(choice = Choice{Choice}.when)", renderAnnotationWithLinks("Escaped"))
+            assertEquals("@Tag{Tag}(choice = Choice{Choice}.PLAIN)", renderAnnotationWithLinks("Plain"))
+            assertEquals("@JavaTag{JavaTag}(choice = JavaChoice{JavaChoice}.in)", renderAnnotationWithLinks("Java"))
+
+            // The entry is resolved only to link it, so the plain text output is the same without the links.
+            assertEquals(
+                """
+                @Tag(choice = Choice.when)
+                class Escaped
+                """.trimIndent(),
+                KaRenderer.default.renderToString(mainFile.declaration("Escaped").symbol),
+            )
+        }
+    }
+
+    @Test
+    fun supertypeConstructorCalls(mainFile: KtFile) {
+        analyze(mainFile) {
+            val anonymousObject = PsiTreeUtil.findChildOfType(mainFile, KtObjectLiteralExpression::class.java)!!.objectDeclaration
+            assertEquals("object : Base(), Interface", KaRenderer.default.renderToString(anonymousObject.symbol))
+
+            val localClass = PsiTreeUtil.findChildrenOfType(mainFile, KtClass::class.java).single { it.name == "LocalSecondaryOnly" }
+            assertEquals(
+                """
+                class LocalSecondaryOnly : Base() {
+                    constructor()
+                }
+                """.trimIndent(),
+                KaRenderer.default.renderToString(localClass.symbol),
+            )
+
+            // A supertype which is rendered on its own has no class to take the constructor call from, so it keeps the parentheses.
+            val supertype = (mainFile.declaration("SecondaryOnly").symbol as KaClassSymbol).superTypes.single()
+            val output = KaRenderingOutput.plainString()
+            KaRenderer.default.render(supertype, KaPiece.Supertype, output)
+            assertEquals("Base()", output.toString())
+        }
+    }
+
     private fun KtFile.declaration(name: String): KtDeclaration =
         declarations.single { it.name == name }
+}
+
+context(_: KaSession)
+private fun <T> KaRenderer.renderWithLinks(value: T, piece: KaPiece<T>): String {
+    val output = LinkRenderingOutput()
+    render(value, piece, output)
+    return output.toString()
+}
+
+private class LinkRenderingOutput : KaRenderingOutput {
+    private val delegate = KaRenderingOutput.plainString()
+
+    override fun append(text: String, attributes: Set<KaTextAttribute>): KaRenderingOutput = apply {
+        delegate.append(text, attributes)
+        for (attribute in attributes) {
+            if (attribute is KaTextAttribute.Symbol) {
+                delegate.append("{${linkTarget(attribute.symbol)}}", KaTextAttribute.Comment)
+            }
+        }
+    }
+
+    override fun space(): KaRenderingOutput = apply { delegate.space() }
+    override fun pushIndent(): KaRenderingOutput = apply { delegate.pushIndent() }
+    override fun popIndent(): KaRenderingOutput = apply { delegate.popIndent() }
+    override fun newLine(): KaRenderingOutput = apply { delegate.newLine() }
+    override fun toString(): String = delegate.toString()
+
+    private fun linkTarget(symbol: KaSymbol): String {
+        val target = when (symbol) {
+            is KaClassLikeSymbol -> symbol.classId?.asFqNameString()
+            is KaCallableSymbol -> symbol.callableId?.asSingleFqName()?.asString()
+            is KaPackageSymbol -> symbol.fqName.asString()
+            is KaNamedSymbol -> symbol.name.asString()
+            else -> null
+        }
+
+        return target ?: error("Unexpected link target: $symbol")
+    }
 }

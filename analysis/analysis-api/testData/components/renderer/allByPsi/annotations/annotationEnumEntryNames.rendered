@@ -1,0 +1,42 @@
+enum class Choice {
+  `when`,
+  `with space`,
+  PLAIN
+}
+
+class Outer {
+  enum class `class` {
+    `object`
+  }
+}
+
+annotation class Tag(choice: Choice) {
+  val choice: Choice
+}
+
+annotation class Tags(choices: Array<Choice>, nested: Outer.`class`, java: JavaChoice) {
+  val choices: Array<Choice>
+
+  val nested: Outer.`class`
+
+  val java: JavaChoice
+}
+
+annotation class Container(tag: Tag) {
+  val tag: Tag
+}
+
+@Tag(choice = Choice.when)
+class Escaped
+
+@Tag(choice = Choice.PLAIN)
+class Plain
+
+@Tags(choices = [Choice.with space, Choice.when, Choice.PLAIN], nested = Outer.class.object, java = JavaChoice.in)
+class EscapedInArrayAndQualifier
+
+@Tags(choices = [], nested = Outer.class.object, java = JavaChoice.REGULAR)
+class PlainJava
+
+@Container(tag = /Tag(choice = Choice.when, ))
+class EscapedInNestedAnnotation
