@@ -13,7 +13,7 @@ var primitive: Int [example/JavaTypes/primitive/#/PointingToDeclaration/].type:
   "annotations": []
 }
 
-var boxed: Int..Int? [example/JavaTypes/boxed/#/PointingToDeclaration/].type:
+var boxed: Int! [example/JavaTypes/boxed/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -56,7 +56,7 @@ var primitiveBoolean: Boolean [example/JavaTypes/primitiveBoolean/#/PointingToDe
   "annotations": []
 }
 
-var boxedBoolean: Boolean..Boolean? [example/JavaTypes/boxedBoolean/#/PointingToDeclaration/].type:
+var boxedBoolean: Boolean! [example/JavaTypes/boxedBoolean/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -99,7 +99,7 @@ var primitiveByte: Byte [example/JavaTypes/primitiveByte/#/PointingToDeclaration
   "annotations": []
 }
 
-var boxedByte: Byte..Byte? [example/JavaTypes/boxedByte/#/PointingToDeclaration/].type:
+var boxedByte: Byte! [example/JavaTypes/boxedByte/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -142,7 +142,7 @@ var primitiveShort: Short [example/JavaTypes/primitiveShort/#/PointingToDeclarat
   "annotations": []
 }
 
-var boxedShort: Short..Short? [example/JavaTypes/boxedShort/#/PointingToDeclaration/].type:
+var boxedShort: Short! [example/JavaTypes/boxedShort/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -185,7 +185,7 @@ var primitiveLong: Long [example/JavaTypes/primitiveLong/#/PointingToDeclaration
   "annotations": []
 }
 
-var boxedLong: Long..Long? [example/JavaTypes/boxedLong/#/PointingToDeclaration/].type:
+var boxedLong: Long! [example/JavaTypes/boxedLong/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -228,7 +228,7 @@ var primitiveChar: Char [example/JavaTypes/primitiveChar/#/PointingToDeclaration
   "annotations": []
 }
 
-var boxedChar: Char..Char? [example/JavaTypes/boxedChar/#/PointingToDeclaration/].type:
+var boxedChar: Char! [example/JavaTypes/boxedChar/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -271,7 +271,7 @@ var primitiveFloat: Float [example/JavaTypes/primitiveFloat/#/PointingToDeclarat
   "annotations": []
 }
 
-var boxedFloat: Float..Float? [example/JavaTypes/boxedFloat/#/PointingToDeclaration/].type:
+var boxedFloat: Float! [example/JavaTypes/boxedFloat/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -314,7 +314,7 @@ var primitiveDouble: Double [example/JavaTypes/primitiveDouble/#/PointingToDecla
   "annotations": []
 }
 
-var boxedDouble: Double..Double? [example/JavaTypes/boxedDouble/#/PointingToDeclaration/].type:
+var boxedDouble: Double! [example/JavaTypes/boxedDouble/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -343,7 +343,7 @@ var boxedDouble: Double..Double? [example/JavaTypes/boxedDouble/#/PointingToDecl
   }
 }
 
-var boxedVoid: Void..Void? [example/JavaTypes/boxedVoid/#/PointingToDeclaration/].type:
+var boxedVoid: Void! [example/JavaTypes/boxedVoid/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -372,7 +372,7 @@ var boxedVoid: Void..Void? [example/JavaTypes/boxedVoid/#/PointingToDeclaration/
   }
 }
 
-var reference: String..String? [example/JavaTypes/reference/#/PointingToDeclaration/].type:
+var reference: String! [example/JavaTypes/reference/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {

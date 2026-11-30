@@ -493,22 +493,22 @@ fun annotated(): Unit [sample/AnnotatedJava/annotated/#/PointingToDeclaration/].
   }
 ]
 
-fun annotatedParameters(first: String..String?, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].annotations:
 [
   {
     "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
     "arguments": {}
   }
 ]
-fun annotatedParameters(first: String..String?, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].annotations:
 []
-fun annotatedParameters(first: String..String?, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].annotations:
+fun annotatedParameters(first: String!, second: Int): Unit [sample/AnnotatedJava/annotatedParameters/#java.lang.String#int/PointingToDeclaration/].annotations:
 []
 
 fun plain(): Unit [sample/AnnotatedJava/plain/#/PointingToDeclaration/].annotations:
 []
 
-fun getTitle(): String..String? [sample/AnnotatedJava/getTitle/#/PointingToDeclaration/].annotations:
+fun getTitle(): String! [sample/AnnotatedJava/getTitle/#/PointingToDeclaration/].annotations:
 [
   {
     "classLikeId": "kotlin/Deprecated///PointingToDeclaration/",
@@ -527,16 +527,16 @@ fun getTitle(): String..String? [sample/AnnotatedJava/getTitle/#/PointingToDecla
   }
 ]
 
-fun setTitle(title: String..String?): Unit [sample/AnnotatedJava/setTitle/#java.lang.String/PointingToDeclaration/].valueParameters[0].annotations:
+fun setTitle(title: String!): Unit [sample/AnnotatedJava/setTitle/#java.lang.String/PointingToDeclaration/].valueParameters[0].annotations:
 []
-fun setTitle(title: String..String?): Unit [sample/AnnotatedJava/setTitle/#java.lang.String/PointingToDeclaration/].annotations:
+fun setTitle(title: String!): Unit [sample/AnnotatedJava/setTitle/#java.lang.String/PointingToDeclaration/].annotations:
 []
 
-var title: String..String? [sample/AnnotatedJava/title/#/PointingToDeclaration/].getter.annotations:
+var title: String! [sample/AnnotatedJava/title/#/PointingToDeclaration/].getter.annotations:
 null
-var title: String..String? [sample/AnnotatedJava/title/#/PointingToDeclaration/].setter.annotations:
+var title: String! [sample/AnnotatedJava/title/#/PointingToDeclaration/].setter.annotations:
 null
-var title: String..String? [sample/AnnotatedJava/title/#/PointingToDeclaration/].annotations:
+var title: String! [sample/AnnotatedJava/title/#/PointingToDeclaration/].annotations:
 []
 
 class AnnotatedJava [sample/AnnotatedJava///PointingToDeclaration/].annotations:
@@ -668,10 +668,10 @@ embeddedElements: fun hashCode(): Int [kotlin/Enum/hashCode/#/PointingToDeclarat
 embeddedElements: fun toString(): String [kotlin/Enum/toString/#/PointingToDeclaration/].annotations:
 []
 
-embeddedElements: fun getDeclaringClass(): Class<E..E?>..Class<E..E?>? [kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/].annotations:
+embeddedElements: fun getDeclaringClass(): Class<E!>! [kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/].annotations:
 []
 
-embeddedElements: fun describeConstable(): Optional<EnumDesc<E..E?>..EnumDesc<E..E?>?>..Optional<EnumDesc<E..E?>..EnumDesc<E..E?>?>? [kotlin/Enum/describeConstable/#/PointingToDeclaration/].annotations:
+embeddedElements: fun describeConstable(): Optional<EnumDesc<E!>!>! [kotlin/Enum/describeConstable/#/PointingToDeclaration/].annotations:
 []
 
 embeddedElements: fun finalize(): Unit [kotlin/Enum/finalize/#/PointingToDeclaration/].annotations:

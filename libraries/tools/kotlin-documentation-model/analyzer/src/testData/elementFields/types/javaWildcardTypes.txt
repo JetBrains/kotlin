@@ -36,7 +36,7 @@ var unbounded: MutableList<*>..List<*>? [example/JavaTypes/unbounded/#/PointingT
   }
 }
 
-var upperBound: MutableList<out T..T?>..List<out T..T?>? [example/JavaTypes/upperBound/#/PointingToDeclaration/].type:
+var upperBound: MutableList<out T!>..List<out T!>? [example/JavaTypes/upperBound/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
@@ -109,7 +109,7 @@ var upperBound: MutableList<out T..T?>..List<out T..T?>? [example/JavaTypes/uppe
   }
 }
 
-var lowerBound: MutableList<in String..String?>..MutableList<in String..String?>? [example/JavaTypes/lowerBound/#/PointingToDeclaration/].type:
+var lowerBound: MutableList<in String!>! [example/JavaTypes/lowerBound/#/PointingToDeclaration/].type:
 {
   "kind": "flexible",
   "lowerBound": {
