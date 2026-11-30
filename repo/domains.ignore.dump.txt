@@ -13,6 +13,7 @@ ignored:
  - analysis/analysis-api-platform-interface/README.md
  - analysis/analysis-api/README.md
  - analysis/docs/design-documents/README.md
+ - analysis/light-classes-surface/README.md
  - analysis/low-level-api-fir/README.md
  - analysis/low-level-api-fir/testData/compilerLikeAnalysis/ReadMe.md
  - analysis/stubs/README.md
