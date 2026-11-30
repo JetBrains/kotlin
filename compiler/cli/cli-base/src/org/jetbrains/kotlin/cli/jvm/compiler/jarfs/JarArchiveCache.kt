@@ -4,6 +4,7 @@
  */
 package org.jetbrains.kotlin.cli.jvm.compiler.jarfs
 
+import org.jetbrains.annotations.TestOnly
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
@@ -45,6 +46,12 @@ class JarArchiveCache(
             openArchives.clear()
         }
         releaseDroppedArchives()
+    }
+
+    @TestOnly
+    fun isOpen(path: Path): Boolean {
+        val key = path.toAbsolutePath().normalize()
+        return synchronized(openArchives) { openArchives.containsKey(key) }
     }
 
     private fun readContents(path: Path, entry: ZipEntryDescription): ByteArray {
@@ -153,6 +160,10 @@ private class SegmentedLruMap<K : Any, V : Any>(
 
     operator fun get(key: K): V? =
         protectedQueue[key] ?: probationalQueue.remove(key)?.also { protectedQueue[key] = it }
+
+    /** Unlike [get], does not count as a request. */
+    @TestOnly
+    fun containsKey(key: K): Boolean = protectedQueue.containsKey(key) || probationalQueue.containsKey(key)
 
     fun put(key: K, value: V) {
         protectedQueue.remove(key)?.let(onDrop)
