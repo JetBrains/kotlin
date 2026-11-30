@@ -18,9 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
  * code creating a root registers it here.
  */
 class JavaRootRegistry {
-    private class RegisteredRoot(val file: VirtualFile) {
-        val location: JvmRootLocation by lazy { JvmRootLocation.of(file) }
-    }
+    private class RegisteredRoot(val file: Lazy<VirtualFile?>, val location: Lazy<JvmRootLocation>)
 
     private val roots = ConcurrentHashMap<JvmClasspathRootId, RegisteredRoot>()
 
@@ -28,18 +26,25 @@ class JavaRootRegistry {
      * Registers [file] as the root [id], by default the path of the file, and returns the id of the root.
      */
     fun register(file: VirtualFile, id: JvmClasspathRootId? = null): JvmClasspathRootId {
+        val root = RegisteredRoot(lazyOf(file), lazy { JvmRootLocation.of(file) })
         if (id != null) {
-            roots.putIfAbsent(id, RegisteredRoot(file))
+            roots.putIfAbsent(id, root)
             return id
         }
         val pathId = file.asJvmClasspathRootId()
         var rootId = pathId
         var rootsAtPath = 1
         while (true) {
-            val registered = roots.putIfAbsent(rootId, RegisteredRoot(file)) ?: return rootId
-            if (registered.file == file || JvmRootLocation.of(file) != JvmRootLocation.VirtualOnly) return rootId
+            val registered = roots.putIfAbsent(rootId, root) ?: return rootId
+            val isSameFile = registered.file.isInitialized() && registered.file.value == file
+            if (isSameFile || root.location.value != JvmRootLocation.VirtualOnly) return rootId
             rootId = JvmClasspathRootId("${pathId.id}$JAR_SEPARATOR#${++rootsAtPath}")
         }
+    }
+
+    fun register(id: JvmClasspathRootId, location: JvmRootLocation, findFile: () -> VirtualFile?): JvmClasspathRootId {
+        roots.putIfAbsent(id, RegisteredRoot(lazy(findFile), lazyOf(location)))
+        return id
     }
 
     fun javaRoot(
@@ -59,13 +64,18 @@ class JavaRootRegistry {
     private fun registered(id: JvmClasspathRootId): RegisteredRoot =
         roots[id] ?: error("The classpath root '${id.id}' is not registered")
 
-    fun virtualFile(id: JvmClasspathRootId): VirtualFile = registered(id).file
+    fun findVirtualFile(id: JvmClasspathRootId): VirtualFile? = registered(id).file.value
+
+    fun virtualFile(id: JvmClasspathRootId): VirtualFile {
+        val root = registered(id)
+        return root.file.value ?: error("The classpath root '${id.id}' at ${root.location.value} has no virtual file")
+    }
 
     fun virtualFile(root: JavaRoot): VirtualFile = virtualFile(root.id)
 
     fun virtualFile(root: JavaModule.Root): VirtualFile = virtualFile(root.id)
 
-    fun location(id: JvmClasspathRootId): JvmRootLocation = registered(id).location
+    fun location(id: JvmClasspathRootId): JvmRootLocation = registered(id).location.value
 
-    val vfsEntries: JvmRootEntryFactory = JvmRootEntryFactory { root -> VfsRootEntry(virtualFile(root)) }
+    val vfsEntries: JvmRootEntryFactory = JvmRootEntryFactory { root -> findVirtualFile(root.id)?.let(::VfsRootEntry) ?: EmptyRootEntry }
 }

@@ -38,3 +38,19 @@ interface JvmRootEntry {
 fun interface JvmRootEntryFactory {
     fun createRootEntry(root: JavaRoot): JvmRootEntry
 }
+
+internal val JvmRootEntry.isReadableRoot: Boolean
+    get() = this !== EmptyRootEntry
+
+/** The entry of a root that cannot be read, e.g. a corrupt archive. */
+internal object EmptyRootEntry : JvmRootEntry {
+    override val name: String get() = ""
+    override val nameWithoutExtension: String get() = ""
+    override val extension: String? get() = null
+    override val isDirectory: Boolean get() = true
+    override val isValid: Boolean get() = true
+    override fun findChild(name: String): JvmRootEntry? = null
+    override val children: List<JvmRootEntry> get() = emptyList()
+    override fun containsExtensionRecursively(extension: String): Boolean = false
+    override fun toHandle(root: JavaRoot): BinaryClassFileHandle = error("An empty root has no files")
+}

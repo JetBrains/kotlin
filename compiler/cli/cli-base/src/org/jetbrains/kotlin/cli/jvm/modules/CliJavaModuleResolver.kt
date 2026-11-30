@@ -17,9 +17,9 @@
 package org.jetbrains.kotlin.cli.jvm.modules
 
 import com.intellij.ide.highlighter.JavaFileType
-import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
 import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
@@ -46,7 +46,7 @@ class CliJavaModuleResolver(
     private val systemModulesByPatchRoot: Map<JvmClasspathRootId, JavaModule.Explicit> = buildMap {
         for (module in systemModules) {
             for (root in module.moduleRoots) {
-                if (!root.isBinarySignature && rootRegistry.virtualFile(root).fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
+                if (!root.isBinarySignature && rootRegistry.location(root.id) !is JvmRootLocation.JrtModule) {
                     putIfAbsent(root.id, module)
                 }
             }

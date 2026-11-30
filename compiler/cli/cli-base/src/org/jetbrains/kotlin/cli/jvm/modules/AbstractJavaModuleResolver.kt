@@ -55,7 +55,9 @@ abstract class AbstractJavaModuleResolver(
         file.fileSystem.protocol == StandardFileSystems.JRT_PROTOCOL || file.extension == "sig"
 
     protected operator fun JavaModule.contains(file: VirtualFile): Boolean =
-        moduleRoots.any { root -> root.isBinary && VfsUtilCore.isAncestor(rootRegistry.virtualFile(root), file, false) }
+        moduleRoots.any { root ->
+            root.isBinary && rootRegistry.findVirtualFile(root.id)?.let { VfsUtilCore.isAncestor(it, file, false) } == true
+        }
 
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?,
