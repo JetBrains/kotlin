@@ -37,7 +37,11 @@ internal class KaFirTypeCreatorProvider(
         val ownTypeArguments = sourceQualifiers.last().typeArguments
         val outerQualifiers = sourceQualifiers.dropLast(1)
 
-        // The arguments of the type parameters captured by a local class follow the arguments shown in the qualifiers
+        // A type of a local class also has arguments for the type parameters that the class captures from its containing declarations.
+        // The qualifiers do not show them, and `KaClassTypeBuilder` cannot provide them, so they are taken from the source cone type,
+        // where they follow the arguments shown in the qualifiers, and passed to the type creator separately.
+        // For example, for `fun <T> box(t: T) = object { val v = t }`, the type of `box("s")` has no arguments in its only qualifier,
+        // but its cone type has `String` as the captured argument for `T`. Without it, `v` would not have the type `String` in the copy.
         val sourceCapturedTypeArguments = (type.coneType as? ConeClassLikeType)?.typeArguments.orEmpty()
             .drop(sourceQualifiers.sumOf { it.typeArguments.size })
 
