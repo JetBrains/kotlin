@@ -169,9 +169,7 @@ abstract class AbstractTypeModificationDslTest : AbstractTypeModificationDslTest
     @Test
     @TestMetadata("classType/innerClassOfGenericClass.kt")
     fun `classType innerClassOfGenericClass +markNullable`() = test<KaUsualClassType> { type ->
-        type.copy {
-            isMarkedNullable = true
-        }
+        type.markNullableCheckingRoundTrip()
     }
 
     @Test
