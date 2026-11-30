@@ -146,7 +146,7 @@ fun main(args: Array<String>) {
                 model("boxJvm")
             }
 
-            testClass<AbstractFirLightTreeBlackBoxCodegenWithNioIndexTest> {
+            testClass<AbstractFirLightTreeBlackBoxCodegenWithVfsIndexTest> {
                 model("box")
                 model("boxJvm")
             }
