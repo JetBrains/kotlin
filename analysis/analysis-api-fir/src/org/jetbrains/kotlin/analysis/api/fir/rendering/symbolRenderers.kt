@@ -313,14 +313,19 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
 
     /**
      * Whether the modality of [symbol] is meaningful:
-     *  - only plain classes carry an explicit modality; interfaces, objects, enums, and annotation classes have an implicit one;
+     *  - only plain classes carry an explicit modality; objects, enums, and annotation classes have an implicit one;
+     *  - an interface is implicitly `abstract`, so only `sealed` is rendered for it;
      *  - interface members are implicitly `abstract`/`open`, so their modality is never rendered;
      *  - `open` is redundant when the containing class is `final` (a final class or object cannot be inherited from).
      */
     context(session: KaSession)
     private fun shouldRenderModality(symbol: KaDeclarationSymbol): Boolean {
         if (symbol is KaClassSymbol) {
-            return symbol.classKind == KaClassKind.CLASS
+            return when (symbol.classKind) {
+                KaClassKind.CLASS -> true
+                KaClassKind.INTERFACE -> symbol.modality == KaSymbolModality.SEALED
+                else -> false
+            }
         }
 
         if (symbol !is KaCallableSymbol) {

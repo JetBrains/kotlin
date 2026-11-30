@@ -1,7 +1,7 @@
 interface Shape {
   fun area(): kotlin.Double
 
-  interface Polygon : lib.Shape
-
   interface Round : lib.Shape
+
+  interface Polygon : lib.Shape
 }
