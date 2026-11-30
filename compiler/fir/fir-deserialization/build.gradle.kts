@@ -11,8 +11,6 @@ dependencies {
     implementation(project(":core:compiler.common"))
 
     api(project(":compiler:fir:semantics.api"))
-
-    compileOnly(intellijCore())
 }
 
 kotlin {

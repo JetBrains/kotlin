@@ -24,8 +24,6 @@ dependencies {
     implementation(project(":core:descriptors"))
     implementation(project(":kotlin-util-klib-metadata"))
 
-    compileOnly(intellijCore())
-
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(testFixtures(project(":compiler:tests-common-new")))
     testImplementation(testFixtures(project(":compiler:ir.serialization.common")))
