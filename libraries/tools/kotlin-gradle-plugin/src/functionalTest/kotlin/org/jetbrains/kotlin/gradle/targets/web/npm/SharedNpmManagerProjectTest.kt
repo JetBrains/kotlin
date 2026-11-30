@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSharedNpmProject
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.kotlin
+import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import org.jetbrains.kotlin.gradle.utils.named
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -100,6 +101,72 @@ class SharedNpmManagerProjectTest {
         assertEquals(expectedOutputDirectory, setupTask.outputDirectory.get().asFile)
 
         assertEquals("npm-manager", setupTask.rootPackageName.get())
+
+        val installTask = manager.tasks.getByName("kotlinJsInstallSharedNpmProject") as KotlinInstallSharedNpmProjectTask
+        assertEquals(
+            manager.layout.buildDirectory.dir("js/shared-npm-install").get().asFile,
+            installTask.installDirectory.get().asFile,
+        )
+    }
+
+    @Test
+    fun `an install task is registered per platform and installs the assembled shared npm project`() {
+        val root = buildProject(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        // The locations of the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin.
+        val storedLockFiles = mapOf(
+            "js" to "kotlin-js-store/package-lock.json",
+            "wasmJs" to "kotlin-js-store/wasm/package-lock.json",
+        )
+
+        for ((platformName, storedLockFile) in storedLockFiles) {
+            val setupTaskName = lowerCamelCaseName("kotlin", platformName, "setupSharedNpmProject")
+            val installTask = root.tasks.getByName(
+                lowerCamelCaseName("kotlin", platformName, "installSharedNpmProject")
+            ) as KotlinInstallSharedNpmProjectTask
+            val setupTask = root.tasks.getByName(setupTaskName) as KotlinSetupSharedNpmProjectTask
+
+            assertEquals(
+                setOf(setupTaskName),
+                installTask.taskDependencies.getDependencies(installTask).map { it.name }.toSet(),
+            )
+            assertEquals(
+                root.layout.buildDirectory.dir("$platformName/shared-npm-install").get().asFile,
+                installTask.installDirectory.get().asFile,
+            )
+            assertEquals(
+                installTask.installDirectory.get().asFile.resolve("node_modules"),
+                installTask.nodeModulesDirectory.get().asFile,
+            )
+            assertEquals(
+                installTask.installDirectory.get().asFile.resolve("package-lock.json"),
+                installTask.lockFileOutput.get().asFile,
+            )
+            assertEquals(
+                listOf(installTask.lockFileOutput.get().asFile),
+                installTask.outputs.files.files.toList(),
+                "only the lock file is a tracked output, node_modules is not",
+            )
+            assertEquals(
+                listOf(root.layout.projectDirectory.file(storedLockFile).asFile),
+                installTask.lockFile.files.toList(),
+            )
+            assertEquals(true, installTask.ignoreScripts.get())
+            assertEquals(getKotlinPluginVersion(root.logger), installTask.kotlinPluginVersion.get())
+            assertEquals(false, installTask.offline.get())
+            assertEquals(emptyList(), installTask.args.get())
+        }
+
+        assertEquals(
+            emptyList(),
+            root.tasks.withType(KotlinInstallSharedNpmProjectTask::class.java).names
+                .filter { it.contains("wasi", ignoreCase = true) },
+        )
     }
 }
 
