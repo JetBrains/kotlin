@@ -167,6 +167,8 @@ abstract class AbstractSinceGoldenTest : AbstractElementDumpGoldenTest<String>(
             is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> null
         }
     )
+
+    override fun DumpScope<String>.valueParameter(parameter: KdValueParameter) = put(parameter.since)
 }
 
 abstract class AbstractThrowsGoldenTest : AbstractElementDumpGoldenTest<List<KdThrows>>(

@@ -54,6 +54,8 @@ data class KdValueParameter(
     val isCrossinline: Boolean,
     val isVararg: Boolean,
     val defaultValueExpression: KdDefaultValueExpression?,
+    /** The version this parameter was introduced at, from `@IntroducedAt`. */
+    val since: String?,
     val annotations: List<KdAnnotation>,
     val documentation: KdDocumentation = KdDocumentation.EMPTY,
 )

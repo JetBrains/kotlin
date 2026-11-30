@@ -334,6 +334,7 @@ private fun DParameter.toKdValueParameter(sourceSet: DokkaConfiguration.DokkaSou
         isCrossinline = ExtraModifiers.KotlinOnlyModifiers.CrossInline in mods,
         isVararg = ExtraModifiers.KotlinOnlyModifiers.VarArg in mods,
         defaultValueExpression = defaultValueExpression,
+        since = extra.sinceIn(this, sourceSet),
         annotations = extra.annotationsIn(sourceSet),
         documentation = KdDocumentation.EMPTY,
     )
