@@ -55,6 +55,10 @@ class JarArchiveCache(
         return synchronized(openArchives) { openArchives.containsKey(key) }
     }
 
+    @get:TestOnly
+    val cachedArchivePaths: List<Path>
+        get() = archives.values.map { it.path }
+
     private fun readContents(path: Path, entry: ZipEntryDescription): ByteArray {
         val openArchive = acquire(path)
         try {
