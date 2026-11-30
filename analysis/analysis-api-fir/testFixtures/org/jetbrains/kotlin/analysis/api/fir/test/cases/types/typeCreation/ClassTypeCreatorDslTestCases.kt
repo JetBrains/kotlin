@@ -375,8 +375,28 @@ class ClassTypeCreatorDslTestCases(session: KaSession, caretToType: Map<String, 
     }
 
     /**
-     * Checks that the created type is exactly the type at the `type` caret, including the type arguments
-     * that the [qualifiers][org.jetbrains.kotlin.analysis.api.types.KaClassType.qualifiers] do not show.
+     * Checks that the created type is exactly the type at the `type` caret, including the synthetic type arguments of local types.
+     *
+     * All local classes capture the type parameters of their outer declarations, i.e., of generic functions and classes.
+     * A type of a local class has a synthetic type argument for each captured type parameter, which is not shown by the
+     * [qualifiers][org.jetbrains.kotlin.analysis.api.types.KaClassType.qualifiers] of the type.
+     * As the test data only renders the qualifiers, it cannot catch wrong synthetic type arguments, so this check is needed.
+     *
+     * For example:
+     *
+     * ```kotlin
+     * class A<AA> {
+     *     fun <F> foo() {
+     *         class Local<L> {
+     *             inner class Inner<I>
+     *         }
+     *
+     *         val x: Local<Int>.Inner<String> = Local<Int>().Inner<String>()
+     *     }
+     * }
+     * ```
+     *
+     * The type of `x` has the type arguments `[String, Int, F, AA]`, where `F` and `AA` are synthetic.
      */
     private fun KaType.checkSameAsTypeAtCaret(): KaType = apply {
         val expectedType = getTypeByCaret("type")
