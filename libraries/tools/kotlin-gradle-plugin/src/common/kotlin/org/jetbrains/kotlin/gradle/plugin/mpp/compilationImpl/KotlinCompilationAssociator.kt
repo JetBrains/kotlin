@@ -52,7 +52,7 @@ internal object DefaultKotlinCompilationAssociator : KotlinCompilationAssociator
             project.filesProvider { main.defaultSourceSet.kotlin.classesDirectory.orNull?.asFile }
         )
 
-        extendDeclaredDependencies(project, auxiliary, main)
+        extendCompilationConfigurations(project, auxiliary, main)
     }
 }
 
@@ -68,20 +68,24 @@ internal object KotlinJsCompilationAssociator : KotlinCompilationAssociator {
         auxiliary.compileDependencyFiles = project.files(main.output.classesDirs, auxiliary.compileDependencyFiles)
         auxiliary.runtimeDependencyFiles = project.files(main.output.allOutputs, auxiliary.runtimeDependencyFiles)
 
-        extendDeclaredDependencies(project, auxiliary, main)
+        extendCompilationConfigurations(project, auxiliary, main)
     }
 }
 
-private fun extendDeclaredDependencies(project: Project, auxiliary: InternalKotlinCompilation<*>, main: InternalKotlinCompilation<*>) {
-    fun extend(aux: String, main: String) {
-        project.configurations.matching { it.name == aux }.configureEach { configuration ->
-            configuration.extendsFrom(project.configurations.getByName(main))
+private fun extendCompilationConfigurations(
+    project: Project,
+    compilation: InternalKotlinCompilation<*>,
+    extendFrom: InternalKotlinCompilation<*>,
+) {
+    fun extend(configurationName: String, extendFromName: String) {
+        project.configurations.matching { it.name == configurationName }.configureEach { configuration ->
+            configuration.extendsFrom(project.configurations.getByName(extendFromName))
         }
     }
-    extend(auxiliary.legacyApiConfigurationName, main.legacyApiConfigurationName)
-    extend(auxiliary.legacyImplementationConfigurationName, main.legacyImplementationConfigurationName)
-    extend(auxiliary.legacyCompileOnlyConfigurationName, main.legacyCompileOnlyConfigurationName)
-    extend(auxiliary.legacyRuntimeOnlyConfigurationName, main.legacyRuntimeOnlyConfigurationName)
+    extend(compilation.legacyApiConfigurationName, extendFrom.legacyApiConfigurationName)
+    extend(compilation.legacyImplementationConfigurationName, extendFrom.legacyImplementationConfigurationName)
+    extend(compilation.legacyCompileOnlyConfigurationName, extendFrom.legacyCompileOnlyConfigurationName)
+    extend(compilation.legacyRuntimeOnlyConfigurationName, extendFrom.legacyRuntimeOnlyConfigurationName)
 }
 
 internal object KotlinNativeCompilationAssociator : KotlinCompilationAssociator {
