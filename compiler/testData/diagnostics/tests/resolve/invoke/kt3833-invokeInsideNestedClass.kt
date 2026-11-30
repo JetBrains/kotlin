@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 //KT-3833 Invoke method not working inside companion object?
 package m
 

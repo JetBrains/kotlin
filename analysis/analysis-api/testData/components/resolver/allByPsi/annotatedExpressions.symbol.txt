@@ -23,22 +23,37 @@ KtDeclarationModifierList(38,124): '@Target(AnnotationTarget.EXPRESSION)'
   null
 
 KtAnnotationEntry(38,74): '@Target(AnnotationTarget.EXPRESSION)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(vararg allowedTargets: kotlin.annotation.AnnotationTarget): kotlin.annotation.Target
     ]
 
 KtConstructorCalleeExpression(39,45): 'Target'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(vararg allowedTargets: kotlin.annotation.AnnotationTarget): kotlin.annotation.Target
+    ]
 
 KtTypeReference(39,45): 'Target'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/Target
+    ]
 
 KtUserType(39,45): 'Target'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/Target
+    ]
 
 KtNameReferenceExpression(39,45): 'Target'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/Target
+    ]
 
 KtValueArgumentList(45,74): '(AnnotationTarget.EXPRESSION)'
   null
@@ -47,31 +62,61 @@ KtValueArgument(46,73): 'AnnotationTarget.EXPRESSION'
   null
 
 KtDotQualifiedExpression(46,73): 'AnnotationTarget.EXPRESSION'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/AnnotationTarget.EXPRESSION
+    ]
 
 KtNameReferenceExpression(46,62): 'AnnotationTarget'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/AnnotationTarget
+    ]
 
 KtNameReferenceExpression(63,73): 'EXPRESSION'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/AnnotationTarget.EXPRESSION
+    ]
 
 KtAnnotationEntry(75,113): '@Retention(AnnotationRetention.SOURCE)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(value: kotlin.annotation.AnnotationRetention): kotlin.annotation.Retention
     ]
 
 KtConstructorCalleeExpression(76,85): 'Retention'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(value: kotlin.annotation.AnnotationRetention): kotlin.annotation.Retention
+    ]
 
 KtTypeReference(76,85): 'Retention'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/Retention
+    ]
 
 KtUserType(76,85): 'Retention'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/Retention
+    ]
 
 KtNameReferenceExpression(76,85): 'Retention'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/Retention
+    ]
 
 KtValueArgumentList(85,113): '(AnnotationRetention.SOURCE)'
   null
@@ -80,13 +125,28 @@ KtValueArgument(86,112): 'AnnotationRetention.SOURCE'
   null
 
 KtDotQualifiedExpression(86,112): 'AnnotationRetention.SOURCE'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/AnnotationRetention.SOURCE
+    ]
 
 KtNameReferenceExpression(86,105): 'AnnotationRetention'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/AnnotationRetention
+    ]
 
 KtNameReferenceExpression(106,112): 'SOURCE'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/annotation/AnnotationRetention.SOURCE
+    ]
 
 KtPrimaryConstructor(135,152): '(val number: Int)'
   null
@@ -98,13 +158,25 @@ KtParameter(136,151): 'val number: Int'
   null
 
 KtTypeReference(148,151): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtUserType(148,151): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNameReferenceExpression(148,151): 'Int'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNamedFunction(154,228): 'fun usage() {'
   null
@@ -119,22 +191,37 @@ KtAnnotatedExpression(172,226): '@Anno(0 + integer) (@Anno(integer) usage()).toS
   null
 
 KtAnnotationEntry(172,190): '@Anno(0 + integer)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(number: kotlin.Int): Anno
     ]
 
 KtConstructorCalleeExpression(173,177): 'Anno'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(number: kotlin.Int): Anno
+    ]
 
 KtTypeReference(173,177): 'Anno'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Anno
+    ]
 
 KtUserType(173,177): 'Anno'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Anno
+    ]
 
 KtNameReferenceExpression(173,177): 'Anno'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Anno
+    ]
 
 KtValueArgumentList(177,190): '(0 + integer)'
   null
@@ -143,19 +230,37 @@ KtValueArgument(178,189): '0 + integer'
   null
 
 KtBinaryExpression(178,189): '0 + integer'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int.plus(<dispatch receiver>: kotlin.Int, other: kotlin.Int): kotlin.Int
+    ]
 
 KtConstantExpression(178,179): '0'
   null
 
 KtOperationReferenceExpression(180,181): '+'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int.plus(<dispatch receiver>: kotlin.Int, other: kotlin.Int): kotlin.Int
+    ]
 
 KtNameReferenceExpression(182,189): 'integer'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val integer: kotlin.Int
+    ]
 
 KtDotQualifiedExpression(191,226): '(@Anno(integer) usage()).toString()'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Unit.toString(<dispatch receiver>: kotlin.Unit): kotlin.String
+    ]
 
 KtParenthesizedExpression(191,215): '(@Anno(integer) usage())'
   null
@@ -164,22 +269,37 @@ KtAnnotatedExpression(192,214): '@Anno(integer) usage()'
   null
 
 KtAnnotationEntry(192,206): '@Anno(integer)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(number: kotlin.Int): Anno
     ]
 
 KtConstructorCalleeExpression(193,197): 'Anno'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(number: kotlin.Int): Anno
+    ]
 
 KtTypeReference(193,197): 'Anno'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Anno
+    ]
 
 KtUserType(193,197): 'Anno'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Anno
+    ]
 
 KtNameReferenceExpression(193,197): 'Anno'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Anno
+    ]
 
 KtValueArgumentList(197,206): '(integer)'
   null
@@ -188,28 +308,46 @@ KtValueArgument(198,205): 'integer'
   null
 
 KtNameReferenceExpression(198,205): 'integer'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val integer: kotlin.Int
+    ]
 
 KtCallExpression(207,214): 'usage()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /usage(): kotlin.Unit
     ]
 
 KtNameReferenceExpression(207,212): 'usage'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /usage(): kotlin.Unit
+    ]
 
 KtValueArgumentList(212,214): '()'
   null
 
 KtCallExpression(216,226): 'toString()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/Unit.toString(<dispatch receiver>: kotlin.Unit): kotlin.String
     ]
 
 KtNameReferenceExpression(216,224): 'toString'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Unit.toString(<dispatch receiver>: kotlin.Unit): kotlin.String
+    ]
 
 KtValueArgumentList(224,226): '()'
   null

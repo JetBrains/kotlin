@@ -1,6 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// FIR_IDENTICAL
-// SKIP_JAVAC
 // FILE: p/Nameless.java
 
 package p;
@@ -14,7 +12,7 @@ public class Nameless {
 
 import p.*
 
-class K : Nameless() {
+class K : <!INVISIBLE_REFERENCE!>Nameless<!>() {
     <!FUNCTION_DECLARATION_WITH_NO_NAME!>fun ()<!> {}
     val<!SYNTAX!><!> : Int = 1
 }

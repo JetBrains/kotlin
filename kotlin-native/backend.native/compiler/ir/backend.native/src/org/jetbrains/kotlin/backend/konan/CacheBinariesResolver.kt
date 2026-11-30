@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.konan.target.LinkerOutputKind
 /**
  * Check if we should link static caches into an object file before running full linkage.
  */
-internal fun shouldPerformPreLink(config: KonanConfig, caches: ResolvedCacheBinaries, linkerOutputKind: LinkerOutputKind): Boolean {
+internal fun shouldPerformPreLink(config: NativeSecondStageCompilationConfig, caches: ResolvedCacheBinaries, linkerOutputKind: LinkerOutputKind): Boolean {
     // Pre-link is only useful when producing static library. Otherwise its just a waste of time.
     val isStaticLibrary = linkerOutputKind == LinkerOutputKind.STATIC_LIBRARY &&
             config.isFinalBinary
@@ -51,7 +51,7 @@ internal fun resolveCacheBinaries(
         }
 
         list += if (dependency.kind is DependenciesTracker.DependencyKind.CertainFiles && cache is CachedLibraries.Cache.PerFile)
-            dependency.kind.files.map { cache.getFileBinaryPath(it.name) }
+            dependency.kind.files.map { cache.getFileBinaryPath(it.fileId) }
         else cache.binariesPaths
     }
     return ResolvedCacheBinaries(static = staticCaches, dynamic = dynamicCaches)

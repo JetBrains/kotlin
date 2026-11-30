@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // see https://youtrack.jetbrains.com/issue/KT-21515
 
 abstract class DerivedAbstract : C.Base() {

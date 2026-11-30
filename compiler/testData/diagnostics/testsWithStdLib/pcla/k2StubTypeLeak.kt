@@ -1,6 +1,7 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
+// DUMP_INFERENCE_LOGS: FIXATION
+
 fun test_1() {
     sequence {
         constrain(this)

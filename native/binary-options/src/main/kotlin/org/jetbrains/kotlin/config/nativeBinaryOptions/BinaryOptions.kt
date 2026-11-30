@@ -40,6 +40,7 @@ object BinaryOptions : BinaryOptionRegistry() {
     val objcExportErrorOnNameCollisions by booleanOption()
 
     val objcExportEntryPointsPath by stringOption()
+    val objcExportExpandEntryPoints by booleanOption()
 
     val objcExportExplicitMethodFamily by booleanOption()
 
@@ -91,6 +92,15 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val cInterfaceMode by option<CInterfaceGenerationMode>()
 
+    /**
+     * Build the C export model from the linked IR instead of K1 descriptors.
+     * Enabled by default; `false` falls back to the legacy descriptor-based implementation.
+     * Only affects `cInterfaceMode=v1`.
+     * See kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/driver/phases/CExport.kt
+     * for details.
+     */
+    val cExportUseIrDiscovery by booleanOption()
+
     val globalDataLazyInit by booleanOption()
 
     val swiftExport by booleanOption()
@@ -121,6 +131,28 @@ object BinaryOptions : BinaryOptionRegistry() {
      * Generate a macOS Catalyst binary for the given architecture
      */
     val macabi by booleanOption()
+
+    val escapeAnalysisPropagateExiledToHeapObjects by booleanOption()
+
+    val perFileCacheForStdlib by booleanOption()
+
+    /**
+     * When `true`, the per-file caches of the libraries that need a full rebuild are
+     * built together in a single spawned compilation instead of one compilation per library.
+     */
+    val batchedCacheBuild by booleanOption()
+
+    /**
+     * When `true`, llvm postprocessing will be done in Kotlin compiler;
+     * when `false`, new custom llvm C++ passes will be used.
+     * This option exists as a workaround, if new passes introduce regressions.
+     */
+    val runLLVMPassesInCompiler by booleanOption()
+
+    val enableReleaseBinaryCache by booleanOption()
+
+    // a replacement for Apple's libtool to workaround KT-89897
+    val useLlvmLibtoolDarwin by booleanOption()
 }
 
 open class BinaryOption<T : Any>(

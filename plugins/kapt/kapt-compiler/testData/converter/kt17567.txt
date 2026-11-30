@@ -8,6 +8,7 @@ package test;
  *
  *   // field: key:Ljava/lang/Object;
  *   // getter: getKey()Ljava/lang/Object;
+ *   // must-use return value
  *   public open val key: T#0
  *     public open get
  *
@@ -20,17 +21,17 @@ package test;
  */
 @kotlin.Metadata()
 public final class MutableEntry<K extends java.lang.Object, V extends java.lang.Object> implements java.util.Map.Entry<K, V>, kotlin.jvm.internal.markers.KMutableMap.Entry {
-    @org.jetbrains.annotations.NotNull()
-    private final java.util.Map<K, V> internal = null;
-    private final K key = null;
 
     public MutableEntry(@org.jetbrains.annotations.NotNull()
     java.util.Map<K, V> internal, K key, V value) {
         super();
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.util.Map<K, V> internal = null;
 
     @java.lang.Override()
     public K getKey() {
         return null;
     }
+    private final K key = null;
 }

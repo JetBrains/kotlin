@@ -1,12 +1,12 @@
-// RUN_PIPELINE_TILL: BACKEND
-// TARGET_BACKEND: JVM_IR
+// RUN_PIPELINE_TILL: CODEGEN
+// TARGET_BACKEND: JVM
 // WITH_STDLIB
 
 fun box(): String {
     return try {
         val range1 = 0..1
         range1 <!CAST_NEVER_SUCCEEDS!>as<!> List<Double>
-        <!DEBUG_INFO_SMARTCAST!>range1<!>.<!INFERRED_TYPE_VARIABLE_INTO_EMPTY_INTERSECTION_WARNING!>joinToString<!> { "" }
+        range1.<!INFERRED_TYPE_VARIABLE_INTO_EMPTY_INTERSECTION_WARNING!>joinToString<!> { "" }
     } catch (e: java.lang.ClassCastException) {
         "OK"
     }

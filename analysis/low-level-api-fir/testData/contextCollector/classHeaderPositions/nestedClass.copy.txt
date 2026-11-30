@@ -16,10 +16,13 @@ Tower Data Context:
             Classifiers:
                 FirRegularClassSymbol public final class B : R|r/A.Base|
                 FirRegularClassSymbol public open class Base : R|kotlin/Any|
+        Static scope owner symbol: FirRegularClassSymbol public final class A : R|kotlin/Any|
     Element 7
-        Scope: FirLocalScope
-            Properties:
-                FirValueParameterSymbol x: R|kotlin/Int|
+        Static scope owner symbol: FirRegularClassSymbol public final class B : R|r/A.Base|
+    Element 8
+        Implicit receiver:
+            FirRegularClassSymbol public final class B : R|r/A.Base|
+                Type: r.A.B
 
 FILE: [ResolvedTo(IMPORTS)] nestedClass.kt
     public final? [ResolvedTo(SUPER_TYPES)] class A : R|kotlin/Any| {

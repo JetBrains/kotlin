@@ -6,93 +6,55 @@
 package org.jetbrains.kotlin.cli.jvm.compiler
 
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.psi.search.GlobalSearchScope
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex
+import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
+import org.jetbrains.kotlin.cli.jvm.index.virtualFile
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.VirtualFileBasedApi
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.serialization.deserialization.DOT_METADATA_FILE_EXTENSION
-import org.jetbrains.kotlin.serialization.deserialization.METADATA_FILE_EXTENSION
-import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 import org.jetbrains.kotlin.util.PerformanceManager
 import java.io.InputStream
 
-class CliVirtualFileFinder(
-    private val index: JvmDependenciesIndex,
-    private val scope: GlobalSearchScope,
-    private val enableSearchInCtSym: Boolean,
+/**
+ * Finds the [VirtualFile]s of classes in [index], applying [filter] during index traversal.
+ *
+ * Compiler code should use [JvmIndexKotlinClassFinder] instead.
+ *
+ * TODO(KT-90203): drop this finder once the Analysis API adapters read handles.
+ */
+class CliVirtualFileFinder @VirtualFileBasedApi constructor(
+    index: JvmDependenciesIndex,
+    accepts: (VirtualFile) -> Boolean,
+    enableSearchInCtSym: Boolean,
     perfManager: PerformanceManager?,
 ) : VirtualFileFinder(perfManager) {
+    @OptIn(VirtualFileBasedApi::class)
+    private val classFiles =
+        JvmIndexKotlinClassFinder(index, { accepts(it.virtualFile) }, enableSearchInCtSym, perfManager)
+
+    // The two `VirtualFile` lookups stay for the Analysis API and the IDE.
     override fun findVirtualFileWithHeader(classId: ClassId): VirtualFile? =
-        findBinaryOrSigClass(classId)
+        @OptIn(VirtualFileBasedApi::class) classFiles.findBinaryClassFile(classId)?.virtualFile
 
-    override fun findSourceOrBinaryVirtualFile(classId: ClassId) =
-        findBinaryOrSigClass(classId)
-            ?: findSourceClass(classId, classId.relativeClassName.asString() + ".java")
+    override fun findBinaryClassBytes(classId: ClassId): ByteArray? =
+        classFiles.findBinaryClassFile(classId)?.readBytes()
 
-    override fun findMetadata(classId: ClassId): InputStream? {
-        assert(!classId.isNestedClass) { "Nested classes are not supported here: $classId" }
+    override fun findSourceOrBinaryVirtualFile(classId: ClassId): VirtualFile? =
+        @OptIn(VirtualFileBasedApi::class) classFiles.findSourceOrBinaryClassFile(classId)?.virtualFile
 
-        return findBinaryClass(
-            classId,
-            classId.shortClassName.asString() + DOT_METADATA_FILE_EXTENSION
-        )?.inputStream
-    }
+    override fun findMetadata(classId: ClassId): InputStream? =
+        classFiles.findMetadata(classId)
 
-    override fun findMetadataTopLevelClassesInPackage(packageFqName: FqName): Set<String> {
-        val result = ObjectOpenHashSet<String>()
-        index.traverseDirectoriesInPackage(packageFqName, continueSearch = { dir, _ ->
-            for (child in dir.children) {
-                if (child.extension == METADATA_FILE_EXTENSION) {
-                    result.add(child.nameWithoutExtension)
-                }
-            }
+    /** Not restricted by the file filter: this lookup covers all indexed roots. */
+    override fun findMetadataTopLevelClassesInPackage(packageFqName: FqName): Set<String> =
+        classFiles.findMetadataTopLevelClassesInPackage(packageFqName)
 
-            true
-        })
+    /** Not restricted by the file filter: this lookup covers all indexed roots. */
+    override fun hasMetadataPackage(fqName: FqName): Boolean =
+        classFiles.hasMetadataPackage(fqName)
 
-        return result
-    }
-
-    override fun hasMetadataPackage(fqName: FqName): Boolean {
-        var found = false
-        index.traverseDirectoriesInPackage(fqName, continueSearch = { dir, _ ->
-            found = found or dir.children.any { it.extension == METADATA_FILE_EXTENSION }
-            !found
-        })
-        return found
-    }
-
-    override fun findBuiltInsData(packageFqName: FqName): InputStream? {
-        // "<builtins-metadata>" is just a made-up name
-        // JvmDependenciesIndex requires the ClassId of the class which we're searching for, to cache the last request+result
-        val classId = ClassId(packageFqName, Name.special("<builtins-metadata>"))
-
-        return findBinaryClass(classId, BuiltInSerializerProtocol.getBuiltInsFileName(packageFqName))?.inputStream
-    }
-
-    private fun findClass(classId: ClassId, fileName: String, rootType: Set<JavaRoot.RootType>) =
-        index.findClasses(classId, acceptedRootTypes = rootType) { dir, _ ->
-            dir.findChild(fileName)?.takeIf(VirtualFile::isValid)
-        }.firstOrNull { it in scope }
-
-    private fun findSigFileIfEnabled(
-        dir: VirtualFile,
-        simpleName: String
-    ) = if (enableSearchInCtSym) dir.findChild("$simpleName.sig") else null
-
-    private fun findBinaryOrSigClass(classId: ClassId, simpleName: String, rootType: Set<JavaRoot.RootType>) =
-        index.findClasses(classId, acceptedRootTypes = rootType) { dir, _ ->
-            val file = dir.findChild("$simpleName.class") ?: findSigFileIfEnabled(dir, simpleName)
-            if (file != null && file.isValid) file else null
-        }.firstOrNull { it in scope }
-
-    private fun findBinaryOrSigClass(classId: ClassId) =
-        findBinaryOrSigClass(classId, classId.relativeClassName.asString().replace('.', '$'), JavaRoot.OnlyBinary)
-
-    private fun findBinaryClass(classId: ClassId, fileName: String) = findClass(classId, fileName, JavaRoot.OnlyBinary)
-    private fun findSourceClass(classId: ClassId, fileName: String) = findClass(classId, fileName, JavaRoot.OnlySource)
+    /** Not restricted by the file filter: this lookup covers all indexed roots. */
+    override fun findBuiltInsData(packageFqName: FqName): InputStream? =
+        classFiles.findBuiltInsData(packageFqName)
 }

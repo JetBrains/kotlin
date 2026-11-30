@@ -34,8 +34,19 @@ class IrStatementOriginImpl(override val debugName: String) : IrStatementOrigin,
 interface IrStatementOrigin {
     val debugName: String
 
+    /**
+     * The members are serialized to KLIBs by [debugName], which is the member name unless set explicitly, so adding,
+     * removing or renaming one affects KLIB compatibility. Their set is pinned by `IrStatementOriginDeserializationTest`;
+     * update it only after consulting the Kotlin Common Backend team. A renamed member must keep resolving under its old
+     * name: alias it in `IrBodyDeserializer.legacyStatementOriginNames`. Avoid renaming nevertheless: the alias only lets
+     * this and later compilers read older KLIBs, while the compilers released earlier do not know the new name.
+     *
+     * Origins declared elsewhere, such as [COMPONENT_N] or those of compiler plugins, are serialized by [debugName] as
+     * well, but are not pinned.
+     */
     companion object {
         val SAFE_CALL by IrStatementOriginImpl
+        val ERROR_SAFE_CALL by IrStatementOriginImpl
 
         val UMINUS by IrStatementOriginImpl
         val UPLUS by IrStatementOriginImpl
@@ -109,8 +120,13 @@ interface IrStatementOrigin {
         val DEFAULT_VALUE by IrStatementOriginImpl
         val ANONYMOUS_FUNCTION by IrStatementOriginImpl
         val OBJECT_LITERAL by IrStatementOriginImpl
+        val COLLECTION_LITERAL by IrStatementOriginImpl
         val ADAPTED_FUNCTION_REFERENCE by IrStatementOriginImpl
-        val SUSPEND_CONVERSION by IrStatementOriginImpl
+
+        /**
+         * For conversion IrBlock node from `() -> Int` to `() -> Unit` or to `suspend () -> Int/Unit`
+         */
+        val FUNCTION_TYPE_EXPRESSION_CONVERSION by IrStatementOriginImpl
         val FUN_INTERFACE_CONSTRUCTOR_REFERENCE by IrStatementOriginImpl
 
         val INITIALIZE_PROPERTY_FROM_PARAMETER by IrStatementOriginImpl

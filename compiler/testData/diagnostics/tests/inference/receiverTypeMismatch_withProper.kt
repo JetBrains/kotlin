@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 
 // FILE: Configuration.java
 public class Configuration<S extends State<? extends Configuration<S>>> {
@@ -11,7 +11,7 @@ public class State<C extends Configuration<? extends State<C>>> {}
 // FILE: Main.kt
 fun setup(configuration: Configuration<*>) {
     configuration.apply {
-        <!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>directoryPath<!>
+        directoryPath
     }
 }
 

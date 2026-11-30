@@ -10,6 +10,8 @@ import com.intellij.platform.syntax.SyntaxElementTypeSet
 import com.intellij.platform.syntax.parser.SyntaxTreeBuilder
 import org.jetbrains.kotlin.kmp.lexer.KtTokens
 import org.jetbrains.kotlin.kmp.utils.Stack
+import org.jetbrains.kotlin.syntax.SyntaxId
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 
 internal abstract class AbstractKotlinParsing(
     protected val builder: SemanticWhitespaceAwareSyntaxBuilder,
@@ -129,7 +131,7 @@ internal abstract class AbstractKotlinParsing(
         }
     }
 
-    protected val tokenId: Int
+    protected val tokenId: SyntaxId
         get() = KtTokens.getElementTypeId(tt())
 
     protected fun tt(): SyntaxElementType? {
@@ -141,7 +143,8 @@ internal abstract class AbstractKotlinParsing(
      */
     protected fun atWithRemap(expectation: SyntaxElementType): Boolean {
         if (atInternal(expectation)) return true
-        if (tt() === KtTokens.IDENTIFIER) {
+        val tokenType = tt()
+        if (tokenType === KtTokens.IDENTIFIER) {
             if (DEBUG_MODE && expectation !in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS) {
                 error("Expectation is '${expectation}' but should be '${KtTokens.IDENTIFIER}' or soft keyword(modifier). Use '${::at.name}' call instead.")
             }
@@ -152,7 +155,7 @@ internal abstract class AbstractKotlinParsing(
             }
         }
         if (expectation === KtTokens.IDENTIFIER) {
-            if (KtTokens.isSoftKeywordOrModifier(builder.tokenText)) {
+            if (tokenType in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS) {
                 builder.remapCurrentToken(KtTokens.IDENTIFIER)
                 return true
             }
@@ -185,15 +188,16 @@ internal abstract class AbstractKotlinParsing(
 
     protected fun atSetWithRemap(set: SyntaxElementTypeSet): Boolean {
         if (atSet(set)) return true
-        if (tt() === KtTokens.IDENTIFIER) {
-            val softKeywordToken = KtTokens.getSoftKeywordOrModifier(builder.tokenText)
+        val tokenType = tt()
+        if (tokenType === KtTokens.IDENTIFIER) {
+            val softKeywordToken = builder.tokenText?.let { KtTokens.SOFT_KEYWORDS_AND_MODIFIERS_MAP[it] }
             if (softKeywordToken?.let { set.contains(it) } == true) {
                 builder.remapCurrentToken(softKeywordToken)
                 return true
             }
         } else {
             // We know at this point that `set` does not contain `token`
-            if (set.contains(KtTokens.IDENTIFIER) && KtTokens.isSoftKeywordOrModifier(builder.tokenText)) {
+            if (set.contains(KtTokens.IDENTIFIER) && tokenType in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS) {
                 builder.remapCurrentToken(KtTokens.IDENTIFIER)
                 return true
             }
@@ -293,23 +297,23 @@ internal abstract class AbstractKotlinParsing(
                 break
             }
             when (this.tokenId) {
-                KtTokens.LPAR_ID -> {
+                KotlinSyntaxTokenIds.LPAR -> {
                     openParentheses++
                     opens.push(KtTokens.LPAR)
                 }
-                KtTokens.LT_ID -> {
+                KotlinSyntaxTokenIds.LT -> {
                     openAngleBrackets++
                     opens.push(KtTokens.LT)
                 }
-                KtTokens.LBRACE_ID -> {
+                KotlinSyntaxTokenIds.LBRACE -> {
                     openBraces++
                     opens.push(KtTokens.LBRACE)
                 }
-                KtTokens.LBRACKET_ID -> {
+                KotlinSyntaxTokenIds.LBRACKET -> {
                     openBrackets++
                     opens.push(KtTokens.LBRACKET)
                 }
-                KtTokens.RPAR_ID -> {
+                KotlinSyntaxTokenIds.RPAR -> {
                     openParentheses--
                     if (opens.isEmpty() || opens.pop() !== KtTokens.LPAR) {
                         if (pattern.handleUnmatchedClosing(KtTokens.RPAR)) {
@@ -317,9 +321,9 @@ internal abstract class AbstractKotlinParsing(
                         }
                     }
                 }
-                KtTokens.GT_ID -> openAngleBrackets--
-                KtTokens.RBRACE_ID -> openBraces--
-                KtTokens.RBRACKET_ID -> openBrackets--
+                KotlinSyntaxTokenIds.GT -> openAngleBrackets--
+                KotlinSyntaxTokenIds.RBRACE -> openBraces--
+                KotlinSyntaxTokenIds.RBRACKET -> openBrackets--
             }
 
             advance() // skip token

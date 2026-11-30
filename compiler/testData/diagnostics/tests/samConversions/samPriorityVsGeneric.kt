@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// SKIP_TXT
+// RUN_PIPELINE_TILL: CODEGEN
 // FULL_JDK
 
 fun <T> bar(action: () -> T): T = action()

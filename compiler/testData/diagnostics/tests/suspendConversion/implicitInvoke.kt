@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 fun box() = useSuspendFunInt(Test())
 
 fun useSuspendFunInt(fn: suspend () -> String): String = ""

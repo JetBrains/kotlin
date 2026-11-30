@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-65101
 // WITH_STDLIB
 interface Context<C: Context<C>>
@@ -32,7 +32,7 @@ fun test_1() {
 fun test_2() {
     RootA.apply {
         impl {
-            <!UNRESOLVED_REFERENCE!>foo<!>()
+            foo()
         }
     }
 }

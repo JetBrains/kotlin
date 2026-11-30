@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 @Suppress("warnings")
 val anonymous = object {
     fun foo(p: String?? = "" as String) {}

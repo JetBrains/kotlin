@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +VariableDeclarationInWhenSubject
+// RUN_PIPELINE_TILL: CODEGEN
 
 fun test(data: String) =
     when (data.length) {

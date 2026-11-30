@@ -11,7 +11,9 @@ import org.jetbrains.kotlin.buildtools.api.ProjectId
 import org.jetbrains.kotlin.buildtools.api.cri.CriLookupDataDeserializationOperation
 import org.jetbrains.kotlin.buildtools.api.cri.LookupEntry
 import org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl
+import org.jetbrains.kotlin.buildtools.internal.ExecutionContext
 import org.jetbrains.kotlin.buildtools.internal.Options
+import org.jetbrains.kotlin.buildtools.internal.initializeOptions
 
 internal class CriLookupDataDeserializationOperationImpl(
     private val deserializer: CriDataDeserializerImpl,
@@ -19,10 +21,18 @@ internal class CriLookupDataDeserializationOperationImpl(
 ) : BuildOperationImpl<Iterable<LookupEntry>>(), CriLookupDataDeserializationOperation {
     override val options: Options = Options(CriLookupDataDeserializationOperation::class)
 
+    init {
+        initializeOptions(this::class, options)
+    }
+
+    override val usesApplicationEnvironment: Boolean
+        get() = false
+
     override fun executeImpl(
         projectId: ProjectId,
         executionPolicy: ExecutionPolicy,
         logger: KotlinLogger?,
+        executionContext: ExecutionContext,
     ): Iterable<LookupEntry> {
         return deserializer.deserializeLookupData(data)
     }

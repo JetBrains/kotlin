@@ -1,0 +1,10 @@
+// KT-74654
+// KT-90199
+// LOOK_UP_FOR_ELEMENT_OF_TYPE: KtDestructuringDeclarationEntry
+annotation class Ann(val s: String)
+
+const val x = "str"
+
+data class X(val a: Int, val b: Int)
+
+val (@Ann(x) <caret>a, b) = X(1, 2)

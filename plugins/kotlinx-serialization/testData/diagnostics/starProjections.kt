@@ -1,5 +1,5 @@
+// RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
-// SKIP_TXT
 
 import kotlinx.serialization.*
 
@@ -7,4 +7,7 @@ import kotlinx.serialization.*
 class Box<T>(val boxed: T)
 
 @Serializable
-class Wrapper(<!SERIALIZER_NOT_FOUND!>val boxed: Box<*><!>)
+class Wrapper(val boxed: Box<<!SERIALIZER_NOT_FOUND!>*<!>>)
+
+/* GENERATED_FIR_TAGS: classDeclaration, nullableType, primaryConstructor, propertyDeclaration, starProjection,
+typeParameter */

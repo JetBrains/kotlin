@@ -46,15 +46,16 @@ val hiddenFromObjCClassId = ClassId.fromString("kotlin/native/HiddenFromObjC")
  */
 class AddHiddenFromObjCLowering(
     private val pluginContext: IrPluginContext,
+    irModule: IrModuleFragment,
     metrics: ModuleMetrics,
-    private val hideFromObjCDeclarationsSet: HideFromObjCDeclarationsSet?,
     stabilityInferencer: StabilityInferencer,
     featureFlags: FeatureFlags,
 ) : AbstractComposeLowering(
     pluginContext,
+    irModule,
     metrics,
     stabilityInferencer,
-    featureFlags
+    featureFlags,
 ) {
 
     private val hiddenFromObjCAnnotation: IrClassSymbol by lazy {
@@ -85,7 +86,6 @@ class AddHiddenFromObjCLowering(
         // data classes can't be open, so it should work.
         if (currentShouldAnnotateClass && cls.isData) {
             cls.addHiddenFromObjCAnnotation()
-            hideFromObjCDeclarationsSet?.add(cls)
         }
 
         currentShouldAnnotateClass = previousShouldAnnotateClass
@@ -93,7 +93,7 @@ class AddHiddenFromObjCLowering(
     }
 
     private fun IrFunction.isSyntheticFun(): Boolean =
-        origin == IrDeclarationOrigin.FAKE_OVERRIDE || startOffset < 0 || endOffset < 0
+        origin == IrDeclarationOrigin.FAKE_OVERRIDE
 
 
     override fun visitFunction(declaration: IrFunction): IrStatement {
@@ -106,7 +106,6 @@ class AddHiddenFromObjCLowering(
 
         if (f.hasComposableAnnotation() || f.needsComposableRemapping()) {
             f.addHiddenFromObjCAnnotation()
-            hideFromObjCDeclarationsSet?.add(f)
             currentShouldAnnotateClass = true
         }
 
@@ -123,7 +122,6 @@ class AddHiddenFromObjCLowering(
 
         if (shouldAdd) {
             p.addHiddenFromObjCAnnotation()
-            hideFromObjCDeclarationsSet?.add(p)
             currentShouldAnnotateClass = true
         }
 

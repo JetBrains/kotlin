@@ -1,26 +1,26 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.fir.findPsi
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.location
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaCannotCreateSymbolPointerForLocalLibraryDeclarationException
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirClassLikeSymbolPointer
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaUnsupportedSymbolLocation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createNestedClassLikeSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.visibility
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaCannotCreateSymbolPointerForLocalLibraryDeclarationException
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaUnsupportedSymbolLocation
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolVisibility
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeAliasSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
-import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.declarations.utils.isActual
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
@@ -38,7 +38,7 @@ internal class KaFirTypeAliasSymbol private constructor(
 ) : KaTypeAliasSymbol(), KaFirKtBasedSymbol<KtTypeAlias, FirTypeAliasSymbol> {
     constructor(declaration: KtTypeAlias, session: KaFirSession) : this(
         backingPsi = declaration,
-        lazyFirSymbol = lazyFirSymbol(declaration, session),
+        lazyFirSymbol = lazyFirSymbol(declaration, analysisSession = session),
         analysisSession = session,
     )
 
@@ -48,50 +48,44 @@ internal class KaFirTypeAliasSymbol private constructor(
         analysisSession = session,
     )
 
-    override val psi: PsiElement?
-        get() = withValidityAssertion { backingPsi ?: findPsi() }
-
     override val name: Name
-        get() = withValidityAssertion { backingPsi?.nameAsSafeName ?: firSymbol.name }
+        get() = entryPointImplementation { backingPsi?.nameAsSafeName ?: firSymbol.name }
 
     override val classId: ClassId?
-        get() = withValidityAssertion { backingPsi?.getClassId() ?: firSymbol.getClassId() }
+        get() = entryPointImplementation { backingPsi?.getClassId() ?: firSymbol.getClassId() }
 
-    override val compilerVisibility: Visibility
-        get() = withValidityAssertion { backingPsi?.visibility ?: firSymbol.visibility }
+    override val visibility: KaSymbolVisibility
+        get() = entryPointImplementation { (backingPsi?.visibility ?: firSymbol.visibility).asKaSymbolVisibility }
 
     override val typeParameters: List<KaTypeParameterSymbol>
-        get() = withValidityAssertion {
-            createKaTypeParameters() ?: firSymbol.createRegularKtTypeParameters(builder)
+        get() = entryPointImplementation {
+            createKaTypeParameters() ?: firSymbol.createRegularKtTypeParameters()
         }
 
     override val expandedType: KaType
-        get() = withValidityAssertion { builder.typeBuilder.buildKtType(firSymbol.resolvedExpandedTypeRef) }
+        get() = entryPointImplementation { firSymbolBuilder.typeBuilder.buildKtType(firSymbol.resolvedExpandedTypeRef) }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion { psiOrSymbolAnnotationList() }
+        get() = entryPointImplementation { psiOrSymbolAnnotationList() }
 
     override val location: KaSymbolLocation
-        get() = withValidityAssertion { backingPsi?.location ?: getSymbolKind() }
+        get() = entryPointImplementation { backingPsi?.location ?: getSymbolKind() }
 
     override val isActual: Boolean
-        get() = withValidityAssertion { backingPsi?.isActualDeclaration() ?: firSymbol.isActual }
+        get() = entryPointImplementation { backingPsi?.isActualDeclaration() ?: firSymbol.isActual }
 
     override val isExpect: Boolean
-        get() = withValidityAssertion { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
+        get() = entryPointImplementation { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
 
-    override fun createPointer(): KaSymbolPointer<KaTypeAliasSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaTypeAliasSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaTypeAliasSymbol>()?.let { return it }
 
         when (val symbolKind = location) {
             KaSymbolLocation.LOCAL ->
                 throw KaCannotCreateSymbolPointerForLocalLibraryDeclarationException(classId?.asString() ?: name.asString())
-
-            KaSymbolLocation.CLASS, KaSymbolLocation.TOP_LEVEL -> KaFirClassLikeSymbolPointer(
-                classId!!,
-                KaTypeAliasSymbol::class,
-                this
-            )
+            KaSymbolLocation.CLASS -> createNestedClassLikeSymbolPointer(KaTypeAliasSymbol::class)
+            KaSymbolLocation.TOP_LEVEL ->
+                KaFirClassLikeSymbolPointer(classId!!, KaTypeAliasSymbol::class, this)
             else -> throw KaUnsupportedSymbolLocation(this::class, symbolKind)
         }
     }

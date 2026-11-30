@@ -20,15 +20,15 @@ import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode.DEVELOPMENT
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode.PRODUCTION
 import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary.Companion.configLinkTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
+import org.jetbrains.kotlin.platform.wasm.WasmTarget
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import javax.inject.Inject
 
-@OptIn(ExperimentalWasmDsl::class)
 open class KotlinJsBinaryContainer
 @Inject
 constructor(
     val target: KotlinTargetWithBinaries<KotlinJsIrCompilation, KotlinJsBinaryContainer>,
-    backingContainer: DomainObjectSet<JsIrBinary>,
+    private val backingContainer: DomainObjectSet<JsIrBinary>,
 ) : DomainObjectSet<JsIrBinary> by backingContainer {
     val project: Project
         get() = target.project
@@ -60,14 +60,19 @@ constructor(
         throw GradleException("Target should be KotlinJsIrTarget, but found $target")
     }
 
+    @OptIn(ExperimentalWasmDsl::class)
     internal fun executableIrInternal(compilation: KotlinJsIrCompilation): List<JsIrBinary> = createBinaries(
         compilation = compilation,
         jsBinaryType = KotlinJsBinaryType.EXECUTABLE,
         create = { jsCompilation, name, mode ->
-            if (target.platformType == KotlinPlatformType.wasm) {
-                ExecutableWasm(jsCompilation, name, mode)
-            } else {
-                Executable(jsCompilation, name, mode)
+            when (compilation.wasmTarget) {
+                null -> Executable(jsCompilation, name, mode)
+                WasmTarget.JS -> ExecutableWasm(jsCompilation, name, mode)
+                WasmTarget.WASI -> if (compilation.isMain()) {
+                    ExecutableWasmWasi(jsCompilation, name, mode)
+                } else {
+                    ExecutableWasm(jsCompilation, name, mode)
+                }
             }
         }
     )
@@ -98,7 +103,7 @@ constructor(
         throw GradleException(
             """
             Library can be produced only for IR compiler.
-            Use `kotlin.js.compiler=ir` Gradle property or `js(IR)` target declaration.
+            Use a `js {}` target declaration.
             """
         )
     }
@@ -153,6 +158,10 @@ constructor(
         }
 
         return binary
+    }
+
+    override fun disallowChanges() {
+        backingContainer.disallowChanges()
     }
 
     companion object {

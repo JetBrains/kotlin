@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.fir.renderer
 
-import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
+import org.jetbrains.kotlin.builtins.functions.FunctionTypeKindExtractor
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.name.ClassId
@@ -24,11 +24,15 @@ open class ConeTypeRenderer(
 
     open fun renderAsPossibleFunctionType(
         type: ConeKotlinType,
-        functionClassKindExtractor: (ConeKotlinType) -> FunctionTypeKind?,
-        renderType: ConeTypeProjection.() -> Unit = { render() }
+        functionClassKindExtractor: (ConeKotlinType) -> FunctionTypeKindExtractor.KindWithArity?,
+        renderType: ConeTypeProjection.() -> Unit = { render() },
     ) {
-        val kind = functionClassKindExtractor(type)
-        if (kind?.isReflectType != false) {
+        val (kind, arity) = functionClassKindExtractor(type) ?: run {
+            type.renderType()
+            return
+        }
+
+        if (kind.isReflectType || arity != type.typeArguments.size - 1) {
             type.renderType()
             return
         }
@@ -60,7 +64,7 @@ open class ConeTypeRenderer(
 
         if (contextParameters.isNotEmpty()) {
             builder.append("context(")
-            for ((index, contextParameter) in contextParameters.withIndex()) {
+            for ([index, contextParameter] in contextParameters.withIndex()) {
                 if (index != 0) {
                     builder.append(", ")
                 }
@@ -77,7 +81,7 @@ open class ConeTypeRenderer(
             builder.append(".")
         }
         builder.append("(")
-        for ((index, argument) in arguments.withIndex()) {
+        for ([index, argument] in arguments.withIndex()) {
             if (index != 0) {
                 builder.append(", ")
             }
@@ -92,7 +96,7 @@ open class ConeTypeRenderer(
 
     fun render(
         type: ConeKotlinType,
-        nullabilityMarker: String = if (type !is ConeFlexibleType && type.isMarkedNullable) "?" else "",
+        nullabilityMarker: String = if (type.needsNullabilityMarker() && type.isMarkedNullable) "?" else "",
     ) {
         if (type !is ConeFlexibleType && type !is ConeDefinitelyNotNullType && type.classId?.isFunctionType() != true) {
             // We don't render attributes for flexible/definitely not null/extension function types here,
@@ -108,6 +112,10 @@ open class ConeTypeRenderer(
                 render(type)
             }
 
+            is ConeUnionType -> {
+                render(type)
+            }
+
             is ConeDynamicType -> {
                 builder.append("dynamic")
             }
@@ -117,7 +125,7 @@ open class ConeTypeRenderer(
             }
 
             is ConeSimpleKotlinType -> when {
-                type is ConeClassLikeType && type.classId.isFunctionType() -> {
+                type is ConeClassLikeType && type.classId.isFunctionType() && type.typeArguments.isNotEmpty() -> {
                     renderFunctionType(type, nullabilityMarker)
                     return
                 }
@@ -129,6 +137,10 @@ open class ConeTypeRenderer(
             }
         }
         builder.append(nullabilityMarker)
+    }
+
+    private fun ConeKotlinType.needsNullabilityMarker(): Boolean {
+        return this !is ConeFlexibleType && this !is ConeIntersectionType && this !is ConeUnionType
     }
 
     private fun renderFunctionType(type: ConeClassLikeType, nullabilityMarker: String = "") {
@@ -244,6 +256,11 @@ open class ConeTypeRenderer(
                 "`renderConstructor` mustn't be called with an intersection type argument. " +
                         "Call `render` to simply render the type or filter out intersection types on the call-site."
             )
+
+            is ConeUnionType -> error(
+                "`renderConstructor` mustn't be called with an intersection type argument. " +
+                        "Call `render` to simply render the type or filter out intersection types on the call-site."
+            )
         }
     }
 
@@ -254,7 +271,7 @@ open class ConeTypeRenderer(
     private fun ConeClassLikeType.renderTypeArguments() {
         if (typeArguments.isEmpty()) return
         builder.append("<")
-        for ((index, typeArgument) in typeArguments.withIndex()) {
+        for ([index, typeArgument] in typeArguments.withIndex()) {
             if (index > 0) {
                 builder.append(", ")
             }
@@ -352,9 +369,27 @@ open class ConeTypeRenderer(
 
     protected open fun render(type: ConeIntersectionType) {
         builder.append("it(")
-        for ((index, intersected) in type.intersectedTypes.withIndex()) {
+        for ([index, intersected] in type.intersectedTypes.withIndex()) {
             if (index > 0) {
                 builder.append(" & ")
+            }
+            this.render(intersected)
+        }
+        builder.append(")")
+    }
+
+    protected open fun render(type: ConeUnionType) {
+        builder.append("union(")
+        type.primaryType.takeUnless { it.isNothing }?.let {
+            builder.append("primary=")
+            if (it.classId?.isFunctionType() == true) it.renderNonCompilerAttributes()
+            this.render(it)
+            builder.append(", ")
+        }
+        builder.append("errors=")
+        for ([index, intersected] in type.richErrorTypes.withIndex()) {
+            if (index > 0) {
+                builder.append(" | ")
             }
             this.render(intersected)
         }

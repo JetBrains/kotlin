@@ -22,67 +22,66 @@ import org.jetbrains.kotlin.backend.common.serialization.CompatibilityMode
 import org.jetbrains.kotlin.backend.common.serialization.DeclarationTable
 import org.jetbrains.kotlin.backend.common.serialization.GlobalDeclarationTable
 import org.jetbrains.kotlin.descriptors.Modality
-import org.jetbrains.kotlin.descriptors.ModuleDescriptor
-import org.jetbrains.kotlin.ir.IrBuiltIns
-import org.jetbrains.kotlin.ir.builders.declarations.buildFun
-import org.jetbrains.kotlin.ir.builders.declarations.buildProperty
-import org.jetbrains.kotlin.ir.builders.declarations.buildTypeParameter
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.irFlag
 import org.jetbrains.kotlin.ir.overrides.FakeOverrideBuilderStrategy
 import org.jetbrains.kotlin.ir.overrides.IrExternalOverridabilityCondition
 import org.jetbrains.kotlin.ir.overrides.IrFakeOverrideBuilder
 import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrPropertySymbolImpl
+import org.jetbrains.kotlin.ir.symbols.impl.IrSimpleFunctionSymbolImpl
 import org.jetbrains.kotlin.ir.types.IrTypeSystemContext
 import org.jetbrains.kotlin.ir.types.getClass
 import org.jetbrains.kotlin.ir.types.isNothing
 import org.jetbrains.kotlin.ir.util.*
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
-
-class FakeOverrideGlobalDeclarationTable(
-    mangler: KotlinMangler.IrMangler
-) : GlobalDeclarationTable(mangler) {
-    fun clear() = table.clear()
-}
-
-open class FakeOverrideDeclarationTable(
-    mangler: KotlinMangler.IrMangler,
-    globalDeclarationTable: FakeOverrideGlobalDeclarationTable = FakeOverrideGlobalDeclarationTable(mangler),
-) : DeclarationTable<FakeOverrideGlobalDeclarationTable>(globalDeclarationTable) {
-
-    fun clear() {
-        table.clear()
-        globalDeclarationTable.clear()
-    }
-
-    fun addDeserializedDeclarationAndSignature(declaration: IrDeclaration, signature: IdSignature) {
-        check(table[declaration] == null) { "Declaration table already has signature for ${declaration.render()}" }
-        table[declaration] = signature
-    }
-}
 
 interface FakeOverrideClassFilter {
     fun needToConstructFakeOverrides(clazz: IrClass): Boolean
 }
 
-interface FileLocalAwareLinker {
-    fun tryReferencingSimpleFunctionByLocalSignature(parent: IrDeclaration, idSignature: IdSignature): IrSimpleFunctionSymbol?
-    fun tryReferencingPropertyByLocalSignature(parent: IrDeclaration, idSignature: IdSignature): IrPropertySymbol?
+/**
+ * Provides symbols referenced by signatures that are local to a particular [IrFile]
+ * (i.e., signatures that are not publicly visible and therefore can't be looked up in the global [SymbolTable]).
+ *
+ * Used during fake override construction to obtain symbols for fake overrides with file-local signatures,
+ * e.g. fake overrides in local classes and anonymous objects.
+ */
+interface FileLocalSymbolProvider {
+    /**
+     * Returns a symbol of the simple function with the file-local [signature] in the scope of the given [file].
+     * If the symbol hasn't been referenced in the [file] yet, it is created.
+     *
+     * Throws an error if [file] isn't known to this provider.
+     */
+    fun referenceSimpleFunction(file: IrFile, signature: IdSignature.FileLocalSignature): IrSimpleFunctionSymbol
+
+    /**
+     * Returns a symbol of the property with the file-local [signature] in the scope of the given [file].
+     * If the symbol hasn't been referenced in the [file] yet, it is created.
+     *
+     * Throws an error if  [file] isn't known to this provider.
+     */
+    fun referenceProperty(file: IrFile, signature: IdSignature.FileLocalSignature): IrPropertySymbol
 }
 
 object DefaultFakeOverrideClassFilter : FakeOverrideClassFilter {
     override fun needToConstructFakeOverrides(clazz: IrClass): Boolean = true
 }
 
+/**
+ * Marks a fake override member which needs to co-exist with a regular member with the same shape. Normally this would result
+ * in both having the same signature, so [this] should have a special signature generated to avoid such clash.
+ */
+internal var IrOverridableMember.isFakeOverrideNeedingDisambiguatedSignature: Boolean by irFlag(copyByDefault = true)
+
 private class IrLinkerFakeOverrideBuilderStrategy(
-    val linker: FileLocalAwareLinker,
+    val fileLocalSymbolProvider: FileLocalSymbolProvider,
     val symbolTable: SymbolTable,
-    private val irBuiltIns: IrBuiltIns,
     private val partialLinkageSupport: PartialLinkageSupportForLinker,
-    private val fakeOverrideDeclarationTable: FakeOverrideDeclarationTable,
-    private val friendModules: Map<String, Collection<String>>,
+    private val fakeOverrideDeclarationTable: DeclarationTable<*>,
     private val isMultipleInheritedImplementationsAllowed: (IrOverridableDeclaration<*>) -> Boolean,
 ) : FakeOverrideBuilderStrategy() {
 
@@ -90,9 +89,9 @@ private class IrLinkerFakeOverrideBuilderStrategy(
         fakeOverrideDeclarationTable.inFile(file, block)
 
     override fun linkFunctionFakeOverride(function: IrFunctionWithLateBinding, manglerCompatibleMode: Boolean) {
-        val (signature, symbol) = computeFunctionFakeOverrideSymbol(function, manglerCompatibleMode)
+        val [signature, symbol] = computeFakeOverrideSymbol(function, manglerCompatibleMode)
 
-        symbolTable.declareSimpleFunction(signature, { symbol }) {
+        symbolTable.declareSimpleFunction(signature, { symbol as IrSimpleFunctionSymbol }) {
             assert(it === symbol)
             function.acquireSymbol(it)
         }
@@ -163,165 +162,93 @@ private class IrLinkerFakeOverrideBuilderStrategy(
             setter.correspondingPropertySymbol = tempSymbol
         }
 
-        val (signature, symbol) = computePropertyFakeOverrideSymbol(property, manglerCompatibleMode)
-        symbolTable.declareProperty(signature, { symbol }) {
+        val [signature, symbol] = computeFakeOverrideSymbol(property, manglerCompatibleMode)
+        symbolTable.declareProperty(signature, { symbol as IrPropertySymbol }) {
             assert(it === symbol)
             property.acquireSymbol(it)
         }
 
         property.getter?.let { getter ->
-            getter.correspondingPropertySymbol = property.symbol
             linkFunctionFakeOverride(
                 getter as? IrFunctionWithLateBinding ?: error("Unexpected fake override getter: $getter"),
                 manglerCompatibleMode
             )
         }
         property.setter?.let { setter ->
-            setter.correspondingPropertySymbol = property.symbol
             linkFunctionFakeOverride(
                 setter as? IrFunctionWithLateBinding ?: error("Unexpected fake override setter: $setter"),
                 manglerCompatibleMode
             )
-        }
-        property.backingField?.let { backingField ->
-            backingField.correspondingPropertySymbol = property.symbol
         }
     }
 
     private fun composeSignature(declaration: IrDeclaration, manglerCompatibleMode: Boolean) =
         fakeOverrideDeclarationTable.signatureByDeclaration(declaration, manglerCompatibleMode, recordInSignatureClashDetector = false)
 
-    private fun computeFunctionFakeOverrideSymbol(
-        function: IrFunctionWithLateBinding,
+    private fun computeFakeOverrideSymbol(
+        fakeOverride: IrOverridableDeclaration<*>,
         manglerCompatibleMode: Boolean
-    ): Pair<IdSignature, IrSimpleFunctionSymbol> {
-        val parent = function.parentAsClass
+    ): Pair<IdSignature, IrSymbol> {
+        // The class may be declared inside IrExternalPackageFragment instead of IrFile (e.g. in the case of C-interop stubs).
+        val file: IrFile? = fakeOverride.parentAsClass.fileOrNull
 
-        val signature = composeSignature(function, manglerCompatibleMode)
-        val symbol = linker.tryReferencingSimpleFunctionByLocalSignature(parent, signature)
-            ?: symbolTable.referenceSimpleFunction(signature)
-
-        if (!partialLinkageSupport.isEnabled
-            || !symbol.isBound
-            || symbol.owner.let { boundFunction ->
-                boundFunction.isSuspend == function.isSuspend && !boundFunction.isInline && !function.isInline
-            }
-        ) {
+        val signature = composeSignature(fakeOverride, manglerCompatibleMode)
+        val symbol = when (fakeOverride) {
+            is IrSimpleFunction -> getFunctionFakeOverrideSymbol(file, signature)
+            is IrProperty -> getPropertyFakeOverrideSymbol(file, signature)
+        }
+        if (!symbol.isBound) {
             return signature to symbol
         }
 
-        // In old KLIB signatures we don't distinguish between suspend and non-suspend, inline and non-inline functions. So we need to
+        // In old KLIB signatures we don't distinguish between suspend and non-suspend, inline and non-inline callables. So we need to
         // manually patch the signature of the fake override to avoid clash with the existing function with the different `isSuspend` flag
-        // state or the existing function with `isInline=true`.
+        // state or the existing member with `isInline=true`.
         // This signature is not supposed to be ever serialized (as fake overrides are not serialized in KLIBs).
         // In new KLIB signatures `isSuspend` and `isInline` flags will be taken into account as a part of signature.
-        val functionWithDisambiguatedSignature = buildFunctionWithDisambiguatedSignature(function)
-        val disambiguatedSignature = composeSignature(functionWithDisambiguatedSignature, manglerCompatibleMode)
-        assert(disambiguatedSignature != signature) { "Failed to compute disambiguated signature for fake override $function" }
+        fakeOverride.isFakeOverrideNeedingDisambiguatedSignature = true
+        if (fakeOverride is IrProperty) {
+            fakeOverride.getter?.isFakeOverrideNeedingDisambiguatedSignature = true
+            fakeOverride.setter?.isFakeOverrideNeedingDisambiguatedSignature = true
+        }
 
-        val symbolWithDisambiguatedSignature = linker.tryReferencingSimpleFunctionByLocalSignature(parent, disambiguatedSignature)
-            ?: symbolTable.referenceSimpleFunction(disambiguatedSignature)
+        // Remove the associated signature and compute it ones again. This time it will be different because of the flag set above.
+        fakeOverrideDeclarationTable.removeDeclaration(fakeOverride)
+        val disambiguatedSignature = composeSignature(fakeOverride, manglerCompatibleMode)
+        assert(disambiguatedSignature != signature) { "Failed to compute disambiguated signature for fake override $fakeOverride" }
+        val disambiguatedSymbol = when (fakeOverride) {
+            is IrSimpleFunction -> IrSimpleFunctionSymbolImpl(signature = disambiguatedSignature)
+            is IrProperty -> IrPropertySymbolImpl(signature = disambiguatedSignature)
+        }
 
-        return disambiguatedSignature to symbolWithDisambiguatedSignature
+        return disambiguatedSignature to disambiguatedSymbol
     }
 
-    private fun computePropertyFakeOverrideSymbol(
-        property: IrPropertyWithLateBinding,
-        manglerCompatibleMode: Boolean
-    ): Pair<IdSignature, IrPropertySymbol> {
-        val parent = property.parentAsClass
-
-        val signature = composeSignature(property, manglerCompatibleMode)
-        val symbol = linker.tryReferencingPropertyByLocalSignature(parent, signature)
-            ?: symbolTable.referenceProperty(signature)
-
-        if (!partialLinkageSupport.isEnabled
-            || !symbol.isBound
-            || symbol.owner.let { boundProperty ->
-                boundProperty.getter?.isInline != true && boundProperty.setter?.isInline != true
-                        && property.getter?.isInline != true && property.setter?.isInline != true
-            }
-        ) {
-            return signature to symbol
-        }
-
-        // In old KLIB signatures we don't distinguish between inline and non-inline property accessors. So we need to
-        // manually patch the signature of the fake override to avoid clash with the existing property with `inline` accessors.
-        // This signature is not supposed to be ever serialized (as fake overrides are not serialized in KLIBs).
-        // In new KLIB signatures `isInline` flag will be taken into account as a part of signature.
-
-        val propertyWithDisambiguatedSignature = buildPropertyWithDisambiguatedSignature(property)
-        val disambiguatedSignature = composeSignature(propertyWithDisambiguatedSignature, manglerCompatibleMode)
-        assert(disambiguatedSignature != signature) { "Failed to compute disambiguated signature for fake override $property" }
-
-        val symbolWithDisambiguatedSignature = linker.tryReferencingPropertyByLocalSignature(parent, disambiguatedSignature)
-            ?: symbolTable.referenceProperty(disambiguatedSignature)
-
-        return disambiguatedSignature to symbolWithDisambiguatedSignature
+    private fun getFunctionFakeOverrideSymbol(file: IrFile?, signature: IdSignature): IrSimpleFunctionSymbol {
+        // The FO-holding class may be declared inside IrExternalPackageFragment instead of IrFile (e.g. in the case of C-interop stubs).
+        return runIf(file != null && signature is IdSignature.FileLocalSignature) {
+            fileLocalSymbolProvider.referenceSimpleFunction(file, signature)
+        } ?: symbolTable.referenceSimpleFunction(signature)
     }
 
-    private fun buildFunctionWithDisambiguatedSignature(function: IrSimpleFunction): IrSimpleFunction =
-        function.factory.buildFun {
-            updateFrom(function)
-            name = function.name
-        }.apply {
-            parent = function.parent
-            copyAnnotationsFrom(function)
-            copyFunctionSignatureFrom(function, returnType = irBuiltIns.unitType /* Does not matter */)
-
-            typeParameters = typeParameters + buildTypeParameter(this) {
-                name = Name.identifier("disambiguation type parameter")
-                index = typeParameters.size
-                superTypes += irBuiltIns.nothingType // This is something that can't be expressed in the source code.
-            }
-        }
-
-    private fun buildPropertyWithDisambiguatedSignature(property: IrProperty): IrProperty =
-        property.factory.buildProperty {
-            updateFrom(property)
-            name = property.name
-        }.apply {
-            parent = property.parent
-            copyAnnotationsFrom(property)
-
-            getter = property.getter?.let { buildFunctionWithDisambiguatedSignature(it) }
-            setter = property.setter?.let { buildFunctionWithDisambiguatedSignature(it) }
-        }
-
-    // TODO(KT-62534) use ModuleDescriptor.shouldSeeInternalsOf when it's fixed and get rid of friendModules
-    override fun shouldSeeInternals(thisModule: ModuleDescriptor, memberModule: ModuleDescriptor): Boolean {
-        val fromModuleName = thisModule.name.asStringStripSpecialMarkers()
-        val toModuleName = memberModule.name.asStringStripSpecialMarkers()
-        return fromModuleName == toModuleName || friendModules[fromModuleName]?.contains(toModuleName) == true
+    private fun getPropertyFakeOverrideSymbol(file: IrFile?, signature: IdSignature): IrPropertySymbol {
+        // The FO-holding class may be declared inside IrExternalPackageFragment instead of IrFile (e.g. in the case of C-interop stubs).
+        return runIf(file != null && signature is IdSignature.FileLocalSignature) {
+            fileLocalSymbolProvider.referenceProperty(file, signature)
+        } ?: symbolTable.referenceProperty(signature)
     }
 }
 
 class IrLinkerFakeOverrideProvider(
-    linker: FileLocalAwareLinker,
-    symbolTable: SymbolTable,
+    private val fileLocalSymbolProvider: FileLocalSymbolProvider,
+    private val symbolTable: SymbolTable,
     val mangler: KotlinMangler.IrMangler,
-    typeSystem: IrTypeSystemContext,
-    friendModules: Map<String, Collection<String>>,
     private val partialLinkageSupport: PartialLinkageSupportForLinker,
     val platformSpecificClassFilter: FakeOverrideClassFilter = DefaultFakeOverrideClassFilter,
-    private val fakeOverrideDeclarationTable: FakeOverrideDeclarationTable = FakeOverrideDeclarationTable(mangler),
-    externalOverridabilityConditions: List<IrExternalOverridabilityCondition> = emptyList(),
-    isMultipleInheritedImplementationsAllowed: (IrOverridableDeclaration<*>) -> Boolean = { false },
+    private val fakeOverrideDeclarationTable: DeclarationTable<*> = DeclarationTable.Default(GlobalDeclarationTable(mangler)),
+    private val externalOverridabilityConditions: List<IrExternalOverridabilityCondition> = emptyList(),
+    private val isMultipleInheritedImplementationsAllowed: (IrOverridableDeclaration<*>) -> Boolean = { false },
 ) {
-    private val irFakeOverrideBuilder = IrFakeOverrideBuilder(
-        typeSystem,
-        IrLinkerFakeOverrideBuilderStrategy(
-            linker,
-            symbolTable,
-            typeSystem.irBuiltIns,
-            partialLinkageSupport,
-            fakeOverrideDeclarationTable,
-            friendModules,
-            isMultipleInheritedImplementationsAllowed,
-        ),
-        externalOverridabilityConditions
-    )
-
     private val haveFakeOverrides = mutableSetOf<IrClass>()
     val fakeOverrideCandidates = mutableMapOf<IrClass, CompatibilityMode>()
 
@@ -330,33 +257,44 @@ class IrLinkerFakeOverrideProvider(
         fakeOverrideCandidates[clazz] = compatibilityMode
     }
 
-    private fun buildFakeOverrideChainsForClass(clazz: IrClass, compatibilityMode: CompatibilityMode): Boolean {
+    private fun IrFakeOverrideBuilder.buildFakeOverrideChainsForClass(clazz: IrClass, compatibilityMode: CompatibilityMode): Boolean {
         if (haveFakeOverrides.contains(clazz)) return true
 
         for (supertype in clazz.superTypes) {
             val superClass = supertype.getClass() ?: error("Unexpected super type: ${supertype.render()}")
             val mode = fakeOverrideCandidates[superClass] ?: compatibilityMode
-            if (buildFakeOverrideChainsForClass(superClass, mode))
+            if (this.buildFakeOverrideChainsForClass(superClass, mode))
                 haveFakeOverrides.add(superClass)
         }
 
         if (!platformSpecificClassFilter.needToConstructFakeOverrides(clazz)) return false
 
-        irFakeOverrideBuilder.buildFakeOverridesForClass(clazz, compatibilityMode.legacySignaturesForPrivateAndLocalDeclarations)
+        buildFakeOverridesForClass(clazz, compatibilityMode.legacySignaturesForPrivateAndLocalDeclarations)
 
         return true
     }
 
-    fun provideFakeOverrides(klass: IrClass, compatibilityMode: CompatibilityMode) {
+    private fun IrFakeOverrideBuilder.provideFakeOverrides(klass: IrClass, compatibilityMode: CompatibilityMode) {
         buildFakeOverrideChainsForClass(klass, compatibilityMode)
         haveFakeOverrides.add(klass)
     }
 
-    fun provideFakeOverrides() {
+    fun provideFakeOverrides(typeSystem: IrTypeSystemContext) {
+        val fakeOverrideBuilder = IrFakeOverrideBuilder(
+            typeSystem,
+            IrLinkerFakeOverrideBuilderStrategy(
+                fileLocalSymbolProvider,
+                symbolTable,
+                partialLinkageSupport,
+                fakeOverrideDeclarationTable,
+                isMultipleInheritedImplementationsAllowed,
+            ),
+            externalOverridabilityConditions
+        )
         val entries = fakeOverrideCandidates.entries.toMutableList()
         while (entries.isNotEmpty()) {
             val candidate = entries.removeLast()
-            provideFakeOverrides(candidate.key, candidate.value)
+            fakeOverrideBuilder.provideFakeOverrides(candidate.key, candidate.value)
         }
         fakeOverrideCandidates.clear()
     }

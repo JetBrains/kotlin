@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// JAVAC_EXPECTED_FILE
 // FILE: foo/A.java
 package foo;
 
@@ -18,7 +17,7 @@ public class A {
 package bar
 
 fun main() {
-    foo.A.<!INVISIBLE_MEMBER!>f<!> {}
+    foo.A.<!INVISIBLE_REFERENCE!>f<!> {}
 }
 
 /* GENERATED_FIR_TAGS: functionDeclaration, javaFunction, javaType, lambdaLiteral, samConversion */

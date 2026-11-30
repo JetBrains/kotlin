@@ -9,11 +9,15 @@ import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
+import org.jetbrains.kotlin.config.AnalysisFlags
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.fakeElement
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.utils.*
+import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
+import org.jetbrains.kotlin.fir.declarations.utils.hasStableParameterNames
+import org.jetbrains.kotlin.fir.declarations.utils.isData
+import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.diagnostics.*
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.builder.*
@@ -23,6 +27,7 @@ import org.jetbrains.kotlin.fir.references.builder.FirPropertyWithExplicitBackin
 import org.jetbrains.kotlin.fir.references.builder.buildErrorNamedReference
 import org.jetbrains.kotlin.fir.references.builder.buildResolvedErrorReference
 import org.jetbrains.kotlin.fir.resolve.calls.TypeParameterAsExpression
+import org.jetbrains.kotlin.fir.resolve.calls.candidate.CallInfo
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.CallKind
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.Candidate
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.FirNamedReferenceWithCandidate
@@ -30,27 +35,17 @@ import org.jetbrains.kotlin.fir.resolve.calls.isVisible
 import org.jetbrains.kotlin.fir.resolve.dfa.FirDataFlowAnalyzer
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FirAnonymousFunctionReturnExpressionInfo
 import org.jetbrains.kotlin.fir.resolve.diagnostics.*
-import org.jetbrains.kotlin.fir.resolve.transformers.body.resolve.resultType
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.scopes.ProcessorAction
-import org.jetbrains.kotlin.fir.scopes.impl.FirAbstractSimpleImportingScope
-import org.jetbrains.kotlin.fir.scopes.impl.FirAbstractStarImportingScope
-import org.jetbrains.kotlin.fir.scopes.impl.FirDefaultSimpleImportingScope
-import org.jetbrains.kotlin.fir.scopes.impl.FirDefaultStarImportingScope
-import org.jetbrains.kotlin.fir.scopes.impl.FirPackageMemberScope
-import org.jetbrains.kotlin.fir.scopes.impl.importedFromObjectOrStaticData
-import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
+import org.jetbrains.kotlin.fir.scopes.impl.*
 import org.jetbrains.kotlin.fir.scopes.processOverriddenFunctions
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
-import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildTypeProjectionWithVariance
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
-import org.jetbrains.kotlin.fir.types.impl.ConeTypeParameterTypeImpl
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.name.ClassId
@@ -63,8 +58,11 @@ import org.jetbrains.kotlin.resolve.calls.tower.CandidateApplicability
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.SmartcastStability
 import org.jetbrains.kotlin.types.Variance
+import org.jetbrains.kotlin.types.model.anySuperTypeConstructor
 import org.jetbrains.kotlin.types.model.safeSubstitute
+import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.utils.addIfNotNull
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -94,7 +92,7 @@ internal fun FirAnonymousFunction.computeReturnType(
     returnExpressions: Collection<FirAnonymousFunctionReturnExpressionInfo>,
 ): ConeKotlinType {
     val expandedExpectedReturnType = expectedReturnType?.fullyExpandedType(session)
-    val unitType = session.builtinTypes.unitType.coneType
+    val unitType = StandardTypes.Unit
     if (isLambda) {
         if (expandedExpectedReturnType?.isUnitOrFlexibleUnit == true) {
             // If the expected type is Unit or flexible Unit, always infer the lambda's type to Unit.
@@ -296,7 +294,7 @@ fun createFunctionType(
     receiverType: ConeKotlinType?,
     rawReturnType: ConeKotlinType,
     contextParameters: List<ConeKotlinType> = emptyList(),
-): ConeLookupTagBasedType {
+): ConeClassLikeType {
     val receiverAndParameterTypes =
         buildList {
             addAll(contextParameters)
@@ -393,86 +391,83 @@ fun BodyResolveComponents.buildResolvedQualifierForClass(
                     .toFirResolvedTypeRef(source = it.source?.fakeElement(KtFakeSourceElementKind.ImplicitTypeRef))
             }
         }
-        this.symbol = symbol
+        this.qualifierSymbol = symbol
         nonFatalDiagnostics?.let(this.nonFatalDiagnostics::addAll)
         this.annotations.addAll(annotations)
         this.explicitParent = explicitParent
-        this.resolvedToCompanionObject = symbol?.fullyExpandedClass()?.resolvedCompanionObjectSymbol != null
         this.resolvedSymbolOrigin = resolvedSymbolOrigin
-    }.build().apply {
-        if (symbol?.isLocal == true) {
-            resultType = typeForQualifierByDeclaration(symbol.fir, session, element = this@apply, file)
-                ?.also { replaceCanBeValue(true) }
-                ?: session.builtinTypes.unitType.coneType
-        } else {
-            setTypeOfQualifier(this@buildResolvedQualifierForClass)
-        }
-    }
+        initTypeAndObjectAccess()
+    }.build()
 }
 
-fun FirResolvedQualifier.unsetResolvedToCompanionIf(condition: Boolean) {
-    if (condition) {
-        replaceResolvedToCompanionObject(false)
-    }
+fun FirResolvedQualifier.markNotUsedAsExpressionIf(condition: Boolean) {
+    if (condition) markNotUsedAsExpression()
+}
+
+fun FirResolvedQualifier.markNotUsedAsExpression() {
+    replaceResolvedToCompanionObject(false)
+    replaceAccessedObjectSymbol(null)
+}
+
+fun FirResolvedQualifier.isUsedAsExpressionReceiverIn(candidate: Candidate): Boolean {
+    if ((candidate.symbol as? FirCallableSymbol)?.isStatic == true) return false
+
+    val unwrappedDispatchReceiver = candidate.dispatchReceiverExpression()?.unwrapSmartcastExpression()
+    val unwrappedExtensionReceiver = candidate.chosenExtensionReceiverExpression()?.unwrapSmartcastExpression()
+    return unwrappedDispatchReceiver == this || unwrappedExtensionReceiver == this
 }
 
 internal fun FirRegularClassSymbol.toImplicitResolvedQualifierReceiver(
     bodyResolveComponents: BodyResolveComponents,
     source: KtSourceElement?,
+    definitelyNotCompanion: Boolean = true,
 ): FirResolvedQualifier {
     val resolvedQualifier = buildResolvedQualifier {
         packageFqName = classId.packageFqName
         relativeClassFqName = classId.relativeClassName
-        resolvedToCompanionObject = false
-        symbol = this@toImplicitResolvedQualifierReceiver
+        qualifierSymbol = this@toImplicitResolvedQualifierReceiver
         this.source = source
+        with(bodyResolveComponents) {
+            initTypeAndObjectAccess()
+        }
     }.apply {
-        setTypeOfQualifier(bodyResolveComponents)
+        markNotUsedAsExpressionIf(definitelyNotCompanion && resolvedToCompanionObject)
     }
     return resolvedQualifier
 }
 
-fun FirResolvedQualifier.setTypeOfQualifier(components: BodyResolveComponents) {
-    val classSymbol = symbol
+context(components: BodyResolveComponents)
+fun FirAbstractResolvedQualifierBuilder.initTypeAndObjectAccess() {
+    resolvedToCompanionObject = false
+    val classSymbol = qualifierSymbol
     if (classSymbol != null) {
-        classSymbol.lazyResolveToPhase(FirResolvePhase.TYPES)
-        val declaration = classSymbol.fir
-        if (declaration !is FirTypeAlias || typeArguments.isEmpty()) {
-            val typeByDeclaration = typeForQualifierByDeclaration(declaration, components.session, element = this, components.file)
-            if (typeByDeclaration != null) {
-                this.resultType = typeByDeclaration
-                replaceCanBeValue(true)
+        // This crazy condition is required to keep backward compatibility to before KT-84281
+        if (classSymbol !is FirTypeAliasSymbol || typeArguments.isEmpty() || LanguageFeature.ForbidUselessTypeArgumentsIn26.isEnabled()) {
+            val objectSymbol = classSymbol
+                .fullyExpandedClass(components.session)
+                ?.let { regularClass ->
+                    if (regularClass.classKind == ClassKind.OBJECT) {
+                        regularClass
+                    } else {
+                        regularClass.resolvedCompanionObjectSymbol?.also {
+                            components.session.lookupTracker?.recordCompanionLookup(it.classId, source, components.file.source)
+                            resolvedToCompanionObject = true
+                        }
+                    }
+                }
+            if (objectSymbol != null) {
+                coneTypeOrNull = objectSymbol.constructType()
+                accessedObjectSymbol = objectSymbol
                 return
             }
         }
     }
-    this.resultType = components.session.builtinTypes.unitType.coneType
+    coneTypeOrNull = StandardTypes.Unit
 }
 
 internal fun typeForReifiedParameterReference(parameterReferenceBuilder: FirResolvedReifiedParameterReferenceBuilder): ConeLookupTagBasedType {
     val typeParameterSymbol = parameterReferenceBuilder.symbol
     return typeParameterSymbol.constructType()
-}
-
-internal fun typeForQualifierByDeclaration(
-    declaration: FirDeclaration, session: FirSession, element: FirElement, file: FirFile
-): ConeKotlinType? {
-    if (declaration is FirTypeAlias) {
-        val expandedDeclaration = declaration.expandedConeType?.lookupTag?.toSymbol(session)?.fir ?: return null
-        return typeForQualifierByDeclaration(expandedDeclaration, session, element, file)
-    }
-    if (declaration is FirRegularClass) {
-        if (declaration.classKind == ClassKind.OBJECT) {
-            return declaration.symbol.constructType()
-        } else {
-            val companionObjectSymbol = declaration.companionObjectSymbol
-            if (companionObjectSymbol != null) {
-                session.lookupTracker?.recordCompanionLookup(companionObjectSymbol.classId, element.source, file.source)
-                return companionObjectSymbol.constructType()
-            }
-        }
-    }
-    return null
 }
 
 fun <T : FirResolvable> BodyResolveComponents.typeFromCallee(access: T): ConeKotlinType {
@@ -562,6 +557,17 @@ fun BodyResolveComponents.transformExpressionUsingSmartcastInfo(
         return expression
     }
 
+    // TODO(KT-79370): This is a hack related to KT-85267, which should eventually be handled by resolution.
+    // Usually for call arguments, it should happen via PostponedArgumentsAnalyzer.processSimpleNameForContextSensitiveResolutionIdeAlternative
+    // But for smart casts, even non-stable, they're not handled properly by the Resolution & Inference.
+    // NB: This means that we effectively ignore CSR alternatives with smart casts, but that should not be a much of a problem
+    // as they should only be used for enum entries/sealed subobjects which are rarely subjects of smart casts.
+    // NB: KT-85267 is not reproduced since we've stopped visiting diagnostics on context-sensitive alternatives, but still
+    // it looks reasonable to clear it here.
+    if (AnalysisFlags.ideMode.isSet() && expression is FirQualifierWithContextSensitiveAlternative) {
+        expression.replaceContextSensitiveAlternative(null)
+    }
+
     return buildSmartCastExpression {
         originalExpression = expression
         smartcastStability = smartcastStatement.upperTypesStability
@@ -608,20 +614,32 @@ fun BodyResolveComponents.transformExpressionUsingSmartcastInfo(expression: FirE
 
 fun FirCheckedSafeCallSubject.propagateTypeFromOriginalReceiver(
     nullableReceiverExpression: FirExpression,
+    kind: FirSafeCallKind,
     session: FirSession,
     file: FirFile,
 ) {
     // If the receiver expression is smartcast to `null`, it would have `Nothing?` as its type, which may not have members called by user
     // code. Hence, we fallback to the type before intersecting with `Nothing?`.
-    val receiverType = (nullableReceiverExpression as? FirSmartCastExpression)
+    val receiverType = ((nullableReceiverExpression as? FirSmartCastExpression)
         ?.takeIf { it.isStable }
         ?.smartcastTypeWithoutNullableNothing
         ?.coneTypeSafe<ConeKotlinType>()
-        ?: nullableReceiverExpression.resolvedType
+        ?: nullableReceiverExpression.resolvedType)
+        .fullyExpandedType(session)
 
-    val expandedReceiverType = receiverType.fullyExpandedType(session).makeConeTypeDefinitelyNotNullOrNotNull(session.typeContext)
-    replaceConeTypeOrNull(expandedReceiverType)
-    session.lookupTracker?.recordTypeResolveAsLookup(expandedReceiverType, source, file.source)
+    val safeReceiverType = when (kind) {
+        NullSafe -> receiverType.makeConeTypeDefinitelyNotNullOrNotNull(session.typeContext)
+        ErrorSafe -> if (receiverType is ConeUnionType) {
+            // Mostly an optimization, though it also behaves differently if primaryType is Nothing
+            // until we teach ConeTypeIntersector to handle unions.
+            receiverType.primaryType
+        } else {
+            ConeTypeIntersector.intersectTypes(session.typeContext, [receiverType, StandardTypes.NullableNonError])
+        }
+    }
+
+    replaceConeTypeOrNull(safeReceiverType)
+    session.lookupTracker?.recordTypeResolveAsLookup(safeReceiverType, source, file.source)
 }
 
 fun FirSafeCallExpression.propagateTypeFromQualifiedAccessAfterNullCheck(
@@ -633,17 +651,44 @@ fun FirSafeCallExpression.propagateTypeFromQualifiedAccessAfterNullCheck(
     val resultingType = when {
         selector is FirExpression && !selector.isStatementLikeExpression -> {
             val type = selector.resolvedType
-            type.withNullability(nullable = true, session.typeContext)
+            when (kind) {
+                NullSafe -> type.withNullability(nullable = true, session.typeContext)
+                ErrorSafe -> {
+                    val richErrors = receiver.resolvedType.unionSuperTypeOrNull(session)?.richErrorTypes ?: [StandardTypes.RichError]
+                    ConeTypeUnifier.unify(type, richErrors, attributes = ConeAttributes.Empty, session.typeContext)
+                }
+            }
         }
         // Branch for things that shouldn't be used as expressions.
         // They are forced to return not-null `Unit`, regardless of the receiver.
         else -> {
-            StandardClassIds.Unit.constructClassLikeType(emptyArray(), isMarkedNullable = false)
+            StandardClassIds.Unit.constructClassLikeType()
         }
     }
 
     replaceConeTypeOrNull(resultingType)
     session.lookupTracker?.recordTypeResolveAsLookup(resultingType, source, file.source)
+}
+
+internal fun ConeKotlinType.unionSuperTypeOrNull(session: FirSession): ConeUnionType? {
+    val expandedType = fullyExpandedType(session)
+    if (expandedType is ConeUnionType) return expandedType
+
+    session.typeContext.newTypeCheckerState(
+        errorTypesEqualToAnything = false,
+        stubTypesEqualToAnything = true,
+        dnnTypesEqualToFlexible = false
+    ).anySupertype(
+        expandedType.lowerBoundIfFlexible(),
+        predicate = {
+            if (it is ConeUnionType) return it
+            false
+        },
+        // Optimization: if we encounter a class-like type, we can stop looking.
+        supertypesPolicy = { if (it is ConeClassLikeType) None else LowerIfFlexible }
+    )
+
+    return null
 }
 
 fun FirAnnotation.getCorrespondingClassSymbolOrNull(session: FirSession): FirRegularClassSymbol? {
@@ -702,7 +747,7 @@ internal fun FirFunction.forbiddenNamedArgumentsTargetOrNull(originScope: FirTyp
             initial.takeUnless { symbol.hasOverrideThatAllowsNamedArguments(originScope) }
         }
 
-        FirDeclarationOrigin.Enhancement -> {
+        is FirDeclarationOrigin.Enhancement -> {
             ForbiddenNamedArgumentsTarget.NON_KOTLIN_FUNCTION.takeUnless { symbol.hasOverrideThatAllowsNamedArguments(originScope) }
         }
 
@@ -755,6 +800,7 @@ fun createConeDiagnosticForCandidateWithError(
         CandidateApplicability.K2_VISIBILITY_ERROR -> {
             val session = candidate.callInfo.session
 
+            // TODO (KT-92010): typealias-to-sam case is missed
             (symbol as? FirConstructorSymbol)?.typeAliasConstructorInfo?.typeAliasSymbol?.let {
                 if (!session.visibilityChecker.isVisible(it.fir, candidate)) {
                     return ConeVisibilityError(it)
@@ -789,7 +835,7 @@ fun createConeDiagnosticForCandidateWithError(
 
             ConeVisibilityError(symbol)
         }
-        CandidateApplicability.INAPPLICABLE_WRONG_RECEIVER -> ConeInapplicableWrongReceiver(listOf(candidate))
+        CandidateApplicability.INAPPLICABLE_WRONG_RECEIVER -> ConeInapplicableWrongReceiver(candidate, candidate.callInfo.operatorToken())
         CandidateApplicability.K2_NO_COMPANION_OBJECT -> ConeNoCompanionObject(candidate)
         else -> {
             if (TypeParameterAsExpression in candidate.diagnostics) {
@@ -798,6 +844,43 @@ fun createConeDiagnosticForCandidateWithError(
                 ConeInapplicableCandidateError(applicability, candidate)
             }
         }
+    }
+}
+
+internal fun CallInfo.operatorToken(): String? {
+    return runIf(origin == FirFunctionCallOrigin.Operator) {
+        OperatorNameConventions.TOKENS_BY_OPERATOR_NAME[name]
+    }
+}
+
+context(holder: SessionHolder)
+internal fun FirExpression.toReceiverInfo(): ConeReceiverInfo {
+    val simplifiedType = resolvedType.simplifyForReceiverInfo()
+    val couldBePositionalDestructuring = source?.kind == KtFakeSourceElementKind.DesugaredNameBasedDestructuring &&
+            // Best effort check: we simply check if the receiver is a data class.
+            // Custom component members and extensions are missed.
+            context(holder.session.typeContext) {
+                resolvedType.anySuperTypeConstructor { it.asCone().toRegularClassSymbol()?.isData == true }
+            }
+    return ConeReceiverInfo(simplifiedType, couldBePositionalDestructuring)
+}
+
+context(holder: SessionHolder)
+private fun ConeKotlinType.simplifyForReceiverInfo(): ConeKotlinType {
+    return when (this) {
+        is ConeFlexibleType -> lowerBound.simplifyForReceiverInfo()
+        is ConeDefinitelyNotNullType -> original.simplifyForReceiverInfo()
+        is ConeCapturedType -> constructor.supertypes?.map { it.simplifyForReceiverInfo() }
+            ?.let { ConeTypeIntersector.intersectTypes(holder.session.typeContext, it) }
+            ?: this
+        is ConeIntegerLiteralType -> getApproximatedType()
+        is ConeIntersectionType -> this
+        is ConeClassLikeTypeImpl -> this
+        is ConeTypeParameterType -> ConeTypeIntersector.intersectTypes(holder.session.typeContext, this.lookupTag.symbol.resolvedBounds.map { it.coneType })
+        is ConeErrorType -> this
+        is ConeStubTypeForTypeVariableInSubtyping -> this
+        is ConeTypeVariableType -> this
+        is ConeUnionType -> this
     }
 }
 
@@ -836,7 +919,7 @@ fun buildExplicitBackingFieldReference(
     }.build()
 
 val FirTypeParameterSymbol.defaultType: ConeTypeParameterType
-    get() = ConeTypeParameterTypeImpl(toLookupTag(), isMarkedNullable = false)
+    get() = ConeTypeParameterType(toLookupTag(), isMarkedNullable = false)
 
 val FirUserTypeRef.shortName: Name get() = qualifier.last().name
 
@@ -883,4 +966,23 @@ fun FirScope.toResolvedSymbolOrigin(): FirResolvedSymbolOrigin? = when (this) {
     is FirPackageMemberScope -> FirResolvedSymbolOrigin.Package
     is FirAbstractSimpleImportingScope -> FirResolvedSymbolOrigin.ExplicitImport
     else -> null
+}
+
+/**
+ * A receiver is unsafe if it's a union type, or it has a union type as supertype while not being a subtype of `NonError?`.
+ *
+ * A notable counterexample is `T & NonError` where `T : X | MyError` which is the type of the safe receiver in `t|.someCall()`.
+ */
+context(holder: SessionHolder)
+fun ConeKotlinType.isUnsafeUnion(): Boolean {
+    return unionSuperTypeOrNull(holder.session) != null &&
+            !isSubtypeOf(StandardTypes.NullableNonError, holder.session)
+}
+
+/**
+ * True when [canBeNull] or [isUnsafeUnion].
+ */
+context(_: SessionHolder)
+fun ConeKotlinType.isUnsafeAsDispatchReceiver(): Boolean {
+    return canBeNull() || isUnsafeUnion()
 }

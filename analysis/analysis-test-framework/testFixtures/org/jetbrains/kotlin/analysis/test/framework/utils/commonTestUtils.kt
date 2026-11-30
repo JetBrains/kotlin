@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -9,14 +9,15 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Computable
 import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiReference
-import com.intellij.psi.impl.source.resolve.reference.impl.PsiMultiReference
+import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaBuiltinsModule
+import org.jetbrains.kotlin.analysis.api.resolution.*
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils.offsetToLineAndColumn
-import org.jetbrains.kotlin.idea.references.KtReference
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.resolution.KtResolvable
+import org.jetbrains.kotlin.resolution.KtResolvableCall
 import org.jetbrains.kotlin.test.directives.model.Directive
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 
@@ -79,7 +80,7 @@ fun KtElement.renderLocationDescription(): String {
             ?: error("Expected a JAR file path for a virtual file in a JAR file system: ${virtualFile.path}")
     } else {
         virtualFile.name
-    }.stripOutSnapshotVersion()
+    }.let(::stripOutKotlinVersionFromFileName)
 
     return buildString {
         append("'$fileDescription'")
@@ -90,13 +91,17 @@ fun KtElement.renderLocationDescription(): String {
     }
 }
 
-fun findReferencesAtCaret(mainKtFile: KtFile, caretPosition: Int): List<KtReference> =
-    mainKtFile.findReferenceAt(caretPosition)?.unwrapMultiReferences().orEmpty().filterIsInstance<KtReference>()
-
-fun PsiReference.unwrapMultiReferences(): List<PsiReference> = when (this) {
-    is KtReference -> listOf(this)
-    is PsiMultiReference -> references.flatMap { it.unwrapMultiReferences() }
-    else -> error("Unexpected reference $this")
+/**
+ * Preferes to call [tryResolveCall], but falls back to [tryResolveSymbols] if [tryResolveCall] fails.
+ *
+ * Handles error calls as well.
+ *
+ * In case of ambiguity, returns `null`.
+ */
+context(session: KaSession)
+fun KtResolvable.resolveSymbolPreferringCall(): KaSymbol? {
+    return (this as? KtResolvableCall)?.tryResolveCall()?.calls?.flatMap(KaSimpleOrMultiCall::symbols)?.singleOrNull()
+        ?: tryResolveSymbols()?.symbols?.singleOrNull()
 }
 
 /**
@@ -138,12 +143,43 @@ fun <T, R> Collection<T>.singleOrZeroValue(
     }
 }
 
-private val snapshotVersionRegex: Regex = """-2\.\d\.\d+-(\w+-\d+|SNAPSHOT|RC\d*)""".toRegex()
-
 /**
- * Removes version suffix from kotlin libraries, like stdlib or kotlin-reflect:
- * kotlin-stdlib-2.4.255-SNAPSHOT -> kotlin-stdlib
- * kotlin-stdlib-2.4.0-dev-1234 -> kotlin-stdlib
- * kotlin-stdlib-2.4.0-RC3 -> kotlin-stdlib
+ * Removes the given Kotlin [version] or the next minor version suffix from the file name.
+ * The function only strips out the version once.
+ *
+ * The file extension is preserved.
+ * If the file extension isn't included ([fileName] is the base file name), no extension is added.
+ *
+ * The patch version is ignored.
+ *
+ * kotlin-stdlib-2.3.0.jar -> kotlin-stdlib.jar
+ * kotlin-stdlib-2.3.255-SNAPSHOT.jar -> kotlin-stdlib.jar
+ * kotlin-stdlib-2.3.0-dev-1234.jar -> kotlin-stdlib.jar
+ * kotlin-stdlib-2.3.0-RC3.jar -> kotlin-stdlib.jar
  */
-fun String.stripOutSnapshotVersion(): String = replace(snapshotVersionRegex, "")
+fun stripOutKotlinVersionFromFileName(fileName: String, version: KotlinVersion = KotlinVersion.CURRENT): String {
+    return stripOutKotlinVersionFromFileNameStrictly(fileName, version).takeIf { it.length != fileName.length }
+    // Strip out the next version as well since it is a valid case between major versions switch
+        ?: stripOutKotlinVersionFromFileNameStrictly(fileName, KotlinVersion(major = version.major, minor = version.minor + 1))
+}
+
+private fun stripOutKotlinVersionFromFileNameStrictly(fileName: String, version: KotlinVersion): String {
+    // E.g., kotlin-stdlib[[-2.3.0-SNAPSHOT]].jar
+    val kotlinVersionSuffixBase = "-${version.major}.${version.minor}."
+
+    val startIndex = fileName.indexOf(kotlinVersionSuffixBase)
+    if (startIndex < 0) {
+        return fileName
+    }
+
+    var endIndex = startIndex + kotlinVersionSuffixBase.length
+    while (endIndex < fileName.length) {
+        val ch = fileName[endIndex]
+        if (!ch.isLetterOrDigit() && ch != '-') {
+            break
+        }
+        endIndex++
+    }
+
+    return fileName.substring(0, startIndex) + fileName.substring(endIndex)
+}

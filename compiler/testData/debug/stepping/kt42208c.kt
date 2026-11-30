@@ -1,4 +1,4 @@
-// IGNORE_BACKEND_K2_MULTI_MODULE: JS_IR
+// IGNORE_BACKEND_MULTI_MODULE: JS_IR
 // ^^^ KT-80626: Wrong source file for debuginfo in splitted stepping tests
 // FILE: test.kt
 
@@ -16,7 +16,7 @@ fun baz(v:(() -> Unit)) {
     v()
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:6 box
 // test1.kt:12 box
 // test1.kt:13 box
@@ -57,7 +57,7 @@ fun baz(v:(() -> Unit)) {
 // test3.kt:17 baz
 // test.kt:9 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test1.kt:12 box
 // test.kt:6 box
 // test3.kt:16 baz
@@ -70,19 +70,21 @@ fun baz(v:(() -> Unit)) {
 // test3.kt:17 baz
 // test.kt:9 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:6 $box (8)
+// test1.kt:12 $box (19)
 // test1.kt:13 $box (1)
 // test.kt:6 $box (4)
 // test3.kt:16 $baz (4)
-// test1.kt:13 $box$lambda.invoke (1)
+// test.kt:2 $box$lambda.invoke (74)
 // test3.kt:16 $baz (4)
 // test3.kt:17 $baz (1)
 // test.kt:7 $box (12)
+// test1.kt:12 $box (19)
 // test1.kt:13 $box (1)
 // test.kt:8 $box (8, 4)
 // test3.kt:16 $baz (4)
-// test1.kt:13 $box$lambda.invoke (1)
+// test.kt:2 $box$lambda.invoke (74)
 // test3.kt:16 $baz (4)
 // test3.kt:17 $baz (1)
 // test.kt:9 $box (1)

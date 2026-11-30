@@ -13,30 +13,30 @@ import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.util.DumpIrTreeOptions
 import org.jetbrains.kotlin.ir.util.DumpIrTreeOptions.FlagsFilter
 import org.jetbrains.kotlin.ir.util.allOverridden
-import org.jetbrains.kotlin.ir.util.dump
+import org.jetbrains.kotlin.ir.util.dumpOrFail
 import org.jetbrains.kotlin.ir.util.dumpTreesFromLineNumber
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.test.Constructor
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.backend.ir.IrBackendInput
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
-import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.CHECK_BYTECODE_LISTING
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_EXTERNAL_CLASS
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_DIFFERENCE
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.EXTERNAL_FILE
-import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
-import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.FIR_IDENTICAL
+import org.jetbrains.kotlin.test.directives.TestDumpDirectives
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.SimpleDirective
-import org.jetbrains.kotlin.test.model.*
+import org.jetbrains.kotlin.test.directives.model.ValueDirective
+import org.jetbrains.kotlin.test.model.BackendKind
+import org.jetbrains.kotlin.test.model.TestFile
+import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.TestServices
-import org.jetbrains.kotlin.test.services.defaultsProvider
 import org.jetbrains.kotlin.test.services.independentSourceDirectoryPath
+import org.jetbrains.kotlin.test.services.independentSourceDirectoryPathsTransitive
 import org.jetbrains.kotlin.test.services.moduleStructure
-import org.jetbrains.kotlin.test.services.transitiveDependsOnDependencies
+import org.jetbrains.kotlin.test.testInfraError
 import org.jetbrains.kotlin.test.utils.MultiModuleInfoDumper
-import org.jetbrains.kotlin.test.utils.withExtension
 import org.jetbrains.kotlin.test.utils.withSuffixAndExtension
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
@@ -47,26 +47,11 @@ class IrTextDumpHandler(
     artifactKind: BackendKind<IrBackendInput>,
     val customExtension: String? = null,
     val directive: SimpleDirective = DUMP_IR,
+    val directiveForIrDifference: ValueDirective<TargetBackend> = DUMP_IR_DIFFERENCE,
     val showOffsets: Boolean = false,
 ) : AbstractIrHandler(testServices, artifactKind) {
     companion object {
         const val DUMP_EXTENSION = "ir.txt"
-        const val DUMP_EXTENSION2 = "ir2.txt"
-
-        fun computeDumpExtension(
-            testServices: TestServices,
-            defaultExtension: String,
-            ignoreFirIdentical: Boolean = false,
-        ): String {
-            return if (
-                testServices.defaultsProvider.frontendKind == FrontendKinds.ClassicFrontend ||
-                (!ignoreFirIdentical && FIR_IDENTICAL in testServices.moduleStructure.allDirectives)
-            ) {
-                defaultExtension
-            } else {
-                "fir.$defaultExtension"
-            }
-        }
 
         fun List<IrFile>.groupWithTestFiles(testServices: TestServices, ordered: Boolean = false): List<Pair<Pair<TestModule, TestFile>?, IrFile>> {
             return mapNotNull { irFile ->
@@ -77,9 +62,9 @@ class IrTextDumpHandler(
                 }
                 moduleAndFile to irFile
             }.applyIf(ordered) {
-                sortedBy { (moduleAndFile, irFile) ->
+                sortedBy { [moduleAndFile, irFile] ->
                     val pathFromIrFile = irFile.fileEntry.name
-                    val (module, _) = moduleAndFile ?: return@sortedBy pathFromIrFile
+                    val [module, _] = moduleAndFile ?: return@sortedBy pathFromIrFile
                     pathFromIrFile.removePrefix(module.independentSourceDirectoryPath(testServices))
                 }
             }
@@ -106,30 +91,24 @@ class IrTextDumpHandler(
             irFileEntry: IrFileEntry,
             fullPath: String,
         ): String {
-            val (correspondingModule, _) = testFileToIrFile.firstOrNull { it.second.fileEntry == irFileEntry }?.first ?: return fullPath
+            val [correspondingModule, _] = testFileToIrFile.firstOrNull { it.second.fileEntry == irFileEntry }?.first ?: return fullPath
             return fullPath.removePrefix(correspondingModule.independentSourceDirectoryPath(testServices))
         }
     }
 
     override val directiveContainers: List<DirectivesContainer>
-        get() = listOf(CodegenTestDirectives, FirDiagnosticsDirectives)
-
-    override val additionalAfterAnalysisCheckers: List<Constructor<AfterAnalysisChecker>>
-        get() = listOf(::FirIrDumpIdenticalChecker)
+        get() = listOf(TestDumpDirectives, CodegenTestDirectives)
 
     private val pathRelativizer = IrFileEntryPathRelativizer(testServices)
 
     private val baseDumper = MultiModuleInfoDumper()
-    private val buildersForSeparateFileDumps: MutableMap<File, StringBuilder> = mutableMapOf()
-
-    private var byteCodeListingEnabled = false
 
     override fun processModule(module: TestModule, info: IrBackendInput) {
-        byteCodeListingEnabled = byteCodeListingEnabled || CHECK_BYTECODE_LISTING in module.directives
-
         if (directive !in module.directives) return
 
         pathRelativizer.addModule(module)
+
+        val ignoreIrExpectFlag = CodegenTestDirectives.IGNORE_IR_EXPECT_FLAG in module.directives
 
         val dumpOptions = DumpIrTreeOptions(
             normalizeNames = true,
@@ -137,7 +116,11 @@ class IrTextDumpHandler(
             declarationFlagsFilter = FlagsFilter { declaration, isReference, flags ->
                 // By coincidence, there is a huge number of cases in IR text test data files
                 // when flags are still rendered for references to fields and classes.
-                flags.takeIf { !isReference || declaration is IrField || declaration is IrClass }.orEmpty()
+                var filteredFlags = flags.takeIf { !isReference || declaration is IrField || declaration is IrClass }.orEmpty()
+                if (ignoreIrExpectFlag && filteredFlags.isNotEmpty()) {
+                    filteredFlags = filteredFlags.filter { it != "expect" }
+                }
+                filteredFlags
             },
             isHiddenDeclaration = { isHiddenDeclaration(it, info.irBuiltIns) },
             stableOrder = true,
@@ -148,14 +131,17 @@ class IrTextDumpHandler(
         )
         val builder = baseDumper.builderForModule(module.name)
 
-        for ((moduleAndFile, irFile) in info.irModuleFragment.files.groupWithTestFiles(testServices, ordered = true)) {
-            if (moduleAndFile?.second?.directives?.contains(EXTERNAL_FILE) == true) continue
+        for ([moduleAndFile, irFile] in info.irModuleFragment.files.groupWithTestFiles(testServices, ordered = true)) {
+            val testFile = moduleAndFile?.second
+            if (testFile?.directives?.contains(EXTERNAL_FILE) == true || moduleAndFile?.second?.isAdditional == true) continue
             val actualDump = irFile.dumpTreesFromLineNumber(lineNumber = 0, dumpOptions)
             builder.append(actualDump)
         }
 
         compareDumpsOfExternalClasses(module, info)
     }
+
+    private val externalFiles = mutableMapOf<File, String>()
 
     private fun compareDumpsOfExternalClasses(module: TestModule, info: IrBackendInput) {
         val externalClassIds = module.directives[DUMP_EXTERNAL_CLASS]
@@ -165,10 +151,13 @@ class IrTextDumpHandler(
         assertions.assertAll(
             externalClassIds.map { externalClassId ->
                 {
-                    val classDump = info.findExternalClass(externalClassId).dump(dumpOptions)
+                    val classDump = info.findExternalClass(externalClassId).dumpOrFail(dumpOptions)
                     val suffix = ".__${externalClassId.replace("/", ".")}"
-                    val expectedFile = baseFile.withSuffixAndExtension(suffix, getDumpExtension(ignoreFirIdentical = true))
+                    val expectedFile = baseFile.withSuffixAndExtension(suffix, getDumpExtension())
                     assertions.assertEqualsToFile(expectedFile, classDump)
+
+                    val classBaseDump = baseFile.withSuffixAndExtension(suffix, getBaseDumpExtension())
+                    externalFiles[classBaseDump] = classDump
                 }
             }
         )
@@ -177,38 +166,33 @@ class IrTextDumpHandler(
     private fun IrBackendInput.findExternalClass(externalClassId: String): IrClass {
         val classId = ClassId.fromString(externalClassId)
 
-        if (testServices.defaultsProvider.frontendKind == FrontendKinds.ClassicFrontend &&
-            testServices.defaultsProvider.targetBackend == TargetBackend.JVM_IR
-        ) {
-            // irBuiltIns.symbolFinder sometimes returns unbound symbols in JVM K1 tests.
-            // Use IrPluginContext for this instead, it works okay.
-            return (this as IrBackendInput.JvmIrBackendInput).backendInput.pluginContext?.finderForBuiltins()?.findClass(classId)?.owner
-                ?: assertions.fail { "Can't find a class in external dependencies: $externalClassId" }
-        }
-
         @OptIn(InternalSymbolFinderAPI::class)
         return irBuiltIns.symbolFinder.findClass(classId)?.owner
-            ?: assertions.fail { "Can't find a class in external dependencies: $externalClassId" }
+            ?: testInfraError( "Can't find a class in external dependencies: $externalClassId" )
     }
 
     override fun processAfterAllModules(someAssertionWasFailed: Boolean) {
-        val moduleStructure = testServices.moduleStructure
-        val defaultExpectedFile = moduleStructure.originalTestDataFiles.first()
-            .withExtension(getDumpExtension())
-        checkOneExpectedFile(defaultExpectedFile, baseDumper.generateResultingDump())
-        buildersForSeparateFileDumps.entries.forEach { (expectedFile, dump) -> checkOneExpectedFile(expectedFile, dump.toString()) }
+        val actualDump = baseDumper.generateResultingDump()
+        val baseDumpExtension = getBaseDumpExtension()
+
+        validateTargetSpecificDumpFile(
+            testServices, assertions,
+            baseDumpExtension = baseDumpExtension,
+            directiveForIrDifference,
+            actualDump,
+            isKotlinLikeDump = false,
+            externalFilesDumps = externalFiles,
+        )
     }
 
-    private fun checkOneExpectedFile(expectedFile: File, actualDump: String) {
-        if (actualDump.isNotEmpty()) {
-            assertions.assertEqualsToFile(expectedFile, actualDump)
-        } else {
-            assertions.assertFileDoesntExist(expectedFile, directive)
-        }
+    private fun getBaseDumpExtension(): String {
+        return customExtension ?: DUMP_EXTENSION
     }
 
-    private fun getDumpExtension(ignoreFirIdentical: Boolean = false): String {
-        return computeDumpExtension(testServices, customExtension ?: (if (byteCodeListingEnabled) DUMP_EXTENSION2 else DUMP_EXTENSION), ignoreFirIdentical || customExtension != null)
+    private fun getDumpExtension(): String {
+        return customExtension
+            ?: getTargetSpecificDumpExtension(testServices, getBaseDumpExtension())
+            ?: getBaseDumpExtension()
     }
 }
 
@@ -217,9 +201,7 @@ private class IrFileEntryPathRelativizer(private val testServices: TestServices)
     private val relativizedPathsCache = mutableMapOf<String, String>()
 
     fun addModule(module: TestModule) {
-        module.transitiveDependsOnDependencies(includeSelf = true).forEach {
-            absolutePathPrefixes += it.independentSourceDirectoryPath(testServices)
-        }
+        absolutePathPrefixes.addAll(module.independentSourceDirectoryPathsTransitive(testServices))
     }
 
     fun getRelativePath(fullPath: String): String = relativizedPathsCache.getOrPut(fullPath) {

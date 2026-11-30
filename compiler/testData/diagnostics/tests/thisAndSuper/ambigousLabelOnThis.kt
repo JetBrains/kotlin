@@ -1,7 +1,7 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 class Dup {
   fun Dup() : Unit {
-    this<!AMBIGUOUS_LABEL!>@Dup<!>
+    this@Dup
   }
 }
 

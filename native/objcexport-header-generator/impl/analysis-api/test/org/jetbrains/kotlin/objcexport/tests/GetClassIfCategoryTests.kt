@@ -1,12 +1,18 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
 package org.jetbrains.kotlin.objcexport.tests
 
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.types.defaultType
 import org.jetbrains.kotlin.export.test.InlineSourceCodeAnalysis
-import org.jetbrains.kotlin.objcexport.getClassIfCategory
 import org.jetbrains.kotlin.export.test.getClassOrFail
 import org.jetbrains.kotlin.export.test.getFunctionOrFail
 import org.jetbrains.kotlin.export.test.getPropertyOrFail
-import org.jetbrains.kotlin.test.util.JUnit4Assertions.assertEquals
+import org.jetbrains.kotlin.objcexport.getClassIfCategory
+import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.test.assertNull
 
@@ -28,11 +34,11 @@ class GetClassIfCategoryTests(
         )
 
         analyze(file) {
-            val fooClass = file.getClassOrFail("Foo", this)
+            val fooClass = getClassOrFail(file, "Foo")
 
-            assertNull(getClassIfCategory(fooClass.getFunctionOrFail("memberFoo", this)))
-            assertNull(getClassIfCategory(fooClass.getFunctionOrFail("memberBarExtension", this)))
-            assertNull(getClassIfCategory(fooClass.getFunctionOrFail("memberStringExtension", this)))
+            assertNull(getClassIfCategory(getFunctionOrFail(fooClass, "memberFoo")))
+            assertNull(getClassIfCategory(getFunctionOrFail(fooClass, "memberBarExtension")))
+            assertNull(getClassIfCategory(getFunctionOrFail(fooClass, "memberStringExtension")))
             assertNull(getClassIfCategory(getPropertyOrFail(fooClass, "prop")))
         }
     }
@@ -46,8 +52,8 @@ class GetClassIfCategoryTests(
         """.trimMargin()
         )
         analyze(file) {
-            assertNull(getClassIfCategory(file.getFunctionOrFail("topLevelFoo", this)))
-            assertNull(getClassIfCategory(file.getPropertyOrFail("prop", this)))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "topLevelFoo")))
+            assertNull(getClassIfCategory(getPropertyOrFail(file, "prop")))
         }
     }
 
@@ -60,7 +66,7 @@ class GetClassIfCategoryTests(
         """.trimMargin()
         )
         analyze(file) {
-            assertNull(getClassIfCategory(file.getFunctionOrFail("foo", this)))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "foo")))
         }
     }
 
@@ -73,7 +79,7 @@ class GetClassIfCategoryTests(
         """.trimMargin()
         )
         analyze(file) {
-            assertNull(getClassIfCategory(file.getFunctionOrFail("foo", this)))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "foo")))
         }
     }
 
@@ -87,7 +93,7 @@ class GetClassIfCategoryTests(
         """.trimMargin()
         )
         analyze(file) {
-            assertNull(getClassIfCategory(file.getFunctionOrFail("foo", this)))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "foo")))
         }
     }
 
@@ -102,10 +108,10 @@ class GetClassIfCategoryTests(
         """.trimMargin()
         )
         analyze(file) {
-            assertNull(getClassIfCategory(file.getFunctionOrFail("anyFoo", this)))
-            assertNull(getClassIfCategory(file.getFunctionOrFail("listFoo", this)))
-            assertNull(getClassIfCategory(file.getFunctionOrFail("stringFoo", this)))
-            assertNull(getClassIfCategory(file.getFunctionOrFail("fooFun", this)))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "anyFoo")))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "listFoo")))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "stringFoo")))
+            assertNull(getClassIfCategory(getFunctionOrFail(file, "fooFun")))
         }
     }
 
@@ -118,9 +124,8 @@ class GetClassIfCategoryTests(
         """.trimMargin()
         )
         analyze(file) {
-
-            val foo = checkNotNull(getClassIfCategory(file.getClassOrFail("Foo", this).defaultType))
-            val bar = checkNotNull(getClassIfCategory(file.getFunctionOrFail("bar", this)))
+            val foo = checkNotNull(getClassIfCategory(getClassOrFail(file, "Foo").defaultType))
+            val bar = checkNotNull(getClassIfCategory(getFunctionOrFail(file, "bar")))
 
             assertEquals("Foo", foo.name?.identifier)
             assertEquals("Foo", bar.name?.identifier)

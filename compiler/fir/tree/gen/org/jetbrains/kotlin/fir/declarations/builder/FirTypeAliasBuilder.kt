@@ -31,14 +31,14 @@ class FirTypeAliasBuilder : FirDeclarationBuilder, FirTypeParameterRefsOwnerBuil
     override lateinit var moduleData: FirModuleData
     override lateinit var origin: FirDeclarationOrigin
     override var attributes: FirDeclarationAttributes = FirDeclarationAttributes()
-    override val typeParameters: MutableList<FirTypeParameterRef> = mutableListOf()
-    lateinit var status: FirDeclarationStatus
+    override val typeParameters: MutableList<FirTypeParameterRef> = []
+    lateinit var status: FirClassLikeDeclarationStatus
     var deprecationsProvider: DeprecationsProvider = UnresolvedDeprecationProvider
     lateinit var scopeProvider: FirScopeProvider
     lateinit var name: Name
     lateinit var symbol: FirTypeAliasSymbol
     lateinit var expandedTypeRef: FirTypeRef
-    override val annotations: MutableList<FirAnnotation> = mutableListOf()
+    override val annotations: MutableList<FirAnnotation> = []
 
     override fun build(): FirTypeAlias {
         return FirTypeAliasImpl(
@@ -66,25 +66,4 @@ inline fun buildTypeAlias(init: FirTypeAliasBuilder.() -> Unit): FirTypeAlias {
         callsInPlace(init, InvocationKind.EXACTLY_ONCE)
     }
     return FirTypeAliasBuilder().apply(init).build()
-}
-
-@OptIn(ExperimentalContracts::class)
-inline fun buildTypeAliasCopy(original: FirTypeAlias, init: FirTypeAliasBuilder.() -> Unit): FirTypeAlias {
-    contract {
-        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
-    }
-    val copyBuilder = FirTypeAliasBuilder()
-    copyBuilder.source = original.source
-    copyBuilder.resolvePhase = original.resolvePhase
-    copyBuilder.moduleData = original.moduleData
-    copyBuilder.origin = original.origin
-    copyBuilder.attributes = original.attributes.copy()
-    copyBuilder.typeParameters.addAll(original.typeParameters)
-    copyBuilder.status = original.status
-    copyBuilder.deprecationsProvider = original.deprecationsProvider
-    copyBuilder.scopeProvider = original.scopeProvider
-    copyBuilder.name = original.name
-    copyBuilder.expandedTypeRef = original.expandedTypeRef
-    copyBuilder.annotations.addAll(original.annotations)
-    return copyBuilder.apply(init).build()
 }

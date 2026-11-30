@@ -1,47 +1,54 @@
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.testFederation.testFederation
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("java-test-fixtures")
-    id("project-tests-convention")
     id("test-data-manager")
+    id("test-inputs-check")
+}
+
+val jvmAbiGenPlugin = configurations.create("jvmAbiGenPlugin") {
+    isTransitive = false
 }
 
 dependencies {
-    implementation(intellijCore())
-    implementation(project(":compiler:psi:psi-api"))
+    api(project(":compiler:psi:psi-api"))
     api(project(":analysis:analysis-api"))
-    api(project(":analysis:analysis-api-platform-interface"))
-    api(project(":analysis:analysis-api-fir"))
-    api(project(":analysis:low-level-api-fir"))
-    api(project(":analysis:symbol-light-classes"))
-    api(project(":analysis:decompiled:light-classes-for-decompiled"))
-    api(project(":analysis:analysis-api-standalone:analysis-api-standalone-base"))
-    implementation(project(":analysis:analysis-api-standalone:analysis-api-fir-standalone-base"))
-    testFixturesApi(testFixtures(project(":analysis:analysis-api-fir")))
-    testFixturesApi(testFixtures(project(":analysis:analysis-api-impl-base")))
+    api(project(":core:language.targets"))
+    api(project(":core:language.version-settings"))
+    testFixturesImplementation(testFixtures(project(":analysis:analysis-api-fir")))
+    testImplementation(testFixtures(project(":analysis:analysis-api-fir")))
     testFixturesApi(testFixtures(project(":analysis:analysis-test-framework")))
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
+    testFixturesApi(testFixtures(project(":compiler:psi:psi-api")))
+    testFixturesImplementation(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
 
-    testFixturesApi(kotlinTest("junit"))
+    testFixturesApi(kotlinTest("junit5"))
     testCompileOnly(toolsJarApi())
     testRuntimeOnly(toolsJar())
     testFixturesApi(platform(libs.junit.bom))
     testFixturesApi(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
+
+    jvmAbiGenPlugin(project(":plugins:jvm-abi-gen"))
 }
 
 kotlin {
     explicitApi()
 
     compilerOptions {
-        optIn.add("org.jetbrains.kotlin.analysis.api.KaPlatformInterface")
+        optIn.addAll(
+            "org.jetbrains.kotlin.analysis.api.KaPlatformInterface",
+            "org.jetbrains.kotlin.analysis.api.KaImplementationDetail",
+        )
     }
 
     @OptIn(ExperimentalAbiValidation::class)
     abiValidation {
-        enabled.set(true)
-        legacyDump.referenceDumpDir = File("api-unstable")
+        referenceDumpDir = File("api-unstable")
 
         filters {
             exclude.annotatedWith.addAll(
@@ -60,18 +67,45 @@ sourceSets {
     "testFixtures" { projectDefault() }
 }
 
-projectTests {
-    testTask(jUnitMode = JUnitMode.JUnit5, defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0)) {
-        dependsOn(":dist")
-        workingDir = rootDir
-
-        if (!kotlinBuildProperties.isTeamcityBuild.get()) {
-            // Ensure golden tests run first
-            mustRunAfter(":analysis:analysis-api-fir:test")
-        }
-    }.also { confugureFirPluginAnnotationsDependency(it) }
-
-    withJvmStdlibAndReflect()
+if (!kotlinBuildProperties.isTeamcityBuild.get()) {
+    testDataManager {
+        // Ensure golden tests run first: `analysis-api-fir` and `low-level-api-fir` write the `.txt` files that the Standalone tests
+        // compare against
+        mustRunAfterProjects.add(":analysis:analysis-api-fir")
+        mustRunAfterProjects.add(":analysis:low-level-api-fir")
+    }
 }
 
-testsJar()
+projectTests {
+    testTask(defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0, JdkMajorVersion.JDK_21_0)) {
+        testFederation {
+            smokeTests {
+                includeAutoSamples(percentage = 1)
+            }
+        }
+
+        addClasspathProperty(jvmAbiGenPlugin, "kotlin.jvm.abi.jar.path")
+    }
+
+    testCodebaseTask(dumpDirs = listOf("api", "api-unstable"))
+
+    testGenerator("org.jetbrains.kotlin.analysis.api.standalone.fir.test.TestGeneratorKt")
+
+    withJvmStdlibAndReflect()
+    withStdlibCommon()
+    withJsRuntime()
+    withTestJar()
+    withMockJdkRuntime()
+    withMockJdkAnnotationsJar()
+    withPluginSandboxAnnotations()
+    withPluginSandboxJar()
+    withWasmRuntime()
+
+    @OptIn(KotlinCompilerDistUsage::class)
+    withDist()
+
+    testData(project.isolated, "testData")
+    testData(project(":analysis:analysis-api").isolated, "testData")
+    testData(project(":analysis:low-level-api-fir").isolated, "testData/resolveToFirSymbolPsiClass")
+    testData(project(":analysis:low-level-api-fir").isolated, "testData/getOrBuildFirBinary")
+}

@@ -1,10 +1,10 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
 fun foo(arg: Int?) {
     run {
         var x = arg
         while (x != null) {
-            x = <!DEBUG_INFO_SMARTCAST!>x<!>.hashCode()
+            x = x.hashCode()
             if (x == 0) x = null
         }
     }

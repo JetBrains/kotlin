@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // IGNORE_FIR_DIAGNOSTICS
-// IGNORE_PHASE_VERIFICATION: invalid code inside annotations
 // MODULE: m1-common
 // FILE: common.kt
 
@@ -9,7 +8,7 @@ annotation class C(val f: String)
 const val flag = true
 
 @C(
-    f = <!ANNOTATION_ARGUMENT_MUST_BE_CONST, ANNOTATION_ARGUMENT_MUST_BE_CONST{JVM}!>when (flag) {
+    f = <!ANNOTATION_ARGUMENT_WITH_CONTROL_FLOW_NOT_SUPPORTED!>when (flag) {
         true -> "OK"
         false -> "Not OK"
     }<!>

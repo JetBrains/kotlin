@@ -1,6 +1,5 @@
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
-// SKIP_TXT
 import kotlinx.serialization.*
 
 
@@ -39,3 +38,4 @@ enum class WithConstants {
     THIRD
 }
 
+/* GENERATED_FIR_TAGS: additiveExpression, const, enumDeclaration, enumEntry, propertyDeclaration, stringLiteral */

@@ -1,7 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-45796
-// SKIP_TXT
 
 // MODULE: m1-common
 expect sealed class SealedClass()

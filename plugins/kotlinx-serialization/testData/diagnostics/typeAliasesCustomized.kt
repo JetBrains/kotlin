@@ -1,6 +1,5 @@
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
-// SKIP_TXT
 
 import kotlinx.serialization.*
 import kotlinx.serialization.descriptors.*
@@ -19,3 +18,6 @@ typealias KlassAlias = Klass
 
 @Serializable
 data class DataKlass(val k: KlassAlias)
+
+/* GENERATED_FIR_TAGS: classDeclaration, classReference, data, functionDeclaration, getter, objectDeclaration, override,
+primaryConstructor, propertyDeclaration, stringLiteral, typeAliasDeclaration */

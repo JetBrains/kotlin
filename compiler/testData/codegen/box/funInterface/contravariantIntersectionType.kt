@@ -1,8 +1,7 @@
 // DUMP_IR
-// IGNORE_BACKEND_K1: JVM_IR
-// ^After KT-78111, K2 generates indy bytecode in this test. K1 doesn't which fails the CHECK_BYTECODE_TEXT.
 // CHECK_BYTECODE_TEXT
 // 1 java/lang/invoke/LambdaMetafactory
+// DUMP_IR_DIFFERENCE: JS_IR, JS_IR_ES6
 
 abstract class BaseClass
 interface BaseInterface

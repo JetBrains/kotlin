@@ -7,6 +7,7 @@
 
 package org.jetbrains.kotlin.sir.tree.generator
 
+import org.jetbrains.kotlin.generators.tree.ImplementationKind
 import org.jetbrains.kotlin.generators.tree.config.element
 import org.jetbrains.kotlin.generators.tree.config.sealedElement
 import org.jetbrains.kotlin.sir.tree.generator.config.AbstractSwiftIrTreeBuilder
@@ -119,12 +120,14 @@ object SwiftIrTree : AbstractSwiftIrTreeBuilder() {
         parent(bridged)
 
         +field("name", string)
+        +listField("associatedValueTypes", typeType)
     }
 
     val struct: Element by element {
         customParentInVisitor = scopeDefiningDeclaration
         parent(scopeDefiningDeclaration)
         parent(declarationContainer)
+        parent(protocolConformingDeclaration)
     }
 
     val protocol: Element by element {
@@ -184,11 +187,36 @@ object SwiftIrTree : AbstractSwiftIrTreeBuilder() {
         parent(classMemberDeclaration)
 
         +field("name", string)
+        +field("contextParameter", parameterType, nullable = true)
         +field("extensionReceiverParameter", parameterType, nullable = true)
         +listField("parameters", parameterType)
         +field("returnType", typeType)
         +field("fixity", fixityType, nullable = true)
 
+    }
+
+    val accessorFunction by sealedElement {
+        kDoc = "An interface that marks getter and setter functions for a property"
+        kind = ImplementationKind.Interface
+        parent(declaration)
+
+        +field("variableName", string)
+        +field("getter", function)
+        +field("setter", function, nullable = true)
+    }
+
+    val setterFunction by element {
+        kDoc = "An interface that marks setter functions for a property"
+        kind = ImplementationKind.Interface
+        parent(accessorFunction)
+
+        +field("setter", function)
+    }
+
+    val getterFunction by element {
+        kDoc = "An interface that marks getter functions for a property"
+        kind = ImplementationKind.Interface
+        parent(accessorFunction)
     }
 
     val accessor by sealedElement {
@@ -213,10 +241,11 @@ object SwiftIrTree : AbstractSwiftIrTreeBuilder() {
         parent(classMemberDeclaration)
         parent(bridged)
 
+        +field("isConstant", boolean)
         +field("name", string)
         +field("type", typeType)
 
-        +field("getter", getter)
+        +field("getter", getter, nullable = true)
         +field("setter", setter, nullable = true)
     }
 

@@ -19,7 +19,7 @@ class SirTypealiasBuilder {
     var origin: SirOrigin = SirOrigin.Unknown
     var visibility: SirVisibility = SirVisibility.PUBLIC
     var documentation: String? = null
-    val attributes: MutableList<SirAttribute> = mutableListOf()
+    val attributes: MutableList<SirAttribute> = []
     lateinit var name: String
     lateinit var type: SirType
 
@@ -42,19 +42,4 @@ inline fun buildTypealias(init: SirTypealiasBuilder.() -> Unit): SirTypealias {
         callsInPlace(init, InvocationKind.EXACTLY_ONCE)
     }
     return SirTypealiasBuilder().apply(init).build()
-}
-
-@OptIn(ExperimentalContracts::class)
-inline fun buildTypealiasCopy(original: SirTypealias, init: SirTypealiasBuilder.() -> Unit): SirTypealias {
-    contract {
-        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
-    }
-    val copyBuilder = SirTypealiasBuilder()
-    copyBuilder.origin = original.origin
-    copyBuilder.visibility = original.visibility
-    copyBuilder.documentation = original.documentation
-    copyBuilder.attributes.addAll(original.attributes)
-    copyBuilder.name = original.name
-    copyBuilder.type = original.type
-    return copyBuilder.apply(init).build()
 }

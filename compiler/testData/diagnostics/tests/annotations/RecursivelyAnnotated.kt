@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // Class CAN be recursively annotated
 @RecursivelyAnnotated(1)
 annotation class RecursivelyAnnotated(val x: Int)

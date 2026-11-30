@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 // MODULE: lib1
@@ -43,7 +43,7 @@ fun useBox(box: Box<String>, b: B, c: C, d: D, i: BoxImpl) {
     // questionable, but let's leave it for now:
     c.foo()
     d.foo()
-    i.add("")
+    i.<!RETURN_VALUE_NOT_USED!>add<!>("")
 }
 
 /* GENERATED_FIR_TAGS: functionDeclaration, interfaceDeclaration, nullableType, override, stringLiteral, typeParameter */

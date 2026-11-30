@@ -14,10 +14,7 @@ import org.jetbrains.kotlin.test.model.TestModule
 /**
  * This service stores artifacts produced by all test facades for each module
  */
-class ArtifactsProvider(
-    private val testServices: TestServices,
-    private val testModules: List<TestModule>
-) : TestService {
+class ArtifactsProvider : TestService {
     private val artifactsByModule: MutableMap<TestModule, MutableMap<TestArtifactKind<*>, ResultingArtifact<*>>> = mutableMapOf()
 
     fun <OutputArtifact : ResultingArtifact<OutputArtifact>> getArtifactSafe(
@@ -52,9 +49,14 @@ class ArtifactsProvider(
         artifactsByModule.remove(module)
     }
 
+    /** Drops the artifacts of all modules except those of [kinds]. */
+    fun retainOnly(kinds: Set<TestArtifactKind<*>>) {
+        artifactsByModule.values.forEach { it.keys.retainAll(kinds) }
+    }
+
     fun copy(): ArtifactsProvider {
-        return ArtifactsProvider(testServices, testModules).also {
-            it.artifactsByModule.putAll(artifactsByModule.mapValues { (_, map) -> map.toMutableMap() })
+        return ArtifactsProvider().also {
+            it.artifactsByModule.putAll(artifactsByModule.mapValues { [_, map] -> map.toMutableMap() })
         }
     }
 

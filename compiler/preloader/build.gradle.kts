@@ -2,17 +2,15 @@
 description = "Kotlin Preloader"
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
-}
-
-dependencies {
-    compileOnly(libs.intellij.asm)
 }
 
 sourceSets {
     "main" {
         java {
-            srcDirs( "src", "instrumentation/src")
+            srcDirs("src")
         }
     }
     "test" {}

@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// FIR_IDENTICAL
 // ISSUE: KT-56942
 // FILE: Base.java
 public sealed abstract class Base permits A, B {
@@ -42,7 +41,7 @@ fun test_1() {
 
     }
 
-    when (Base.provide()) {
+    <!WHEN_SUBJECT_CAN_BE_NULL_IN_JAVA!>when<!> (Base.provide()) {
         is A -> {}
         is B -> {}
     }

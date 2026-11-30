@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
 
 fun testArgumentInCall() {
@@ -8,7 +8,7 @@ fun testArgumentInCall() {
 }
 
 fun testArgumentInVariableAsFunctionCall(f: (Any) -> Unit) {
-    f<!UNREACHABLE_CODE!>(<!>todo()<!UNREACHABLE_CODE!>)<!>
+    <!UNREACHABLE_CODE!>f(<!>todo()<!UNREACHABLE_CODE!>)<!>
 }
 
 fun todo(): Nothing = throw Exception()

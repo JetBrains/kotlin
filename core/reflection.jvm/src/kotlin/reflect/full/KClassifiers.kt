@@ -18,11 +18,14 @@
 
 package kotlin.reflect.full
 
+import java.lang.reflect.Type
 import kotlin.reflect.KClass
 import kotlin.reflect.KClassifier
 import kotlin.reflect.KType
 import kotlin.reflect.KTypeProjection
 import kotlin.reflect.jvm.internal.KClassImpl
+import kotlin.reflect.jvm.internal.computeArrayClassifier
+import kotlin.reflect.jvm.internal.types.AbstractKType
 import kotlin.reflect.jvm.internal.types.SimpleKType
 import kotlin.reflect.jvm.internal.types.allTypeParameters
 import kotlin.reflect.jvm.internal.useK1Implementation
@@ -44,6 +47,13 @@ fun KClassifier.createType(
     nullable: Boolean = false,
     annotations: List<Annotation> = emptyList(),
 ): KType {
+    if (!useK1Implementation) {
+        // For public calls, arguments need to be checked. For K1, it will be checked later.
+        // As these checks are heavy-weight and (usually) not needed for internal calls, please prefer calling `createTypeImpl` internally
+        val parameters = (this as? KClass<*>)?.allTypeParameters().orEmpty()
+        checkArgumentsSize(parameters.size, arguments.size)
+        // TODO: throw exception if argument does not satisfy bounds
+    }
     return createTypeImpl(arguments, nullable, annotations)
 }
 
@@ -52,26 +62,26 @@ internal fun KClassifier.createTypeImpl(
     nullable: Boolean = false,
     annotations: List<Annotation> = emptyList(),
     mutableCollectionClass: KClass<*>? = null,
-): KType {
+    computeJavaType: Lazy<Type>? = null,
+): AbstractKType {
     if (useK1Implementation) {
-        return createK1KType(arguments, nullable)
+        return createK1KType(arguments, nullable, mutableCollectionClass)
     }
 
-    val parameters = (this as? KClass<*>)?.allTypeParameters().orEmpty()
-    checkArgumentsSize(parameters.size, arguments.size)
-
-    // TODO: throw exception if argument does not satisfy bounds
+    val classifier =
+        if (this is KClass<*> && java.isArray && !java.componentType.isPrimitive) computeArrayClassifier(arguments) else this
 
     return SimpleKType(
-        this,
+        classifier,
         arguments,
         nullable,
-        annotations,
+        lazyOf(annotations),
         abbreviation = null,
         isDefinitelyNotNullType = false,
         isNothingType = false,
         isSuspendFunctionType = false,
         mutableCollectionClass,
+        computeJavaType,
     )
 }
 
@@ -90,11 +100,10 @@ internal fun checkArgumentsSize(parametersSize: Int, argumentsSize: Int) {
 @SinceKotlin("1.1")
 val KClassifier.starProjectedType: KType
     get() {
-        val descriptor = (this as? KClassImpl<*>)?.descriptor
-            ?: return createType()
-
-        val typeParameters = descriptor.typeConstructor.parameters
-        if (typeParameters.isEmpty()) return createType() // TODO: optimize, get defaultType from ClassDescriptor
-
-        return createType(typeParameters.map { KTypeProjection.STAR })
+        val typeParametersSize = when {
+            useK1Implementation -> (this as? KClassImpl<*>)?.descriptor?.typeConstructor?.parameters?.size ?: 0
+            this is KClass<*> -> allTypeParameters().size
+            else -> 0
+        }
+        return createTypeImpl(List(typeParametersSize) { KTypeProjection.STAR })
     }

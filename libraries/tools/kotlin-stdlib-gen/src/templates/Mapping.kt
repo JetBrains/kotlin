@@ -308,6 +308,9 @@ object Mapping : TemplateGroupBase() {
         }
 
         sample("${sampleClass(f)}.flatMap")
+        specialFor(CharSequences) {
+            sample("samples.text.Strings.flatMap")
+        }
         typeParam("R")
         returns("List<R>")
         body {
@@ -362,6 +365,9 @@ object Mapping : TemplateGroupBase() {
         specialFor(ArraysOfUnsigned) { inlineOnly() }
 
         doc { "Appends all elements yielded from results of [transform] function being invoked on each ${f.element} of original ${f.collection}, to the given [destination]." }
+        specialFor(CharSequences) {
+            sample("samples.text.Strings.flatMapTo")
+        }
         specialFor(Sequences) {
             since("1.4")
             annotation("@OptIn(kotlin.experimental.ExperimentalTypeInference::class)")
@@ -504,6 +510,9 @@ object Mapping : TemplateGroupBase() {
             """
         }
         sample("samples.collections.Collections.Transformations.groupBy")
+        specialFor(CharSequences) {
+            sample("samples.text.Strings.groupBy")
+        }
         sequenceClassification(terminal)
         typeParam("K")
         returns("Map<K, List<T>>")
@@ -528,6 +537,9 @@ object Mapping : TemplateGroupBase() {
             """
         }
         sample("samples.collections.Collections.Transformations.groupBy")
+        specialFor(CharSequences) {
+            sample("samples.text.Strings.groupByTo")
+        }
         annotation("@IgnorableReturnValue")
         sequenceClassification(terminal)
         returns("M")
@@ -560,6 +572,9 @@ object Mapping : TemplateGroupBase() {
             """
         }
         sample("samples.collections.Collections.Transformations.groupByKeysAndValues")
+        specialFor(CharSequences) {
+            sample("samples.text.Strings.groupByKeysAndValues")
+        }
         sequenceClassification(terminal)
         typeParam("K")
         typeParam("V")
@@ -589,6 +604,9 @@ object Mapping : TemplateGroupBase() {
             """
         }
         sample("samples.collections.Collections.Transformations.groupByKeysAndValues")
+        specialFor(CharSequences) {
+            sample("samples.text.Strings.groupByToWithValueTransform")
+        }
         annotation("@IgnorableReturnValue")
         sequenceClassification(terminal)
         returns("M")

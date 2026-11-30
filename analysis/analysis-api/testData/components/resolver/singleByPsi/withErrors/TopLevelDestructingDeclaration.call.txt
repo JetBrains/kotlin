@@ -1,2 +1,4 @@
-KtDestructuringDeclarationEntry(120,124): 'val1'
-  null
+KtDestructuringDeclarationEntry(105,109): 'val1'
+  KaSimpleCallResolutionError:
+    candidateCalls = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'component1'.>

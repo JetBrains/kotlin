@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.generators.arguments
 
+import org.jetbrains.kotlin.arguments.collectProperties
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.config.CompilerSettings
 import org.jetbrains.kotlin.config.JpsPluginSettings
@@ -13,12 +14,15 @@ import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 import kotlin.reflect.KClass
 import kotlin.reflect.KClassifier
-import kotlin.reflect.KProperty1
 import kotlin.reflect.KType
+import kotlin.reflect.full.allSuperclasses
 import kotlin.reflect.full.declaredMemberProperties
 import kotlin.reflect.full.hasAnnotation
 import kotlin.reflect.full.superclasses
+import kotlin.reflect.jvm.javaField
+import kotlin.reflect.jvm.kotlinProperty
 
+@Suppress("DEPRECATION")
 private val CLASSES_TO_PROCESS: List<KClass<*>> = listOf(
     JpsPluginSettings::class,
     CompilerSettings::class,
@@ -27,6 +31,8 @@ private val CLASSES_TO_PROCESS: List<KClass<*>> = listOf(
     K2JSCompilerArguments::class,
     K2WasmCompilerArguments::class,
     K2JVMCompilerArguments::class,
+    KotlinWasmCompilerArguments::class,
+    K2JKlibCompilerArguments::class,
 )
 
 private val PACKAGE_TO_DIR_MAPPING: Map<Package, File> = mapOf(
@@ -36,10 +42,12 @@ private val PACKAGE_TO_DIR_MAPPING: Map<Package, File> = mapOf(
 )
 
 fun generateCompilerArgumentsCopy(withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit) {
-    val processed = mutableSetOf<KClass<*>>()
+    val processed = mutableSetOf<Pair<KClass<*>, KClass<*>>>()
     for (klass in CLASSES_TO_PROCESS) {
         generateRec(klass, withPrinterToFile, processed)
     }
+    // special case for migration from combined JS+Wasm arguments class to separate classes
+    generateRec(K2JSCompilerArguments::class, withPrinterToFile, processed, KotlinWasmCompilerArguments::class)
 }
 
 private val GENERATED_FILE_WARNING = """
@@ -49,17 +57,24 @@ private val GENERATED_FILE_WARNING = """
 """.trimIndent()
 
 private fun generateRec(
-    klass: KClass<*>,
+    fromClass: KClass<*>,
     withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit,
-    processed: MutableSet<KClass<*>>,
+    processed: MutableSet<Pair<KClass<*>, KClass<*>>>,
+    toClass: KClass<*> = fromClass,
 ) {
-    if (!processed.add(klass)) return
+    if (!processed.add(fromClass to toClass)) return
 
-    val klassName = klass.simpleName!!
-    val fqn = klass.qualifiedName!!
-    val `package` = klass.java.`package`
+    val fromClassName = fromClass.simpleName!!
+    val toClassName = toClass.simpleName!!
+    val fqn = fromClass.qualifiedName!!
+    val `package` = fromClass.java.`package`
     val destDir = PACKAGE_TO_DIR_MAPPING[`package`]!!.resolve(`package`.name.replace('.', '/'))
-    withPrinterToFile(destDir.resolve(klassName + "CopyGenerated.kt")) {
+    val fileName = if (fromClassName == toClassName) {
+        fromClassName + "CopyGenerated.kt"
+    } else {
+        fromClassName + "To" + toClassName + "CopyGenerated.kt"
+    }
+    withPrinterToFile(destDir.resolve(fileName)) {
         println("@file:Suppress(\"unused\", \"DuplicatedCode\")\n")
         println(GENERATED_FILE_WARNING + "\n")
         println("package ${`package`.name}\n")
@@ -77,14 +92,18 @@ private fun generateRec(
         }
 
         println("@OptIn(org.jetbrains.kotlin.utils.IDEAPluginsCompatibilityAPI::class)")
-        println("fun copy$klassName(from: $klassName, to: $klassName): $klassName {")
+        if (toClass.annotations.any { it.annotationClass == Deprecated::class }) {
+            println("@Suppress(\"DEPRECATION\")")
+        }
+        println("fun copy$fromClassName(from: $fromClassName, to: $toClassName): $toClassName {")
         withIndent {
-            val superClasses: List<KClass<*>> = klass.superclasses.filterNot { it.java.isInterface }
-            check(superClasses.size < 2) {
-                "too many super classes in $klass: ${superClasses.joinToString()}"
+            val superKlass = run {
+                var firstSharedSuperClass: KClass<*>? = fromClass
+                while (firstSharedSuperClass != null && firstSharedSuperClass !in toClass.allSuperclasses) {
+                    firstSharedSuperClass = firstSharedSuperClass.superclasses.filterNot { it.java.isInterface }.singleOrNull()
+                }
+                firstSharedSuperClass
             }
-
-            val superKlass = superClasses.singleOrNull()
             if (superKlass != null && superKlass != Freezable::class) {
                 generateRec(superKlass, withPrinterToFile, processed)
                 if (superKlass.java.`package` != `package`) {
@@ -94,11 +113,23 @@ private fun generateRec(
                 println()
             }
 
-            val properties = collectProperties(klass, false)
+            val properties = collectProperties(toClass, false)
 
-            for (property in properties.filter { klass.declaredMemberProperties.contains(it) }) {
+            for (property in properties.filter { toClass.declaredMemberProperties.contains(it) }) {
                 val type = property.returnType
                 val classifier: KClassifier = type.classifier!!
+
+                // `Argument` annotation has only `FIELD` target, so check the field instead of its containing property
+                val argumentAnn = property.javaField?.getAnnotation(Argument::class.java)
+                if (argumentAnn != null && argumentAnn.isAlreadyRemoved) {
+                    // Skip already removed arguments considering the `removedVersion`
+                    continue
+                }
+
+                if (property.hasAnnotation<Deprecated>()) {
+                    print("@Suppress(\"DEPRECATION\")\n")
+                }
+
                 when {
                     // Please add cases on the go
                     // Please add a test to GenerateCompilerArgumentsCopyTest if the change is not trivial
@@ -108,7 +139,6 @@ private fun generateRec(
                         val nullableMarker = if (type.isMarkedNullable) "?" else ""
                         when (arrayElementType.classifier) {
                             String::class -> {
-                                deprecatePropertyIfNecessary(property)
                                 println("to.${property.name} = from.${property.name}${nullableMarker}.copyOf()")
                             }
                             else -> error("Unsupported array element type $arrayElementType (member '${property.name}' of $fqn)")
@@ -116,7 +146,6 @@ private fun generateRec(
                     }
 
                     isSupportedImmutable(type) -> {
-                        deprecatePropertyIfNecessary(property)
                         println("to.${property.name} = from.${property.name}")
                     }
 
@@ -131,16 +160,12 @@ private fun generateRec(
     }
 }
 
-private fun Printer.deprecatePropertyIfNecessary(property: KProperty1<*, *>) {
-    if (property.hasAnnotation<Deprecated>()) {
-        println("@Suppress(\"DEPRECATION\")")
-    }
-}
-
 fun generateConfigureLanguageFeatures(withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit) {
     generateConfigureLanguageFeaturesImpl(CommonCompilerArguments::class.java, "Common", withPrinterToFile)
     generateConfigureLanguageFeaturesImpl(K2JVMCompilerArguments::class.java, "Jvm", withPrinterToFile)
     generateConfigureLanguageFeaturesImpl(K2JSCompilerArguments::class.java, "Js", withPrinterToFile)
+    generateConfigureLanguageFeaturesImpl(KotlinWasmCompilerArguments::class.java, "Wasm", withPrinterToFile)
+    generateConfigureLanguageFeaturesImpl(K2NativeCompilerArguments::class.java, "Native", withPrinterToFile)
 }
 
 private fun generateConfigureLanguageFeaturesImpl(
@@ -167,10 +192,11 @@ private fun generateConfigureLanguageFeaturesImpl(
 
 private fun Printer.enableFeaturesFromDeclaredFieldsOf(klass: Class<*>) {
     var isFirst = true
+    val deprecatedFields = mutableSetOf<String>()
 
     for (field in klass.declaredFields) {
         if (field.getAnnotation(Argument::class.java) == null) continue
-
+        if (field.kotlinProperty?.hasAnnotation<Deprecated>() == true) deprecatedFields.add(field.name)
         val featuresByValue = buildMap<String, Pair<MutableList<LanguageFeature>, MutableList<LanguageFeature>>> {
             for (enables in field.getAnnotationsByType(Enables::class.java)) {
                 val pair = getOrPut(enables.ifValueIs) { Pair(mutableListOf(), mutableListOf()) }
@@ -188,10 +214,11 @@ private fun Printer.enableFeaturesFromDeclaredFieldsOf(klass: Class<*>) {
             println()
         }
 
-        for ((value, pair) in featuresByValue) {
-            val (featuresToEnable, featuresToDisable) = pair
+        for ([value, pair] in featuresByValue) {
+            val [featuresToEnable, featuresToDisable] = pair
 
             val optionalComparison = if (value.isNotBlank()) " == \"$value\"" else ""
+            if (field.name in deprecatedFields) println("@Suppress(\"DEPRECATION\")")
             println("if (arguments.${field.name}$optionalComparison) {")
             withIndent {
                 for (feature in featuresToEnable) {

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // Please make sure that this test is consistent with the blackbox test "annotationsOnNonExistentAccessors.kt"
 
 import kotlin.reflect.KProperty
@@ -12,6 +12,9 @@ class Foo(
 ) {
     <!ANNOTATION_TARGETS_NON_EXISTENT_ACCESSOR!>@get:Ann<!>
     private val x1 = ""
+
+    <!ANNOTATION_TARGETS_NON_EXISTENT_ACCESSOR!>@get:JvmName("bar")<!>
+    private val x10: String = ""
 
     <!ANNOTATION_TARGETS_NON_EXISTENT_ACCESSOR!>@set:Ann<!>
     private var x2 = ""

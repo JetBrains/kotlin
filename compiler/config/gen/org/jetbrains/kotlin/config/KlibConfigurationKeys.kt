@@ -12,17 +12,16 @@ package org.jetbrains.kotlin.config
  * DO NOT MODIFY IT MANUALLY
  */
 
-import org.jetbrains.kotlin.konan.file.ZipFileSystemAccessor
+import org.jetbrains.kotlin.incremental.js.IncrementalDataProvider
+import org.jetbrains.kotlin.incremental.js.IncrementalNextRoundChecker
+import org.jetbrains.kotlin.incremental.js.IncrementalResultsConsumer
+import org.jetbrains.kotlin.io.ZipFileSystemAccessor
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 
 object KlibConfigurationKeys {
     // Provides a path from which relative paths in klib are being computed.
     @JvmField
     val KLIB_RELATIVE_PATH_BASES = CompilerConfigurationKey.create<List<String>>("KLIB_RELATIVE_PATH_BASES")
-
-    // Normalize absolute paths in klib (replace file separator with '/').
-    @JvmField
-    val KLIB_NORMALIZE_ABSOLUTE_PATH = CompilerConfigurationKey.create<Boolean>("KLIB_NORMALIZE_ABSOLUTE_PATH")
 
     // Turn on the checks on uniqueness of signatures.
     @JvmField
@@ -42,15 +41,27 @@ object KlibConfigurationKeys {
     @JvmField
     val ZIP_FILE_SYSTEM_ACCESSOR = CompilerConfigurationKey.create<ZipFileSystemAccessor>("ZIP_FILE_SYSTEM_ACCESSOR")
 
+    // Skip library compatibility checks for stdlib and kotlin.test library.
+    @JvmField
+    val SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS = CompilerConfigurationKey.create<Boolean>("SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS")
+
+    // Provides the compilation results from previous iteration of IC
+    @JvmField
+    val INCREMENTAL_DATA_PROVIDER = CompilerConfigurationKey.create<IncrementalDataProvider>("INCREMENTAL_DATA_PROVIDER")
+
+    // Consumes the compilation results from current iteration of IC
+    @JvmField
+    val INCREMENTAL_RESULTS_CONSUMER = CompilerConfigurationKey.create<IncrementalResultsConsumer>("INCREMENTAL_RESULTS_CONSUMER")
+
+    // Responsible for checking if next round of IC is needed
+    @JvmField
+    val INCREMENTAL_NEXT_ROUND_CHECKER = CompilerConfigurationKey.create<IncrementalNextRoundChecker>("INCREMENTAL_NEXT_ROUND_CHECKER")
+
 }
 
 var CompilerConfiguration.klibRelativePathBases: List<String>
     get() = getList(KlibConfigurationKeys.KLIB_RELATIVE_PATH_BASES)
     set(value) { put(KlibConfigurationKeys.KLIB_RELATIVE_PATH_BASES, value) }
-
-var CompilerConfiguration.klibNormalizeAbsolutePath: Boolean
-    get() = getBoolean(KlibConfigurationKeys.KLIB_NORMALIZE_ABSOLUTE_PATH)
-    set(value) { put(KlibConfigurationKeys.KLIB_NORMALIZE_ABSOLUTE_PATH, value) }
 
 var CompilerConfiguration.produceKlibSignaturesClashChecks: Boolean
     get() = getBoolean(KlibConfigurationKeys.PRODUCE_KLIB_SIGNATURES_CLASH_CHECKS)
@@ -71,4 +82,20 @@ var CompilerConfiguration.klibAbiCompatibilityLevel: KlibAbiCompatibilityLevel
 var CompilerConfiguration.zipFileSystemAccessor: ZipFileSystemAccessor?
     get() = get(KlibConfigurationKeys.ZIP_FILE_SYSTEM_ACCESSOR)
     set(value) { put(KlibConfigurationKeys.ZIP_FILE_SYSTEM_ACCESSOR, requireNotNull(value) { "nullable values are not allowed" }) }
+
+var CompilerConfiguration.skipLibrarySpecialCompatibilityChecks: Boolean
+    get() = getBoolean(KlibConfigurationKeys.SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS)
+    set(value) { put(KlibConfigurationKeys.SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS, value) }
+
+var CompilerConfiguration.incrementalDataProvider: IncrementalDataProvider?
+    get() = get(KlibConfigurationKeys.INCREMENTAL_DATA_PROVIDER)
+    set(value) { putIfNotNull(KlibConfigurationKeys.INCREMENTAL_DATA_PROVIDER, value) }
+
+var CompilerConfiguration.incrementalResultsConsumer: IncrementalResultsConsumer?
+    get() = get(KlibConfigurationKeys.INCREMENTAL_RESULTS_CONSUMER)
+    set(value) { putIfNotNull(KlibConfigurationKeys.INCREMENTAL_RESULTS_CONSUMER, value) }
+
+var CompilerConfiguration.incrementalNextRoundChecker: IncrementalNextRoundChecker?
+    get() = get(KlibConfigurationKeys.INCREMENTAL_NEXT_ROUND_CHECKER)
+    set(value) { putIfNotNull(KlibConfigurationKeys.INCREMENTAL_NEXT_ROUND_CHECKER, value) }
 

@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.gradle.plugin.mpp
 import org.gradle.api.Project
 import org.gradle.api.artifacts.ModuleIdentifier
 import org.gradle.api.artifacts.ModuleVersionIdentifier
-import org.gradle.api.artifacts.PublishArtifact
 import org.gradle.api.component.ComponentWithCoordinates
 import org.gradle.api.component.ComponentWithVariants
 import org.gradle.api.publish.maven.MavenPublication
@@ -48,12 +47,12 @@ internal fun getCoordinatesFromGroupNameAndVersion(
     return ModuleVersionIdentifierWithUnspecifiedValue(ModuleCoordinates(moduleGroup, moduleName, moduleVersion))
 }
 
-internal fun getCoordinatesFromPublicationDelegateAndProject(
+internal fun ComponentWithCoordinates.getCoordinatesFromPublicationDelegateAndProject(
     publication: MavenPublication?,
     project: Project,
     target: KotlinTarget?,
 ): ModuleVersionIdentifier {
-    val moduleName = publication?.artifactId ?: dashSeparatedName(project.name, target?.name?.lowercase())
+    val moduleName = publication?.artifactId ?: (this as? KotlinTargetComponent)?.defaultArtifactId ?: dashSeparatedName(project.name, target?.name?.lowercase())
     val moduleGroup = publication?.groupId ?: project.group.toString()
     val moduleVersion = publication?.version ?: project.version.toString()
     return getCoordinatesFromGroupNameAndVersion(moduleGroup, moduleName, moduleVersion)
@@ -83,20 +82,6 @@ open class KotlinVariant(
     override var publishable: Boolean = true
     override val publishableOnCurrentHost: Boolean
         get() = publishable && target.publishable
-
-    @Deprecated(
-        message = "Sources artifacts are now published as separate variant " +
-                "use target.sourcesElementsConfigurationName to obtain necessary information. Scheduled for removal in Kotlin 2.3.",
-        replaceWith = ReplaceWith("target.sourcesElementsConfigurationName"),
-        level = DeprecationLevel.ERROR,
-    )
-    override val sourcesArtifacts: Set<PublishArtifact>
-        get() = target
-            .project
-            .configurations
-            .findByName(target.sourcesElementsConfigurationName)
-            ?.artifacts
-            ?: emptySet()
 
     internal var defaultArtifactIdSuffix: String? = null
 
@@ -145,10 +130,4 @@ class JointAndroidKotlinTargetComponent(
 
     override var publicationDelegate: MavenPublication? = null
 
-    @Deprecated(
-        message = "Sources artifacts are now published as separate variant " +
-                "use target.sourcesElementsConfigurationName to obtain necessary information",
-        replaceWith = ReplaceWith("target.sourcesElementsConfigurationName")
-    )
-    override val sourcesArtifacts: Set<PublishArtifact> = emptySet()
 }

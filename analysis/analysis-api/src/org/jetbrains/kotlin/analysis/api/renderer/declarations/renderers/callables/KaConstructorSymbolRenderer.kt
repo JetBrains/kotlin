@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -10,10 +10,11 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRenderer
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
 import org.jetbrains.kotlin.analysis.api.symbols.name
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtTokens
-import org.jetbrains.kotlin.renderer.render
+import org.jetbrains.kotlin.name.render
 
 @KaSpi
 @KaExperimentalApi
@@ -48,7 +49,7 @@ public interface KaConstructorSymbolRenderer {
             declarationRenderer: KaDeclarationRenderer,
             printer: PrettyPrinter,
         ) {
-            with(analysisSession) {
+            context(analysisSession) {
                 printer {
                     " ".separated(
                         {

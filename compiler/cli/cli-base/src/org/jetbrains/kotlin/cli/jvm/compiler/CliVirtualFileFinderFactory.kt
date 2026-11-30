@@ -18,21 +18,28 @@ package org.jetbrains.kotlin.cli.jvm.compiler
 
 import com.intellij.openapi.project.Project
 import com.intellij.psi.search.GlobalSearchScope
-import org.jetbrains.kotlin.analyzer.ModuleInfo
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex
+import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
+import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.VirtualFileBasedApi
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.util.PerformanceManager
 
-// TODO: create different JvmDependenciesIndex instances for different sets of source roots to improve performance
+// TODO(KT-90203): create different JvmDependenciesIndex instances for different sets of source roots to improve performance
 class CliVirtualFileFinderFactory(
-    private val index: JvmDependenciesIndex,
-    private val enableSearchInCtSym: Boolean,
+    val index: JvmDependenciesIndex,
+    val enableSearchInCtSym: Boolean,
     private val perfManager: PerformanceManager?,
 ) : VirtualFileFinderFactory {
+    /** Scope-based lookup required by the shared [VirtualFileFinderFactory] contract (Analysis API); the compiler uses [create] with [JvmClasspath]. */
+    @OptIn(VirtualFileBasedApi::class)
     override fun create(scope: GlobalSearchScope): VirtualFileFinder =
-        CliVirtualFileFinder(index, scope, enableSearchInCtSym, perfManager)
+        CliVirtualFileFinder(index, { it in scope }, enableSearchInCtSym, perfManager)
 
-    override fun create(project: Project, module: ModuleInfo): VirtualFileFinder =
-        CliVirtualFileFinder(index, GlobalSearchScope.allScope(project), enableSearchInCtSym, perfManager)
+    fun create(classpath: JvmClasspath): JvmIndexKotlinClassFinder =
+        JvmIndexKotlinClassFinder(index, classpath, enableSearchInCtSym, perfManager)
+
+    override fun create(project: Project): VirtualFileFinder =
+        create(GlobalSearchScope.allScope(project))
 }

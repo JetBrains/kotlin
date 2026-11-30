@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// SKIP_TXT
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: test/JavaBase.java
 package test;
 

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // KT-1730 Method which has been implemented by Java is recognized to be abstract.
 
 // FILE: C.java

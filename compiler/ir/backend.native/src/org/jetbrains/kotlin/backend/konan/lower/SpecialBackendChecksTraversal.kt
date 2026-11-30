@@ -6,7 +6,9 @@
 package org.jetbrains.kotlin.backend.konan.lower
 
 import org.jetbrains.kotlin.backend.common.*
-import org.jetbrains.kotlin.backend.common.ir.PreSerializationSymbols
+import org.jetbrains.kotlin.backend.common.ir.PreSerializationNativeSymbols
+import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
+import org.jetbrains.kotlin.ir.util.isTypeOfIntrinsic
 import org.jetbrains.kotlin.backend.common.lower.Closure
 import org.jetbrains.kotlin.backend.common.lower.ClosureAnnotator
 import org.jetbrains.kotlin.backend.konan.*
@@ -24,7 +26,6 @@ import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.isClass
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.objcinterop.*
@@ -36,10 +37,26 @@ import org.jetbrains.kotlin.ir.util.isNullable
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.NativeStandardInteropNames
 import org.jetbrains.kotlin.name.NativeStandardInteropNames.objCActionClassId
+import org.jetbrains.kotlin.name.isSubpackageOf
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.fileUtils.descendantRelativeTo
 import java.io.File
+
+/**
+ * Same as [tryGetIntrinsicType], but treats an intrinsic `kind` that isn't a value in this compiler's [IntrinsicType] enum
+ * as "unknown" (returns `null`) instead of propagating [IllegalArgumentException] from [Enum.valueOf].
+ *
+ * Reserved for the stdlib-build traversal: the stdlib is compiled by a pinned bootstrap K/N distribution whose
+ * `IntrinsicType` enum may lag behind the current source. Without this tolerance, adding new `@TypedIntrinsic` kind
+ * to the runtime would require a bootstrap bump before the runtime can actually use it.
+ */
+private fun tryGetIntrinsicTypeIgnoringUnknown(function: IrFunction): IntrinsicType? = try {
+    tryGetIntrinsicType(function)
+} catch (_: IllegalArgumentException) {
+    null
+}
 
 /**
  * Kotlin/Native-specific language checks. Most importantly, it checks C/Objective-C interop restrictions.
@@ -47,7 +64,7 @@ import java.io.File
  */
 class SpecialBackendChecksTraversal(
     private val context: NativePhaseContext,
-    private val symbols: BackendNativeSymbols,
+    private val symbols: PreSerializationNativeSymbols,
     private val irBuiltIns: IrBuiltIns,
 ) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
@@ -59,7 +76,7 @@ class SpecialBackendChecksTraversal(
 
 private class BackendChecker(
     private val context: NativePhaseContext,
-    val symbols: BackendNativeSymbols,
+    val symbols: PreSerializationNativeSymbols,
     val irBuiltIns: IrBuiltIns,
     private val irFile: IrFile,
 ) : IrVisitorVoid() {
@@ -70,7 +87,7 @@ private class BackendChecker(
 
     private val outerDeclarations = mutableListOf<IrDeclaration>()
 
-    private val outerClass: IrClass? get() = outerDeclarations.last { it is IrClass } as? IrClass
+    private val outerClass: IrClass? get() = outerDeclarations.lastOrNull { it is IrClass } as? IrClass
     private val outerFunction: IrFunction? get() = outerDeclarations.last { it is IrFunction } as? IrFunction
 
     private val outerAnnotators = mutableListOf<Lazy<ClosureAnnotator>>()
@@ -153,9 +170,28 @@ private class BackendChecker(
 
     private fun IrConstructor.overridesConstructor(other: IrConstructor) =
             this.parameters.size == other.parameters.size &&
-                    this.parameters.zip(other.parameters).all { (l, r) ->
+                    this.parameters.zip(other.parameters).all { [l, r] ->
                         l.name == r.name && l.type == r.type
                     }
+
+    private fun checkOverrideInitDoesNotCaptureOuterState(irClass: IrClass) {
+        if (!irClass.isLocal) return
+        val overrideInitConstructors = irClass.declarations.filterIsInstance<IrConstructor>().filter { it.isOverrideInit() }
+        if (overrideInitConstructors.isEmpty()) return
+        val closure = ClosureAnnotator(irClass, irClass).getClassClosure(irClass)
+        val captured = closure.capturedValues.map { it.owner.name.asString() } +
+                closure.capturedTypeParameters.map { it.name.asString() }
+        if (captured.isEmpty()) return
+        val capturedRendered = captured.joinToString(prefix = "'", separator = "', '", postfix = "'")
+        for (constructor in overrideInitConstructors) {
+            reportError(
+                constructor,
+                "A local Kotlin Obj-C class '${irClass.name}' with an @${InteropFqNames.objCOverrideInit} " +
+                        "constructor cannot capture values from the enclosing scope. " +
+                        "Captured: $capturedRendered"
+            )
+        }
+    }
 
     // Already migrated to FIR Checker: FirNativeObjCActionChecker.checkCanGenerateActionImp()
     private fun checkCanGenerateActionImp(function: IrSimpleFunction) {
@@ -181,7 +217,6 @@ private class BackendChecker(
     }
 
     // Already migrated to FIR Checker: FirNativeObjCOutletChecker.checkCanGenerateOutletSetterImp()
-    @OptIn(ObsoleteDescriptorBasedAPI::class)
     private fun checkCanGenerateOutletSetterImp(property: IrProperty) {
 
         val outlet = "@${InteropFqNames.objCOutlet}"
@@ -193,8 +228,8 @@ private class BackendChecker(
             reportError(it, "$outlet must not have ${it.kind} parameters")
         }
 
-        val type = property.descriptor.type
-        if (!type.isObjCObjectType())
+        val type = property.getter?.returnType
+        if (type != null && !type.isObjCObjectType())
             reportError(property, "Unexpected $outlet type: ${property.getter?.returnType?.classFqName}\n" +
                     "Only Objective-C object types are supported here")
 
@@ -286,12 +321,34 @@ private class BackendChecker(
                 )
             }
         }
+
+        checkOverrideInitDoesNotCaptureOuterState(irClass)
+    }
+
+    private fun checkStdlibObjCClass(irClass: IrClass) {
+        // Only check stdlib classes.
+        val pkgFqName = irClass.packageFqName ?: return
+        if (!pkgFqName.isSubpackageOf(FqName("kotlin")) && !pkgFqName.isSubpackageOf(FqName("kotlinx.cinterop"))) return
+
+        // Ensure that allStdlibClassesImplementingObjCObject list is up to date.
+        val isObjCClass = (listOf(irClass) + irClass.getAllSuperclasses())
+            .any { it.classId == NativeStandardInteropNames.objCObjectClassId }
+        val isRegisteredAsObjCClass = irClass.fqNameWhenAvailable in allStdlibClassesImplementingObjCObject
+        if (isObjCClass != isRegisteredAsObjCClass) {
+            reportError(
+                irClass, "Looks like the `allStdlibClassesImplementingObjCObject` list needs to be updated.\n" +
+                        "We need to maintain a special property inside the compiler, listing all Stdlib classes that " +
+                        "(possibly indirectly) inherit from ObjCObject. Apparently \"${irClass.fqNameWhenAvailable}\" either begun or " +
+                        "stopped being a subclass of ObjCObject, so please update the list accordingly.\n" +
+                        "Note that this change may also require advancing the bootstrap compiler used to compile the Stdlib."
+            )
+        }
     }
 
     override fun visitDelegatingConstructorCall(expression: IrDelegatingConstructorCall) {
         expression.acceptChildrenVoid(this)
 
-        val constructedClass = outerClass!!
+        val constructedClass = outerClass ?: return
 
         if (!constructedClass.isObjCClass())
             return
@@ -408,9 +465,9 @@ private class BackendChecker(
         if (callee.isCFunctionOrGlobalAccessor())
             checkCanGenerateCFunctionCallOrGlobalAccess(expression, isInvoke = false)
 
-        when (val intrinsicType = tryGetIntrinsicType(expression)) {
+        when (val intrinsicType = tryGetIntrinsicTypeIgnoringUnknown(callee)) {
             IntrinsicType.INTEROP_STATIC_C_FUNCTION -> {
-                val (target, captures) = getUnboundReferencedFunction(expression.arguments[0]!!)
+                (val target = function, val captures) = getUnboundReferencedFunction(expression.arguments[0]!!)
 
                 if (target == null || target.symbol !is IrSimpleFunctionSymbol)
                     reportBoundFunctionReferenceError(expression, callee, captures)
@@ -493,7 +550,7 @@ private class BackendChecker(
                             reportError(it, "incorrect value for binary data: $value")
                     }
                 }
-                PreSerializationSymbols.isTypeOfIntrinsic(callee.symbol) ->
+                callee.symbol.isTypeOfIntrinsic() ->
                     checkIrKType(expression, expression.typeArguments[0]!!)
             }
         }
@@ -609,6 +666,7 @@ private class BackendChecker(
         if (!declaration.isExpect && declaration.isKotlinObjCClass()) {
             checkKotlinObjCClass(declaration)
         }
+        checkStdlibObjCClass(declaration)
         super.visitClass(declaration)
 
     }
@@ -618,7 +676,7 @@ private fun BackendChecker.checkCanGenerateCFunctionCallOrGlobalAccess(expressio
     val callee = expression.symbol.owner
 
     if (isInvoke) {
-        for ((idx, param) in callee.parameters.filter { it.kind == IrParameterKind.Regular }.withIndex()) {
+        for ([idx, param] in callee.parameters.filter { it.kind == IrParameterKind.Regular }.withIndex()) {
             checkCanMapCalleeFunctionParameter(
                     type = expression.typeArguments[idx]!!,
                     isObjCMethod = false,
@@ -637,7 +695,7 @@ private fun BackendChecker.checkCanGenerateCFunctionCallOrGlobalAccess(expressio
 }
 
 private fun BackendChecker.checkCanAddArguments(arguments: List<IrExpression?>, callee: IrFunction, isObjCMethod: Boolean) {
-    for ((argument, parameter) in arguments.zip(callee.parameters)) {
+    for ([argument, parameter] in arguments.zip(callee.parameters)) {
         if (parameter.isVararg)
             checkCanHandleArgumentForVarargParameter(argument, isObjCMethod)
         else
@@ -651,12 +709,14 @@ private fun BackendChecker.checkCanUnwrapVariadicArguments(elements: List<IrVara
             checkCanMapCalleeFunctionParameter(element.type, isObjCMethod, variadic = true, parameter = null, argument = element)
         is IrSpreadElement -> {
             val expression = element.expression
-            if (expression is IrCall && expression.symbol == irBuiltIns.arrayOf)
+            // The isArrayOfOrArrayDotOf() predicate also accepts primitive array factories.
+            // But FIR rejects primitive arrays as spreads for interop varargs, so we are good to use this predicate.
+            if (expression is IrCall && expression.symbol.owner.isArrayOfOrArrayDotOf())
                 checkCanHandleArgumentForVarargParameter(expression.arguments[0], isObjCMethod)
             else
                 reportError(element, "When calling variadic " +
-                        (if (isObjCMethod) "Objective-C methods " else "C functions ") +
-                        "spread operator is supported only for *arrayOf(...)")
+                        (if (isObjCMethod) "Objective-C methods, " else "C functions, ") +
+                        "the spread operator is only supported for '*[...]', '*arrayOf(...)', or '*Array.of(...)'.")
         }
     }
 }

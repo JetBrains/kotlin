@@ -26,6 +26,7 @@ import kotlin.jvm.functions.Function2;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.descriptors.*;
+import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI;
 import org.jetbrains.kotlin.descriptors.impl.FunctionDescriptorImpl;
 import org.jetbrains.kotlin.descriptors.impl.PropertyAccessorDescriptorImpl;
 import org.jetbrains.kotlin.descriptors.impl.PropertyDescriptorImpl;
@@ -35,6 +36,7 @@ import org.jetbrains.kotlin.types.*;
 import org.jetbrains.kotlin.types.checker.KotlinTypeChecker;
 import org.jetbrains.kotlin.types.checker.KotlinTypePreparator;
 import org.jetbrains.kotlin.types.checker.KotlinTypeRefiner;
+import org.jetbrains.kotlin.types.model.KotlinTypeMarker;
 import org.jetbrains.kotlin.utils.SmartSet;
 
 import java.util.*;
@@ -401,9 +403,13 @@ public class OverridingUtil {
         assert firstParameters.size() == secondParameters.size() :
                 "Should be the same number of type parameters: " + firstParameters + " vs " + secondParameters;
 
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        Function2<KotlinTypeMarker, KotlinTypeMarker, Boolean> customSubtypingCallback =
+                (Function2) customSubtype;
+
         if (firstParameters.isEmpty()) {
             return new OverridingUtilTypeSystemContext(
-                    null, equalityAxioms, kotlinTypeRefiner, kotlinTypePreparator, customSubtype
+                    null, equalityAxioms, kotlinTypeRefiner, kotlinTypePreparator, customSubtypingCallback
             ).newTypeCheckerState(true, true, false);
         }
 
@@ -413,7 +419,7 @@ public class OverridingUtil {
         }
 
         return new OverridingUtilTypeSystemContext(
-                matchingTypeConstructors, equalityAxioms, kotlinTypeRefiner, kotlinTypePreparator, customSubtype
+                matchingTypeConstructors, equalityAxioms, kotlinTypeRefiner, kotlinTypePreparator, customSubtypingCallback
         ).newTypeCheckerState(true, true, false);
     }
 
@@ -500,6 +506,7 @@ public class OverridingUtil {
         createAndBindFakeOverrides(current, notOverridden, strategy);
     }
 
+    @ObsoleteDescriptorBasedAPI
     public static boolean isVisibleForOverride(
             @NotNull MemberDescriptor overriding,
             @NotNull MemberDescriptor fromSuper,
@@ -800,6 +807,7 @@ public class OverridingUtil {
         return result;
     }
 
+    @ObsoleteDescriptorBasedAPI
     @NotNull
     public static Collection<CallableMemberDescriptor> filterVisibleFakeOverrides(
             @NotNull final ClassDescriptor current,

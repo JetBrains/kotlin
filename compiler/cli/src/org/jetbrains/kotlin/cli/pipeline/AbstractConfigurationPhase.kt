@@ -7,24 +7,29 @@
 
 package org.jetbrains.kotlin.cli.pipeline
 
+import org.jetbrains.kotlin.backend.common.CommonBackendErrors
+import org.jetbrains.kotlin.backend.common.actualizer.IrActualizationErrors
+import org.jetbrains.kotlin.backend.common.diagnostics.SerializationErrors
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.CLICompiler.Companion.SCRIPT_PLUGIN_COMMANDLINE_PROCESSOR_NAME
 import org.jetbrains.kotlin.cli.common.CLICompiler.Companion.SCRIPT_PLUGIN_K2_REGISTRAR_NAME
-import org.jetbrains.kotlin.cli.common.CLICompiler.Companion.SCRIPT_PLUGIN_REGISTRAR_NAME
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.INFO
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.LOGGING
-import org.jetbrains.kotlin.cli.create
+import org.jetbrains.kotlin.cli.diagnosticFactoriesStorage
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
+import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
 import org.jetbrains.kotlin.cli.plugins.extractPluginClasspathAndOptions
 import org.jetbrains.kotlin.cli.plugins.processCompilerPluginsOptions
+import org.jetbrains.kotlin.cli.reportInfo
+import org.jetbrains.kotlin.cli.reportLog
 import org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
-import org.jetbrains.kotlin.compiler.plugin.ComponentRegistrar
+import org.jetbrains.kotlin.components.ClassLoadersCache
 import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.config.messageCollector
+import org.jetbrains.kotlin.config.classloadersCache
 import org.jetbrains.kotlin.config.perfManager
 import org.jetbrains.kotlin.config.phaser.Action
+import org.jetbrains.kotlin.diagnostics.FallbackDiagnostics
+import org.jetbrains.kotlin.ir.validation.IrValidationDiagnostics
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.utils.KotlinPaths
 import org.jetbrains.kotlin.utils.PathUtil
@@ -44,49 +49,57 @@ abstract class AbstractConfigurationPhase<A : CommonCompilerArguments>(
     postActions: Set<Action<ConfigurationPipelineArtifact, PipelineContext>> = emptySet(),
     val configurationUpdaters: List<ConfigurationUpdater<A>>
 ) : PipelinePhase<ArgumentsPipelineArtifact<A>, ConfigurationPipelineArtifact>(name, preActions, postActions) {
-    override fun executePhase(input: ArgumentsPipelineArtifact<A>): ConfigurationPipelineArtifact? {
-        val configuration = CompilerConfiguration.create()
+    override fun executePhase(input: ArgumentsPipelineArtifact<A>): ConfigurationPipelineArtifact {
+        val configuration = input.configuration
         configuration.setupCommonConfiguration(input)
+
+        configuration.diagnosticFactoriesStorage?.registerDiagnosticContainers(
+            IrActualizationErrors,
+            CommonBackendErrors,
+            SerializationErrors,
+            IrValidationDiagnostics,
+            FallbackDiagnostics,
+        )
 
         for (filler in configurationUpdaters) {
             filler.fillConfiguration(input, configuration)
         }
 
         if (input.arguments.printConfiguration || input.arguments.verbose) {
-            configuration.messageCollector.report(INFO, configuration.toString())
+            configuration.reportInfo(configuration.toString())
         }
 
-        return ConfigurationPipelineArtifact(configuration, input.diagnosticCollector, input.rootDisposable)
+        return ConfigurationPipelineArtifact(configuration, input.rootDisposable)
     }
 
     protected abstract fun createMetadataVersion(versionArray: IntArray): BinaryVersion
     protected open fun provideCustomScriptingPluginOptions(arguments: A): List<String> = emptyList()
 
     private fun CompilerConfiguration.setupCommonConfiguration(input: ArgumentsPipelineArtifact<A>) {
-        val (arguments, _, _, messageCollector, performanceManager) = input
-        this.messageCollector = messageCollector
+        (val arguments, val services, val _ = rootDisposable, val _ = messageCollector, val performanceManager) = input
         perfManager = performanceManager
         printVersion = arguments.version
         // TODO(KT-73711): move script-related configuration to JVM CLI
         scriptMode = arguments.script
-        replMode = arguments.repl
         setupCommonArguments(arguments, ::createMetadataVersion)
-        val paths = computeKotlinPaths(messageCollector, arguments)?.also {
+        val paths = computeKotlinPaths(this, arguments)?.also {
             kotlinPaths = it
         }
-        loadCompilerPlugins(paths, input, this)
+        classloadersCache = services[ClassLoadersCache::class.java]
+        loadCompilerPlugins(paths, input, this, services[PluginsLoader::class.java])
     }
 
     private fun loadCompilerPlugins(
         paths: KotlinPaths?,
         input: ArgumentsPipelineArtifact<A>,
         configuration: CompilerConfiguration,
+        pluginsLoader: PluginsLoader?,
     ) {
         val arguments = input.arguments
-        val pluginClasspaths = arguments.pluginClasspaths.orEmpty().toMutableList()
-        val pluginOptions = arguments.pluginOptions.orEmpty().toMutableList()
-        val pluginConfigurations = arguments.pluginConfigurations?.asList().orEmpty()
-        val pluginOrderConstraints = arguments.pluginOrderConstraints?.asList().orEmpty()
+        val pluginClasspaths = arguments.pluginClasspaths.toMutableList()
+        val pluginOptions = arguments.pluginOptions.toMutableList()
+        val pluginConfigurations = arguments.pluginConfigurations.asList()
+        val pluginOrderConstraints = arguments.pluginOrderConstraints.asList()
 
         if (!checkPluginsArguments(configuration, useK2 = true, pluginClasspaths, pluginOptions, pluginConfigurations)) {
             return
@@ -98,7 +111,7 @@ abstract class AbstractConfigurationPhase<A : CommonCompilerArguments>(
         if (!arguments.disableDefaultScriptingPlugin) {
             scriptingPluginOptions += provideCustomScriptingPluginOptions(arguments)
             val explicitScriptingPlugin =
-                extractPluginClasspathAndOptions(pluginConfigurations).any { (_, classpath, _) ->
+                extractPluginClasspathAndOptions(pluginConfigurations).any { (val _ = rawArgument, val classpath, val _ = options) ->
                     classpath.any { File(it).name.startsWith(PathUtil.KOTLIN_SCRIPTING_COMPILER_PLUGIN_NAME) }
                 } || pluginClasspaths.any { File(it).name.startsWith(PathUtil.KOTLIN_SCRIPTING_COMPILER_PLUGIN_NAME) }
             val explicitOrLoadedScriptingPlugin = explicitScriptingPlugin ||
@@ -106,13 +119,14 @@ abstract class AbstractConfigurationPhase<A : CommonCompilerArguments>(
             if (!explicitOrLoadedScriptingPlugin) {
                 val kotlinPaths = paths ?: PathUtil.kotlinPathsForCompiler
                 val libPath = kotlinPaths.libPath.takeIf { it.exists() && it.isDirectory } ?: File(".")
-                val (jars, missingJars) =
+                val [jars, missingJars] =
                     PathUtil.KOTLIN_SCRIPTING_PLUGIN_CLASSPATH_JARS.map { File(libPath, it) }.partition { it.exists() }
                 if (missingJars.isEmpty()) {
-                    scriptingPluginClasspath.addAll(0, jars.map { it.canonicalPath })
+                    val optionalJars =
+                        PathUtil.KOTLIN_SCRIPTING_PLUGIN_OPTIONAL_CLASSPATH_JARS.map { File(libPath, it) }.filter { it.exists() }
+                    scriptingPluginClasspath.addAll(0, (jars + optionalJars).map { it.canonicalPath })
                 } else {
-                    configuration.messageCollector.report(
-                        LOGGING,
+                    configuration.reportLog(
                         "Scripting plugin will not be loaded: not all required jars are present in the classpath (missing files: $missingJars)"
                     )
                 }
@@ -130,29 +144,27 @@ abstract class AbstractConfigurationPhase<A : CommonCompilerArguments>(
             pluginConfigurations,
             pluginOrderConstraints,
             configuration,
-            input.rootDisposable
+            input.rootDisposable,
+            pluginsLoader,
         )
     }
+
 
     private fun tryLoadScriptingPluginFromCurrentClassLoader(
         configuration: CompilerConfiguration,
         pluginOptions: List<String>,
     ): Boolean {
         return try {
-            val pluginRegistrarClass = PluginCliParser::class.java.classLoader.loadClass(SCRIPT_PLUGIN_REGISTRAR_NAME)
-            val pluginRegistrar = (pluginRegistrarClass.getDeclaredConstructor().newInstance() as? ComponentRegistrar)?.also {
-                configuration.add(ComponentRegistrar.PLUGIN_COMPONENT_REGISTRARS, it)
-            }
             val pluginK2RegistrarClass = PluginCliParser::class.java.classLoader.loadClass(SCRIPT_PLUGIN_K2_REGISTRAR_NAME)
             val pluginK2Registrar = (pluginK2RegistrarClass.getDeclaredConstructor().newInstance() as? CompilerPluginRegistrar)?.also {
                 configuration.add(CompilerPluginRegistrar.COMPILER_PLUGIN_REGISTRARS, it)
             }
-            if (pluginRegistrar != null || pluginK2Registrar != null) {
+            if (pluginK2Registrar != null) {
                 processScriptPluginCliOptions(pluginOptions, configuration)
                 true
             } else false
         } catch (e: Throwable) {
-            configuration.messageCollector.report(LOGGING, "Exception on loading scripting plugin: $e")
+            configuration.reportLog("Exception on loading scripting plugin: $e")
             false
         }
     }

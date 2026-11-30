@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// LANGUAGE: +UnrestrictedBuilderInference
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -DEPRECATION -OPT_IN_IS_NOT_ENABLED
 // WITH_STDLIB
 
@@ -26,11 +25,11 @@ fun <R1 : R2, R2> build4(x: R2, block: TestInterface<R1>.() -> Unit): R1 = TODO(
 fun test(a: String?) {
     val ret1 = build {
         emit(1)
-        get()?.equals("")
+        get()<!UNNECESSARY_SAFE_CALL!>?.<!>equals("")
         val x = get()
-        x?.equals("")
+        x<!UNNECESSARY_SAFE_CALL!>?.<!>equals("")
         x <!USELESS_ELVIS!>?: 1<!>
-        x!!
+        x<!UNNECESSARY_NOT_NULL_ASSERTION!>!!<!>
         ""
     }
     val ret2 = build2 {

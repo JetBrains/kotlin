@@ -102,7 +102,7 @@ KtCallExpression(184,190): 'foo(X)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(184,187): 'foo'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -142,7 +142,7 @@ KtValueArgument(188,189): 'X'
   NO_CANDIDATES
 
 KtNameReferenceExpression(188,189): 'X'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -197,7 +197,7 @@ KtCallExpression(195,211): 'foo(WrongEnum.X)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(195,198): 'foo'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -240,7 +240,7 @@ KtDotQualifiedExpression(199,210): 'WrongEnum.X'
   NO_CANDIDATES
 
 KtNameReferenceExpression(199,208): 'WrongEnum'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -286,7 +286,7 @@ KtAnnotationEntry(215,225): '@DslMarker'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(216,225): 'DslMarker'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaAnnotationCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -310,7 +310,22 @@ KtUserType(216,225): 'DslMarker'
   NO_CANDIDATES
 
 KtNameReferenceExpression(216,225): 'DslMarker'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaAnnotationCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.DslMarker
+        symbol = <constructor>(): kotlin.DslMarker
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtClass(250,264): '@MyDsl'
   NO_CANDIDATES
@@ -337,7 +352,7 @@ KtAnnotationEntry(250,256): '@MyDsl'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(251,256): 'MyDsl'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaAnnotationCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -361,7 +376,22 @@ KtUserType(251,256): 'MyDsl'
   NO_CANDIDATES
 
 KtNameReferenceExpression(251,256): 'MyDsl'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaAnnotationCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyDsl
+        symbol = <constructor>(): MyDsl
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtClass(266,280): '@MyDsl'
   NO_CANDIDATES
@@ -388,7 +418,7 @@ KtAnnotationEntry(266,272): '@MyDsl'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(267,272): 'MyDsl'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaAnnotationCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -412,7 +442,22 @@ KtUserType(267,272): 'MyDsl'
   NO_CANDIDATES
 
 KtNameReferenceExpression(267,272): 'MyDsl'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaAnnotationCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyDsl
+        symbol = <constructor>(): MyDsl
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtProperty(282,308): 'val A.X: String get() = ""'
   NO_CANDIDATES
@@ -488,11 +533,14 @@ KtCallExpression(350,356): 'foo(X)'
       dispatchReceiver = null
       extensionReceiver = KaImplicitReceiverValue:
         symbol = KaReceiverParameterSymbol:
+          anchorPsi: KtTypeReference
           annotations: []
           callableId: null
-          compilerVisibility: Public
+          contextParameters: []
           contextReceivers: []
           isActual: false
+          isCompanion: false
+          isDelegated: false
           isExpect: false
           isExtension: false
           isExternal: false
@@ -502,11 +550,14 @@ KtCallExpression(350,356): 'foo(X)'
           name: <receiver>
           origin: SOURCE
           owningCallableSymbol: KaNamedFunctionSymbol(<local>/bar)
+          psi: KtTypeReference
+          realPsi: KtTypeReference
           receiverParameter: null
           returnType: KaUsualClassType:
             annotations: []
             typeArguments: []
             type: B
+          typeParameters: []
           visibility: PUBLIC
         type = B
       signature = KaFunctionSignature:
@@ -518,8 +569,7 @@ KtCallExpression(350,356): 'foo(X)'
         callableId = /foo
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    fun A.foo(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'fun A.foo(): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'B'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -553,22 +603,25 @@ KtCallExpression(350,356): 'foo(X)'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'MyEnum' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'X' of type 'String' does not conform to value parameter 'a' of type 'MyEnum'.>
     isInBestCandidates = true
 
 KtNameReferenceExpression(350,353): 'foo'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
       dispatchReceiver = null
       extensionReceiver = KaImplicitReceiverValue:
         symbol = KaReceiverParameterSymbol:
+          anchorPsi: KtTypeReference
           annotations: []
           callableId: null
-          compilerVisibility: Public
+          contextParameters: []
           contextReceivers: []
           isActual: false
+          isCompanion: false
+          isDelegated: false
           isExpect: false
           isExtension: false
           isExternal: false
@@ -578,11 +631,14 @@ KtNameReferenceExpression(350,353): 'foo'
           name: <receiver>
           origin: SOURCE
           owningCallableSymbol: KaNamedFunctionSymbol(<local>/bar)
+          psi: KtTypeReference
+          realPsi: KtTypeReference
           receiverParameter: null
           returnType: KaUsualClassType:
             annotations: []
             typeArguments: []
             type: B
+          typeParameters: []
           visibility: PUBLIC
         type = B
       signature = KaFunctionSignature:
@@ -594,11 +650,10 @@ KtNameReferenceExpression(350,353): 'foo'
         callableId = /foo
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    fun A.foo(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'fun A.foo(): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'B'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -629,7 +684,7 @@ KtNameReferenceExpression(350,353): 'foo'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'MyEnum' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'X' of type 'String' does not conform to value parameter 'a' of type 'MyEnum'.>
     isInBestCandidates = true
 
 KtValueArgumentList(353,356): '(X)'
@@ -639,17 +694,20 @@ KtValueArgument(354,355): 'X'
   NO_CANDIDATES
 
 KtNameReferenceExpression(354,355): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
       extensionReceiver = KaImplicitReceiverValue:
         symbol = KaReceiverParameterSymbol:
+          anchorPsi: KtTypeReference
           annotations: []
           callableId: null
-          compilerVisibility: Public
+          contextParameters: []
           contextReceivers: []
           isActual: false
+          isCompanion: false
+          isDelegated: false
           isExpect: false
           isExtension: false
           isExternal: false
@@ -659,11 +717,14 @@ KtNameReferenceExpression(354,355): 'X'
           name: <receiver>
           origin: SOURCE
           owningCallableSymbol: KaNamedFunctionSymbol(<local>/bar)
+          psi: KtTypeReference
+          realPsi: KtTypeReference
           receiverParameter: null
           returnType: KaUsualClassType:
             annotations: []
             typeArguments: []
             type: B
+          typeParameters: []
           visibility: PUBLIC
         type = B
       isContextSensitive = false
@@ -676,6 +737,5 @@ KtNameReferenceExpression(354,355): 'X'
         contextParameters = []
         callableId = /X
       typeArgumentsMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    val A.X: String>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'val A.X: String' is inapplicable because of a receiver type mismatch. Actual receiver type is 'B'.>
     isInBestCandidates = true

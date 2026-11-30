@@ -12,6 +12,7 @@ import java.util.*
 enum class FirTowerDataMode {
     REGULAR,
     NESTED_CLASS,
+    COMPANION_BLOCK,
     COMPANION_OBJECT,
     CONSTRUCTOR_HEADER,
     ENUM_ENTRY,
@@ -27,12 +28,13 @@ class FirRegularTowerDataContexts private constructor(
         regular: FirTowerDataContext,
         forNestedClasses: FirTowerDataContext? = null,
         forCompanionObject: FirTowerDataContext? = null,
+        forCompanionBlock: FirTowerDataContext? = null,
         forConstructorHeaders: FirTowerDataContext? = null,
         forEnumEntries: FirTowerDataContext? = null,
         primaryConstructorPureParametersScope: FirLocalScope? = null,
         primaryConstructorAllParametersScope: FirLocalScope? = null,
     ) : this(
-        enumMap(regular, forNestedClasses, forCompanionObject, forConstructorHeaders, forEnumEntries),
+        enumMap(regular, forNestedClasses, forCompanionObject, forCompanionBlock, forConstructorHeaders, forEnumEntries),
         primaryConstructorPureParametersScope,
         primaryConstructorAllParametersScope,
         FirTowerDataMode.REGULAR
@@ -40,6 +42,9 @@ class FirRegularTowerDataContexts private constructor(
 
     val currentContext: FirTowerDataContext?
         get() = modeMap[activeMode]
+
+    val companionBlockContext: FirTowerDataContext?
+        get() = modeMap[COMPANION_BLOCK]
 
     fun replaceCurrentlyActiveContext(newContext: FirTowerDataContext): FirRegularTowerDataContexts {
         val modeMap = EnumMap<FirTowerDataMode, FirTowerDataContext>(FirTowerDataMode::class.java)
@@ -64,11 +69,16 @@ class FirRegularTowerDataContexts private constructor(
         )
     }
 
+    fun forCompanionBlock(): FirRegularTowerDataContexts {
+        return companionBlockContext?.let { FirRegularTowerDataContexts(regular = it) } ?: this
+    }
+
     companion object {
         private fun enumMap(
             regular: FirTowerDataContext,
             forNestedClasses: FirTowerDataContext?,
             forCompanionObject: FirTowerDataContext?,
+            forCompanionBlock: FirTowerDataContext?,
             forConstructorHeaders: FirTowerDataContext?,
             forEnumEntries: FirTowerDataContext?,
         ): EnumMap<FirTowerDataMode, FirTowerDataContext> {
@@ -76,6 +86,7 @@ class FirRegularTowerDataContexts private constructor(
             modeMap[FirTowerDataMode.REGULAR] = regular
             modeMap[FirTowerDataMode.NESTED_CLASS] = forNestedClasses
             modeMap[FirTowerDataMode.COMPANION_OBJECT] = forCompanionObject
+            modeMap[FirTowerDataMode.COMPANION_BLOCK] = forCompanionBlock
             modeMap[FirTowerDataMode.CONSTRUCTOR_HEADER] = forConstructorHeaders
             modeMap[FirTowerDataMode.ENUM_ENTRY] = forEnumEntries
             return modeMap

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -12,19 +12,29 @@ import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnostic
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.resolution.KtResolvable
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.InvocationKind
+import kotlin.contracts.contract
 
 /**
  * This interface represents an attempt on resolving some [KtResolvable] through [KaResolver.tryResolveSymbols] API.
  *
- * - A successful result is represented by [KaSymbolResolutionSuccess]
- * - An unsuccessful result is represented by [KaSymbolResolutionError]
+ * [KaSymbolResolutionAttempt] represents either a [simple symbol attempt][KaSimpleSymbolResolutionAttempt]
+ * or a [compound error][KaCompoundSymbolResolutionError].
  *
  * @see KaResolver.tryResolveSymbols
- * @see KaSymbolResolutionSuccess
- * @see KaSymbolResolutionError
  */
 @KaExperimentalApi
 public sealed interface KaSymbolResolutionAttempt : KaLifetimeOwner
+
+/**
+ * Represents an attempt to resolve a simple (non-compound) [KtResolvable], which is either
+ * a [success][KaSimpleSymbolResolutionSuccess] or an [error][KaSimpleSymbolResolutionError].
+ *
+ * @see KaSymbolResolutionAttempt
+ */
+@KaExperimentalApi
+public sealed interface KaSimpleSymbolResolutionAttempt : KaSymbolResolutionAttempt
 
 /**
  * Represents a successful resolution result.
@@ -38,7 +48,7 @@ public sealed interface KaSymbolResolutionAttempt : KaLifetimeOwner
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
-public interface KaSymbolResolutionSuccess : KaSymbolResolutionAttempt {
+public interface KaSimpleSymbolResolutionSuccess : KaSimpleSymbolResolutionAttempt {
     /**
      * The non-empty list of resolved symbols
      */
@@ -47,6 +57,9 @@ public interface KaSymbolResolutionSuccess : KaSymbolResolutionAttempt {
 
 /**
  * Represents an error that occurred during the resolution of a [KtResolvable]
+ *
+ * A [KaCompoundSymbolResolutionError] is *not* an instance of this type, so a type check against this type is not
+ * a complete failure check — use [errors] or [isSuccessful] instead.
  *
  * ### Example
  *
@@ -61,11 +74,11 @@ public interface KaSymbolResolutionSuccess : KaSymbolResolutionAttempt {
  * }
  * ```
  *
- * `bar()` will be resolved to [KaSymbolResolutionError] with `INVISIBLE_REFERENCE` diagnostic and the `bar` symbol candidate
+ * `bar()` will be resolved to [KaSimpleSymbolResolutionError] with `INVISIBLE_REFERENCE` diagnostic and the `bar` symbol candidate
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
-public interface KaSymbolResolutionError : KaSymbolResolutionAttempt {
+public interface KaSimpleSymbolResolutionError : KaSimpleSymbolResolutionAttempt {
     /**
      * Defines a reason why this attempt is unsuccessful
      */
@@ -82,7 +95,7 @@ public interface KaSymbolResolutionError : KaSymbolResolutionAttempt {
      *     m.property
      * }
      * ```
-     * here `m.property` is resolved into [KaSymbolResolutionError] because it is invisible from the call site,
+     * here `m.property` is resolved into [KaSimpleSymbolResolutionError] because it is invisible from the call site,
      * but the compiler produces `INVISIBLE_REFERENCE` diagnostic with `property` candidate
      *
      * **Note: the collection can be empty**
@@ -91,16 +104,141 @@ public interface KaSymbolResolutionError : KaSymbolResolutionAttempt {
 }
 
 /**
- * Returns a list of [KaSymbol].
+ * Represents a failed resolution of a compound (multi) call at the symbol level.
  *
- * - If [this] is an instance of [KaSymbolResolutionSuccess], the list will contain [KaSymbolResolutionSuccess.symbols].
- * - If [this] is an instance of [KaSymbolResolutionError], the list will contain [KaSymbolResolutionError.candidateSymbols].
+ * This type is produced only when a compound call has a mix of successful and failed sub-calls,
+ * or when all sub-calls fail. The [simpleAttempts] list contains:
+ * - At most one [KaSimpleSymbolResolutionSuccess] (merging symbols from all successful sub-calls)
+ * - At least one [KaSimpleSymbolResolutionError]
+ * - At least two entries in total
+ *
+ * When all sub-calls succeed, [KaSimpleSymbolResolutionSuccess] is returned instead.
+ * When a simple call fails, [KaSimpleSymbolResolutionError] is returned instead.
+ *
+ * Unlike [KaMultiCallResolutionAttempt], this type does not distinguish between specific compound call kinds
+ * (for-loop, delegated property, etc.) — it simply holds a flat list of sub-call resolution attempts.
+ *
+ * @see KaMultiCallResolutionAttempt
+ */
+@KaExperimentalApi
+@SubclassOptInRequired(KaImplementationDetail::class)
+public interface KaCompoundSymbolResolutionError : KaSymbolResolutionAttempt {
+    /**
+     * The list of individual resolution attempts for each sub-call.
+     *
+     * Contains at most one [KaSimpleSymbolResolutionSuccess] and at least one [KaSimpleSymbolResolutionError].
+     * At least two entries in total.
+     */
+    @KaExperimentalApi
+    public val simpleAttempts: List<KaSimpleSymbolResolutionAttempt>
+
+}
+
+/**
+ * A list of [KaSymbol].
+ *
+ * - If [this] is an instance of [KaSimpleSymbolResolutionSuccess], the list will contain [KaSimpleSymbolResolutionSuccess.symbols].
+ * - If [this] is an instance of [KaSimpleSymbolResolutionError], the list will contain [KaSimpleSymbolResolutionError.candidateSymbols].
+ * - If [this] is an instance of [KaCompoundSymbolResolutionError], the list will contain the combined symbols from all attempts.
  *
  * @see KaResolver.tryResolveSymbols
  */
 @KaExperimentalApi
 public val KaSymbolResolutionAttempt.symbols: List<KaSymbol>
     get() = when (this) {
-        is KaSymbolResolutionSuccess -> symbols
-        is KaSymbolResolutionError -> candidateSymbols
+        is KaSimpleSymbolResolutionSuccess -> symbols
+        is KaSimpleSymbolResolutionError -> candidateSymbols
+        is KaCompoundSymbolResolutionError -> simpleAttempts.flatMap(KaSimpleSymbolResolutionAttempt::symbols)
     }
+
+/**
+ * The resolved symbols if the resolution succeeded, or an empty list if it failed.
+ *
+ * A successful resolution always has at least one symbol, so an empty list always means a failure.
+ *
+ * @see isSuccessful
+ * @see KaCallResolutionAttempt.successful
+ */
+@KaExperimentalApi
+public val KaSymbolResolutionAttempt.successfulSymbols: List<KaSymbol>
+    get() = fold(onSuccess = { it }, onFailure = { emptyList() })
+
+/**
+ * The flattened list of simple resolution attempts.
+ *
+ * - [KaSimpleSymbolResolutionAttempt]: [this] attempt as a single-element list.
+ * - [KaCompoundSymbolResolutionError]: the individual [sub-attempts][KaCompoundSymbolResolutionError.simpleAttempts].
+ *
+ * The list is never empty.
+ */
+@KaExperimentalApi
+public val KaSymbolResolutionAttempt.simpleAttempts: List<KaSimpleSymbolResolutionAttempt>
+    get() = when (this) {
+        is KaSimpleSymbolResolutionAttempt -> listOf(this)
+        is KaCompoundSymbolResolutionError -> simpleAttempts
+    }
+
+/**
+ * The list of errors that occurred during the resolution.
+ *
+ * - [KaSimpleSymbolResolutionSuccess]: an empty list.
+ * - [KaSimpleSymbolResolutionError]: [this] error as a single-element list.
+ * - [KaCompoundSymbolResolutionError]: the errors among the individual
+ *   [sub-attempts][KaCompoundSymbolResolutionError.simpleAttempts], which always contain at least one.
+ *
+ * The list is empty if and only if the resolution succeeded. So, unlike a `this is KaSimpleSymbolResolutionError`
+ * check, which only covers simple attempts, this property detects failures of every attempt kind.
+ *
+ * @see isSuccessful
+ */
+@KaExperimentalApi
+public val KaSymbolResolutionAttempt.errors: List<KaSimpleSymbolResolutionError>
+    get() = when (this) {
+        is KaSimpleSymbolResolutionSuccess -> emptyList()
+        is KaSimpleSymbolResolutionError -> listOf(this)
+        is KaCompoundSymbolResolutionError -> simpleAttempts.filterIsInstance<KaSimpleSymbolResolutionError>()
+    }
+
+/**
+ * Whether the resolution succeeded.
+ *
+ * `true` if and only if [errors] is empty. A [KaCompoundSymbolResolutionError] is always a failure, even when some
+ * of its [sub-attempts][KaCompoundSymbolResolutionError.simpleAttempts] succeeded.
+ *
+ * @see errors
+ * @see successfulSymbols
+ */
+@KaExperimentalApi
+public val KaSymbolResolutionAttempt.isSuccessful: Boolean
+    get() {
+        @OptIn(ExperimentalContracts::class)
+        contract { returns(true) implies (this@isSuccessful is KaSimpleSymbolResolutionSuccess) }
+
+        return this is KaSimpleSymbolResolutionSuccess
+    }
+
+/**
+ * Folds over a [KaSymbolResolutionAttempt] depending on whether the resolution succeeded.
+ *
+ * - [KaSimpleSymbolResolutionSuccess]: invokes [onSuccess] with the resolved [symbols][KaSimpleSymbolResolutionSuccess.symbols].
+ * - [KaSimpleSymbolResolutionError]: invokes [onFailure] with the error wrapped in a single-element list.
+ * - [KaCompoundSymbolResolutionError]: invokes [onFailure] with the [errors] of the failed sub-calls. The successful
+ *   sub-call, if any, is not passed to [onFailure]; use [simpleAttempts] to reach it.
+ */
+@KaExperimentalApi
+@OptIn(ExperimentalContracts::class)
+public inline fun <T> KaSymbolResolutionAttempt.fold(
+    onSuccess: (List<KaSymbol>) -> T,
+    onFailure: (List<KaSimpleSymbolResolutionError>) -> T,
+): T {
+    contract {
+        callsInPlace(onSuccess, InvocationKind.AT_MOST_ONCE)
+        callsInPlace(onFailure, InvocationKind.AT_MOST_ONCE)
+    }
+
+    return if (this is KaSimpleSymbolResolutionSuccess) {
+        onSuccess(symbols)
+    } else {
+        onFailure(errors)
+    }
+}

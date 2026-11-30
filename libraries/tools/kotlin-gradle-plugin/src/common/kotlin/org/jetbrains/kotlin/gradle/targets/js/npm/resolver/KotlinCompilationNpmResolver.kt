@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("TYPEALIAS_EXPANSION_DEPRECATION")
+
 package org.jetbrains.kotlin.gradle.targets.js.npm.resolver
 
 import org.gradle.api.Project
@@ -15,25 +17,31 @@ import org.gradle.api.attributes.Attribute
 import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
 import org.gradle.api.internal.artifacts.DefaultProjectComponentIdentifier
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.bundling.Zip
 import org.gradle.util.Path
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.categoryByName
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
+import org.jetbrains.kotlin.gradle.plugin.mpp.archive.usesPlatformKlibsOf
 import org.jetbrains.kotlin.gradle.plugin.mpp.fileExtension
 import org.jetbrains.kotlin.gradle.plugin.mpp.isMain
 import org.jetbrains.kotlin.gradle.plugin.sources.KotlinDependencyScope
 import org.jetbrains.kotlin.gradle.plugin.sources.compilationDependencyConfigurationByScope
 import org.jetbrains.kotlin.gradle.plugin.sources.sourceSetDependencyConfigurationByScope
 import org.jetbrains.kotlin.gradle.plugin.usesPlatformOf
+import org.jetbrains.kotlin.gradle.targets.js.internal.jsToolingProject
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
+import org.jetbrains.kotlin.gradle.targets.js.ir.npmDependencies
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin.Companion.kotlinNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin.Companion.kotlinNpmResolutionManager
 import org.jetbrains.kotlin.gradle.targets.js.npm.*
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.createConsumable
 import org.jetbrains.kotlin.gradle.utils.createResolvable
@@ -55,6 +63,7 @@ import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin.Comp
  *
  * See [KotlinNpmResolutionManager] for details about resolution process.
  */
+@ObsoleteNpmDependencyModel
 class KotlinCompilationNpmResolver(
     val projectResolver: KotlinProjectNpmResolver,
     val compilation: KotlinJsIrCompilation,
@@ -97,8 +106,6 @@ class KotlinCompilationNpmResolver(
             it.npmResolutionManager.value(npmResolutionManager)
                 .disallowChanges()
 
-            @Suppress("DEPRECATION_ERROR")
-            it.jsIrCompilation.set(true)
             it.npmProjectName.set(npmProject.name)
             it.npmProjectMain.set(npmProject.main)
             it.npmProjectTypes.set(npmProject.typesFileName)
@@ -110,8 +117,8 @@ class KotlinCompilationNpmResolver(
         }
 
         val nodeJsRoot = compilation.webTargetVariant(
-            { project.rootProject.kotlinNodeJsRootExtension },
-            { project.rootProject.wasmKotlinNodeJsRootExtension },
+            { project.jsToolingProject().kotlinNodeJsRootExtension },
+            { project.jsToolingProject().wasmKotlinNodeJsRootExtension },
         )
 
         nodeJsRoot.packageJsonUmbrellaTaskProvider.configure {
@@ -148,11 +155,21 @@ class KotlinCompilationNpmResolver(
             return _compilationNpmResolution ?: run {
                 val visitor = ConfigurationVisitor()
                 visitor.visit(aggregatedConfiguration)
-                visitor.toPackageJsonProducer()
+                visitor.toPackageJsonProducer(npmDependenciesFromCollector.get())
             }.also {
                 _compilationNpmResolution = it
             }
         }
+
+    /**
+     * npm dependencies declared via the npm dependencies collector
+     * of all source sets of this [compilation] and its associated compilations.
+     */
+    private val npmDependenciesFromCollector: Provider<Set<NpmDependencyDeclaration>>
+        get() =
+            compilation.npmDependencies().map { deps ->
+                deps.map { it.toNpmDependencyDeclaration().get() }.toSet()
+            }
 
     @Synchronized
     fun close(): KotlinCompilationNpmResolution? {
@@ -162,7 +179,7 @@ class KotlinCompilationNpmResolver(
     private fun createAggregatedConfiguration(): Configuration {
         return project.configurations.createResolvable(compilation.npmAggregatedConfigurationName) {
             setInvisibleIfSupported()
-            usesPlatformOf(target)
+            usesPlatformKlibsOf(target)
             attributes.attribute(Usage.USAGE_ATTRIBUTE, KotlinUsages.consumerRuntimeUsage(target))
             attributes.attribute(Category.CATEGORY_ATTRIBUTE, project.categoryByName(Category.LIBRARY))
             attributes.attribute(publicPackageJsonAttribute, PUBLIC_PACKAGE_JSON_ATTR_VALUE)
@@ -200,9 +217,10 @@ class KotlinCompilationNpmResolver(
             attributes.attribute(Usage.USAGE_ATTRIBUTE, KotlinUsages.consumerRuntimeUsage(target))
             attributes.attribute(Category.CATEGORY_ATTRIBUTE, project.categoryByName(Category.LIBRARY))
             attributes.attribute(publicPackageJsonAttribute, PUBLIC_PACKAGE_JSON_ATTR_VALUE)
-        }
+        }.get()
     }
 
+    @InternalKotlinGradlePluginApi
     inner class ConfigurationVisitor {
         private val internalDependencies = mutableSetOf<InternalDependency>()
         private val internalCompositeDependencies = mutableSetOf<CompositeDependency>()
@@ -219,7 +237,7 @@ class KotlinCompilationNpmResolver(
 
             configuration.allDependencies.forEach { dependency ->
                 when (dependency) {
-                    is NpmDependency -> externalNpmDependencies.add(dependency.toDeclaration())
+                    is NpmDependencyDeprecated -> externalNpmDependencies.add(dependency.toNpmDependencyDeclaration())
                     is FileCollectionDependency -> fileCollectionDependencies.add(
                         FileCollectionExternalGradleDependency(
                             dependency.files.files,
@@ -239,17 +257,6 @@ class KotlinCompilationNpmResolver(
                         projectResolver[main].compilation.outputModuleName.get()
                     )
                 )
-            }
-
-            val hasPublicNpmDependencies = externalNpmDependencies.isNotEmpty()
-
-            if (compilation.isMain() && hasPublicNpmDependencies) {
-                project.tasks
-                    .withType(Zip::class.java)
-                    .named(npmProject.target.artifactsTaskName)
-                    .configure { task ->
-                        task.from(publicPackageJsonTaskHolder)
-                    }
             }
         }
 
@@ -305,9 +312,6 @@ class KotlinCompilationNpmResolver(
             val includedBuild = project.gradle.includedBuild(identifier.identityPath.topRealPath().name!!)
             internalCompositeDependencies.add(
                 CompositeDependency(
-                    dependencyName = "", // deprecated, no longer used
-                    dependencyVersion = "",  // deprecated, no longer used
-                    includedBuildDir = includedBuild.projectDir,
                     includedBuild = includedBuild,
                 )
             )
@@ -331,7 +335,9 @@ class KotlinCompilationNpmResolver(
                 }
         }
 
-        fun toPackageJsonProducer() = KotlinCompilationNpmResolution(
+        fun toPackageJsonProducer(
+            npmDependenciesFromCollector: Set<NpmDependencyDeclaration>,
+        ) = KotlinCompilationNpmResolution(
             internalDependencies = internalDependencies,
             internalCompositeDependencies = internalCompositeDependencies,
             externalGradleDependencies = externalGradleDependencies.map {
@@ -341,14 +347,29 @@ class KotlinCompilationNpmResolver(
                     it.artifact.file
                 )
             },
-            externalNpmDependencies = externalNpmDependencies,
+            externalNpmDependencies = externalNpmDependencies + npmDependenciesFromCollector,
             fileCollectionDependencies = fileCollectionDependencies,
             projectPath = projectPath,
             compilationDisambiguatedName = compilationDisambiguatedName,
             npmProjectName = compilation.outputModuleName.get(),
             npmProjectVersion = npmVersion,
             tasksRequirements = rootResolver.tasksRequirements
-        )
+        ).also {
+            addPublicPackageJsonToPublishableKlib(it)
+        }
+    }
+
+    // TODO: Stop doing that, see KT-89806
+    private fun addPublicPackageJsonToPublishableKlib(resolution: KotlinCompilationNpmResolution) {
+        val hasPublicNpmDependencies = resolution.externalNpmDependencies.isNotEmpty()
+
+        if (compilation.isMain() && hasPublicNpmDependencies) {
+            project.tasks
+                .named(npmProject.target.artifactsTaskName, Zip::class.java)
+                .configure { task ->
+                    task.from(publicPackageJsonTaskHolder)
+                }
+        }
     }
 
     /**
@@ -357,6 +378,7 @@ class KotlinCompilationNpmResolver(
     private fun ProjectComponentIdentifier.isCompositeBuildId(): Boolean =
         this !in project.currentBuild
 
+    @ObsoleteNpmDependencyModel
     companion object {
         val publicPackageJsonAttribute: Attribute<String> = Attribute.of(
             "org.jetbrains.kotlin.js.public.package.json",

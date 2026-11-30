@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.utils.Printer
 import org.junit.jupiter.api.Tag
 import com.intellij.testFramework.TestDataPath
+import org.jetbrains.kotlin.testFederation.MustRunAlways
 
 /**
  * Base class for test entities of the test generator, which are either test classes or test methods.
@@ -35,6 +36,12 @@ sealed class TestEntityModel {
  * @property annotations is a list of annotations, which will be added to the generated test
  *   class in addition to the default set of annotations.
  *
+ * @property isSmokeTest indicates whether to add [MustRunAlways], requiring tests to run regardless of which domains are changed.
+ *   See 'repo/TEST-FEDERATION.md' for additional details.
+ *
+ * @property smokeTestLimit limits the number of tests annotated with [MustRunAlways] within a given test class.
+ *   Use this to require only a subset of the tests for unrelated changes.
+ *
  * Note that all kinds are generated in the same way regardless of the specific implementation.
  * @see org.jetbrains.kotlin.generators.dsl.junit4.TestGeneratorForJUnit4Instance.generateTestClass
  * @see org.jetbrains.kotlin.generators.dsl.junit5.TestGeneratorForJUnit5.TestGeneratorInstance.generateTestClass
@@ -45,6 +52,9 @@ abstract class TestClassModel : TestEntityModel() {
     abstract val isEmpty: Boolean
     abstract val dataPathRoot: String?
     abstract val annotations: Collection<AnnotationModel>
+    abstract val testKClass: Class<*>
+    abstract val isSmokeTest: Boolean
+    abstract val smokeTestLimit: Int
 
     val imports: Set<Class<*>>
         get() {
@@ -52,6 +62,9 @@ abstract class TestClassModel : TestEntityModel() {
                 annotations.flatMapTo(allImports) { it.imports() }
                 methods.flatMapTo(allImports) { it.imports() }
                 innerTestClasses.flatMapTo(allImports) { it.imports }
+                if (isSmokeTest) {
+                    allImports.add(MustRunAlways::class.java)
+                }
             }
         }
 }
@@ -69,6 +82,8 @@ abstract class MethodModel<M : MethodModel<M>> : TestEntityModel() {
      */
     open val isTestMethod: Boolean get() = true
     open val shouldBeGeneratedForInnerTestClass: Boolean get() = true
+    open val isSmokeTest: Boolean get() = false
+
 
     open fun imports(): Collection<Class<*>> = emptyList()
 

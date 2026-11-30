@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +LateinitLocalVariables
+// RUN_PIPELINE_TILL: CODEGEN
 
 fun test() {
     lateinit var s: String

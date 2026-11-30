@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun main() {
     var result: String? = null
     var i = 0
@@ -6,7 +6,7 @@ fun main() {
         if (i == 10) result = "non null"
         else i++
     }
-    <!DEBUG_INFO_SMARTCAST!>result<!>.length
+    result.length
 }
 
 /* GENERATED_FIR_TAGS: assignment, equalityExpression, functionDeclaration, ifExpression, incrementDecrementExpression,

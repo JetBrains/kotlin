@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -56,15 +56,15 @@ internal object TsArtifactProducer : JsArtifactProducer<ProcessedModule, FileArt
 
             override fun List<TsModules>.merge(): TsModules = single() // TypeScript artifacts should already be merged
 
-            override fun FileArtifactKey.generateArtifact(module: ProcessedModule): TsModules? {
-                val exportModel = module.declarationsGroupedByFile[this] ?: return null
-                return TsModules(
+            override fun FileArtifactKey.generateArtifacts(module: ProcessedModule): List<TsModules> {
+                val exportModel = module.declarationsGroupedByFile[this] ?: return []
+                return [TsModules(
                     TypeScriptModuleArtifact(
                         externalModuleName = getExternalModuleName(module),
                         exportModel,
                         packageFqn = packageFqName.asString(),
                     ),
-                )
+                )]
             }
 
             private fun FileArtifactKey.getExternalModuleName(module: ProcessedModule): String = buildString {
@@ -76,6 +76,7 @@ internal object TsArtifactProducer : JsArtifactProducer<ProcessedModule, FileArt
                     append("/")
                 }
                 append(fileName)
+                append(".export")
             }
 
             override fun ProcessedModule.generateProxyArtifact(
@@ -83,9 +84,7 @@ internal object TsArtifactProducer : JsArtifactProducer<ProcessedModule, FileArt
                 suiteFunctionTag: String?,
                 testFunctions: CachedTestFunctionsWithTheirPackage,
                 moduleNameForEffects: String?,
-            ): TsModules {
-                TODO("Not yet implemented")
-            }
+            ): TsModules? = null
         }
     }
 }

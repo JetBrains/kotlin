@@ -1,17 +1,17 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
-// FIR_IDENTICAL
+// LANGUAGE_FEATURE_TOGGLED: ReturnValueCheckerIsStable
 
-<!IGNORABILITY_ANNOTATIONS_WITH_CHECKER_DISABLED!>@file:MustUseReturnValues<!>
+@file:MustUseReturnValues
 
 fun foo(): String = ""
 
-<!IGNORABILITY_ANNOTATIONS_WITH_CHECKER_DISABLED!>@IgnorableReturnValue<!>
+@IgnorableReturnValue
 fun bar(): Int = 42
 
-<!IGNORABILITY_ANNOTATIONS_WITH_CHECKER_DISABLED!>@MustUseReturnValues<!>
+@MustUseReturnValues
 class Test {
-    <!IGNORABILITY_ANNOTATIONS_WITH_CHECKER_DISABLED!>@IgnorableReturnValue<!>
+    @IgnorableReturnValue
     fun method(): Double = 0.0
 }
 

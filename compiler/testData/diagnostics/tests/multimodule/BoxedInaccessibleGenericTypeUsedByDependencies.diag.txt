@@ -1,5 +1,11 @@
-// -- Module: <missing> --
+/module_main_BoxedInaccessibleGenericTypeUsedByDependencies.kt:17:5: error: Cannot access class 'InaccessibleType'. Check your module classpath for missing or conflicting dependencies.
 
-// -- Module: <library> --
+/module_main_BoxedInaccessibleGenericTypeUsedByDependencies.kt:17:34: error: Cannot access class 'InaccessibleType'. Check your module classpath for missing or conflicting dependencies.
 
-// -- Module: <main> --
+/module_main_BoxedInaccessibleGenericTypeUsedByDependencies.kt:21:13: error: Cannot access class 'InaccessibleType'. Check your module classpath for missing or conflicting dependencies.
+
+/module_main_BoxedInaccessibleGenericTypeUsedByDependencies.kt:22:5: error: Cannot access class 'InaccessibleType'. Check your module classpath for missing or conflicting dependencies.
+
+/module_main_BoxedInaccessibleGenericTypeUsedByDependencies.kt:22:34: error: Cannot access class 'InaccessibleType'. Check your module classpath for missing or conflicting dependencies.
+
+/module_main_BoxedInaccessibleGenericTypeUsedByDependencies.kt:22:34: error: Expression 'a' of type 'Box<CapturedType(out ??? (Inconsistent type: InaccessibleType<kotlin/Any?> (parameters.size = 0, arguments.size = 1)))>' does not conform to value parameter 'arg' of type 'Box<InaccessibleType<Any?>>'.

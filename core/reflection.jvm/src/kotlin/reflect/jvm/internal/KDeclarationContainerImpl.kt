@@ -45,7 +45,7 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         }
     }
 
-    protected open val methodOwner: Class<*>
+    open val methodOwner: Class<*>
         get() = jClass.wrapperByPrimitive ?: jClass
 
     abstract val functionsMetadata: Collection<KmFunction>
@@ -73,9 +73,9 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         }
 
         return if (kmProperty.isVar)
-            KotlinKMutableProperty0<Any?>(this, signature, rawBoundReceiver = null, kmProperty)
+            KotlinKMutableProperty0<Any?>(this, signature, rawBoundReceiver = null, rawBoundContextArguments = emptyList(), kmProperty, KCallableOverriddenStorage.EMPTY)
         else
-            KotlinKProperty0<Any?>(this, signature, rawBoundReceiver = null, kmProperty)
+            KotlinKProperty0<Any?>(this, signature, rawBoundReceiver = null, rawBoundContextArguments = emptyList(), kmProperty, KCallableOverriddenStorage.EMPTY)
     }
 
     fun findPropertyMetadata(name: String, signature: String): KmProperty {
@@ -83,7 +83,7 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         // see `findPropertyDescriptor`.
         require(this is KPackageImpl) { "Only top-level properties are supported for now: $this/$name ($signature)" }
 
-        val properties = propertiesMetadata.filter { it.name == name && it.computeJvmSignature(this) == signature }
+        val properties = propertiesMetadata.filter { it.name == name && it.computeJvmSignature(this).toString() == signature }
         if (properties.isEmpty()) {
             throw KotlinReflectionInternalError("Property '$name' (JVM signature: $signature) not resolved in $this")
         }
@@ -145,8 +145,6 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
     }
 
     fun findFunctionMetadata(name: String, signature: String): KmFunction {
-        require(this is KPackageImpl) { "Only top-level functions are supported for now: $this/$name ($signature)" }
-
         val functions = functionsMetadata.filter { it.name == name && it.signature.toString() == signature }
         if (functions.size != 1) {
             val allMembers = functionsMetadata.joinToString("\n") { function ->
@@ -180,9 +178,8 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         return functions.single()
     }
 
-    fun findConstructorMetadata(signature: String): KmConstructor {
-        val constructors = constructorsMetadata.filter { it.signature.toString() == signature }
-        if (constructors.size != 1) {
+    fun findConstructorMetadata(signature: String): KmConstructor =
+        constructorsMetadata.singleOrNull { it.signature.toString() == signature } ?: run {
             val allMembers = constructorsMetadata.joinToString("\n") { constructor -> constructor.signature.toString() }
             throw KotlinReflectionInternalError(
                 "Constructor (JVM signature: $signature) not resolved in $this:" +
@@ -190,11 +187,17 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
             )
         }
 
-        return constructors.single()
-    }
+    fun findJavaConstructor(signature: String): Constructor<*> =
+        jClass.declaredConstructors.singleOrNull { it.jvmSignature == signature } ?: run {
+            val allMembers = jClass.declaredConstructors.joinToString("\n") { constructor -> constructor.jvmSignature }
+            throw KotlinReflectionInternalError(
+                "Constructor (JVM signature: $signature) not resolved in $this:" +
+                        if (allMembers.isEmpty()) " no constructors found" else "\n$allMembers"
+            )
+        }
 
     private fun Class<*>.lookupMethod(
-        name: String, parameterTypes: Array<Class<*>>, returnType: Class<*>, isStaticDefault: Boolean,
+        name: String, parameterTypes: Array<Class<*>>, returnType: Class<*>?, isStaticDefault: Boolean,
     ): Method? {
         // Static "$default" method in any class takes an instance of that class as the first parameter.
         if (isStaticDefault) {
@@ -222,11 +225,11 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         return null
     }
 
-    private fun Class<*>.tryGetMethod(name: String, parameterTypes: Array<Class<*>>, returnType: Class<*>): Method? =
+    private fun Class<*>.tryGetMethod(name: String, parameterTypes: Array<Class<*>>, returnType: Class<*>?): Method? =
         try {
             val result = getDeclaredMethod(name, *parameterTypes)
 
-            if (result.returnType == returnType) result
+            if (returnType == null || result.returnType == returnType) result
             else {
                 // If we've found a method with an unexpected return type, it's likely that there are several methods in this class
                 // with the given parameter types and Java reflection API has returned not the one we're looking for.
@@ -236,7 +239,7 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
                     method.name == name && method.returnType == returnType && method.parameterTypes.contentEquals(parameterTypes)
                 }
             }
-        } catch (e: NoSuchMethodException) {
+        } catch (_: NoSuchMethodException) {
             null
         }
 
@@ -251,8 +254,13 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         if (name == "<init>") return null
 
         val functionJvmDescriptor = classLoader.parseAndLoadDescriptor(desc, loadReturnType = true)
-        val parameterTypes = functionJvmDescriptor.parameters.toTypedArray()
+        val parameterTypes = functionJvmDescriptor.parameters
         val returnType = functionJvmDescriptor.returnType!!
+        return findMethodBySignature(name, parameterTypes, returnType)
+    }
+
+    fun findMethodBySignature(name: String, parameterTypesList: List<Class<*>>, returnType: Class<*>?): Method? {
+        val parameterTypes = parameterTypesList.toTypedArray()
         methodOwner.lookupMethod(name, parameterTypes, returnType, false)?.let { return it }
 
         // Methods from java.lang.Object (equals, hashCode, toString) cannot be found in the interface via
@@ -312,7 +320,7 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
     }
 
     companion object {
-        private val DEFAULT_CONSTRUCTOR_MARKER = Class.forName("kotlin.jvm.internal.DefaultConstructorMarker")
+        internal val DEFAULT_CONSTRUCTOR_MARKER = Class.forName("kotlin.jvm.internal.DefaultConstructorMarker")
 
         @JvmField
         val LOCAL_PROPERTY_SIGNATURE = "<v#(\\d+)>".toRegex()

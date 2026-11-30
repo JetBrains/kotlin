@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.config
 
-import com.intellij.openapi.util.Key
 import java.util.*
 
 class CompilerConfiguration {
@@ -25,7 +24,7 @@ class CompilerConfiguration {
     @Internals("Consider using `CompilerConfiguration.create()` from :cli-base module instead")
     constructor()
 
-    private val map: MutableMap<Key<*>, Any> = LinkedHashMap()
+    private val map: MutableMap<CompilerConfigurationKey<*>, Any> = LinkedHashMap()
     var isReadOnly = false
 
     operator fun <T : Any> get(key: CompilerConfigurationKey<T>): T? {
@@ -34,6 +33,10 @@ class CompilerConfiguration {
 
     operator fun <T : Any> get(key: CompilerConfigurationKey<T>, defaultValue: T): T {
         return getValue(key) ?: defaultValue
+    }
+
+    fun <T : Any> getOrDefault(key: CompilerConfigurationKey<T>, defaultValue: () -> T): T {
+        return getValue(key) ?: defaultValue()
     }
 
     fun <T : Any> getNotNull(key: CompilerConfigurationKey<T>): T {
@@ -52,9 +55,13 @@ class CompilerConfiguration {
         return get(key, defaultValue = emptyMap())
     }
 
+    fun <T> getSet(key: CompilerConfigurationKey<Set<T>>): Set<T> {
+        return get(key, defaultValue = emptySet())
+    }
+
     fun <T : Any> put(key: CompilerConfigurationKey<T>, value: T) {
         checkReadOnly()
-        map[key.ideaKey] = value
+        map[key] = value
     }
 
     fun <T : Any> putIfAbsent(key: CompilerConfigurationKey<T>, value: T): T {
@@ -74,7 +81,7 @@ class CompilerConfiguration {
         checkReadOnly()
 
         @Suppress("UNCHECKED_CAST")
-        val list = map.getOrPut(key.ideaKey) { mutableListOf<T>() } as MutableList<T>
+        val list = map.getOrPut(key) { mutableListOf<T>() } as MutableList<T>
         list += value
     }
 
@@ -82,7 +89,7 @@ class CompilerConfiguration {
         checkReadOnly()
 
         @Suppress("UNCHECKED_CAST")
-        val map = map.getOrPut(configurationKey.ideaKey) { mutableMapOf<K, V>() } as MutableMap<K, V>
+        val map = map.getOrPut(configurationKey) { mutableMapOf<K, V>() } as MutableMap<K, V>
         map[key] = value
     }
 
@@ -96,7 +103,7 @@ class CompilerConfiguration {
         checkReadOnly()
 
         @Suppress("UNCHECKED_CAST")
-        val list = map.getOrPut(key.ideaKey) { mutableListOf<T>() } as MutableList<T>
+        val list = map.getOrPut(key) { mutableListOf<T>() } as MutableList<T>
         list.addAll(index, values)
     }
 
@@ -107,13 +114,13 @@ class CompilerConfiguration {
 
     private fun <T : Any> getValue(key: CompilerConfigurationKey<T>): T? {
         @Suppress("UNCHECKED_CAST")
-        return map[key.ideaKey] as T?
+        return map[key] as T?
     }
 
     override fun toString(): String {
         return buildString {
-            for ((key, value) in map) {
-                append(key).append("=")
+            for ([key, value] in map) {
+                append(key).append(":")
                 when (value) {
                     is Collection<*> -> {
                         appendLine()
@@ -123,15 +130,26 @@ class CompilerConfiguration {
                     }
                     is Map<*, *> -> {
                         appendLine()
-                        for ((k, v) in value) {
+                        for ([k, v] in value) {
                             append("  ").append(k).append("=").appendLine(v)
                         }
                     }
-                    else -> append("  ").appendLine(value)
+                    else -> append(" ").appendLine(value)
                 }
             }
         }.trim()
     }
+
+    fun toString(excludedKeys: Set<CompilerConfigurationKey<*>>, valueMapper: (Any) -> String?): String = buildString {
+        for ([key, value] in map) {
+            if (excludedKeys.none { key == it }) {
+                val mappedValue = valueMapper(value)
+                if (mappedValue != null) {
+                    append(key).append(": ").appendLine(mappedValue)
+                }
+            }
+        }
+    }.trim()
 
     private fun checkReadOnly() {
         check(!isReadOnly) { "CompilerConfiguration is read-only" }

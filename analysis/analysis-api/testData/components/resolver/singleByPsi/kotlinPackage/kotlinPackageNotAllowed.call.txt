@@ -1,4 +1,4 @@
-KtNameReferenceExpression(151,154): 'bar'
-  KaErrorCallInfo:
+KtNameReferenceExpression(73,76): 'bar'
+  KaSimpleCallResolutionError:
     candidateCalls = []
     diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'bar'.>

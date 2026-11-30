@@ -10,6 +10,10 @@ import org.gradle.api.attributes.Usage
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.archive.KarLayout
+import org.jetbrains.kotlin.gradle.plugin.mpp.archive.KotlinTargetWithKotlinArchiveSupport
+import org.jetbrains.kotlin.gradle.plugin.mpp.archive.configureKarExtractionToState
+import org.jetbrains.kotlin.gradle.plugin.mpp.archive.usesPlatformKlibsOf
 import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.DefaultKotlinCompilationConfigurationsContainer
 import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.KotlinCompilationConfigurationsContainer
 import org.jetbrains.kotlin.gradle.plugin.sources.METADATA_CONFIGURATION_NAME_SUFFIX
@@ -168,7 +172,7 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
         .maybeCreateResolvable(compileClasspathConfigurationName).apply {
             setInvisibleIfSupported()
             extendsFrom(compileOnlyConfiguration, implementationConfiguration)
-            usesPlatformOf(target)
+            usesPlatformKlibsOf(target)
             attributes.attribute(Usage.USAGE_ATTRIBUTE, KotlinUsages.consumerApiUsage(target))
             if (target.platformType != KotlinPlatformType.androidJvm) {
                 attributes.attribute(Category.CATEGORY_ATTRIBUTE, target.project.categoryByName(Category.LIBRARY))
@@ -181,7 +185,7 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
             setInvisibleIfSupported()
             extendsFrom(runtimeOnlyConfiguration, implementationConfiguration)
             deprecatedRuntimeConfiguration?.let { extendsFrom(it) }
-            usesPlatformOf(target)
+            usesPlatformKlibsOf(target)
             attributes.attribute(Usage.USAGE_ATTRIBUTE, KotlinUsages.consumerRuntimeUsage(target))
             if (target.platformType != KotlinPlatformType.androidJvm) {
                 attributes.attribute(Category.CATEGORY_ATTRIBUTE, target.project.categoryByName(Category.LIBRARY))
@@ -199,6 +203,12 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
                 dest = this
             )
             attributes.attribute(Usage.USAGE_ATTRIBUTE, target.project.usageByName(KotlinUsages.KOTLIN_METADATA))
+            // We need to be compatible with KAR artifacts, and make them able to replace older platform ones.
+            // But on the other side, KAR can't have platform-specific metadata, so no artifacts from it is necessary
+            // So registering request of state which would correctly match, but transform kar artifact to nothing.
+            if (target is KotlinTargetWithKotlinArchiveSupport) {
+                configureKarExtractionToState(KarLayout.Attributes.State.NOTHING_EXTRACTED)
+            }
         } else null
 
     val pluginConfiguration = target.project.configurations.maybeCreateResolvable(pluginConfigurationName).apply {
@@ -207,7 +217,6 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
 
         if (target.platformType == KotlinPlatformType.native) {
             extendsFrom(target.project.configurations.getByName(NATIVE_COMPILER_PLUGIN_CLASSPATH_CONFIGURATION_NAME))
-            isTransitive = false
         } else {
             extendsFrom(target.project.commonKotlinPluginClasspath)
         }

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun baz(s: String?): String {
     val t = if (s == null) {
         ""
@@ -7,7 +7,7 @@ fun baz(s: String?): String {
         val u: String? = null
         when (u) {
             null -> ""
-            else -> <!DEBUG_INFO_SMARTCAST!>u<!>
+            else -> u
         }
     }
     return t

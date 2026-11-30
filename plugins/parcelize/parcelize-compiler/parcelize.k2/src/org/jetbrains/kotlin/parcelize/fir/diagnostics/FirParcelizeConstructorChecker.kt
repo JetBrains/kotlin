@@ -18,20 +18,18 @@ import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.references.toResolvedValueParameterSymbol
-import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
-import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.parcelize.ParcelizeNames
+import org.jetbrains.kotlin.parcelize.fir.findIgnoredOnParcel
+import org.jetbrains.kotlin.parcelize.fir.hasCustomParceler
+import org.jetbrains.kotlin.parcelize.fir.isParcelize
+import org.jetbrains.kotlin.parcelize.fir.parcelizeService
 
-class FirParcelizeConstructorChecker(
-    private val parcelizeAnnotations: List<ClassId>,
-    private val experimentalCodeGeneration: Boolean
-) : FirConstructorChecker(MppCheckerKind.Platform) {
+object FirParcelizeConstructorChecker : FirConstructorChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirConstructor) {
         if (!declaration.isPrimary) return
@@ -41,8 +39,8 @@ class FirParcelizeConstructorChecker(
 
         @OptIn(SymbolInternals::class)
         val containingClass = containingClassSymbol.fir
-        if (!containingClassSymbol.isParcelize(context.session, parcelizeAnnotations)
-            || containingClass.hasCustomParceler(context.session)) {
+        if (!containingClassSymbol.isParcelize(context.session)
+            || containingClassSymbol.hasCustomParceler(context.session)) {
             return
         }
         if (declaration.valueParameters.isEmpty()) {
@@ -56,9 +54,7 @@ class FirParcelizeConstructorChecker(
                 continue
             }
             if (valueParameter.defaultValue == null) {
-                val illegalAnnotation = valueParameter.correspondingProperty?.annotations?.firstOrNull {
-                    it.toAnnotationClassId(context.session) in ParcelizeNames.IGNORED_ON_PARCEL_CLASS_IDS
-                }
+                val illegalAnnotation = valueParameter.correspondingProperty?.annotations?.findIgnoredOnParcel(context.session)
                 if (illegalAnnotation != null) {
                     reporter.reportOn(
                         illegalAnnotation.source,
@@ -68,8 +64,9 @@ class FirParcelizeConstructorChecker(
             }
         }
         val superIsParcelize = containingClass.superTypeRefs.any {
-            it.toRegularClassSymbol(context.session)?.isParcelize(context.session, parcelizeAnnotations) == true
+            it.toRegularClassSymbol(context.session).isParcelize(context.session)
         }
+        val experimentalCodeGeneration = context.session.parcelizeService.experimentalCodeGeneration
         val allowBareValueArguments = experimentalCodeGeneration
                 && superIsParcelize
                 && !containingClassSymbol.hasParcelerCompanionInChain(context.session)
@@ -78,9 +75,12 @@ class FirParcelizeConstructorChecker(
             val referenceFinder = ReferenceFinder(lookingFor, reporter, context)
             // check if they are referenced in the bodies, if so report error
             @OptIn(DirectDeclarationsAccess::class)
-            for (decl in containingClass.declarations) when (decl) {
-                is FirAnonymousInitializer, is FirProperty -> decl.accept(referenceFinder)
-                else -> {}
+            for (decl in containingClass.declarations) {
+                decl.symbol.lazyResolveToPhase(BODY_RESOLVE)
+                when (decl) {
+                    is FirAnonymousInitializer, is FirProperty -> decl.accept(referenceFinder)
+                    else -> {}
+                }
             }
         } else {
             for (valueParameter in notValOrVarParameters) {
@@ -94,16 +94,9 @@ class FirParcelizeConstructorChecker(
     }
 
     private fun FirRegularClassSymbol.hasParcelerCompanionInChain(session: FirSession): Boolean {
-        if (!isParcelize(session, parcelizeAnnotations)) return false
+        if (!isParcelize(session)) return false
         return hasCustomParceler(session) || this.resolvedSuperTypeRefs.any {
             it.toRegularClassSymbol(session)?.hasParcelerCompanionInChain(session) == true
-        }
-    }
-
-    private fun FirRegularClassSymbol.hasCustomParceler(session: FirSession): Boolean {
-        val companion = resolvedCompanionObjectSymbol ?: return false
-        return lookupSuperTypes(companion, lookupInterfaces = true, deep = true, useSiteSession = session).any {
-            it.classId in ParcelizeNames.PARCELER_CLASS_IDS
         }
     }
 }

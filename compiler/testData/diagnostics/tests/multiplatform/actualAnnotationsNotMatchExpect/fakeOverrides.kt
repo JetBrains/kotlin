@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // MODULE: m1-common
 // FILE: common.kt
 annotation class Ann
@@ -29,7 +29,7 @@ abstract class Intermediate : I {
     override fun noAnnotationOnActual() {}
 }
 
-actual class <!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>FakeOverrideActual<!> : Intermediate(), I
+<!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> class FakeOverrideActual : Intermediate(), I
 
 /* GENERATED_FIR_TAGS: actual, annotationDeclaration, classDeclaration, expect, functionDeclaration,
 interfaceDeclaration, override */

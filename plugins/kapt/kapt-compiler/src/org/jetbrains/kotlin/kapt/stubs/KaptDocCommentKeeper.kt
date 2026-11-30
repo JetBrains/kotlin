@@ -5,57 +5,33 @@
 
 package org.jetbrains.kotlin.kapt.stubs
 
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiRecursiveElementVisitor
-import com.intellij.psi.impl.source.tree.LeafPsiElement
 import com.sun.tools.javac.parser.Tokens
 import com.sun.tools.javac.tree.DCTree
 import com.sun.tools.javac.tree.DocCommentTable
 import com.sun.tools.javac.tree.JCTree
 import com.sun.tools.javac.tree.TreeScanner
-import org.jetbrains.kotlin.descriptors.ConstructorDescriptor
-import org.jetbrains.kotlin.descriptors.PropertyAccessorDescriptor
+import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.kapt.KaptContextForStubGeneration
-import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
-import org.jetbrains.kotlin.kdoc.psi.api.KDoc
-import org.jetbrains.kotlin.psi.KtClassOrObject
-import org.jetbrains.kotlin.psi.KtDeclaration
-import org.jetbrains.kotlin.psi.KtObjectDeclaration
-import org.jetbrains.kotlin.psi.KtProperty
-import org.jetbrains.kotlin.resolve.BindingContext
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
+import org.jetbrains.kotlin.kapt.util.kdocBody
+import org.jetbrains.kotlin.kapt.util.kdocText
+import org.jetbrains.kotlin.syntax.SyntaxIdSet
 import org.jetbrains.org.objectweb.asm.Opcodes
-import org.jetbrains.org.objectweb.asm.tree.FieldNode
-import org.jetbrains.org.objectweb.asm.tree.MethodNode
 
 internal class KaptDocCommentKeeper(private val kaptContext: KaptContextForStubGeneration) {
     private val docCommentTable = KaptDocCommentTable()
 
     fun saveKDocComment(tree: JCTree, node: Any) {
         val origin = kaptContext.origins[node] ?: return
-        val psiElement = origin.element as? KtDeclaration ?: return
-        val descriptor = origin.descriptor
-        val docComment = psiElement.docComment ?: return
+        val source = kaptContext.firSourceOf(origin.declaration) ?: return
 
-        if (descriptor is ConstructorDescriptor && psiElement is KtClassOrObject) {
-            // We don't want the class comment to be duplicated on <init>()
+        if (origin.declaration is IrConstructor && source.syntaxId in CLASS_LIKE_ELEMENT_TYPES) {
+            // Do not copy class KDoc to an implicit constructor.
             return
         }
 
-        if (node is MethodNode
-            && psiElement is KtProperty
-            && descriptor is PropertyAccessorDescriptor
-            && kaptContext.bindingContext[BindingContext.BACKING_FIELD_REQUIRED, descriptor.correspondingProperty] == true
-        ) {
-            // Do not place documentation on backing field and property accessors
-            return
-        }
-
-        if (node is FieldNode && psiElement is KtObjectDeclaration && descriptor == null) {
-            // Do not write KDoc on object instance field
-            return
-        }
-
-        saveKDocComment(tree, docComment)
+        val docComment = source.kdocText() ?: return
+        docCommentTable.putComment(tree, KDocComment(extractComment(docComment)))
     }
 
     fun getDocTable(file: JCTree.JCCompilationUnit): DocCommentTable {
@@ -91,10 +67,9 @@ internal class KaptDocCommentKeeper(private val kaptContext: KaptContextForStubG
         return docCommentTable
     }
 
-    protected fun saveKDocComment(tree: JCTree, comment: KDoc) {
-        docCommentTable.putComment(tree, KDocComment(extractComment(comment)))
-    }
 }
+
+internal val CLASS_LIKE_ELEMENT_TYPES = SyntaxIdSet.of(KotlinSyntaxNodeTypeIds.CLASS, KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION)
 
 private class KDocComment(val body: String) : Tokens.Comment {
     override fun getSourcePos(index: Int) = -1
@@ -104,27 +79,25 @@ private class KDocComment(val body: String) : Tokens.Comment {
 }
 
 private class KaptDocCommentTable(map: Map<JCTree, Tokens.Comment> = emptyMap()) : DocCommentTable {
-    private val table = map.toMutableMap()
-
     val map: Map<JCTree, Tokens.Comment>
-        get() = table
+        field = map.toMutableMap()
 
-    override fun hasComment(tree: JCTree) = tree in table
-    override fun getComment(tree: JCTree) = table[tree]
+    override fun hasComment(tree: JCTree) = tree in map
+    override fun getComment(tree: JCTree) = map[tree]
     override fun getCommentText(tree: JCTree) = getComment(tree)?.text
 
     override fun getCommentTree(tree: JCTree): DCTree.DCDocComment? = null
 
     override fun putComment(tree: JCTree, c: Tokens.Comment) {
-        table[tree] = c
+        map[tree] = c
     }
 
     fun removeComment(tree: JCTree) {
-        table.remove(tree)
+        map.remove(tree)
     }
 }
 
-fun extractComment(comment: KDoc) = escapeNestedComments(extractCommentText(comment))
+fun extractComment(comment: String) = escapeNestedComments(comment.kdocBody())
 
 
 private fun escapeNestedComments(text: String): String {
@@ -137,16 +110,20 @@ private fun escapeNestedComments(text: String): String {
         val currentChar = text[index]
         fun nextChar() = text.getOrNull(index + 1)
 
-        if (currentChar == '/' && nextChar() == '*') {
-            commentLevel++
-            index++
-            result.append("/ *")
-        } else if (currentChar == '*' && nextChar() == '/') {
-            commentLevel = maxOf(0, commentLevel - 1)
-            index++
-            result.append("* /")
-        } else {
-            result.append(currentChar)
+        when (currentChar) {
+            '/' if nextChar() == '*' -> {
+                commentLevel++
+                index++
+                result.append("/ *")
+            }
+            '*' if nextChar() == '/' -> {
+                commentLevel = maxOf(0, commentLevel - 1)
+                index++
+                result.append("* /")
+            }
+            else -> {
+                result.append(currentChar)
+            }
         }
 
         index++
@@ -154,28 +131,3 @@ private fun escapeNestedComments(text: String): String {
 
     return result.toString()
 }
-
-private fun extractCommentText(docComment: KDoc): String {
-    return buildString {
-        docComment.accept(object : PsiRecursiveElementVisitor() {
-            override fun visitElement(element: PsiElement) {
-                if (element is LeafPsiElement) {
-                    if (element.isKDocLeadingAsterisk()) {
-                        val indent = takeLastWhile { it == ' ' || it == '\t' }.length
-                        if (indent > 0) {
-                            delete(length - indent, length)
-                        }
-                    } else if (!element.isKDocStart() && !element.isKDocEnd()) {
-                        append(element.text)
-                    }
-                }
-
-                super.visitElement(element)
-            }
-        })
-    }.trimIndent().trim()
-}
-
-private fun LeafPsiElement.isKDocStart() = elementType == KDocTokens.START
-private fun LeafPsiElement.isKDocEnd() = elementType == KDocTokens.END
-private fun LeafPsiElement.isKDocLeadingAsterisk() = elementType == KDocTokens.LEADING_ASTERISK

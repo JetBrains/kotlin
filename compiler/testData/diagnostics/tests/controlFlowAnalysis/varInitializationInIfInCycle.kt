@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 fun foo(numbers: Collection<Int>) {
     for (i in numbers) {
         val b: Boolean

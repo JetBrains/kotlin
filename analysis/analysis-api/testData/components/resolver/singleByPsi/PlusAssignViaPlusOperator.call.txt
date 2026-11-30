@@ -1,5 +1,5 @@
 KtOperationReferenceExpression(195,197): '+='
-  KaSuccessCallInfo:
+  KaCompoundVariableAccessCallResolutionAttempt:
     call = KaCompoundVariableAccessCall:
       compoundOperation = KaCompoundAssignOperation:
         kind = PLUS_ASSIGN
@@ -29,7 +29,7 @@ KtOperationReferenceExpression(195,197): '+='
             callableId = test/WithOperator.plus
           typeArgumentsMapping = {}
           valueArgumentMapping = {
-            variable -> (KaVariableSignature:
+            foo -> (KaVariableSignature:
               name = f
               receiverType = null
               returnType = test.Foo

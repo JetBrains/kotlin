@@ -8,12 +8,15 @@ package org.jetbrains.kotlin.gradle.mpp
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import kotlin.io.path.appendText
 import kotlin.io.path.readText
 
 @DisplayName("Broken task configuration avoidance doesn't lead to build failures at least with simple setups")
+@MustRunOnChangesInGradle
 class BrokenLazyConfigurationIT : KGPBaseTest() {
+    @TestMetadata("kotlinJavaProject")
     @JvmGradlePluginTests
     @GradleTest
     @DisplayName("works in JVM")
@@ -60,18 +63,20 @@ class BrokenLazyConfigurationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("new-mpp-lib-with-tests")
     @MppGradlePluginTests
     @GradleTest
     @DisplayName("works in MPP") // aka KT-56131
     fun testBrokenTcaInMpp(gradleVersion: GradleVersion) {
         project("new-mpp-lib-with-tests", gradleVersion) {
-            assert("apply plugin: 'kotlin-multiplatform'" in buildGradle.readText())
+            assert("id(\"org.jetbrains.kotlin.multiplatform\")" in buildGradle.readText())
+            assert(("group = 'com.example'") in buildGradle.readText())
             buildGradle.modify {
                 it.replace(
-                    "apply plugin: 'kotlin-multiplatform'",
+                    "group = 'com.example'",
                     """
                         tasks.whenTaskAdded {} // break lazy initialization of all tasks
-                        apply plugin: 'kotlin-multiplatform'
+                        group = 'com.example'
                     """.trimIndent()
                 )
             }
@@ -82,6 +87,7 @@ class BrokenLazyConfigurationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("new-mpp-lib-with-tests")
     @MppGradlePluginTests
     @GradleTest
     @DisplayName("Changing build directory after task configuration doesn't lead to failures")
@@ -97,6 +103,7 @@ class BrokenLazyConfigurationIT : KGPBaseTest() {
             build(
                 "build",
                 buildOptions = defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+                    .copy(nativeOptions = defaultBuildOptions.nativeOptions.copy(incremental = false))
             ) {
                 assertDirectoryInProjectDoesNotExist("build")
 

@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: -ReferencesToSyntheticJavaProperties
-// FIR_IDENTICAL
 
 // FILE: Foo.java
 public class Foo extends Base {

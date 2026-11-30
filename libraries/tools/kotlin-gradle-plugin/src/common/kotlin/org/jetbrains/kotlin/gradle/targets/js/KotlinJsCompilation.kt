@@ -13,7 +13,6 @@ import org.gradle.api.Action
 import org.gradle.api.attributes.AttributeContainer
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptions
 import org.jetbrains.kotlin.gradle.plugin.DeprecatedHasCompilerOptions
@@ -25,7 +24,9 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.JsBinary
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsBinaryContainer
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
+import org.jetbrains.kotlin.gradle.targets.js.targetVersion
 import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
+import org.jetbrains.kotlin.js.config.supportsEsModules
 import javax.inject.Inject
 
 open class KotlinJsCompilation @Inject internal constructor(
@@ -56,13 +57,6 @@ open class KotlinJsCompilation @Inject internal constructor(
             buildNpmProjectName(targetModuleName, compilationName)
         }
 
-    @Deprecated(
-        "Use compilationName instead. Scheduled for removal in Kotlin 2.3.",
-        ReplaceWith("compilationName"),
-        level = DeprecationLevel.ERROR
-    )
-    val compilationPurpose: String get() = compilationName
-
     override val processResourcesTaskName: String
         get() = disambiguateName("processResources")
 
@@ -75,24 +69,6 @@ open class KotlinJsCompilation @Inject internal constructor(
     override fun getAttributes(): AttributeContainer {
         return compilation.attributes
     }
-
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated(
-        "Accessing task instance directly is deprecated. Scheduled for removal in Kotlin 2.3.",
-        replaceWith = ReplaceWith("compileTaskProvider"),
-        level = DeprecationLevel.ERROR
-    )
-    override val compileKotlinTask: Kotlin2JsCompile
-        get() = compilation.compileKotlinTask as Kotlin2JsCompile
-
-    @Suppress("UNCHECKED_CAST", "DEPRECATION_ERROR")
-    @Deprecated(
-        "Replaced with compileTaskProvider. Scheduled for removal in Kotlin 2.3",
-        replaceWith = ReplaceWith("compileTaskProvider"),
-        level = DeprecationLevel.ERROR
-    )
-    override val compileKotlinTaskProvider: TaskProvider<out Kotlin2JsCompile>
-        get() = compilation.compileKotlinTaskProvider as TaskProvider<out Kotlin2JsCompile>
 
     @Suppress("UNCHECKED_CAST")
     override val compileTaskProvider: TaskProvider<Kotlin2JsCompile>
@@ -130,10 +106,8 @@ val KotlinJsCompilation.fileExtension: Provider<String>
         val isWasm = platformType == KotlinPlatformType.wasm
         return compilerOptions.options.moduleKind
             .orElse(
-                compilerOptions.options.target.map {
-                    if (it == K2JsArgumentConstants.ES_2015) {
-                        JsModuleKind.MODULE_ES
-                    } else JsModuleKind.MODULE_UMD
+                compilerOptions.options.targetVersion.map {
+                    if (it.supportsEsModules) JsModuleKind.MODULE_ES else JsModuleKind.MODULE_UMD
                 }
             )
             .map { moduleKind ->

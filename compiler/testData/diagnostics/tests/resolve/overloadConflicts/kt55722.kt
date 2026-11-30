@@ -1,7 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
-// SKIP_TXT
 
 interface A<T> {
     fun foo(x: T?) {}

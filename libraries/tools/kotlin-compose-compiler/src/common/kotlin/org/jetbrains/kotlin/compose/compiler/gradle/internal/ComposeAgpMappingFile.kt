@@ -22,19 +22,18 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.*
-import org.gradle.kotlin.dsl.findByType
-import org.gradle.kotlin.dsl.register
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
 import org.gradle.workers.WorkerExecutor
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.plugin.AndroidGradlePluginVersion
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import java.io.File
 import java.security.MessageDigest
 import java.util.Locale.getDefault
 import java.util.zip.ZipFile
 import javax.inject.Inject
-
 
 internal fun Project.configureComposeMappingFile(
     enabled: Property<Boolean>
@@ -50,22 +49,22 @@ internal fun Project.configureComposeMappingFile(
                 )
             }
 
-        extensions.findByType<ApplicationAndroidComponentsExtension>()?.onVariants { variant ->
+        extensions.findByType(ApplicationAndroidComponentsExtension::class.java)?.onVariants { variant ->
             if (!enabled.get()) return@onVariants
             if (!variant.isMinifyEnabled) return@onVariants
 
             val name = variant.name.capitalize()
             val produceTaskName = "produce${name}ComposeMapping"
-            val produceTask = tasks.register<ProduceMappingFileTask>(produceTaskName) {
-                classpath.from(configuration)
+            val produceTask = tasks.register(produceTaskName, ProduceMappingFileTask::class.java) {
+                it.classpath.from(configuration)
                 val outputDir = layout.buildDirectory.dir("intermediates/compose_mapping/${variant.name}/")
-                outputFile.set(outputDir.map { it.file("compose-mapping.txt") })
-                errorFile.set(outputDir.map { it.file("compose-mapping-errors.txt") })
+                it.outputFile.set(outputDir.map { it.file("compose-mapping.txt") })
+                it.errorFile.set(outputDir.map { it.file("compose-mapping-errors.txt") })
             }
 
             val reportErrorsTask =
-                tasks.register<ReportMappingErrorsTask>("report${name}ComposeMappingErrors") {
-                    errorFile.set(produceTask.map { it.errorFile.get() })
+                tasks.register("report${name}ComposeMappingErrors", ReportMappingErrorsTask::class.java) {
+                    it.errorFile.set(produceTask.map { it.errorFile.get() })
                 }
             produceTask.configure { it.finalizedBy(reportErrorsTask) }
 
@@ -78,13 +77,22 @@ internal fun Project.configureComposeMappingFile(
                     ProduceMappingFileTask::projectDirectories
                 )
 
-            val mergeTaskProvider = tasks.register<MergeMappingFileTask>("merge${name}ComposeMapping") {
-                composeMapping.set(produceTask.map { it.outputFile.get() })
+            val mergeTaskName = "merge${name}ComposeMapping"
+            val agpCopiesR8Output =
+                @OptIn(InternalKotlinGradlePluginApi::class)
+                AndroidGradlePluginVersion.currentOrNull.let {
+                    it != null && it.major >= 9 && it.minor >= 1
+                }
+            val mergeTaskProvider = if (agpCopiesR8Output) {
+                tasks.register(mergeTaskName, MergeMappingFileTask::class.java)
+            } else {
+                tasks.register(mergeTaskName, MergeMappingFileTask.WithR8Outputs::class.java)
             }
+            mergeTaskProvider.configure { it.composeMapping.set(produceTask.map { it.outputFile.get() }) }
 
             variant.artifacts
                 .use(mergeTaskProvider)
-                .wiredWithFiles(MergeMappingFileTask::originalFile, MergeMappingFileTask::output)
+                .wiredWithFiles(MergeMappingFileTask::r8MappingFile, MergeMappingFileTask::output)
                 .toTransform(uncheckedCast(SingleArtifact.OBFUSCATION_MAPPING_FILE))
         }
     }
@@ -95,7 +103,7 @@ internal fun Project.configureComposeMappingFile(
 // Suggested and approved by cmw@google.com :)
 // TODO(b/425875222): Update to use a proper AGP API
 @Suppress("UNCHECKED_CAST", "NOTHING_TO_INLINE")
-private inline fun <T, R> uncheckedCast(value: Any): T where T : Artifact.Transformable, T : Artifact.Single<R> =
+private inline fun <T, R : FileSystemLocation> uncheckedCast(value: Any): T where T : Artifact.Transformable, T : Artifact.Single<R> =
     value as T
 
 private fun String.capitalize(): String =
@@ -256,20 +264,11 @@ internal abstract class ReportMappingErrorsTask : DefaultTask() {
 
 
 @CacheableTask
-internal abstract class MergeMappingFileTask @Inject constructor(
-    objects: ObjectFactory,
-    providers: ProviderFactory
-) : DefaultTask() {
+internal abstract class MergeMappingFileTask : DefaultTask() {
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val originalFile: RegularFileProperty
-
-    @get:InputFiles
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    val r8Outputs: FileCollection = objects.fileCollection()
-        .from(originalFile.asFile.map { it.parentFile })
-        .asFileTree
+    abstract val r8MappingFile: RegularFileProperty
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -278,23 +277,16 @@ internal abstract class MergeMappingFileTask @Inject constructor(
     @get:OutputFile
     abstract val output: RegularFileProperty
 
-    @get:OutputDirectory
-    val outputDir: Provider<File> = providers.provider { output.get().asFile.parentFile }
-
     @TaskAction
-    fun taskAction() {
+    open fun taskAction() {
         /*
          * Read the proguard file generated by R8, calculate the new SHA-256 hash for the header, and append Compose mapping.
          */
         val newHeader = buildHeader()
 
-        val originalFile = originalFile.get().asFile
+        val originalFile = r8MappingFile.get().asFile
 
         val outputFile = output.get().asFile
-        val outputDir = outputDir.get()
-
-        outputDir.deleteRecursively()
-        outputDir.mkdirs()
 
         outputFile.bufferedWriter().use { writer ->
             writer.append(newHeader)
@@ -314,15 +306,10 @@ internal abstract class MergeMappingFileTask @Inject constructor(
                 writer.appendLine(it)
             }
         }
-
-        r8Outputs.forEach {
-            if (it == originalFile) return@forEach
-            it.copyTo(File(outputDir, it.name))
-        }
     }
 
     private fun buildHeader(): String {
-        val mapping = originalFile.get().asFile
+        val mapping = r8MappingFile.get().asFile
 
         val digest = MessageDigest.getInstance("SHA-256")
 
@@ -365,5 +352,38 @@ internal abstract class MergeMappingFileTask @Inject constructor(
             "%02x".format(it)
         }
         return headerString.replace("<SHA-256>".toRegex(), sha256String)
+    }
+
+    // Workaround for https://issuetracker.google.com/469745905 that is only required until AGP 9.1
+    // Before that, R8 output files are produced next to the R8 mapping file instead of the output folder.
+    @CacheableTask
+    abstract class WithR8Outputs @Inject constructor(
+        objects: ObjectFactory,
+        providers: ProviderFactory
+    ) : MergeMappingFileTask() {
+        @get:InputFiles
+        @get:PathSensitive(PathSensitivity.RELATIVE)
+        val r8Outputs: FileCollection = objects.fileCollection()
+            .from(r8MappingFile.asFile.map { it.parentFile })
+            .asFileTree
+
+        @get:OutputDirectory
+        val outputDir: Provider<File> = providers.provider { output.get().asFile.parentFile }
+
+        @TaskAction
+        override fun taskAction() {
+            val originalFile = r8MappingFile.get().asFile
+            val outputDir = outputDir.get()
+
+            outputDir.deleteRecursively()
+            outputDir.mkdirs()
+
+            super.taskAction()
+
+            r8Outputs.forEach {
+                if (it == originalFile) return@forEach
+                it.copyTo(File(outputDir, it.name))
+            }
+        }
     }
 }

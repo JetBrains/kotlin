@@ -1,45 +1,76 @@
-// TARGET_BACKEND: JVM
-// CHECK_BYTECODE_LISTING
-// WITH_SIGNATURES
+// LANGUAGE: +CompanionBlocks +CompanionExtensions
 // WITH_STDLIB
 @file:OptIn(ExperimentalVersionOverloading::class)
 
-class C {
-    fun <A> foo(
-        a: Int = 1,
-        @IntroducedAt("1") b: A? = null,
-        @IntroducedAt("2") c: Boolean = true,
-    ) = "$a/$b/$c"
+class GenericConstructor<T>(
+    val value: T,
+    @IntroducedAt("1") val fallback: T = value,
+)
 
-    fun <A> bar(
-        a: A,
-        @IntroducedAt("1") b: A = a,
-        @IntroducedAt("2") c: Boolean = true,
-    ) = "$a/$b/$c"
+class GenericOwner<T>(private val defaultValue: T) {
+    fun member(@IntroducedAt("1") fallback: T = defaultValue): T = fallback
+
+    fun String.extension(@IntroducedAt("1") fallback: T = defaultValue): String = "$this/$fallback"
 }
 
-fun test1() : String {
-    val c = C()
-    val m1 = C::class.java.getMethod("foo", Int::class.java)
-    val m2 = C::class.java.getMethod("foo", Int::class.java, Object::class.java)
+fun <K, V> genericPair(
+    key: K,
+    value: V,
+    @IntroducedAt("1") pair: Pair<K, V> = Pair(key, value),
+): String = "${pair.first}${pair.second}"
 
-    val v1 = m1.invoke(c, 10) as String
-    val v2 = m2.invoke(c, 10, null) as String
-    val v3 = c.foo(10, null, true)
+fun <T> genericLambda(
+    value: T,
+    @IntroducedAt("1") transform: (T) -> String = { it.toString() },
+): String = transform(value)
 
-    return if ((v1 == v2) && (v1 == v3)) "O" else "Err1: $v1 $v2 $v3 "
+inline fun <reified T> reifiedDefault(
+    @IntroducedAt("1") value: T? = null,
+): String = if (T::class == String::class) "String:$value" else "Other:$value"
+
+class GenericOuter<T>(private val outerDefault: T) {
+    inner class Inner(
+        val value: T,
+        @IntroducedAt("1") val fallback: T = outerDefault,
+    )
 }
 
-fun test2() : String {
-    val c = C()
-    val m1 = C::class.java.getMethod("bar", Object::class.java)
-    val m2 = C::class.java.getMethod("bar", Object::class.java, Object::class.java)
+class GenericCompanionOwner(val value: Any?, val fallback: Any?)
 
-    val v1 = m1.invoke(c, "hello") as String
-    val v2 = m2.invoke(c, "hello", "hello") as String
-    val v3 = c.bar("hello", "hello", true)
+companion fun <T> GenericCompanionOwner.create(
+    value: T,
+    @IntroducedAt("1") fallback: T = value,
+): GenericCompanionOwner = GenericCompanionOwner(value, fallback)
 
-    return if ((v1 == v2) && (v1 == v3)) "K" else " Err2: $v1 $v2 $v3"
+private var defaultEvaluationCount = 0
+
+private fun nextDefaultValue(): Int {
+    defaultEvaluationCount += 1
+    return defaultEvaluationCount
 }
 
-fun box() = test1() + test2()
+fun sideEffectDefault(@IntroducedAt("1") value: Int = nextDefaultValue()): Int = value
+
+fun box(): String {
+    val genericConstructor = GenericConstructor("O")
+    if (genericConstructor.value != "O" || genericConstructor.fallback != "O") return "fail1"
+
+    val genericOwner = GenericOwner("default")
+    if (genericOwner.member() != "default") return "fail2"
+    if (with(genericOwner) { "receiver".extension() } != "receiver/default") return "fail3"
+
+    if (genericPair("O", "K") != "OK") return "fail5"
+    if (genericLambda("OK") != "OK") return "fail6"
+    if (reifiedDefault<String>() != "String:null") return "fail7"
+
+    val genericInner = GenericOuter("outer").Inner("inner")
+    if (genericInner.value != "inner" || genericInner.fallback != "outer") return "fail8"
+
+    val genericCompanion = GenericCompanionOwner.create("OK")
+    if (genericCompanion.value != "OK" || genericCompanion.fallback != "OK") return "fail9"
+
+    if (sideEffectDefault() != 1 || defaultEvaluationCount != 1) return "fail10"
+    if (sideEffectDefault(42) != 42 || defaultEvaluationCount != 1) return "fail11"
+
+    return "OK"
+}

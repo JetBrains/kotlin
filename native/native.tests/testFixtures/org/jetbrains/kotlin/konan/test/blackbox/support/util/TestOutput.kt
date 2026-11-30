@@ -7,35 +7,32 @@ package org.jetbrains.kotlin.konan.test.blackbox.support.util
 
 import jetbrains.buildServer.messages.serviceMessages.*
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestName
+import org.jetbrains.kotlin.test.report.TestReport
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertTrue
 import java.text.ParseException
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.TCTestReportParseState as State
 
-class TestReport(
-    val passedTests: Collection<TestName>,
-    val failedTests: Collection<TestName>,
-    val ignoredTests: Collection<TestName>
-) {
-    fun isEmpty(): Boolean = passedTests.isEmpty() && failedTests.isEmpty() && ignoredTests.isEmpty()
-
-    override fun toString(): String = """
-        TestReport:
-         * Passed:  $passedTests
-         * Failed:  $failedTests
-         * Ignored: $ignoredTests
-    """.trimIndent()
-}
-
 interface TestOutputFilter {
     fun filter(testOutput: String): FilteredOutput
 
-    data class FilteredOutput(val filteredOutput: String, val testReport: TestReport?)
+    data class FilteredOutput(
+        val filteredOutput: String,
+        val testReport: TCTestReport?,
+    )
 
     companion object {
         val NO_FILTERING = object : TestOutputFilter {
             override fun filter(testOutput: String) = FilteredOutput(testOutput, null)
         }
     }
+}
+
+/** [tests] holds sets, so a name reported twice (e.g. after a process relaunch) collapses there; the count does not. */
+data class TCTestReport(
+    val tests: TestReport<TestName>,
+    val reportedOutcomeCount: Int,
+) {
+    override fun toString(): String = tests.toString()
 }
 
 /**
@@ -47,7 +44,7 @@ interface TestOutputFilter {
  *   ##teamcity[testIgnored name='two']
  *   ##teamcity[testSuiteFinished name='sample.test.SampleTestKt']
  */
-internal object TCTestOutputFilter : TestOutputFilter {
+object TCTestOutputFilter : TestOutputFilter {
     override fun filter(testOutput: String): TestOutputFilter.FilteredOutput {
         val callback = TCTestMessageParserCallback()
         ServiceMessagesParser().parse(testOutput, callback)
@@ -68,9 +65,25 @@ internal object TCTestOutputFilter : TestOutputFilter {
 
         return TestOutputFilter.FilteredOutput(
             filteredOutput = callback.nonTestOutput.toString(),
-            testReport = TestReport(callback.passedTests, callback.failedTests, callback.ignoredTests)
+            testReport = TCTestReport(
+                tests = TestReport(
+                    callback.passedTests.toSet(),
+                    callback.failedTests.toSet(),
+                    callback.ignoredTests.toSet(),
+                ),
+                reportedOutcomeCount = with(callback) { passedTests.size + failedTests.size + ignoredTests.size },
+            ),
         )
     }
+}
+
+internal object LLDBTestOutputFilter : TestOutputFilter {
+    override fun filter(testOutput: String): TestOutputFilter.FilteredOutput =
+        TestOutputFilter.FilteredOutput(
+            filteredOutput = LLDBSessionSpec.replaceUnstableIds(testOutput),
+            testReport = null
+        )
+
 }
 
 private class TCTestMessageParserCallback : ServiceMessageParserCallback {
@@ -109,9 +122,16 @@ private class TCTestMessageParserCallback : ServiceMessageParserCallback {
         }
 
         state = when (message) {
-            is TestSuiteStarted -> when (state) {
+            is TestSuiteStarted -> when (val state = state) {
                 is State.Begin,
                 is State.TestSuiteFinished -> State.TestSuiteStarted(message.suiteName)
+                is State.TestStarted -> {
+                    // For example, when xcodebuild runs XCTest tests, it restarts the crashed test processes automatically.
+                    // In this case, the log has `testStarted` (before restart) followed by `testSuiteStarted` (after restart).
+                    // The test hasn't finished normally => consider it failed.
+                    failedTests += state.testName
+                    State.TestSuiteStarted(message.suiteName)
+                }
                 else -> unexpectedMessage()
             }
             is TestSuiteFinished -> when (state) {

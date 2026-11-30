@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.incapt.IncrementalBinaryIsolatingProcessor
 import org.jetbrains.kotlin.gradle.incapt.IncrementalProcessor
 import org.jetbrains.kotlin.gradle.incapt.IncrementalProcessorReferencingClasspath
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.DisabledOnOs
 import org.junit.jupiter.api.condition.OS
@@ -24,7 +25,7 @@ import kotlin.io.path.*
 import kotlin.test.assertEquals
 
 @DisplayName("Kapt incremental tests with isolating apt")
-open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
+class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
     override val defaultBuildOptions = super.defaultBuildOptions.copy(
         incremental = true,
         kaptOptions = super.defaultBuildOptions.kaptOptions!!.copy(
@@ -47,6 +48,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("Incremental changes")
     @GradleTest
     fun testIncrementalChanges(gradleVersion: GradleVersion) {
@@ -57,8 +59,8 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
             build("assemble") {
                 assertEquals(
                     setOf(
-                        "$KAPT3_STUBS_PATH/bar/UseBKt.java",
-                        "$KAPT3_STUBS_PATH/error/NonExistentClass.java"
+                        "$KAPT_STUBS_PATH/bar/UseBKt.java",
+                        "$KAPT_STUBS_PATH/error/NonExistentClass.java"
                     )
                         .map { projectPath.resolve(it).toRealPath().toString() }
                         .toSet(),
@@ -73,9 +75,9 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
             build("assemble") {
                 assertEquals(
                     setOf(
-                        "$KAPT3_STUBS_PATH/bar/B.java",
-                        "$KAPT3_STUBS_PATH/bar/UseBKt.java",
-                        "$KAPT3_STUBS_PATH/error/NonExistentClass.java",
+                        "$KAPT_STUBS_PATH/bar/B.java",
+                        "$KAPT_STUBS_PATH/bar/UseBKt.java",
+                        "$KAPT_STUBS_PATH/error/NonExistentClass.java",
                     )
                         .map { projectPath.resolve(it).toRealPath().toString() }
                         .toSet(),
@@ -85,6 +87,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("On changing annotation processor classpath")
     @GradleTest
     fun testChangingAnnotationProcessorClasspath(gradleVersion: GradleVersion) {
@@ -106,6 +109,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("On unchanged annotation processor classpath, but processor itself is updated")
     @GradleTest
     fun testUnchangedAnnotationProcessorClasspathButContentChanged(gradleVersion: GradleVersion) {
@@ -138,6 +142,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("Runs non-incrementally on unrecognized inputs")
     @GradleTest
     fun testNonIncrementalWithUnrecognizedInputs(gradleVersion: GradleVersion) {
@@ -148,7 +153,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
     
                     tasks.whenTaskAdded {
                         if (it.name == "kaptKotlin") {
-                          it.getInputs().files("${additionalInputs.invariantSeparatorsPathString}")
+                          it.getInputs().files("${additionalInputs.relativeTo(projectPath).invariantSeparatorsPathString}")
                         }
                     }
                     """.trimIndent()
@@ -163,6 +168,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("KT-33617: sources in compile classpath jars")
     @JdkVersions(versions = [JavaVersion.VERSION_17])
     @GradleWithJdkTest
@@ -205,6 +211,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("KT-42182: generated sources are updated on classpath changes")
     @GradleTest
     fun testGeneratedSourcesImpactedByClasspathChanges(gradleVersion: GradleVersion) {
@@ -259,18 +266,18 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
             )
 
             val annotatedKotlinStubs = listOf(
-                "$KAPT3_STUBS_PATH/foo/A.java",
-                "$KAPT3_STUBS_PATH/bar/B.java",
-                "$KAPT3_STUBS_PATH/bar/UseBKt.java",
-                "$KAPT3_STUBS_PATH/baz/UtilKt.java",
-                "$KAPT3_STUBS_PATH/baz/UtilKt.java",
-                "$KAPT3_STUBS_PATH/jvmName/Math.java",
-                "$KAPT3_STUBS_PATH/error/NonExistentClass.java"
+                "$KAPT_STUBS_PATH/foo/A.java",
+                "$KAPT_STUBS_PATH/bar/B.java",
+                "$KAPT_STUBS_PATH/bar/UseBKt.java",
+                "$KAPT_STUBS_PATH/baz/UtilKt.java",
+                "$KAPT_STUBS_PATH/baz/UtilKt.java",
+                "$KAPT_STUBS_PATH/jvmName/Math.java",
+                "$KAPT_STUBS_PATH/error/NonExistentClass.java"
             )
 
             val allKotlinStubs = annotatedKotlinStubs + listOf(
-                "$KAPT3_STUBS_PATH/delegate/Delegate.java",
-                "$KAPT3_STUBS_PATH/delegate/Usage.java"
+                "$KAPT_STUBS_PATH/delegate/Delegate.java",
+                "$KAPT_STUBS_PATH/delegate/Usage.java"
             )
 
             build("clean", "assemble") {
@@ -295,6 +302,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalWithParceler")
     @DisplayName("KT-34340: origins in classpath")
     @GradleAndroidTest
     @DisabledOnOs(OS.WINDOWS, disabledReason = "https://youtrack.jetbrains.com/issue/KTI-405")
@@ -309,16 +317,9 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
             buildOptions = defaultBuildOptions.copy(androidVersion = agpVersion),
             buildJdk = providedJdk.location
         ) {
-            // Remove the once minimal supported AGP version will be 8.1.0: https://issuetracker.google.com/issues/260059413
-            gradleProperties.appendText(
-                """
-                |kotlin.jvm.target.validation.mode=warning
-                """.trimMargin()
-            )
-
             build(
                 "clean",
-                ":mylibrary:assembleDebug",
+                ":mylibrary:assembleDebug"
             )
 
             subProject("baseLibrary")
@@ -331,7 +332,6 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
             build(":mylibrary:assembleDebug") {
                 assertEquals(
                     listOf(
-                        "baseLibrary/build/tmp/kapt3/stubs/debug/error/NonExistentClass.java",
                         "mylibrary/src/main/java/com/example/lib/ExampleParcel.java",
                         "baseLibrary/src/main/java/com/example/lib2/basemodule/BaseClassParcel.java",
                     ).map { projectPath.resolve(it).toRealPath().toString() }.toSet(),
@@ -345,6 +345,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
      * Make sure that changes to classpath can cause types to be reprocessed (i.e types in generated .class files that contain annotations
      * claimed by annotation processors).
      */
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("Changed types causing incremental compilation")
     @GradleTest
     fun testClasspathChangesCauseTypesToBeReprocessed(gradleVersion: GradleVersion) {
@@ -436,6 +437,7 @@ open class KaptIncrementalWithIsolatingApt : KaptIncrementalIT() {
         }
     }
 
+    @TestMetadata("kaptIncrementalCompilationProject")
     @DisplayName("KT-41456: detect missing kotlin compilation output")
     @GradleTest
     @DisabledOnOs(OS.WINDOWS, disabledReason = "https://youtrack.jetbrains.com/issue/KTI-405")
@@ -478,7 +480,6 @@ fun TestProject.setupIncrementalAptProject(
     setupIncrementalAptProject(procType to procClass, buildFile = buildFile)
 }
 
-@OptIn(ExperimentalPathApi::class)
 fun TestProject.setupIncrementalAptProject(
     vararg processors: Pair<String, Class<*>>,
     buildFile: Path = buildGradle
@@ -488,15 +489,15 @@ fun TestProject.setupIncrementalAptProject(
 
     val updatedContent = content.replace(
         Regex("^\\s*kapt\\s\"org\\.jetbrains\\.kotlin.*$", RegexOption.MULTILINE),
-        "    kapt files(\"${processorPath.invariantSeparatorsPath}\")"
+        "    kapt files(\"${processorPath.relativeTo(buildFile.parent).invariantSeparatorsPathString}\")"
     )
     buildFile.writeText(updatedContent)
 }
 
 fun TestProject.generateProcessor(
-    vararg processors: Pair<String, Class<*>>
-): File {
-    val processorPath = projectPath.resolve("incrementalProcessor.jar").toFile()
+    vararg processors: Pair<String, Class<*>>,
+): Path {
+    val processorPath = projectPath.resolve("incrementalProcessor.jar")
 
     ZipOutputStream(processorPath.outputStream()).use {
         for ((_, procClass) in processors) {

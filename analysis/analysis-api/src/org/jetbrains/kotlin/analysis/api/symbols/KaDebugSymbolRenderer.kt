@@ -6,27 +6,27 @@
 package org.jetbrains.kotlin.analysis.api.symbols
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiPackage
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.analysis.api.*
 import org.jetbrains.kotlin.analysis.api.annotations.*
 import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
+import org.jetbrains.kotlin.analysis.api.components.dispatchReceiverType
 import org.jetbrains.kotlin.analysis.api.contracts.description.Context
 import org.jetbrains.kotlin.analysis.api.contracts.description.KaContractEffectDeclaration
 import org.jetbrains.kotlin.analysis.api.contracts.description.renderKaContractEffectDeclaration
+import org.jetbrains.kotlin.analysis.api.javaInterop.containingJvmClassName
+import org.jetbrains.kotlin.analysis.api.javaInterop.javaMethodName
 import org.jetbrains.kotlin.analysis.api.projectStructure.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.analysis.api.utils.getApiKClassOf
+import org.jetbrains.kotlin.analysis.api.visibility.isPublicApi
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.analysis.utils.printer.prettyPrint
 import org.jetbrains.kotlin.descriptors.Visibility
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.SpecialNames
+import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.renderer.render
-import org.jetbrains.kotlin.resolve.deprecation.DeprecationInfo
 import org.jetbrains.kotlin.types.Variance
 import java.lang.reflect.InvocationTargetException
 import kotlin.reflect.KClass
@@ -47,24 +47,29 @@ public class KaDebugRenderer(
     public val renderIsPublicApi: Boolean = false,
 ) {
 
-    public fun render(analysisSession: KaSession, symbol: KaSymbol): String = prettyPrint {
-        analysisSession.renderSymbol(symbol, this, linkedSetOf())
+    context(session: KaSession)
+    public fun render(symbol: KaSymbol): String = prettyPrint {
+        renderSymbol(symbol, this, linkedSetOf())
     }
 
-    public fun renderAnnotationApplication(analysisSession: KaSession, application: KaAnnotation): String = prettyPrint {
-        analysisSession.renderAnnotationApplication(application, this, linkedSetOf())
+    context(session: KaSession)
+    public fun renderAnnotationApplication(application: KaAnnotation): String = prettyPrint {
+        renderAnnotationApplication(application, this, linkedSetOf())
     }
 
-    public fun renderType(analysisSession: KaSession, type: KaType): String = prettyPrint {
-        analysisSession.renderType(type, this, linkedSetOf())
+    context(session: KaSession)
+    public fun renderType(type: KaType): String = prettyPrint {
+        renderType(type, this, linkedSetOf())
     }
 
     @TestOnly
-    public fun renderForSubstitutionOverrideUnwrappingTest(analysisSession: KaSession, symbol: KaSymbol): String = prettyPrint {
-        analysisSession.renderForSubstitutionOverrideUnwrappingTest(symbol, this, linkedSetOf())
+    context(session: KaSession)
+    public fun renderForSubstitutionOverrideUnwrappingTest(symbol: KaSymbol): String = prettyPrint {
+        renderForSubstitutionOverrideUnwrappingTest(symbol, this, linkedSetOf())
     }
 
-    private fun KaSession.renderSymbol(symbol: KaSymbol, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
+    context(session: KaSession)
+    private fun renderSymbol(symbol: KaSymbol, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
         currentSymbolStack += symbol
         try {
             renderSymbolInternals(symbol, printer, currentSymbolStack)
@@ -90,18 +95,17 @@ public class KaDebugRenderer(
                 renderComputedValue("getContainingModule", printer, currentSymbolStack) { symbol.containingModule }
 
                 if (symbol is KaClassSymbol) {
-                    renderComputedValue("annotationApplicableTargets", printer, currentSymbolStack) { symbol.annotationApplicableTargets }
+                    renderComputedValue("applicableAnnotationTargets", printer, currentSymbolStack) { symbol.applicableAnnotationTargets }
                 }
 
-                renderComputedValue("deprecationStatus", printer, currentSymbolStack) { symbol.deprecationStatus }
+                renderComputedValue("deprecation", printer, currentSymbolStack) { symbol.deprecation }
 
                 if (symbol is KaNamedFunctionSymbol) {
                     renderComputedValue("returnValueStatus", printer, currentSymbolStack) { symbol.returnValueStatus }
                 }
 
-                if (symbol is KaPropertySymbol) {
-                    renderComputedValue("javaGetterName", printer, currentSymbolStack) { symbol.javaGetterName }
-                    renderComputedValue("javaSetterName", printer, currentSymbolStack) { symbol.javaSetterName }
+                if (symbol is KaFunctionSymbol) {
+                    renderComputedValue("javaMethodName", printer, currentSymbolStack) { symbol.javaMethodName }
                 }
 
                 if (symbol is KaKotlinPropertySymbol) {
@@ -112,7 +116,7 @@ public class KaDebugRenderer(
 
                 if (renderIsPublicApi) {
                     if (symbol is KaDeclarationSymbol) {
-                        renderComputedValue("isPublicApi", printer, currentSymbolStack) { isPublicApi(symbol) }
+                        renderComputedValue("isPublicApi", printer, currentSymbolStack) { symbol.isPublicApi }
                     }
                 }
             }
@@ -121,7 +125,8 @@ public class KaDebugRenderer(
         }
     }
 
-    private fun KaSession.renderForSubstitutionOverrideUnwrappingTest(
+    context(session: KaSession)
+    private fun renderForSubstitutionOverrideUnwrappingTest(
         symbol: KaSymbol,
         printer: PrettyPrinter,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
@@ -132,17 +137,18 @@ public class KaDebugRenderer(
 
         withIndent {
             appendLine()
-            renderProperty(KaCallableSymbol::callableId, printer, renderSymbolsFully = false, currentSymbolStack, symbol)
+            renderProperty(KaCallableSymbol::callableId, printer, currentSymbolStack, symbol)
             if (symbol is KaNamedSymbol) {
                 appendLine()
-                renderProperty(KaNamedSymbol::name, printer, renderSymbolsFully = false, currentSymbolStack, symbol)
+                renderProperty(KaNamedSymbol::name, printer, currentSymbolStack, symbol)
             }
             appendLine()
-            renderProperty(KaCallableSymbol::origin, printer, renderSymbolsFully = false, currentSymbolStack, symbol)
+            renderProperty(KaCallableSymbol::origin, printer, currentSymbolStack, symbol)
         }
     }
 
-    private fun KaSession.renderComputedValue(
+    context(session: KaSession)
+    private fun renderComputedValue(
         name: String,
         printer: PrettyPrinter,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
@@ -158,36 +164,37 @@ public class KaDebugRenderer(
             return
         }
 
-        renderValue(value, printer, renderSymbolsFully = false, currentSymbolStack)
+        renderValue(value, printer, currentSymbolStack)
     }
 
-    private fun KaSession.renderProperty(
+    context(session: KaSession)
+    private fun renderProperty(
         property: KProperty<*>,
         printer: PrettyPrinter,
-        renderSymbolsFully: Boolean,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
         vararg args: Any,
     ) {
         printer.append(property.name).append(": ")
-        renderFunctionCall(property.getter, printer, renderSymbolsFully, currentSymbolStack, args)
+        renderFunctionCall(property.getter, printer, currentSymbolStack, args)
     }
 
-    private fun KaSession.renderFunctionCall(
+    context(session: KaSession)
+    private fun renderFunctionCall(
         function: KFunction<*>,
         printer: PrettyPrinter,
-        renderSymbolsFully: Boolean,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
         args: Array<out Any>,
     ) {
         try {
             function.isAccessible = true
-            renderValue(function.call(*args), printer, renderSymbolsFully, currentSymbolStack)
+            renderValue(function.call(*args), printer, currentSymbolStack)
         } catch (e: InvocationTargetException) {
             printer.append("Could not render due to ").appendLine(e.cause.toString())
         }
     }
 
-    private fun KaSession.renderSymbolInternals(symbol: KaSymbol, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
+    context(session: KaSession)
+    private fun renderSymbolInternals(symbol: KaSymbol, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
         renderFrontendIndependentKClassNameOf(symbol, printer)
         val apiClass = getApiKClassOf(symbol)
         printer.withIndent {
@@ -197,8 +204,7 @@ public class KaDebugRenderer(
                 .sortedBy { it.name }
             appendLine()
             printCollectionIfNotEmpty(members, separator = "\n") { member ->
-                val renderSymbolsFully = member.name == KaValueParameterSymbol::generatedPrimaryConstructorProperty.name
-                renderProperty(member, printer, renderSymbolsFully, currentSymbolStack, symbol)
+                renderProperty(member, printer, currentSymbolStack, symbol)
             }
         }
     }
@@ -208,10 +214,10 @@ public class KaDebugRenderer(
         printer.append(apiClass.simpleName).append(':')
     }
 
-    private fun KaSession.renderList(
+    context(session: KaSession)
+    private fun renderList(
         values: List<*>,
         printer: PrettyPrinter,
-        renderSymbolsFully: Boolean,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
     ) {
         if (values.isEmpty()) {
@@ -220,26 +226,26 @@ public class KaDebugRenderer(
         }
 
         printer.withIndentInSquareBrackets {
-            printCollection(values, separator = "\n") { renderValue(it, printer, renderSymbolsFully, currentSymbolStack) }
+            printCollection(values, separator = "\n") { renderValue(it, printer, currentSymbolStack) }
         }
     }
 
-    private fun KaSession.renderSymbolTag(
+    context(session: KaSession)
+    private fun renderSymbolTag(
         symbol: KaSymbol,
         printer: PrettyPrinter,
-        renderSymbolsFully: Boolean,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
     ) {
         fun renderId(id: Any?, symbol: KaSymbol) {
             if (id != null) {
-                renderValue(id, printer, renderSymbolsFully, currentSymbolStack)
+                renderValue(id, printer, currentSymbolStack)
             } else {
                 val outerName = symbol.name ?: SpecialNames.NO_NAME_PROVIDED
                 printer.append("<local>/" + outerName.asString())
             }
         }
 
-        if (symbol !in currentSymbolStack && (renderSymbolsFully || symbol is KaBackingFieldSymbol || symbol is KaPropertyAccessorSymbol || symbol is KaParameterSymbol || symbol is KaTypeParameterSymbol)) {
+        if (symbol !in currentSymbolStack && (symbol is KaBackingFieldSymbol || symbol is KaPropertyAccessorSymbol || symbol is KaParameterSymbol || symbol is KaTypeParameterSymbol)) {
             renderSymbol(symbol, printer, currentSymbolStack)
             return
         }
@@ -250,8 +256,8 @@ public class KaDebugRenderer(
             when (symbol) {
                 is KaClassLikeSymbol -> renderId(symbol.classId, symbol)
                 is KaCallableSymbol -> renderId(symbol.callableId, symbol)
-                is KaNamedSymbol -> renderValue(symbol.name, printer, renderSymbolsFully = false, currentSymbolStack)
-                is KaFileSymbol -> renderValue((symbol.psi as KtFile).name, printer, renderSymbolsFully = false, currentSymbolStack)
+                is KaNamedSymbol -> renderValue(symbol.name, printer, currentSymbolStack)
+                is KaFileSymbol -> renderValue((symbol.psi as KtFile).name, printer, currentSymbolStack)
                 else -> error("Unsupported symbol ${symbol::class}")
             }
             append(")")
@@ -262,16 +268,18 @@ public class KaDebugRenderer(
         printer.append(KaAnnotationValueRenderer.render(value))
     }
 
-    private fun KaSession.renderNamedConstantValue(
+    context(session: KaSession)
+    private fun renderNamedConstantValue(
         value: KaNamedAnnotationValue,
         printer: PrettyPrinter,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
     ) {
         printer.append(value.name.render()).append(" = ")
-        renderValue(value.expression, printer, renderSymbolsFully = false, currentSymbolStack)
+        renderValue(value.expression, printer, currentSymbolStack)
     }
 
-    private fun KaSession.renderType(type: KaType, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
+    context(session: KaSession)
+    private fun renderType(type: KaType, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
         val typeToRender = if (renderExpandedTypes) type.fullyExpandedType else type
 
         renderFrontendIndependentKClassNameOf(typeToRender, printer)
@@ -289,7 +297,7 @@ public class KaDebugRenderer(
                 if (typeToRender is KaClassType) {
                     appendLine()
                     append("typeArguments: ")
-                    renderList(typeToRender.typeArguments, printer, renderSymbolsFully = false, currentSymbolStack)
+                    renderList(typeToRender.typeArguments, printer, currentSymbolStack)
                 }
 
                 appendLine()
@@ -302,7 +310,8 @@ public class KaDebugRenderer(
         }
     }
 
-    private fun KaSession.renderByPropertyNames(value: Any, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
+    context(session: KaSession)
+    private fun renderByPropertyNames(value: Any, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
         val members = value::class.members
             .asSequence()
             .filter { it.name !in ignoredPropertyNames }
@@ -313,23 +322,24 @@ public class KaDebugRenderer(
             .toList()
 
         printer.printCollectionIfNotEmpty(members, separator = "\n") { member ->
-            renderProperty(member, printer, renderSymbolsFully = false, currentSymbolStack, value)
+            renderProperty(member, printer, currentSymbolStack, value)
         }
     }
 
-    private fun KaSession.renderAnnotationApplication(
+    context(session: KaSession)
+    private fun renderAnnotationApplication(
         call: KaAnnotation,
         printer: PrettyPrinter,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
     ) {
         with(printer) {
-            renderValue(call.classId, printer, renderSymbolsFully = false, currentSymbolStack)
+            renderValue(call.classId, printer, currentSymbolStack)
             append('(')
             call.arguments.sortedBy { it.name }.forEachIndexed { index, value ->
                 if (index > 0) {
                     append(", ")
                 }
-                renderValue(value, printer, renderSymbolsFully = false, currentSymbolStack)
+                renderValue(value, printer, currentSymbolStack)
             }
             append(')')
 
@@ -339,39 +349,39 @@ public class KaDebugRenderer(
                     if (call.psi?.containingKtFile?.isCompiled == true) {
                         null
                     } else call.psi
-                renderValue(psi?.javaClass?.simpleName, printer, renderSymbolsFully = false, currentSymbolStack)
+                renderValue(psi?.javaClass?.simpleName, printer, currentSymbolStack)
             }
         }
     }
 
-    private fun renderDeprecationInfo(info: DeprecationInfo, printer: PrettyPrinter) {
+    private fun renderKaDeprecation(deprecation: KaDeprecation, printer: PrettyPrinter) {
         with(printer) {
-            append("DeprecationInfo(")
-            append("deprecationLevel=${info.deprecationLevel}, ")
-            append("propagatesToOverrides=${info.propagatesToOverrides}, ")
-            append("message=${info.message}")
+            append("KaDeprecation(")
+            append("level=${deprecation.level}, ")
+            append("isPropagatedToOverrides=${deprecation.isPropagatedToOverrides}")
             append(")")
         }
     }
 
-    private fun KaSession.renderValue(
+    context(session: KaSession)
+    private fun renderValue(
         value: Any?,
         printer: PrettyPrinter,
-        renderSymbolsFully: Boolean,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
     ) {
         when (value) {
             // Symbol-related values
-            is KaSymbol -> renderSymbolTag(value, printer, renderSymbolsFully, currentSymbolStack)
+            is KaSymbol -> renderSymbolTag(value, printer, currentSymbolStack)
             is KaType -> renderType(value, printer, currentSymbolStack)
             is KaTypeProjection -> renderTypeProjection(value, printer, currentSymbolStack)
             is KaClassTypeQualifier -> renderRegularValue(value, printer, currentSymbolStack)
             is KaAnnotationValue -> renderAnnotationValue(value, printer)
-            is KaContractEffectDeclaration -> Context(this@renderValue, printer, this@KaDebugRenderer)
+            is KaContractEffectDeclaration -> Context(session, printer, this@KaDebugRenderer)
                 .renderKaContractEffectDeclaration(value, endWithNewLine = false)
             is KaNamedAnnotationValue -> renderNamedConstantValue(value, printer, currentSymbolStack)
             is KaInitializerValue -> renderKaInitializerValue(value, printer)
             is KaContextReceiver -> renderRegularValue(value, printer, currentSymbolStack)
+            is KaFunctionValueParameter -> renderRegularValue(value, printer, currentSymbolStack)
             is KaAnnotation -> renderAnnotationApplication(value, printer, currentSymbolStack)
             is KaAnnotationList -> renderAnnotationsList(value, printer, currentSymbolStack)
             is KaModule -> renderModule(value, printer)
@@ -379,7 +389,7 @@ public class KaDebugRenderer(
             is Name -> printer.append(value.asString())
             is FqName -> printer.append(value.asString())
             is ClassId -> printer.append(value.asString())
-            is DeprecationInfo -> renderDeprecationInfo(value, printer)
+            is KaDeprecation -> renderKaDeprecation(value, printer)
             is Visibility -> printer.append(value::class.java.simpleName)
             // Unsigned integers
             is UByte -> printer.append(value.toString())
@@ -388,12 +398,21 @@ public class KaDebugRenderer(
             is ULong -> printer.append(value.toString())
             // Java values
             is Enum<*> -> printer.append(value.name)
-            is List<*> -> renderList(value, printer, renderSymbolsFully = false, currentSymbolStack)
+            is List<*> -> renderList(value, printer, currentSymbolStack)
+            is PsiPackage -> {
+                // They are provided by the platform and could be anonymous
+                printer.append("PsiPackage(")
+                printer.append(value.qualifiedName)
+                printer.append(')')
+            }
+
+            is PsiElement -> printer.append(value::class.java.simpleName)
             else -> printer.append(value.toString())
         }
     }
 
-    private fun KaSession.renderTypeProjection(
+    context(session: KaSession)
+    private fun renderTypeProjection(
         value: KaTypeProjection,
         printer: PrettyPrinter,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
@@ -409,7 +428,8 @@ public class KaDebugRenderer(
         }
     }
 
-    private fun KaSession.renderRegularValue(
+    context(session: KaSession)
+    private fun renderRegularValue(
         value: Any,
         printer: PrettyPrinter,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
@@ -473,12 +493,13 @@ public class KaDebugRenderer(
         append(')')
     }
 
-    private fun KaSession.renderAnnotationsList(
+    context(session: KaSession)
+    private fun renderAnnotationsList(
         value: KaAnnotationList,
         printer: PrettyPrinter,
         currentSymbolStack: LinkedHashSet<KaSymbol>,
     ) {
-        renderList(value, printer, renderSymbolsFully = false, currentSymbolStack)
+        renderList(value, printer, currentSymbolStack)
     }
 
     private fun PsiElement.firstLineOfPsi(): String {
@@ -491,19 +512,10 @@ public class KaDebugRenderer(
     @KaNonPublicApi
     public companion object {
         private val ignoredPropertyNames = setOf(
-            "psi",
             "token",
-            "builder",
+            "analysisSession",
             "coneType",
             "analysisContext",
-            "fe10Type",
-
-            // These properties are made obsolete by their counterparts without `*IfNonLocal` (e.g. `classId`), which contain the same
-            // values.
-            "classIdIfNonLocal",
-            "containingClassIdIfNonLocal",
-            "callableIdIfNonLocal",
         )
     }
 }
-

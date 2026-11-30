@@ -20,7 +20,7 @@ public enum Enum: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Sw
             return Enum_i_get(self.__externalRCRef())
         }
         set {
-            return Enum_i_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue)
+            return { Enum_i_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
         }
     }
     public var rawValue: Swift.Int32 {
@@ -48,16 +48,16 @@ public enum Enum: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterable, Sw
         self = Enum.allCases[Int(rawValue)]
     }
     public init(
-        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer!,
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
-        switch __externalRCRefUnsafe {
-        case Enum_a(): self = .a
-        case Enum_b(): self = .b
+        switch __root___Enum_ordinal(__externalRCRefUnsafe) {
+        case 0: self = .a
+        case 1: self = .b
         default: fatalError()
         }
     }
-    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer! {
+    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
         case .a: Enum_a()
         case .b: Enum_b()
@@ -109,17 +109,17 @@ public enum EnumSimple: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseIterab
         self = EnumSimple.allCases[Int(rawValue)]
     }
     public init(
-        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer!,
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
-        switch __externalRCRefUnsafe {
-        case EnumSimple_FIRST(): self = .FIRST
-        case EnumSimple_SECOND(): self = .SECOND
-        case EnumSimple_LAST(): self = .LAST
+        switch __root___EnumSimple_ordinal(__externalRCRefUnsafe) {
+        case 0: self = .FIRST
+        case 1: self = .SECOND
+        case 2: self = .LAST
         default: fatalError()
         }
     }
-    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer! {
+    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
         case .FIRST: EnumSimple_FIRST()
         case .SECOND: EnumSimple_SECOND()
@@ -174,17 +174,17 @@ public enum EnumWithAbstractMembers: KotlinRuntimeSupport._KotlinBridgeable, Swi
         self = EnumWithAbstractMembers.allCases[Int(rawValue)]
     }
     public init(
-        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer!,
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
-        switch __externalRCRefUnsafe {
-        case EnumWithAbstractMembers_YELLOW(): self = .YELLOW
-        case EnumWithAbstractMembers_SKY(): self = .SKY
-        case EnumWithAbstractMembers_MAGENTA(): self = .MAGENTA
+        switch __root___EnumWithAbstractMembers_ordinal(__externalRCRefUnsafe) {
+        case 0: self = .YELLOW
+        case 1: self = .SKY
+        case 2: self = .MAGENTA
         default: fatalError()
         }
     }
-    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer! {
+    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
         case .YELLOW: EnumWithAbstractMembers_YELLOW()
         case .SKY: EnumWithAbstractMembers_SKY()
@@ -244,16 +244,16 @@ public enum EnumWithMembers: KotlinRuntimeSupport._KotlinBridgeable, Swift.CaseI
         self = EnumWithMembers.allCases[Int(rawValue)]
     }
     public init(
-        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer!,
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions
     ) {
-        switch __externalRCRefUnsafe {
-        case EnumWithMembers_NORTH(): self = .NORTH
-        case EnumWithMembers_SOUTH(): self = .SOUTH
+        switch __root___EnumWithMembers_ordinal(__externalRCRefUnsafe) {
+        case 0: self = .NORTH
+        case 1: self = .SOUTH
         default: fatalError()
         }
     }
-    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer! {
+    public func __externalRCRef() -> Swift.UnsafeMutableRawPointer {
         return switch self {
         case .NORTH: EnumWithMembers_NORTH()
         case .SOUTH: EnumWithMembers_SOUTH()
@@ -268,6 +268,9 @@ public func enumId(
     e: ExportedKotlinPackages.kotlin.Enum
 ) -> ExportedKotlinPackages.kotlin.Enum {
     return ExportedKotlinPackages.kotlin.Enum.__createClassWrapper(externalRCRef: __root___enumId__TypesOfArguments__ExportedKotlinPackages_kotlin_Enum__(e.__externalRCRef()))
+}
+public func ewamEntries() -> any ExportedKotlinPackages.kotlin.enums.EnumEntries {
+    return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___ewamEntries(), conformsTo: ExportedKotlinPackages.kotlin.enums.EnumEntries.Type.self) as! any ExportedKotlinPackages.kotlin.enums.EnumEntries
 }
 public func ewamValues() -> ExportedKotlinPackages.kotlin.Array {
     return ExportedKotlinPackages.kotlin.Array.__createClassWrapper(externalRCRef: __root___ewamValues())

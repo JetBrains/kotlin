@@ -18,7 +18,7 @@ suspend fun box() {
     hasLocal()
 }
 
-// EXPECTATIONS JVM_IR +USE_INLINE_SCOPES_NUMBERS
+// EXPECTATIONS JVM +USE_INLINE_SCOPES_NUMBERS
 // test.kt:10 box: $completion:kotlin.coroutines.Continuation=Generated_Box_MainKt$main$1
 // test.kt:12 box: $completion:kotlin.coroutines.Continuation=Generated_Box_MainKt$main$1, $continuation:kotlin.coroutines.Continuation=TestKt$box$1, $result:java.lang.Object=null
 // test.kt:8 h: $completion:kotlin.coroutines.Continuation=TestKt$box$1
@@ -32,7 +32,7 @@ suspend fun box() {
 // test.kt:5 box: $completion:kotlin.coroutines.Continuation=Generated_Box_MainKt$main$1, $continuation:kotlin.coroutines.Continuation=TestKt$box$1, $result:java.lang.Object=null, $i$f$hasLocal\2\18:int=0:int, x\2:int=41:int
 // test.kt:19 box: $completion:kotlin.coroutines.Continuation=Generated_Box_MainKt$main$1, $continuation:kotlin.coroutines.Continuation=TestKt$box$1, $result:java.lang.Object=null
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:10 box: $completion:kotlin.coroutines.Continuation=Generated_Box_MainKt$main$1
 // test.kt:12 box: $completion:kotlin.coroutines.Continuation=Generated_Box_MainKt$main$1, $continuation:kotlin.coroutines.Continuation=TestKt$box$1, $result:java.lang.Object=null
 // test.kt:8 h: $completion:kotlin.coroutines.Continuation=TestKt$box$1
@@ -54,3 +54,22 @@ suspend fun box() {
 // test.kt:4 doResume: x=41:number
 // test.kt:5 doResume: x=41:number, x=41:number
 // test.kt:19 doResume: x=41:number, x=41:number
+
+// EXPECTATIONS WASM_JS
+// test.kt:19 $box: $$completion:(ref $EmptyContinuation)=(ref $EmptyContinuation) (1, 1, 1, 1)
+// coroutineHelpers.kt:9 $EmptyContinuation.<get-context>: $<this>:(ref $EmptyContinuation)=(ref $EmptyContinuation) (37, 37)
+// test.kt:19 $box: $$completion:(ref $EmptyContinuation)=(ref $EmptyContinuation) (1)
+// test.kt:12 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref null $kotlin.Any)=null, $tmp:i32=0:i32, $x:i32=0:i32, $e:(ref null $kotlin.Throwable)=null (4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4)
+// test.kt:8 $h: $$completion:(ref $SuspendLambda_0)=(ref $SuspendLambda_0) (18, 18)
+// test.kt:12 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=0:i32, $x:i32=0:i32, $e:(ref null $kotlin.Throwable)=null (4, 4, 4, 4, 4)
+// test.kt:19 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=0:i32, $x:i32=0:i32, $e:(ref null $kotlin.Throwable)=null (1, 1)
+// test.kt:12 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=0:i32, $e:(ref null $kotlin.Throwable)=null (4, 4, 4, 4, 4, 4, 4, 4, 4, 4)
+// test.kt:14 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=0:i32, $e:(ref null $kotlin.Throwable)=null (4)
+// test.kt:4 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=0:i32, $e:(ref null $kotlin.Throwable)=null (12)
+// test.kt:5 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=41:i32, $e:(ref null $kotlin.Throwable)=null (11, 15, 11, 11)
+// test.kt:16 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=41:i32, $e:(ref null $kotlin.Throwable)=null (4)
+// test.kt:18 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=41:i32, $e:(ref null $kotlin.Throwable)=null (4)
+// test.kt:4 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=41:i32, $e:(ref null $kotlin.Throwable)=null (12)
+// test.kt:5 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=41:i32, $e:(ref null $kotlin.Throwable)=null (11, 15, 11, 11, 11)
+// test.kt:19 $$boxCOROUTINE$.doResume: $self:(ref $SuspendLambda_0)=(ref $SuspendLambda_0), $suspendResult:(ref $kotlin.Unit)=(ref $kotlin.Unit), $tmp:i32=1:i32, $x:i32=41:i32, $e:(ref null $kotlin.Throwable)=null (0)
+// test.kt:19 $box: $$completion:(ref $EmptyContinuation)=(ref $EmptyContinuation) (1)

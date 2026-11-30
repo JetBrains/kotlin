@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
 
 class Inv<T>
@@ -10,7 +10,7 @@ fun myExit(): Nothing = TODO()
 fun test(x: String?): Inv<String> {
     return foo {
         if (x == null) myExit()
-        <!DEBUG_INFO_SMARTCAST!>x<!>
+        x
     }
 }
 

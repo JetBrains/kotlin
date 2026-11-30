@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: +UNUSED_PARAMETER
 var y: Int = 1
 
 // No backing field!
-<!MUST_BE_INITIALIZED!>var x: Int<!>
+var x: Int
     get() = y
-    set(<!ACCESSOR_PARAMETER_NAME_SHADOWING, UNUSED_PARAMETER!>field<!>) {
+    set(field) {
         y = field
     }
 

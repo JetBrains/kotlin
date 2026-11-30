@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 //FILE:a.kt
 //KT-1580 Can't access nested class/interface from other package
 package lib

@@ -1,3 +1,4 @@
+// RUN_PIPELINE_TILL: FRONTEND
 annotation class ValueContainer
 
 abstract class AbstractStringProperty(protected var v: String) {
@@ -93,12 +94,15 @@ fun box(): String {
         StringPropertyWithPlusAndPlusAssign("O")
     )
 
-    task.valInput <!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>+=<!> "K"
-    task.varInput <!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>+=<!> "K"
+    task.valInput <!UNRESOLVED_REFERENCE!>+=<!> "K"
+    task.varInput <!UNRESOLVED_REFERENCE!>+=<!> "K"
 
-    <!VAL_REASSIGNMENT!>task.valInputWithPlus<!> += "K"
+    task.valInputWithPlus += "K"
 
     task.varInputWithPlusAndPlusAssign <!ASSIGN_OPERATOR_AMBIGUITY!>+=<!> "K"
 
     return "OK"
 }
+
+/* GENERATED_FIR_TAGS: additiveExpression, annotationDeclaration, assignment, classDeclaration, data,
+functionDeclaration, localProperty, operator, primaryConstructor, propertyDeclaration, stringLiteral, thisExpression */

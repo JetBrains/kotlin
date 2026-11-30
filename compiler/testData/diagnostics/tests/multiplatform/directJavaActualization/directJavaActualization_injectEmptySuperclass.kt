@@ -1,10 +1,10 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_KOTLIN_JVM_ANNOTATIONS
 // LANGUAGE:+DirectJavaActualization
 // MODULE: m1-common
 // FILE: common.kt
 open class InjectedEmptySuperClass()
-expect class <!IMPLICIT_JVM_ACTUALIZATION{JVM}!>Foo<!> {
+expect class Foo {
     fun foo()
 }
 

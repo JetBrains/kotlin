@@ -650,7 +650,7 @@ KtCallExpression(805,808): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(805,806): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -692,7 +692,7 @@ KtCallExpression(821,838): 'SimpleOperators()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(821,836): 'SimpleOperators'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -769,7 +769,7 @@ KtCallExpression(843,1229): 'with(A()){'
                 a += 1
                 thisProp++
                 a = a++
-        
+
                 b + 1
                 +b
                 b[1]
@@ -788,7 +788,7 @@ KtCallExpression(843,1229): 'with(A()){'
     isInBestCandidates = true
 
 KtNameReferenceExpression(843,847): 'with'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -844,7 +844,7 @@ KtNameReferenceExpression(843,847): 'with'
                 a += 1
                 thisProp++
                 a = a++
-        
+
                 b + 1
                 +b
                 b[1]
@@ -887,7 +887,7 @@ KtCallExpression(848,851): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(848,849): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -929,17 +929,20 @@ KtNameReferenceExpression(877,881): 'this'
   NO_CANDIDATES
 
 KtPrefixExpression(890,899): '+thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -949,11 +952,14 @@ KtPrefixExpression(890,899): '+thisProp'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -982,17 +988,20 @@ KtPrefixExpression(890,899): '+thisProp'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(890,891): '+'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1002,11 +1011,14 @@ KtOperationReferenceExpression(890,891): '+'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1035,7 +1047,7 @@ KtOperationReferenceExpression(890,891): '+'
     isInBestCandidates = true
 
 KtNameReferenceExpression(891,899): 'thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1053,17 +1065,20 @@ KtNameReferenceExpression(891,899): 'thisProp'
     isInBestCandidates = true
 
 KtPrefixExpression(908,910): '+a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1073,11 +1088,14 @@ KtPrefixExpression(908,910): '+a'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1106,17 +1124,20 @@ KtPrefixExpression(908,910): '+a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(908,909): '+'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1126,11 +1147,14 @@ KtOperationReferenceExpression(908,909): '+'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1159,7 +1183,7 @@ KtOperationReferenceExpression(908,909): '+'
     isInBestCandidates = true
 
 KtNameReferenceExpression(909,910): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1177,17 +1201,20 @@ KtNameReferenceExpression(909,910): 'a'
     isInBestCandidates = true
 
 KtBinaryExpression(919,931): 'thisProp + 1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1197,11 +1224,14 @@ KtBinaryExpression(919,931): 'thisProp + 1'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1246,7 +1276,7 @@ KtBinaryExpression(919,931): 'thisProp + 1'
     isInBestCandidates = true
 
 KtNameReferenceExpression(919,927): 'thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1264,17 +1294,20 @@ KtNameReferenceExpression(919,927): 'thisProp'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(928,929): '+'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1284,11 +1317,14 @@ KtOperationReferenceExpression(928,929): '+'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1336,17 +1372,20 @@ KtConstantExpression(930,931): '1'
   NO_CANDIDATES
 
 KtBinaryExpression(940,945): 'a + 1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1356,11 +1395,14 @@ KtBinaryExpression(940,945): 'a + 1'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1405,7 +1447,7 @@ KtBinaryExpression(940,945): 'a + 1'
     isInBestCandidates = true
 
 KtNameReferenceExpression(940,941): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1423,17 +1465,20 @@ KtNameReferenceExpression(940,941): 'a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(942,943): '+'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1443,11 +1488,14 @@ KtOperationReferenceExpression(942,943): '+'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1501,11 +1549,14 @@ KtArrayAccessExpression(954,965): 'thisProp[1]'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1515,11 +1566,14 @@ KtArrayAccessExpression(954,965): 'thisProp[1]'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1564,7 +1618,7 @@ KtArrayAccessExpression(954,965): 'thisProp[1]'
     isInBestCandidates = true
 
 KtNameReferenceExpression(954,962): 'thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1594,11 +1648,14 @@ KtArrayAccessExpression(974,978): 'a[1]'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1608,11 +1665,14 @@ KtArrayAccessExpression(974,978): 'a[1]'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1657,7 +1717,7 @@ KtArrayAccessExpression(974,978): 'a[1]'
     isInBestCandidates = true
 
 KtNameReferenceExpression(974,975): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1681,17 +1741,20 @@ KtConstantExpression(976,977): '1'
   NO_CANDIDATES
 
 KtBinaryExpression(987,1004): 'thisProp[1] = A()'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1701,11 +1764,14 @@ KtBinaryExpression(987,1004): 'thisProp[1] = A()'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1770,11 +1836,14 @@ KtArrayAccessExpression(987,998): 'thisProp[1]'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1784,11 +1853,14 @@ KtArrayAccessExpression(987,998): 'thisProp[1]'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1847,7 +1919,7 @@ KtArrayAccessExpression(987,998): 'thisProp[1]'
     isInBestCandidates = true
 
 KtNameReferenceExpression(987,995): 'thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1871,17 +1943,20 @@ KtConstantExpression(996,997): '1'
   NO_CANDIDATES
 
 KtOperationReferenceExpression(999,1000): '='
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1891,11 +1966,14 @@ KtOperationReferenceExpression(999,1000): '='
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -1972,7 +2050,7 @@ KtCallExpression(1001,1004): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1001,1002): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1993,17 +2071,20 @@ KtValueArgumentList(1002,1004): '()'
   NO_CANDIDATES
 
 KtBinaryExpression(1013,1023): 'a[1] = A()'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2013,11 +2094,14 @@ KtBinaryExpression(1013,1023): 'a[1] = A()'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2082,11 +2166,14 @@ KtArrayAccessExpression(1013,1017): 'a[1]'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2096,11 +2183,14 @@ KtArrayAccessExpression(1013,1017): 'a[1]'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2159,7 +2249,7 @@ KtArrayAccessExpression(1013,1017): 'a[1]'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1013,1014): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2183,17 +2273,20 @@ KtConstantExpression(1015,1016): '1'
   NO_CANDIDATES
 
 KtOperationReferenceExpression(1018,1019): '='
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2203,11 +2296,14 @@ KtOperationReferenceExpression(1018,1019): '='
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2284,7 +2380,7 @@ KtCallExpression(1020,1023): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1020,1021): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2311,11 +2407,14 @@ KtCallExpression(1032,1042): 'thisProp()'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2325,11 +2424,14 @@ KtCallExpression(1032,1042): 'thisProp()'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2358,7 +2460,7 @@ KtCallExpression(1032,1042): 'thisProp()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1032,1040): 'thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2385,11 +2487,14 @@ KtCallExpression(1051,1054): 'a()'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2399,11 +2504,14 @@ KtCallExpression(1051,1054): 'a()'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2432,7 +2540,7 @@ KtCallExpression(1051,1054): 'a()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1051,1052): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2453,17 +2561,20 @@ KtValueArgumentList(1052,1054): '()'
   NO_CANDIDATES
 
 KtBinaryExpression(1063,1076): 'thisProp += 1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2473,11 +2584,14 @@ KtBinaryExpression(1063,1076): 'thisProp += 1'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2522,7 +2636,7 @@ KtBinaryExpression(1063,1076): 'thisProp += 1'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1063,1071): 'thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2540,17 +2654,20 @@ KtNameReferenceExpression(1063,1071): 'thisProp'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1072,1074): '+='
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2560,11 +2677,14 @@ KtOperationReferenceExpression(1072,1074): '+='
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2612,17 +2732,20 @@ KtConstantExpression(1075,1076): '1'
   NO_CANDIDATES
 
 KtBinaryExpression(1085,1091): 'a += 1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2632,11 +2755,14 @@ KtBinaryExpression(1085,1091): 'a += 1'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2681,7 +2807,7 @@ KtBinaryExpression(1085,1091): 'a += 1'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1085,1086): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2699,17 +2825,20 @@ KtNameReferenceExpression(1085,1086): 'a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1087,1089): '+='
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -2719,11 +2848,14 @@ KtOperationReferenceExpression(1087,1089): '+='
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -2771,7 +2903,7 @@ KtConstantExpression(1090,1091): '1'
   NO_CANDIDATES
 
 KtPostfixExpression(1100,1110): 'thisProp++'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaCompoundVariableAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -2780,11 +2912,14 @@ KtPostfixExpression(1100,1110): 'thisProp++'
           contextArguments = [
             KaImplicitReceiverValue:
               symbol = KaReceiverParameterSymbol:
+                anchorPsi: KtFunctionLiteral
                 annotations: []
                 callableId: null
-                compilerVisibility: Public
+                contextParameters: []
                 contextReceivers: []
                 isActual: false
+                isCompanion: false
+                isDelegated: false
                 isExpect: false
                 isExtension: false
                 isExternal: false
@@ -2794,11 +2929,14 @@ KtPostfixExpression(1100,1110): 'thisProp++'
                 name: <receiver>
                 origin: SOURCE
                 owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+                psi: KtFunctionLiteral
+                realPsi: KtFunctionLiteral
                 receiverParameter: null
                 returnType: KaUsualClassType:
                   annotations: []
                   typeArguments: []
                   type: A
+                typeParameters: []
                 visibility: PUBLIC
               type = A
           ]
@@ -2842,7 +2980,7 @@ KtPostfixExpression(1100,1110): 'thisProp++'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1100,1108): 'thisProp'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2860,7 +2998,7 @@ KtNameReferenceExpression(1100,1108): 'thisProp'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1108,1110): '++'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaCompoundVariableAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -2869,11 +3007,14 @@ KtOperationReferenceExpression(1108,1110): '++'
           contextArguments = [
             KaImplicitReceiverValue:
               symbol = KaReceiverParameterSymbol:
+                anchorPsi: KtFunctionLiteral
                 annotations: []
                 callableId: null
-                compilerVisibility: Public
+                contextParameters: []
                 contextReceivers: []
                 isActual: false
+                isCompanion: false
+                isDelegated: false
                 isExpect: false
                 isExtension: false
                 isExternal: false
@@ -2883,11 +3024,14 @@ KtOperationReferenceExpression(1108,1110): '++'
                 name: <receiver>
                 origin: SOURCE
                 owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+                psi: KtFunctionLiteral
+                realPsi: KtFunctionLiteral
                 receiverParameter: null
                 returnType: KaUsualClassType:
                   annotations: []
                   typeArguments: []
                   type: A
+                typeParameters: []
                 visibility: PUBLIC
               type = A
           ]
@@ -2931,7 +3075,7 @@ KtOperationReferenceExpression(1108,1110): '++'
     isInBestCandidates = true
 
 KtBinaryExpression(1119,1126): 'a = a++'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2950,7 +3094,7 @@ KtBinaryExpression(1119,1126): 'a = a++'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1119,1120): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2969,7 +3113,7 @@ KtNameReferenceExpression(1119,1120): 'a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1121,1122): '='
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -2988,7 +3132,7 @@ KtOperationReferenceExpression(1121,1122): '='
     isInBestCandidates = true
 
 KtPostfixExpression(1123,1126): 'a++'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaCompoundVariableAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -2997,11 +3141,14 @@ KtPostfixExpression(1123,1126): 'a++'
           contextArguments = [
             KaImplicitReceiverValue:
               symbol = KaReceiverParameterSymbol:
+                anchorPsi: KtFunctionLiteral
                 annotations: []
                 callableId: null
-                compilerVisibility: Public
+                contextParameters: []
                 contextReceivers: []
                 isActual: false
+                isCompanion: false
+                isDelegated: false
                 isExpect: false
                 isExtension: false
                 isExternal: false
@@ -3011,11 +3158,14 @@ KtPostfixExpression(1123,1126): 'a++'
                 name: <receiver>
                 origin: SOURCE
                 owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+                psi: KtFunctionLiteral
+                realPsi: KtFunctionLiteral
                 receiverParameter: null
                 returnType: KaUsualClassType:
                   annotations: []
                   typeArguments: []
                   type: A
+                typeParameters: []
                 visibility: PUBLIC
               type = A
           ]
@@ -3059,7 +3209,7 @@ KtPostfixExpression(1123,1126): 'a++'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1123,1124): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -3077,7 +3227,7 @@ KtNameReferenceExpression(1123,1124): 'a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1124,1126): '++'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaCompoundVariableAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -3086,11 +3236,14 @@ KtOperationReferenceExpression(1124,1126): '++'
           contextArguments = [
             KaImplicitReceiverValue:
               symbol = KaReceiverParameterSymbol:
+                anchorPsi: KtFunctionLiteral
                 annotations: []
                 callableId: null
-                compilerVisibility: Public
+                contextParameters: []
                 contextReceivers: []
                 isActual: false
+                isCompanion: false
+                isDelegated: false
                 isExpect: false
                 isExtension: false
                 isExternal: false
@@ -3100,11 +3253,14 @@ KtOperationReferenceExpression(1124,1126): '++'
                 name: <receiver>
                 origin: SOURCE
                 owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+                psi: KtFunctionLiteral
+                realPsi: KtFunctionLiteral
                 receiverParameter: null
                 returnType: KaUsualClassType:
                   annotations: []
                   typeArguments: []
                   type: A
+                typeParameters: []
                 visibility: PUBLIC
               type = A
           ]
@@ -3148,17 +3304,20 @@ KtOperationReferenceExpression(1124,1126): '++'
     isInBestCandidates = true
 
 KtBinaryExpression(1136,1141): 'b + 1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -3168,11 +3327,14 @@ KtBinaryExpression(1136,1141): 'b + 1'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -3216,7 +3378,7 @@ KtBinaryExpression(1136,1141): 'b + 1'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3258,12 +3420,11 @@ KtBinaryExpression(1136,1141): 'b + 1'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plus(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plus(b: Int): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1136,1137): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -3281,17 +3442,20 @@ KtNameReferenceExpression(1136,1137): 'b'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1138,1139): '+'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -3301,11 +3465,14 @@ KtOperationReferenceExpression(1138,1139): '+'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -3349,7 +3516,7 @@ KtOperationReferenceExpression(1138,1139): '+'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3391,25 +3558,27 @@ KtOperationReferenceExpression(1138,1139): '+'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plus(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plus(b: Int): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtConstantExpression(1140,1141): '1'
   NO_CANDIDATES
 
 KtPrefixExpression(1150,1152): '+b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -3419,11 +3588,14 @@ KtPrefixExpression(1150,1152): '+b'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -3451,7 +3623,7 @@ KtPrefixExpression(1150,1152): '+b'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3477,22 +3649,24 @@ KtPrefixExpression(1150,1152): '+b'
         callableId = /unaryPlus
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.unaryPlus(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.unaryPlus(): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtOperationReferenceExpression(1150,1151): '+'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -3502,11 +3676,14 @@ KtOperationReferenceExpression(1150,1151): '+'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -3534,7 +3711,7 @@ KtOperationReferenceExpression(1150,1151): '+'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3560,12 +3737,11 @@ KtOperationReferenceExpression(1150,1151): '+'
         callableId = /unaryPlus
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.unaryPlus(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.unaryPlus(): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1151,1152): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -3589,11 +3765,14 @@ KtArrayAccessExpression(1161,1165): 'b[1]'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -3603,11 +3782,14 @@ KtArrayAccessExpression(1161,1165): 'b[1]'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -3693,12 +3875,11 @@ KtArrayAccessExpression(1161,1165): 'b[1]'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.get(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.get(b: Int): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1161,1162): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -3722,160 +3903,20 @@ KtConstantExpression(1163,1164): '1'
   NO_CANDIDATES
 
 KtBinaryExpression(1174,1184): 'b[1] = A()'
-  KaApplicableCallCandidateInfo:
-    candidate = KaSimpleFunctionCall:
-      contextArgumentMapping = {}
-      contextArguments = [
-        KaImplicitReceiverValue:
-          symbol = KaReceiverParameterSymbol:
-            annotations: []
-            callableId: null
-            compilerVisibility: Public
-            contextReceivers: []
-            isActual: false
-            isExpect: false
-            isExtension: false
-            isExternal: false
-            isVal: true
-            location: LOCAL
-            modality: FINAL
-            name: <receiver>
-            origin: SOURCE
-            owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
-            receiverParameter: null
-            returnType: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: A
-            visibility: PUBLIC
-          type = A
-      ]
-      dispatchReceiver = KaExplicitReceiverValue:
-        expression = b
-        isSafeNavigation = false
-        type = SimpleOperators
-      extensionReceiver = null
-      signature = KaFunctionSignature:
-        receiverType = null
-        returnType = kotlin.Unit
-        symbol = /SimpleOperators.set(<dispatch receiver>: SimpleOperators, b: kotlin.Int, x: A): kotlin.Unit
-        valueParameters = [
-          KaVariableSignature:
-            name = b
-            receiverType = null
-            returnType = kotlin.Int
-            symbol = b: kotlin.Int
-            contextParameters = []
-            callableId = null,
-          KaVariableSignature:
-            name = x
-            receiverType = null
-            returnType = A
-            symbol = x: A
-            contextParameters = []
-            callableId = null
-        ]
-        contextParameters = [
-          KaVariableSignature:
-            name = a
-            receiverType = null
-            returnType = A
-            symbol = a: A
-            contextParameters = []
-            callableId = null
-        ]
-        callableId = /SimpleOperators.set
-      typeArgumentsMapping = {}
-      valueArgumentMapping = {
-        1 -> (KaVariableSignature:
-          name = b
-          receiverType = null
-          returnType = kotlin.Int
-          symbol = b: kotlin.Int
-          contextParameters = []
-          callableId = null),
-        A() -> (KaVariableSignature:
-          name = x
-          receiverType = null
-          returnType = A
-          symbol = x: A
-          contextParameters = []
-          callableId = null)
-      }
-    isInBestCandidates = true
-
-  KaInapplicableCallCandidateInfo:
-    candidate = KaSimpleFunctionCall:
-      contextArgumentMapping = {}
-      contextArguments = []
-      dispatchReceiver = null
-      extensionReceiver = KaExplicitReceiverValue:
-        expression = b
-        isSafeNavigation = false
-        type = SimpleOperators
-      signature = KaFunctionSignature:
-        receiverType = A
-        returnType = kotlin.Unit
-        symbol = /set(<extension receiver>: A, b: kotlin.Int, x: A): kotlin.Unit
-        valueParameters = [
-          KaVariableSignature:
-            name = b
-            receiverType = null
-            returnType = kotlin.Int
-            symbol = b: kotlin.Int
-            contextParameters = []
-            callableId = null,
-          KaVariableSignature:
-            name = x
-            receiverType = null
-            returnType = A
-            symbol = x: A
-            contextParameters = []
-            callableId = null
-        ]
-        contextParameters = [
-          KaVariableSignature:
-            name = a
-            receiverType = null
-            returnType = A
-            symbol = a: A
-            contextParameters = []
-            callableId = null
-        ]
-        callableId = /set
-      typeArgumentsMapping = {}
-      valueArgumentMapping = {
-        1 -> (KaVariableSignature:
-          name = b
-          receiverType = null
-          returnType = kotlin.Int
-          symbol = b: kotlin.Int
-          contextParameters = []
-          callableId = null),
-        A() -> (KaVariableSignature:
-          name = x
-          receiverType = null
-          returnType = A
-          symbol = x: A
-          contextParameters = []
-          callableId = null)
-      }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.set(b: Int, x: A): Unit>
-    isInBestCandidates = false
-
-KtArrayAccessExpression(1174,1178): 'b[1]'
   KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -3885,11 +3926,14 @@ KtArrayAccessExpression(1174,1178): 'b[1]'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -4003,46 +4047,24 @@ KtArrayAccessExpression(1174,1178): 'b[1]'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.set(b: Int, x: A): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.set(b: Int, x: A): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
-KtNameReferenceExpression(1174,1175): 'b'
-  KaApplicableCallCandidateInfo:
-    candidate = KaSimpleVariableAccessCall:
-      contextArguments = []
-      dispatchReceiver = null
-      extensionReceiver = null
-      isContextSensitive = false
-      kind = Read
-      signature = KaVariableSignature:
-        name = b
-        receiverType = null
-        returnType = SimpleOperators
-        symbol = var b: SimpleOperators
-        contextParameters = []
-        callableId = null
-      typeArgumentsMapping = {}
-    isInBestCandidates = true
-
-KtContainerNode(1175,1178): '[1]'
-  NO_CANDIDATES
-
-KtConstantExpression(1176,1177): '1'
-  NO_CANDIDATES
-
-KtOperationReferenceExpression(1179,1180): '='
-  KaApplicableCallCandidateInfo:
+KtArrayAccessExpression(1174,1178): 'b[1]'
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -4052,11 +4074,14 @@ KtOperationReferenceExpression(1179,1180): '='
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -4114,7 +4139,7 @@ KtOperationReferenceExpression(1179,1180): '='
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4170,8 +4195,179 @@ KtOperationReferenceExpression(1179,1180): '='
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.set(b: Int, x: A): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.set(b: Int, x: A): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
+    isInBestCandidates = false
+
+KtNameReferenceExpression(1174,1175): 'b'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = b
+        receiverType = null
+        returnType = SimpleOperators
+        symbol = var b: SimpleOperators
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
+
+KtContainerNode(1175,1178): '[1]'
+  NO_CANDIDATES
+
+KtConstantExpression(1176,1177): '1'
+  NO_CANDIDATES
+
+KtOperationReferenceExpression(1179,1180): '='
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = [
+        KaImplicitReceiverValue:
+          symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
+            annotations: []
+            callableId: null
+            contextParameters: []
+            contextReceivers: []
+            isActual: false
+            isCompanion: false
+            isDelegated: false
+            isExpect: false
+            isExtension: false
+            isExternal: false
+            isVal: true
+            location: LOCAL
+            modality: FINAL
+            name: <receiver>
+            origin: SOURCE
+            owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
+            receiverParameter: null
+            returnType: KaUsualClassType:
+              annotations: []
+              typeArguments: []
+              type: A
+            typeParameters: []
+            visibility: PUBLIC
+          type = A
+      ]
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = b
+        isSafeNavigation = false
+        type = SimpleOperators
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.Unit
+        symbol = /SimpleOperators.set(<dispatch receiver>: SimpleOperators, b: kotlin.Int, x: A): kotlin.Unit
+        valueParameters = [
+          KaVariableSignature:
+            name = b
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = b: kotlin.Int
+            contextParameters = []
+            callableId = null,
+          KaVariableSignature:
+            name = x
+            receiverType = null
+            returnType = A
+            symbol = x: A
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = [
+          KaVariableSignature:
+            name = a
+            receiverType = null
+            returnType = A
+            symbol = a: A
+            contextParameters = []
+            callableId = null
+        ]
+        callableId = /SimpleOperators.set
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        1 -> (KaVariableSignature:
+          name = b
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = b: kotlin.Int
+          contextParameters = []
+          callableId = null),
+        A() -> (KaVariableSignature:
+          name = x
+          receiverType = null
+          returnType = A
+          symbol = x: A
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = KaExplicitReceiverValue:
+        expression = b
+        isSafeNavigation = false
+        type = SimpleOperators
+      signature = KaFunctionSignature:
+        receiverType = A
+        returnType = kotlin.Unit
+        symbol = /set(<extension receiver>: A, b: kotlin.Int, x: A): kotlin.Unit
+        valueParameters = [
+          KaVariableSignature:
+            name = b
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = b: kotlin.Int
+            contextParameters = []
+            callableId = null,
+          KaVariableSignature:
+            name = x
+            receiverType = null
+            returnType = A
+            symbol = x: A
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = [
+          KaVariableSignature:
+            name = a
+            receiverType = null
+            returnType = A
+            symbol = a: A
+            contextParameters = []
+            callableId = null
+        ]
+        callableId = /set
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        1 -> (KaVariableSignature:
+          name = b
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = b: kotlin.Int
+          contextParameters = []
+          callableId = null),
+        A() -> (KaVariableSignature:
+          name = x
+          receiverType = null
+          returnType = A
+          symbol = x: A
+          contextParameters = []
+          callableId = null)
+      }
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.set(b: Int, x: A): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtCallExpression(1181,1184): 'A()'
@@ -4193,7 +4389,7 @@ KtCallExpression(1181,1184): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1181,1182): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4220,11 +4416,14 @@ KtCallExpression(1193,1196): 'b()'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -4234,11 +4433,14 @@ KtCallExpression(1193,1196): 'b()'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -4292,12 +4494,11 @@ KtCallExpression(1193,1196): 'b()'
         callableId = /invoke
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.invoke(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.invoke(): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1193,1194): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -4318,17 +4519,20 @@ KtValueArgumentList(1194,1196): '()'
   NO_CANDIDATES
 
 KtBinaryExpression(1205,1211): 'b += 1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -4338,11 +4542,14 @@ KtBinaryExpression(1205,1211): 'b += 1'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -4386,7 +4593,7 @@ KtBinaryExpression(1205,1211): 'b += 1'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4428,12 +4635,11 @@ KtBinaryExpression(1205,1211): 'b += 1'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plusAssign(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plusAssign(b: Int): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1205,1206): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -4451,17 +4657,20 @@ KtNameReferenceExpression(1205,1206): 'b'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1207,1209): '+='
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -4471,11 +4680,14 @@ KtOperationReferenceExpression(1207,1209): '+='
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: A
+            typeParameters: []
             visibility: PUBLIC
           type = A
       ]
@@ -4519,7 +4731,7 @@ KtOperationReferenceExpression(1207,1209): '+='
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4561,15 +4773,14 @@ KtOperationReferenceExpression(1207,1209): '+='
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plusAssign(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plusAssign(b: Int): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtConstantExpression(1210,1211): '1'
   NO_CANDIDATES
 
 KtPostfixExpression(1220,1223): 'b++'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaCompoundVariableAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -4578,11 +4789,14 @@ KtPostfixExpression(1220,1223): 'b++'
           contextArguments = [
             KaImplicitReceiverValue:
               symbol = KaReceiverParameterSymbol:
+                anchorPsi: KtFunctionLiteral
                 annotations: []
                 callableId: null
-                compilerVisibility: Public
+                contextParameters: []
                 contextReceivers: []
                 isActual: false
+                isCompanion: false
+                isDelegated: false
                 isExpect: false
                 isExtension: false
                 isExternal: false
@@ -4592,11 +4806,14 @@ KtPostfixExpression(1220,1223): 'b++'
                 name: <receiver>
                 origin: SOURCE
                 owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+                psi: KtFunctionLiteral
+                realPsi: KtFunctionLiteral
                 receiverParameter: null
                 returnType: KaUsualClassType:
                   annotations: []
                   typeArguments: []
                   type: A
+                typeParameters: []
                 visibility: PUBLIC
               type = A
           ]
@@ -4640,7 +4857,7 @@ KtPostfixExpression(1220,1223): 'b++'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1220,1221): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -4658,7 +4875,7 @@ KtNameReferenceExpression(1220,1221): 'b'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1221,1223): '++'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaCompoundVariableAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -4667,11 +4884,14 @@ KtOperationReferenceExpression(1221,1223): '++'
           contextArguments = [
             KaImplicitReceiverValue:
               symbol = KaReceiverParameterSymbol:
+                anchorPsi: KtFunctionLiteral
                 annotations: []
                 callableId: null
-                compilerVisibility: Public
+                contextParameters: []
                 contextReceivers: []
                 isActual: false
+                isCompanion: false
+                isDelegated: false
                 isExpect: false
                 isExtension: false
                 isExternal: false
@@ -4681,11 +4901,14 @@ KtOperationReferenceExpression(1221,1223): '++'
                 name: <receiver>
                 origin: SOURCE
                 owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+                psi: KtFunctionLiteral
+                realPsi: KtFunctionLiteral
                 receiverParameter: null
                 returnType: KaUsualClassType:
                   annotations: []
                   typeArguments: []
                   type: A
+                typeParameters: []
                 visibility: PUBLIC
               type = A
           ]
@@ -4759,7 +4982,7 @@ KtCallExpression(1268,1271): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1268,1269): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4801,7 +5024,7 @@ KtCallExpression(1284,1301): 'SimpleOperators()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1284,1299): 'SimpleOperators'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4822,7 +5045,7 @@ KtValueArgumentList(1299,1301): '()'
   NO_CANDIDATES
 
 KtPrefixExpression(1307,1309): '+a'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4852,7 +5075,7 @@ KtPrefixExpression(1307,1309): '+a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1307,1308): '+'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4882,7 +5105,7 @@ KtOperationReferenceExpression(1307,1308): '+'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1308,1309): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -4900,7 +5123,7 @@ KtNameReferenceExpression(1308,1309): 'a'
     isInBestCandidates = true
 
 KtBinaryExpression(1314,1319): 'a + 1'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -4946,7 +5169,7 @@ KtBinaryExpression(1314,1319): 'a + 1'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1314,1315): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -4964,7 +5187,7 @@ KtNameReferenceExpression(1314,1315): 'a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1316,1317): '+'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5059,7 +5282,7 @@ KtArrayAccessExpression(1324,1328): 'a[1]'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1324,1325): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -5083,7 +5306,7 @@ KtConstantExpression(1326,1327): '1'
   NO_CANDIDATES
 
 KtBinaryExpression(1333,1343): 'a[1] = A()'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5203,7 +5426,7 @@ KtArrayAccessExpression(1333,1337): 'a[1]'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1333,1334): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -5227,7 +5450,7 @@ KtConstantExpression(1335,1336): '1'
   NO_CANDIDATES
 
 KtOperationReferenceExpression(1338,1339): '='
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5305,7 +5528,7 @@ KtCallExpression(1340,1343): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1340,1341): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5356,7 +5579,7 @@ KtCallExpression(1348,1351): 'a()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1348,1349): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -5377,7 +5600,7 @@ KtValueArgumentList(1349,1351): '()'
   NO_CANDIDATES
 
 KtBinaryExpression(1356,1362): 'a += 1'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5423,7 +5646,7 @@ KtBinaryExpression(1356,1362): 'a += 1'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1356,1357): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -5441,7 +5664,7 @@ KtNameReferenceExpression(1356,1357): 'a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1358,1360): '+='
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5490,54 +5713,54 @@ KtConstantExpression(1361,1362): '1'
   NO_CANDIDATES
 
 KtPostfixExpression(1367,1370): 'a++'
-  KaApplicableCallCandidateInfo:
-    candidate = KaCompoundVariableAccessCall:
-      compoundOperation = KaCompoundUnaryOperation:
-        kind = INC
-        operationCall = KaSimpleFunctionCall:
-          contextArgumentMapping = {}
-          contextArguments = []
-          dispatchReceiver = null
-          extensionReceiver = KaExplicitReceiverValue:
-            expression = a
-            isSafeNavigation = false
-            type = A
-          signature = KaFunctionSignature:
-            receiverType = A
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = KaExplicitReceiverValue:
+        expression = a++
+        isSafeNavigation = false
+        type = A
+      signature = KaFunctionSignature:
+        receiverType = A
+        returnType = A
+        symbol = /inc(<extension receiver>: A): A
+        valueParameters = []
+        contextParameters = [
+          KaVariableSignature:
+            name = a
+            receiverType = null
             returnType = A
-            symbol = /inc(<extension receiver>: A): A
-            valueParameters = []
-            contextParameters = [
-              KaVariableSignature:
-                name = a
-                receiverType = null
-                returnType = A
-                symbol = a: A
-                contextParameters = []
-                callableId = null
-            ]
-            callableId = /inc
-          typeArgumentsMapping = {}
-          valueArgumentMapping = {}
-        precedence = POSTFIX
-      variableCall = KaSimpleVariableAccessCall:
-        contextArguments = []
-        dispatchReceiver = null
-        extensionReceiver = null
-        isContextSensitive = false
-        kind = Read
-        signature = KaVariableSignature:
-          name = a
-          receiverType = null
-          returnType = A
-          symbol = var a: A
-          contextParameters = []
-          callableId = null
-        typeArgumentsMapping = {}
+            symbol = a: A
+            contextParameters = []
+            callableId = null
+        ]
+        callableId = /inc
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
+    isInBestCandidates = true
+
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = a
+        receiverType = null
+        returnType = A
+        symbol = var a: A
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
     isInBestCandidates = true
 
 KtNameReferenceExpression(1367,1368): 'a'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -5555,54 +5778,54 @@ KtNameReferenceExpression(1367,1368): 'a'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1368,1370): '++'
-  KaApplicableCallCandidateInfo:
-    candidate = KaCompoundVariableAccessCall:
-      compoundOperation = KaCompoundUnaryOperation:
-        kind = INC
-        operationCall = KaSimpleFunctionCall:
-          contextArgumentMapping = {}
-          contextArguments = []
-          dispatchReceiver = null
-          extensionReceiver = KaExplicitReceiverValue:
-            expression = a
-            isSafeNavigation = false
-            type = A
-          signature = KaFunctionSignature:
-            receiverType = A
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = KaExplicitReceiverValue:
+        expression = a++
+        isSafeNavigation = false
+        type = A
+      signature = KaFunctionSignature:
+        receiverType = A
+        returnType = A
+        symbol = /inc(<extension receiver>: A): A
+        valueParameters = []
+        contextParameters = [
+          KaVariableSignature:
+            name = a
+            receiverType = null
             returnType = A
-            symbol = /inc(<extension receiver>: A): A
-            valueParameters = []
-            contextParameters = [
-              KaVariableSignature:
-                name = a
-                receiverType = null
-                returnType = A
-                symbol = a: A
-                contextParameters = []
-                callableId = null
-            ]
-            callableId = /inc
-          typeArgumentsMapping = {}
-          valueArgumentMapping = {}
-        precedence = POSTFIX
-      variableCall = KaSimpleVariableAccessCall:
-        contextArguments = []
-        dispatchReceiver = null
-        extensionReceiver = null
-        isContextSensitive = false
-        kind = Read
-        signature = KaVariableSignature:
-          name = a
-          receiverType = null
-          returnType = A
-          symbol = var a: A
-          contextParameters = []
-          callableId = null
-        typeArgumentsMapping = {}
+            symbol = a: A
+            contextParameters = []
+            callableId = null
+        ]
+        callableId = /inc
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
+    isInBestCandidates = true
+
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = a
+        receiverType = null
+        returnType = A
+        symbol = var a: A
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
     isInBestCandidates = true
 
 KtBinaryExpression(1376,1381): 'b + 1'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5647,7 +5870,7 @@ KtBinaryExpression(1376,1381): 'b + 1'
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5689,12 +5912,11 @@ KtBinaryExpression(1376,1381): 'b + 1'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plus(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plus(b: Int): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1376,1377): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -5712,7 +5934,7 @@ KtNameReferenceExpression(1376,1377): 'b'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1378,1379): '+'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5757,7 +5979,7 @@ KtOperationReferenceExpression(1378,1379): '+'
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5799,15 +6021,14 @@ KtOperationReferenceExpression(1378,1379): '+'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plus(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plus(b: Int): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtConstantExpression(1380,1381): '1'
   NO_CANDIDATES
 
 KtPrefixExpression(1386,1388): '+b'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5836,7 +6057,7 @@ KtPrefixExpression(1386,1388): '+b'
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5862,12 +6083,11 @@ KtPrefixExpression(1386,1388): '+b'
         callableId = /unaryPlus
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.unaryPlus(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.unaryPlus(): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtOperationReferenceExpression(1386,1387): '+'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5896,7 +6116,7 @@ KtOperationReferenceExpression(1386,1387): '+'
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -5922,12 +6142,11 @@ KtOperationReferenceExpression(1386,1387): '+'
         callableId = /unaryPlus
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.unaryPlus(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.unaryPlus(): Unit' is inapplicable for operator '+' because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1387,1388): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -6032,12 +6251,11 @@ KtArrayAccessExpression(1393,1397): 'b[1]'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.get(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.get(b: Int): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1393,1394): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -6061,7 +6279,7 @@ KtConstantExpression(1395,1396): '1'
   NO_CANDIDATES
 
 KtBinaryExpression(1402,1412): 'b[1] = A()'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6120,7 +6338,7 @@ KtBinaryExpression(1402,1412): 'b[1] = A()'
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6176,8 +6394,7 @@ KtBinaryExpression(1402,1412): 'b[1] = A()'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.set(b: Int, x: A): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.set(b: Int, x: A): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtArrayAccessExpression(1402,1406): 'b[1]'
@@ -6296,12 +6513,11 @@ KtArrayAccessExpression(1402,1406): 'b[1]'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.set(b: Int, x: A): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.set(b: Int, x: A): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1402,1403): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -6325,7 +6541,7 @@ KtConstantExpression(1404,1405): '1'
   NO_CANDIDATES
 
 KtOperationReferenceExpression(1407,1408): '='
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6384,7 +6600,7 @@ KtOperationReferenceExpression(1407,1408): '='
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6440,8 +6656,7 @@ KtOperationReferenceExpression(1407,1408): '='
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.set(b: Int, x: A): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.set(b: Int, x: A): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtCallExpression(1409,1412): 'A()'
@@ -6463,7 +6678,7 @@ KtCallExpression(1409,1412): 'A()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1409,1410): 'A'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6539,12 +6754,11 @@ KtCallExpression(1417,1420): 'b()'
         callableId = /invoke
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.invoke(): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.invoke(): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1417,1418): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -6565,7 +6779,7 @@ KtValueArgumentList(1418,1420): '()'
   NO_CANDIDATES
 
 KtBinaryExpression(1425,1431): 'b += 1'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6610,7 +6824,7 @@ KtBinaryExpression(1425,1431): 'b += 1'
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6652,12 +6866,11 @@ KtBinaryExpression(1425,1431): 'b += 1'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plusAssign(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plusAssign(b: Int): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(1425,1426): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -6675,7 +6888,7 @@ KtNameReferenceExpression(1425,1426): 'b'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1427,1429): '+='
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6720,7 +6933,7 @@ KtOperationReferenceExpression(1427,1429): '+='
     diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -6762,62 +6975,61 @@ KtOperationReferenceExpression(1427,1429): '+='
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    context(a: A) fun A.plusAssign(b: Int): Unit>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'context(a: A) fun A.plusAssign(b: Int): Unit' is inapplicable because of a receiver type mismatch. Actual receiver type is 'SimpleOperators'.>
     isInBestCandidates = false
 
 KtConstantExpression(1430,1431): '1'
   NO_CANDIDATES
 
 KtPostfixExpression(1436,1439): 'b++'
-  KaApplicableCallCandidateInfo:
-    candidate = KaCompoundVariableAccessCall:
-      compoundOperation = KaCompoundUnaryOperation:
-        kind = INC
-        operationCall = KaSimpleFunctionCall:
-          contextArgumentMapping = {}
-          contextArguments = []
-          dispatchReceiver = KaExplicitReceiverValue:
-            expression = b
-            isSafeNavigation = false
-            type = SimpleOperators
-          extensionReceiver = null
-          signature = KaFunctionSignature:
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = b++
+        isSafeNavigation = false
+        type = SimpleOperators
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = SimpleOperators
+        symbol = /SimpleOperators.inc(<dispatch receiver>: SimpleOperators): SimpleOperators
+        valueParameters = []
+        contextParameters = [
+          KaVariableSignature:
+            name = a
             receiverType = null
-            returnType = SimpleOperators
-            symbol = /SimpleOperators.inc(<dispatch receiver>: SimpleOperators): SimpleOperators
-            valueParameters = []
-            contextParameters = [
-              KaVariableSignature:
-                name = a
-                receiverType = null
-                returnType = A
-                symbol = a: A
-                contextParameters = []
-                callableId = null
-            ]
-            callableId = /SimpleOperators.inc
-          typeArgumentsMapping = {}
-          valueArgumentMapping = {}
-        precedence = POSTFIX
-      variableCall = KaSimpleVariableAccessCall:
-        contextArguments = []
-        dispatchReceiver = null
-        extensionReceiver = null
-        isContextSensitive = false
-        kind = Read
-        signature = KaVariableSignature:
-          name = b
-          receiverType = null
-          returnType = SimpleOperators
-          symbol = var b: SimpleOperators
-          contextParameters = []
-          callableId = null
-        typeArgumentsMapping = {}
+            returnType = A
+            symbol = a: A
+            contextParameters = []
+            callableId = null
+        ]
+        callableId = /SimpleOperators.inc
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
+    isInBestCandidates = true
+
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = b
+        receiverType = null
+        returnType = SimpleOperators
+        symbol = var b: SimpleOperators
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
     isInBestCandidates = true
 
 KtNameReferenceExpression(1436,1437): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -6835,48 +7047,48 @@ KtNameReferenceExpression(1436,1437): 'b'
     isInBestCandidates = true
 
 KtOperationReferenceExpression(1437,1439): '++'
-  KaApplicableCallCandidateInfo:
-    candidate = KaCompoundVariableAccessCall:
-      compoundOperation = KaCompoundUnaryOperation:
-        kind = INC
-        operationCall = KaSimpleFunctionCall:
-          contextArgumentMapping = {}
-          contextArguments = []
-          dispatchReceiver = KaExplicitReceiverValue:
-            expression = b
-            isSafeNavigation = false
-            type = SimpleOperators
-          extensionReceiver = null
-          signature = KaFunctionSignature:
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = b++
+        isSafeNavigation = false
+        type = SimpleOperators
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = SimpleOperators
+        symbol = /SimpleOperators.inc(<dispatch receiver>: SimpleOperators): SimpleOperators
+        valueParameters = []
+        contextParameters = [
+          KaVariableSignature:
+            name = a
             receiverType = null
-            returnType = SimpleOperators
-            symbol = /SimpleOperators.inc(<dispatch receiver>: SimpleOperators): SimpleOperators
-            valueParameters = []
-            contextParameters = [
-              KaVariableSignature:
-                name = a
-                receiverType = null
-                returnType = A
-                symbol = a: A
-                contextParameters = []
-                callableId = null
-            ]
-            callableId = /SimpleOperators.inc
-          typeArgumentsMapping = {}
-          valueArgumentMapping = {}
-        precedence = POSTFIX
-      variableCall = KaSimpleVariableAccessCall:
-        contextArguments = []
-        dispatchReceiver = null
-        extensionReceiver = null
-        isContextSensitive = false
-        kind = Read
-        signature = KaVariableSignature:
-          name = b
-          receiverType = null
-          returnType = SimpleOperators
-          symbol = var b: SimpleOperators
-          contextParameters = []
-          callableId = null
-        typeArgumentsMapping = {}
+            returnType = A
+            symbol = a: A
+            contextParameters = []
+            callableId = null
+        ]
+        callableId = /SimpleOperators.inc
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<NO_CONTEXT_ARGUMENT: No context argument for 'a: A' found.>
+    isInBestCandidates = true
+
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      isContextSensitive = false
+      kind = Read
+      signature = KaVariableSignature:
+        name = b
+        receiverType = null
+        returnType = SimpleOperators
+        symbol = var b: SimpleOperators
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
     isInBestCandidates = true

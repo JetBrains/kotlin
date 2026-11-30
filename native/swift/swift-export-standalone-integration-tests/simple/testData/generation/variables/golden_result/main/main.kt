@@ -2,7 +2,6 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("__root___BOOLEAN_CONST_get")
 public fun __root___BOOLEAN_CONST_get(): Boolean {
@@ -95,9 +94,10 @@ public fun __root___foo_get(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("__root___foo_set__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__")
-public fun __root___foo_set__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__(newValue: kotlin.native.internal.NativePtr): Unit {
+public fun __root___foo_set__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__(newValue: kotlin.native.internal.NativePtr): Boolean {
     val __newValue = kotlin.native.internal.ref.dereferenceExternalRCRef(newValue) as kotlin.Any
     foo = __newValue
+    return true
 }
 
 @ExportedBridge("__root___lateinit_foo_get")
@@ -107,9 +107,10 @@ public fun __root___lateinit_foo_get(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("__root___lateinit_foo_set__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__")
-public fun __root___lateinit_foo_set__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__(newValue: kotlin.native.internal.NativePtr): Unit {
+public fun __root___lateinit_foo_set__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__(newValue: kotlin.native.internal.NativePtr): Boolean {
     val __newValue = kotlin.native.internal.ref.dereferenceExternalRCRef(newValue) as kotlin.Any
     lateinit_foo = __newValue
+    return true
 }
 
 @ExportedBridge("inline_barGet_get")
@@ -119,9 +120,10 @@ public fun inline_barGet_get(): Int {
 }
 
 @ExportedBridge("inline_barGet_set__TypesOfArguments__Swift_Int32__")
-public fun inline_barGet_set__TypesOfArguments__Swift_Int32__(newValue: Int): Unit {
+public fun inline_barGet_set__TypesOfArguments__Swift_Int32__(newValue: Int): Boolean {
     val __newValue = newValue
     `inline`.barGet = __newValue
+    return true
 }
 
 @ExportedBridge("inline_barSet_get")
@@ -131,9 +133,10 @@ public fun inline_barSet_get(): Int {
 }
 
 @ExportedBridge("inline_barSet_set__TypesOfArguments__Swift_Int32__")
-public fun inline_barSet_set__TypesOfArguments__Swift_Int32__(newValue: Int): Unit {
+public fun inline_barSet_set__TypesOfArguments__Swift_Int32__(newValue: Int): Boolean {
     val __newValue = newValue
     `inline`.barSet = __newValue
+    return true
 }
 
 @ExportedBridge("inline_bar_get")
@@ -143,9 +146,10 @@ public fun inline_bar_get(): Int {
 }
 
 @ExportedBridge("inline_bar_set__TypesOfArguments__Swift_Int32__")
-public fun inline_bar_set__TypesOfArguments__Swift_Int32__(newValue: Int): Unit {
+public fun inline_bar_set__TypesOfArguments__Swift_Int32__(newValue: Int): Boolean {
     val __newValue = newValue
     `inline`.bar = __newValue
+    return true
 }
 
 @ExportedBridge("inline_fooGet_get")
@@ -167,9 +171,10 @@ public fun namespace_main_bar_get(): Int {
 }
 
 @ExportedBridge("namespace_main_bar_set__TypesOfArguments__Swift_Int32__")
-public fun namespace_main_bar_set__TypesOfArguments__Swift_Int32__(newValue: Int): Unit {
+public fun namespace_main_bar_set__TypesOfArguments__Swift_Int32__(newValue: Int): Boolean {
     val __newValue = newValue
     namespace.main.bar = __newValue
+    return true
 }
 
 @ExportedBridge("namespace_main_foo_get")

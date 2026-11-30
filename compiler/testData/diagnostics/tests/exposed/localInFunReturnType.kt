@@ -1,23 +1,23 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 class My<T>(val value: T)
 
 open class Base
 
-fun <!EXPOSED_FUNCTION_RETURN_TYPE!>invalid1<!>() = run {
+fun invalid1() = run {
     class Local
     My(Local())
 }
 
-fun <!EXPOSED_FUNCTION_RETURN_TYPE!>invalid2<!>() = My(object {})
+fun invalid2() = My(object {})
 
-fun <!EXPOSED_FUNCTION_RETURN_TYPE!>invalid3<!>() = My(object : Base() {})
+fun invalid3() = My(object : Base() {})
 
-fun <!EXPOSED_FUNCTION_RETURN_TYPE!>invalid4<!>() = run {
+fun invalid4() = run {
     class Local
     My(My(Local()))
 }
 
-fun <!EXPOSED_FUNCTION_RETURN_TYPE!>invalid5<!>() = run {
+fun invalid5() = run {
     fun invalid5a() = run {
         class Local
         Local()

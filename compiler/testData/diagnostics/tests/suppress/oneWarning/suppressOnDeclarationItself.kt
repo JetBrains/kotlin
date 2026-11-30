@@ -1,6 +1,6 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 class A {
-    @Suppress("NOTHING_TO_OVERRIDE")
+    @Suppress(<!ERROR_SUPPRESSION!>"NOTHING_TO_OVERRIDE"<!>)
     override fun foo() {}
 }
 

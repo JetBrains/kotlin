@@ -1,2 +1,8 @@
 KtNameReferenceExpression(61,62): 'f'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val f: () -> kotlin.Unit
+    ]

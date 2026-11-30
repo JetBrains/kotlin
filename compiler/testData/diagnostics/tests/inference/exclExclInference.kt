@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 // ISSUE: KT-55804
 
 fun foo() {
     val x: String?
     x = materialize()!! // Should be treated as non-nullable assignment
-    <!DEBUG_INFO_SMARTCAST!>x<!>.length // Should be allowed
+    x.length // Should be allowed
 }
 
 fun <E> materialize(): E = TODO()

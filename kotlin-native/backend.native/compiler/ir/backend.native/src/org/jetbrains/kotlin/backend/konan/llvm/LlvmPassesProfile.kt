@@ -64,7 +64,7 @@ internal inline fun <T> withLLVMPassesProfile(
         defer {
             LLVMKotlinDisposePassesProfile(profile)
         }
-        result to LlvmPassesProfile(profile!!, pipelineName)
+        result to profile?.let { LlvmPassesProfile(it, pipelineName) }
     }
 }
 
@@ -78,12 +78,15 @@ internal fun PerformanceManager.addLlvmPassesProfile(profile: LlvmPassesProfile)
             platform = PlatformType.Native,
             filesCount = 0,
             linesCount = 0,
+            measuredCpuAndUserTime = false,
             initStats = null,
             analysisStats = null,
             translationToIrStats = null,
             irPreLoweringStats = null,
             irSerializationStats = null,
             klibWritingStats = null,
+            klibMetadataWritingStats = null,
+            irLinkingStats = null,
             irLoweringStats = null,
             backendStats = null,
             dynamicStats = profile.entries.map { (pass, duration) ->

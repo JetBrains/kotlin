@@ -13,11 +13,13 @@ import org.jetbrains.kotlin.gradle.util.checkBytecodeContains
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Disabled
 import kotlin.test.assertTrue
 
 @MppGradlePluginTests
+@MustRunOnChangesInGradle
 class MppDslAssociateCompilationsIT : KGPBaseTest() {
 
     @GradleTest
@@ -41,8 +43,8 @@ class MppDslAssociateCompilationsIT : KGPBaseTest() {
                 // JVM:
                 checkBytecodeContains(
                     projectPath.resolve("build/classes/kotlin/jvm/integrationTest/com/example/HelloIntegrationTest.class").toFile(),
-                    "Hello.internalFun\$new_mpp_associate_compilations",
-                    "HelloTest.internalTestFun\$new_mpp_associate_compilations"
+                    $$"Hello.internalFun$new_mpp_associate_compilations",
+                    $$"HelloTest.internalTestFun$new_mpp_associate_compilations"
                 )
                 assertFileInProjectExists("build/classes/kotlin/jvm/integrationTest/META-INF/new-mpp-associate-compilations_integrationTest.kotlin_module")
 
@@ -120,38 +122,26 @@ class MppDslAssociateCompilationsIT : KGPBaseTest() {
                 enableBuildCacheDebug = false,
                 buildOptions = buildOptions.copy(
                     logLevel = LogLevel.LIFECYCLE,
-                    buildCacheEnabled = true,
+                    buildCacheEnabled = false,
                 )
             ) {
                 assertTasksExecuted(testTasks)
 
-                expectedExecutedTasks?.forEach { expecetedTask ->
-                    val executedTask = task(expecetedTask)
+                expectedExecutedTasks?.forEach { expectedTask ->
+                    val executedTask = task(expectedTask)
                     assertTrue(
                         executedTask?.outcome in listOf(SUCCESS, UP_TO_DATE, FROM_CACHE),
                         "Expected task outcome $executedTask was successful, but was ${executedTask?.outcome}"
                     )
                 }
 
-                val testReportFile = if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_3)) {
-                    "build/reports/tests/${targetName}Test/classes/com.example.HelloTest.html"
-                } else {
-                    val prefix = if (targetName == "jvm") "" else "${targetName}Test."
-                    "build/reports/tests/${targetName}Test/${prefix}com.example.HelloTest/index.html"
-                }
+                val testReportFile = testClassHtmlReport("${targetName}Test", "com.example.HelloTest", gradleVersion, targetName = targetName)
+                assertFileDoesNotContain(testReportFile, "secondTest")
 
-                assertFileInProjectDoesNotContain(testReportFile, "secondTest")
-
-                val integrationTestReportFile = if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_3)) {
-                    "build/reports/tests/${targetName}IntegrationTest/classes/com.example.HelloIntegrationTest.html"
-                } else {
-                    val prefix = if (targetName == "jvm") "" else "${targetName}IntegrationTest."
-                    "build/reports/tests/${targetName}IntegrationTest/${prefix}com.example.HelloIntegrationTest/index.html"
-                }
-
-                assertFileInProjectContains(integrationTestReportFile, "test[$targetName]")
-                assertFileInProjectDoesNotContain(integrationTestReportFile, "secondTest")
-                assertFileInProjectDoesNotContain(integrationTestReportFile, "thirdTest")
+                val integrationTestReportFile = testClassHtmlReport("${targetName}IntegrationTest", "com.example.HelloIntegrationTest", gradleVersion, targetName = targetName)
+                assertFileContains(integrationTestReportFile, "test[$targetName]")
+                assertFileDoesNotContain(integrationTestReportFile, "secondTest")
+                assertFileDoesNotContain(integrationTestReportFile, "thirdTest")
             }
         }
     }

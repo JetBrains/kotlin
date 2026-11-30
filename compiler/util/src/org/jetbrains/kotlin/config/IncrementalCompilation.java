@@ -28,16 +28,25 @@ public class IncrementalCompilation {
         return Boolean.valueOf(System.getProperty(INCREMENTAL_COMPILATION_JVM_PROPERTY));
     }
 
-    public static boolean isEnabledForJs() {
-        return Boolean.valueOf(System.getProperty(INCREMENTAL_COMPILATION_JS_PROPERTY));
-    }
-
     @Deprecated
     @TestOnly
     public static void setIsEnabledForJvm(boolean value) {
         System.setProperty(INCREMENTAL_COMPILATION_JVM_PROPERTY, String.valueOf(value));
     }
 
+    /**
+     * Kept only for binary compatibility: {@code EnableICFixture} from {@code kotlin-jps-plugin-tests-for-ide}.
+     * Scheduled to be removed once IntelliJ upgrades to bundled JPS version 2.5.20+.
+     */
+    @Deprecated
+    @TestOnly
+    public static boolean isEnabledForJs() {
+        return Boolean.valueOf(System.getProperty(INCREMENTAL_COMPILATION_JS_PROPERTY));
+    }
+
+    /**
+     * Kept only for binary compatibility, see {@link #isEnabledForJs()}.
+     */
     @Deprecated
     @TestOnly
     public static void setIsEnabledForJs(boolean value) {
@@ -47,7 +56,6 @@ public class IncrementalCompilation {
     @Deprecated
     public static void toJvmArgs(List<String> jvmArgs) {
         if (isEnabledForJvm()) addJvmSystemFlag(jvmArgs, INCREMENTAL_COMPILATION_JVM_PROPERTY);
-        if (isEnabledForJs()) addJvmSystemFlag(jvmArgs, INCREMENTAL_COMPILATION_JS_PROPERTY);
     }
 
     private static void addJvmSystemFlag(List<String> jvmArgs, String name) {

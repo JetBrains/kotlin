@@ -5,31 +5,45 @@
 
 package org.jetbrains.kotlin.fir.lightTree
 
+import com.intellij.lang.impl.PsiBuilderImpl
 import org.jetbrains.kotlin.KtOffsetsOnlySourceElement
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.config.LanguageVersionSettings
-import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.KtDiagnostic
+import org.jetbrains.kotlin.diagnostics.NonSuppressingDiagnosticContext
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.builder.FirSyntaxErrors
 import org.jetbrains.kotlin.parsing.KotlinLightParser
+import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
 
 fun DiagnosticReporter.toKotlinParsingErrorListener(
     sourceFile: KtSourceFile,
     languageVersionSettings: LanguageVersionSettings
 ): KotlinLightParser.LightTreeParsingErrorListener {
-    val diagnosticContext = object : DiagnosticContext {
-        override val containingFilePath = sourceFile.path
-        override val languageVersionSettings: LanguageVersionSettings get() = languageVersionSettings
-        override fun isDiagnosticSuppressed(diagnostic: KtDiagnostic): Boolean = false
-    }
-    return KotlinLightParser.LightTreeParsingErrorListener { startOffset, endOffset, message ->
-        reportOn(
-            KtOffsetsOnlySourceElement(startOffset, endOffset),
-            FirSyntaxErrors.SYNTAX,
-            message.orEmpty(),
-            diagnosticContext,
-        )
+    val diagnosticContext = NonSuppressingDiagnosticContext(
+        containingFile = sourceFile,
+        languageVersionSettings = languageVersionSettings,
+        parseTreeKind = LightTreeParseTreeKind,
+    )
+    return KotlinLightParser.LightTreeParsingErrorListener { node, syntaxErrorType ->
+        val source = KtOffsetsOnlySourceElement(node.startOffset, node.endOffset)
+        when (syntaxErrorType) {
+            KotlinLightParser.SyntaxErrorType.Syntax -> reportOn(
+                source,
+                FirSyntaxErrors.SYNTAX,
+                PsiBuilderImpl.getErrorMessage(node).orEmpty(),
+                diagnosticContext,
+            )
+            KotlinLightParser.SyntaxErrorType.TrailingWhitespaceRequired -> reportOn(
+                source,
+                FirSyntaxErrors.TRAILING_WHITESPACE_REQUIRED,
+                diagnosticContext,
+            )
+            KotlinLightParser.SyntaxErrorType.LeadingWhitespaceRequired -> reportOn(
+                source,
+                FirSyntaxErrors.LEADING_WHITESPACE_REQUIRED,
+                diagnosticContext,
+            )
+        }
     }
 }

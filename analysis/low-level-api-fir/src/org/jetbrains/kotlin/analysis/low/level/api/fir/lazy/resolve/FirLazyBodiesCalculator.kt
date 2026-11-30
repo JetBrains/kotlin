@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -10,6 +10,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.annotations.TestOnly
+import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.FirDesignation
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.withFirDesignationEntry
 import org.jetbrains.kotlin.fir.*
@@ -27,22 +28,19 @@ import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.builder.buildDelegateFieldReference
 import org.jetbrains.kotlin.fir.references.builder.buildImplicitThisReference
 import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
-import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
+import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildTypeProjectionWithVariance
-import org.jetbrains.kotlin.fir.types.impl.ConeTypeParameterTypeImpl
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.fir.visitors.transformSingle
-import org.jetbrains.kotlin.psi.KtAnnotated
-import org.jetbrains.kotlin.psi.KtAnnotationEntry
-import org.jetbrains.kotlin.psi.KtClassOrObject
+import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
@@ -50,15 +48,16 @@ import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
-internal object FirLazyBodiesCalculator {
-    fun calculateBodies(designation: FirDesignation) {
+@LLFirInternals
+object FirLazyBodiesCalculator {
+    internal fun calculateBodies(designation: FirDesignation) {
         designation.target.transformSingle(
             FirTargetLazyBodiesCalculatorTransformer,
             designation.path.toPersistentList(),
         )
     }
 
-    fun calculateContracts(designation: FirDesignation) {
+    internal fun calculateContracts(designation: FirDesignation) {
         designation.target.transformSingle(
             FirTargetLazyContractsCalculatorTransformer,
             designation.path.toPersistentList(),
@@ -98,7 +97,7 @@ private inline fun <reified T : FirDeclaration> revive(
 ): T {
     val session = designation.target.moduleData.session
 
-    return RawFirNonLocalDeclarationBuilder.buildWithFunctionSymbolRebind(
+    return RawFirNonLocalDeclarationBuilder.buildWithSymbolRebind(
         session = session,
         scopeProvider = session.kotlinScopeProvider,
         designation = designation,
@@ -111,7 +110,7 @@ private fun replaceLazyValueParameters(target: FirFunction, copy: FirFunction) {
     val copyParameters = copy.valueParameters
     require(targetParameters.size == copyParameters.size)
 
-    for ((valueParameter, newValueParameter) in targetParameters.zip(copyParameters)) {
+    for ([valueParameter, newValueParameter] in targetParameters.zip(copyParameters)) {
         if (valueParameter.defaultValue is FirLazyExpression) {
             valueParameter.replaceDefaultValue(newValueParameter.defaultValue)
         }
@@ -156,7 +155,7 @@ private fun replaceLazyDelegatedConstructor(target: FirConstructor, copy: FirCon
             require(targetCall.delegatedConstructorCalls.size == copyCall.delegatedConstructorCalls.size)
 
             val newCalls = targetCall.delegatedConstructorCalls.zip(copyCall.delegatedConstructorCalls)
-                .map { (target, copy) -> target.takeUnless { it is FirLazyDelegatedConstructorCall } ?: copy }
+                .map { [target, copy] -> target.takeUnless { it is FirLazyDelegatedConstructorCall } ?: copy }
 
             targetCall.replaceDelegatedConstructorCalls(newCalls)
         }
@@ -191,15 +190,14 @@ private fun calculateLazyBodyForConstructor(designation: FirDesignation) {
     val constructor = designation.target as FirConstructor
     require(needCalculatingLazyBodyForConstructor(constructor))
 
-    // TODO A temporary hack to avoid problems with lazy resolve of typealiased constructors; see KT-73481
-    val constructorPsi = (constructor.typeAliasConstructorInfo?.originalConstructor ?: constructor).psi
-
-    val newConstructor = revive<FirConstructor>(designation, constructorPsi)
+    val newConstructor = reviveConstructor(designation, constructor.psi)
 
     replaceLazyBody(constructor, newConstructor)
     replaceLazyDelegatedConstructor(constructor, newConstructor)
     replaceLazyValueParameters(constructor, newConstructor)
 }
+
+private fun reviveConstructor(designation: FirDesignation, psi: PsiElement?): FirConstructor = revive<FirConstructor>(designation, psi)
 
 private fun calculateLazyBodyForProperty(designation: FirDesignation) {
     val firProperty = designation.target as FirProperty
@@ -516,7 +514,7 @@ private fun rebindPropertyRef(
             source = expression.source
             variance = Variance.INVARIANT
             typeRef = buildResolvedTypeRef {
-                coneType = ConeTypeParameterTypeImpl(it.symbol.toLookupTag(), false)
+                coneType = ConeTypeParameterType(it.symbol.toLookupTag(), false)
             }
         }
     })
@@ -760,7 +758,7 @@ private fun <E : FirElement> FirTransformer<PersistentList<FirDeclaration>>.recu
     data: PersistentList<FirDeclaration>,
 ): E {
     if (element is FirFile || element is FirScript || element is FirRegularClass) {
-        val newList = data.add(element as FirDeclaration)
+        val newList = data.adding(element as FirDeclaration)
         element.transformChildren(this, newList)
     }
 

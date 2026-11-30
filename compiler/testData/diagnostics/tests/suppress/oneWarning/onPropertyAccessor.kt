@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 class C {
     val foo: String?
         @Suppress("REDUNDANT_NULLABLE")

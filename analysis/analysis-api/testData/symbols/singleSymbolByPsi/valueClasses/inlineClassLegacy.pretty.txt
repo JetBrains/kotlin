@@ -1,0 +1,1 @@
+inline value class LegacyInlineClass(value: kotlin.Int)

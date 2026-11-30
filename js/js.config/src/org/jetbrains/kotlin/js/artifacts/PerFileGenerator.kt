@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -57,7 +57,7 @@ interface PerFileGenerator<Module, File, Artifact, TestEnvironment> {
     val TestEnvironment.suiteFunctionTag: String
 
     fun List<Artifact>.merge(): Artifact
-    fun File.generateArtifact(module: Module): Artifact?
+    fun File.generateArtifacts(module: Module): List<Artifact>
 
     /**
      * Generates a special _proxy_ artifact for this module, which re-exports the declarations from all the artifacts generated from
@@ -68,7 +68,7 @@ interface PerFileGenerator<Module, File, Artifact, TestEnvironment> {
         suiteFunctionTag: String?,
         testFunctions: CachedTestFunctionsWithTheirPackage,
         moduleNameForEffects: String?
-    ): Artifact
+    ): Artifact?
 
     /**
      * The Kotlin modules to produce artifacts for.
@@ -85,9 +85,9 @@ interface PerFileGenerator<Module, File, Artifact, TestEnvironment> {
                 var suiteFunctionTag: String? = null
                 val testFunctions = mutableMapOf<String, MutableList<String>>()
 
-                val artifacts = module.fileList.mapNotNull {
-                    val generatedArtifact = it.generateArtifact(module) ?: return@mapNotNull null
+                val artifacts = module.fileList.flatMap { it.generateArtifacts(module) }
 
+                for (generatedArtifact in artifacts) {
                     if (generatedArtifact.hasExport) {
                         hasFileWithExportedDeclaration = true
                     }
@@ -102,8 +102,6 @@ interface PerFileGenerator<Module, File, Artifact, TestEnvironment> {
                     }
 
                     putToMultiMap(generatedArtifact.artifactName, generatedArtifact)
-
-                    generatedArtifact
                 }
 
                 if (hasModuleLevelEffect) {

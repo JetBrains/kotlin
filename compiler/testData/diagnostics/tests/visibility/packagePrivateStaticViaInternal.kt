@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: -ForbidExposingPackagePrivateInInternal
 // FILE: javapackage/PackagePrivateGrandparentAbstractClass.java
 package javapackage;
 
@@ -17,7 +16,7 @@ import javapackage.KotlinParentClass
 
 internal class Child : KotlinParentClass() {
     fun foo() {
-        <!INVISIBLE_MEMBER!>publicStaticMethod<!>()
+        <!INVISIBLE_REFERENCE!>publicStaticMethod<!>()
     }
 }
 

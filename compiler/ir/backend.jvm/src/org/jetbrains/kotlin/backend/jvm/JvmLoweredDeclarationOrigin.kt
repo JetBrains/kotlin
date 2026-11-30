@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclarationOriginImpl
 object JvmLoweredDeclarationOrigin {
     val CLASS_STATIC_INITIALIZER by IrDeclarationOriginImpl.Regular
     val DEFAULT_IMPLS by IrDeclarationOriginImpl.Regular
+    val INTERFACE_PRIVATE_FIELDS_CLASS by IrDeclarationOriginImpl.Synthetic
     val SUPER_INTERFACE_METHOD_BRIDGE by IrDeclarationOriginImpl.Regular
     val FIELD_FOR_OUTER_THIS by IrDeclarationOriginImpl.Regular
     val LAMBDA_IMPL by IrDeclarationOriginImpl.Regular
@@ -24,21 +25,12 @@ object JvmLoweredDeclarationOrigin {
     val ENUM_MAPPINGS_FOR_WHEN by IrDeclarationOriginImpl.Synthetic
     val ENUM_MAPPINGS_FOR_ENTRIES by IrDeclarationOriginImpl.Synthetic
     val SYNTHETIC_INLINE_CLASS_MEMBER by IrDeclarationOriginImpl.Synthetic
-    val SYNTHETIC_MULTI_FIELD_VALUE_CLASS_MEMBER by IrDeclarationOriginImpl.Synthetic
     val INLINE_CLASS_GENERATED_IMPL_METHOD by IrDeclarationOriginImpl.Regular
-    val MULTI_FIELD_VALUE_CLASS_GENERATED_IMPL_METHOD by IrDeclarationOriginImpl.Regular
     val STATIC_INLINE_CLASS_REPLACEMENT by IrDeclarationOriginImpl.Regular
-    val STATIC_MULTI_FIELD_VALUE_CLASS_REPLACEMENT by IrDeclarationOriginImpl.Regular
     val STATIC_INLINE_CLASS_CONSTRUCTOR by IrDeclarationOriginImpl.Regular
-    val STATIC_MULTI_FIELD_VALUE_CLASS_CONSTRUCTOR by IrDeclarationOriginImpl.Regular
     val INLINE_CLASS_CONSTRUCTOR_SYNTHETIC_PARAMETER by IrDeclarationOriginImpl.Regular
-    val NON_EXPOSED_CONSTRUCTOR_SYNTHETIC_PARAMETER by IrDeclarationOriginImpl.Regular
     val EXPOSED_INLINE_CLASS_CONSTRUCTOR by IrDeclarationOriginImpl.Regular
     val GENERATED_ASSERTION_ENABLED_FIELD by IrDeclarationOriginImpl.Synthetic
-    val GENERATED_MULTI_FIELD_VALUE_CLASS_PARAMETER by IrDeclarationOriginImpl.Regular
-    val TEMPORARY_MULTI_FIELD_VALUE_CLASS_PARAMETER by IrDeclarationOriginImpl.Regular
-    val TEMPORARY_MULTI_FIELD_VALUE_CLASS_VARIABLE by IrDeclarationOriginImpl.Regular
-    val MULTI_FIELD_VALUE_CLASS_REPRESENTATION_VARIABLE by IrDeclarationOriginImpl.Regular
     val GENERATED_EXTENDED_MAIN by IrDeclarationOriginImpl.Synthetic
     val SUSPEND_IMPL_STATIC_FUNCTION by IrDeclarationOriginImpl.Synthetic
     val INTERFACE_COMPANION_PRIVATE_INSTANCE by IrDeclarationOriginImpl.Synthetic
@@ -49,7 +41,7 @@ object JvmLoweredDeclarationOrigin {
     val SUSPEND_LAMBDA by IrDeclarationOriginImpl.Regular
     val FOR_INLINE_STATE_MACHINE_TEMPLATE by IrDeclarationOriginImpl.Regular
     val FOR_INLINE_STATE_MACHINE_TEMPLATE_CAPTURES_CROSSINLINE by IrDeclarationOriginImpl.Regular
-    val INVOKE_OF_DEFAULT_VALUE_OF_INLINABLE_PARAMETER by IrDeclarationOriginImpl.Regular
+    val INVOKE_OF_INLINE_SUSPEND_PARAM_DEFAULT_VALUE by IrDeclarationOriginImpl.Regular
     val CONTINUATION_CLASS_RESULT_FIELD by IrDeclarationOriginImpl.Synthetic
     val SUSPEND_LAMBDA_PARAMETER by IrDeclarationOriginImpl.Regular
     val COMPANION_PROPERTY_BACKING_FIELD by IrDeclarationOriginImpl.Regular

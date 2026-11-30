@@ -15,7 +15,7 @@ import java.net.URI
  * Stores type information about processed and generated sources. For .java files a fine-grained type information
  * exists i.e we know all referenced types. For .class files we only know which type is defined in the .class file.
  */
-class JavaClassCache() : Serializable {
+class JavaClassCache : Serializable {
     private var sourceCache = mutableMapOf<URI, JavaFileStructure>()
 
     /** Map from types to files they are mentioned in. */
@@ -25,8 +25,22 @@ class JavaClassCache() : Serializable {
     @Transient
     private var nonTransitiveCache = mutableMapOf<String, MutableSet<URI>>()
 
+    /**
+     * Reverse index for [getSourceForType], built on demand and dropped whenever [sourceCache] changes.
+     *
+     * Without it every lookup scans the whole cache, and `cache.kt` calls it once per impacted type,
+     * which is quadratic in the size of the module.
+     */
+    @Transient
+    private var typeToSource: Map<String, URI>? = null
+
+    private fun invalidateTypeToSourceIndex() {
+        typeToSource = null
+    }
+
     fun addSourceStructure(sourceStructure: JavaFileStructure) {
         sourceCache[sourceStructure.sourceFile] = sourceStructure
+        invalidateTypeToSourceIndex()
     }
 
     /** Returns all types defined in these files. */
@@ -40,9 +54,11 @@ class JavaClassCache() : Serializable {
         return typesFromFiles
     }
 
+    @Suppress("unused")
     private fun readObject(input: ObjectInputStream) {
         @Suppress("UNCHECKED_CAST")
         sourceCache = input.readObject() as MutableMap<URI, JavaFileStructure>
+        invalidateTypeToSourceIndex()
 
         dependencyCache = HashMap(sourceCache.size * 4)
         for (sourceInfo in sourceCache.values) {
@@ -70,6 +86,7 @@ class JavaClassCache() : Serializable {
         }
     }
 
+    @Suppress("unused")
     private fun writeObject(output: ObjectOutputStream) {
         output.writeObject(sourceCache)
     }
@@ -85,7 +102,7 @@ class JavaClassCache() : Serializable {
         }
         return try {
             sourceCache.containsKey(sourceFile)
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             // unable to create File instance, avoid processing these files
             true
         }
@@ -135,26 +152,33 @@ class JavaClassCache() : Serializable {
 
     internal fun invalidateAll() {
         sourceCache.clear()
+        invalidateTypeToSourceIndex()
     }
 
     fun getSourceForType(type: String): File {
-        sourceCache.forEach { (fileUri, typeInfo) ->
-            if (type in typeInfo.declaredTypes) {
-                return File(fileUri)
+        val index = typeToSource ?: buildTypeToSourceIndex().also { typeToSource = it }
+        val fileUri = index[type] ?: throw IllegalStateException("Unable to find source file for type $type")
+        return File(fileUri)
+    }
+
+    private fun buildTypeToSourceIndex(): Map<String, URI> = buildMap {
+        for ([uri, file] in sourceCache) {
+            for (declaredType in file.declaredTypes) {
+                putIfAbsent(declaredType, uri)
             }
         }
-        throw IllegalStateException("Unable to find source file for type $type")
     }
 
     fun invalidateDataForTypes(impactedTypes: MutableSet<String>) {
         val allSources = mutableSetOf<URI>()
-        sourceCache.forEach { (fileUri, typeInfo) ->
+        sourceCache.forEach { [fileUri, typeInfo] ->
             if (typeInfo.declaredTypes.any { it in impactedTypes }) {
                 allSources.add(fileUri)
             }
         }
 
         allSources.forEach { sourceCache.remove(it) }
+        invalidateTypeToSourceIndex()
     }
 
     /** Returns total number of declared types in .java source files that were processed. */
@@ -227,6 +251,5 @@ class SourceFileStructure(
         }
     }
 }
-
 
 class Changes(val sourceChanges: Collection<File>, val dirtyFqNamesFromClasspath: Set<String>)

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 class ShortenReferences {
     companion object {
         val DEFAULT = ShortenReferences()

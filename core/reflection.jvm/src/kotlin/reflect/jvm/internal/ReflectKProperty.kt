@@ -6,8 +6,10 @@
 package kotlin.reflect.jvm.internal
 
 import java.lang.reflect.*
+import kotlin.jvm.internal.CallableReference
 import kotlin.jvm.internal.KotlinGenericDeclaration
 import kotlin.jvm.internal.findMethodBySignature
+import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KParameter
 import kotlin.reflect.KProperty
 import kotlin.reflect.full.IllegalPropertyDelegateAccessException
@@ -17,10 +19,27 @@ import kotlin.reflect.jvm.isAccessible
 internal interface ReflectKProperty<out V> : ReflectKCallable<V>, KProperty<V>, KotlinGenericDeclaration {
     val signature: String
 
+    override val overridden: Collection<ReflectKProperty<*>>
+
     val javaField: Field?
 
-    override fun findJavaDeclaration(): GenericDeclaration? = container.findMethodBySignature(signature)
+    override fun findJavaDeclaration(): GenericDeclaration? = originalContainer.findMethodBySignature(signature)
 }
+
+internal fun KProperty.Accessor<*>.computeOverriddenAccessors(): Collection<ReflectKCallable<*>> {
+    val property = property as ReflectKProperty<*>
+    return property.overridden.mapNotNull { overriddenProperty ->
+        when (this) {
+            is KProperty.Getter<*> -> overriddenProperty.getter as? ReflectKCallable<*>
+            is KMutableProperty.Setter<*> -> (overriddenProperty as? KMutableProperty<*>)?.setter as? ReflectKCallable<*>
+            else -> null
+        }
+    }
+}
+
+internal fun ReflectKProperty<*>.countUnboundReceivers(boundReceiver: Any?): Int =
+    allParameters.count { it.kind == KParameter.Kind.INSTANCE || it.kind == KParameter.Kind.EXTENSION_RECEIVER } -
+            (if (boundReceiver !== CallableReference.NO_RECEIVER) 1 else 0)
 
 internal val ReflectKProperty<*>.isLocalDelegated: Boolean
     get() = KDeclarationContainerImpl.LOCAL_PROPERTY_SIGNATURE.matches(signature)
@@ -36,8 +55,8 @@ internal fun ReflectKProperty<*>.getDelegateImpl(fieldOrMethod: Member?, receive
             }
         }
 
-        val realReceiver1 = (if (isBound) boundReceiver else receiver1).takeIf { it !== EXTENSION_PROPERTY_DELEGATE }
-        val realReceiver2 = (if (isBound) receiver1 else receiver2).takeIf { it !== EXTENSION_PROPERTY_DELEGATE }
+        val realReceiver1 = (if (isReceiverBound) boundReceiver else receiver1).takeIf { it !== EXTENSION_PROPERTY_DELEGATE }
+        val realReceiver2 = (if (isReceiverBound) receiver1 else receiver2).takeIf { it !== EXTENSION_PROPERTY_DELEGATE }
         (fieldOrMethod as? AccessibleObject)?.isAccessible = isAccessible
         when (fieldOrMethod) {
             null -> null

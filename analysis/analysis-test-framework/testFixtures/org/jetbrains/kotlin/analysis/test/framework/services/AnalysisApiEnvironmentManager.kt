@@ -1,23 +1,21 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.test.framework.services
 
+import com.intellij.diagnostic.LoadingState
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.Application
 import com.intellij.openapi.project.Project
-import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.analysis.api.impl.base.projectStructure.KaBuiltinsModuleImpl
-import org.jetbrains.kotlin.analysis.api.standalone.base.projectStructure.StandaloneProjectFactory
-import org.jetbrains.kotlin.analysis.decompiler.psi.BuiltinsVirtualFileProvider
+import com.intellij.openapi.util.registry.Registry
+import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaBuiltinsModuleImpl
+import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
 import org.jetbrains.kotlin.cli.extensionsStorage
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironmentMode
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironmentBase
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.compiler.plugin.registerInProject
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
@@ -36,7 +34,7 @@ abstract class AnalysisApiEnvironmentManager : TestService {
         getApplicationEnvironment().application
 
     abstract fun initializeProjectStructure()
-    abstract fun getProjectEnvironment(): KotlinCoreProjectEnvironment
+    abstract fun getProjectEnvironment(): KotlinCoreProjectEnvironmentBase
     abstract fun getApplicationEnvironment(): KotlinCoreApplicationEnvironment
 }
 
@@ -44,10 +42,10 @@ class AnalysisApiEnvironmentManagerImpl(
     override val testServices: TestServices,
     override val testRootDisposable: Disposable,
 ) : AnalysisApiEnvironmentManager() {
-    private val _projectEnvironment: KotlinCoreProjectEnvironment by lazy {
+    private val _projectEnvironment: KotlinCoreProjectEnvironmentBase by lazy {
         StandaloneProjectFactory.createProjectEnvironment(
             testRootDisposable,
-            KotlinCoreApplicationEnvironmentMode.UnitTest,
+            unitTestMode = true
         )
     }
 
@@ -56,16 +54,22 @@ class AnalysisApiEnvironmentManagerImpl(
             projectDisposable = _projectEnvironment.parentDisposable,
             applicationDisposable = _projectEnvironment.environment.parentDisposable,
         )
-        KotlinCoreEnvironment.underApplicationLock {
-            _projectEnvironment.environment.application.apply {
-                if (getServiceIfCreated(BuiltinsVirtualFileProvider::class.java) == null) {
-                    registerService(BuiltinsVirtualFileProvider::class.java, BuiltinsVirtualFileProviderTestImpl())
-                }
-            }
+
+        /**
+         * This loading state modification is required to ensure that
+         * application components (e.g., Registry service) can be fully used in AA.
+         *
+         * This must be run right after the environment is initialized since the registry might
+         * be accessed during the model construction
+         */
+        @Suppress("UnstableApiUsage")
+        run {
+            Registry.markAsLoaded()
+            LoadingState.setCurrentState(LoadingState.COMPONENTS_LOADED)
         }
     }
 
-    @OptIn(KaImplementationDetail::class, ExperimentalCompilerApi::class)
+    @OptIn(ExperimentalCompilerApi::class)
     override fun initializeProjectStructure() {
         val ktTestModuleStructure = testServices.ktTestModuleStructure
         val useSiteModule = testServices.moduleStructure.modules.first()
@@ -88,7 +92,7 @@ class AnalysisApiEnvironmentManagerImpl(
         testServices.compilerConfigurationProvider.configureProject(project, useSiteModule, useSiteCompilerConfiguration)
     }
 
-    override fun getProjectEnvironment(): KotlinCoreProjectEnvironment =
+    override fun getProjectEnvironment(): KotlinCoreProjectEnvironmentBase =
         _projectEnvironment
 
     override fun getApplicationEnvironment(): KotlinCoreApplicationEnvironment =

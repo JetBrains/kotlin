@@ -7,26 +7,21 @@ package org.jetbrains.kotlin.backend.common.ir
 
 import org.jetbrains.kotlin.builtins.PrimitiveType
 import org.jetbrains.kotlin.builtins.StandardNames
-import org.jetbrains.kotlin.ir.InternalSymbolFinderAPI
-import org.jetbrains.kotlin.ir.IrBuiltIns
+import org.jetbrains.kotlin.ir.*
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
-import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
-import org.jetbrains.kotlin.ir.types.IrType
-import org.jetbrains.kotlin.ir.types.classifierOrFail
-import org.jetbrains.kotlin.ir.types.defaultType
-import org.jetbrains.kotlin.ir.types.makeNotNull
-import org.jetbrains.kotlin.ir.types.makeNullable
+import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.ir.util.isNullable
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
-import kotlin.getValue
 
 @OptIn(InternalSymbolFinderAPI::class)
 abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.Impl(irBuiltIns) {
@@ -83,13 +78,10 @@ abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.
         ).map { it.defaultType }
     }
 
-    open fun functionN(n: Int): IrClassSymbol = irBuiltIns.functionN(n).symbol
-    open fun suspendFunctionN(n: Int): IrClassSymbol = irBuiltIns.suspendFunctionN(n).symbol
-
     val extensionToString: IrSimpleFunctionSymbol by CallableIds.extensionToString.functionSymbol {
         it.hasShape(extensionReceiver = true, parameterTypes = listOf(irBuiltIns.anyNType))
     }
-    val memberToString: IrSimpleFunctionSymbol = CallableIds.memberToString.functionSymbol()
+    val memberToString: IrSimpleFunctionSymbol by CallableIds.memberToString.functionSymbol()
     val extensionStringPlus: IrSimpleFunctionSymbol by CallableIds.extensionStringPlus.functionSymbol {
         it.hasShape(
             extensionReceiver = true,
@@ -97,7 +89,7 @@ abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.
             parameterTypes = listOf(irBuiltIns.stringType.makeNullable(), irBuiltIns.anyNType)
         )
     }
-    val memberStringPlus: IrSimpleFunctionSymbol = CallableIds.memberPlus.functionSymbol()
+    val memberStringPlus: IrSimpleFunctionSymbol by CallableIds.memberPlus.functionSymbol()
 
     abstract val throwNullPointerException: IrSimpleFunctionSymbol
     abstract val throwTypeCastException: IrSimpleFunctionSymbol
@@ -127,6 +119,18 @@ abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.
     open val setWithoutBoundCheckName: Name?
         get() = null
 
+    open fun arraySizePropertyGetter(arrayType: IrType): IrSimpleFunction =
+        arrayType.getClass()!!.getPropertyGetter("size")!!.owner
+
+    open fun arrayElementGetter(arrayType: IrType, intType: IrType): IrSimpleFunction {
+        val isArray = arrayType.isArray() || arrayType.isPrimitiveArray()
+        val getFunctionName = if (isArray && getWithoutBoundCheckName != null) getWithoutBoundCheckName else OperatorNameConventions.GET
+        return arrayType.getClass()!!.functions.single {
+            it.name == getFunctionName &&
+                    it.hasShape(dispatchReceiver = true, regularParameters = 1, parameterTypes = listOf(null, intType))
+        }
+    }
+
     /**
      * Determines whether the provided function call is free of side effects.
      * If it is, then we consider this function to be pure and that unblocks some backend optimizations.
@@ -136,7 +140,6 @@ abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.
     }
 }
 
-@OptIn(InternalSymbolFinderAPI::class)
 abstract class BackendKlibSymbols(irBuiltIns: IrBuiltIns) : PreSerializationKlibSymbols, BackendSymbols(irBuiltIns) {
     final override val getProgressionLastElementByReturnType: Map<IrClassifierSymbol, IrSimpleFunctionSymbol> by CallableId(StandardNames.KOTLIN_INTERNAL_FQ_NAME, Name.identifier("getProgressionLastElement")).functionSymbolAssociatedBy {
         it.returnType.classifierOrFail
@@ -151,9 +154,14 @@ abstract class BackendKlibSymbols(irBuiltIns: IrBuiltIns) : PreSerializationKlib
         getKey = { it.parameters[0].type.makeNotNull() }
     )
 
+    val staticInitializationFailure by staticInitializationFailureCallableId.functionSymbol()
+
     companion object {
         private val String.collectionsCallableId get() = CallableId(StandardNames.COLLECTIONS_PACKAGE_FQ_NAME, Name.identifier(this))
         private val contentEquals = "contentEquals".collectionsCallableId
+
+        private val String.baseInternalCallableId get() = CallableId(StandardClassIds.BASE_INTERNAL_PACKAGE, Name.identifier(this))
+        private val staticInitializationFailureCallableId = "staticInitializationFailure".baseInternalCallableId
     }
 }
 
@@ -176,12 +184,12 @@ private object ClassIds {
 }
 
 private object CallableIds {
-    private val String.baseCallableId get() = CallableId(StandardNames.BUILT_INS_PACKAGE_FQ_NAME, Name.identifier(this))
-    val toUIntExtension = "toUInt".baseCallableId
-    val toULongExtension = "toULong".baseCallableId
+    private val Name.baseCallableId: CallableId get() = CallableId(StandardNames.BUILT_INS_PACKAGE_FQ_NAME, this)
+    val toUIntExtension: CallableId = OperatorNameConventions.TO_UINT.baseCallableId
+    val toULongExtension: CallableId = OperatorNameConventions.TO_ULONG.baseCallableId
 
-    val extensionToString = OperatorNameConventions.TO_STRING.toString().baseCallableId
-    val extensionStringPlus = OperatorNameConventions.PLUS.toString().baseCallableId
-    val memberToString = CallableId(StandardClassIds.Any, Name.identifier(OperatorNameConventions.TO_STRING.toString()))
-    val memberPlus = CallableId(StandardClassIds.String, Name.identifier(OperatorNameConventions.PLUS.toString()))
+    val extensionToString: CallableId = OperatorNameConventions.TO_STRING.baseCallableId
+    val extensionStringPlus: CallableId = OperatorNameConventions.PLUS.baseCallableId
+    val memberToString: CallableId = CallableId(StandardClassIds.Any, OperatorNameConventions.TO_STRING)
+    val memberPlus: CallableId = CallableId(StandardClassIds.String, OperatorNameConventions.PLUS)
 }

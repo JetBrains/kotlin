@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 // FILE: com/google/errorprone/annotations/CheckReturnValue.java
@@ -46,9 +46,9 @@ class KotlinUsage {
 }
 
 fun usage() {
-    Usage().method()
+    Usage().<!RETURN_VALUE_NOT_USED!>method<!>()
     Usage().ignored()
-    KotlinUsage().method()
+    KotlinUsage().<!RETURN_VALUE_NOT_USED!>method<!>()
     KotlinUsage().ignored()
 }
 

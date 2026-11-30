@@ -1,5 +1,3 @@
-// IGNORE_STABILITY_K2: candidates
-
 // FILE: main.kt
 class KotlinClass : JavaClass() {
     override fun getSomething(): Int {

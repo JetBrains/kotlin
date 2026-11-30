@@ -68,11 +68,13 @@ KtSuperTypeList(86,93): 'Base(x)'
   NO_CANDIDATES
 
 KtSuperTypeCallEntry(86,93): 'Base(x)'
-  KaInapplicableCallCandidate:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
-      dispatchReceiver = null
+      dispatchReceiver = KaImplicitReceiverValue:
+        symbol = r/A
+        type = r.A
       extensionReceiver = null
       kind = SUPER_CALL
       signature = KaFunctionSignature:
@@ -100,15 +102,16 @@ KtSuperTypeCallEntry(86,93): 'Base(x)'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INNER_CLASS_CONSTRUCTOR_NO_RECEIVER: Constructor of the inner class 'inner class Base : Any' can only be called with a receiver of the containing class.>
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(86,90): 'Base'
-  KaInapplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
-      dispatchReceiver = null
+      dispatchReceiver = KaImplicitReceiverValue:
+        symbol = r/A
+        type = r.A
       extensionReceiver = null
       kind = SUPER_CALL
       signature = KaFunctionSignature:
@@ -136,7 +139,6 @@ KtConstructorCalleeExpression(86,90): 'Base'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INNER_CLASS_CONSTRUCTOR_NO_RECEIVER: Constructor of the inner class 'inner class Base : Any' can only be called with a receiver of the containing class.>
     isInBestCandidates = true
 
 KtTypeReference(86,90): 'Base'
@@ -146,7 +148,41 @@ KtUserType(86,90): 'Base'
   NO_CANDIDATES
 
 KtNameReferenceExpression(86,90): 'Base'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaImplicitReceiverValue:
+        symbol = r/A
+        type = r.A
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = r.A.Base
+        symbol = <constructor>(<dispatch receiver>: r.A, x: kotlin.Int): r.A.Base
+        valueParameters = [
+          KaVariableSignature:
+            name = x
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = x: kotlin.Int
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        x -> (KaVariableSignature:
+          name = x
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = x: kotlin.Int
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
 
 KtValueArgumentList(90,93): '(x)'
   NO_CANDIDATES
@@ -155,7 +191,7 @@ KtValueArgument(91,92): 'x'
   NO_CANDIDATES
 
 KtNameReferenceExpression(91,92): 'x'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null

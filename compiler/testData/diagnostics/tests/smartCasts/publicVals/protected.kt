@@ -1,10 +1,10 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 public open class X {
     protected val x : String? = null
     public fun fn(): Int {
         if (x != null)
             // Smartcast is possible for protected value property in the same class
-            return <!DEBUG_INFO_SMARTCAST!>x<!>.length
+            return x.length
         else
             return 0
     }
@@ -13,7 +13,7 @@ public open class X {
 public class Y: X() {
     public fun bar(): Int {
         // Smartcast is possible even in derived class
-        return if (x != null) <!DEBUG_INFO_SMARTCAST!>x<!>.length else 0
+        return if (x != null) x.length else 0
     }
 }
 

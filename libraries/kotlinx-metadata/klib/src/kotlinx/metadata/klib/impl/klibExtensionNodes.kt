@@ -5,7 +5,6 @@
 package kotlinx.metadata.klib.impl
 
 import kotlinx.metadata.klib.KlibSourceFile
-import kotlinx.metadata.klib.UniqId
 import kotlin.metadata.*
 import kotlin.metadata.internal.common.KmModuleFragment
 import kotlin.metadata.internal.extensions.*
@@ -41,8 +40,8 @@ internal val KmTypeAlias.klibExtensions: KlibTypeAliasExtension
     get() = getExtension(KlibTypeAliasExtension.TYPE) as KlibTypeAliasExtension
 
 internal class KlibFunctionExtension : KmFunctionExtension {
-    var uniqId: UniqId? = null
     var file: KlibSourceFile? = null
+    var kdoc: String? = null
 
     override val type: KmExtensionType
         get() = TYPE
@@ -53,8 +52,8 @@ internal class KlibFunctionExtension : KmFunctionExtension {
 }
 
 internal class KlibClassExtension : KmClassExtension {
-    var uniqId: UniqId? = null
     var file: KlibSourceFile? = null
+    var kdoc: String? = null
 
     override val type: KmExtensionType
         get() = TYPE
@@ -89,9 +88,11 @@ internal class KlibTypeExtension : KmTypeExtension {
 }
 
 internal class KlibPropertyExtension : KmPropertyExtension {
-    var uniqId: UniqId? = null
     var file: KlibSourceFile? = null
     var compileTimeValue: KmAnnotationArgument? = null
+    var kdoc: String? = null
+    var getterKdoc: String? = null
+    var setterKdoc: String? = null
 
     override val type: KmExtensionType
         get() = TYPE
@@ -103,7 +104,7 @@ internal class KlibPropertyExtension : KmPropertyExtension {
 
 internal class KlibConstructorExtension : KmConstructorExtension {
     val annotations: MutableList<KmAnnotation> = mutableListOf()
-    var uniqId: UniqId? = null
+    var kdoc: String? = null
 
     override val type: KmExtensionType
         get() = TYPE
@@ -115,7 +116,6 @@ internal class KlibConstructorExtension : KmConstructorExtension {
 
 internal class KlibTypeParameterExtension : KmTypeParameterExtension {
     val annotations: MutableList<KmAnnotation> = mutableListOf()
-    var uniqId: UniqId? = null
 
     override val type: KmExtensionType
         get() = TYPE
@@ -127,8 +127,8 @@ internal class KlibTypeParameterExtension : KmTypeParameterExtension {
 
 internal class KlibEnumEntryExtension : KmEnumEntryExtension {
     var ordinal: Int? = null
-    var uniqId: UniqId? = null
     val annotations: MutableList<KmAnnotation> = mutableListOf()
+    var kdoc: String? = null
 
     override val type: KmExtensionType
         get() = TYPE
@@ -150,7 +150,6 @@ internal class KlibPackageExtension : KmPackageExtension {
 }
 
 internal class KlibModuleFragmentExtension : KmModuleFragmentExtension {
-    val moduleFragmentFiles: MutableList<KlibSourceFile> = ArrayList()
     var fqName: String? = null
     val className: MutableList<ClassName> = ArrayList()
 
@@ -163,7 +162,7 @@ internal class KlibModuleFragmentExtension : KmModuleFragmentExtension {
 }
 
 internal class KlibTypeAliasExtension : KmTypeAliasExtension {
-    var uniqId: UniqId? = null
+    var kdoc: String? = null
 
     override val type: KmExtensionType
         get() = TYPE

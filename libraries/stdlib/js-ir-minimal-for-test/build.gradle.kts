@@ -1,17 +1,28 @@
-import org.jetbrains.kotlin.gradle.dsl.*
+import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("multiplatform")
-    id("nodejs-cache-redirector-configuration")
+    id("nodejs-configuration")
+}
+
+val buildFeatures = serviceOf<BuildFeatures>()
+val jsIrMainSources = configurations.create("jsIrMainSources")
+
+dependencies {
+    jsIrMainSources(project(":kotlin-stdlib", configuration = "jsIrMainSources"))
 }
 
 kotlin {
-    js(IR) {
-        nodejs()
+    js {
+        if (!buildFeatures.isolatedProjects.active.get()) {
+            nodejs()
+        }
     }
 }
-val commonMainFullSources by task<Sync> {
+val commonMainFullSources = tasks.register<Sync>("commonMainFullSources") {
     dependsOn(":prepare:build.version:writeStdlibVersion")
 
     val sources = listOf(
@@ -29,7 +40,7 @@ val commonMainFullSources by task<Sync> {
     into(layout.buildDirectory.dir("commonMainFullSources"))
 }
 
-val commonNonJvmMainFullSources by task<Sync> {
+val commonNonJvmMainFullSources = tasks.register<Sync>("commonNonJvmMainFullSources") {
     val sources = listOf(
         "libraries/stdlib/common-non-jvm/src/",
     )
@@ -41,7 +52,7 @@ val commonNonJvmMainFullSources by task<Sync> {
     into(layout.buildDirectory.dir("commonNonJvmMainFullSources"))
 }
 
-val commonMainSources by task<Sync> {
+val commonMainSources = tasks.register<Sync>("commonMainSources") {
     dependsOn(commonMainFullSources)
     from {
         exclude(
@@ -89,7 +100,7 @@ val commonMainSources by task<Sync> {
     into(layout.buildDirectory.dir("commonMainSources"))
 }
 
-val commonMainCollectionSources by task<Sync> {
+val commonMainCollectionSources = tasks.register<Sync>("commonMainCollectionSources") {
     dependsOn(commonMainFullSources)
     from {
         include("libraries/stdlib/src/kotlin/collections/PrimitiveIterators.kt")
@@ -99,11 +110,12 @@ val commonMainCollectionSources by task<Sync> {
     into(layout.buildDirectory.dir("commonMainCollectionSources"))
 }
 
-val commonNonJvmMainSources by task<Sync> {
+val commonNonJvmMainSources = tasks.register<Sync>("commonNonJvmMainSources") {
     dependsOn(commonNonJvmMainFullSources)
     from {
         exclude(
             "libraries/stdlib/common-non-jvm/src/kotlin/reflect/KTypeImpl.kt",
+            "libraries/stdlib/common-non-jvm/src/kotlin/text/**",
         )
         commonNonJvmMainFullSources.get().outputs.files.singleFile
     }
@@ -111,7 +123,7 @@ val commonNonJvmMainSources by task<Sync> {
     into(layout.buildDirectory.dir("commonNonJvmMainSources"))
 }
 
-val commonJsAndWasmJsSources by task<Sync> {
+val commonJsAndWasmJsSources = tasks.register<Sync>("commonJsAndWasmJsSources") {
     val jsAndWasmJsDir = file("$rootDir/libraries/stdlib/common-js-wasmjs")
 
     from("$jsAndWasmJsDir/src") {
@@ -124,79 +136,75 @@ val commonJsAndWasmJsSources by task<Sync> {
 
     into(layout.buildDirectory.dir("commonJsAndWasmJsSources"))
 }
+val jsMainSources =
+    tasks.register<Sync>("jsMainSources") {
+        val jsDir = file("$rootDir/libraries/stdlib/js")
 
-val jsMainSources by task<Sync> {
-    dependsOn(":kotlin-stdlib:prepareJsIrMainSources")
-    val jsDir = file("$rootDir/libraries/stdlib/js")
+        from("$jsDir/src") {
+            exclude(
+                "generated/**",
+                "org.w3c/**",
+                "kotlin/char.kt",
+                "kotlin/collectionJs.kt",
+                "kotlin/js.collections.kt",
+                "kotlin/collections/**",
+                "kotlin/time/**",
+                "kotlin/console.kt",
+                "kotlin/coreDeprecated.kt",
+                "kotlin/date.kt",
+                "kotlin/GroupingJs.kt",
+                "kotlin/ItemArrayLike.kt",
+                "kotlin/io/**",
+                "kotlin/wasmJs/**",
+                "kotlin/json.kt",
+                "kotlin/Promise.kt",
+                "kotlin/regexp.kt",
+                "kotlin/sequenceJs.kt",
+                "kotlin/throwableExtensions.kt",
+                "kotlin/text/**",
+                "kotlin/reflect/KTypeHelpers.kt",
+                "kotlin/reflect/DynamicKType.kt",
+                "kotlin/dom/**",
+                "kotlin/browser/**",
+                "kotlinx/dom/**",
+                "kotlinx/browser/**",
+                "kotlin/enums/**",
+                "kotlin/uuid/UuidJs.kt",
+            )
+        }
+        from(jsIrMainSources)
+        from("$jsDir/runtime") {
+            exclude("collectionsHacks.kt")
+            exclude("collectionsInterop.kt")
+            into("runtime")
+        }
+        from("$jsDir/builtins") {
+            exclude("Collections.kt")
+            into("builtins")
+        }
 
-    from("$jsDir/src") {
-        exclude(
-            "generated/**",
-            "org.w3c/**",
-            "kotlin/char.kt",
-            "kotlin/collectionJs.kt",
-            "kotlin/js.collections.kt",
-            "kotlin/collections/**",
-            "kotlin/time/**",
-            "kotlin/console.kt",
-            "kotlin/coreDeprecated.kt",
-            "kotlin/date.kt",
-            "kotlin/GroupingJs.kt",
-            "kotlin/ItemArrayLike.kt",
-            "kotlin/io/**",
-            "kotlin/wasmJs/**",
-            "kotlin/json.kt",
-            "kotlin/Promise.kt",
-            "kotlin/regexp.kt",
-            "kotlin/sequenceJs.kt",
-            "kotlin/throwableExtensions.kt",
-            "kotlin/text/**",
-            "kotlin/reflect/KTypeHelpers.kt",
-            "kotlin/reflect/DynamicKType.kt",
-            "kotlin/dom/**",
-            "kotlin/browser/**",
-            "kotlinx/dom/**",
-            "kotlinx/browser/**",
-            "kotlin/enums/**",
-            "kotlin/uuid/UuidJs.kt",
-        )
+        into(layout.buildDirectory.dir("jsMainSources"))
     }
-    from {
-        val fullJsMainSources = tasks.getByPath(":kotlin-stdlib:prepareJsIrMainSources") as Sync
-        fullJsMainSources.destinationDir
-    }
-    from("$jsDir/runtime") {
-        exclude("collectionsHacks.kt")
-        exclude("collectionsInterop.kt")
-        into("runtime")
-    }
-    from("$jsDir/builtins") {
-        exclude("Collections.kt")
-        into("builtins")
-    }
-
-    into(layout.buildDirectory.dir("jsMainSources"))
-}
 
 kotlin {
     sourceSets {
-        val commonMain by getting {
+        val commonMain = getByName("commonMain") {
             kotlin.srcDir(files(commonMainSources.map { it.destinationDir }))
             kotlin.srcDir(files(commonMainCollectionSources.map { it.destinationDir }))
             kotlin.srcDir("common-src")
         }
-        val commonNonJvmMain by creating {
+        val commonNonJvmMain = create("commonNonJvmMain") {
             dependsOn(commonMain)
             kotlin.srcDir(files(commonNonJvmMainSources.map { it.destinationDir }))
         }
-        val commonJsAndWasmJs by creating {
+        val commonJsAndWasmJs = create("commonJsAndWasmJs") {
             dependsOn(commonMain)
             kotlin.srcDir(files(commonJsAndWasmJsSources.map { it.destinationDir }))
         }
         named("jsMain") {
             dependsOn(commonJsAndWasmJs)
             dependsOn(commonNonJvmMain)
-            kotlin.srcDir(files(jsMainSources.map { it.destinationDir }))
+            kotlin.srcDir(files(jsMainSources!!.map { it.destinationDir }))
             kotlin.srcDir("js-src")
         }
     }
@@ -204,9 +212,10 @@ kotlin {
 
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     compilerOptions {
-        compilerOptions.languageVersion = KotlinVersion.KOTLIN_2_3
-        compilerOptions.apiVersion = KotlinVersion.KOTLIN_2_3
-        compilerOptions.freeCompilerArgs.addAll(
+        // Use this to override language and API versions for stdlib compared to the version used to build the whole Kotlin
+        // languageVersion = KotlinVersion.KOTLIN_...
+        // apiVersion = KotlinVersion.KOTLIN_...
+        freeCompilerArgs.addAll(
             listOf(
                 "-Xallow-kotlin-package",
                 "-Xexpect-actual-classes",
@@ -214,8 +223,8 @@ tasks.withType<KotlinCompilationTask<*>>().configureEach {
                 "-Xdont-warn-on-error-suppression",
                 "-opt-in=kotlin.ExperimentalMultiplatform",
                 "-opt-in=kotlin.contracts.ExperimentalContracts",
-                "-Xcontext-parameters",
                 "-Xreturn-value-checker=full",
+                "-Xcompanion-blocks",
             )
         )
     }
@@ -225,8 +234,15 @@ tasks {
     compileKotlinMetadata {
         enabled = false
     }
-
     named<KotlinCompilationTask<*>>("compileKotlinJs") {
-        compilerOptions.freeCompilerArgs.add("-Xir-module-name=kotlin")
+        compilerOptions {
+            freeCompilerArgs.addAll(
+                "-Xir-module-name=kotlin",
+                // Use the same name as the full stdlib. This is so that in per-module box tests, the JS module corresponding
+                // to the standard library would have a predicatable name, no matter which flavor of stdlib the test is compiled against.
+                // In some test logic, there are certain assumptions about that name. For example, see `JsWrongModuleHandler`.
+                "-Xir-per-module-output-name=kotlin-kotlin-stdlib"
+            )
+        }
     }
 }

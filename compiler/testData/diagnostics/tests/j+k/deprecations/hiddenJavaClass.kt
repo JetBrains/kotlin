@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: JavaClass.java
 public class JavaClass {
     @kotlin.Deprecated(message = "nested", level = kotlin.DeprecationLevel.HIDDEN)
@@ -11,9 +11,9 @@ class Nested {
 }
 
 class MyClass : JavaClass() {
-    fun check(n: <!DEPRECATION_ERROR!>Nested<!>): String = n.<!UNRESOLVED_REFERENCE!>foo<!>()
+    fun check(n: Nested): String = n.foo()
 }
 
-fun box() = MyClass().check(<!TYPE_MISMATCH!>Nested()<!>)
+fun box() = MyClass().check(Nested())
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, javaType, stringLiteral */

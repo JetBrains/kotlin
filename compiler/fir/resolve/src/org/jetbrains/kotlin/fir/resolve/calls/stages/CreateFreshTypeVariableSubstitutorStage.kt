@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.fir.resolve.calls.stages
 
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.fir.OnlyForDefaultLanguageFeatureDisabled
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.ExplicitTypeArgumentIfMadeFlexibleSyntheticallyTypeAttribute
 import org.jetbrains.kotlin.fir.isEnabled
@@ -26,17 +26,19 @@ import org.jetbrains.kotlin.fir.resolve.inference.model.ConeExplicitTypeParamete
 import org.jetbrains.kotlin.fir.resolve.substitution.ChainedSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
+import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.toClassLikeSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
-import org.jetbrains.kotlin.fir.symbols.ConeTypeParameterLookupTag
+import org.jetbrains.kotlin.fir.types.ConeTypeParameterLookupTag
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.resolve.calls.inference.ConstraintSystemOperation
 import org.jetbrains.kotlin.resolve.calls.inference.model.SimpleConstraintSystemConstraintPosition
+import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 
 internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
@@ -48,7 +50,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
             return
         }
         val csBuilder = candidate.system.getBuilder()
-        val (substitutor, freshVariables) =
+        val [substitutor, freshVariables] =
             createToFreshVariableSubstitutorAndAddInitialConstraints(declaration, csBuilder)
         candidate.initializeSubstitutorAndVariables(substitutor, freshVariables)
 
@@ -80,7 +82,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
                 is FirStarProjection -> csBuilder.addEqualityConstraint(
                     freshVariable.defaultType,
                     typeParameter.symbol.resolvedBounds.firstOrNull()?.coneType
-                        ?: context.session.builtinTypes.nullableAnyType.coneType,
+                        ?: StandardTypes.NullableAny,
                     SimpleConstraintSystemConstraintPosition
                 )
                 else -> assert(typeArgument is FirPlaceholderProjection) {
@@ -139,7 +141,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
      * }
      * ```
      *
-     * TODO: Get rid of this function once [LanguageFeature.DontMakeExplicitJavaTypeArgumentsFlexible] is removed
+     * See also KDoc for [shouldExplicitArgumentBeFlexibleForGivenParameter] below.
      *
      * @return type which is chosen for EQUALS constraint
      */
@@ -149,7 +151,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
         typeParameter: FirTypeParameterRef,
     ): ConeKotlinType {
         val session = context.session
-        return if (typeParameter.shouldBeFlexible()) {
+        return if (type.shouldExplicitArgumentBeFlexibleForGivenParameter(typeParameter)) {
             when (type) {
                 is ConeRigidType -> type.withNullability(nullable = false, session.typeContext).toTrivialFlexibleType(session.typeContext)
                 /*
@@ -167,7 +169,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
                     isTrivial = false,
                 )
             }.run {
-                if (LanguageFeature.DontMakeExplicitJavaTypeArgumentsFlexible.isEnabled()) {
+                if (LanguageFeature.DontMakeExplicitNullableJavaTypeArgumentsFlexible.isEnabled()) {
                     return@run this
                 }
                 if (!type.isMarkedNullable) {
@@ -176,7 +178,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
                 withAttributes(
                     attributes.add(
                         ExplicitTypeArgumentIfMadeFlexibleSyntheticallyTypeAttribute(
-                            type, LanguageFeature.DontMakeExplicitJavaTypeArgumentsFlexible
+                            type, relevantFeature = LanguageFeature.DontMakeExplicitNullableJavaTypeArgumentsFlexible
                         )
                     )
                 )
@@ -186,16 +188,36 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
         }
     }
 
+    /**
+     * In case a explicit type argument is given, this function returns true if its type should be converted to a nullability-flexible type.
+     *
+     * In pre-2.4 language versions, this function returns true if the corresponding [typeParameter] has at least one flexible upper bound.
+     * In particular, it's applicable for all java type parameters without explicit bounds, as by default the bound is Any!
+     * Shortly, this allows to achieve more flexible rules for Java functions accepting or returning generic types.
+     *
+     * During K2 stabilization and cleanup after its release, we made several attempts to switch it off at all,
+     * as it seems that such a flexibility allows too much. As it causes too much breaking changes, beginning from language version 2.4
+     * we apply the feature [LanguageFeature.DontMakeExplicitNullableJavaTypeArgumentsFlexible].
+     * According to its name, beginning from 2.4 this function returns true only for NOT_NULL explicit type arguments.
+     * Of course, the requirement about at least one flexible upper bound for the [typeParameter] is still intact.
+     */
     context(context: ResolutionContext)
-    private fun FirTypeParameterRef.shouldBeFlexible(): Boolean {
-        val languageVersionSettings = context.session.languageVersionSettings
-        if (languageVersionSettings.supportsFeature(LanguageFeature.DontMakeExplicitJavaTypeArgumentsFlexible)) {
+    private fun ConeKotlinType.shouldExplicitArgumentBeFlexibleForGivenParameter(typeParameter: FirTypeParameterRef): Boolean {
+        if (context.session.languageVersionSettings.supportsFeature(LanguageFeature.DontMakeExplicitNullableJavaTypeArgumentsFlexible) &&
+            with(context.typeContext) { isNullableType() }
+        ) {
             return false
         }
-        return symbol.resolvedBounds.any {
+        return mayExplicitArgumentBeFlexibleForGivenParameter(typeParameter)
+    }
+
+    context(context: ResolutionContext)
+    private fun mayExplicitArgumentBeFlexibleForGivenParameter(typeParameter: FirTypeParameterRef): Boolean {
+        return typeParameter.symbol.resolvedBounds.any {
             val type = it.coneType
             type is ConeFlexibleType || with(context.typeContext) {
-                (type.typeConstructor() as? ConeTypeParameterLookupTag)?.symbol?.fir?.shouldBeFlexible() ?: false
+                val boundingTypeParameter = (type.typeConstructor() as? ConeTypeParameterLookupTag)?.symbol?.fir ?: return@any false
+                mayExplicitArgumentBeFlexibleForGivenParameter(boundingTypeParameter)
             }
         }
     }
@@ -210,6 +232,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
 
         val toFreshVariables = substitutorByMap(freshTypeVariables.associate { it.typeParameterSymbol to it.defaultType }, context.session)
             .let {
+                // TODO(KT-92053): missed typealias-to-SAM constructor
                 val typeAliasConstructorSubstitutor = (declaration as? FirConstructor)?.typeAliasConstructorInfo?.substitutor
                 if (typeAliasConstructorSubstitutor != null) {
                     ChainedSubstitutor(typeAliasConstructorSubstitutor, it)
@@ -229,7 +252,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
             addConstraintsTheOldWay(toFreshVariables, freshTypeVariables, typeParameters)
         }
 
-        for ((lower, upper) in constraints) {
+        for ([lower, upper] in constraints) {
             csBuilder.addSubtypeConstraint(lower, upper, ConeDeclaredUpperBoundConstraintPosition())
         }
 
@@ -242,10 +265,11 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
         toFreshVariables: ConeSubstitutor,
         freshTypeVariables: List<ConeTypeParameterBasedTypeVariable>,
     ): List<Pair<ConeKotlinType, ConeKotlinType>> {
+        // TODO(KT-92053): missed typealias-to-SAM constructor
         val typeAliasConstructorInfo = (declaration as? FirConstructor)?.typeAliasConstructorInfo
         val isTypealiasConstructor = typeAliasConstructorInfo != null
 
-        val (typeArgumentsForConstraining, typeParametersForConstraining) = when {
+        val [typeArgumentsForConstraining, typeParametersForConstraining] = when {
             isTypealiasConstructor -> {
                 val fullyExpandedType = declaration.unwrapSubstitutionOverrides().returnTypeRef.coneType.fullyExpandedType()
                 val arguments = fullyExpandedType.let(toFreshVariables::substituteOrSelf).typeArguments.toList()
@@ -259,7 +283,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
 
         val constraints = mutableListOf<Pair<ConeKotlinType, ConeKotlinType>>()
 
-        for ((index, parameter) in typeParametersForConstraining.withIndex()) {
+        for ([index, parameter] in typeParametersForConstraining.withIndex()) {
             val argumentType = typeArgumentsForConstraining.getOrNull(index)?.type?.let(toFreshVariables::substituteOrSelf) ?: continue
 
             for (bound in parameter.symbol.resolvedBounds) {

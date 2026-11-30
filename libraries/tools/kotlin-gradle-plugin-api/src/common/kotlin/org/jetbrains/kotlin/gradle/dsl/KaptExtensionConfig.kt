@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle.dsl
 
 import org.gradle.api.Action
+import org.gradle.api.provider.Property
 
 /**
  * A plugin DSL extension for configuring kapt annotation processing.
@@ -69,6 +70,24 @@ interface KaptExtensionConfig {
      * Default: `false`
      */
     var stripMetadata: Boolean
+
+    /**
+     * Selects how kapt generates Java stubs.
+     *
+     * Possible values: [KaptStubGenerationScheme.DIRECT], [KaptStubGenerationScheme.JTREE].
+     * [KaptStubGenerationScheme.DIRECT] generates Java text directly.
+     * [KaptStubGenerationScheme.JTREE] is the historical scheme that uses javac AST and will be deprecated eventually.
+     *
+     * Default: [KaptStubGenerationScheme.DIRECT]
+     */
+    val stubGenerationScheme: Property<KaptStubGenerationScheme>
+
+    /**
+     * Skips resolution of function bodies during stub generation, as stubs do not contain them.
+     *
+     * Default: the `kapt.header.mode` Gradle property, `false` if it is not set
+     */
+    val headerMode: Property<Boolean>
 
     /**
      * Shows annotation processor statistics in the verbose kapt log output.
@@ -142,6 +161,21 @@ interface KaptExtensionConfig {
      * Gets all the javac options used to run kapt annotation processing.
      */
     fun getJavacOptions(): Map<String, String>
+}
+
+/**
+ * Selects how kapt generates Java stubs.
+ */
+enum class KaptStubGenerationScheme {
+    /**
+     * Generates Java stubs as text directly.
+     */
+    DIRECT,
+
+    /**
+     * Generates Java stubs through javac AST.
+     */
+    JTREE,
 }
 
 /**

@@ -18,10 +18,7 @@ package org.jetbrains.kotlin.integration;
 
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.configurations.GeneralCommandLine;
-import com.intellij.execution.process.OSProcessHandler;
-import com.intellij.execution.process.ProcessAdapter;
-import com.intellij.execution.process.ProcessEvent;
-import com.intellij.execution.process.ProcessOutputTypes;
+import com.intellij.execution.process.*;
 import com.intellij.openapi.util.Key;
 import com.intellij.openapi.util.SystemInfo;
 import com.intellij.openapi.util.io.FileUtil;
@@ -30,34 +27,30 @@ import kotlin.text.Regex;
 import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime;
+import org.jetbrains.kotlin.codegen.forTestCompile.TestCompilePaths;
 import org.jetbrains.kotlin.config.KotlinCompilerVersion;
-import org.jetbrains.kotlin.test.KotlinTestUtils;
 import org.jetbrains.kotlin.test.TestCaseWithTmpdir;
 import org.jetbrains.kotlin.test.TestDataAssertions;
-import org.jetbrains.kotlin.test.WithMutedInDatabaseRunTest;
 import org.jetbrains.kotlin.test.util.KtTestUtil;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
 import org.jetbrains.kotlin.utils.KotlinPaths;
-import org.jetbrains.kotlin.utils.PathUtil;
+import org.jetbrains.kotlin.utils.KotlinPathsFromHomeDir;
+import org.junit.jupiter.api.Assertions;
 
 import java.io.File;
 import java.util.regex.Pattern;
 
-@WithMutedInDatabaseRunTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
     static {
         System.setProperty("java.awt.headless", "true");
     }
 
-    @Override
-    protected void runTest() throws Throwable {
-        //noinspection Convert2MethodRef
-        KotlinTestUtils.runTestWithThrowable(this, () -> super.runTest());
-    }
-
-    protected int runJava(@NotNull String testDataDir, @Nullable String logName, @NotNull String... arguments) {
+    protected int runJava(@NotNull File testDataDir, @Nullable String logName, @NotNull String... arguments) {
         GeneralCommandLine commandLine = new GeneralCommandLine().withWorkDirectory(testDataDir);
-        commandLine.setExePath(getJavaRuntime().getAbsolutePath());
+        commandLine.setExePath(getJava17Runtime().getAbsolutePath());
         commandLine.addParameters(arguments);
 
         StringBuilder executionLog = new StringBuilder();
@@ -69,7 +62,7 @@ public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
         }
 
         if (logName == null) {
-            assertEquals("Non-zero exit code", 0, exitCode);
+            Assertions.assertEquals(0, exitCode, "Non-zero exit code");
         }
         else {
             check(testDataDir, logName, executionLog.toString());
@@ -94,7 +87,7 @@ public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
         content = normalizePath(content, testDataDir, "[TestData]");
         content = normalizePath(content, tmpdir, "[Temp]");
         content = normalizePath(content, getCompilerLib(), "[CompilerLib]");
-        content = normalizePath(content, new File(KtTestUtil.getHomeDirectory()), "[KotlinProjectHome]");
+        content = normalizePath(content, getKotlinProjectHome(), "[KotlinProjectHome]");
         content = normalizePath(content, new File(System.getProperty("java.home")), "[JavaHome]");
         content = content.replaceAll(Pattern.quote(KotlinCompilerVersion.VERSION), "[KotlinVersion]");
         content = content.replaceAll("\\(JRE .+\\)", "(JRE [JREVersion])");
@@ -104,9 +97,9 @@ public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
         return content;
     }
 
-    private void check(String testDataDir, String baseName, String content) {
+    private void check(File testDataDir, String baseName, String content) {
         File expectedFile = new File(testDataDir, baseName + ".expected");
-        String normalizedContent = normalizeOutput(new File(testDataDir), content);
+        String normalizedContent = normalizeOutput(testDataDir, content);
 
         TestDataAssertions.assertEqualsToFile(expectedFile, normalizedContent);
     }
@@ -139,12 +132,12 @@ public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
         }
     }
 
-    protected static File getJavaRuntime() {
-        File javaHome = new File(System.getProperty("java.home"));
+    protected static File getJava17Runtime() {
+        File javaHome = new File(KtTestUtil.getJdk17Home().getAbsolutePath());
         String javaExe = SystemInfo.isWindows ? "java.exe" : "java";
 
         File runtime = new File(javaHome, "bin" + File.separator + javaExe);
-        assertTrue("No java runtime at " + runtime, runtime.isFile());
+        assertTrue(runtime.isFile(), () -> "No java runtime at " + runtime);
 
         return runtime;
     }
@@ -154,12 +147,18 @@ public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
     }
 
     public static KotlinPaths getKotlinPaths() {
-        KotlinPaths paths = PathUtil.getKotlinPathsForDistDirectory();
-        assertTrue("Compiler dist not found. Build 'dist' target.", paths.getLibPath().isDirectory());
+        KotlinPaths paths = new KotlinPathsFromHomeDir(ForTestCompileRuntime.distKotlincForTests());
+        assertTrue(paths.getLibPath().isDirectory(), () -> "Compiler dist not found. Build 'dist' target.");
         return paths;
     }
 
-    private static class OutputListener extends ProcessAdapter {
+    // Returns the repo root: uses KOTLIN_DIST_PATH when available, falls back to user.dir
+    private static File getKotlinProjectHome() {
+        String distPath = System.getProperty(TestCompilePaths.KOTLIN_DIST_PATH);
+        return distPath != null ? new File(distPath).getParentFile() : new File(KtTestUtil.getHomeDirectory());
+    }
+
+    private static class OutputListener implements ProcessListener {
         private final StringBuilder out;
         private final StringBuilder err;
 
@@ -180,8 +179,5 @@ public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
                 out.append(event.getText());
             }
         }
-
-        @Override
-        public void processTerminated(@NotNull ProcessEvent event) {}
     }
 }

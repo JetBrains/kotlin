@@ -5,38 +5,38 @@
 
 package org.jetbrains.kotlinx.serialization.runners
 
+import org.jetbrains.kotlin.js.test.runners.AbstractLightTreeJsDiagnosticWithBackendTest
+import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.WITH_STDLIB
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.FIR_DUMP
-import org.jetbrains.kotlin.test.runners.AbstractDiagnosticTest
-import org.jetbrains.kotlin.test.runners.AbstractFirPsiDiagnosticTest
-import org.jetbrains.kotlin.test.configuration.configurationForClassicAndFirTestsAlongside
+import org.jetbrains.kotlin.test.runners.AbstractPhasedJvmDiagnosticLightTreeTest
 import org.jetbrains.kotlinx.serialization.configureForKotlinxSerialization
 
-abstract class AbstractSerializationPluginDiagnosticTest : AbstractDiagnosticTest() {
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        with(builder) {
-            configureForKotlinxSerialization()
-            disableOptInErrors()
-        }
-    }
-}
 
-abstract class AbstractSerializationFirPsiDiagnosticTest : AbstractFirPsiDiagnosticTest() {
+abstract class AbstractSerializationFirLightTreeDiagnosticTest : AbstractPhasedJvmDiagnosticLightTreeTest() {
     override fun configure(builder: TestConfigurationBuilder) {
         super.configure(builder)
         builder.configureSerializationFirPsiDiagnosticTest()
+        builder.defaultDirectives { +WITH_STDLIB }
+    }
+}
+
+/**
+ * For diagnostics that can only be triggered on the JS platform, such as the ones about `dynamic`.
+ */
+abstract class AbstractSerializationJsDiagnosticTest : AbstractLightTreeJsDiagnosticWithBackendTest() {
+    override fun configure(builder: TestConfigurationBuilder) {
+        super.configure(builder)
+        builder.configureForKotlinxSerialization(target = TargetBackend.JS_IR)
+        builder.disableOptInErrors()
     }
 }
 
 fun TestConfigurationBuilder.configureSerializationFirPsiDiagnosticTest() {
     configureForKotlinxSerialization()
     disableOptInErrors()
-
-    forTestsMatching("*/diagnostics/*") {
-        configurationForClassicAndFirTestsAlongside()
-    }
 
     forTestsMatching("*/firMembers/*") {
         defaultDirectives {
@@ -45,7 +45,7 @@ fun TestConfigurationBuilder.configureSerializationFirPsiDiagnosticTest() {
     }
 }
 
-private fun TestConfigurationBuilder.disableOptInErrors() {
+internal fun TestConfigurationBuilder.disableOptInErrors() {
     defaultDirectives {
         DIAGNOSTICS with listOf("-OPT_IN_USAGE", "-OPT_IN_USAGE_ERROR", "-OPT_IN_TO_INHERITANCE", "-OPT_IN_TO_INHERITANCE_ERROR")
     }

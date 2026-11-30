@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER -UNUSED_EXPRESSION -ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE -UNUSED_VALUE
 
 class Out<out T : Any>(result: T?)
@@ -6,7 +6,7 @@ class Out<out T : Any>(result: T?)
 fun main() {
     val a = Out(null)
 
-    <!DEBUG_INFO_EXPRESSION_TYPE("Out<kotlin.Nothing>")!>a<!>
+    a
 
     var b: Out<Int>? = null
     b = a

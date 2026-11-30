@@ -1,6 +1,5 @@
-// FIR_IDENTICAL
 // WITH_STDLIB
-// TARGET_BACKEND: JVM_IR
+// TARGET_BACKEND: JVM
 
 class Box1<T>()
 class Box2<T, R>()

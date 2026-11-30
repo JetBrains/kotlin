@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 interface Expression<K>
 
 interface ExpressionWithColumnType<K> : Expression<K>

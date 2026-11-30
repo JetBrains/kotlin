@@ -1,5 +1,4 @@
-// FIR_IDENTICAL
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 internal class IntrinsicType {
     companion object {
         const val PLUS = "PLUS"

@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.konan.test.blackbox.support
 
-import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageConfig
-import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageLogLevel
-import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageMode
+import org.jetbrains.kotlin.config.PartialLinkageConfig
+import org.jetbrains.kotlin.config.PartialLinkageLogLevel
+import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.config.nativeBinaryOptions.GC
 import org.jetbrains.kotlin.config.nativeBinaryOptions.GCSchedulerType
 import org.jetbrains.kotlin.konan.target.Distribution
@@ -38,12 +38,11 @@ import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.api.extension.TestInstancePostProcessor
 import java.io.File
 import java.net.URLClassLoader
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.reflect.KClass
 import kotlin.reflect.KParameter
 import kotlin.reflect.full.findAnnotation
 import kotlin.time.Duration
-
-const val KLIB_IR_INLINER = "klibIrInliner"
 
 class NativeBlackBoxTestSupport : BeforeEachCallback {
     /**
@@ -89,6 +88,15 @@ fun copyNativeHomeProperty() {
 
 object NativeTestSupport {
     private val NAMESPACE = ExtensionContext.Namespace.create(NativeTestSupport::class.java.simpleName)
+
+    /**
+     * Process-wide guard for [setUpMemoryTracking]. The JUnit Platform store's `getOrComputeIfAbsent`
+     * does not always invoke its factory exactly once under the project's parallel custom grouping engine
+     * (see junit-team/junit-framework#5171), so the lambda passed to [getOrCreateTestProcessSettings] may be
+     * executed by more than one thread. This flag ensures the non-idempotent parts of memory tracking
+     * (`MemoryTracker.startTracking` and the close hook registration) run at most once per JVM.
+     */
+    private val memoryTrackingStarted = AtomicBoolean(false)
 
     /*************** Test process settings ***************/
 
@@ -157,6 +165,12 @@ object NativeTestSupport {
         if (ProcessLevelProperty.TEAMCITY.readValue().toBoolean())
             return // Don't track memory when running at TeamCity. It tracks memory by itself.
 
+        // The enclosing `getOrComputeIfAbsent` lambda may execute more than once under concurrent calls
+        // (see junit-team/junit-framework#5171). The calls below (`MemoryTracker.startTracking` and the
+        // `root.getStore(...).put(...)` of the close hook) are not idempotent, so gate them with a
+        // process-wide flag to make this method safe to invoke multiple times per JVM.
+        if (!memoryTrackingStarted.compareAndSet(false, true)) return
+
         TestLogger.initialize() // Initialize special logging (directly to Gradle's console).
 
         val gradleTaskName = EnvironmentVariable.GRADLE_TASK_NAME.readValue()
@@ -179,6 +193,7 @@ object NativeTestSupport {
         // Stop tracking memory when all tests are finished:
         root.getStore(NAMESPACE).put(
             testClassKeyFor<MemoryTracker>(),
+            @Suppress("DEPRECATION")
             ExtensionContext.Store.CloseableResource { MemoryTracker.stopTracking() }
         )
     }
@@ -237,11 +252,11 @@ object NativeTestSupport {
         output += computeCompilerOutputInterceptor(enforcedProperties)
         output += computeBinaryLibraryKind(enforcedProperties)
         output += computeCInterfaceMode(enforcedProperties)
-        output += computeXCTestRunner(enforcedProperties, nativeTargets)
+        output += computeXCTestRunner(enforcedProperties, nativeTargets, binaryOptions)
         output += computeKlibIrInlinerMode(tags)
-
         // Compute tests timeouts with regard to already calculated properties that may affect execution time
         output += computeTimeouts(enforcedProperties, output)
+        output += computePlatformLibs(enforcedProperties)
 
         return nativeTargets
     }
@@ -269,18 +284,19 @@ object NativeTestSupport {
             default = CompilerOutputInterceptor.DEFAULT
         )
 
+    /*
+     * KT-81022: Tests are performed only with "ON" cross-module IR inliner setting, which is the default since 2.5
+     * This trivial function is kept just for the convenience of trying out compilation without the cross-module IR inliner
+     */
     private fun computeKlibIrInlinerMode(tags: Set<String>): KlibIrInlinerMode =
-        if (tags.contains(KLIB_IR_INLINER))
-            KlibIrInlinerMode.ON
-        else
-            KlibIrInlinerMode.OFF
+        KlibIrInlinerMode.ON
 
     private fun computeGCType(enforcedProperties: EnforcedProperties): GCType =
         ClassLevelProperty.GC_TYPE
             .readValue(
                 enforcedProperties,
                 transform = { str -> GC.entries.firstOrNull { it.shortcut == str.lowercase() } },
-                default = GC.PARALLEL_MARK_CONCURRENT_SWEEP
+                default = GC.CONCURRENT_MARK_AND_SWEEP
             ).let { GCType(it) }
 
     private fun computeGCScheduler(enforcedProperties: EnforcedProperties): GCScheduler =
@@ -347,7 +363,6 @@ object NativeTestSupport {
         return if (defaultCache == CacheMode.Alias.NO)
             CacheMode.WithoutCache
         else CacheMode.WithStaticCache(
-            optimizationMode,
             useStaticCacheForUserLibraries,
             makePerFileCaches,
             useHeaders,
@@ -417,14 +432,31 @@ object NativeTestSupport {
         return Timeouts(executionTimeout)
     }
 
-    private fun computeXCTestRunner(enforcedProperties: EnforcedProperties, nativeTargets: KotlinNativeTargets) = XCTestRunner(
+    private fun computeXCTestRunner(
+        enforcedProperties: EnforcedProperties,
+        nativeTargets: KotlinNativeTargets,
+        binaryOptions: ExplicitBinaryOptions,
+    ) = XCTestRunner(
         ClassLevelProperty.XCTEST_FRAMEWORK.readValue(
             enforcedProperties,
             String::toBooleanStrictOrNull,
             default = false
         ),
-        nativeTargets
+        nativeTargets,
+        isMacabi = binaryOptions.getOrNull(BinaryOptions.macabi) ?: false,
     )
+
+    private fun computePlatformLibs(enforcedProperties: EnforcedProperties): PlatformLibs {
+        val dependOnPlatformLibs = ClassLevelProperty.DEPEND_ON_PLATFORM_LIBS.readValue(
+            enforcedProperties,
+            String::toBooleanStrictOrNull,
+            default = false
+        )
+        return when (dependOnPlatformLibs) {
+            true -> PlatformLibs.DEFAULT
+            false -> PlatformLibs.NO_DEFAULT_LIBS
+        }
+    }
 
     /*************** Test class settings (for black box tests only) ***************/
 
@@ -581,12 +613,14 @@ object NativeTestSupport {
 
         val mode = findPartialLinkageMode(enclosingTestClass)
             ?: enclosingTestClass.declaredClasses.firstNotNullOfOrNull { findPartialLinkageMode(it) }
-            ?: UsePartialLinkage.Mode.ENABLED_WITH_ERROR // The default mode.
+            ?: UsePartialLinkage.Mode.ERROR // The default mode for testing.
 
         val config = when (mode) {
-            UsePartialLinkage.Mode.DISABLED -> PartialLinkageConfig(PartialLinkageMode.DISABLE, PartialLinkageLogLevel.ERROR)
-            UsePartialLinkage.Mode.DEFAULT -> PartialLinkageConfig(PartialLinkageMode.ENABLE, PartialLinkageLogLevel.DEFAULT)
-            UsePartialLinkage.Mode.ENABLED_WITH_ERROR -> PartialLinkageConfig(PartialLinkageMode.ENABLE, PartialLinkageLogLevel.ERROR)
+            UsePartialLinkage.Mode.DEFAULT -> PartialLinkageConfig.DEFAULT
+            UsePartialLinkage.Mode.SILENT -> PartialLinkageConfig(PartialLinkageLogLevel.SILENT)
+            UsePartialLinkage.Mode.INFO -> PartialLinkageConfig(PartialLinkageLogLevel.INFO)
+            UsePartialLinkage.Mode.WARNING -> PartialLinkageConfig(PartialLinkageLogLevel.WARNING)
+            UsePartialLinkage.Mode.ERROR -> PartialLinkageConfig(PartialLinkageLogLevel.ERROR)
         }
 
         return UsedPartialLinkageConfig(config)
@@ -627,7 +661,7 @@ object NativeTestSupport {
         )
     }
 
-    internal fun ExtensionContext.computeBlackBoxTestInstances(): NativeTestInstances<AbstractNativeBlackBoxTest> =
+    fun ExtensionContext.computeBlackBoxTestInstances(): NativeTestInstances<AbstractNativeBlackBoxTest> =
         NativeTestInstances(requiredTestInstances.allInstances)
 
     /*************** Test run settings (simplified) ***************/
@@ -677,7 +711,7 @@ object NativeTestSupport {
         } as TestRunProvider
 
     private fun createTestCaseGroupProvider(computedTestConfiguration: ComputedTestConfiguration): TestCaseGroupProvider {
-        val (testConfiguration: TestConfiguration, testConfigurationAnnotation: Annotation) = computedTestConfiguration
+        (val testConfiguration: TestConfiguration = configuration, val testConfigurationAnnotation: Annotation = annotation) = computedTestConfiguration
         val providerClass: KClass<out TestCaseGroupProvider> = testConfiguration.providerClass
 
         // Assumption: For simplicity’s sake TestCaseGroupProvider has just one constructor.

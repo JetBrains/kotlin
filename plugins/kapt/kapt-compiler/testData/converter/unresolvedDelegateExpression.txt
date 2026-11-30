@@ -4,7 +4,7 @@
  *   // signature: <init>()V
  *   public constructor()
  *
- *   // field: a$delegate:Lerror/NonExistentClass;
+ *   // field: a$delegate:Ljava/lang/String;
  *   // getter: getA()Ljava/lang/String;
  *   // synthetic method for annotations: getA$annotations()V
  *   public final (* delegated *) val a: kotlin/String
@@ -16,8 +16,6 @@
 @kotlin.Metadata()
 @kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
 public final class B implements NonExisting {
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a$delegate = null;
 
     public B() {
         super();
@@ -32,6 +30,8 @@ public final class B implements NonExisting {
     @java.lang.Deprecated()
     public static void getA$annotations() {
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a$delegate = null;
 }
 
 ////////////////////
@@ -103,6 +103,10 @@ public final class E implements NonExisting {
  * public abstract interface I : kotlin/Any {
  *
  *   // module name: main
+ *
+ *   // has method bodies in interface
+ *
+ *   // is compiled in compatibility mode
  * }
  */
 @kotlin.Metadata()

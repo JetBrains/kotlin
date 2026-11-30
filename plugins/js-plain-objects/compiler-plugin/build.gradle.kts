@@ -5,12 +5,15 @@ import org.jetbrains.kotlin.gradle.targets.js.KotlinJsCompilerAttribute
 description = "JavaScript Plain Objects Compiler Plugin"
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
+    id("java-test-fixtures")
     id("d8-configuration")
-    id("project-tests-convention")
+    id("test-inputs-check")
 }
 
-val jsoIrRuntimeForTests by configurations.creating {
+val jsoIrRuntimeForTests = configurations.create("jsoIrRuntimeForTests") {
     attributes {
         attribute(KotlinPlatformType.attribute, KotlinPlatformType.js)
         attribute(KotlinJsCompilerAttribute.jsCompilerAttribute, KotlinJsCompilerAttribute.ir)
@@ -24,15 +27,15 @@ dependencies {
     embedded(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.backend")) { isTransitive = false }
     embedded(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.cli")) { isTransitive = false }
 
-    testImplementation(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.cli"))
+    testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":js:js.tests")))
+    testFixturesApi(testFixtures(project(":analysis:low-level-api-fir:low-level-api-fir-compiler-tests")))
 
-    testImplementation(testFixtures(project(":compiler:tests-common-new")))
-
-    testImplementation(testFixtures(project(":js:js.tests")))
-    testFixtures(testFixtures(project(":generators:test-generator")))
+    testFixturesImplementation(project(":plugins:js-plain-objects:compiler-plugin:js-plain-objects.cli"))
+    testFixturesImplementation(testFixtures(project(":generators:test-generator")))
 
     testImplementation(platform(libs.junit.bom))
-    testFixtures(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
 
     jsoIrRuntimeForTests(project(":plugins:js-plain-objects:runtime")) { isTransitive = false }
@@ -51,11 +54,8 @@ optInToExperimentalCompilerApi()
 
 sourceSets {
     "main" { none() }
-    "test" {
-        projectDefault()
-        java.srcDirs("testFixtures")
-        generatedTestDir()
-    }
+    "test" { projectDefault() }
+    "testFixtures" { projectDefault() }
 }
 
 publish {
@@ -65,22 +65,17 @@ publish {
 runtimeJar()
 sourcesJar()
 javadocJar()
-testsJar()
 
 projectTests {
-    testTask(jUnitMode = JUnitMode.JUnit5) {
-        useJsIrBoxTests(version = version, buildDir = layout.buildDirectory)
-
-        workingDir = rootDir
-
-        dependsOn(jsoIrRuntimeForTests)
-
-        val localJsPlainObjectsIrRuntimePath: FileCollection = jsoIrRuntimeForTests
-
-        doFirst {
-            systemProperty("jso.runtime.path", localJsPlainObjectsIrRuntimePath.asPath)
-        }
+    testTask {
+        useJsIrBoxTests(buildDir = layout.buildDirectory)
+        addClasspathProperty(jsoIrRuntimeForTests, "jso.runtime.path")
     }
 
-    testGenerator("org.jetbrains.kotlinx.jspo.TestGeneratorKt", doNotSetFixturesSourceSetDependency = true)
+    testGenerator("org.jetbrains.kotlinx.jspo.TestGeneratorKt", generateTestsInBuildDirectory = true)
+
+    withJsRuntime()
+
+    testData(project(":js:js.translator").isolated, "testData/_commonFiles")
+    testData(project(":plugins:js-plain-objects:compiler-plugin").isolated, "testData")
 }

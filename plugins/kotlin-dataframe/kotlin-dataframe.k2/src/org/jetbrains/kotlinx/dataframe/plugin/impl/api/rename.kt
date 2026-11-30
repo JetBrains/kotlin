@@ -1,5 +1,6 @@
 package org.jetbrains.kotlinx.dataframe.plugin.impl.api
 
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlinx.dataframe.api.pathOf
 import org.jetbrains.kotlinx.dataframe.api.rename
@@ -64,12 +65,12 @@ class RenameMapping : AbstractSchemaModificationInterpreter() {
                 return mappings.flatMap {
                     stringApiColumnResolver(
                         pathOf(it.first),
-                        session.builtinTypes.nullableAnyType.coneType
+                        StandardTypes.NullableAny
                     ).resolve(df)
                 }
             }
         }
-        return receiver.asDataFrame(impliedColumnsResolver = expectedColumns).rename(*mappings.toTypedArray()).toPluginDataFrameSchema()
+        return receiver.modify(impliedColumnsResolver = expectedColumns) { rename(*mappings.toTypedArray()) }
     }
 }
 
@@ -137,7 +138,7 @@ class RenameToCamelCase : AbstractSchemaModificationInterpreter() {
     val Arguments.receiver by dataFrame()
 
     override fun Arguments.interpret(): PluginDataFrameSchema =
-        receiver.asDataFrame(impliedColumnsResolver = null).renameToCamelCase().toPluginDataFrameSchema()
+        receiver.modify(/*operation has no selector*/) { renameToCamelCase() }
 }
 
 class RenameToCamelCaseClause : AbstractSchemaModificationInterpreter() {
@@ -145,8 +146,6 @@ class RenameToCamelCaseClause : AbstractSchemaModificationInterpreter() {
 
     override fun Arguments.interpret(): PluginDataFrameSchema {
         val selectedPaths = receiver.columns.resolve(receiver.schema).map { it.path }
-        return receiver.schema.asDataFrame(impliedColumnsResolver = receiver.columns)
-            .rename { selectedPaths.toColumnSet() }.toCamelCase()
-            .toPluginDataFrameSchema()
+        return receiver.schema.modify(impliedColumnsResolver = receiver.columns) { rename { selectedPaths.toColumnSet() }.toCamelCase() }
     }
 }

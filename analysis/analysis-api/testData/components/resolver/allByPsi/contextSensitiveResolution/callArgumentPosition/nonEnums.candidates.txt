@@ -78,11 +78,11 @@ KtCallExpression(101,107): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(101,105): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -99,7 +99,7 @@ KtNameReferenceExpression(101,105): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -122,7 +122,7 @@ KtNameReferenceExpression(101,105): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(105,107): '()'
@@ -160,7 +160,7 @@ KtSuperTypeCallEntry(167,176): 'MyClass()'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(167,174): 'MyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -185,7 +185,23 @@ KtUserType(167,174): 'MyClass'
   NO_CANDIDATES
 
 KtNameReferenceExpression(167,174): 'MyClass'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass
+        symbol = <constructor>(): MyClass
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtValueArgumentList(174,176): '()'
   NO_CANDIDATES
@@ -309,11 +325,11 @@ KtCallExpression(289,295): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(289,293): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -330,7 +346,7 @@ KtNameReferenceExpression(289,293): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -353,7 +369,7 @@ KtNameReferenceExpression(289,293): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(293,295): '()'
@@ -412,7 +428,7 @@ KtCallExpression(321,341): 'expectInt(MAX_VALUE)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(321,330): 'expectInt'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -452,7 +468,7 @@ KtValueArgument(331,340): 'MAX_VALUE'
   NO_CANDIDATES
 
 KtNameReferenceExpression(331,340): 'MAX_VALUE'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -507,7 +523,7 @@ KtCallExpression(347,365): 'expectMyClass(FOO)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(347,360): 'expectMyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -547,7 +563,7 @@ KtValueArgument(361,364): 'FOO'
   NO_CANDIDATES
 
 KtNameReferenceExpression(361,364): 'FOO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -602,7 +618,7 @@ KtCallExpression(370,392): 'expectMyClass(id(FOO))'
     isInBestCandidates = true
 
 KtNameReferenceExpression(370,383): 'expectMyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -678,7 +694,7 @@ KtCallExpression(384,391): 'id(FOO)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(384,386): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -720,7 +736,7 @@ KtValueArgument(387,390): 'FOO'
   NO_CANDIDATES
 
 KtNameReferenceExpression(387,390): 'FOO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -772,11 +788,11 @@ KtCallExpression(398,430): 'expectMyClass(FOR_TYPE_MISMATCH)'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun expectMyClass(x: MyClass): Unit>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'FOR_TYPE_MISMATCH' of type 'String' does not conform to type 'MyClass'.>
     isInBestCandidates = true
 
 KtNameReferenceExpression(398,411): 'expectMyClass'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -807,7 +823,7 @@ KtNameReferenceExpression(398,411): 'expectMyClass'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun expectMyClass(x: MyClass): Unit>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'FOR_TYPE_MISMATCH' of type 'String' does not conform to type 'MyClass'.>
     isInBestCandidates = true
 
 KtValueArgumentList(411,430): '(FOR_TYPE_MISMATCH)'
@@ -817,7 +833,7 @@ KtValueArgument(412,429): 'FOR_TYPE_MISMATCH'
   NO_CANDIDATES
 
 KtNameReferenceExpression(412,429): 'FOR_TYPE_MISMATCH'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -873,7 +889,7 @@ KtCallExpression(435,471): 'expectMyClass(id(FOR_TYPE_MISMATCH))'
     isInBestCandidates = true
 
 KtNameReferenceExpression(435,448): 'expectMyClass'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -950,7 +966,7 @@ KtCallExpression(449,470): 'id(FOR_TYPE_MISMATCH)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(449,451): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -992,7 +1008,7 @@ KtValueArgument(452,469): 'FOR_TYPE_MISMATCH'
   NO_CANDIDATES
 
 KtNameReferenceExpression(452,469): 'FOR_TYPE_MISMATCH'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1047,7 +1063,7 @@ KtCallExpression(477,495): 'expectMyClass(Bar)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(477,490): 'expectMyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1087,7 +1103,7 @@ KtValueArgument(491,494): 'Bar'
   NO_CANDIDATES
 
 KtNameReferenceExpression(491,494): 'Bar'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1140,7 +1156,7 @@ KtCallExpression(500,522): 'expectMyClass(id(Bar))'
     isInBestCandidates = true
 
 KtNameReferenceExpression(500,513): 'expectMyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1188,13 +1204,13 @@ KtCallExpression(514,521): 'id(Bar)'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MyClass
+        returnType = MyClass.Bar
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MyClass
+            returnType = MyClass.Bar
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -1202,13 +1218,13 @@ KtCallExpression(514,521): 'id(Bar)'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MyClass)
+        X -> (MyClass.Bar)
       }
       valueArgumentMapping = {
         Bar -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MyClass
+          returnType = MyClass.Bar
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -1216,7 +1232,7 @@ KtCallExpression(514,521): 'id(Bar)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(514,516): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1224,13 +1240,13 @@ KtNameReferenceExpression(514,516): 'id'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MyClass
+        returnType = MyClass.Bar
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MyClass
+            returnType = MyClass.Bar
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -1238,13 +1254,13 @@ KtNameReferenceExpression(514,516): 'id'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MyClass)
+        X -> (MyClass.Bar)
       }
       valueArgumentMapping = {
         Bar -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MyClass
+          returnType = MyClass.Bar
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -1258,7 +1274,7 @@ KtValueArgument(517,520): 'Bar'
   NO_CANDIDATES
 
 KtNameReferenceExpression(517,520): 'Bar'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1308,11 +1324,11 @@ KtCallExpression(528,558): 'expectMyClass(ForTypeMismatch)'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun expectMyClass(x: MyClass): Unit>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'ForTypeMismatch' of type 'MyClass.ForTypeMismatch' does not conform to type 'MyClass'.>
     isInBestCandidates = true
 
 KtNameReferenceExpression(528,541): 'expectMyClass'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1343,7 +1359,7 @@ KtNameReferenceExpression(528,541): 'expectMyClass'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun expectMyClass(x: MyClass): Unit>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'ForTypeMismatch' of type 'MyClass.ForTypeMismatch' does not conform to type 'MyClass'.>
     isInBestCandidates = true
 
 KtValueArgumentList(541,558): '(ForTypeMismatch)'
@@ -1353,7 +1369,7 @@ KtValueArgument(542,557): 'ForTypeMismatch'
   NO_CANDIDATES
 
 KtNameReferenceExpression(542,557): 'ForTypeMismatch'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1407,7 +1423,7 @@ KtCallExpression(563,597): 'expectMyClass(id(ForTypeMismatch))'
     isInBestCandidates = true
 
 KtNameReferenceExpression(563,576): 'expectMyClass'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1484,7 +1500,7 @@ KtCallExpression(577,596): 'id(ForTypeMismatch)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(577,579): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1526,7 +1542,7 @@ KtValueArgument(580,595): 'ForTypeMismatch'
   NO_CANDIDATES
 
 KtNameReferenceExpression(580,595): 'ForTypeMismatch'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1545,7 +1561,7 @@ KtNameReferenceExpression(580,595): 'ForTypeMismatch'
     isInBestCandidates = false
 
 KtDotQualifiedExpression(603,638): 'JavaClass.expectJavaClass(INSTANCE)'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1582,7 +1598,7 @@ KtDotQualifiedExpression(603,638): 'JavaClass.expectJavaClass(INSTANCE)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(603,612): 'JavaClass'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1638,7 +1654,7 @@ KtCallExpression(613,638): 'expectJavaClass(INSTANCE)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(613,628): 'expectJavaClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1681,7 +1697,7 @@ KtValueArgument(629,637): 'INSTANCE'
   NO_CANDIDATES
 
 KtNameReferenceExpression(629,637): 'INSTANCE'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:

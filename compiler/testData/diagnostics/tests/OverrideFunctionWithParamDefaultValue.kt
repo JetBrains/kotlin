@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 abstract class B() {
     abstract fun foo2(arg: Int = 239) : Int
 }

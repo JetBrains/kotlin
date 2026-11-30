@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -7,33 +7,33 @@ package org.jetbrains.kotlin.analysis.api.fir
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaAnnotationImpl
 import org.jetbrains.kotlin.analysis.api.fir.annotations.computeAnnotationArguments
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaAnnotationImpl
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirSession
-import org.jetbrains.kotlin.builtins.StandardNames
-import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
-import org.jetbrains.kotlin.fir.FirAnnotationContainer
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
-import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.getAnnotationsByClassId
-import org.jetbrains.kotlin.fir.declarations.getStringArgument
-import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
+import org.jetbrains.kotlin.fir.declarations.toAnnotationNonErrorClassId
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.diagnostics.ConeUnreportedDuplicateDiagnostic
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.psi
-import org.jetbrains.kotlin.fir.references.*
+import org.jetbrains.kotlin.fir.references.FirErrorNamedReference
+import org.jetbrains.kotlin.fir.references.FirNamedReference
+import org.jetbrains.kotlin.fir.references.FirReference
+import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeDiagnosticWithCandidates
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeDiagnosticWithSymbol
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeHiddenCandidateError
-import org.jetbrains.kotlin.fir.resolve.toClassSymbol
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
-import org.jetbrains.kotlin.name.JvmStandardClassIds
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.psi.KtCallElement
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
@@ -52,8 +52,9 @@ internal fun FirFunctionCall.getCandidateSymbols(): Collection<FirBasedSymbol<*>
 internal fun FirReference.getResolvedSymbolOfNameReference(): FirBasedSymbol<*>? =
     (this as? FirResolvedNamedReference)?.resolvedSymbol
 
-internal fun FirReference.getResolvedKtSymbolOfNameReference(builder: KaSymbolByFirBuilder): KaSymbol? =
-    getResolvedSymbolOfNameReference()?.fir?.let(builder::buildSymbol)
+context(analysisSession: KaFirSession)
+internal fun FirReference.getResolvedKtSymbolOfNameReference(): KaSymbol? =
+    getResolvedSymbolOfNameReference()?.fir?.let(firSymbolBuilder::buildSymbol)
 
 internal fun FirErrorNamedReference.getCandidateSymbols(): Collection<FirBasedSymbol<*>> =
     diagnostic.getCandidateSymbols()
@@ -76,42 +77,41 @@ internal fun ConeDiagnostic.getCandidateSymbols(): Collection<FirBasedSymbol<*>>
         else -> emptyList()
     }
 
-internal fun FirAnnotation.toKaAnnotation(builder: KaSymbolByFirBuilder): KaAnnotation {
-    val constructorSymbol = findAnnotationConstructor(this, builder.rootSession)
-        ?.let(builder.functionBuilder::buildConstructorSymbol)
+context(analysisSession: KaFirSession)
+internal fun FirAnnotation.toKaAnnotation(): KaAnnotation {
+    val constructorSymbol = findAnnotationConstructor(this, analysisSession.firSession)
+        ?.let(firSymbolBuilder.functionBuilder::buildConstructorSymbol)
 
-    val classId = toAnnotationClassId(builder.rootSession)
+    val classId = toAnnotationNonErrorClassId(analysisSession.firSession)
 
     return KaAnnotationImpl(
         classId = classId,
         psi = psi as? KtCallElement,
-        useSiteTarget = useSiteTarget,
         lazyArguments = if (this !is FirAnnotationCall || arguments.isNotEmpty())
-            lazy { computeAnnotationArguments(this, builder) }
+            lazy { computeAnnotationArguments(this) }
         else
             lazyOf(emptyList()),
         constructorSymbol = constructorSymbol,
-        token = builder.token,
+        token = analysisSession.token,
     )
 }
 
-private fun findAnnotationConstructor(annotation: FirAnnotation, session: LLFirSession): FirConstructorSymbol? {
-    if (annotation is FirAnnotationCall) {
-        val constructorSymbol = annotation.calleeReference.toResolvedConstructorSymbol()
-        if (constructorSymbol != null) {
-            return constructorSymbol
-        }
-    }
+private fun findAnnotationConstructor(
+    annotation: FirAnnotation,
+    session: LLFirSession,
+): FirConstructorSymbol? = annotation.annotationTypeRef.coneType.toRegularClassSymbol(session)?.findAnnotationConstructor(session = session)
 
-    // Handle unresolved annotation calls gracefully
-    @OptIn(UnresolvedExpressionTypeAccess::class)
-    val annotationClass = annotation.coneTypeOrNull?.toClassSymbol(session)?.fir ?: return null
-
+context(session: LLFirSession)
+internal fun FirRegularClassSymbol.findAnnotationConstructor(): FirConstructorSymbol? = if (classKind != ClassKind.ANNOTATION_CLASS) {
+    null
+} else {
     // The search is done via scope to force Java enhancement. Annotation class might be a 'FirJavaClass'
-    return annotationClass
-        .unsubstitutedScope(session, session.getScopeSession(), withForcedTypeCalculator = false, memberRequiredPhase = null)
-        .getDeclaredConstructors()
-        .singleOrNull()
+    fir.unsubstitutedScope(
+        useSiteSession = session,
+        scopeSession = session.getScopeSession(),
+        withForcedTypeCalculator = false,
+        memberRequiredPhase = null,
+    ).getDeclaredConstructors().singleOrNull()
 }
 
 /**
@@ -131,14 +131,6 @@ private fun findAnnotationConstructor(annotation: FirAnnotation, session: LLFirS
  */
 internal val FirResolvedQualifier.isImplicitDispatchReceiver: Boolean
     get() = source?.kind == KtFakeSourceElementKind.ImplicitReceiver
-
-internal fun FirAnnotationContainer.getJvmNameFromAnnotation(session: FirSession, target: AnnotationUseSiteTarget? = null): String? {
-    val annotationCalls = getAnnotationsByClassId(JvmStandardClassIds.Annotations.JvmName, session)
-    return annotationCalls.firstNotNullOfOrNull { call ->
-        call.getStringArgument(StandardNames.NAME)
-            ?.takeIf { target == null || call.useSiteTarget == target }
-    }
-}
 
 internal fun FirElement.unwrapSafeCall(): FirElement =
     (this as? FirSafeCallExpression)?.selector ?: this

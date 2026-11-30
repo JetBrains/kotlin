@@ -13,7 +13,9 @@ internal class ClassVisibility(
     val name: String,
     val visibility: Visibility?,
     val classKind: ClassKind?,
+    val modality: Modality?,
     val members: Map<JvmMemberSignature, MemberVisibility>,
+    val primaryConstructorIsInternal: Boolean,
     val facadeClassName: String? = null
 ) {
     val isCompanion: Boolean get() = classKind == ClassKind.COMPANION_OBJECT
@@ -36,7 +38,7 @@ internal data class MemberVisibility(
     val propertyAnnotation: PropertyAnnotationHolders? = null
 )
 
-private fun isPublic(visibility: Visibility?, isPublishedApi: Boolean) =
+internal fun isPublic(visibility: Visibility?, isPublishedApi: Boolean) =
     visibility == null
             || visibility == Visibility.PUBLIC
             || visibility == Visibility.PROTECTED
@@ -45,9 +47,16 @@ private fun isPublic(visibility: Visibility?, isPublishedApi: Boolean) =
 internal fun ClassVisibility.isPublic(isPublishedApi: Boolean) =
     isPublic(visibility, isPublishedApi)
 
-internal fun MemberVisibility.isPublic(isPublishedApi: Boolean) =
+internal fun MemberVisibility.isPublic(isPublishedApi: Boolean, classKind: ClassKind?, classModality: Modality?) =
     // Assuming isReified implies inline
-    !isReified && isPublic(visibility, isPublishedApi)
+    !isReified
+            && isPublic(visibility, isPublishedApi)
+            && !isEffectivelyInternal(classKind, classModality, visibility)
+
+internal fun isEffectivelyInternal(classKind: ClassKind?, modality: Modality?, memberVisibility: Visibility?): Boolean {
+    return (memberVisibility == Visibility.PROTECTED)
+            && (classKind == ClassKind.ENUM_CLASS || classKind == ClassKind.CLASS && modality == Modality.SEALED)
+}
 
 internal fun MemberVisibility.isInternal(): Boolean = visibility == Visibility.INTERNAL
 
@@ -84,9 +93,11 @@ internal class PropertyAnnotationHolders(
 
 internal fun KotlinClassMetadata.toClassVisibility(classNode: ClassNode): ClassVisibility {
     var visibility: Visibility? = null
+    var modality: Modality? = null
     var kind: ClassKind? = null
     var _facadeClassName: String? = null
     val members = mutableListOf<MemberVisibility>()
+    var primaryConstructorIsInternal = false
 
     fun addMember(
         signature: JvmMemberSignature?,
@@ -104,9 +115,13 @@ internal fun KotlinClassMetadata.toClassVisibility(classNode: ClassNode): ClassV
             kmClass.also { klass ->
                 visibility = klass.visibility
                 kind = klass.kind
+                modality = klass.modality
 
                 for (constructor in klass.constructors) {
                     addMember(constructor.signature, constructor.visibility, isReified = false)
+                    if (!constructor.isSecondary) {
+                        primaryConstructorIsInternal = constructor.visibility == Visibility.INTERNAL
+                    }
                 }
             }
 
@@ -116,6 +131,18 @@ internal fun KotlinClassMetadata.toClassVisibility(classNode: ClassNode): ClassV
         is KotlinClassMetadata.MultiFileClassPart ->
             kmPackage.also { _facadeClassName = this.facadeClassName }
 
+        is KotlinClassMetadata.SyntheticClass -> {
+            /*
+             The synthetic class visibility was introduced in 2.4.20, but we can read only 2.4.0 or 2.5.0
+             So, we started to read it since 2.5.0.
+             see https://youtrack.jetbrains.com/issue/KT-84802
+             */
+            if (isKotlinAtLeast2dot5()) {
+                val visibilityIndex = (flags shr SYNTHETIC_CLASS_VISIBILITY_SHIFT) and SYNTHETIC_CLASS_VISIBILITY_MASK
+                visibility = visibilityByIndex(visibilityIndex)
+            }
+            null
+        }
         else -> null
     }
 
@@ -148,7 +175,7 @@ internal fun KotlinClassMetadata.toClassVisibility(classNode: ClassNode): ClassV
         }
     }
 
-    return ClassVisibility(classNode.name, visibility, kind, members.associateBy { it.member }, _facadeClassName)
+    return ClassVisibility(classNode.name, visibility, kind, modality, members.associateBy { it.member }, primaryConstructorIsInternal, _facadeClassName)
 }
 
 internal fun ClassNode.toClassVisibility() = kotlinMetadata?.toClassVisibility(this)
@@ -161,7 +188,7 @@ internal fun Map<String, ClassNode>.readKotlinVisibilities(visibilityFilter: (St
      * 3) Post-process each value and set facade/companion
      */
     entries
-        .mapNotNull { (name, classNode) ->
+        .mapNotNull { [name, classNode] ->
             if (!visibilityFilter(name)) return@mapNotNull null
             val visibility = classNode.toClassVisibility() ?: return@mapNotNull null
             name to visibility
@@ -182,4 +209,16 @@ private fun Map<String, ClassVisibility>.updateCompanionInfo(it: ClassVisibility
     val containingClassName = it.name.substringBeforeLast('$')
     getValue(containingClassName).companionVisibilities = it
 }
+
+// should be moved to the metadata JVM
+private fun KotlinClassMetadata.isKotlinAtLeast2dot5(): Boolean {
+    return version.major >= 2 && version.minor >= 5
+}
+
+private fun visibilityByIndex(index: Int): Visibility? {
+    return Visibility.entries.getOrNull(index)
+}
+
+private const val SYNTHETIC_CLASS_VISIBILITY_SHIFT = 8
+private const val SYNTHETIC_CLASS_VISIBILITY_MASK = 0b111
 

@@ -5,16 +5,22 @@
 
 package org.jetbrains.kotlin.cli.jvm
 
+import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_ARGUMENTS_ERROR
+import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_ARGUMENTS_WARNING
 import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
+import org.jetbrains.kotlin.cli.common.getRuntimeJdkVersion
 import org.jetbrains.kotlin.cli.common.getLibraryFromHome
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.*
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
+import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleInfoSourceReader
+import org.jetbrains.kotlin.cli.jvm.modules.putJavaModuleInfoSourceReader
+import org.jetbrains.kotlin.cli.report
+import org.jetbrains.kotlin.cli.reportInfo
+import org.jetbrains.kotlin.cli.reportLog
 import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.java.direct.modules.readJavaModuleInfoSource
 import org.jetbrains.kotlin.utils.KotlinPaths
 import org.jetbrains.kotlin.utils.PathUtil
 import java.io.File
@@ -22,6 +28,7 @@ import java.io.File
 fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArguments) {
     put(JVMConfigurationKeys.INCLUDE_RUNTIME, arguments.includeRuntime)
     put(JVMConfigurationKeys.NO_REFLECT, arguments.noReflect)
+    put(JVMConfigurationKeys.NO_STDLIB, arguments.noStdlib)
 
     putIfNotNull(JVMConfigurationKeys.FRIEND_PATHS, arguments.friendPaths?.asList())
 
@@ -36,18 +43,18 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
                 else -> releaseTargetArg.toIntOrNull()
             }
         if (value == null || value < 6) {
-            messageCollector.report(ERROR, "Unknown JDK release version: $releaseTargetArg")
+            this.report(COMPILER_ARGUMENTS_ERROR, "Unknown JDK release version: $releaseTargetArg")
         } else {
             //don't use release flag if it equals to compilation JDK version
-            if (value != getJavaVersion() || arguments.jdkHome != null) {
+            if (value != getRuntimeJdkVersion() || arguments.jdkHome != null) {
                 put(JVMConfigurationKeys.JDK_RELEASE, value)
             }
             if (jvmTargetArg != null && !isCompatibleJvmTargetAndRelease(jvmTargetArg, releaseTargetArg)) {
                 val suggestion =
                     if (value < 8) "Please change the value of the 'jvm-target' option to 1.8"
                     else "Please remove the '-jvm-target' option"
-                messageCollector.report(
-                    ERROR,
+                this.report(
+                    COMPILER_ARGUMENTS_ERROR,
                     "'-Xjdk-release=$releaseTargetArg' option conflicts with '-jvm-target $jvmTargetArg'. $suggestion"
                 )
             }
@@ -57,8 +64,8 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
     val jvmTargetValue = when (releaseTargetArg) {
         "6", "1.6", "7", "1.7" -> {
             if (jvmTargetArg == null) {
-                messageCollector.report(
-                    ERROR,
+                this.report(
+                    COMPILER_ARGUMENTS_ERROR,
                     "'-Xjdk-release=$releaseTargetArg' option requires JVM target explicitly set to 1.8. " +
                             "Please specify the '-jvm-target' option"
                 )
@@ -74,14 +81,14 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
         if (jvmTarget != null) {
             put(JVMConfigurationKeys.JVM_TARGET, jvmTarget)
             if (jvmTarget == JvmTarget.JVM_1_6) {
-                messageCollector.report(
-                    ERROR,
+                this.report(
+                    COMPILER_ARGUMENTS_ERROR,
                     "JVM target 1.6 is no longer supported. Please migrate to JVM target 1.8 or above"
                 )
             }
         } else {
-            messageCollector.report(
-                ERROR, "Unknown JVM target version: $jvmTargetValue\n" +
+            this.report(
+                COMPILER_ARGUMENTS_ERROR, "Unknown JVM target version: $jvmTargetValue\n" +
                         "Supported versions: ${JvmTarget.supportedValues().joinToString { it.description }}"
             )
         }
@@ -89,20 +96,27 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
 
     val jvmTarget = get(JVMConfigurationKeys.JVM_TARGET) ?: JvmTarget.DEFAULT
 
+    if (arguments.valhallaValueClasses && !isJvmTargetValhallaCompatible(jvmTarget, arguments.enableJvmPreview)) {
+        this.report(
+            COMPILER_ARGUMENTS_ERROR,
+            "Valhalla value classes ('-Xvalhalla-value-classes') require JVM target 28 or later and the '-Xjvm-enable-preview' flag."
+        )
+    }
+
     val stringConcat = arguments.stringConcat
     if (stringConcat != null) {
         val runtimeStringConcat = JvmStringConcat.fromString(stringConcat)
         if (runtimeStringConcat != null) {
             put(JVMConfigurationKeys.STRING_CONCAT, runtimeStringConcat)
             if (jvmTarget.majorVersion < JvmTarget.JVM_9.majorVersion && runtimeStringConcat != JvmStringConcat.INLINE) {
-                messageCollector.report(
-                    WARNING,
+                this.report(
+                    COMPILER_ARGUMENTS_WARNING,
                     "`-Xstring-concat=$stringConcat` does nothing with JVM target `${jvmTarget.description}`."
                 )
             }
         } else {
-            messageCollector.report(
-                ERROR, "Unknown `-Xstring-concat` mode: $stringConcat\n" +
+            this.report(
+                COMPILER_ARGUMENTS_ERROR, "Unknown `-Xstring-concat` mode: $stringConcat\n" +
                         "Supported modes: ${JvmStringConcat.entries.joinToString { it.description }}"
             )
         }
@@ -114,14 +128,14 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
         if (whenGenerationScheme != null) {
             put(JVMConfigurationKeys.WHEN_GENERATION_SCHEME, whenGenerationScheme)
             if (jvmTarget.majorVersion < JvmTarget.JVM_21.majorVersion && whenGenerationScheme != JvmWhenGenerationScheme.INLINE) {
-                messageCollector.report(
-                    WARNING,
+                this.report(
+                    COMPILER_ARGUMENTS_WARNING,
                     "`-Xwhen-expressions=$whenExpressionsGeneration` does nothing with JVM target `${jvmTarget.description}`."
                 )
             }
         } else {
-            messageCollector.report(
-                ERROR, "Unknown `-Xwhen-expressions` mode: $whenExpressionsGeneration\n" +
+            this.report(
+                COMPILER_ARGUMENTS_ERROR, "Unknown `-Xwhen-expressions` mode: $whenExpressionsGeneration\n" +
                         "Supported modes: ${JvmWhenGenerationScheme.entries.joinToString { it.description }}"
             )
         }
@@ -133,6 +147,9 @@ fun CompilerConfiguration.setupJvmSpecificArguments(arguments: K2JVMCompilerArgu
     addAll(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, arguments.additionalJavaModules?.asList())
 
     put(JVMConfigurationKeys.IGNORED_ANNOTATIONS_FOR_BRIDGES, arguments.ignoredAnnotationsForBridges?.toList().orEmpty())
+
+    put(JVMConfigurationKeys.USE_METADATA_ON_INCREMENTAL_CLASSPATH, arguments.useMetadataOnIncrementalClasspath)
+    put(JVMConfigurationKeys.USE_JAVA_DIRECT, arguments.javaDirect)
 }
 
 private fun isCompatibleJvmTargetAndRelease(jvmTarget: String, release: String): Boolean {
@@ -155,8 +172,8 @@ private fun CompilerConfiguration.handleClosureGenerationSchemeArgument(
     if (parsedValue != null) {
         put(key, parsedValue)
     } else {
-        messageCollector.report(
-            ERROR,
+        this.report(
+            COMPILER_ARGUMENTS_ERROR,
             "Unknown `$flag` argument: ${value}\n." +
                     "Supported arguments: ${JvmClosureGenerationScheme.entries.joinToString { it.description }}"
         )
@@ -168,7 +185,7 @@ fun CompilerConfiguration.configureJdkHome(arguments: K2JVMCompilerArguments): B
         put(JVMConfigurationKeys.NO_JDK, true)
 
         if (arguments.jdkHome != null) {
-            messageCollector.report(STRONG_WARNING, "The '-jdk-home' option is ignored because '-no-jdk' is specified")
+            this.report(COMPILER_ARGUMENTS_WARNING, "The '-jdk-home' option is ignored because '-no-jdk' is specified")
         }
         return true
     }
@@ -176,10 +193,10 @@ fun CompilerConfiguration.configureJdkHome(arguments: K2JVMCompilerArguments): B
     if (arguments.jdkHome != null) {
         val jdkHome = File(arguments.jdkHome!!)
         if (!jdkHome.exists()) {
-            messageCollector.report(ERROR, "JDK home directory does not exist: $jdkHome")
+            this.report(COMPILER_ARGUMENTS_ERROR, "JDK home directory does not exist: $jdkHome")
             return false
         }
-        messageCollector.report(LOGGING, "Using JDK home directory $jdkHome")
+        this.reportLog("Using JDK home directory $jdkHome")
         put(JVMConfigurationKeys.JDK_HOME, jdkHome)
     } else {
         configureJdkHomeFromSystemProperty()
@@ -190,14 +207,20 @@ fun CompilerConfiguration.configureJdkHome(arguments: K2JVMCompilerArguments): B
 
 fun CompilerConfiguration.configureJdkHomeFromSystemProperty() {
     val javaHome = File(System.getProperty("java.home"))
-    messageCollector.report(LOGGING, "Using JDK home inferred from java.home: $javaHome")
+    this.reportLog("Using JDK home inferred from java.home: $javaHome")
     put(JVMConfigurationKeys.JDK_HOME, javaHome)
 }
 
 fun CompilerConfiguration.configureJavaModulesContentRoots(arguments: K2JVMCompilerArguments) {
+    configureJavaModuleInfoSourceReader()
     for (modularRoot in arguments.javaModulePath?.split(File.pathSeparatorChar).orEmpty()) {
         add(CLIConfigurationKeys.CONTENT_ROOTS, JvmModulePathRoot(File(modularRoot)))
     }
+}
+
+/** Lets the classpath resolution read `module-info.java` files of Java source roots, see [JavaModuleInfoSourceReader]. */
+fun CompilerConfiguration.configureJavaModuleInfoSourceReader() {
+    putJavaModuleInfoSourceReader(JavaModuleInfoSourceReader(::readJavaModuleInfoSource))
 }
 
 fun CompilerConfiguration.configureContentRootsFromClassPath(arguments: K2JVMCompilerArguments) {
@@ -210,7 +233,6 @@ fun CompilerConfiguration.configureStandardLibs(paths: KotlinPaths?, arguments: 
     configureStandardLibs(
         paths,
         KotlinPaths::stdlibPath,
-        KotlinPaths::scriptRuntimePath,
         KotlinPaths::reflectPath,
         arguments
     )
@@ -219,7 +241,6 @@ fun CompilerConfiguration.configureStandardLibs(paths: KotlinPaths?, arguments: 
 fun <PathProvider : Any> CompilerConfiguration.configureStandardLibs(
     paths: PathProvider?,
     stdlibPath: (PathProvider) -> File,
-    scriptRuntimePath: (PathProvider) -> File,
     reflectPath: (PathProvider) -> File,
     arguments: K2JVMCompilerArguments,
 ) {
@@ -229,13 +250,12 @@ fun <PathProvider : Any> CompilerConfiguration.configureStandardLibs(
     fun addRoot(moduleName: String, libraryName: String, getLibrary: (PathProvider) -> File, noLibraryArgument: String) {
         addModularRootIfNotNull(
             isModularJava, moduleName,
-            getLibraryFromHome(paths, getLibrary, libraryName, messageCollector, noLibraryArgument)
+            getLibraryFromHome(paths, getLibrary, libraryName, this, noLibraryArgument)
         )
     }
 
     if (!arguments.noStdlib) {
         addRoot("kotlin.stdlib", PathUtil.KOTLIN_JAVA_STDLIB_JAR, stdlibPath, "'-no-stdlib'")
-        addRoot("kotlin.script.runtime", PathUtil.KOTLIN_JAVA_SCRIPT_RUNTIME_JAR, scriptRuntimePath, "'-no-stdlib'")
     }
     // "-no-stdlib" implies "-no-reflect": otherwise we would be able to transitively read stdlib classes through kotlin-reflect,
     // which is likely not what user wants since s/he manually provided "-no-stdlib"
@@ -268,8 +288,8 @@ fun CompilerConfiguration.configureAdvancedJvmOptions(arguments: K2JVMCompilerAr
     val abiStability = JvmAbiStability.fromStringOrNull(arguments.abiStability)
     if (arguments.abiStability != null) {
         if (abiStability == null) {
-            messageCollector.report(
-                ERROR,
+            this.report(
+                COMPILER_ARGUMENTS_ERROR,
                 "Unknown ABI stability mode: ${arguments.abiStability}, supported modes: ${JvmAbiStability.entries.map { it.description }}"
             )
         } else {
@@ -277,7 +297,6 @@ fun CompilerConfiguration.configureAdvancedJvmOptions(arguments: K2JVMCompilerAr
         }
     }
 
-    put(JVMConfigurationKeys.DO_NOT_CLEAR_BINDING_CONTEXT, arguments.doNotClearBindingContext)
     put(JVMConfigurationKeys.DISABLE_CALL_ASSERTIONS, arguments.noCallAssertions)
     put(JVMConfigurationKeys.DISABLE_RECEIVER_ASSERTIONS, arguments.noReceiverAssertions)
     put(JVMConfigurationKeys.DISABLE_PARAM_ASSERTIONS, arguments.noParamAssertions)
@@ -287,23 +306,16 @@ fun CompilerConfiguration.configureAdvancedJvmOptions(arguments: K2JVMCompilerAr
     put(JVMConfigurationKeys.NO_UNIFIED_NULL_CHECKS, arguments.noUnifiedNullChecks)
     put(JVMConfigurationKeys.NO_SOURCE_DEBUG_EXTENSION, arguments.noSourceDebugExtension)
 
-    put(JVMConfigurationKeys.SERIALIZE_IR, JvmSerializeIrMode.fromString(arguments.serializeIr))
-
     put(JVMConfigurationKeys.VALIDATE_BYTECODE, arguments.validateBytecode)
 
-    @Suppress("DEPRECATION")
-    put(JVMConfigurationKeys.LINK_VIA_SIGNATURES, arguments.linkViaSignatures)
-
-    put(JVMConfigurationKeys.ENABLE_DEBUG_MODE, arguments.enableDebugMode)
     put(JVMConfigurationKeys.ENHANCED_COROUTINES_DEBUGGING, arguments.enhancedCoroutinesDebugging)
     put(JVMConfigurationKeys.NO_NEW_JAVA_ANNOTATION_TARGETS, arguments.noNewJavaAnnotationTargets)
-    put(JVMConfigurationKeys.USE_INLINE_SCOPES_NUMBERS, arguments.useInlineScopesNumbers)
 
     val assertionsMode =
         JVMAssertionsMode.fromStringOrNull(arguments.assertionsMode)
     if (assertionsMode == null) {
-        messageCollector.report(
-            ERROR,
+        this.report(
+            COMPILER_ARGUMENTS_ERROR,
             "Unknown assertions mode: ${arguments.assertionsMode}, supported modes: ${JVMAssertionsMode.entries.map { it.description }}"
         )
     }
@@ -314,7 +326,7 @@ fun CompilerConfiguration.configureAdvancedJvmOptions(arguments: K2JVMCompilerAr
     arguments.useFastJarFileSystem?.let { put(JVMConfigurationKeys.USE_FAST_JAR_FILE_SYSTEM, it) }
 
     if (arguments.useOldClassFilesReading) {
-        messageCollector.report(INFO, "Using the old java class files reading implementation")
+        this.reportInfo("Using the old java class files reading implementation")
     }
 
     put(CLIConfigurationKeys.ALLOW_KOTLIN_PACKAGE, arguments.allowKotlinPackage)
@@ -322,34 +334,32 @@ fun CompilerConfiguration.configureAdvancedJvmOptions(arguments: K2JVMCompilerAr
     put(JVMConfigurationKeys.ENABLE_JVM_PREVIEW, arguments.enableJvmPreview)
 
     if (arguments.enableJvmPreview) {
-        messageCollector.report(INFO, "Using preview Java language features")
+        this.reportInfo("Using preview Java language features")
     }
 
-    val nThreadsRaw = parseBackendThreads(arguments.backendThreads, messageCollector)
+    val nThreadsRaw = parseBackendThreads(arguments.backendThreads)
     val nThreads = if (nThreadsRaw == 0) Runtime.getRuntime().availableProcessors() else nThreadsRaw
     if (nThreads > 1) {
-        messageCollector.report(LOGGING, "Running backend in parallel with $nThreads threads")
+        this.reportLog("Running backend in parallel with $nThreads threads")
     }
     put(CommonConfigurationKeys.PARALLEL_BACKEND_THREADS, nThreads)
 }
 
-private fun parseBackendThreads(stringValue: String, messageCollector: MessageCollector): Int {
+private fun CompilerConfiguration.parseBackendThreads(stringValue: String): Int {
     val value = stringValue.toIntOrNull()
     if (value == null) {
-        messageCollector.report(ERROR, "Cannot parse -Xbackend-threads value: \"$stringValue\". Please use an integer number")
+        this.report(
+            COMPILER_ARGUMENTS_ERROR,
+            "Cannot parse -Xbackend-threads value: \"$stringValue\". Please use an integer number"
+        )
         return 1
     }
     if (value < 0) {
-        messageCollector.report(ERROR, "-Xbackend-threads value cannot be negative")
+        this.report(
+            COMPILER_ARGUMENTS_ERROR,
+            "-Xbackend-threads value cannot be negative"
+        )
         return 1
     }
     return value
 }
-
-fun CompilerConfiguration.configureKlibPaths(arguments: K2JVMCompilerArguments) {
-    val libraries = arguments.klibLibraries ?: return
-    put(JVMConfigurationKeys.KLIB_PATHS, libraries.split(File.pathSeparator.toRegex()).filterNot(String::isEmpty))
-}
-
-private fun getJavaVersion(): Int =
-    System.getProperty("java.specification.version")?.substringAfter('.')?.toIntOrNull() ?: 6

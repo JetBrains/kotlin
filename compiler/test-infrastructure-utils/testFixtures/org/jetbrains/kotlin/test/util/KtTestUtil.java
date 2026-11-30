@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -20,11 +20,12 @@ import kotlin.collections.SetsKt;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime;
 import org.jetbrains.kotlin.idea.KotlinLanguage;
 import org.jetbrains.kotlin.psi.KtFile;
 import org.jetbrains.kotlin.test.KtAssert;
 import org.jetbrains.kotlin.test.TargetBackend;
+import org.jetbrains.kotlin.test.TestInfrastructureException;
+import org.jetbrains.kotlin.test.TestDataVariants;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
 
@@ -34,6 +35,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -81,12 +83,10 @@ public class KtTestUtil {
         virtualFile.setCharset(StandardCharsets.UTF_8);
         PsiFileFactoryImpl factory = (PsiFileFactoryImpl) PsiFileFactory.getInstance(project);
         //noinspection ConstantConditions
-        return (KtFile) factory.trySetupPsiForFile(virtualFile, KotlinLanguage.INSTANCE, true, false);
-    }
+        KtFile file = (KtFile) factory.trySetupPsiForFile(virtualFile, KotlinLanguage.INSTANCE, true, false);
+        Objects.requireNonNull(file, "PsiFileFactory.trySetupPsiForFile returned null");
 
-    public static String doLoadFile(String myFullDataPath, String name) throws IOException {
-        String fullName = myFullDataPath + File.separatorChar + name;
-        return doLoadFile(new File(fullName));
+        return file;
     }
 
     public static String doLoadFile(@NotNull File file) {
@@ -140,7 +140,7 @@ public class KtTestUtil {
             jdkPath = getStringProperty(propertyVariant2);
         }
         if (jdkPath == null) {
-            throw new AssertionError("Environment variable " + mainProperty + " is not set!");
+            throw new TestInfrastructureException("Environment variable " + mainProperty + " is not set!", null);
         }
 
         return new File(jdkPath);
@@ -175,8 +175,26 @@ public class KtTestUtil {
     }
 
     @NotNull
+    public static File getJdk25Home() {
+        return getJdkHome("JDK_25_0", "JDK_25");
+    }
+
+    @NotNull
+    public static File getJdkValhallaHome() {
+        return getJdkHome("JDK_VALHALLA");
+    }
+
+    public static boolean isJdkValhallaAvailable() {
+        return getStringProperty("JDK_VALHALLA") != null;
+    }
+
+    @NotNull
     public static String getTestDataPathBase() {
         return getHomeDirectory() + "/compiler/testData";
+    }
+
+    public static File getTestDataFileLocatedInCompilerTestData(String subPath) {
+        return transformTestDataPath("compiler/testData/" + subPath);
     }
 
     @NotNull
@@ -196,7 +214,7 @@ public class KtTestUtil {
         if (property!= null) {
             return new File(property);
         } else {
-            return new File(getHomeDirectory(), "compiler/testData/mockJDK/jre/lib/rt.jar");
+            return new File(getHomeDirectory(), "third-party/mockJDKs/mockJDK/jre/lib/rt.jar");
         }
     }
 
@@ -207,7 +225,7 @@ public class KtTestUtil {
         if (property!= null) {
             return new File(property);
         } else {
-            return new File(getHomeDirectory(), "compiler/testData/mockJDKModified/rt.jar");
+            return new File(getHomeDirectory(), "third-party/mockJDKs/mockJDKModified/rt.jar");
         }
     }
 
@@ -245,7 +263,7 @@ public class KtTestUtil {
         if (property!= null) {
             return new File(property);
         } else {
-            return new File(getHomeDirectory(), "compiler/testData/mockJDK/jre/lib/annotations.jar");
+            return new File(getHomeDirectory(), "third-party/mockJDKs/mockJDK/jre/lib/annotations.jar");
         }
     }
 
@@ -294,17 +312,15 @@ public class KtTestUtil {
 
         File[] files = transformTestDataPath(testDataDir.getPath()).listFiles();
         if (files != null) {
+            Set<String> fileNames = TestDataVariants.testDataFileNames(files);
             for (File file : files) {
                 if (file.isDirectory()) {
                     if (recursive && containsTestData(file, filenamePattern, excludedPattern) && !exclude.contains(file.getName())) {
                         assertTestClassPresentByMetadata(testCaseClass, file);
                     }
                 }
-                else {
-                    boolean excluded = excludedPattern != null && excludedPattern.matcher(file.getName()).matches();
-                    if (!excluded && filenamePattern.matcher(file.getName()).matches()) {
-                        assertFilePathPresent(file, rootFile, filePaths);
-                    }
+                else if (isTestDataFile(file, fileNames, filenamePattern, excludedPattern)) {
+                    assertFilePathPresent(file, rootFile, filePaths);
                 }
             }
         }
@@ -401,20 +417,28 @@ public class KtTestUtil {
     private static boolean containsTestData(File dir, Pattern filenamePattern, @Nullable Pattern excludedPattern) {
         File[] files = dir.listFiles();
         assert files != null;
+        Set<String> fileNames = TestDataVariants.testDataFileNames(files);
         for (File file : files) {
             if (file.isDirectory()) {
                 if (containsTestData(file, filenamePattern, excludedPattern)) {
                     return true;
                 }
             }
-            else {
-                boolean excluded = excludedPattern != null && excludedPattern.matcher(file.getName()).matches();
-                if (! excluded && filenamePattern.matcher(file.getName()).matches()) {
-                    return true;
-                }
+            else if (isTestDataFile(file, fileNames, filenamePattern, excludedPattern)) {
+                return true;
             }
         }
         return false;
+    }
+
+    private static boolean isTestDataFile(
+            File file,
+            Set<String> siblingFileNames,
+            Pattern filenamePattern,
+            @Nullable Pattern excludedPattern
+    ) {
+        return TestDataVariants.matchesTestDataPattern(file.getName(), filenamePattern, excludedPattern) &&
+               !TestDataVariants.isTestDataVariant(file, siblingFileNames, filenamePattern);
     }
 
     private static void assertTestClassPresentByMetadata(@NotNull Class<?> outerClass, @NotNull File testDataDir) {

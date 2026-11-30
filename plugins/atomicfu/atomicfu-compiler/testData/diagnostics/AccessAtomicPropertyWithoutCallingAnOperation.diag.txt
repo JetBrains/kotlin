@@ -1,0 +1,45 @@
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:32:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:33:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:34:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:35:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:36:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:37:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:38:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:39:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:41:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:42:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:43:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:44:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:45:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:46:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:47:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:48:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:52:9: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:53:17: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:57:18: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:61:9: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:62:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:63:26: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/AccessAtomicPropertyWithoutCallingAnOperation.kt:64:17: error: Atomic properties can only be accessed as receivers of atomic operations.

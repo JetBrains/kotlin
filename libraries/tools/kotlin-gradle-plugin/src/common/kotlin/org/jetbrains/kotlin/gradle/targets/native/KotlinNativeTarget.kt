@@ -9,9 +9,13 @@ package org.jetbrains.kotlin.gradle.plugin.mpp
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Project
 import org.gradle.api.attributes.Attribute
+import org.gradle.api.file.FileCollection
+import org.gradle.api.provider.Provider
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.mpp.archive.KotlinTargetWithKotlinArchiveSupport
 import org.jetbrains.kotlin.gradle.plugin.mpp.resources.publication.setUpResourcesVariant
 import org.jetbrains.kotlin.gradle.plugin.sources.awaitPlatformCompilations
 import org.jetbrains.kotlin.gradle.plugin.sources.internal
@@ -20,6 +24,7 @@ import org.jetbrains.kotlin.gradle.targets.native.*
 import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.presetName
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import org.jetbrains.kotlin.utils.addIfNotNull
 import javax.inject.Inject
@@ -28,10 +33,31 @@ abstract class KotlinNativeTarget @Inject constructor(
     project: Project,
     val konanTarget: KonanTarget,
 ) : HasConfigurableKotlinCompilerOptions<KotlinNativeCompilerOptions>,
+    KotlinTargetWithKotlinArchiveSupport,
     KotlinTargetWithBinaries<KotlinNativeCompilation, KotlinNativeBinaryContainer>(
         project,
         KotlinPlatformType.native
     ) {
+
+    @InternalKotlinGradlePluginApi
+    override val isStoredInKotlinArchive: Provider<Boolean> =
+        project.multiplatformExtension.publishing.publicationFormat.map { it == KotlinPublicationFormat.KOTLIN_ARCHIVE }
+
+    @InternalKotlinGradlePluginApi
+    override val platformNameInKotlinArchive: String
+        get() = konanTarget.presetName
+
+    @InternalKotlinGradlePluginApi
+    override val platformKlibFiles: FileCollection
+        get() {
+            val compileTask = compilations.getByName(KotlinCompilation.MAIN_COMPILATION_NAME).compileTaskProvider
+            // klibDirectory is derived from the task output, so it does not carry the task dependency
+            return project.files(compileTask.flatMap { it.klibDirectory }).builtBy(compileTask)
+        }
+
+    @InternalKotlinGradlePluginApi
+    override val doesPlatformKlibRequireUnpacking: Boolean
+        get() = false
 
     init {
         attributes.attribute(konanTargetAttribute, konanTarget.name)
@@ -43,7 +69,7 @@ abstract class KotlinNativeTarget @Inject constructor(
      * Indicates whether cross-compilation is supported on the current host for the associated Kotlin Native Target.
      */
     internal val crossCompilationOnCurrentHostSupported: Future<Boolean> = project.future {
-        if (HostManager.hostOrNull == null) return@future false
+        if (!HostManager.hostIsSupported) return@future false
         val crossCompilationEnabled = project.kotlinPropertiesProvider.enableKlibsCrossCompilation
         val isSupportedHost = hostManager.isEnabled(konanTarget)
 
@@ -115,7 +141,7 @@ abstract class KotlinNativeTarget @Inject constructor(
         .newInstance<KotlinNativeCompilerOptionsDefault>()
         .apply {
             moduleName.convention(
-                project.klibModuleName(
+                project.moduleName(
                     project.baseModuleName()
                 )
             )
@@ -135,14 +161,6 @@ abstract class KotlinNativeTarget @Inject constructor(
             "org.jetbrains.kotlin.native.target",
             String::class.java
         )
-        val kotlinNativeBuildTypeAttribute = Attribute.of(
-            "org.jetbrains.kotlin.native.build.type",
-            String::class.java
-        )
-        val kotlinNativeFrameworkNameAttribute = Attribute.of(
-            "org.jetbrains.kotlin.native.framework.name",
-            String::class.java
-        )
     }
 }
 
@@ -158,22 +176,25 @@ private val targetsEnabledOnAllHosts by lazy { hostManager.enabledByHost.values.
 internal fun isHostSpecificKonanTargetsSet(konanTargets: Iterable<KonanTarget>): Boolean =
     konanTargets.none { target -> target in targetsEnabledOnAllHosts }
 
-private suspend fun <T> getHostSpecificElements(
-    fragments: Iterable<T>,
-    isNativeShared: suspend (T) -> Boolean,
-    getKonanTargets: suspend (T) -> Set<KonanTarget>,
-): Set<T> = fragments.filterTo(mutableSetOf()) { isNativeShared(it) && isHostSpecificKonanTargetsSet(getKonanTargets(it)) }
-
 internal suspend fun getHostSpecificSourceSets(project: Project): Set<KotlinSourceSet> {
-    return getHostSpecificElements(
-        project.kotlinExtension.awaitSourceSets(),
-        isNativeShared = { sourceSet -> sourceSet.isNativeSourceSet.await() },
-        getKonanTargets = { sourceSet ->
-            sourceSet.internal.awaitPlatformCompilations()
-                .filterIsInstance<KotlinNativeCompilation>()
-                .mapTo(mutableSetOf()) { it.konanTarget }
+    return project.kotlinExtension.awaitSourceSets().filter {
+        if (!it.isNativeSourceSet.await()) {
+            return@filter false
         }
-    )
+
+        val nativeCompilations = it.internal.awaitPlatformCompilations()
+            .filterIsInstance<KotlinNativeCompilation>()
+
+        /**
+         * Targets stored in Kotlin Archive must not be host-specific. The intention of archive is to get rid of
+         * platform publications, so there would be no "external" place to up this metadata.
+         */
+        if (nativeCompilations.any { compilation -> compilation.target.isStoredInKotlinArchive.get() }) {
+            return@filter false
+        }
+
+        isHostSpecificKonanTargetsSet(nativeCompilations.map { it.konanTarget }.toSet())
+    }.toSet()
 }
 
 /**

@@ -16,6 +16,7 @@ val signPublication = !version.toString().contains("-SNAPSHOT") &&
         (project.gradle.startParameter.taskNames.contains("publishPlugins") || signLibraryPublication)
 
 configureBuildToolsApiVersionForGradleCompatibility()
+applyWorkaroundForKt85412ForTestCompilations()
 configureCommonPublicationSettingsForGradle(signPublication)
 addBomCheckTask()
 extensions.extraProperties["kotlin.stdlib.default.dependency"] = "false"
@@ -45,6 +46,14 @@ publishing {
                 }
             }
         }
+    }
+}
+
+kotlin {
+    if (!project.extra.has("repo.tests.skipVersionCatalog")) {
+        val libs = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
+        @Suppress("DEPRECATION")
+        coreLibrariesVersion = libs.findVersion("kotlin.for.gradle.plugins.compilation").get().toString()
     }
 }
 

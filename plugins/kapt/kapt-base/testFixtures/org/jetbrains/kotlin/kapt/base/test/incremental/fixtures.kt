@@ -5,13 +5,14 @@
 
 package org.jetbrains.kotlin.kapt.base.test.incremental
 
+import com.sun.source.util.JavacTask
 import com.sun.source.util.TaskListener
 import com.sun.source.util.Trees
-import com.sun.tools.javac.api.JavacTaskImpl
 import org.jetbrains.kotlin.kapt.base.incremental.DeclaredProcType
 import org.jetbrains.kotlin.kapt.base.incremental.IncrementalProcessor
 import org.jetbrains.kotlin.kapt.base.incremental.RuntimeProcType
 import org.jetbrains.kotlin.kapt.base.util.WriterBackedKaptLogger
+import org.jetbrains.kotlin.kapt.base.util.doOpenInternalPackagesIfRequired
 import java.io.File
 import javax.annotation.processing.AbstractProcessor
 import javax.annotation.processing.Filer
@@ -32,6 +33,7 @@ fun runAnnotationProcessing(
     classpath: List<File> = emptyList(),
     listener: (Elements, Trees) -> TaskListener? = { _, _ -> null }
 ) {
+    doOpenInternalPackagesIfRequired()
     val compiler = ToolProvider.getSystemJavaCompiler()
     compiler.getStandardFileManager(null, null, null).use { fileManager ->
         val javaSrcs = fileManager.getJavaFileObjectsFromFiles(srcFiles)
@@ -40,10 +42,13 @@ fun runAnnotationProcessing(
                 null,
                 fileManager,
                 null,
-                listOf("-proc:only", "-s", generatedSources.absolutePath, "-d", generatedSources.absolutePath, "-cp", classpath.joinToString(separator = File.pathSeparator)),
+                listOf(
+                    "-proc:only", "-s", generatedSources.absolutePath, "-d", generatedSources.absolutePath,
+                    "-cp", classpath.joinToString(separator = File.pathSeparator),
+                ),
                 null,
                 javaSrcs
-            ) as JavacTaskImpl
+            ) as JavacTask
 
         val taskListener = listener(compilationTask.elements, Trees.instance(compilationTask))
         taskListener?.let { compilationTask.addTaskListener(it) }
@@ -64,7 +69,7 @@ fun compileSources(srcFiles: Iterable<File>, outputDir: File) {
                 listOf("-d", outputDir.absolutePath),
                 null,
                 fileManager.getJavaFileObjectsFromFiles(srcFiles)
-            ) as JavacTaskImpl
+            ) as JavacTask
 
         compilationTask.call()
     }
@@ -90,11 +95,11 @@ open class SimpleProcessor(private val wrongOrigin: Boolean = false, private val
     override fun process(annotations: MutableSet<out TypeElement>, roundEnv: RoundEnvironment): Boolean {
         if (annotations.isEmpty()) return false
 
-        roundEnv.getElementsAnnotatedWith(annotations.single()).forEach {
-            it as TypeElement
+        roundEnv.getElementsAnnotatedWith(annotations.single()).forEach { element ->
+            element as TypeElement
 
-            val generatedName = "${it.qualifiedName}Generated$generatedSuffix"
-            filer.createSourceFile(generatedName, it.takeUnless { wrongOrigin }).openWriter().use { it.write("") }
+            val generatedName = "${element.qualifiedName}Generated$generatedSuffix"
+            filer.createSourceFile(generatedName, element.takeUnless { wrongOrigin }).openWriter().use { it.write("") }
         }
 
         return false
@@ -116,19 +121,20 @@ class SimpleCreatingClassFilesAndResources : SimpleProcessor() {
         super.process(annotations, roundEnv)
 
         if (annotations.isEmpty()) return false
-        roundEnv.getElementsAnnotatedWith(annotations.single()).forEach {
-            it as TypeElement
+        roundEnv.getElementsAnnotatedWith(annotations.single()).forEach { element ->
+            element as TypeElement
 
-            val generatedName = "${it.qualifiedName}Generated"
-            filer.createClassFile("${generatedName}Class", it).openWriter().use { it.write("") }
-            filer.createResource(StandardLocation.SOURCE_OUTPUT, "test", "${it.simpleName}GeneratedResource", it).openWriter().use { it.write("") }
+            val generatedName = "${element.qualifiedName}Generated"
+            filer.createClassFile("${generatedName}Class", element).openWriter().use { it.write("") }
+            filer.createResource(StandardLocation.SOURCE_OUTPUT, "test", "${element.simpleName}GeneratedResource", element)
+                .openWriter().use { it.write("") }
         }
 
         return false
     }
 }
 
-class SimpleGeneratingIfTypeDoesNotExist: SimpleProcessor() {
+class SimpleGeneratingIfTypeDoesNotExist : SimpleProcessor() {
     override fun process(annotations: MutableSet<out TypeElement>, roundEnv: RoundEnvironment): Boolean {
         if (annotations.isEmpty()) return false
 
@@ -156,10 +162,10 @@ open class ReportTwoOriginElements : SimpleProcessor() {
     override fun process(annotations: MutableSet<out TypeElement>, roundEnv: RoundEnvironment): Boolean {
         if (annotations.isEmpty()) return false
 
-        roundEnv.getElementsAnnotatedWith(annotations.single()).forEach {
-            it as TypeElement
+        roundEnv.getElementsAnnotatedWith(annotations.single()).forEach { element ->
+            element as TypeElement
             // Report 2 elements from the same file as originating
-            filer.createSourceFile("${it.qualifiedName}Generated", it, it).openWriter().use { it.write("") }
+            filer.createSourceFile("${element.qualifiedName}Generated", element, element).openWriter().use { it.write("") }
         }
 
         return false

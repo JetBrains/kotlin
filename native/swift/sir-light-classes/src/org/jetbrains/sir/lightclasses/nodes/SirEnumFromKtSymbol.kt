@@ -5,11 +5,9 @@
 
 package org.jetbrains.sir.lightclasses.nodes
 
-import org.jetbrains.kotlin.analysis.api.components.combinedDeclaredMemberScope
+import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.sir.SirAttribute
 import org.jetbrains.kotlin.sir.SirBridge
 import org.jetbrains.kotlin.sir.SirDeclaration
@@ -17,6 +15,7 @@ import org.jetbrains.kotlin.sir.SirDeclarationParent
 import org.jetbrains.kotlin.sir.SirEnum
 import org.jetbrains.kotlin.sir.SirEnumCase
 import org.jetbrains.kotlin.sir.SirFunction
+import org.jetbrains.kotlin.sir.SirFunctionBridge
 import org.jetbrains.kotlin.sir.SirFunctionBody
 import org.jetbrains.kotlin.sir.SirInit
 import org.jetbrains.kotlin.sir.SirNominalType
@@ -31,7 +30,6 @@ import org.jetbrains.kotlin.sir.builder.buildGetter
 import org.jetbrains.kotlin.sir.builder.buildInit
 import org.jetbrains.kotlin.sir.builder.buildInitCopy
 import org.jetbrains.kotlin.sir.builder.buildVariable
-import org.jetbrains.kotlin.sir.implicitlyUnwrappedOptional
 import org.jetbrains.kotlin.sir.providers.SirSession
 import org.jetbrains.kotlin.sir.providers.extractDeclarations
 import org.jetbrains.kotlin.sir.providers.generateFunctionBridge
@@ -41,15 +39,19 @@ import org.jetbrains.kotlin.sir.providers.sirDeclarationName
 import org.jetbrains.kotlin.sir.providers.source.KotlinSource
 import org.jetbrains.kotlin.sir.providers.utils.KotlinRuntimeModule
 import org.jetbrains.kotlin.sir.providers.utils.KotlinRuntimeSupportModule
+import org.jetbrains.kotlin.sir.providers.utils.allRequiredOptIns
 import org.jetbrains.kotlin.sir.providers.withSessions
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.sir.util.SirSwiftModule
 import org.jetbrains.sir.lightclasses.SirFromKtSymbol
-import org.jetbrains.sir.lightclasses.extensions.documentation
 import org.jetbrains.sir.lightclasses.extensions.lazyWithSessions
 import org.jetbrains.sir.lightclasses.extensions.withSessions
+import org.jetbrains.sir.lightclasses.utils.KDocElements
 import org.jetbrains.sir.lightclasses.utils.baseBridgeName
 import org.jetbrains.sir.lightclasses.utils.bridgeFqName
 import org.jetbrains.sir.lightclasses.utils.relocatedDeclarationNamePrefix
+import org.jetbrains.sir.lightclasses.utils.addDocumentationVisibility
+import org.jetbrains.sir.lightclasses.utils.translateDocumentation
 import org.jetbrains.sir.lightclasses.utils.translatedAttributes
 
 internal fun createSirEnumFromKtSymbol(
@@ -70,8 +72,11 @@ private class SirEnumFromKtSymbol(
     override val visibility: SirVisibility by lazy {
         SirVisibility.PUBLIC
     }
-    override val documentation: String? by lazy {
-        ktSymbol.documentation()
+    private val kdocElements: KDocElements? by lazyWithSessions {
+        KDocElements(this)
+    }
+    override val documentation: String? by lazyWithSessions {
+        translateDocumentation(kdocElements)
     }
     override val name: String by lazyWithSessions {
         (this@SirEnumFromKtSymbol.relocatedDeclarationNamePrefix() ?: "") + ktSymbol.sirDeclarationName()
@@ -95,7 +100,12 @@ private class SirEnumFromKtSymbol(
             addAll(syntheticDeclarations())
         }
     }
-    override val attributes: List<SirAttribute> by lazy { this.translatedAttributes }
+    override val attributes: List<SirAttribute> by lazy {
+        buildList {
+            addAll(translatedAttributes)
+            addDocumentationVisibility(kdocElements)
+        }
+    }
     private val cases: List<SirEnumCaseFromKtSymbol> get() = childDeclarations.filterIsInstance<SirEnumCaseFromKtSymbol>()
     private val childDeclarations: List<SirDeclaration> by lazyWithSessions {
         ktSymbol.combinedDeclaredMemberScope
@@ -112,20 +122,45 @@ private class SirEnumFromKtSymbol(
         failableInitFromInteger(),
     )
 
+    private val ordinalBridgeProxy: BridgeFunctionProxy? by lazyWithSessions {
+        val enumFqName = ktSymbol.classId!!.asSingleFqName()
+        generateFunctionBridge(
+            baseBridgeName = enumFqName.baseBridgeName + "_ordinal",
+            explicitParameters = emptyList(),
+            returnType = SirNominalType(SirSwiftModule.int32),
+            kotlinFqName = enumFqName.child(Name.identifier("ordinal")),
+            kotlinOptIns = ktSymbol.allRequiredOptIns,
+            selfParameter = SirParameter(
+                argumentName = "self",
+                type = SirNominalType(this@SirEnumFromKtSymbol),
+            ),
+            contextParameters = emptyList(),
+            extensionReceiverParameter = null,
+            errorParameter = null,
+            isAsync = false,
+        )
+    }
+
     private fun kotlinBaseInitDeclaration(): SirDeclaration = buildInitCopy(KotlinRuntimeModule.kotlinBaseDesignatedInit) {
         origin = SirOrigin.KotlinBaseInitOverride(`for` = KotlinSource(ktSymbol))
         parameters[0] = SirParameter(
             argumentName = "__externalRCRefUnsafe",
-            type = unsafeMutableRawPointerFlexibleType()
+            type = SirNominalType(SirSwiftModule.unsafeMutableRawPointer)
         )
+        val ordinalBridges = this@SirEnumFromKtSymbol.withSessions {
+            ordinalBridgeProxy?.createSirBridges { buildCall("") }.orEmpty()
+        }
+        bridges.addAll(ordinalBridges)
+        val ordinalBridgeName = ordinalBridges.filterIsInstance<SirFunctionBridge>().first().name
         val separator = "\n                    "
+        var index = 0
         val caseSelector = cases.joinToString(separator = separator) {
-            "case ${it.nativeCaseRepresentation(ktSymbol)}: self = .${it.name}"
+            "case ${index++}: self = .${it.name}"
         } + defaultBranch(separator)
         body = SirFunctionBody(
             listOf(
                 """
-                    switch __externalRCRefUnsafe {
+                    switch $ordinalBridgeName(__externalRCRefUnsafe) {
                     $caseSelector
                     }
                 """.trimIndent()
@@ -135,10 +170,10 @@ private class SirEnumFromKtSymbol(
 
     private fun kotlinBridgeableExternalRcRef(): SirFunction = buildFunctionCopy(KotlinRuntimeSupportModule.kotlinBridgeableExternalRcRef) {
         origin = SirOrigin.KotlinBridgeableExternalRcRefOverride(`for` = KotlinSource(ktSymbol))
-        returnType = unsafeMutableRawPointerFlexibleType()
+        returnType = SirNominalType(SirSwiftModule.unsafeMutableRawPointer)
         val separator = "\n                    "
         val caseSelector = cases.joinToString(separator = separator) {
-            "case .${it.name}: ${it.nativeCaseRepresentation(ktSymbol)}"
+            "case .${it.name}: ${it.nativeCaseRepresentation()}"
         } + defaultBranch(separator)
         body = SirFunctionBody(
             listOf(
@@ -235,9 +270,6 @@ private class SirEnumFromKtSymbol(
             )
         )
     }.also { it.parent = this }
-
-    private fun unsafeMutableRawPointerFlexibleType(): SirNominalType =
-        SirNominalType(SirSwiftModule.unsafeMutableRawPointer).implicitlyUnwrappedOptional()
 }
 
 internal fun createSirEnumCaseFromKtSymbol(
@@ -248,6 +280,7 @@ internal fun createSirEnumCaseFromKtSymbol(
     sirSession
 )
 
+
 private class SirEnumCaseFromKtSymbol(
     override val ktSymbol: KaEnumEntrySymbol,
     override val sirSession: SirSession,
@@ -257,36 +290,27 @@ private class SirEnumCaseFromKtSymbol(
 
     override val visibility: SirVisibility
         get() = SirVisibility.PUBLIC
-    override val documentation: String?
-        get() = (parent as SirEnum).documentation
+    private val kdocElements: KDocElements? by lazyWithSessions {
+        KDocElements(this)
+    }
+    override val documentation: String? by lazy {
+        translateDocumentation(kdocElements)
+    }
     override var parent: SirDeclarationParent = sirSession.withSessions { ktSymbol.getSirParent() as SirEnum }
         set(arg) {
             if (arg === field) return
             error("Changing SirEnumCase.parent is prohibited")
         }
-    override val attributes: List<SirAttribute>
+    override val attributes: List<SirAttribute> by lazy {
+        buildList {
+            addDocumentationVisibility(kdocElements)
+        }
+    }
+    override val associatedValueTypes: List<SirType>
         get() = emptyList()
 
-    fun nativeCaseRepresentation(enumSymbol: KaNamedClassSymbol): String =
-        "${enumSymbol.classId!!.underscoredRepresentation()}_$name()"
-
-    private fun ClassId.underscoredRepresentation(): String = buildString {
-        if (!packageFqName.isRoot) {
-            appendUnderscoredRepresentation(packageFqName)
-            append("_")
-        }
-        appendUnderscoredRepresentation(relativeClassName)
-    }
-
-    private fun StringBuilder.appendUnderscoredRepresentation(fqName: FqName) {
-        if (fqName.isRoot) return
-        val parent = fqName.parent()
-        if (!parent.isRoot) {
-            appendUnderscoredRepresentation(parent)
-            append("_")
-        }
-        append(fqName.shortName().asString())
-    }
+    fun nativeCaseRepresentation(): String =
+        "${ktSymbol.callableId!!.asSingleFqName().baseBridgeName}()"
 
     private val bridgeProxy: BridgeFunctionProxy? by lazyWithSessions {
         val fqName = bridgeFqName ?: return@lazyWithSessions null
@@ -296,7 +320,9 @@ private class SirEnumCaseFromKtSymbol(
             explicitParameters = emptyList(),
             returnType = SirType.any,
             kotlinFqName = fqName,
+            kotlinOptIns = ktSymbol.allRequiredOptIns,
             selfParameter = null,
+            contextParameters = emptyList(),
             extensionReceiverParameter = null,
             errorParameter = null,
             isAsync = false,

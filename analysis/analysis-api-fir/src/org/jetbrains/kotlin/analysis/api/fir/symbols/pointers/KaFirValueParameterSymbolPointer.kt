@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -8,11 +8,11 @@ package org.jetbrains.kotlin.analysis.api.fir.symbols.pointers
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBaseCachedSymbolPointer
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
+import org.jetbrains.kotlin.analysis.api.symbols.pointers.restoreSymbol
 import org.jetbrains.kotlin.name.Name
 
 internal class KaFirValueParameterSymbolPointer(
@@ -20,13 +20,12 @@ internal class KaFirValueParameterSymbolPointer(
     private val name: Name,
     private val index: Int,
     originalSymbol: KaValueParameterSymbol?,
-) : KaBaseCachedSymbolPointer<KaValueParameterSymbol>(originalSymbol) {
+) : KaFirCachedSymbolPointer<KaValueParameterSymbol>(originalSymbol) {
     @KaImplementationDetail
-    override fun restoreIfNotCached(analysisSession: KaSession): KaValueParameterSymbol? {
-        require(analysisSession is KaFirSession)
-        val ownerSymbol = with(analysisSession) {
-            ownerPointer.restoreSymbol()
-        }
+    context(session: KaSession)
+    override fun restoreIfNotCached(): KaValueParameterSymbol? {
+        require(session is KaFirSession)
+        val ownerSymbol = ownerPointer.restoreSymbol()
 
         return ownerSymbol?.valueParameters?.getOrNull(index)?.takeIf { it.name == name }
     }

@@ -2,9 +2,9 @@
 // LANGUAGE: +ImplicitSignedToUnsignedIntegerConversion
 // ALLOW_KOTLIN_PACKAGE
 // WITH_STDLIB
-// DUMP_IR
+// DUMP_IR_AFTER_SPLITTING
 
-// IGNORE_BACKEND_K1: ANDROID
+// IGNORE_BACKEND: ANDROID
 // STATUS:
 //  This line has been added because of the `AndroidRunner` test.
 //  This test runner appends a path-like prefix to all fully-qualified names,

@@ -28,18 +28,21 @@ import org.jetbrains.kotlin.gradle.plugin.ide.ideaImportDependsOn
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.FrameworkCopy.Companion.dsymFile
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.CheckCocoaPodsHasNoSwiftPMDependencies
 import org.jetbrains.kotlin.gradle.targets.native.cocoapods.CocoapodsPluginDiagnostics
-import org.jetbrains.kotlin.gradle.targets.native.cocoapods.KotlinArtifactsPodspecExtension
-import org.jetbrains.kotlin.gradle.targets.native.cocoapods.kotlinArtifactsPodspecExtension
 import org.jetbrains.kotlin.gradle.targets.native.tasks.*
-import org.jetbrains.kotlin.gradle.targets.native.tasks.artifact.kotlinArtifactsExtension
 import org.jetbrains.kotlin.gradle.tasks.*
+import org.jetbrains.kotlin.gradle.tasks.dependsOn
 import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.konan.target.Family
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
-import org.jetbrains.kotlin.utils.addToStdlib.cast
+
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.locateOrRegisterSwiftPMDependenciesExtension
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.transitiveSwiftPMMetadataProvider
+import org.jetbrains.kotlin.statistics.metrics.BooleanMetrics
+import org.jetbrains.kotlin.statistics.metrics.NumericalMetrics
 import java.io.File
 
 
@@ -114,6 +117,18 @@ internal val PodBuildSettingsProperties.frameworkSearchPaths: List<String>
         return frameworkPathsSelfIncluding
     }
 
+/**
+ * Names of all frameworks (without the `.framework` extension) discoverable in the given [frameworkSearchPaths].
+ *
+ * Used to emit a `-framework <name>` linker option for every framework a pod brings, including its transitive vendored dependencies,
+ * rather than only the pod's own module. See the call site for why this matters with incremental compilation (KT-86995).
+ */
+private fun frameworksToLink(frameworkSearchPaths: List<String>): List<String> =
+    frameworkSearchPaths
+        .flatMap { dir -> File(dir).listFiles { file -> file.isDirectory && file.extension == "framework" }?.asList().orEmpty() }
+        .map { it.nameWithoutExtension }
+        .distinct()
+
 //Make frameworks headers discoverable with any syntax (quotes, brackets, @import, etc.)
 //https://github.com/CocoaPods/CocoaPods/blob/d18f49392c5e9ed9a2cdcb2ee89391cf7690ee5d/lib/cocoapods/target/build_settings.rb#L1188
 private val PodBuildSettingsProperties.frameworkHeadersSearchPaths: List<String>
@@ -150,14 +165,42 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
     private fun Project.createCopyFrameworkTask(
         frameworkFile: Provider<File>,
         buildingTask: TaskProvider<*>,
-    ) = registerTask<FrameworkCopy>(SYNC_TASK_NAME) { task ->
-        task.group = TASK_GROUP
-        task.description = "Copies a framework for given platform and build type into the CocoaPods build directory"
+    ): TaskProvider<FrameworkCopy> {
+        val syncFrameworkTask = registerTask<FrameworkCopy>(SYNC_TASK_NAME) { task ->
+            task.group = TASK_GROUP
+            task.description = "Copies a framework for given platform and build type into the CocoaPods build directory"
 
-        task.sourceFramework.fileProvider(frameworkFile)
-        task.sourceDsym.fileProvider(dsymFile(frameworkFile))
-        task.dependsOn(buildingTask)
-        task.destinationDirectory.set(layout.cocoapodsBuildDirs.framework)
+            task.sourceFramework.fileProvider(frameworkFile)
+            task.sourceDsym.fileProvider(dsymFile(frameworkFile))
+            task.dependsOn(buildingTask)
+            task.destinationDirectory.set(layout.cocoapodsBuildDirs.framework)
+        }
+        if (!kotlinPropertiesProvider.disableSwiftPMImport) {
+            val checkHasNoSwiftPMDependencies = checkHasNoSwiftPMDependencies()
+            syncFrameworkTask.configure {
+                it.dependsOn(checkHasNoSwiftPMDependencies)
+            }
+        }
+        return syncFrameworkTask
+    }
+
+    private fun Project.checkHasNoSwiftPMDependencies(): TaskProvider<*> {
+        val existingTask = locateTask<DefaultTask>(CHECK_SWIFT_PM_DEPENDENCIES_TASK_NAME)
+        if (existingTask != null) return existingTask
+        val swiftPMImportExtension = locateOrRegisterSwiftPMDependenciesExtension()
+        val directSwiftPMDependencies = provider { swiftPMImportExtension.swiftPMDependencies }
+        val transitiveSwiftPMDependencies = transitiveSwiftPMMetadataProvider()
+
+        return registerTask<CheckCocoaPodsHasNoSwiftPMDependencies>(CHECK_SWIFT_PM_DEPENDENCIES_TASK_NAME) { task ->
+            task.group = TASK_GROUP
+            task.description = "Check for SwiftPM dependencies and fail the build if these are present during syncFramework integration"
+            task.directSwiftPMDependencies.set(directSwiftPMDependencies)
+            task.transitiveSwiftPMMetadata.set(transitiveSwiftPMDependencies)
+            task.workspacePath.set(project.providers.environmentVariable("WORKSPACE_DIR"))
+            task.gradleProjectPath.set(project.path)
+            task.projectPath.set(project.projectDir)
+            task.rootProjectDir.set(rootProject.projectDir)
+        }
     }
 
     private fun createSyncForFatFramework(
@@ -412,62 +455,6 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
         }
     }
 
-    @Suppress("DEPRECATION_ERROR")
-    private fun registerPodspecTask(
-        project: Project,
-        artifact: KotlinNativeArtifact,
-        podspecExtension: KotlinArtifactsPodspecExtension,
-        cocoapodsExtension: CocoapodsExtension,
-    ) {
-        val artifactName = artifact.artifactName
-        val podspecTaskName = lowerCamelCaseName("generate", artifact.name, "podspec")
-
-        val artifactType = when (artifact) {
-            is KotlinNativeLibrary -> when {
-                artifact.isStatic -> GenerateArtifactPodspecTask.ArtifactType.StaticLibrary
-                else -> GenerateArtifactPodspecTask.ArtifactType.DynamicLibrary
-            }
-            is KotlinNativeFramework -> GenerateArtifactPodspecTask.ArtifactType.Framework
-            is KotlinNativeFatFramework -> GenerateArtifactPodspecTask.ArtifactType.FatFramework
-            is KotlinNativeXCFramework -> GenerateArtifactPodspecTask.ArtifactType.XCFramework
-            else -> error("Podspec can only be generated for Library, Framework, FatFramework or XCFramework")
-        }
-
-        val podspecTask = project.registerTask<GenerateArtifactPodspecTask>(podspecTaskName) { task ->
-            task.group = TASK_GROUP
-            task.description = "Generates a podspec file for '$artifactName' artifact"
-            task.specName.set(artifactName)
-            task.specVersion.set(project.version.takeIf { it != Project.DEFAULT_VERSION }.toString())
-            task.destinationDir.set(project.layout.buildDirectory.dir(artifact.outDir))
-            task.attributes.set(podspecExtension.attributes)
-            task.rawStatements.set(podspecExtension.rawStatements)
-            task.dependencies.set(cocoapodsExtension.pods)
-            task.artifactType.set(artifactType)
-        }
-
-        project.tasks.configureByName<Task>(artifact.taskName) {
-            it.dependsOn(podspecTask)
-        }
-    }
-
-    @Suppress("DEPRECATION_ERROR")
-    private fun injectPodspecExtensionToArtifacts(
-        project: Project,
-        artifactsExtension: KotlinArtifactsExtension,
-        cocoapodsExtension: CocoapodsExtension,
-    ) {
-        artifactsExtension.artifactConfigs.withType(KotlinNativeArtifactConfig::class.java) { artifactConfig ->
-            val podspecExtension = project.objects.newInstance<KotlinArtifactsPodspecExtension>()
-            artifactConfig.addExtension(ARTIFACTS_PODSPEC_EXTENSION_NAME, podspecExtension)
-        }
-
-        artifactsExtension.artifacts.withType(KotlinNativeArtifact::class.java) { artifact ->
-            val podspecExtension = requireNotNull(artifact.kotlinArtifactsPodspecExtension)
-
-            registerPodspecTask(project, artifact, podspecExtension, cocoapodsExtension)
-        }
-    }
-
     private fun registerPodInstallTask(
         project: Project,
         cocoapodsExtension: CocoapodsExtension,
@@ -521,7 +508,7 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
                 else -> error("Unknown cocoapods platform: $family")
             }
 
-            task.description = "Сreates a synthetic Xcode project to retrieve CocoaPods dependencies"
+            task.description = "Creates a synthetic Xcode project to retrieve CocoaPods dependencies"
             task.podName.set(project.provider { cocoapodsExtension.name })
             task.specRepos.set(project.provider { cocoapodsExtension.specRepos })
             task.family.set(family)
@@ -633,14 +620,20 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
 
                 task.doFirst {
                     val podBuildSettings = PodBuildSettingsProperties.readSettingsFromFile(buildSettingsFileProvider.getFile())
-                    val frameworkFileName = pod.moduleName + ".framework"
                     val frameworkSearchPaths = podBuildSettings.frameworkSearchPaths
 
                     val linkerOpts = task.additionalLinkerOpts
 
                     if (isExecutable || isDynamicFramework.get()) {
-                        val frameworkFileExists = frameworkSearchPaths.any { dir -> File(dir, frameworkFileName).exists() }
-                        if (frameworkFileExists) linkerOpts.addArg("-framework", pod.moduleName)
+                        // KT-86995: Link every framework discoverable in the pod's framework search paths, not just the pod's
+                        // own module. A pod (e.g. `FirebaseAnalytics`) ships transitive vendored frameworks
+                        // (`GoogleAppMeasurement`, `GoogleUtilities`, ...) that its binary depends on. In a non-cached build
+                        // the missing `-framework` flags go unnoticed: the final binary is compiled as a single closed-world
+                        // LLVM module, so internalization + global DCE strip the unused Kotlin interop bindings and the linker
+                        // never pulls in the framework objects. With incremental compilation each library is compiled open-world
+                        // (no internalization), so those bindings survive, the linker pulls in the framework objects
+                        // and fails with undefined symbols from transitive frameworks that were never on the link line.
+                        frameworksToLink(frameworkSearchPaths).forEach { linkerOpts.addArg("-framework", it) }
                         linkerOpts.addAll(frameworkSearchPaths.map { "-F$it" })
                     }
 
@@ -691,7 +684,7 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
     }
 
     private fun PodspecTask.configure(cocoapodsExtension: CocoapodsExtension, project: Project) {
-        fun <T> Property<T>.setProvider(provider: () -> T?) = set(project.provider(provider))
+        fun <T : Any> Property<T>.setProvider(provider: () -> T?) = set(project.provider(provider))
 
         pods.set(cocoapodsExtension.pods)
         specName.setProvider { cocoapodsExtension.name }
@@ -787,6 +780,17 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
         }
     }
 
+    private fun reportCocoaPodsFUS(project: Project, cocoapodsExtension: CocoapodsExtension) {
+        cocoapodsExtension.pods.all {
+            project.addConfigurationMetrics {
+                it.put(BooleanMetrics.KMP_COCOAPODS_HAS_DIRECT_DEPENDENCIES, true)
+            }
+            project.addConfigurationMetrics {
+                it.put(NumericalMetrics.KMP_COCOAPODS_NUMBER_OF_DIRECT_DEPENDENCIES, 1)
+            }
+        }
+    }
+
     private fun Project.taskProjectPath(): String {
         return if (project.depth != 0) project.path else ""
     }
@@ -808,20 +812,23 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
         pluginManager.withPlugin("kotlin-multiplatform") {
             enableCInteropCommonizationSetByExternalPlugin()
             val kotlinExtension = project.multiplatformExtension
-            val kotlinArtifactsExtension = project.kotlinArtifactsExtension
             val cocoapodsExtension = project.objects.newInstance(CocoapodsExtension::class.java, this)
 
             kotlinExtension.addExtension(COCOAPODS_EXTENSION_NAME, cocoapodsExtension)
 
+            reportCocoaPodsFUS(project, cocoapodsExtension)
             createDefaultFrameworks(kotlinExtension)
             val dummyFrameworkTaskProvider = registerDummyFrameworkTask(project, cocoapodsExtension)
             createSyncTask(project, kotlinExtension, cocoapodsExtension)
-            injectPodspecExtensionToArtifacts(project, kotlinArtifactsExtension, cocoapodsExtension)
 
             val podInstallTaskProvider = registerPodInstallTask(project, cocoapodsExtension, dummyFrameworkTaskProvider)
             registerPodBuildTasks(project, kotlinExtension, cocoapodsExtension)
             registerPodImportTask(project, kotlinExtension, podInstallTaskProvider)
             registerPodPublishTasks(project, cocoapodsExtension)
+
+            if (!kotlinPropertiesProvider.cocoapodsSwiftPMMigrationNowarn) {
+                reportDiagnosticOncePerProject(CocoapodsPluginDiagnostics.SwiftPMMigrationSuggested())
+            }
 
             if (!HostManager.hostIsMac) {
                 reportDiagnostic(CocoapodsPluginDiagnostics.UnsupportedOs())
@@ -841,6 +848,7 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
         const val TASK_GROUP = "CocoaPods"
         const val POD_FRAMEWORK_PREFIX = "pod"
         const val SYNC_TASK_NAME = "syncFramework"
+        internal const val CHECK_SWIFT_PM_DEPENDENCIES_TASK_NAME = "checkSwiftPMDependencies"
         const val POD_SPEC_TASK_NAME = "podspec"
         const val DUMMY_FRAMEWORK_TASK_NAME = "generateDummyFramework"
         const val POD_INSTALL_TASK_NAME = "podInstall"
@@ -848,7 +856,6 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
         const val POD_SETUP_BUILD_TASK_NAME = "podSetupBuild"
         const val POD_BUILD_TASK_NAME = "podBuild"
         const val POD_IMPORT_TASK_NAME = "podImport"
-        const val ARTIFACTS_PODSPEC_EXTENSION_NAME = "withPodspec"
 
         // We don't move these properties in PropertiesProvider because
         // they are not intended to be overridden in local.properties.
@@ -865,17 +872,4 @@ open class KotlinCocoapodsPlugin : Plugin<Project> {
     }
 }
 
-/**
- * Extends a KotlinArtifact with a corresponding Podspec
- *
- * Only needed in *.kts build files. In Groovy you can use the same syntax but without explicit extension import
- */
-@Suppress("DEPRECATION_ERROR")
-@Deprecated(KotlinArtifactsExtension.KOTLIN_NATIVE_ARTIFACTS_DEPRECATION, level = DeprecationLevel.ERROR)
-fun KotlinNativeArtifactConfig.withPodspec(configure: KotlinArtifactsPodspecExtension.() -> Unit) {
-    val extension = cast<ExtensionAware>().kotlinArtifactsPodspecExtension
 
-    checkNotNull(extension) { "CocoaPods plugin should be applied before using `${KotlinCocoapodsPlugin.ARTIFACTS_PODSPEC_EXTENSION_NAME}` extension" }
-
-    extension.configure()
-}

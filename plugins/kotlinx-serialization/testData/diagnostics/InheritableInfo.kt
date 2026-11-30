@@ -1,17 +1,16 @@
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
-// SKIP_TXT
 // FILE: test.kt
 
 import kotlinx.serialization.*
 import kotlin.reflect.KClass
 
-@InheritableSerialInfo
+<!INHERITABLE_SERIALINFO_INAPPLICABLE_TARGET!>@InheritableSerialInfo<!>
 annotation class I(val value: String)
 
 enum class E { A, B }
 
-@InheritableSerialInfo
+<!INHERITABLE_SERIALINFO_INAPPLICABLE_TARGET!>@InheritableSerialInfo<!>
 annotation class I2(val e: E, val k: KClass<*>)
 
 @Serializable
@@ -45,3 +44,6 @@ open class B2: A()
 <!INCONSISTENT_INHERITABLE_SERIALINFO!>@I("b")<!>
 <!INCONSISTENT_INHERITABLE_SERIALINFO!>@I2(E.A, E::class)<!>
 open class C: B()
+
+/* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, classReference, enumDeclaration, enumEntry, nestedClass,
+primaryConstructor, propertyDeclaration, sealed, starProjection, stringLiteral */

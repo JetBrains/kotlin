@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.gradle.tasks.configuration
 
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilationInfo
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinCommonCompilation
+import org.jetbrains.kotlin.gradle.plugin.mpp.baseModuleName
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
+import org.jetbrains.kotlin.gradle.utils.moduleName
 
 internal class KotlinCompileCommonConfig(
     private val compilationInfo: KotlinCompilationInfo,
@@ -20,9 +22,11 @@ internal class KotlinCompileCommonConfig(
                 }
             ).disallowChanges()
             task.refinesMetadataPaths.from(compilationInfo.refinesPaths).disallowChanges()
-            task.moduleName.set(providers.provider { compilationInfo.moduleName })
+            @Suppress("DEPRECATION")
+            task.moduleName.set(task.project.moduleName(project.baseModuleName()))
             task.incrementalModuleInfoProvider.disallowChanges()
-            task.runViaBuildToolsApi.value(false).disallowChanges()
+            task.runViaBuildToolsApi.convention(propertiesProvider.runKotlinMetadataCompilerViaBuildToolsApi)
+            task.generateCompilerRefIndex.value(false).disallowChanges()
         }
     }
 }

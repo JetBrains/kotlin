@@ -5,12 +5,13 @@
 
 package org.jetbrains.kotlin.backend.konan.objcexport
 
-import org.jetbrains.kotlin.backend.common.descriptors.allParameters
+import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.descriptors.enumEntries
 import org.jetbrains.kotlin.backend.konan.descriptors.isArray
 import org.jetbrains.kotlin.backend.konan.descriptors.isInterface
 import org.jetbrains.kotlin.backend.konan.serialization.KonanManglerDesc
+import org.jetbrains.kotlin.descriptors.konan.allParameters
 import org.jetbrains.kotlin.builtins.*
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationDescriptor
@@ -293,15 +294,16 @@ class ObjCExportTranslatorImpl(
                     namer.getNSEnumTypeName(descriptor)?.let { nsEnumTypeName ->
                         // Map the enum entries in declaration order, preserving the ordinal
                         auxiliaryDeclarations.add(
-                            ObjCNSEnum(
+                            ObjCNSClosedEnum(
                                 name = nsEnumTypeName.objCName,
                                 swiftName = nsEnumTypeName.swiftName,
                                 origin = ObjCExportStubOrigin(descriptor),
                                 entries = descriptor.enumEntries.mapIndexed { ordinal, entry ->
-                                    ObjCNSEnum.Entry(
-                                        objCName = nsEnumTypeName.objCName + namer.getEnumEntrySelector(entry)
-                                            .replaceFirstChar { it.uppercaseChar() },
-                                        swiftName = namer.getEnumEntrySwiftName(entry),
+                                    val objCName = namer.getNSClosedEnumEntryName(nsEnumTypeName.objCName, entry)
+                                    val swiftName = namer.getNSClosedEnumEntrySwiftName(entry)
+                                    ObjCNSClosedEnum.Entry(
+                                        objCName = objCName,
+                                        swiftName = swiftName,
                                         value = ordinal
                                     )
                                 }
@@ -621,7 +623,7 @@ class ObjCExportTranslatorImpl(
 
     private fun unifyName(initialName: String, usedNames: Set<String>): String {
         var unique = initialName.toValidObjCSwiftIdentifier()
-        while (unique in usedNames || unique in cKeywords) {
+        while (unique in usedNames || unique in cKeywords || unique in objCMacroDefinitions) {
             unique += "_"
         }
         return unique
@@ -640,7 +642,7 @@ class ObjCExportTranslatorImpl(
 
             val usedNames = mutableSetOf<String>()
 
-            valueParametersAssociated.forEach { (bridge: MethodBridgeValueParameter, p: ParameterDescriptor?) ->
+            valueParametersAssociated.forEach { [bridge: MethodBridgeValueParameter, p: ParameterDescriptor?] ->
                 val candidateName: String = when (bridge) {
                     is MethodBridgeValueParameter.Mapped -> {
                         p!!
@@ -768,6 +770,8 @@ class ObjCExportTranslatorImpl(
         } else emptyList()
 
         val visibilityComments = visibilityComments(method.visibility, "method")
+
+        @OptIn(K1Deprecation::class)
         val paramComments = method.allParameters.flatMap { parameterDescriptor ->
             parameters.find { parameter -> parameter.origin?.name == parameterDescriptor.name }?.let { parameter ->
                 mustBeDocumentedParamAttributeList(parameter, descriptor = parameterDescriptor)

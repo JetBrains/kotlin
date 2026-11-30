@@ -1,7 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // AssertionError for nested ifs with lambdas and Nothing as results
-// NI_EXPECTED_FILE
 
 val fn = if (true) {
     { true }

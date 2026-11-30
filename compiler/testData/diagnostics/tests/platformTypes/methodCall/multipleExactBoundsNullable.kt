@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// JAVAC_EXPECTED_FILE
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: MyMap.java
 
 import java.util.AbstractMap;

@@ -17,11 +17,11 @@ import org.jetbrains.kotlin.resolve.jvm.JvmClassName
 import org.jetbrains.org.objectweb.asm.Type
 
 private var IrElement._localClassType: Type? by irAttribute(copyByDefault = true)
-// This sort of a hack for IR inliner case, where IrFunctionExpression stores and "shares" localClassType
-// between IrFunctionReferences that are lowered from this IrFunctionExpression, but linked to it via attributeOwnerId.
-// It can be changed to simply store the attribute on the function reference itself when either:
-// - IR inliner (-Xserialize-ir) is dropped, or
-// - IrFunctionExpression is dropped (KT-74383).
+
+/**
+ * TODO: don't rely on attributeOwnerId
+ * See KT-85042
+ */
 var IrElement.localClassType: Type?
     get() = attributeOwnerId._localClassType
     set(value) {
@@ -67,3 +67,8 @@ var IrVariable.originalSnippetValueSymbol: IrSymbol? by irAttribute(copyByDefaul
 var IrCall.originalForReflectiveCall: IrCall? by irAttribute(copyByDefault = false)
 
 var IrMutableAnnotationContainer.isJavaLangDeprecatedOnlyAddedByCompiler: Boolean by irFlag(copyByDefault = true)
+
+// Marks an anonymous function used as an indy implementation method so codegen emits parameter assertions.
+var IrFunction.isIndyImplementationMethod: Boolean by irFlag(copyByDefault = false)
+
+var IrSimpleFunction.syntheticMethodForProperty: IrProperty? by irAttribute(true)

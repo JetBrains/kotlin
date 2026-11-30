@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// LANGUAGE: +ExpectedTypeFromCast
+// RUN_PIPELINE_TILL: CODEGEN
 
 @Target(AnnotationTarget.EXPRESSION)
 @Retention(AnnotationRetention.SOURCE)
@@ -12,7 +11,7 @@ fun <V> id(value: V) = value
 val par1 = (foo()) as String
 val par2 = ((foo())) as String
 
-val par3 = (<!REDUNDANT_LABEL_WARNING!>dd@<!> (foo())) as String
+val par3 = (dd@ (foo())) as String
 
 val par4 = ( @bar() (foo())) as String
 

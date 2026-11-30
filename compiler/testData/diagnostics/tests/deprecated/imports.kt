@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-import <!DEPRECATION!>C<!> as C2
+// RUN_PIPELINE_TILL: CODEGEN
+import C as C2
 
 @Deprecated("obsolete")
 class C {

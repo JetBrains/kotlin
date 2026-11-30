@@ -6,10 +6,10 @@
 package org.jetbrains.kotlin.gradle.testbase
 
 import org.gradle.api.logging.LogLevel
-import org.gradle.api.logging.configuration.WarningMode
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.cli.common.arguments.*
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import java.util.*
 import kotlin.test.assertEquals
 
@@ -133,22 +133,23 @@ fun BuildResult.assertOutputContainsExactlyTimes(
 
 /**
  * Assert build contains no warnings.
+ *
+ * @param additionalExpectedWarningIds Additional diagnostic IDs to suppress in warning checks.
  */
 fun BuildResult.assertNoBuildWarnings(
-    additionalExpectedWarnings: Set<String> = emptySet(),
+    additionalExpectedWarningIds: Set<String> = emptySet(),
 ) {
-    val expectedWarnings = setOf(
-        "w: [InternalKotlinGradlePluginPropertiesUsed | WARNING] Usage of Internal Kotlin Gradle Plugin Properties Detected",
-        // An (KTI-1928) issue prevents us from using a snapshot version of Kotlin Native during testing. This results in a diagnostic warning.
-        // Diagnostic warnings concern outdated Kotlin Native versions should be ignored in test environments.
-        "w: [OldNativeVersionDiagnostic | WARNING]"
-    )
-    val cleanedOutput = (expectedWarnings + additionalExpectedWarnings).fold(output) { acc, s ->
-        acc.replace(s, "")
-    }
-    val warnings = cleanedOutput
+    val expectedWarningIds = setOf(
+        KotlinToolingDiagnostics.InternalKotlinGradlePluginPropertiesUsed.id,
+        // An issue (KTI-1928) prevents us from using a snapshot version of Kotlin/Native during testing.
+        // Diagnostics about outdated Kotlin/Native versions should be ignored in test environments.
+        KotlinToolingDiagnostics.OldNativeVersionDiagnostic.id,
+    ) + additionalExpectedWarningIds
+
+    val warnings = output
         .lineSequence()
         .filter { it.trim().startsWith("w:") }
+        .filterNot { warningLine -> expectedWarningIds.any { warningId -> warningId in warningLine } }
         .toList()
 
     assert(warnings.isEmpty()) {
@@ -187,29 +188,6 @@ fun BuildResult.assertBuildReportPathIsPrinted() {
     assertOutputContains("Kotlin build report is written to file://")
 }
 
-val NO_GRADLE_WARNINGS_DETECTOR_PLUGIN_ERROR_MESSAGE =
-    """
-    The build uses warning mode other than `${WarningMode.Fail}` and uses a non-default project settings file.
-    Please apply the `org.jetbrains.kotlin.test.gradle-warnings-detector` plugin to the settings.
-
-    """.trimIndent()
-
-fun getWarningModeChangeAdvice(warningMode: WarningMode) =
-    "Warning mode is set to `$warningMode`, but the build produced no deprecation warnings. Please set it to `${WarningMode.Fail}`"
-
-/**
- * Asserts that the build produced some deprecation warnings.
- *
- * Expected to be executed only for the case when [BuildOptions.warningMode] is not set to [WarningMode.Fail]
- */
-fun BuildResult.assertDeprecationWarningsArePresent(warningMode: WarningMode) {
-    assertOutputContains("[GradleWarningsDetectorPlugin] The plugin is being applied", NO_GRADLE_WARNINGS_DETECTOR_PLUGIN_ERROR_MESSAGE)
-    assertOutputContains(
-        "[GradleWarningsDetectorPlugin] Some deprecation warnings were found during this build.",
-        getWarningModeChangeAdvice(warningMode)
-    )
-}
-
 /**
  * This function searches for a given parameter in a multi-line output string and returns its value.
  *
@@ -227,7 +205,7 @@ fun findParameterInOutput(name: String, output: String): String? =
 fun BuildResult.assertCompilerArgument(
     taskPath: String,
     expectedArgument: String,
-    logLevel: LogLevel = LogLevel.DEBUG
+    logLevel: LogLevel = DEFAULT_LOG_LEVEL
 ) {
     val compilerArguments = extractTaskCompilerArguments(taskPath, logLevel)
 
@@ -260,7 +238,7 @@ fun BuildResult.assertNativeTasksClasspath(
 fun BuildResult.assertCompilerArguments(
     taskPath: String,
     vararg expectedArguments: String,
-    logLevel: LogLevel = LogLevel.DEBUG,
+    logLevel: LogLevel = DEFAULT_LOG_LEVEL,
 ) {
     val compilerArguments = extractTaskCompilerArguments(taskPath, logLevel)
 
@@ -311,7 +289,7 @@ fun BuildResult.extractNativeCompilerTaskArguments(
 fun BuildResult.assertNoCompilerArgument(
     taskPath: String,
     notExpectedArgument: String,
-    logLevel: LogLevel = LogLevel.DEBUG,
+    logLevel: LogLevel = DEFAULT_LOG_LEVEL,
 ) {
     val compilerArguments = extractTaskCompilerArguments(taskPath, logLevel)
 
@@ -431,3 +409,7 @@ private fun BuildResult.extractNativeCustomEnvironment(taskPath: String, toolNam
         val (key, value) = it.split("=")
         key.trim() to value.trim()
     }.toMap()
+
+
+fun BuildResult.extractOutputForTask(taskPath: String): String =
+    output.split("\n(?=[^\n]*> Task :)".toRegex()).filter { it.contains("> Task $taskPath") }.joinToString("\n")

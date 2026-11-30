@@ -4,7 +4,7 @@ open class B0(x: Int)
 
 class A0 : B0 {
     <!EXPLICIT_DELEGATION_CALL_REQUIRED!>constructor()<!>
-    constructor(x: Int) : super<!NO_VALUE_FOR_PARAMETER!>()<!>
+    constructor(x: Int) : <!NO_VALUE_FOR_PARAMETER!>super<!>()
 }
 
 // --------------------------
@@ -39,7 +39,7 @@ open class B3 {
 
 class A3 : B3 {
     <!EXPLICIT_DELEGATION_CALL_REQUIRED!>constructor()<!>
-    constructor(x: Int) : <!INVISIBLE_MEMBER!>super<!>()
+    constructor(x: Int) : <!INVISIBLE_REFERENCE!>super<!>()
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, integerLiteral, primaryConstructor, secondaryConstructor */

@@ -1,0 +1,223 @@
+/CastBetweenAtomicTypes.kt:21:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:22:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:24:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:25:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:27:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:28:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:30:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:31:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:33:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:33:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:34:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:34:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:36:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:37:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:39:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:40:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:42:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:43:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:45:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:46:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:52:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:53:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:55:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:56:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:58:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:59:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:62:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:64:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:64:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:65:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:65:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:67:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:68:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:70:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:71:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:73:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:74:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:76:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:77:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:83:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:84:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:86:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:87:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:89:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:90:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:92:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:93:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:95:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:95:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:96:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:96:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:98:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:99:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:101:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:102:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:104:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:105:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:107:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:108:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:110:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:111:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:113:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:114:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:120:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:121:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:123:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:124:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:126:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:127:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:129:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:130:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:132:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:132:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:133:16: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:133:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:135:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:136:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:138:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:139:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:141:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:142:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:145:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:147:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:148:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:150:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:151:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:154:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:160:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:160:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:161:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:161:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:167:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:167:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:168:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:168:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:174:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:174:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:175:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:175:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:177:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:177:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:178:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:178:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:180:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:181:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:187:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:187:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:188:15: error: Atomic properties can only be accessed as receivers of atomic operations.
+
+/CastBetweenAtomicTypes.kt:188:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:194:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:195:16: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.
+
+/CastBetweenAtomicTypes.kt:197:15: error: Atomic type operators are prohibited except unsafe casts between AtomicRef types or between AtomicArray types.

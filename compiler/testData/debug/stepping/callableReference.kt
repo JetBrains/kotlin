@@ -11,17 +11,12 @@ fun f(block: () -> Unit) {
     block()
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:4 box
 // test.kt:5 box
 // test.kt:11 f
-// EXPECTATIONS ClassicFrontend JVM_IR
-// test.kt:6 invoke
-// test.kt:7 invoke
-// EXPECTATIONS FIR JVM_IR
 // test.kt:6 box$lambda$0
 // test.kt:7 box$lambda$0
-// EXPECTATIONS JVM_IR
 // test.kt:11 f
 // test.kt:12 f
 // test.kt:8 box
@@ -38,23 +33,25 @@ fun f(block: () -> Unit) {
 // test.kt:12 f
 // test.kt:8 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:4 box
 // test.kt:5 box
-// test.kt:5 box$lambda
 // test.kt:5 box
 // test.kt:11 f
+// EXPECTATIONS JS_IR
 // test.kt:6 box$lambda$lambda
 // test.kt:7 box$lambda$lambda
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:12 f
 // test.kt:8 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:4 $box (12)
 // test.kt:5 $box (6, 4)
 // test.kt:11 $f (4)
-// test.kt:6 $box$lambda.invoke (8, 12, 8, 16)
-// test.kt:7 $box$lambda.invoke (5)
+// test.kt:5 $box$lambda.invoke (6)
+// test.kt:6 $box$lambda.invoke (8, 12, 8)
+// test.kt:5 $box$lambda.invoke (6)
 // test.kt:11 $f (4)
 // test.kt:12 $f (1)
 // test.kt:8 $box (1)

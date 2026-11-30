@@ -42,6 +42,7 @@ fun IrClassifierSymbol.isFunction(): Boolean = this.isClassWithNamePrefix("Funct
 fun IrClassifierSymbol.isKFunction(): Boolean = this.isClassWithNamePrefix("KFunction", kotlinReflectionPackageFqn)
 fun IrClassifierSymbol.isSuspendFunction(): Boolean = this.isClassWithNamePrefix("SuspendFunction", kotlinCoroutinesPackageFqn)
 fun IrClassifierSymbol.isKSuspendFunction(): Boolean = this.isClassWithNamePrefix("KSuspendFunction", kotlinReflectionPackageFqn)
+fun IrClassifierSymbol.isFunctional(): Boolean = isFunction() || isKFunction() || isSuspendFunction() || isKSuspendFunction()
 
 private fun IrClassifierSymbol.isClassWithName(name: String, packageFqName: FqName): Boolean =
     checkNameAndPackage({ it == name }, { it == packageFqName.asString() })
@@ -250,3 +251,6 @@ fun IrClass.getAllSuperclasses(): Set<IrClass> {
 
 val IrType.isReifiedTypeParameter: Boolean
     get() = (classifierOrNull as? IrTypeParameterSymbol)?.owner?.isReified == true
+
+val IrType.arguments: List<IrTypeArgument>?
+    get() = (this as? IrSimpleType)?.arguments

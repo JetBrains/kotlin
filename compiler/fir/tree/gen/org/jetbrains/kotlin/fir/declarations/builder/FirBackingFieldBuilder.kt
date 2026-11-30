@@ -36,15 +36,14 @@ class FirBackingFieldBuilder : FirVariableBuilder, FirAnnotationContainerBuilder
     override lateinit var origin: FirDeclarationOrigin
     override var attributes: FirDeclarationAttributes = FirDeclarationAttributes()
     override lateinit var returnTypeRef: FirTypeRef
-    override var deprecationsProvider: DeprecationsProvider = UnresolvedDeprecationProvider
     override lateinit var name: Name
     override var isVar: Boolean by kotlin.properties.Delegates.notNull<Boolean>()
     var isVal: Boolean by kotlin.properties.Delegates.notNull<Boolean>()
     lateinit var symbol: FirBackingFieldSymbol
     lateinit var propertySymbol: FirPropertySymbol
     override var initializer: FirExpression? = null
-    override val annotations: MutableList<FirAnnotation> = mutableListOf()
-    override lateinit var status: FirDeclarationStatus
+    override val annotations: MutableList<FirAnnotation> = []
+    override lateinit var status: FirCallableDeclarationStatus
 
     @OptIn(FirImplementationDetail::class)
     override fun build(): FirBackingField {
@@ -55,7 +54,6 @@ class FirBackingFieldBuilder : FirVariableBuilder, FirAnnotationContainerBuilder
             origin,
             attributes,
             returnTypeRef,
-            deprecationsProvider,
             name,
             isVar,
             isVal,
@@ -82,6 +80,13 @@ class FirBackingFieldBuilder : FirVariableBuilder, FirAnnotationContainerBuilder
             throw IllegalStateException()
         }
 
+    @Deprecated("Modification of 'deprecationsProvider' has no impact for FirBackingFieldBuilder", level = DeprecationLevel.HIDDEN)
+    override var deprecationsProvider: DeprecationsProvider
+        get() = throw IllegalStateException()
+        set(_) {
+            throw IllegalStateException()
+        }
+
     @Deprecated("Modification of 'containerSource' has no impact for FirBackingFieldBuilder", level = DeprecationLevel.HIDDEN)
     override var containerSource: DeserializedContainerSource?
         get() = throw IllegalStateException()
@@ -97,7 +102,7 @@ class FirBackingFieldBuilder : FirVariableBuilder, FirAnnotationContainerBuilder
         }
 
     @Deprecated("Modification of 'contextParameters' has no impact for FirBackingFieldBuilder", level = DeprecationLevel.HIDDEN)
-    override val contextParameters: MutableList<FirValueParameter> = mutableListOf()
+    override val contextParameters: MutableList<FirValueParameter> = []
 
     @Deprecated("Modification of 'delegate' has no impact for FirBackingFieldBuilder", level = DeprecationLevel.HIDDEN)
     override var delegate: FirExpression?

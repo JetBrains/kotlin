@@ -24,7 +24,6 @@ public final class Unmarked public constructor() {
     }
 }
 FIR element: FirRegularClassImpl
-FIR source kind: KtRealSourceElementKind
 
 FIR element rendered:
 public final [ResolvedTo(BODY_RESOLVE)] class Unmarked : R|kotlin/Any| {
@@ -37,8 +36,8 @@ public final [ResolvedTo(BODY_RESOLVE)] class Unmarked : R|kotlin/Any| {
         public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] fun values(): R|kotlin/Array<Unmarked.E>| {
         }
 
-        public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] val entries: R|kotlin/enums/EnumEntries<Unmarked.E>|
-            public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/enums/EnumEntries<Unmarked.E>|
+        public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E, HasBackingFieldKey=false] val entries: R|kotlin/enums/EnumEntries<Unmarked.E>|
+            public static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] get(): R|kotlin/enums/EnumEntries<Unmarked.E>|
 
         private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] constructor(): R|Unmarked.E|
 

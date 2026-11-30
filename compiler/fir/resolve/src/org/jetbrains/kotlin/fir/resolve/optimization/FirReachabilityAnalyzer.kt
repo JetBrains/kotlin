@@ -1,29 +1,25 @@
 
 package org.jetbrains.kotlin.fir.resolve.optimization
 
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.originalIfFakeOverride
 import org.jetbrains.kotlin.fir.expressions.*
-import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.ConeClassLikeType
-import org.jetbrains.kotlin.fir.types.abbreviatedType
+import org.jetbrains.kotlin.fir.originalIfFakeOverride
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
-import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
-import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
-import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
-import org.jetbrains.kotlin.fir.visitors.*
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
+import org.jetbrains.kotlin.fir.types.abbreviatedType
+import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.name.ClassIdBasedLocality
-import org.jetbrains.kotlin.descriptors.Visibilities
-import org.jetbrains.kotlin.descriptors.ClassKind
 
 class FirReachabilityAnalyzer(private val session: FirSession) : FirVisitorVoid() {
 
@@ -76,11 +72,12 @@ class FirReachabilityAnalyzer(private val session: FirSession) : FirVisitorVoid(
             if (isTopLevel && decl is FirRegularClass) return true
 
             if (decl is FirMemberDeclaration) {
-                val status = decl.status
-                val vis = status.visibility
+                val vis = decl.status.visibility
 
-                if (status.isConst) return true
-                if (status.isInline) return true
+                when (decl) {
+                    is FirCallableDeclaration -> if (decl.status.isConst || decl.status.isInline) return true
+                    is FirClassLikeDeclaration -> if (decl.status.isInline) return true
+                }
                 if (vis == Visibilities.Public ||
                     vis == Visibilities.Protected ||
                     vis == Visibilities.Internal
@@ -143,6 +140,18 @@ class FirReachabilityAnalyzer(private val session: FirSession) : FirVisitorVoid(
     }
 
     override fun visitRegularClass(regularClass: FirRegularClass) {
+        if (regularClass.status.modality == Modality.SEALED) {
+            val nestedClasses = regularClass.declarations.filterIsInstance<FirRegularClass>().associateBy { it.symbol.classId }
+            regularClass.getSealedClassInheritors(session).forEach { inheritorClassId ->
+                val localNestedClass = nestedClasses[inheritorClassId]
+                if (localNestedClass != null) {
+                    mark(localNestedClass.symbol)
+                } else {
+                    mark(session.symbolProvider.getClassLikeSymbolByClassId(inheritorClassId))
+                }
+            }
+        }
+
         regularClass.annotations.forEach { it.accept(this) }
         regularClass.superTypeRefs.forEach { it.accept(this) }
         regularClass.typeParameters.forEach { it.accept(this) }
@@ -151,6 +160,11 @@ class FirReachabilityAnalyzer(private val session: FirSession) : FirVisitorVoid(
         regularClass.declarations.forEach { decl ->
             if (decl is FirConstructor && decl.isPrimary){
                 // It is required for every class to have a primary constructor.
+                mark(decl.symbol)
+            }
+            if (decl.origin == FirDeclarationOrigin.Synthetic.DelegateField) {
+                // Synthetic delegate fields (e.g. $$delegate_0) are required for FirDelegatedMemberScope
+                // to generate delegated members.
                 mark(decl.symbol)
             }
             if (shouldPreserveAnchor(decl)) {
@@ -195,7 +209,7 @@ class FirReachabilityAnalyzer(private val session: FirSession) : FirVisitorVoid(
 
     override fun visitResolvedQualifier(resolvedQualifier: FirResolvedQualifier) {
         visitElement(resolvedQualifier)
-        mark(resolvedQualifier.symbol)
+        mark(resolvedQualifier.qualifierSymbol)
     }
 
     override fun visitCallableReferenceAccess(callableReferenceAccess: FirCallableReferenceAccess) {

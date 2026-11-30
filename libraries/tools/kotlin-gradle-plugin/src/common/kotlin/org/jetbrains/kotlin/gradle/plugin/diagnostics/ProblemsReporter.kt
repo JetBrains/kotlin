@@ -48,11 +48,11 @@ internal fun ProblemReporter.report(
     try {
         when (renderedDiagnostic) {
             is ReportedDiagnostic.Message -> report(
-                ProblemId.create(diagnostic.id.decamelize(), diagnostic.name, diagnostic.group.toProblemGroup())
+                createProblemId(diagnostic.id.decamelize(), diagnostic.name, diagnostic.group.toProblemGroup())
             ) { fillSpec(it, null) }
             is ReportedDiagnostic.Throwable -> throwing(
                 renderedDiagnostic.throwable,
-                ProblemId.create(diagnostic.id.decamelize(), diagnostic.name, diagnostic.group.toProblemGroup())
+                createProblemId(diagnostic.id.decamelize(), diagnostic.name, diagnostic.group.toProblemGroup())
             ) { fillSpec(it, renderedDiagnostic.throwable) }
         }
     } catch (e: NoSuchMethodError) {
@@ -75,7 +75,7 @@ internal abstract class DefaultProblemsReporter @Inject constructor(
     private fun fillSpec(
         spec: ProblemSpec,
         diagnostic: ToolingDiagnostic,
-        severity: ToolingDiagnostic.Severity,
+        severity: KotlinToolingDiagnosticsSeverity,
         throwable: KotlinDiagnosticsException?
     ) {
         spec
@@ -91,10 +91,11 @@ internal abstract class DefaultProblemsReporter @Inject constructor(
     }
 }
 
-// Default setup for all gradle variants since 8.6
-internal fun ProblemSpec.defaultSpecConfiguration(diagnostic: ToolingDiagnostic, severity: ToolingDiagnostic.Severity): ProblemSpec {
+private fun ProblemSpec.defaultSpecConfiguration(
+    diagnostic: ToolingDiagnostic,
+    severity: KotlinToolingDiagnosticsSeverity,
+): ProblemSpec {
     return details(diagnostic.message)
-        .severity(severity.problemSeverity)
         .apply {
             diagnostic.solutions.forEach {
                 solution(it)
@@ -104,17 +105,20 @@ internal fun ProblemSpec.defaultSpecConfiguration(diagnostic: ToolingDiagnostic,
                 documentedAt(it.url)
             }
         }
+        .additionalData(KotlinToolingDiagnosticsAdditionalData::class.java) {
+            it.severity.value(severity).finalizeValue()
+        }
 }
 
-// Create own implementation of ProblemGroup. In gradle 8.13 there will be a static factory method for creating ProblemGroup
+// TODO: KT-91868
+@Suppress("DEPRECATION")
+internal fun createProblemId(name: String, displayName: String, group: ProblemGroup): ProblemId =
+    ProblemId.create(name, displayName, group)
+
+// TODO: KT-91868
+@Suppress("DEPRECATION")
 internal fun DiagnosticGroup.toProblemGroup(): ProblemGroup = ProblemGroup.create(
     groupId.toLowerCaseAsciiOnly(),
     displayName,
     parent?.toProblemGroup()
 )
-
-internal val ToolingDiagnostic.Severity.problemSeverity: Severity
-    get() = when (this) {
-        ToolingDiagnostic.Severity.WARNING -> Severity.WARNING
-        else -> Severity.ERROR
-    }

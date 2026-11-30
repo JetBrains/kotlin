@@ -18,8 +18,8 @@ public class Inv<T> {
 // FILE: test.kt
 
 fun test(inv: Inv<String>) {
-    val m: ((String) -> String) -> Inv<String> = inv::map
-    take(inv::map)
+    val m: ((String) -> String) -> Inv<String> = inv::<!CANNOT_INFER_PARAMETER_TYPE, INITIALIZER_TYPE_MISMATCH!>map<!>
+    take(inv::<!INAPPLICABLE_CANDIDATE!>map<!>)
 }
 
 fun take(f: ((String) -> String) -> Inv<String>) {}

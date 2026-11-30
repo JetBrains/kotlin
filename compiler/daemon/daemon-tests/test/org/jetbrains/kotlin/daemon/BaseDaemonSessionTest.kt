@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.daemon
 
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.daemon.client.CompileServiceSession
 import org.jetbrains.kotlin.daemon.client.DaemonReportMessage
 import org.jetbrains.kotlin.daemon.client.DaemonReportingTargets
@@ -15,7 +16,7 @@ import org.jetbrains.kotlin.daemon.common.CompilerId
 import org.jetbrains.kotlin.daemon.common.DaemonJVMOptions
 import org.jetbrains.kotlin.daemon.common.DaemonOptions
 import org.jetbrains.kotlin.integration.KotlinIntegrationTestBase
-import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.test.util.KtTestUtil.getTestDataFileLocatedInCompilerTestData
 import org.jetbrains.kotlin.utils.KotlinPaths
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.io.TempDir
@@ -58,12 +59,12 @@ abstract class BaseDaemonSessionTest {
     @AfterEach
     fun stopDaemons() {
         for (compileService in compileServices) {
-            runCatching { compileService.shutdown() }
+            val _ = runCatching { compileService.shutdown() }
         }
         Thread.sleep(500) // wait a bit so that all the daemons are shut down
     }
 
-    fun getHelloAppBaseDir(): String = KtTestUtil.getTestDataPathBase() + "/integration/smoke/helloApp"
+    fun getHelloAppBaseDir(): File = ForTestCompileRuntime.transformTestDataPath("compiler/tests-integration/testData/integration/smoke/helloApp")
 
     private fun DaemonJVMOptions.withLogFile(logFile: File) = copy(
         jvmParams = (jvmParams + "D${CompilerSystemProperties.COMPILE_DAEMON_LOG_PATH_PROPERTY.property}=\"${logFile.loggerCompatiblePath}\"").toMutableList()
@@ -82,16 +83,26 @@ abstract class BaseDaemonSessionTest {
         clientMarkerFile.createNewFile()
         sessionMarkerFile.createNewFile()
         logFile?.createNewFile()
-        return KotlinCompilerClient.connectAndLease(
-            compilerId,
-            clientMarkerFile,
-            actualJvmOptions,
-            daemonOptions,
-            DaemonReportingTargets(messages = daemonMessagesCollector, out = System.err),
-            autostart = true,
-            leaseSession = true,
-            sessionAliveFlagFile = sessionMarkerFile,
-        )?.also { compileServices.add(it.compileService) } ?: error("failed to connect daemon")
+        try {
+            return KotlinCompilerClient.connectAndLease(
+                compilerId,
+                clientMarkerFile,
+                actualJvmOptions,
+                daemonOptions,
+                DaemonReportingTargets(messages = daemonMessagesCollector, out = System.err),
+                autostart = true,
+                leaseSession = true,
+                sessionAliveFlagFile = sessionMarkerFile,
+            )?.also { compileServices.add(it.compileService) } ?: error("failed to connect daemon")
+        } catch (e: Exception) {
+            logFile?.useLines {
+                println("Daemon log:")
+                for (line in it) {
+                    println(line)
+                }
+            }
+            throw e
+        }
     }
 }
 

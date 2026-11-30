@@ -25,10 +25,10 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 
 // TODO: Find a better home for this function than Context.
-internal fun Context.getTypeConversion(actualType: IrType, expectedType: IrType): IrSimpleFunctionSymbol? =
+internal fun NativeLoweringContext.getTypeConversion(actualType: IrType, expectedType: IrType): IrSimpleFunctionSymbol? =
         getTypeConversionImpl(actualType.getInlinedClassNative(), expectedType.getInlinedClassNative())
 
-private fun Context.getTypeConversionImpl(
+private fun NativeLoweringContext.getTypeConversionImpl(
         actualInlinedClass: IrClass?,
         expectedInlinedClass: IrClass?
 ): IrSimpleFunctionSymbol? {
@@ -48,17 +48,23 @@ private fun IrClass.defaultOrNullableType(hasQuestionMark: Boolean) =
 
 private var IrClass.boxFunction: IrSimpleFunction? by irAttribute(copyByDefault = false)
 private var IrClass.unboxFunction: IrSimpleFunction? by irAttribute(copyByDefault = false)
+private var IrClass.inlineClassFieldSetter: IrSimpleFunction? by irAttribute(copyByDefault = false)
 
-internal fun Context.getBoxFunction(inlinedClass: IrClass): IrSimpleFunction = inlinedClass::boxFunction.getOrSetIfNull {
-    require(inlinedClass.isUsedAsBoxClass())
-    val classes = mutableListOf(inlinedClass)
-    var parent = inlinedClass.parent
+private fun IrClass.getParentAndFullName(): Pair<IrDeclarationParent, String> {
+    require(this.isUsedAsBoxClass())
+    val classes = mutableListOf(this)
+    var parent = this.parent
     while (parent is IrClass) {
         classes.add(parent)
         parent = parent.parent
     }
     require(parent is IrFile || parent is IrExternalPackageFragment) { "Local inline classes are not supported" }
 
+    return Pair(parent, classes.reversed().joinToString(".") { it.name.asString() })
+}
+
+internal fun NativeLoweringContext.getBoxFunction(inlinedClass: IrClass): IrSimpleFunction = inlinedClass::boxFunction.getOrSetIfNull {
+    val [parent, fullName] = inlinedClass.getParentAndFullName()
     val isNullable = inlinedClass.inlinedClassIsNullable()
     val unboxedType = inlinedClass.defaultOrNullableType(isNullable)
     val boxedType = if (isNullable) irBuiltIns.anyNType else irBuiltIns.anyType
@@ -67,7 +73,7 @@ internal fun Context.getBoxFunction(inlinedClass: IrClass): IrSimpleFunction = i
         startOffset = inlinedClass.startOffset
         endOffset = inlinedClass.endOffset
         origin = DECLARATION_ORIGIN_INLINE_CLASS_SPECIAL_FUNCTION
-        name = Name.special("<${classes.reversed().joinToString(".") { it.name.asString() }}-box>")
+        name = Name.special("<$fullName-box>")
         returnType = boxedType
     }.also { function ->
         function.parent = parent
@@ -81,16 +87,8 @@ internal fun Context.getBoxFunction(inlinedClass: IrClass): IrSimpleFunction = i
     }
 }
 
-internal fun Context.getUnboxFunction(inlinedClass: IrClass): IrSimpleFunction = inlinedClass::unboxFunction.getOrSetIfNull {
-    require(inlinedClass.isUsedAsBoxClass())
-    val classes = mutableListOf(inlinedClass)
-    var parent = inlinedClass.parent
-    while (parent is IrClass) {
-        classes.add(parent)
-        parent = parent.parent
-    }
-    require(parent is IrFile || parent is IrExternalPackageFragment) { "Local inline classes are not supported" }
-
+internal fun NativeLoweringContext.getUnboxFunction(inlinedClass: IrClass): IrSimpleFunction = inlinedClass::unboxFunction.getOrSetIfNull {
+    val [parent, fullName] = inlinedClass.getParentAndFullName()
     val isNullable = inlinedClass.inlinedClassIsNullable()
     val unboxedType = inlinedClass.defaultOrNullableType(isNullable)
     val boxedType = if (isNullable) irBuiltIns.anyNType else irBuiltIns.anyType
@@ -99,7 +97,7 @@ internal fun Context.getUnboxFunction(inlinedClass: IrClass): IrSimpleFunction =
         startOffset = inlinedClass.startOffset
         endOffset = inlinedClass.endOffset
         origin = DECLARATION_ORIGIN_INLINE_CLASS_SPECIAL_FUNCTION
-        name = Name.special("<${classes.reversed().joinToString(".") { it.name.asString() } }-unbox>")
+        name = Name.special("<$fullName-unbox>")
         returnType = unboxedType
     }.also { function ->
         function.parent = parent
@@ -109,6 +107,36 @@ internal fun Context.getUnboxFunction(inlinedClass: IrClass): IrSimpleFunction =
             endOffset = inlinedClass.endOffset
             name = Name.identifier("value")
             type = boxedType
+        }
+    }
+}
+
+internal fun NativeLoweringContext.getInlineClassFieldSetter(inlinedClass: IrClass): IrSimpleFunction = inlinedClass::inlineClassFieldSetter.getOrSetIfNull {
+    val [parent, fullName] = inlinedClass.getParentAndFullName()
+    val isNullable = inlinedClass.inlinedClassIsNullable()
+    val unboxedType = inlinedClass.defaultOrNullableType(isNullable)
+    val boxedType = if (isNullable) irBuiltIns.anyNType else irBuiltIns.anyType
+
+    irFactory.buildFun {
+        startOffset = inlinedClass.startOffset
+        endOffset = inlinedClass.endOffset
+        origin = DECLARATION_ORIGIN_INLINE_CLASS_SPECIAL_FUNCTION
+        name = Name.special("<$fullName-setValue>")
+        returnType = irBuiltIns.unitType
+    }.also { function ->
+        function.parent = parent
+
+        function.addValueParameter {
+            startOffset = inlinedClass.startOffset
+            endOffset = inlinedClass.endOffset
+            name = Name.identifier("inst")
+            type = boxedType
+        }
+        function.addValueParameter {
+            startOffset = inlinedClass.startOffset
+            endOffset = inlinedClass.endOffset
+            name = Name.identifier("value")
+            type = unboxedType
         }
     }
 }
@@ -140,7 +168,7 @@ private fun initCache(cache: BoxCache, generationState: NativeGenerationState, c
     val llvm = generationState.llvm
     val llvmType = kotlinType.defaultType.toLLVMType(llvm)
     val llvmBoxType = llvm.structType(llvm.runtime.objHeaderType, llvmType)
-    val (start, end) = cache.defaultRange
+    val [start, end] = cache.defaultRange
 
     return if (declareOnly) {
         staticData.createGlobal(LLVMArrayType(llvmBoxType, end - start + 1)!!, cacheName, true)
@@ -178,7 +206,7 @@ internal fun IrConstantPrimitive.toBoxCacheValue(generationState: NativeGenerati
         IrConstKind.Long -> value.value as Long
         else -> throw IllegalArgumentException("IrConst of kind ${value.kind} can't be converted to box cache")
     }
-    val (start, end) = cacheType.defaultRange
+    val [start, end] = cacheType.defaultRange
     return if (value in start..end) {
         generationState.llvm.let { llvm ->
             val llvmType = llvm.structType(llvm.runtime.objHeaderType, when (cacheType) {

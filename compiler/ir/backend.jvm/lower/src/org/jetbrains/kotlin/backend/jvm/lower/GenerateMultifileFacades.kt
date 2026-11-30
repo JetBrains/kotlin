@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.ClassLoweringPass
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.ModuleLoweringPass
-import org.jetbrains.kotlin.backend.common.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.fileParent
@@ -25,6 +24,7 @@ import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.declarations.buildProperty
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
+import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
 import org.jetbrains.kotlin.ir.types.typeWith
@@ -35,7 +35,7 @@ import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.load.java.JavaDescriptorVisibilities
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_SYNTHETIC_ANNOTATION_FQ_NAME
-import org.jetbrains.kotlin.resolve.inline.INLINE_ONLY_ANNOTATION_FQ_NAME
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
 
 /**
@@ -52,6 +52,8 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
  */
 internal class GenerateMultifileFacades(private val context: JvmBackendContext) : ModuleLoweringPass {
     override fun lower(irModule: IrModuleFragment) {
+        if (context.multifileFacadesToAdd.isEmpty()) return
+
         val functionDelegates = mutableMapOf<IrSimpleFunction, IrSimpleFunction>()
 
         // In -Xmultifile-parts-inherit mode, instead of generating "bridge" methods in the facade which call into parts,
@@ -66,7 +68,7 @@ internal class GenerateMultifileFacades(private val context: JvmBackendContext) 
 
         context.multifileFacadesToAdd.clear()
 
-        for ((member, newMember) in functionDelegates) {
+        for ([member, newMember] in functionDelegates) {
             newMember.multifileFacadePartMember = member
         }
     }
@@ -78,7 +80,7 @@ private fun generateMultifileFacades(
     shouldGeneratePartHierarchy: Boolean,
     functionDelegates: MutableMap<IrSimpleFunction, IrSimpleFunction>
 ): List<IrFile> =
-    context.multifileFacadesToAdd.map { (jvmClassName, unsortedPartClasses) ->
+    context.multifileFacadesToAdd.map { [jvmClassName, unsortedPartClasses] ->
         val partClasses = unsortedPartClasses.sortedBy(IrClass::name)
         val kotlinPackageFqName = partClasses.first().fqNameWhenAvailable!!.parent()
         if (!partClasses.all { it.fqNameWhenAvailable!!.parent() == kotlinPackageFqName }) {
@@ -129,7 +131,7 @@ private fun generateMultifileFacades(
                     // If at least one of parts is annotated with @JvmSynthetic, then all other parts should also be annotated.
                     // We report this error on the `@JvmMultifileClass` annotation of each non-@JvmSynthetic part.
                     val annotation = partFile.annotations.singleOrNull { it.isAnnotationWithEqualFqName(JvmStandardClassIds.JVM_MULTIFILE_CLASS) }
-                    context.ktDiagnosticReporter.at(annotation ?: partFile, partFile).report(
+                    context.diagnosticReporter.at(annotation ?: partFile, partFile).report(
                         JvmBackendErrors.NOT_ALL_MULTIFILE_CLASS_PARTS_ARE_JVM_SYNTHETIC
                     )
                 }
@@ -150,8 +152,8 @@ private fun generateMultifileFacades(
                 if (member.isExternal) continue
 
                 val correspondingProperty = member.correspondingPropertySymbol?.owner
-                if (member.hasAnnotation(INLINE_ONLY_ANNOTATION_FQ_NAME) ||
-                    correspondingProperty?.hasAnnotation(INLINE_ONLY_ANNOTATION_FQ_NAME) == true
+                if (member.hasAnnotation(StandardClassIds.Annotations.InlineOnly) ||
+                    correspondingProperty?.hasAnnotation(StandardClassIds.Annotations.InlineOnly) == true
                 ) continue
 
                 val newMember =
@@ -172,7 +174,7 @@ private fun generateMultifileFacades(
 private fun modifyMultifilePartsForHierarchy(context: JvmBackendContext, parts: List<IrClass>): IrClass {
     val superClasses = listOf(context.irBuiltIns.anyClass.owner) + parts.subList(0, parts.size - 1)
 
-    for ((klass, superClass) in parts.zip(superClasses)) {
+    for ([klass, superClass] in parts.zip(superClasses)) {
         klass.modality = Modality.OPEN
         klass.visibility = JavaDescriptorVisibilities.PACKAGE_VISIBILITY
 
@@ -340,8 +342,6 @@ private class UpdateConstantFacadePropertyReferences(
         ) return null
 
         val declaration = when (val callableReference = irClass.attributeOwnerId) {
-            is IrPropertyReference -> callableReference.getter?.owner?.correspondingPropertySymbol?.owner
-            is IrFunctionReference -> callableReference.symbol.owner
             is IrRichPropertyReference -> callableReference.reflectionTargetSymbol?.owner as? IrProperty
             is IrRichFunctionReference -> callableReference.reflectionTargetSymbol?.owner
             else -> null

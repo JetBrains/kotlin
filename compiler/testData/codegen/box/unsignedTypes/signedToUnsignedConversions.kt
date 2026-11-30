@@ -1,6 +1,8 @@
 // WITH_STDLIB
 // LANGUAGE: +ImplicitSignedToUnsignedIntegerConversion
-// IGNORE_BACKEND_K1: ANDROID
+// IGNORE_BACKEND: ANDROID
+// ALLOW_KOTLIN_PACKAGE
+// Android tests relocate kotlin package.
 // FILE: signedToUnsignedConversions_annotation.kt
 
 package kotlin.internal

@@ -24,6 +24,9 @@ public abstract @interface Anno {
  *   // field: a:Ljava/lang/String;
  *   // getter: getA()Ljava/lang/String;
  *   // synthetic method for annotations: getA$annotations()V
+ *   @PropertyAnno
+ *   @Anno
+ *   @field:FieldAnno
  *   public final val a: kotlin/String
  *     public final get
  *
@@ -32,13 +35,13 @@ public abstract @interface Anno {
  */
 @kotlin.Metadata()
 public final class Bar {
-    @FieldAnno()
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a = "";
 
     public Bar() {
         super();
     }
+    @FieldAnno()
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a = "";
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
@@ -63,6 +66,9 @@ public final class Bar {
  *
  *   // field: a:Ljava/lang/String;
  *   // synthetic method for annotations: getA$annotations()V
+ *   @Anno
+ *   @field:FieldAnno
+ *   @field:kotlin/jvm/JvmField
  *   public final val a: kotlin/String
  *     public final get
  *
@@ -71,14 +77,14 @@ public final class Bar {
  */
 @kotlin.Metadata()
 public final class Baz {
-    @FieldAnno()
-    @kotlin.jvm.JvmField()
-    @org.jetbrains.annotations.NotNull()
-    public final java.lang.String a = "";
 
     public Baz() {
         super();
     }
+    @FieldAnno()
+    @kotlin.jvm.JvmField()
+    @org.jetbrains.annotations.NotNull()
+    public final java.lang.String a = "";
 
     @Anno()
     @java.lang.Deprecated()
@@ -93,6 +99,7 @@ public final class Baz {
 @java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
 @java.lang.annotation.Target(value = {java.lang.annotation.ElementType.FIELD})
 /**
+ * @kotlin/annotation/Target(allowedTargets = [kotlin/annotation/AnnotationTarget.FIELD])
  * public final annotation class FieldAnno : kotlin/Annotation {
  *
  *   // signature: <init>()V
@@ -112,11 +119,14 @@ public abstract @interface FieldAnno {
  * public final class Foo : kotlin/Any {
  *
  *   // signature: <init>(Ljava/lang/String;)V
- *   public constructor(a: kotlin/String)
+ *   public constructor(@ParameterAnno @Anno a: kotlin/String)
  *
  *   // field: a:Ljava/lang/String;
  *   // getter: getA()Ljava/lang/String;
  *   // synthetic method for annotations: getA$annotations()V
+ *   @PropertyAnno
+ *   @Anno
+ *   @field:FieldAnno
  *   public final val a: kotlin/String
  *     public final get
  *
@@ -125,9 +135,6 @@ public abstract @interface FieldAnno {
  */
 @kotlin.Metadata()
 public final class Foo {
-    @FieldAnno()
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a = null;
 
     public Foo(@ParameterAnno()
     @Anno()
@@ -135,6 +142,9 @@ public final class Foo {
     java.lang.String a) {
         super();
     }
+    @FieldAnno()
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
@@ -142,6 +152,7 @@ public final class Foo {
     }
 
     @PropertyAnno()
+    @Anno()
     @java.lang.Deprecated()
     public static void getA$annotations() {
     }
@@ -154,6 +165,7 @@ public final class Foo {
 @java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
 @java.lang.annotation.Target(value = {java.lang.annotation.ElementType.PARAMETER})
 /**
+ * @kotlin/annotation/Target(allowedTargets = [kotlin/annotation/AnnotationTarget.VALUE_PARAMETER])
  * public final annotation class ParameterAnno : kotlin/Annotation {
  *
  *   // signature: <init>()V
@@ -173,6 +185,7 @@ public abstract @interface ParameterAnno {
 @java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
 @java.lang.annotation.Target(value = {})
 /**
+ * @kotlin/annotation/Target(allowedTargets = [kotlin/annotation/AnnotationTarget.PROPERTY])
  * public final annotation class PropertyAnno : kotlin/Annotation {
  *
  *   // signature: <init>()V

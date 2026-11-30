@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
-import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -24,49 +24,78 @@ import kotlin.concurrent.read
 import kotlin.concurrent.write
 
 /**
- * @param shouldOnlyFindFirstClass The index will stop the search in [findClasses] once it finds one result.
+ * @param shouldOnlyFindFirstClass The index will stop the search in [findClassFiles] once it finds one result.
  */
 class JvmDependenciesDynamicCompoundIndex(private val shouldOnlyFindFirstClass: Boolean) : JvmDependenciesIndex {
     private val indices = arrayListOf<JvmDependenciesIndex>()
     private val lock = ReentrantReadWriteLock()
 
+    @Volatile
+    private var currentVersion: Int = 0
+
     fun addIndex(index: JvmDependenciesIndex) {
         lock.write {
             indices.add(index)
+            currentVersion++
         }
     }
 
-    fun addNewIndexForRoots(roots: Iterable<JavaRoot>): JvmDependenciesIndex? =
+    fun getUnindexedRoots(roots: Iterable<JavaRoot>): List<JavaRoot> =
         lock.read {
             val alreadyIndexed = indexedRoots.toHashSet()
-            val newRoots = roots.filter { root -> root !in alreadyIndexed }
-            if (newRoots.isEmpty()) null
-            else JvmDependenciesIndexImpl(newRoots, shouldOnlyFindFirstClass).also(this::addIndex)
+            roots.filter { root -> root !in alreadyIndexed }
         }
 
     override val indexedRoots: Sequence<JavaRoot> get() = indices.asSequence().flatMap { it.indexedRoots }
 
-    override fun <T : Any> findClasses(
+    override val version: Int get() = currentVersion
+
+    override fun findClassFiles(
         classId: ClassId,
-        acceptedRootTypes: Set<JavaRoot.RootType>,
-        findClassGivenDirectory: (VirtualFile, JavaRoot.RootType) -> T?,
-    ): Collection<T> = lock.read {
+        acceptedExtensions: JavaFileExtensions,
+    ): Collection<BinaryClassFileHandle> = lock.read {
         if (shouldOnlyFindFirstClass) {
             listOfNotNull(
-                indices.asSequence()
-                    .mapNotNull { it.findClasses(classId, acceptedRootTypes, findClassGivenDirectory).firstOrNull() }
-                    .firstOrNull()
+                indices.firstNotNullOfOrNull { it.findClassFiles(classId, acceptedExtensions).firstOrNull() }
             )
         } else {
-            indices.flatMap { it.findClasses(classId, acceptedRootTypes, findClassGivenDirectory) }
+            indices.flatMap { it.findClassFiles(classId, acceptedExtensions) }
         }
     }
 
-    override fun traverseDirectoriesInPackage(
+    override fun findClassFiles(
+        classId: ClassId,
+        acceptedExtensions: JavaFileExtensions,
+        filter: ClassFileFilter,
+    ): Collection<BinaryClassFileHandle> = lock.read {
+        if (shouldOnlyFindFirstClass) {
+            listOfNotNull(
+                indices.firstNotNullOfOrNull { it.findClassFiles(classId, acceptedExtensions, filter).firstOrNull() }
+            )
+        } else {
+            indices.flatMap { it.findClassFiles(classId, acceptedExtensions, filter) }
+        }
+    }
+
+    override fun traverseFilesInPackage(
         packageFqName: FqName,
-        acceptedRootTypes: Set<JavaRoot.RootType>,
-        continueSearch: (VirtualFile, JavaRoot.RootType) -> Boolean
+        acceptedExtensions: JavaFileExtensions,
+        continueSearch: (BinaryClassFileHandle) -> Boolean
     ) = lock.read {
-        indices.forEach { it.traverseDirectoriesInPackage(packageFqName, acceptedRootTypes, continueSearch) }
+        var stopped = false
+        for (index in indices) {
+            index.traverseFilesInPackage(packageFqName, acceptedExtensions) { file ->
+                continueSearch(file).also { stopped = !it }
+            }
+            if (stopped) break
+        }
+    }
+
+    override fun hasPackage(packageFqName: FqName, acceptedRootTypes: Set<JavaRoot.RootType>): Boolean = lock.read {
+        indices.any { it.hasPackage(packageFqName, acceptedRootTypes) }
+    }
+
+    override fun findBuiltInsFile(packageFqName: FqName): BinaryClassFileHandle? = lock.read {
+        indices.firstNotNullOfOrNull { it.findBuiltInsFile(packageFqName) }
     }
 }

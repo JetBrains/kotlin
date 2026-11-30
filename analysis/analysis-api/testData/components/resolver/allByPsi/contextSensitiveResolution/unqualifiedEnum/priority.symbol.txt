@@ -5,7 +5,13 @@ KtPackageDirective(29,43): 'package second'
   null
 
 KtNameReferenceExpression(37,43): 'second'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second
+    ]
 
 KtImportList(45,82): 'import first.First'
   null
@@ -17,10 +23,22 @@ KtDotQualifiedExpression(52,63): 'first.First'
   null
 
 KtNameReferenceExpression(52,57): 'first'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      first
+    ]
 
 KtNameReferenceExpression(58,63): 'First'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      first/First
+    ]
 
 KtImportDirective(64,82): 'import first.THREE'
   null
@@ -29,10 +47,22 @@ KtDotQualifiedExpression(71,82): 'first.THREE'
   null
 
 KtNameReferenceExpression(71,76): 'first'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      first
+    ]
 
 KtNameReferenceExpression(77,82): 'THREE'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val THREE: first.First
+    ]
 
 KtClass(84,122): 'enum class Second {'
   null
@@ -53,13 +83,28 @@ KtProperty(124,146): 'val ONE = Second.THREE'
   null
 
 KtDotQualifiedExpression(134,146): 'Second.THREE'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second/Second.THREE
+    ]
 
 KtNameReferenceExpression(134,140): 'Second'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second/Second
+    ]
 
 KtNameReferenceExpression(141,146): 'THREE'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second/Second.THREE
+    ]
 
 KtNamedFunction(148,206): 'fun foo(f: First) = when (f) {'
   null
@@ -71,19 +116,37 @@ KtParameter(156,164): 'f: First'
   null
 
 KtTypeReference(159,164): 'First'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      first/First
+    ]
 
 KtUserType(159,164): 'First'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      first/First
+    ]
 
 KtNameReferenceExpression(159,164): 'First'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      first/First
+    ]
 
 KtWhenExpression(168,206): 'when (f) {'
   null
 
 KtNameReferenceExpression(174,175): 'f'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f: first.First
+    ]
 
 KtWhenEntry(183,191): 'ONE -> 1'
   null
@@ -92,7 +155,13 @@ KtWhenConditionWithExpression(183,186): 'ONE'
   null
 
 KtNameReferenceExpression(183,186): 'ONE'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val ONE: second.Second
+    ]
 
 KtConstantExpression(190,191): '1'
   null
@@ -104,7 +173,13 @@ KtWhenConditionWithExpression(196,199): 'TWO'
   null
 
 KtNameReferenceExpression(196,199): 'TWO'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      first/First.TWO
+    ]
 
 KtConstantExpression(203,204): '2'
   null
@@ -119,19 +194,37 @@ KtParameter(216,225): 's: Second'
   null
 
 KtTypeReference(219,225): 'Second'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second/Second
+    ]
 
 KtUserType(219,225): 'Second'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second/Second
+    ]
 
 KtNameReferenceExpression(219,225): 'Second'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second/Second
+    ]
 
 KtWhenExpression(229,270): 'when (s) {'
   null
 
 KtNameReferenceExpression(235,236): 's'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      s: second.Second
+    ]
 
 KtWhenEntry(244,254): 'THREE -> 3'
   null
@@ -140,7 +233,13 @@ KtWhenConditionWithExpression(244,249): 'THREE'
   null
 
 KtNameReferenceExpression(244,249): 'THREE'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val THREE: first.First
+    ]
 
 KtConstantExpression(253,254): '3'
   null
@@ -152,7 +251,13 @@ KtWhenConditionWithExpression(259,263): 'FOUR'
   null
 
 KtNameReferenceExpression(259,263): 'FOUR'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      second/Second.FOUR
+    ]
 
 KtConstantExpression(267,268): '4'
   null

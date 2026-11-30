@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_VARIABLE -UNUSED_VALUE -VARIABLE_WITH_REDUNDANT_INITIALIZER
 // Related issue: KT-28370
 
@@ -13,9 +13,9 @@ fun test1(s1: String?) {
         return
     }
     finally {
-        <!DEBUG_INFO_SMARTCAST!>s<!>.length
+        s.length
     }
-    <!DEBUG_INFO_SMARTCAST!>s<!>.length
+    s.length
 }
 
 /* GENERATED_FIR_TAGS: assignment, functionDeclaration, localProperty, nullableType, propertyDeclaration, smartcast,

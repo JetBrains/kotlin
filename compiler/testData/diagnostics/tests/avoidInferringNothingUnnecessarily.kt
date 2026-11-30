@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-51634
 // DUMP_INFERENCE_LOGS: FIXATION
 
@@ -7,7 +7,7 @@ object A {
         return Any() <!UNCHECKED_CAST!>as? T<!> ?: block()
     }
 
-    val property: Any = <!DEBUG_INFO_LEAKING_THIS!>genericFunction<!> {
+    val property: Any = genericFunction {
         throw Exception()
     }
 }

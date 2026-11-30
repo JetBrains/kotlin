@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 sealed class Sealed(val x: Int) {
     object First: Sealed(12)
     open class NonFirst(x: Int, val y: Int): Sealed(x) {
@@ -11,7 +11,7 @@ sealed class Sealed(val x: Int) {
 fun foo(s: Sealed): Int {
     return when(s) {
         !is Sealed.First -> 1
-        !is Sealed.Last -> 0
+        <!IMPOSSIBLE_IS_CHECK_WARNING!>!is Sealed.Last<!> -> 0
         // no else required
     }
 }

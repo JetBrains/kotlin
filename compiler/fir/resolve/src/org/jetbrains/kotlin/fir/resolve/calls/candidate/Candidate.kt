@@ -6,28 +6,26 @@
 package org.jetbrains.kotlin.fir.resolve.calls.candidate
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.fakeElement
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
-import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
-import org.jetbrains.kotlin.fir.expressions.FirExpression
-import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
-import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
+import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.builder.buildPropertyAccessExpressionCopy
 import org.jetbrains.kotlin.fir.expressions.builder.buildThisReceiverExpressionCopy
 import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
-import org.jetbrains.kotlin.fir.expressions.unwrapArgument
+import org.jetbrains.kotlin.fir.renderer.FirRenderer
 import org.jetbrains.kotlin.fir.resolve.FirSamResolver
 import org.jetbrains.kotlin.fir.resolve.calls.*
+import org.jetbrains.kotlin.fir.resolve.calls.stages.CheckContextArguments
+import org.jetbrains.kotlin.fir.resolve.calls.stages.MapArguments
 import org.jetbrains.kotlin.fir.resolve.calls.stages.TypeArgumentMapping
 import org.jetbrains.kotlin.fir.resolve.inference.InferenceComponents
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.transformers.body.resolve.BodyResolveContext
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeVariable
 import org.jetbrains.kotlin.resolve.calls.inference.model.ConstraintStorage
@@ -90,12 +88,14 @@ class Candidate(
     }
 
     override val errors: List<ConstraintSystemError>
-        get() = system.errors
+        // In delegate inference, errors are collected into a separate `parentConstraintSystem` and are
+        // then written into the `candidate.diagnostics`, not the original CS.
+        get() = system.errors + diagnostics.filterIsInstance<InferenceError>().map { it.constraintError }
 
     /**
      * Substitutor from declared type parameters to type variables created for that candidate
      */
-    lateinit var substitutor: ConeSubstitutor
+    override lateinit var substitutor: ConeSubstitutor
         private set
     lateinit var freshVariables: List<ConeTypeVariable>
         private set
@@ -130,15 +130,26 @@ class Candidate(
         }
     }
 
+    data class FunctionConversionDescription(
+        val isFromSimpleToCustom: Boolean,
+        val isForUnitCoercion: Boolean,
+        val expectedType: ConeKotlinType,
+        val originalArgumentAsFunctionType: ConeClassLikeType,
+    ) {
+        fun toKind(): FirFunctionConversionKind.BetweenFunctionTypes =
+            FirFunctionConversionKind.BetweenFunctionTypes(isFromSimpleToCustom, isForUnitCoercion, originalArgumentAsFunctionType)
+    }
+
     /**
      * Expressions in this set are arguments of the call that have function kind conversion applied (e.g., suspend conversion).
      */
-    var argumentsWithFunctionKindConversion: HashSet<FirExpression>? = null
+    var argumentsWithFunctionKindConversion: MutableMap<FirExpression, FunctionConversionDescription>? = null
         private set
 
-    fun addFunctionKindConversionOfArgument(element: FirExpression) {
-        val set = argumentsWithFunctionKindConversion ?: HashSet<FirExpression>().also { argumentsWithFunctionKindConversion = it }
-        set += element
+    fun addFunctionKindConversionOfArgument(element: FirExpression, kind: FunctionConversionDescription) {
+        val map = argumentsWithFunctionKindConversion ?: HashMap<FirExpression, FunctionConversionDescription>()
+            .also { argumentsWithFunctionKindConversion = it }
+        map[element] = kind
     }
 
     var samConversionInfosOfArguments: HashMap<FirExpression, FirSamResolver.SamConversionInfo>? = null
@@ -148,6 +159,15 @@ class Candidate(
         val map = samConversionInfosOfArguments
             ?: hashMapOf<FirExpression, FirSamResolver.SamConversionInfo>().also { samConversionInfosOfArguments = it }
         map[expression] = conversionInfo
+    }
+
+    var argumentsWithNumericClassConversion: MutableMap<FirExpression, ConeKotlinType>? = null
+        private set
+
+    fun markUseOfNumericClassConversion(expression: FirExpression, expectedType: ConeKotlinType) {
+        val map = argumentsWithNumericClassConversion ?: HashMap<FirExpression, ConeKotlinType>()
+            .also { argumentsWithNumericClassConversion = it }
+        map[expression] = expectedType
     }
 
     // Computed getters
@@ -161,6 +181,9 @@ class Candidate(
     val usesFunctionKindConversion: Boolean
         get() = argumentsWithFunctionKindConversion != null || callableReferenceAdaptation?.hasFunctionKindConversion() == true
 
+    val usesNumericClassConversion: Boolean
+        get() = argumentsWithNumericClassConversion != null
+
     // ---------------------------------------- Argument mapping ----------------------------------------
 
     private var _arguments: List<ConeResolutionAtom>? = null
@@ -172,6 +195,8 @@ class Candidate(
         get() = _argumentMapping != null
     override val argumentMapping: LinkedHashMap<ConeResolutionAtom, FirValueParameter>
         get() = _argumentMapping ?: error("Argument mapping is not initialized yet")
+
+    var usesCoercionToUnitInLambda: Boolean = false
 
     fun initializeArgumentMapping(
         arguments: List<ConeResolutionAtom>,
@@ -187,17 +212,25 @@ class Candidate(
         _argumentMapping = argumentMapping
     }
 
+    /**
+     * The arguments of a contextual implicit `invoke` candidate contain stub expressions for the implicitly passed
+     * context arguments between the [MapArguments] and [CheckContextArguments] stages.
+     *
+     * These expressions are always the first in the [arguments] list.
+     *
+     * This function replaces these stub arguments with the given [newArgumentPrefix] and updates the [argumentMapping] accordingly.
+     */
     @UpdatingCandidateInvariants
     fun replaceArgumentPrefix(newArgumentPrefix: List<ConeResolutionAtom>) {
         val remainingArguments = arguments.subList(newArgumentPrefix.size, arguments.size)
 
         val newArgumentMapping = LinkedHashMap<ConeResolutionAtom, FirValueParameter>()
-        for ((oldArgument, newArgument) in arguments.zip(newArgumentPrefix)) {
+        for ([oldArgument, newArgument] in arguments.zip(newArgumentPrefix)) {
             newArgumentMapping[newArgument] = argumentMapping.getValue(oldArgument)
         }
 
         for (argument in remainingArguments) {
-            newArgumentMapping[argument] = argumentMapping.getValue(argument)
+            argumentMapping[argument]?.let { newArgumentMapping[argument] = it }
         }
 
         val newArguments = newArgumentPrefix + remainingArguments
@@ -214,11 +247,11 @@ class Candidate(
 
     // ---------------------------------------- Postponed atoms ----------------------------------------
 
-    private val _postponedAtoms: MutableList<ConePostponedResolvedAtom> = mutableListOf()
-    val postponedAtoms: List<ConePostponedResolvedAtom> get() = _postponedAtoms
+    val postponedAtoms: List<ConePostponedResolvedAtom>
+        field = mutableListOf()
 
     fun addPostponedAtom(atom: ConePostponedResolvedAtom) {
-        _postponedAtoms += atom
+        postponedAtoms += atom
     }
 
     // ------------------------ Context-sensitively resolved arguments ------------------------------------
@@ -237,7 +270,7 @@ class Candidate(
         }
     }
 
-    fun setUpdatedArgumentFromContextSensitiveResolution(old: FirPropertyAccessExpression, new: FirExpression) {
+    fun setUpdatedArgumentFromContextSensitiveResolution(old: FirExpression, new: FirExpression) {
         setUpdatedArgument(old, new)
     }
 
@@ -265,12 +298,11 @@ class Candidate(
     override val applicability: CandidateApplicability
         get() = lowestApplicability
 
-    private val _diagnostics: MutableList<ResolutionDiagnostic> = mutableListOf()
     override val diagnostics: List<ResolutionDiagnostic>
-        get() = _diagnostics
+        field = mutableListOf()
 
     fun addDiagnostic(diagnostic: ResolutionDiagnostic) {
-        _diagnostics += diagnostic
+        diagnostics += diagnostic
         if (diagnostic.applicability < lowestApplicability) {
             lowestApplicability = diagnostic.applicability
         }
@@ -287,7 +319,7 @@ class Candidate(
      * as it contains conditions that rely on subtle differences between the implementation of this property and
      * [org.jetbrains.kotlin.resolve.calls.tower.isSuccess].
      */
-    val isSuccessful: Boolean
+    override val isSuccessful: Boolean
         get() = diagnostics.allSuccessful && (!systemInitialized || !system.hasContradiction)
 
     // ---------------------------------------- Receivers ----------------------------------------
@@ -401,9 +433,6 @@ class Candidate(
     override fun toString(): String {
         val okOrFail = if (isSuccessful) "OK" else "FAIL"
         val step = "$passedStages/${callInfo.callKind.resolutionSequence.size}"
-        return "$okOrFail($step): $symbol"
+        return "$okOrFail($step): ${FirRenderer.forReadability().renderElementAsString(symbol.fir)}"
     }
 }
-
-val Candidate.fullyAnalyzed: Boolean
-    get() = passedStages == callInfo.callKind.resolutionSequence.size

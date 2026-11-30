@@ -20,7 +20,7 @@ fun box() {
     foo()
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:20 box
 // test.kt:12 foo
 // test.kt:13 foo
@@ -65,18 +65,22 @@ fun box() {
 // test.kt:9 alternate
 // test.kt:13 foo
 // test.kt:14 foo
-// test.kt:21 box
-
-// EXPECTATIONS JS_IR
-// test.kt:20 box
-// test.kt:7 alternate
-// test.kt:8 alternate
-// test.kt:7 alternate
-// test.kt:8 alternate
 // test.kt:17 foo
 // test.kt:21 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS JS_IR JS_IR_ES6
+// test.kt:20 box
+// test.kt:13 foo
+// test.kt:7 alternate
+// test.kt:8 alternate
+// test.kt:13 foo
+// test.kt:7 alternate
+// test.kt:8 alternate
+// test.kt:14 foo
+// test.kt:17 foo
+// test.kt:21 box
+
+// EXPECTATIONS WASM_JS
 // test.kt:20 $box (4)
 // test.kt:12 $foo (11)
 // test.kt:13 $foo (12)

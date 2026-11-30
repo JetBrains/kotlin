@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
 fun foo(arg: Int?) {
     var x = arg
     if (x == null) return
     run {
         // Safe: since `run` is in-place
-        <!SMARTCAST_IMPOSSIBLE!>x<!>.hashCode()
+        x.hashCode()
     }
     x = null  
 }

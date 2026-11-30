@@ -1,5 +1,7 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
+// IGNORE_FIR_DIAGNOSTICS
+// ALLOW_KOTLIN_PACKAGE
 // FILE: throws.kt
 package kotlin
 
@@ -34,7 +36,7 @@ fun foo7(x: kotlin.native.<!DEPRECATION!>Throws<!>) {}
 // FILE: main2.kt
 package abc2
 
-import <!DEPRECATION!>kotlin.native.Throws<!>
+import kotlin.native.Throws
 
 @<!DEPRECATION!>Throws<!>(Throwable::class)
 fun foo1() {}
@@ -71,7 +73,7 @@ fun foo7(x: kotlin.native.<!DEPRECATION!>Throws<!>) {}
 package abc4
 
 import kotlin.<!CONFLICTING_IMPORT!>Throws<!>
-import <!DEPRECATION!>kotlin.native.<!CONFLICTING_IMPORT!>Throws<!><!>
+import kotlin.native.<!CONFLICTING_IMPORT!>Throws<!>
 
 @Throws(Throwable::class)
 fun foo1() {}
@@ -145,7 +147,7 @@ fun foo7(x: kotlin.native.<!DEPRECATION!>Throws<!>) {}
 package abc8
 
 import kotlin.*
-import <!DEPRECATION!>kotlin.native.Throws<!>
+import kotlin.native.Throws
 
 @<!DEPRECATION!>Throws<!>(Throwable::class)
 fun foo1() {}

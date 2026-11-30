@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// LANGUAGE: +EliminateAmbiguitiesWithExternalTypeParameters
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 class AllCollection<T> {
@@ -9,7 +8,7 @@ class AllCollection<T> {
 
 fun main(c: AllCollection<Any?>) {
     // KT-49620
-    <!DEBUG_INFO_EXPRESSION_TYPE("kotlin.Int")!>c.addAll(arrayOf(""), values2 = arrayOf(""))<!>
+    c.addAll(arrayOf(""), values2 = arrayOf(""))
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, integerLiteral, nullableType, stringLiteral, typeParameter,

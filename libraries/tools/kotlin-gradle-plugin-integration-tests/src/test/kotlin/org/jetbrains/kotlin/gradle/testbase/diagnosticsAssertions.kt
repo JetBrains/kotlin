@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.testbase
 import org.gradle.testkit.runner.BuildResult
 import org.jetbrains.kotlin.gradle.internals.*
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnosticFactory
 import java.io.File
@@ -18,7 +19,7 @@ import kotlin.test.assertTrue
 internal fun BuildResult.assertHasDiagnostic(
     diagnosticFactory: ToolingDiagnosticFactory,
     withSubstring: String? = null,
-    expectedSeverity: ToolingDiagnostic.Severity? = null,
+    expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
 ) {
     output.assertHasDiagnostic(diagnosticFactory, withSubstring, expectedSeverity)
 }
@@ -30,7 +31,7 @@ internal fun BuildResult.assertNoDiagnostic(diagnosticFactory: ToolingDiagnostic
 internal fun String.assertHasDiagnostic(
     diagnosticFactory: ToolingDiagnosticFactory,
     withSubstring: String? = null,
-    expectedSeverity: ToolingDiagnostic.Severity? = null,
+    expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
 ) {
     val diagnosticsMessages = extractRenderedDiagnostics(diagnosticFactory, this, expectedSeverity)
     assertTrue(diagnosticsMessages.isNotEmpty(), "Diagnostic with id=${diagnosticFactory.id} not found. Full text output:\n\n" + this)
@@ -73,11 +74,19 @@ fun BuildResult.extractProjectsAndTheirDiagnostics(): String = extractProjectsAn
     .joinToString(separator = "\n")
     .trim()
 
+
 /**
  * NB: Needs parsable formatting of diagnostics, see [org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.internalDiagnosticsUseParsableFormat]
  * Because this mode is enabled by the 'kotlin.internal'-property, actual output will always contain
  * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InternalKotlinGradlePluginPropertiesUsed].
  * For the sake of clarity, this diagnostic is filtered by default.
+ *
+ * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.DisabledNativeTargetTaskWarning] is also
+ * filtered because it is host-dependent and tested separately.
+ * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.OldNativeVersionDiagnostic] is also
+ * filtered because local Kotlin/Native versions may differ from CI setup.
+ * [org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.DeprecatedGradleVersionWarning] is also
+ * filtered because it is a generic diagnostic that has a dedicated test.
  */
 fun BuildResult.extractProjectsAndTheirDiagnosticsInBlocks(): List<String> {
     val blocks = mutableListOf<String>()
@@ -121,11 +130,24 @@ fun BuildResult.extractProjectsAndTheirDiagnosticsInBlocks(): List<String> {
 
         currentDiagnostic += line
 
-        if (KotlinToolingDiagnostics.InternalKotlinGradlePluginPropertiesUsed.id in currentDiagnostic.first()) {
-            val cleanedDiagnostic = filterKgpUtilityPropertiesFromDiagnostic(currentDiagnostic)
-            if (cleanedDiagnostic.isNotEmpty()) blocks += cleanedDiagnostic.joinToString(separator = "\n", postfix = "\n")
-        } else {
-            blocks += currentDiagnostic.joinToString(separator = "\n", postfix = "\n")
+        val firstDiagnosticLine = currentDiagnostic.first()
+        when {
+            KotlinToolingDiagnostics.DisabledNativeTargetTaskWarning.id in firstDiagnosticLine -> {
+                // Host-dependent and asserted separately in dedicated integration tests.
+            }
+
+            KotlinToolingDiagnostics.OldNativeVersionDiagnostic.id in firstDiagnosticLine -> {
+                // Environment-dependent and expected to differ between local and CI setups.
+            }
+
+            KotlinToolingDiagnostics.InternalKotlinGradlePluginPropertiesUsed.id in firstDiagnosticLine -> {
+                val cleanedDiagnostic = filterKgpUtilityPropertiesFromDiagnostic(currentDiagnostic)
+                if (cleanedDiagnostic.isNotEmpty()) blocks += cleanedDiagnostic.joinToString(separator = "\n", postfix = "\n")
+            }
+
+            else -> {
+                blocks += currentDiagnostic.joinToString(separator = "\n", postfix = "\n")
+            }
         }
 
         currentDiagnostic.clear()
@@ -212,7 +234,7 @@ private val DIAGNOSTIC_START_REGEX = """\s*([we]:)?\s*\[\w+ \| \w+].*""".toRegex
 private fun extractRenderedDiagnostics(
     diagnostic: ToolingDiagnosticFactory,
     fromText: String,
-    expectedSeverity: ToolingDiagnostic.Severity? = null,
+    expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
 ): List<String> {
     var parsedPrefix = 0
 
@@ -228,7 +250,7 @@ private fun extractNextDiagnosticAndIndex(
     diagnostic: ToolingDiagnosticFactory,
     fromText: String,
     startIndex: Int,
-    expectedSeverity: ToolingDiagnostic.Severity? = null,
+    expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
 ): Pair<String, Int>? {
     val severitySuffix = expectedSeverity?.let { " | $it" } ?: ""
     val diagnosticStartIndex = fromText.indexOf("[${diagnostic.id}$severitySuffix", startIndex)

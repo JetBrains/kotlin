@@ -11,9 +11,27 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.packageFragmentDescriptor
+import org.jetbrains.kotlin.ir.util.IdSignature
+import org.jetbrains.kotlin.ir.util.callableId
+import org.jetbrains.kotlin.ir.util.file
+import org.jetbrains.kotlin.ir.util.originalOfPreparedInlineFunctionCopy
 import org.jetbrains.kotlin.ir.util.preparedInlineFunctionCopies
 import org.jetbrains.kotlin.library.SerializedIrFile
-import org.jetbrains.kotlin.library.SerializedIrModule
+import org.jetbrains.kotlin.name.CallableId
+
+class SerializedIrFiles(
+    val irData: SerializedIrFile,
+    val irInlineData: SerializedIrFile?,
+    val exportedSignatures: Set<IdSignature.CommonSignature>,
+    val importedSignatures: Set<IdSignature.CommonSignature>,
+    val callableIdsOfInlineFuns: List<CallableId>,
+)
+
+private class SerializedIrFileWithSignatures(
+    val irData: SerializedIrFile,
+    val declaredSignatures: Set<IdSignature.CommonSignature>,
+    val referencedSignatures: Set<IdSignature.CommonSignature>,
+)
 
 abstract class IrModuleSerializer<Serializer : IrFileSerializer>(
     protected val settings: IrSerializationSettings,
@@ -31,27 +49,58 @@ abstract class IrModuleSerializer<Serializer : IrFileSerializer>(
 
     protected abstract val globalDeclarationTable: GlobalDeclarationTable
 
-    private fun serializeIrFile(file: IrFile): SerializedIrFile {
+    private fun serializeIrFile(file: IrFile): SerializedIrFileWithSignatures {
         val fileSerializer = createFileSerializer()
-        return fileSerializer.serializeIrFile(file)
+        val serializedFile = fileSerializer.serializeIrFile(file)
+
+        return SerializedIrFileWithSignatures(
+            serializedFile,
+            fileSerializer.signaturesOfPublicTopLevelDeclarations.takeIf { settings.collectDataForSignatureIndex }.orEmpty(),
+            fileSerializer.signaturesOfTopLevelReferencedDeclarations.takeIf { settings.collectDataForSignatureIndex }.orEmpty()
+        )
     }
 
-    private fun serializePreparedInlinableFunctions(preparedInlineFunctionCopies: List<IrSimpleFunction>): SerializedIrFile {
-        return createFileSerializer().serializeIrFileWithPreparedInlineFunctions(preparedInlineFunctionCopies)
+    private fun serializePreparedInlinableFunctions(file: IrFile, preparedInlineFunctionCopies: List<IrSimpleFunction>): SerializedIrFile {
+        return createFileSerializer().serializeIrFileWithPreparedInlineFunctions(file, preparedInlineFunctionCopies)
     }
 
-    fun serializedIrModule(module: IrModuleFragment): SerializedIrModule {
-        val serializedFiles = module.files
+    private fun extractCallableIdsFromInlineFuns(irModuleFragment: IrModuleFragment?): Map<IrFile, List<CallableId>> {
+        return irModuleFragment?.preparedInlineFunctionCopies
+            ?.groupBy { it.file }
+            ?.mapValues {
+                it.value.map { func ->
+                    val original = func.originalOfPreparedInlineFunctionCopy!!
+                    original.correspondingPropertySymbol?.owner?.callableId ?: original.callableId
+                }
+            } ?: emptyMap()
+    }
+
+    fun serializedIrModule(module: IrModuleFragment): List<SerializedIrFiles> {
+        val inlinableFunctionsFiles = module.preparedInlineFunctionCopies?.groupBy { it.file }?.mapValues {
+            serializePreparedInlinableFunctions(it.key, it.value)
+        }.orEmpty()
+
+        val callableIdsOfInlineFunByFile = extractCallableIdsFromInlineFuns(module)
+
+        val serializedFiles = module.files.asSequence()
             .filter { it.packageFragmentDescriptor !is FunctionInterfacePackageFragment }
             .filter(this::backendSpecificFileFilter)
-            .map(this::serializeIrFile)
+            .map {
+                val (irData, declaredSignatures, referencedSignatures) = serializeIrFile(it)
+                SerializedIrFiles(
+                    irData,
+                    inlinableFunctionsFiles[it],
+                    declaredSignatures,
+                    referencedSignatures - declaredSignatures,
+                    callableIdsOfInlineFunByFile[it] ?: emptyList(),
+                )
+            }
+            .toList()
+
         if (settings.shouldCheckSignaturesOnUniqueness) {
             globalDeclarationTable.clashDetector.reportErrorsTo(diagnosticReporter)
         }
 
-        val inlinableFunctionsFile = module.preparedInlineFunctionCopies?.let {
-            serializePreparedInlinableFunctions(it)
-        }
-        return SerializedIrModule(serializedFiles, inlinableFunctionsFile)
+        return serializedFiles
     }
 }

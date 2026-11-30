@@ -2,16 +2,19 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import java.util.zip.ZipFile
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     java
     kotlin("jvm")
-    id("project-tests-convention")
+    id("java-test-fixtures")
+    id("test-inputs-check")
 }
 
 description = "Runner for Swift Export (for embedding purpose)"
 
 publish()
 
-val validateSwiftExportEmbeddable by tasks.registering
+val validateSwiftExportEmbeddable = tasks.register("validateSwiftExportEmbeddable")
 
 dependencies {
     embedded(project(":native:swift:sir")) { isTransitive = false }
@@ -27,13 +30,15 @@ dependencies {
     val analysisApiFir = ":analysis:analysis-api-fir"
     embedded(project(":analysis:analysis-api")) { isTransitive = false }
     embedded(project(analysisApiFir)) { isTransitive = false }
-    embedded(project(":analysis:analysis-api-impl-base")) { isTransitive = false }
     embedded(project(":analysis:analysis-api-platform-interface")) { isTransitive = false }
     embedded(project(":analysis:analysis-api-standalone")) { isTransitive = false }
-    embedded(project(":analysis:analysis-api-standalone:analysis-api-fir-standalone-base")) { isTransitive = false }
-    embedded(project(":analysis:analysis-api-standalone:analysis-api-standalone-base")) { isTransitive = false }
+    embedded(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir")) { isTransitive = false }
     embedded(project(lowLevelApiFir)) { isTransitive = false }
+    embedded(project(":analysis:light-classes-base")) { isTransitive = false }
     embedded(project(":analysis:symbol-light-classes")) { isTransitive = false }
+    embedded(project(":analysis:analysis-internal-utils")) { isTransitive = false }
+    embedded(project(":analysis:decompiled:decompiler")) { isTransitive = false }
+    embedded(project(":analysis:decompiled:light-classes-for-decompiled")) { isTransitive = false }
 
     val projectsToInheritDependenciesFrom = configurations.runtimeClasspath.get().copy()
     projectsToInheritDependenciesFrom.dependencies.clear()
@@ -55,7 +60,7 @@ dependencies {
     )
     val validateAllDependenciesWereInheritedCorrectly = inheritAndValidateExternalDependencies(
         sourceConfiguration = projectsToInheritDependenciesFrom,
-        targetConfiguration = configurations.getByName("runtimeOnly"),
+        targetConfiguration = configurations.runtimeOnly.get(),
         dependenciesToInherit = dependenciesToInherit,
     )
     validateSwiftExportEmbeddable.configure { dependsOn(validateAllDependenciesWereInheritedCorrectly) }
@@ -73,8 +78,8 @@ fun registerSwiftExportEmbeddableValidationTasks(swiftExportEmbeddableJarTask: T
              * These are needed for .kts files analysis; we don't actually want them in Swift Export, but currently ProGuard sees these in
              * shared Analysis API code and complaints
              */
-            dependencies.create(project(":kotlin-scripting-compiler-embeddable")),
-            dependencies.create(project(":kotlin-assignment-compiler-plugin.embeddable")),
+            dependencies.create(dependencies.project(":kotlin-scripting-compiler-embeddable")),
+            dependencies.create(dependencies.project(":kotlin-assignment-compiler-plugin.embeddable")),
         )
     )
 
@@ -94,8 +99,7 @@ fun registerSwiftExportEmbeddableValidationTasks(swiftExportEmbeddableJarTask: T
 }
 
 sourceSets {
-    "main" {}
-    "test" {}
+    "main" { none() }
 }
 
 val swiftExportEmbeddableJar = runtimeJarWithRelocation {
@@ -116,25 +120,25 @@ javadocJar { exclude("**") } // empty Jar, no public javadocs
  * carefully after understanding the sources of breakage
  *
  * Make sure to run these tests against ProGuarded kotlin-compiler-embeddable e.g.:
- * ./gradlew :native:swift:swift-export-embeddable:testSwiftExportStandaloneWithEmbeddable --info -Pkotlin.native.enabled=true -Pteamcity=true
+ * ./gradlew :native:swift:swift-export-embeddable:test --info -Pkotlin.native.enabled=true -Pteamcity=true
  */
 
-val swiftExportStandaloneSimpleIT = configurations.detachedConfiguration().apply {
-    isTransitive = false
-    // Don't add dependencies here
-    dependencies.add(project.dependencies.projectTests(":native:swift:swift-export-standalone-integration-tests:simple"))
+dependencies {
+    testFixturesImplementation(testFixtures(project(":native:swift:swift-export-standalone-integration-tests:simple")))
+    testFixturesImplementation(testFixtures(project(":native:swift:swift-export-standalone-integration-tests:coroutines")))
+    testFixturesImplementation(testFixtures(project(":generators:test-generator")))
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter.api)
+    testImplementation(testFixtures(project(":native:swift:swift-export-standalone-integration-tests")))
+    testImplementation(testFixtures(project(":native:swift:swift-export-standalone-integration-tests:external")))
+    testImplementation(testFixtures(project(":compiler:tests-common-new")))
+    testImplementation(testFixtures(project(":compiler:jvm.tests")))
 }
 
-val swiftExportStandaloneExternalIT = configurations.detachedConfiguration().apply {
-    isTransitive = false
-    // Don't add dependencies here
-    dependencies.add(project.dependencies.projectTests(":native:swift:swift-export-standalone-integration-tests:external"))
-}
-
-val swiftExportStandaloneCoroutinesIT = configurations.detachedConfiguration().apply {
-    isTransitive = false
-    // Don't add dependencies here
-    dependencies.add(project.dependencies.projectTests(":native:swift:swift-export-standalone-integration-tests:coroutines"))
+sourceSets {
+    "test" { projectDefault() }
+    "testFixtures" { projectDefault() }
 }
 
 val intransitiveTestDependenciesJars = configurations.detachedConfiguration().apply {
@@ -152,25 +156,23 @@ val intransitiveTestDependenciesJars = configurations.detachedConfiguration().ap
     dependencies.add(project.dependencies.project(":kotlin-test"))
     dependencies.add(project.dependencies.project(":native:external-projects-test-utils"))
 
-    dependencies.add(project.dependencies.testFixtures(project(":native:native.tests")))
-    dependencies.add(project.dependencies.testFixtures(project(":compiler:tests-compiler-utils")))
-    dependencies.add(project.dependencies.testFixtures(project(":compiler:tests-common")))
-    dependencies.add(project.dependencies.testFixtures(project(":compiler:tests-common-new")))
-    dependencies.add(project.dependencies.testFixtures(project(":compiler:test-infrastructure")))
-    dependencies.add(project.dependencies.testFixtures(project(":compiler:test-infrastructure-utils")))
-    dependencies.add(project.dependencies.testFixtures(project(":compiler:test-infrastructure-utils.common")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":native:native.tests")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:tests-compiler-utils")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:jvm.tests")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:tests-common")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:tests-common-new")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:test-infrastructure")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:test-infrastructure-utils")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":compiler:test-infrastructure-utils.common")))
 
-    dependencies.add(project.dependencies.project(":native:swift:swift-export-standalone-integration-tests"))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":native:swift:swift-export-standalone-integration-tests")))
+    dependencies.add(project.dependencies.testFixtures(project.dependencies.project(":native:swift:swift-export-standalone-integration-tests:external")))
 }
 
 val shadedIntransitiveTestDependenciesJar = tasks.register<ShadowJar>("shadedTestDependencies") {
     destinationDirectory.set(project.layout.buildDirectory.dir("testDependenciesShaded"))
-    configurations.addAll(
-        intransitiveTestDependenciesJars,
-        swiftExportStandaloneSimpleIT,
-        swiftExportStandaloneExternalIT,
-        swiftExportStandaloneCoroutinesIT,
-    )
+    configurations.add(intransitiveTestDependenciesJars)
+    from(testSourceSet.output)
     configureEmbeddableCompilerRelocation()
     // ShadowJar doesn't handle duplicates from embedded jars
     // duplicatesStrategy = DuplicatesStrategy.FAIL
@@ -199,54 +201,22 @@ val transitiveTestRuntimeClasspath = configurations.detachedConfiguration().appl
     dependencies.add(libs.junit.platform.launcher.get())
 }
 
-val unarchivedStandaloneSimpleITClasses = tasks.register<Sync>("unarchivedStandaloneSimpleITClasses") {
-    dependsOn(swiftExportStandaloneSimpleIT)
-    from(zipTree(provider { swiftExportStandaloneSimpleIT.singleFile }))
-    into(layout.buildDirectory.dir("unarchivedStandaloneSimpleITClasses"))
-}
-
-val unarchivedStandaloneExternalITClasses = tasks.register<Sync>("unarchivedStandaloneExternalITClasses") {
-    dependsOn(swiftExportStandaloneExternalIT)
-    from(zipTree(provider { swiftExportStandaloneExternalIT.singleFile }))
-    into(layout.buildDirectory.dir("unarchivedStandaloneExternalITClasses"))
-}
-
-val unarchivedStandaloneCoroutinesITClasses = tasks.register<Sync>("unarchivedStandaloneCoroutinesITClasses") {
-    dependsOn(swiftExportStandaloneCoroutinesIT)
-    from(zipTree(provider { swiftExportStandaloneCoroutinesIT.singleFile }))
-    into(layout.buildDirectory.dir("unarchivedStandaloneCoroutinesITClasses"))
-}
-
 projectTests {
-    nativeTestTask("testSimpleITWithEmbeddable") {
-        classpath = files(
-            // swift-export-embeddable and its runtime dependencies is what KGP will see in SwiftExportAction
-            swiftExportEmbeddableJar,
-            configurations.runtimeClasspath,
-            // These dependencies are used by the test classes
-            shadedIntransitiveTestDependenciesJar,
-            transitiveTestRuntimeClasspath,
-        )
-        testClassesDirs = files(
-            unarchivedStandaloneSimpleITClasses,
-        )
-    }
+    testData(project(":native:swift:swift-export-standalone-integration-tests:simple").isolated, "testData")
+    testData(project(":native:swift:swift-export-standalone-integration-tests:external").isolated, "testData")
+    testData(project(":native:swift:swift-export-standalone-integration-tests:coroutines").isolated, "testData")
+    testData(rootProject.isolated, "native/native.tests/testData/framework")
 
-    nativeTestTaskWithExternalDependencies("testExternalITWithEmbeddable", requirePlatformLibs = true) {
-        classpath = files(
-            // swift-export-embeddable and its runtime dependencies is what KGP will see in SwiftExportAction
-            swiftExportEmbeddableJar,
-            configurations.runtimeClasspath,
-            // These dependencies are used by the test classes
-            shadedIntransitiveTestDependenciesJar,
-            transitiveTestRuntimeClasspath,
-        )
-        testClassesDirs = files(
-            unarchivedStandaloneExternalITClasses,
-        )
-    }
+    testGenerator(
+        "org.jetbrains.kotlin.swiftexport.standalone.embeddable.TestGeneratorKt",
+        generateTestsInBuildDirectory = true,
+    )
 
-    nativeTestTaskWithExternalDependencies("testCoroutinesITWithEmbeddable", requirePlatformLibs = true) {
+    nativeTestTaskWithExternalDependencies(
+        "test",
+        requirePlatformLibs = true,
+        allowUnsafe = true, // KT-85212
+    ) {
         classpath = files(
             // swift-export-embeddable and its runtime dependencies is what KGP will see in SwiftExportAction
             swiftExportEmbeddableJar,
@@ -255,8 +225,7 @@ projectTests {
             shadedIntransitiveTestDependenciesJar,
             transitiveTestRuntimeClasspath,
         )
-        testClassesDirs = files(
-            unarchivedStandaloneCoroutinesITClasses,
-        )
+        testClassesDirs = testSourceSet.output.classesDirs
+        systemProperty("ide.can.use.coroutines.fork", "false")
     }
 }

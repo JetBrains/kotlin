@@ -9,8 +9,10 @@ import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 
 @MppGradlePluginTests
+@MustRunOnChangesInGradle
 class MppDslSourceSetsIT : KGPBaseTest() {
 
     @GradleTest
@@ -47,7 +49,6 @@ class MppDslSourceSetsIT : KGPBaseTest() {
             // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
             buildOptions = defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899(),
         ) {
-            if (!isWithJavaSupported) buildGradleKts.replaceText("withJava()", "")
             build("publish") {
                 assertTasksNoSource(
                     ":compileKotlinJs",

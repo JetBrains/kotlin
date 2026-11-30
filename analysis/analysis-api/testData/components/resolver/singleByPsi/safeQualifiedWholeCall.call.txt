@@ -1,5 +1,5 @@
 KtSafeQualifiedExpression(51,58): 'a?.y(1)'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -94,7 +94,7 @@ object FirTree : AbstractFirTreeBuilder() {
             This includes all function-like declarations (see [FirFunction] and all variable-like declarations (see [FirVariable]).
 
             Notable properties:
-            - [symbol] — the symbol which serves as a pointer to this càllable declaration.
+            - [symbol] — the symbol which serves as a pointer to this callable declaration.
             - [typeParameters] — type parameter references declared for this callable declaration, if any.
             In certain situations, references to type parameters of its outer classes may also be present in the list. 
             - [dispatchReceiverType] — dispatch receiver type for non-static member callables, or null for top-level or static callables.
@@ -110,6 +110,7 @@ object FirTree : AbstractFirTreeBuilder() {
                 """.trimIndent()
         parent(memberDeclaration)
 
+        +field("status", callableDeclarationStatus, withReplace = true, withTransform = true)
         +field("returnTypeRef", typeRef, withReplace = true, withTransform = true)
         +field("receiverParameter", receiverParameter, nullable = true, withReplace = true, withTransform = true)
         +field("deprecationsProvider", deprecationsProviderType, withReplace = true) {
@@ -185,7 +186,7 @@ object FirTree : AbstractFirTreeBuilder() {
         parent(declaration)
         parent(typeParameterRefsOwner)
 
-        +field("status", declarationStatus, withReplace = true, withTransform = true)
+        +field("status", declarationStatus, withTransform = true)
         +field("isLocal", boolean)
     }
 
@@ -267,7 +268,7 @@ object FirTree : AbstractFirTreeBuilder() {
 
         parent(jump.withArgs("E" to function))
 
-        +field("result", expression, withTransform = true)
+        +field("result", expression, withReplace = true, withTransform = true)
     }
 
     val label: Element by element(Other) {
@@ -359,6 +360,24 @@ object FirTree : AbstractFirTreeBuilder() {
         +field("kind", constKindType, withReplace = true)
         +field("value", anyType, nullable = true)
         +field("prefix", string, nullable = true)
+
+        kDoc = """
+            Represents a literal expression in FIR, such as a plain string, number (signed or unsigned), boolean, char, or null.
+            
+            The [value] doesn't describe the type of expression that is stored. It is possible that unsigned number is represented as signed.
+            Only the [kind] field describes the type of expression that is stored. For that reason [kind] and [coneTypeOrNull] should be in sync.
+        """.trimIndent()
+    }
+
+    val numericClassConversion: Element by element(Expression) {
+        parent(expression)
+
+        +field("originalExpression", expression)
+
+        kDoc = """
+            Represents a point of implicit conversion between an object of a builtin numeric type and an expect numeric class annotated with
+            `@NumericClass` annotation.
+        """.trimIndent()
     }
 
     val functionCall: Element by element(Expression) {
@@ -378,6 +397,25 @@ object FirTree : AbstractFirTreeBuilder() {
     }
 
     val collectionLiteral: Element by element(Expression) {
+        kDoc = """
+                |### Up to and including body resolution phase
+                |
+                |Represents unresolved collection literal. During body resolution, it is replaced with resolved [${functionCall.render()}]
+                |to operator `of`.
+                |  
+                |### After body resolution phase / deserialized
+                |
+                |Represents array literals in _evaluated_ annotation argument mappings or _evaluated_ default initializers of annotation
+                |parameters. Both original collection literals and explicit `arrayOf` (`intArrayOf`, `doubleArrayOf`, etc.) calls are
+                |represented as [${collectionLiteral.render()}] nodes in these cases.
+                |
+                |When [org.jetbrains.kotlin.util.ArrayLiteralResolution] is used, also represents array literals in
+                |annotation arguments and default initializers of annotation parameters.
+                |
+                |The structure of its [argumentList] is the same as for [${varargArgumentsExpression.render()}] - both regular expressions
+                |and [${spreadArgumentExpression.render()}]s are possible (consider `intArrayOf(0, *[1, 2, 3], 4)`).
+            """.trimMargin()
+
         parent(expression)
         parent(call)
     }
@@ -403,7 +441,7 @@ object FirTree : AbstractFirTreeBuilder() {
 
         +field("operation", operationType)
         +field("conversionTypeRef", typeRef, withTransform = true, withReplace = true)
-        +field("argFromStubType", boolean, withReplace = true)
+        +listField("nonFatalDiagnostics", coneDiagnosticType, useMutableOrEmpty = true, withReplace = true)
     }
 
     val augmentedAssignment: Element by element(Expression) {
@@ -466,6 +504,7 @@ object FirTree : AbstractFirTreeBuilder() {
         parent(typeParameterRefsOwner)
 
         +declaredSymbol(classLikeSymbolType.withArgs(classLikeDeclaration))
+        +field("status", classLikeDeclarationStatus, withReplace = true, withTransform = true)
         +field("deprecationsProvider", deprecationsProviderType, withReplace = true) {
             isMutable = true
         }
@@ -493,12 +532,13 @@ object FirTree : AbstractFirTreeBuilder() {
 
         +declaredSymbol(classSymbolType.withArgs(klass))
         +field(classKindType)
-        +listField("superTypeRefs", typeRef, withReplace = true, withTransform = true)
+        +listField("superTypeRefs", typeRef, withReplace = true, useMutableOrEmpty = true, withTransform = true)
         +declarations {
             withTransform = true
             withReplace = true
         }
         +annotations
+        +field("staticControlFlowGraphReference", controlFlowGraphReference, withReplace = true, nullable = true)
     }
 
     val regularClass: Element by element(Declaration) {
@@ -525,7 +565,7 @@ object FirTree : AbstractFirTreeBuilder() {
         +declaredSymbol(regularClassSymbolType)
         +field("hasLazyNestedClassifiers", boolean)
         +referencedSymbol("companionObjectSymbol", regularClassSymbolType, nullable = true, withReplace = true)
-        +listField("superTypeRefs", typeRef, withReplace = true)
+        +listField("superTypeRefs", typeRef, withReplace = true, useMutableOrEmpty = true)
         +listField(name = "contextParameters", valueParameter, useMutableOrEmpty = true, withTransform = true)
     }
 
@@ -639,8 +679,15 @@ object FirTree : AbstractFirTreeBuilder() {
         +field(varianceType)
         +field("isReified", boolean)
         // TODO: `useMutableOrEmpty = true` is a workaround for KT-60324 until KT-60445 has been fixed.
-        +listField("bounds", typeRef, withReplace = true, useMutableOrEmpty = true)
+        +listField("bounds", typeRef, withReplace = true, useMutableOrEmpty = true, withTransform = true)
         +annotations
+        +listField("constraintAnnotations", annotation, withReplace = true, useMutableOrEmpty = true, withTransform = true) {
+            kDoc = """
+                Annotations written on the `where` constraints of this type parameter (`where @A T : Any`).
+                Annotations are not allowed there, and they don't annotate the type parameter, so they are not in [annotations].
+                They are kept as error annotation calls, so they are resolved and ANNOTATION_IN_WHERE_CLAUSE_ERROR is reported.
+            """.trimIndent()
+        }
     }
 
     val constructedClassTypeParameterRef: Element by element(Declaration) {
@@ -756,26 +803,91 @@ object FirTree : AbstractFirTreeBuilder() {
         +field("initializer", expression, nullable = true, withReplace = true, withTransform = true)
         +annotations
         +typeParameters
-        +field("status", declarationStatus, withReplace = true, withTransform = true)
+        +field("status", callableDeclarationStatus, withReplace = true, withTransform = true)
     }
 
     val declarationStatus: Element by element(Declaration) {
+        kind = ImplementationKind.Interface
+        kDoc = """
+            [FirDeclarationStatus] represents a storage of various modifers which are applicable to declarations.
+            It includes such information as visibility, modality, expect/actual flags and so on.
+            
+            This class has two inheritors, [FirCallableDeclarationStatus] and [FirClassLikeDeclarationStatus], which 
+            contain modifiers which are specific to callable declarations (e.g. `operator`) and class-like
+            declarations (e.g. `data`), respectively.
+            
+            [FirMemberDeclaration] has a property of type [FirDeclarationStatus], but its inheritors ([FirCallableDeclaration]
+            and [FirClassLikeDeclaration]) override it with more specific status type, so none of actual FIR declarations
+            exposes raw [FirDeclarationStatus].
+        """.trimIndent()
+
         +field(visibilityType)
         +field(modalityType, nullable = true)
         generateBooleanFields(
-            "expect", "actual", "override", "operator", "infix", "inline", "value", "tailRec",
-            "external", "const", "lateInit", "inner", "companion", "data", "suspend", "static",
-            "fromSealedClass", "fromEnumClass", "fun", "hasStableParameterNames"
+            "expect", "actual", "external", "fromSealedClass", "fromEnumClass"
         )
-        +field("returnValueStatus", returnValueStatusType, nullable = false)
         +field("defaultVisibility", visibilityType, nullable = false)
         +field("defaultModality", modalityType, nullable = false)
     }
 
-    val resolvedDeclarationStatus: Element by element(Declaration) {
+    val callableDeclarationStatus: Element by element(Declaration) {
         kind = ImplementationKind.Interface
+        kDoc = "@see [FirDeclarationStatus]"
 
         parent(declarationStatus)
+
+        generateBooleanFields(
+            "override", "operator", "infix", "inline", "tailRec",
+            "const", "lateInit", "suspend", "static", "hasStableParameterNames"
+        )
+        +field("returnValueStatus", returnValueStatusType, nullable = false)
+    }
+
+    val classLikeDeclarationStatus: Element by element(Declaration) {
+        kind = ImplementationKind.Interface
+        kDoc = "@see [FirDeclarationStatus]"
+
+        parent(declarationStatus)
+
+        generateBooleanFields(
+            "inline", "value", "inner", "companion", "data", "fun", "richError"
+        )
+
+        fields.find { it.name == "isRichError" }!!.kDoc = "A class or object with the `error` modifier."
+    }
+
+    val resolvedDeclarationStatus: Element by element(Declaration) {
+        kind = ImplementationKind.Interface
+        kDoc = """
+            [FirResolvedDeclarationStatus] is a [FirDeclarationStatus] which was resolved during
+            status resolution phase. If unresolved status have flags set based on what was written
+            in the source code, in the resolved status some of them are reified (e.g. override function
+            could be an `operator`, if the overridden function is an `operator`).
+        """.trimIndent()
+
+        parent(declarationStatus)
+
+        +field(modalityType, nullable = false)
+        +field("effectiveVisibility", effectiveVisibilityType)
+    }
+
+    val resolvedCallableDeclarationStatus: Element by element(Declaration) {
+        kind = ImplementationKind.Interface
+        kDoc = "@see [FirResolvedDeclarationStatus]"
+
+        parent(callableDeclarationStatus)
+        parent(resolvedDeclarationStatus)
+
+        +field(modalityType, nullable = false)
+        +field("effectiveVisibility", effectiveVisibilityType)
+    }
+
+    val resolvedClassLikeDeclarationStatus: Element by element(Declaration) {
+        kind = ImplementationKind.Interface
+        kDoc = "@see [FirResolvedDeclarationStatus]"
+
+        parent(classLikeDeclarationStatus)
+        parent(resolvedDeclarationStatus)
 
         +field(modalityType, nullable = false)
         +field("effectiveVisibility", effectiveVisibilityType)
@@ -909,6 +1021,9 @@ object FirTree : AbstractFirTreeBuilder() {
 
     val enumEntry: Element by element(Declaration) {
         parent(variable)
+        parent(controlFlowGraphOwner)
+
+        customParentInVisitor = variable
 
         +declaredSymbol(enumEntrySymbolType)
     }
@@ -981,14 +1096,20 @@ object FirTree : AbstractFirTreeBuilder() {
 
     val replSnippet: Element by element(Declaration) {
         parent(declaration)
-        parent(controlFlowGraphOwner)
+        +FieldSets.name {
+            kDoc = """
+                The name of the REPL snippet, used to derive the name of the generated [snippetClass].
+            """.trimIndent()
+        }
 
         +declaredSymbol(replSnippetSymbolType)
 
         +field("source", sourceElementType, nullable = false)
         +listField("receivers", scriptReceiverParameter, useMutableOrEmpty = true, withTransform = true)
         +field("snippetClass", regularClass, withTransform = true)
-        +field("evalFunctionName", nameType)
+        +referencedSymbol("evalFunctionSymbol", namedFunctionSymbolType) {
+            withBindThis = false
+        }
     }
 
     val replDeclarationReference: Element by element(Expression) {
@@ -1052,8 +1173,26 @@ object FirTree : AbstractFirTreeBuilder() {
     }
 
     val annotation: Element by element(Expression) {
+        kDoc = """
+            A very general representation of an annotation in Kotlin, like `@Ann(1, 2)`.
+            
+            Notable properties:
+            - [argumentMapping] — the map "name to expression" for annotation arguments
+            - [typeArguments] — annotation type arguments with projection (in/out) if needed
+            - [annotationTypeRef] — type reference bound to this annotation (maybe used e.g. to find a corresponding [FirRegularClass] for the annotation)
+            - [useSiteTarget] — annotation use-site target like GET (`@get:Ann`) or PARAMETER (`@param:Ann`), if any;
+            normally annotation should be moved to corresponding element during raw FIR building phase or, in non-obvious cases,
+            during type resolving phase. Sometimes, e.g. for [AnnotationUseSiteTarget.ALL] or for constructor properties annotation,
+            it's copied to multiple elements. Targets [AnnotationUseSiteTarget.FIELD] and [AnnotationUseSiteTarget.PROPERTY_DELEGATE_FIELD]
+            are indistinguishable this way, as both occupy a backing field.
+
+            Note: a declaration of an annotation class, like `annotation class Ann`, is represented by [FirRegularClass].
+             
+            See also a very similar [FirAnnotationCall]. 
+        """.trimIndent()
         parent(expression)
 
+        +field("source", sourceElementType, nullable = true, withReplace = true)
         +field("useSiteTarget", annotationUseSiteTargetType, nullable = true, withReplace = true)
         +field("annotationTypeRef", typeRef, withReplace = true, withTransform = true)
         +field("argumentMapping", annotationArgumentMapping, withReplace = true)
@@ -1063,6 +1202,31 @@ object FirTree : AbstractFirTreeBuilder() {
     }
 
     val annotationCall: Element by element(Expression) {
+        kDoc = """
+            An extended representation of an annotation in Kotlin. See more general [FirAnnotation].
+            
+            [FirAnnotationCall] is a [FirCall], so it differs from [FirAnnotation] as it includes more detailed description,
+            despite representing generally the same `@Ann(1, 2)` or something similar.
+            [FirAnnotation] is a more light-weight, so it's used when providing [FirCall] properties is problematic,
+            e.g. in serialization, in Java interop, or in plugins.
+            [FirAnnotationCall] is used mainly for source-based annotation that require resolve.
+                      
+            Notable inherited properties from [FirAnnotation]:
+            - [argumentMapping] — the map "name to expression" for annotation arguments
+            - [typeArguments] — annotation type arguments with projection (in/out) if needed
+            - [annotationTypeRef] — type reference bound to this annotation (maybe used e.g. to find a corresponding [FirRegularClass] for the annotation)
+            - [useSiteTarget] — annotation use-site target like GET (`@get:Ann`) or PARAMETER (`@param:Ann`), if any;
+            normally annotation should be moved to corresponding element during raw FIR building phase or, in non-obvious cases,
+            during type resolving phase. Sometimes, e.g. for [AnnotationUseSiteTarget.ALL] or for constructor properties annotation,
+            it's copied to multiple elements. Targets [AnnotationUseSiteTarget.FIELD] and [AnnotationUseSiteTarget.PROPERTY_DELEGATE_FIELD]
+            are indistinguishable this way, as both occupy a backing field.
+            
+            Notable inherited properties from [FirCall]:
+            - [argumentList] — list of annotation arguments to be resolved. After resolve, they are represented as [FirResolvedArgumentList].
+            - [calleeReference] — reference to an annotation class symbol, either unresolved [FirSimpleNamedReference] or resolved [FirResolvedNamedReference]
+
+            Note: a declaration of an annotation class, like `annotation class Ann`, is represented by [FirRegularClass].
+        """.trimIndent()
         parent(annotation)
         parent(call)
         parent(resolvable)
@@ -1115,6 +1279,8 @@ object FirTree : AbstractFirTreeBuilder() {
 
         +field("explicitReceiver", expression)
         +field("componentIndex", int)
+        +field("initializerName", nameType)
+        +field("isShortFormWithParentheses", StandardTypes.boolean)
     }
 
     val smartCastExpression: Element by element(Expression) {
@@ -1137,6 +1303,7 @@ object FirTree : AbstractFirTreeBuilder() {
         +field("checkedSubjectRef", safeCallCheckedSubjectReferenceType)
         // One that uses checkedReceiver as a receiver
         +field("selector", statement, withReplace = true, withTransform = true)
+        +field("kind", safeCallKind)
     }
 
     val checkedSafeCallSubject: Element by element(Expression) {
@@ -1149,11 +1316,39 @@ object FirTree : AbstractFirTreeBuilder() {
         parent(qualifiedAccessExpression)
 
         +field("calleeReference", namedReference, withReplace = true, withTransform = true)
-        +field("hasQuestionMarkAtLHS", boolean, withReplace = true)
+        +field("hasQuestionMarkAtLhs", boolean, withReplace = true)
+        +field("errorArgumentList", argumentList, nullable = true, withReplace = true, withTransform = true) {
+            kDoc = """
+                The erroneous argument list that may be present after the callable reference.
+                This syntax is invalid (`::foo(args)`).
+            """.trimIndent()
+        }
+    }
+
+    val qualifierWithContextSensitiveAlternative: Element by element(Expression) {
+        isSealed = true
+        +field("contextSensitiveAlternative", propertyAccessExpression, nullable = true, withReplace = true) {
+            optInAnnotation = firIdeOnlyAnnotation
+            kDoc = """
+                |For resolved qualifier, it contains either null or a simple name property access which would be used for checking
+                |if context-sensitive resolution might be used instead of the owner qualifier. 
+                |For example, if the owner is `MyEnum.X`, then contextSensitiveAlternative would be just `X`.
+                |
+                |Only used in ideMode to find out if the property access can be replaced with a simple name expression
+                |via context-sensitive resolution, so the reference shortener/inspections might use this information.
+                |
+                |Even in ideMode, it's only initialized if there is a reason to assume that it might be the case of CSR, e.g., 
+                |it should be left `null` for ContextIndependent resolution mode.
+            """.trimMargin()
+        }
     }
 
     val propertyAccessExpression: Element by element(Expression) {
         parent(qualifiedAccessExpression)
+        parent(qualifierWithContextSensitiveAlternative)
+
+        customParentInVisitor = qualifiedAccessExpression
+
         +field("calleeReference", namedReference, withReplace = true, withTransform = true)
     }
 
@@ -1241,30 +1436,88 @@ object FirTree : AbstractFirTreeBuilder() {
             """.trimMargin()
     }
 
-    val samConversionExpression: Element by element(Expression) {
+    val functionTypeConversionExpression: Element by element(Expression) {
         parent(expression)
 
         +field("expression", expression)
-        +field("usesFunctionKindConversion", boolean)
+        +field("kind", functionConversionKindType)
     }
 
     val resolvedQualifier: Element by element(Expression) {
+        parent(qualifierWithContextSensitiveAlternative)
         parent(expression)
+
+        customParentInVisitor = expression
+
+        kDoc = """A class or package qualifier.
+            |
+            |If [qualifierSymbol] is `null`, [this] is a package qualifier, otherwise this is a class qualifier.
+            |
+            |The [coneTypeOrNull] is `Unit` when [qualifierSymbol] is `null` or resolves to a class without companion object.
+            |Otherwise, it's the type of the resolved object or the class' companion object.
+            |
+            |Note that even when the qualifier is **not** used as an expression ([accessedObjectSymbol] is `null`), but the resolved class
+            |has a companion object, the [coneTypeOrNull] is the type of the companion object
+            |This is relied upon by AA & the IDE plugin (mostly in completion) and is difficult to change.
+            |Because this can lead to subtle bugs, the overload of |[org.jetbrains.kotlin.fir.types.resolvedType]
+            |with a [FirResolvedQualifier] receiver requires an opt-in.
+            |
+            |TODO for fixing it: KT-87036.
+        """.trimMargin()
 
         +field("packageFqName", fqNameType)
         +field("relativeClassFqName", fqNameType, nullable = true)
-        +field("classId", classIdType, nullable = true)
-        +referencedSymbol("symbol", classLikeSymbolType, nullable = true)
-        +field("explicitParent", resolvedQualifier, nullable = true)
-        +field("isNullableLHSForCallableReference", boolean, withReplace = true)
-        +field("resolvedLHSTypeForCallableReferenceOrNull", coneKotlinTypeType, nullable = true, withReplace = true)
-        +field("resolvedToCompanionObject", boolean, withReplace = true)
-        +field("canBeValue", boolean, withReplace = true) {
-            kDoc = "If true, the qualifier is resolved to an object or companion object and can be used as an expression."
+        +referencedSymbol("qualifierSymbol", classLikeSymbolType, nullable = true) {
+            kDoc = """If not null, refers to the class or **unexpanded** typealias with the name denoted by the qualifier.
+                |
+                |If it's null, [this] is a package qualifier.
+            """.trimMargin()
         }
-        +field("isFullyQualified", boolean)
-        +listField("nonFatalDiagnostics", coneDiagnosticType, useMutableOrEmpty = true)
+        +referencedSymbol("accessedObjectSymbol", regularClassSymbolType, nullable = true, withReplace = true) {
+            kDoc = """
+                |### During resolution
+                |
+                |If the [qualifierSymbol] resolves to a named object (or a typealias of that object),
+                |it's the symbol of that named object.
+                | 
+                |If the [qualifierSymbol] resolves to a class with companion object (or a typealias of that class),
+                |it's the symbol of the companion object.
+                |
+                |Otherwise `null`.
+                |
+                |A not-null value indicates that the qualifier _can_ be used as an expression.
+                |
+                |### After resolution
+                |
+                |Same as above but **if and only if** the qualifier is used as an expression.
+            """.trimMargin()
+        }
+        +field("explicitParent", resolvedQualifier, nullable = true)
+        +field("isNullableLhsForCallableReference", boolean, withReplace = true)
+        +field("resolvedLhsTypeForCallableReferenceOrNull", coneKotlinTypeType, nullable = true, withReplace = true)
+        +field("resolvedToCompanionObject", boolean, withReplace = true) {
+            kDoc = """
+                ### During resolution
+                
+                True, if [qualifierSymbol] refers to a class (or typealias of) with a companion object.
+                
+                ### After resolution
+                
+                Same as above **and** the qualifier is used as an expression.
+                
+                Technically this property is redundant because the information can be deduced from the combination of
+                [qualifierSymbol] and [accessedObjectSymbol], but it would require carefully expanding type aliases and comparing
+                symbols.
+                """.trimIndent()
+        }
+        +listField("nonFatalDiagnostics", coneDiagnosticType, useMutableOrEmpty = true, withReplace = true)
         +field("resolvedSymbolOrigin", resolvedSymbolOrigin, nullable = true, withReplace = true)
+        +field("originalNameForContextSensitiveResolution", nameType, nullable = true, withReplace = true) {
+            kDoc = """
+                |Having a non-null value in a case when the qualifier should be considered as a candidate for CSR.
+                |It might be different from the name of [qualifierSymbol], e.g., when the qualifier is resolved via an import alias.
+            """.trimMargin()
+        }
         +typeArguments {
             withTransform = true
         }
@@ -1299,7 +1552,7 @@ object FirTree : AbstractFirTreeBuilder() {
         parent(statement)
 
         +field("lValue", expression, withReplace = true, withTransform = true)
-        +field("rValue", expression, withTransform = true)
+        +field("rValue", expression, withReplace = true, withTransform = true)
     }
 
     val whenSubjectExpression: Element by element(Expression) {
@@ -1477,6 +1730,11 @@ object FirTree : AbstractFirTreeBuilder() {
         +field("rightType", typeRef)
     }
 
+    val unionTypeRef: Element by element(TypeRefElement) {
+        parent(unresolvedTypeRef)
+        +listField("types", typeRef)
+    }
+
     val thisReceiverExpression: Element by element(Expression) {
         parent(qualifiedAccessExpression)
 
@@ -1525,6 +1783,7 @@ object FirTree : AbstractFirTreeBuilder() {
 
     val placeholderProjection: Element by element(TypeRefElement) {
         parent(typeProjection)
+        kDoc = "Represents an underscore type argument."
     }
 
     val contractElementDeclaration: Element by element(Contracts) {

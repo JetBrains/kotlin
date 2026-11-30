@@ -151,12 +151,6 @@ interface KotlinSourceSet : Named, HasProject, HasMutableExtras, HasKotlinDepend
     fun addCustomSourceFilesExtensions(extensions: List<String>) {}
 
     /**
-     * @suppress
-     */
-    @Deprecated(message = "KT-80897. Keep ABI compatibility with kotlinx-benchmarks", level = DeprecationLevel.HIDDEN)
-    val implementationMetadataConfigurationName: String
-
-    /**
      * Represents a set of generated Kotlin source files that are included in this [KotlinSourceSet].
      *
      * Does not include sources added to [kotlin]. To get all sources including generated
@@ -186,7 +180,7 @@ interface KotlinSourceSet : Named, HasProject, HasMutableExtras, HasKotlinDepend
     val generatedKotlin: SourceDirectorySet
 
     /**
-     * Represents a combined set of Kotlin source files that are included in [kotlin] and [generatedKotlin]
+     * Represents a combined set of Kotlin source files that are included in [kotlin] and [generatedKotlin][generatedKotlin]
      * [SourceDirectorySets][SourceDirectorySet].
      */
     @ExperimentalKotlinGradlePluginApi

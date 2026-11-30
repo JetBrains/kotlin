@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +PartiallySpecifiedTypeArguments
+// RUN_PIPELINE_TILL: CODEGEN
 package test
 
 fun interface Box<T> {

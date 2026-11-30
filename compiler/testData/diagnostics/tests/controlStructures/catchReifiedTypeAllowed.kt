@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +AllowReifiedTypeInCatchClause
 // KT-54363
 
 inline fun <reified E : Exception, R> tryCatch(lazy: () -> R, failure: (E) -> R): R =
     try {
         lazy()
-    } catch (<!REIFIED_TYPE_IN_CATCH_CLAUSE!>e: E<!>) {
+    } catch (e: E) {
         failure(e)
     }
 

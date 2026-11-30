@@ -16,6 +16,7 @@
 #import <dispatch/dispatch.h>
 
 #import "CallsChecker.hpp"
+#import "KotlinBase.h"
 #include "ObjCBackRef.hpp"
 #import "ObjCExport.h"
 #import "ObjCExportInit.h"
@@ -24,8 +25,14 @@
 #import "concurrent/Mutex.hpp"
 #import "Exceptions.h"
 #include "ExternalRCRef.hpp"
+#include "WritableTypeInfo.hpp"
+#include "TypeInfoObjCExportAddition.hpp"
+#include "std_support/Atomic.hpp"
 #include "swiftExportRuntime/SwiftExport.hpp"
 #include "StackTrace.hpp"
+
+extern "C" const TypeInfo* Kotlin_SwiftExport_getOrCreateTypeInfoForSwiftSubclass(Class, Class, const TypeInfo*);
+extern "C" void* Kotlin_SwiftExport_allocInstanceForSwiftSubclass(Class);
 
 @interface NSObject (NSObjectPrivateMethods)
 // Implemented for NSObject in libobjc/NSObject.mm
@@ -42,6 +49,15 @@ namespace {
 
 using PermanentRef = KRef;
 using RegularRef = kotlin::mm::ObjCBackRef;
+
+struct {
+    const KotlinToObjCMethodAdapter *toString;
+    const KotlinToObjCMethodAdapter *hashCode;
+    const KotlinToObjCMethodAdapter *equals;
+} anyReverseAdapters = {};
+
+static void initializeAnyMemberReverseAdapters(void) noexcept;
+static VTableElement nonRecursiveAnyMemberImpl(KRef obj, const KotlinToObjCMethodAdapter *adapter) noexcept;
 
 }
 
@@ -70,9 +86,13 @@ using RegularRef = kotlin::mm::ObjCBackRef;
 }
 
 +(void)initialize {
+  if (kotlin::mm::IsCurrentThreadRegistered()) {
+    kotlin::AssertThreadState(kotlin::ThreadState::kNative);
+  }
   if (self == [KotlinBase class]) {
     injectToRuntime(); // In case `initialize` is called before `load` (see e.g. https://youtrack.jetbrains.com/issue/KT-50982).
     Kotlin_ObjCExport_initialize();
+    initializeAnyMemberReverseAdapters();
   }
   if (kotlin::compiler::swiftExport()) {
       // Swift Export generates types that don't need to be additionally initialized.
@@ -128,11 +148,9 @@ using RegularRef = kotlin::mm::ObjCBackRef;
   if (!permanent) { // TODO: permanent objects should probably be supported as custom types.
     auto& candidateRegularRef = candidate->refHolder.emplace<RegularRef>(obj);
     if (id old = AtomicCompareAndSwapAssociatedObject(obj, nullptr, candidate)) {
-      {
-        kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
-        candidateRegularRef.release();
-        [candidate releaseAsAssociatedObject];
-      }
+      kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
+      candidateRegularRef.release();
+      [candidate releaseAsAssociatedObject];
       return objc_retain(old);
     }
   } else {
@@ -194,20 +212,34 @@ using RegularRef = kotlin::mm::ObjCBackRef;
     return [[bestFittingClass alloc] initWithExternalRCRefUnsafe:ref options:KotlinBaseConstructionOptionsAsBestFittingWrapper];
 }
 
-+ (id)_createProtocolWrapperForExternalRCRef:(void *)ref {
++ (id)_createProtocolWrapperForExternalRCRef:(void *)ref conformsTo:(NS_NOESCAPE BOOL (^)(Class))conformsTo {
     RuntimeAssert(kotlin::compiler::swiftExport(), "Must be used in Swift Export only");
     kotlin::AssertThreadState(kotlin::ThreadState::kNative);
 
     auto externalRCRef = reinterpret_cast<kotlin::mm::RawExternalRCRef*>(ref);
 
     const TypeInfo *typeInfo = kotlin::mm::typeOfExternalRCRef(externalRCRef);
-    Class wrapperClass = kotlin::swiftExportRuntime::protocolWrapperFor(typeInfo);
     Class bestFittingClass = kotlin::swiftExportRuntime::classWrapperFor(typeInfo);
 
-    KotlinBaseConstructionOptions options = wrapperClass == bestFittingClass ?
-        KotlinBaseConstructionOptionsAsBestFittingWrapper : KotlinBaseConstructionOptionsAsExistentialWrapper;
+    if (conformsTo != nil && conformsTo(bestFittingClass)) {
+        return [[bestFittingClass alloc] initWithExternalRCRefUnsafe:ref options:KotlinBaseConstructionOptionsAsBestFittingWrapper];
+    } else {
+        Class wrapperClass = kotlin::swiftExportRuntime::protocolWrapperFor(typeInfo);
 
-    return [[wrapperClass alloc] initWithExternalRCRefUnsafe:ref options:options];
+        KotlinBaseConstructionOptions options = wrapperClass == bestFittingClass ?
+            KotlinBaseConstructionOptionsAsBestFittingWrapper : KotlinBaseConstructionOptionsAsExistentialWrapper;
+
+        return [[wrapperClass alloc] initWithExternalRCRefUnsafe:ref options:options];
+    }
+}
+
+- (instancetype)init {
+    if (!kotlin::compiler::swiftExport()) {
+        return [super init];
+    }
+
+    void* ref = Kotlin_SwiftExport_allocInstanceForSwiftSubclass([self class]);
+    return [self constructWithExternalRCRefUnsafe:ref options:KotlinBaseConstructionOptionsAsBoundBridge];
 }
 
 /*
@@ -226,6 +258,10 @@ using RegularRef = kotlin::mm::ObjCBackRef;
  * @see `_createClassWrapperForExternalRCRef`
  */
 - (instancetype)initWithExternalRCRefUnsafe:(void *)ref options:(KotlinBaseConstructionOptions)options {
+    return [self constructWithExternalRCRefUnsafe:ref options:options];
+}
+
+- (instancetype)constructWithExternalRCRefUnsafe:(void *)ref options:(KotlinBaseConstructionOptions)options __attribute__((objc_direct)) {
     RuntimeAssert(kotlin::compiler::swiftExport(), "Must be used in Swift Export only");
     kotlin::AssertThreadState(kotlin::ThreadState::kNative);
 
@@ -253,6 +289,32 @@ using RegularRef = kotlin::mm::ObjCBackRef;
     });
 
     RuntimeCheck(shouldSubstitute || !shouldTrapOnSubstitution || newSelf == nullptr, "Newly created Kotlin object for bound bridge type should never have an associated object. Please submit a bug report.");
+
+    // For Swift subclasses of exported Kotlin classes: create a TypeInfo with patched vtable
+    // so that Kotlin virtual dispatch reaches Swift overrides via reverse bridges.
+    if (shouldTrapOnSubstitution) {
+        kotlin::CalledFromNativeGuard guard;
+        KRef obj = regularRef.ref();
+        const TypeInfo* currentTypeInfo = obj->type_info();
+        const ObjCTypeAdapter* adapter = kotlin::objCExport(currentTypeInfo).typeAdapter;
+        if (adapter != nullptr && adapter->objCName != nullptr) {
+            auto patchedTypeInfo = [adapter, currentTypeInfo, self]() noexcept -> const TypeInfo* {
+                // Class lookups below may instantiate Swift metadata and trigger +initialize, so they have to happen in the native state.
+                kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
+                Class boundClass = objc_getClass(adapter->objCName);
+                if (boundClass != nil && [self class] != boundClass && [[self class] isSubclassOfClass:boundClass]) {
+                    return Kotlin_SwiftExport_getOrCreateTypeInfoForSwiftSubclass([self class], boundClass, currentTypeInfo);
+                }
+                return nullptr;
+            }();
+            if (patchedTypeInfo != nullptr && patchedTypeInfo != currentTypeInfo) {
+                    kotlin::ThreadStateGuard guard(kotlin::ThreadState::kRunnable);
+                    auto* typeInfoSlot = clearPointerBits(obj->typeInfoOrMeta_, OBJECT_TAG_MASK);
+                    kotlin::std_support::atomic_ref{typeInfoSlot->typeInfo_}
+                        .store(const_cast<TypeInfo*>(patchedTypeInfo), std::memory_order_release);
+            }
+        }
+    }
 
     if (![[newSelf class] isSubclassOfClass:[self class]] || !shouldSubstitute) {
         // No previous associated object was set or it wasn't fitting for substitution.
@@ -283,16 +345,27 @@ using RegularRef = kotlin::mm::ObjCBackRef;
 }
 
 - (NSString *)description {
-    kotlin::ThreadStateGuard guard(kotlin::ThreadState::kRunnable);
+    kotlin::CalledFromNativeGuard guard;
     ObjHolder h1;
     ObjHolder h2;
-    return Kotlin_Interop_CreateNSStringFromKString(Kotlin_toString([self toKotlin:h1.slot()], h2.slot()));
+    KRef obj = [self toKotlin:h1.slot()];
+    if (VTableElement impl = nonRecursiveAnyMemberImpl(obj, anyReverseAdapters.toString)) {
+        // Matches OBJ_GETTER(Kotlin_toString, KRef): the receiver first, the result slot last.
+        using ToString = ObjHeader* (*)(KRef, ObjHeader**);
+        return Kotlin_Interop_CreateNSStringFromKString(reinterpret_cast<ToString>(const_cast<void *>(impl))(obj, h2.slot()));
+    }
+    return Kotlin_Interop_CreateNSStringFromKString(Kotlin_toString(obj, h2.slot()));
 }
 
 - (NSUInteger)hash {
-    kotlin::ThreadStateGuard guard(kotlin::ThreadState::kRunnable);
+    kotlin::CalledFromNativeGuard guard;
     ObjHolder holder;
-    return (NSUInteger)Kotlin_hashCode([self toKotlin:holder.slot()]);
+    KRef obj = [self toKotlin:holder.slot()];
+    if (VTableElement impl = nonRecursiveAnyMemberImpl(obj, anyReverseAdapters.hashCode)) {
+        using HashCode = KInt (*)(KRef);
+        return (NSUInteger)reinterpret_cast<HashCode>(const_cast<void *>(impl))(obj);
+    }
+    return (NSUInteger)Kotlin_hashCode(obj);
 }
 
 - (BOOL)isEqual:(id)other {
@@ -311,11 +384,15 @@ using RegularRef = kotlin::mm::ObjCBackRef;
         return NO;
     }
 
-    kotlin::ThreadStateGuard guard(kotlin::ThreadState::kRunnable);
+    kotlin::CalledFromNativeGuard guard;
     ObjHolder lhsHolder;
     ObjHolder rhsHolder;
     KRef lhs = [self toKotlin:lhsHolder.slot()];
     KRef rhs = [other toKotlin:rhsHolder.slot()];
+    if (VTableElement impl = nonRecursiveAnyMemberImpl(lhs, anyReverseAdapters.equals)) {
+        using Equals = KBoolean (*)(KRef, KRef);
+        return reinterpret_cast<Equals>(const_cast<void *>(impl))(lhs, rhs);
+    }
     return Kotlin_equals(lhs, rhs);
 }
 
@@ -425,5 +502,48 @@ static void injectToRuntime() {
     injectToRuntimeImpl();
   });
 }
+
+namespace {
+
+static void initializeAnyMemberReverseAdapters() noexcept {
+  auto findAnyMemberReverseAdapter = [](SEL selector) noexcept -> const KotlinToObjCMethodAdapter *{
+    const ObjCTypeAdapter *anyAdapter = kotlin::objCExport(theAnyTypeInfo).typeAdapter;
+    if (anyAdapter == nullptr)
+      return nullptr;
+    for (int i = 0; i < anyAdapter->reverseAdapterNum; ++i) {
+      const KotlinToObjCMethodAdapter *adapter = &anyAdapter->reverseAdapters[i];
+      if (adapter->vtableIndex < 0 || adapter->kotlinImpl == nullptr)
+        continue;
+      if (sel_registerName(adapter->selector) == selector)
+        return adapter;
+    }
+    return nullptr;
+  };
+
+  anyReverseAdapters = {
+    .toString = findAnyMemberReverseAdapter(@selector(description)),
+    .hashCode = findAnyMemberReverseAdapter(@selector(hash)),
+    .equals = findAnyMemberReverseAdapter(@selector(isEqual:))
+  };
+}
+
+VTableElement nonRecursiveAnyMemberImpl(KRef obj, const KotlinToObjCMethodAdapter *adapter) noexcept {
+    if (!adapter)
+        return nullptr;
+    const TypeInfo* typeInfo = obj->type_info();
+    const int vtableIndex = adapter->vtableIndex;
+    // If the type is `TF_OBJC_DYNAMIC`, it's vtable entry for `Any` methods will point to
+    // the reverse-adapter to the corresponding `NSObject` method. When an ObjC class (bound to a Kotlin class) does not
+    // override these methods, they end up calling `KotlinBase`. `KotlinBase` now has to tie the recursive knot:
+    // it must find the first non-`TF_OBJC_DYNAMIC` superclass and use its implementation; it acts as a sort
+    // of a `super` call.
+    while ((typeInfo->flags_ & TF_OBJC_DYNAMIC) != 0) {
+        RuntimeAssert(typeInfo->superType_ != nullptr, "Type %p is TF_OBJC_DYNAMIC and doesn't have a super type", typeInfo);
+        typeInfo = typeInfo->superType_;
+    }
+    return typeInfo->vtable()[vtableIndex];
+}
+
+} // namespace
 
 #endif // KONAN_OBJC_INTEROP

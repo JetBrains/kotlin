@@ -5,6 +5,7 @@
 package org.jetbrains.kotlin.cli.common.arguments
 
 import com.intellij.util.xmlb.annotations.Transient
+import org.jetbrains.kotlin.config.LanguageFeature
 
 // This file was generated automatically. See generator in :compiler:cli:cli-arguments-generator
 // Please declare arguments in compiler/arguments/src/org/jetbrains/kotlin/arguments/description/NativeCompilerArguments.kt
@@ -38,7 +39,7 @@ Currently this option is disabled by default on other platforms.""",
 
     @Argument(
         value = "-Xallocator",
-        valueDescription = "std | mimalloc | custom",
+        valueDescription = "std | custom",
         description = "Allocator used at runtime.",
     )
     var allocator: String? = null
@@ -66,7 +67,7 @@ Currently this option is disabled by default on other platforms.""",
 By default caches will be placed into the kotlin-native system cache directory.""",
         delimiter = Argument.Delimiters.none,
     )
-    var autoCacheableFrom: Array<String>? = null
+    var autoCacheableFrom: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -90,21 +91,10 @@ The default value is 1.""",
         valueDescription = "<option=value>",
         description = "Specify a binary option.",
     )
-    var binaryOptions: Array<String>? = null
+    var binaryOptions: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
-        }
-
-    @Argument(
-        value = "-Xbundle-id",
-        valueDescription = "<id>",
-        description = "Bundle ID to be set in the Info.plist file of the produced framework. This option is deprecated. Please use '-Xbinary=bundleId=<id>'.",
-    )
-    var bundleId: String? = null
-        set(value) {
-            checkFrozen()
-            field = if (value.isNullOrEmpty()) null else value
         }
 
     @Argument(
@@ -113,7 +103,7 @@ The default value is 1.""",
         description = "Path to the directory containing caches.",
         delimiter = Argument.Delimiters.none,
     )
-    var cacheDirectories: Array<String>? = null
+    var cacheDirectories: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -125,7 +115,7 @@ The default value is 1.""",
         description = "Paths to a library and its cache, separated by a comma.",
         delimiter = Argument.Delimiters.none,
     )
-    var cachedLibraries: Array<String>? = null
+    var cachedLibraries: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -178,18 +168,19 @@ The default value is 1.""",
         valueDescription = "<old1=new1,old2=new2,...>",
         description = "Remap file source directory paths in debug info.",
     )
-    var debugPrefixMap: Array<String>? = null
+    var debugPrefixMap: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
         }
 
     @Argument(
-        value = "-Xdestroy-runtime-mode",
-        valueDescription = "<mode>",
-        description = "When to destroy the runtime – 'legacy' and 'on-shutdown' are currently supported. Note that 'legacy' mode is deprecated and will be removed.",
+        value = "-Xdump-built-caches-to",
+        valueDescription = "<path>",
+        description = "Path to a file where the list of all cache archives produced by this build should be written.",
+        delimiter = Argument.Delimiters.none,
     )
-    var destroyRuntimeMode: String? = null
+    var dumpBuiltCachesTo: String? = null
         set(value) {
             checkFrozen()
             field = if (value.isNullOrEmpty()) null else value
@@ -220,6 +211,7 @@ The default value is 1.""",
         value = "-Xexport-kdoc",
         description = "Export KDoc entries in the framework header.",
     )
+    @Enables(LanguageFeature.ExportKDocDocumentationToKlib)
     var exportKDoc: Boolean = false
         set(value) {
             checkFrozen()
@@ -233,7 +225,7 @@ The default value is 1.""",
 This library must be one of the ones passed with '-library'.""",
         delimiter = Argument.Delimiters.none,
     )
-    var exportedLibraries: Array<String>? = null
+    var exportedLibraries: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -242,9 +234,7 @@ This library must be one of the ones passed with '-library'.""",
     @Argument(
         value = "-Xexternal-dependencies",
         valueDescription = "<path>",
-        description = """Path to the file containing external dependencies.
-External dependencies are required for verbose output in the event of IR linker errors,
-but they do not affect compilation at all.""",
+        description = "Path to the file containing external dependencies.",
     )
     var externalDependencies: String? = null
         set(value) {
@@ -253,22 +243,12 @@ but they do not affect compilation at all.""",
         }
 
     @Argument(
-        value = "-Xfake-override-validator",
-        description = "Enable the IR fake override validator.",
-    )
-    var fakeOverrideValidator: Boolean = false
-        set(value) {
-            checkFrozen()
-            field = value
-        }
-
-    @Argument(
         value = "-Xfile-to-cache",
         valueDescription = "<path>",
         description = "Path to the file to cache.",
         delimiter = Argument.Delimiters.none,
     )
-    var filesToCache: Array<String>? = null
+    var filesToCache: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -279,7 +259,7 @@ but they do not affect compilation at all.""",
         valueDescription = "<header>",
         description = "Add an additional header import to the framework header.",
     )
-    var frameworkImportHeaders: Array<String>? = null
+    var frameworkImportHeaders: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -296,21 +276,12 @@ but they do not affect compilation at all.""",
             field = if (value.isNullOrEmpty()) null else value
         }
 
-    @Deprecated("This flag is deprecated")
-    @Argument(
-        value = "-Xg0",
-        description = "Add light debug information. This option has been deprecated. Please use '-Xadd-light-debug=enable' instead.",
-    )
-    var lightDebugDeprecated: Boolean = false
-        set(value) {
-            checkFrozen()
-            field = value
-        }
-
+    @all:Deprecated("Use '-Xbinary=gc=<gc>'")
     @Argument(
         value = "-Xgc",
         valueDescription = "<gc>",
-        description = "GC to use – 'noop', 'stms', and 'cms' are currently supported. This works only with '-memory-model experimental'.",
+        description = "GC to use – 'noop', 'stms', and 'cms' are currently supported.",
+        deprecatedVersion = "1.9.20",
     )
     var gc: String? = null
         set(value) {
@@ -345,7 +316,7 @@ but they do not affect compilation at all.""",
         valueDescription = "<path>",
         description = "A path to an intermediate library that should be processed in the same manner as source files.",
     )
-    var includes: Array<String>? = null
+    var includes: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -417,7 +388,7 @@ but they do not affect compilation at all.""",
         value = "-Xmanifest-native-targets",
         description = "Comma-separated list that will be written as the value of 'native_targets' property in the .klib manifest. Unknown values are discarded.",
     )
-    var manifestNativeTargets: Array<String>? = null
+    var manifestNativeTargets: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -448,7 +419,7 @@ but they do not affect compilation at all.""",
         valueDescription = "<arg1,arg2,...>",
         description = "Explicit list of Clang options.",
     )
-    var clangOptions: Array<String>? = null
+    var clangOptions: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -460,7 +431,7 @@ but they do not affect compilation at all.""",
         description = "Override values from 'konan.properties' with the given ones.",
         delimiter = Argument.Delimiters.semicolon,
     )
-    var overrideKonanProperties: Array<String>? = null
+    var overrideKonanProperties: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -510,17 +481,6 @@ but they do not affect compilation at all.""",
         }
 
     @Argument(
-        value = "-Xpurge-user-libs",
-        deprecatedName = "--purge_user_libs",
-        description = "Don't link unused libraries even if explicitly specified.",
-    )
-    var purgeUserLibs: Boolean = false
-        set(value) {
-            checkFrozen()
-            field = value
-        }
-
-    @Argument(
         value = "-Xread-dependencies-from",
         valueDescription = "<path>",
         description = "Serialized dependencies to use for linking.",
@@ -536,7 +496,7 @@ but they do not affect compilation at all.""",
         valueDescription = "<path>",
         description = "Paths to output directories for refined modules (modules whose 'expect' declarations this module can actualize).",
     )
-    var refinesPaths: Array<String>? = null
+    var refinesPaths: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -569,7 +529,7 @@ but they do not affect compilation at all.""",
         value = "-Xsave-llvm-ir-after",
         description = "Save the result of the Kotlin IR to LLVM IR translation to '-Xsave-llvm-ir-directory'.",
     )
-    var saveLlvmIrAfter: Array<String>? = null
+    var saveLlvmIrAfter: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -634,17 +594,6 @@ but they do not affect compilation at all.""",
         description = "Verify the compiler.",
     )
     var verifyCompiler: String? = null
-        set(value) {
-            checkFrozen()
-            field = if (value.isNullOrEmpty()) null else value
-        }
-
-    @Argument(
-        value = "-Xworker-exception-handling",
-        valueDescription = "<mode>",
-        description = "Unhandled exception processing in 'Worker.executeAfter'. Possible values: 'legacy' and 'use-hook'. The default value is 'legacy' and for '-memory-model experimental', the default value is 'use-hook'.",
-    )
-    var workerExceptionHandling: String? = null
         set(value) {
             checkFrozen()
             field = if (value.isNullOrEmpty()) null else value
@@ -739,10 +688,12 @@ but they do not affect compilation at all.""",
             field = value
         }
 
+    @all:Deprecated("Use '-generate-test-runner' ('-tr')")
     @Argument(
         value = "-generate-worker-test-runner",
         shortName = "-trw",
         description = "Produce a worker runner for unit tests.",
+        deprecatedVersion = "2.5.0",
     )
     var generateWorkerTestRunner: Boolean = false
         set(value) {
@@ -757,7 +708,7 @@ but they do not affect compilation at all.""",
         valueDescription = "<path>",
         description = "Pack the given external binary into the klib.",
     )
-    var includeBinaries: Array<String>? = null
+    var includeBinaries: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -770,24 +721,10 @@ but they do not affect compilation at all.""",
         description = "Link with the given library.",
         delimiter = Argument.Delimiters.none,
     )
-    var libraries: Array<String>? = null
+    var libraries: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
-        }
-
-    @Deprecated("This flag is deprecated")
-    @Argument(
-        value = "-library-version",
-        shortName = "-lv",
-        valueDescription = "<version>",
-        description = """The library version.
-Note: This option is deprecated and will be removed in one of the future releases.""",
-    )
-    var libraryVersion: String? = null
-        set(value) {
-            checkFrozen()
-            field = if (value.isNullOrEmpty()) null else value
         }
 
     @Argument(
@@ -796,7 +733,7 @@ Note: This option is deprecated and will be removed in one of the future release
         description = "Pass the given argument to the linker.",
         delimiter = Argument.Delimiters.none,
     )
-    var singleLinkerArguments: Array<String>? = null
+    var singleLinkerArguments: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -809,7 +746,7 @@ Note: This option is deprecated and will be removed in one of the future release
         description = "Pass arguments to the linker.",
         delimiter = Argument.Delimiters.space,
     )
-    var linkerArguments: Array<String>? = null
+    var linkerArguments: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -837,10 +774,12 @@ Note: This option is deprecated and will be removed in one of the future release
             field = if (value.isNullOrEmpty()) null else value
         }
 
+    @all:Deprecated("The legacy memory model is no longer supported, 'experimental' is the only available one")
     @Argument(
         value = "-memory-model",
         valueDescription = "<model>",
-        description = "Choose the memory model to be used – 'strict' and 'experimental' are currently supported.",
+        description = "Choose the memory model to be used – only 'experimental' is supported.",
+        deprecatedVersion = "1.9.20",
     )
     var memoryModel: String? = null
         set(value) {
@@ -868,7 +807,7 @@ Note: This option is deprecated and will be removed in one of the future release
         description = "Include the given native bitcode library.",
         delimiter = Argument.Delimiters.none,
     )
-    var nativeLibraries: Array<String>? = null
+    var nativeLibraries: Array<String> = emptyArray()
         set(value) {
             checkFrozen()
             field = value
@@ -880,17 +819,6 @@ Note: This option is deprecated and will be removed in one of the future release
         description = "Don't link the libraries from dist/klib automatically.",
     )
     var nodefaultlibs: Boolean = false
-        set(value) {
-            checkFrozen()
-            field = value
-        }
-
-    @Deprecated("This flag is deprecated")
-    @Argument(
-        value = "-no-endorsed-libs",
-        description = "Don't link endorsed libraries from the dist automatically. This option has been deprecated, as the dist no longer has any endorsed libraries.",
-    )
-    var noendorsedlibs: Boolean = false
         set(value) {
             checkFrozen()
             field = value
@@ -951,7 +879,7 @@ Note: This option is deprecated and will be removed in one of the future release
     @Argument(
         value = "-produce",
         shortName = "-p",
-        valueDescription = "{program|static|dynamic|framework|library|bitcode}",
+        valueDescription = "{program|static|dynamic|framework|library}",
         description = "Specify the output file kind.",
     )
     var produce: String? = null

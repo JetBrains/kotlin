@@ -1,76 +1,44 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.ir.backend.js
 
-import com.intellij.openapi.project.Project
-import org.jetbrains.kotlin.KtPsiSourceFile
-import org.jetbrains.kotlin.KtSourceFile
-import org.jetbrains.kotlin.backend.common.IrModuleDependencies
-import org.jetbrains.kotlin.backend.common.IrModuleInfo
-import org.jetbrains.kotlin.backend.common.LoadedKlibs
-import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
-import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
-import org.jetbrains.kotlin.backend.common.extensions.IrPluginContextImpl
-import org.jetbrains.kotlin.backend.common.klibAbiVersionForManifest
-import org.jetbrains.kotlin.backend.common.linkage.IrDeserializer
-import org.jetbrains.kotlin.backend.common.linkage.issues.checkNoUnboundSymbols
-import org.jetbrains.kotlin.backend.common.linkage.partial.createPartialLinkageSupportForLinker
-import org.jetbrains.kotlin.backend.common.linkage.partial.partialLinkageConfig
-import org.jetbrains.kotlin.backend.common.overrides.FakeOverrideChecker
+import org.jetbrains.kotlin.backend.common.*
 import org.jetbrains.kotlin.backend.common.serialization.*
-import org.jetbrains.kotlin.backend.common.serialization.metadata.DynamicTypeDeserializer
 import org.jetbrains.kotlin.backend.common.serialization.metadata.KlibSingleFileMetadataSerializer
-import org.jetbrains.kotlin.backend.common.serialization.signature.IdSignatureDescriptor
-import org.jetbrains.kotlin.builtins.KotlinBuiltIns
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
-import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.cli.common.diagnosticsCollector
+import org.jetbrains.kotlin.cli.parseTreeKind
+import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.KotlinCompilerVersion
+import org.jetbrains.kotlin.config.incrementalResultsConsumer
+import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.ModuleDescriptor
-import org.jetbrains.kotlin.incremental.js.IncrementalDataProvider
-import org.jetbrains.kotlin.ir.IrBuiltIns
-import org.jetbrains.kotlin.ir.IrDiagnosticReporter
-import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
-import org.jetbrains.kotlin.ir.backend.js.checkers.JsKlibCheckers
-import org.jetbrains.kotlin.ir.backend.js.lower.serialization.ir.*
-import org.jetbrains.kotlin.ir.backend.js.wasm.WasmKlibCheckers
-import org.jetbrains.kotlin.ir.backend.js.wasm.collectAllExportNames
+import org.jetbrains.kotlin.ir.*
+import org.jetbrains.kotlin.ir.backend.js.lower.serialization.ir.JsIrLinker
+import org.jetbrains.kotlin.ir.backend.js.lower.serialization.ir.JsIrModuleSerializer
 import org.jetbrains.kotlin.ir.declarations.IrFactory
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.descriptors.IrDescriptorBasedFunctionFactory
-import org.jetbrains.kotlin.ir.util.DeclarationStubGenerator
-import org.jetbrains.kotlin.ir.util.ExternalDependenciesGenerator
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.js.config.JSConfigurationKeys
-import org.jetbrains.kotlin.konan.properties.Properties
 import org.jetbrains.kotlin.library.*
 import org.jetbrains.kotlin.library.impl.BuiltInsPlatform
-import org.jetbrains.kotlin.library.metadata.KlibMetadataFactories
+import org.jetbrains.kotlin.library.metadata.addMetadataFlagsToManifest
 import org.jetbrains.kotlin.library.writer.KlibWriter
 import org.jetbrains.kotlin.library.writer.includeIr
 import org.jetbrains.kotlin.library.writer.includeMetadata
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.psi2ir.Psi2IrConfiguration
-import org.jetbrains.kotlin.psi2ir.Psi2IrTranslator
-import org.jetbrains.kotlin.psi2ir.descriptors.IrBuiltInsOverDescriptors
-import org.jetbrains.kotlin.psi2ir.generators.GeneratorContext
-import org.jetbrains.kotlin.psi2ir.generators.TypeTranslatorImpl
-import org.jetbrains.kotlin.storage.StorageManager
 import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.util.PhaseType
-import org.jetbrains.kotlin.util.klibMetadataVersionOrDefault
+import org.jetbrains.kotlin.util.metadataVersion
 import org.jetbrains.kotlin.util.tryMeasurePhaseTime
-import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
-import org.jetbrains.kotlin.utils.toSmartList
+import java.io.File
+import java.nio.file.Path
+import java.util.*
 
 val KotlinLibrary.moduleName: String
     get() = manifestProperties.getProperty(KLIB_PROPERTY_UNIQUE_NAME)
-
-val KotlinLibrary.jsOutputName: String?
-    get() = manifestProperties.getProperty(KLIB_PROPERTY_JS_OUTPUT_NAME)
 
 val KotlinLibrary.serializedIrFileFingerprints: List<SerializedIrFileFingerprint>?
     get() = manifestProperties.getProperty(KLIB_PROPERTY_SERIALIZED_IR_FILE_FINGERPRINTS)?.parseSerializedIrFileFingerprints()
@@ -78,134 +46,78 @@ val KotlinLibrary.serializedIrFileFingerprints: List<SerializedIrFileFingerprint
 val KotlinLibrary.serializedKlibFingerprint: SerializedKlibFingerprint?
     get() = manifestProperties.getProperty(KLIB_PROPERTY_SERIALIZED_KLIB_FINGERPRINT)?.let { SerializedKlibFingerprint.fromString(it) }
 
-internal val SerializedIrFile.fileMetadata: ByteArray
-    get() = backendSpecificMetadata ?: error("Expect file caches to have backendSpecificMetadata, but '$path' doesn't")
-
 /**
  * Note: This function returns the list of the deserialized [IrModuleFragment]s that has exactly the same
  * order as the libraries in [klibs].
  */
-fun deserializeDependencies(
+private fun deserializeDependencies(
     klibs: LoadedKlibs,
     irLinker: JsIrLinker,
     filesToLoad: Set<String>?,
     mapping: (KotlinLibrary) -> ModuleDescriptor
 ): IrModuleDependencies {
-    val all: MutableList<IrModuleFragment> = mutableListOf()
-    var stdlib: IrModuleFragment? = null
-    var included: IrModuleFragment? = null
-
-    klibs.all.forEach { klib: KotlinLibrary ->
+    val dependencies = klibs.all.map { klib: KotlinLibrary ->
         val descriptor: ModuleDescriptor = mapping(klib)
-        val module: IrModuleFragment = when {
-            klibs.included == null -> irLinker.deserializeIrModuleHeader(descriptor, klib, { DeserializationStrategy.EXPLICITLY_EXPORTED })
-            filesToLoad != null && klib == klibs.included -> irLinker.deserializeDirtyFiles(descriptor, klib, filesToLoad)
-            filesToLoad != null && klib != klibs.included -> irLinker.deserializeHeadersWithInlineBodies(descriptor, klib)
-            klib == klibs.included -> irLinker.deserializeIrModuleHeader(descriptor, klib, { DeserializationStrategy.ALL })
-            else -> irLinker.deserializeIrModuleHeader(descriptor, klib, { DeserializationStrategy.EXPLICITLY_EXPORTED })
+        val deserializationStrategy: DeserializationStrategyResolver = when {
+            klibs.included == null -> DeserializationStrategy.EXPLICITLY_EXPORTED
+            filesToLoad != null && klib == klibs.included -> { filePath: String ->
+                if (filePath in filesToLoad) DeserializationStrategy.ALL else DeserializationStrategy.WITH_INLINE_BODIES
+            }
+            filesToLoad != null && klib != klibs.included -> DeserializationStrategy.WITH_INLINE_BODIES
+            klib == klibs.included -> DeserializationStrategy.ALL
+            else -> DeserializationStrategy.EXPLICITLY_EXPORTED
         }
 
-        all += module
-        when {
-            klib.isAnyPlatformStdlib -> stdlib = module
-            klib == klibs.included -> included = module
-        }
+        irLinker.createAndRegisterModuleDeserializer(descriptor, klib, deserializationStrategy).moduleFragment
     }
 
     return IrModuleDependencies(
-        all = all,
-        stdlib = stdlib,
-        included = included,
-        fragmentNames = all.getUniqueNameForEachFragment(),
+        allDependencies = dependencies,
+        fragmentNames = dependencies.getUniqueNameForEachFragment(),
     )
 }
 
 fun loadIr(
     modulesStructure: ModulesStructure,
     irFactory: IrFactory,
-    filesToLoad: Set<String>? = null,
-    loadFunctionInterfacesIntoStdlib: Boolean = false,
 ): IrModuleInfo {
-    val project = modulesStructure.project
-    val mainModule = modulesStructure.mainModule
     val configuration = modulesStructure.compilerConfiguration
-    val messageLogger = configuration.messageCollector
-    val partialLinkageEnabled = configuration.partialLinkageConfig.isEnabled
 
-    val signaturer = IdSignatureDescriptor(JsManglerDesc)
-    val symbolTable = SymbolTable(signaturer, irFactory)
+    val symbolTable = SymbolTable(signaturer = null, irFactory)
 
-    when (mainModule) {
-        is MainModule.SourceFiles -> {
-            assert(filesToLoad == null)
-            val psi2IrContext = preparePsi2Ir(modulesStructure, symbolTable, partialLinkageEnabled)
-            val friendModules =
-                mapOf(psi2IrContext.moduleDescriptor.name.asString() to modulesStructure.klibs.friends.map { it.uniqueName })
+    val mainModuleLib = modulesStructure.klibs.included
+        ?: error("No module with ${modulesStructure.mainModulePath} found")
+    val friendModules = mapOf(mainModuleLib to modulesStructure.klibs.friends)
 
-            return getIrModuleInfoForSourceFiles(
-                psi2IrContext = psi2IrContext,
-                project = project,
-                configuration = configuration,
-                files = mainModule.files,
-                klibs = modulesStructure.klibs,
-                friendModules = friendModules,
-                symbolTable = symbolTable,
-                messageCollector = messageLogger,
-                loadFunctionInterfacesIntoStdlib = loadFunctionInterfacesIntoStdlib,
-            ) { modulesStructure.getModuleDescriptor(it) }
-        }
-        is MainModule.Klib -> {
-            val mainModuleLib = modulesStructure.klibs.included
-                ?: error("No module with ${mainModule.libPath} found")
-            val moduleDescriptor = modulesStructure.getModuleDescriptor(mainModuleLib)
-            val friendModules = mapOf(mainModuleLib.uniqueName to modulesStructure.klibs.friends.map { it.uniqueName })
-
-            return getIrModuleInfoForKlib(
-                moduleDescriptor = moduleDescriptor,
-                klibs = modulesStructure.klibs,
-                friendModules = friendModules,
-                filesToLoad = filesToLoad,
-                configuration = configuration,
-                symbolTable = symbolTable,
-                messageCollector = messageLogger,
-                loadFunctionInterfacesIntoStdlib = loadFunctionInterfacesIntoStdlib,
-            ) { modulesStructure.getModuleDescriptor(it) }
-        }
-    }
+    return getIrModuleInfoForKlib(
+        klibs = modulesStructure.klibs,
+        friendModules = friendModules,
+        configuration = configuration,
+        symbolTable = symbolTable,
+    ) { modulesStructure.getModuleDescriptor(it) }
 }
 
-@OptIn(ObsoleteDescriptorBasedAPI::class)
 fun loadIrForSingleModule(
     modulesStructure: ModulesStructure,
     irFactory: IrFactory,
 ): IrModuleInfo {
-    val mainModule = modulesStructure.mainModule
     val configuration = modulesStructure.compilerConfiguration
-    val messageLogger = configuration.messageCollector
 
-    val signaturer = IdSignatureDescriptor(JsManglerDesc)
-    val symbolTable = SymbolTable(signaturer, irFactory)
-
-    check(mainModule is MainModule.Klib)
+    val symbolTable = SymbolTable(signaturer = null, irFactory)
 
     val mainModuleLib = modulesStructure.klibs.included
-        ?: error("No module with ${mainModule.libPath} found")
-    val moduleDescriptor = modulesStructure.getModuleDescriptor(mainModuleLib)
-    val friendModules = mapOf(mainModuleLib.uniqueName to modulesStructure.klibs.friends.map { it.uniqueName })
-
-    val typeTranslator = TypeTranslatorImpl(symbolTable, configuration.languageVersionSettings, moduleDescriptor)
-    val irBuiltIns = IrBuiltInsOverDescriptors(moduleDescriptor.builtIns, typeTranslator, symbolTable)
+        ?: error("No module with ${modulesStructure.mainModulePath} found")
+    val friendModules = mapOf(mainModuleLib to modulesStructure.klibs.friends)
+    val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+        configuration.diagnosticsCollector,
+        configuration.languageVersionSettings,
+        configuration.parseTreeKind,
+    )
 
     val irLinker = JsIrLinker(
-        currentModule = null,
-        messageCollector = messageLogger,
-        builtIns = irBuiltIns,
+        configuration = configuration,
         symbolTable = symbolTable,
-        partialLinkageSupport = createPartialLinkageSupportForLinker(
-            partialLinkageConfig = configuration.partialLinkageConfig,
-            builtIns = irBuiltIns,
-            messageCollector = messageLogger
-        ),
+        irDiagnosticReporter = irDiagnosticReporter,
         friendModules = friendModules
     )
 
@@ -213,11 +125,10 @@ fun loadIrForSingleModule(
     var mainFragment: IrModuleFragment? = null
     val deserializedFragments = modulesStructure.klibs.all.map { klib ->
         val moduleDescriptor = modulesStructure.getModuleDescriptor(klib)
-        val fragment = if (klib == modulesStructure.klibs.included) {
-            irLinker.deserializeFullModule(moduleDescriptor, klib)
-        } else {
-            irLinker.deserializeHeadersWithInlineBodies(moduleDescriptor, klib)
-        }
+        val deserializationStrategy =
+            if (klib == modulesStructure.klibs.included) DeserializationStrategy.ALL else DeserializationStrategy.WITH_INLINE_BODIES
+
+        val fragment = irLinker.createAndRegisterModuleDeserializer(moduleDescriptor, klib, deserializationStrategy).moduleFragment
 
         if (klib == modulesStructure.klibs.included) {
             mainFragment = fragment
@@ -232,34 +143,34 @@ fun loadIrForSingleModule(
     check(mainFragment != null)
     check(stdlibFragment != null)
 
-    irBuiltIns.functionFactory = IrDescriptorBasedFunctionFactory(
-        irBuiltIns = irBuiltIns,
-        symbolTable = symbolTable,
-        typeTranslator = typeTranslator,
-        getPackageFragment = FunctionTypeInterfacePackages().makePackageAccessor(stdlibFragment),
-        referenceFunctionsWhenKFunctionAreReferenced = true
-    )
+    irLinker.finalizeInitialization()
 
-    irLinker.init(null)
-    ExternalDependenciesGenerator(symbolTable, listOf(irLinker)).generateUnboundSymbolsAsDependencies()
-    irLinker.postProcess(inOrAfterLinkageStep = true)
+    @OptIn(InternalSymbolFinderAPI::class)
+    val irBuiltIns = IrBuiltInsForLinker(irLinker, configuration.languageVersionSettings)
+
+    irLinker.drainDeserializationQueue()
+    irLinker.finalizeIrLinkage(irBuiltIns)
 
     val isStdlibCompilation = mainFragment == stdlibFragment
 
     val moduleDependencies = IrModuleDependencies(
-        all = deserializedFragments,
-        stdlib = stdlibFragment.takeIf { !isStdlibCompilation },
-        included = mainFragment,
+        allDependencies = deserializedFragments,
         fragmentNames = deserializedFragments.getUniqueNameForEachFragment(),
     )
 
-    //Hack - pre-load functional interfaces in case if IrLoader cut its count (KT-71039)
+    // Hack (KT-71039, restored after KT-78040) - pre-load functional interfaces in case if IrLoader cut its count
+    // `WasmAddFunctionSupertypeToSuspendFunctionLowering` of Kotlin/Wasm backend
+    // adds `Function<...>` supertypes to `SuspendFunction<...>` interfaces.
+    // Since these supertypes appear only at the lowering stage,
+    // after klib deserialization, the linker / Incremental
+    // Compilation never sees the `FunctionN`/`KFunctionN` builtins as used
+    // and therefore never loads or serializes them.
+    // Referencing `functionN(it)`/`kFunctionN(it)` here forces their definitions
+    // to be materialized up front.
     if (isStdlibCompilation) {
         repeat(25) {
             irBuiltIns.functionN(it)
-            irBuiltIns.suspendFunctionN(it)
             irBuiltIns.kFunctionN(it)
-            irBuiltIns.kSuspendFunctionN(it)
         }
     }
 
@@ -274,30 +185,23 @@ fun loadIrForSingleModule(
 }
 
 @OptIn(ObsoleteDescriptorBasedAPI::class)
-fun getIrModuleInfoForKlib(
-    moduleDescriptor: ModuleDescriptor,
+private fun getIrModuleInfoForKlib(
     klibs: LoadedKlibs,
-    friendModules: Map<String, List<String>>,
-    filesToLoad: Set<String>?,
+    friendModules: Map<KotlinLibrary, Collection<KotlinLibrary>>,
     configuration: CompilerConfiguration,
     symbolTable: SymbolTable,
-    messageCollector: MessageCollector,
-    loadFunctionInterfacesIntoStdlib: Boolean,
     mapping: (KotlinLibrary) -> ModuleDescriptor,
 ): IrModuleInfo {
-    val typeTranslator = TypeTranslatorImpl(symbolTable, configuration.languageVersionSettings, moduleDescriptor)
-    val irBuiltIns = IrBuiltInsOverDescriptors(moduleDescriptor.builtIns, typeTranslator, symbolTable)
+    val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+        configuration.diagnosticsCollector,
+        configuration.languageVersionSettings,
+        configuration.parseTreeKind,
+    )
 
     val irLinker = JsIrLinker(
-        currentModule = null,
-        messageCollector = messageCollector,
-        builtIns = irBuiltIns,
+        configuration = configuration,
         symbolTable = symbolTable,
-        partialLinkageSupport = createPartialLinkageSupportForLinker(
-            partialLinkageConfig = configuration.partialLinkageConfig,
-            builtIns = irBuiltIns,
-            messageCollector = messageCollector,
-        ),
+        irDiagnosticReporter = irDiagnosticReporter,
         friendModules = friendModules
     )
 
@@ -305,149 +209,26 @@ fun getIrModuleInfoForKlib(
     val moduleDependencies: IrModuleDependencies = deserializeDependencies(
         klibs = klibs,
         irLinker = irLinker,
-        filesToLoad = filesToLoad,
+        filesToLoad = configuration[JSConfigurationKeys.IC_FILES_TO_LOAD],
         mapping = mapping
     )
-    irBuiltIns.functionFactory = IrDescriptorBasedFunctionFactory(
-        irBuiltIns,
-        symbolTable,
-        typeTranslator,
-        loadFunctionInterfacesIntoStdlib.ifTrue {
-            moduleDependencies.stdlib?.let { stdlibModule -> FunctionTypeInterfacePackages().makePackageAccessor(stdlibModule) }
-        },
-        true
-    )
 
-    irLinker.init(null)
-    ExternalDependenciesGenerator(symbolTable, listOf(irLinker)).generateUnboundSymbolsAsDependencies()
-    irLinker.postProcess(inOrAfterLinkageStep = true)
+    irLinker.finalizeInitialization()
+
+    @OptIn(InternalSymbolFinderAPI::class)
+    val irBuiltIns = IrBuiltInsForLinker(irLinker, configuration.languageVersionSettings)
+
+    irLinker.drainDeserializationQueue()
+    irLinker.finalizeIrLinkage(irBuiltIns)
 
     return IrModuleInfo(
-        module = moduleDependencies.included!!,
+        module = moduleDependencies.allDependencies.single { it.kotlinLibrary == klibs.included },
         dependencies = moduleDependencies,
         bultins = irBuiltIns,
         symbolTable = symbolTable,
         deserializer = irLinker,
     )
 }
-
-@OptIn(ObsoleteDescriptorBasedAPI::class)
-fun getIrModuleInfoForSourceFiles(
-    psi2IrContext: GeneratorContext,
-    project: Project,
-    configuration: CompilerConfiguration,
-    files: List<KtFile>,
-    klibs: LoadedKlibs,
-    friendModules: Map<String, List<String>>,
-    symbolTable: SymbolTable,
-    messageCollector: MessageCollector,
-    loadFunctionInterfacesIntoStdlib: Boolean,
-    mapping: (KotlinLibrary) -> ModuleDescriptor
-): IrModuleInfo {
-    val irBuiltIns = psi2IrContext.irBuiltIns
-    val irLinker = JsIrLinker(
-        currentModule = psi2IrContext.moduleDescriptor,
-        messageCollector = messageCollector,
-        builtIns = irBuiltIns,
-        symbolTable = symbolTable,
-        partialLinkageSupport = createPartialLinkageSupportForLinker(
-            partialLinkageConfig = configuration.partialLinkageConfig,
-            builtIns = irBuiltIns,
-            messageCollector = messageCollector,
-        ),
-        friendModules = friendModules,
-    )
-
-    // Deserialize module fragments preserving the order of libraries in `klibs.all`.
-    val moduleDependencies: IrModuleDependencies = deserializeDependencies(
-        klibs = klibs,
-        irLinker = irLinker,
-        filesToLoad = null,
-        mapping = mapping
-    )
-    (irBuiltIns as IrBuiltInsOverDescriptors).functionFactory =
-        IrDescriptorBasedFunctionFactory(
-            irBuiltIns,
-            symbolTable,
-            psi2IrContext.typeTranslator,
-            loadFunctionInterfacesIntoStdlib.ifTrue {
-                moduleDependencies.stdlib?.let { stdlibModule -> FunctionTypeInterfacePackages().makePackageAccessor(stdlibModule) }
-            },
-            true
-        )
-
-    val (moduleFragment, _) = psi2IrContext.generateModuleFragmentWithPlugins(project, files, irLinker, messageCollector)
-
-    if (configuration.getBoolean(JSConfigurationKeys.FAKE_OVERRIDE_VALIDATOR)) {
-        val fakeOverrideChecker = FakeOverrideChecker(JsManglerIr, JsManglerDesc)
-        irLinker.modules.forEach { fakeOverrideChecker.check(it) }
-    }
-
-    return IrModuleInfo(
-        module = moduleFragment,
-        dependencies = moduleDependencies,
-        bultins = irBuiltIns,
-        symbolTable = symbolTable,
-        deserializer = irLinker,
-    )
-}
-
-private fun preparePsi2Ir(
-    modulesStructure: ModulesStructure,
-    symbolTable: SymbolTable,
-    partialLinkageEnabled: Boolean
-): GeneratorContext {
-    val analysisResult = modulesStructure.jsFrontEndResult
-    val psi2Ir = Psi2IrTranslator(
-        modulesStructure.compilerConfiguration.languageVersionSettings,
-        Psi2IrConfiguration(ignoreErrors = false, partialLinkageEnabled),
-        modulesStructure.compilerConfiguration::checkNoUnboundSymbols
-    )
-    return psi2Ir.createGeneratorContext(
-        analysisResult.moduleDescriptor,
-        analysisResult.bindingContext,
-        modulesStructure.compilerConfiguration,
-        symbolTable
-    )
-}
-
-fun GeneratorContext.generateModuleFragmentWithPlugins(
-    project: Project,
-    files: List<KtFile>,
-    irLinker: IrDeserializer,
-    messageCollector: MessageCollector,
-    stubGenerator: DeclarationStubGenerator? = null
-): Pair<IrModuleFragment, IrPluginContext> {
-    val psi2Ir = Psi2IrTranslator(languageVersionSettings, configuration, messageCollector::checkNoUnboundSymbols)
-
-    // plugin context should be instantiated before postprocessing steps
-    val pluginContext = IrPluginContextImpl(
-        moduleDescriptor,
-        bindingContext,
-        languageVersionSettings,
-        symbolTable,
-        typeTranslator,
-        irBuiltIns,
-        linker = irLinker,
-        messageCollector = messageCollector,
-    )
-    for (extension in compilerConfiguration.getCompilerExtensions(IrGenerationExtension)) {
-        psi2Ir.addPostprocessingStep { module ->
-            val old = stubGenerator?.unboundSymbolGeneration
-            try {
-                stubGenerator?.unboundSymbolGeneration = true
-                extension.generate(module, pluginContext)
-            } finally {
-                stubGenerator?.unboundSymbolGeneration = old!!
-            }
-        }
-    }
-
-    return psi2Ir.generateModuleFragment(this, files, listOf(stubGenerator ?: irLinker)) to pluginContext
-}
-
-private fun createBuiltIns(storageManager: StorageManager) = object : KotlinBuiltIns(storageManager) {}
-val JsFactories = KlibMetadataFactories(::createBuiltIns, DynamicTypeDeserializer)
 
 private const val FILE_FINGERPRINTS_SEPARATOR = " "
 
@@ -464,7 +245,7 @@ fun serializeModuleIntoKlib(
     configuration: CompilerConfiguration,
     diagnosticReporter: IrDiagnosticReporter,
     metadataSerializer: KlibSingleFileMetadataSerializer<*>,
-    klibPath: String,
+    klibPath: Path,
     moduleFragment: IrModuleFragment,
     irBuiltIns: IrBuiltIns,
     cleanFiles: List<KotlinFileSerializedData>,
@@ -474,9 +255,7 @@ fun serializeModuleIntoKlib(
     wasmTarget: WasmTarget? = null,
     performanceManager: PerformanceManager? = null
 ) {
-    val moduleJsExportNames = moduleFragment.collectJsExportNames()
-    val incrementalResultsConsumer = configuration.get(JSConfigurationKeys.INCREMENTAL_RESULTS_CONSUMER)
-    val empty = ByteArray(0)
+    val incrementalResultsConsumer = configuration.incrementalResultsConsumer
     val serializerOutput = performanceManager.tryMeasurePhaseTime(PhaseType.IrSerialization) {
         serializeModuleIntoKlib(
             moduleName = moduleFragment.name.asString(),
@@ -490,56 +269,32 @@ fun serializeModuleIntoKlib(
                     settings = IrSerializationSettings(configuration),
                     irDiagnosticReporter,
                     irBuiltIns,
-                ) { JsIrFileMetadata(moduleJsExportNames[it]?.values?.toSmartList() ?: emptyList()) }
+                )
             },
             metadataSerializer = metadataSerializer,
-            platformKlibCheckers = listOfNotNull(
-                { irDiagnosticReporter: IrDiagnosticReporter ->
-                    val cleanFilesIrData = cleanFiles.map { it.irData ?: error("Metadata-only KLIBs are not supported in Kotlin/JS") }
-                    JsKlibCheckers.makeChecker(
-                        irDiagnosticReporter,
-                        configuration,
-                        doCheckCalls = true,
-                        doModuleLevelChecks = true,
-                        cleanFilesIrData,
-                        moduleJsExportNames,
-                    )
-                }.takeIf {
-                    builtInsPlatform == BuiltInsPlatform.JS
-                            && !configuration.useFir // In K2, these checkers are being run within WebFir2IrPipelinePhase
-                },
-                { irDiagnosticReporter: IrDiagnosticReporter ->
-                    val cleanFilesIrData = cleanFiles.map { it.irData ?: error("Metadata-only KLIBs are not supported in Kotlin/Wasm") }
-                    WasmKlibCheckers.makeChecker(
-                        irDiagnosticReporter,
-                        configuration,
-                        cleanFilesIrData,
-                        moduleFragment.collectAllExportNames(),
-                    )
-                }.takeIf { builtInsPlatform == BuiltInsPlatform.WASM }
-            ),
             processCompiledFileData = incrementalResultsConsumer?.let { icConsumer ->
-                { ioFile, compiledFile ->
-                    icConsumer.processPackagePart(ioFile, compiledFile.metadata, empty, empty)
-                    with(compiledFile.irData!!) {
-                        icConsumer.processIrFile(
-                            ioFile,
-                            fileData,
-                            types,
-                            signatures,
-                            strings,
-                            declarations,
-                            bodies,
-                            fqName.toByteArray(),
-                            fileMetadata,
-                            debugInfo,
-                            fileEntries,
-                        )
-                    }
+                fun SerializedIrFile.processIrFile(ioFile: File, process: ProcessFun) {
+                    process(
+                        ioFile,
+                        fileData,
+                        types,
+                        signatures,
+                        strings,
+                        declarations,
+                        bodies,
+                        fqName.toByteArray(),
+                        debugInfo,
+                        fileEntries,
+                    )
                 }
-            },
-            processKlibHeader = {
-                incrementalResultsConsumer?.processHeader(it)
+
+                { ioFile, compiledFile, inlineIds ->
+                    icConsumer.processPackagePart(ioFile, compiledFile.metadata)
+                    compiledFile.irData!!.processIrFile(ioFile, icConsumer::processIrFile)
+                    compiledFile.irInlineData?.processIrFile(ioFile, icConsumer::processIrInlineFile)
+                    icConsumer.processIrInlineIds(ioFile, inlineIds)
+                    compiledFile.signatureIndex?.let { icConsumer.processSignatureIndex(ioFile, it) }
+                }
             },
         )
     }
@@ -548,7 +303,7 @@ fun serializeModuleIntoKlib(
     val versions = KotlinLibraryVersioning(
         compilerVersion = KotlinCompilerVersion.VERSION,
         abiVersion = configuration.klibAbiVersionForManifest(),
-        metadataVersion = configuration.klibMetadataVersionOrDefault()
+        metadataVersion = configuration.metadataVersion()
     )
 
     val properties = Properties().also { p ->
@@ -561,6 +316,7 @@ fun serializeModuleIntoKlib(
         p.setProperty(KLIB_PROPERTY_SERIALIZED_KLIB_FINGERPRINT, SerializedKlibFingerprint(fingerprints).klibFingerprint.toString())
 
         addLanguageFeaturesToManifest(p, configuration.languageVersionSettings)
+        addMetadataFlagsToManifest(p, configuration.languageVersionSettings)
     }
 
     performanceManager.tryMeasurePhaseTime(PhaseType.KlibWriting) {
@@ -578,72 +334,17 @@ fun serializeModuleIntoKlib(
                 )
                 customProperties { this += properties }
             }
-            includeMetadata(serializerOutput.serializedMetadata ?: error("expected serialized metadata"))
+            includeMetadata(serializerOutput.serializedMetadata)
             includeIr(fullSerializedIr)
         }.writeTo(klibPath)
     }
 }
 
-const val KLIB_PROPERTY_JS_OUTPUT_NAME = "jsOutputName"
 const val KLIB_PROPERTY_SERIALIZED_IR_FILE_FINGERPRINTS = "serializedIrFileFingerprints"
 const val KLIB_PROPERTY_SERIALIZED_KLIB_FINGERPRINT = "serializedKlibFingerprint"
-
-fun <SourceFile> shouldGoToNextIcRound(
-    compilerConfiguration: CompilerConfiguration,
-    createMetadataSerializer: () -> KlibSingleFileMetadataSerializer<SourceFile>,
-): Boolean {
-    val nextRoundChecker = compilerConfiguration.get(JSConfigurationKeys.INCREMENTAL_NEXT_ROUND_CHECKER) ?: return false
-    createMetadataSerializer().run {
-        forEachFile { _, sourceFile, ktSourceFile, _ ->
-            val protoBuf = serializeSingleFileMetadata(sourceFile)
-            // to minimize the number of IC rounds, we should inspect all proto for changes first,
-            // then go to the next round if needed, with all new dirty files
-            nextRoundChecker.checkProtoChanges(ktSourceFile!!.toIoFileOrNull()!!, protoBuf.toByteArray())
-        }
-    }
-    return nextRoundChecker.shouldGoToNextRound()
-}
 
 private fun List<IrModuleFragment>.getUniqueNameForEachFragment(): Map<IrModuleFragment, String> {
     return this.mapNotNull { moduleFragment ->
         moduleFragment.kotlinLibrary?.jsOutputName?.let { moduleFragment to it }
     }.toMap()
 }
-
-fun IncrementalDataProvider.getSerializedData(newSources: List<KtSourceFile>): List<KotlinFileSerializedData> {
-    val nonCompiledSources = newSources.associateBy { it.toIoFileOrNull()!! }
-    val compiledIrFiles = serializedIrFiles
-    val compiledMetaFiles = compiledPackageParts
-
-    assert(compiledIrFiles.size == compiledMetaFiles.size)
-
-    val storage = mutableListOf<KotlinFileSerializedData>()
-
-    for (f in compiledIrFiles.keys) {
-        if (f in nonCompiledSources) continue
-
-        val irData = compiledIrFiles[f] ?: error("No Ir Data found for file $f")
-        val metaFile = compiledMetaFiles[f] ?: error("No Meta Data found for file $f")
-        val irFile = with(irData) {
-            SerializedIrFile(
-                fileData,
-                String(fqn),
-                f.path.replace('\\', '/'),
-                types,
-                signatures,
-                strings,
-                bodies,
-                declarations,
-                debugInfo,
-                fileMetadata,
-                fileEntries,
-            )
-        }
-        storage.add(KotlinFileSerializedData(metaFile.metadata, irFile))
-    }
-    return storage
-}
-
-@JvmName("getSerializedDataByPsiFiles")
-fun IncrementalDataProvider.getSerializedData(newSources: List<KtFile>): List<KotlinFileSerializedData> =
-    getSerializedData(newSources.map(::KtPsiSourceFile))

@@ -11,7 +11,6 @@ import org.gradle.api.logging.LogLevel
 import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.plugin.mpp.KmpIsolatedProjectsSupportDeprecated as KmpIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.util.isTeamCityRun
 import java.io.PrintWriter
 import java.nio.file.attribute.PosixFilePermission
@@ -214,25 +213,14 @@ fun GradleProject.addPropertyToGradleProperties(
 internal fun TestProject.addArchivesBaseNameCompat(
     archivesBaseName: String,
 ) {
-    if (gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_8_5)) {
-        buildGradle.appendText(
-            """
-            |
-            |base {
-            |    archivesName = '$archivesBaseName'
-            |}
-            """.trimMargin()
-        )
-    } else {
-        buildGradle.appendText(
-            """
-            |
-            |base {
-            |    archivesBaseName = '$archivesBaseName'
-            |}
-            """.trimMargin()
-        )
-    }
+    buildGradle.appendText(
+        """
+        |
+        |base {
+        |    archivesName = '$archivesBaseName'
+        |}
+        """.trimMargin()
+    )
 }
 
 /**
@@ -265,17 +253,6 @@ internal fun TestProject.enablePassedTestLogging(level: LogLevel = DEFAULT_LOG_L
     }
 }
 
-internal val TestProject.kmpIsolatedProjectsSupportEnabled: Boolean
-    get() {
-        val mode = buildOptions.kmpIsolatedProjectsSupport
-        @Suppress("DEPRECATION")
-        return when (mode) {
-            KmpIsolatedProjectsSupport.ENABLE -> true
-            KmpIsolatedProjectsSupport.DISABLE -> false
-            KmpIsolatedProjectsSupport.AUTO, null -> buildOptions.isolatedProjects.toBooleanFlag(gradleVersion)
-        }
-    }
-
 val Throwable.fullMessage
     get(): String = java.io.StringWriter().use {
         PrintWriter(it).use {
@@ -283,12 +260,6 @@ val Throwable.fullMessage
         }
         it
     }.toString()
-
-/**
- * @return `true` if 'withJava()' method should not produce a configuration error.
- */
-internal val TestProject.isWithJavaSupported: Boolean
-    get() = gradleVersion < GradleVersion.version(TestVersions.Gradle.G_8_7)
 
 /**
  * Returns a list of subprojects for the [TestProject], explicitly specified by their names.

@@ -1,5 +1,5 @@
 // LATEST_LV_DIFFERENCE
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // MODULE: m1-common
 // FILE: common.kt
 
@@ -13,7 +13,7 @@ expect open class Foo<R> : Base<R>
 // FILE: jvm.kt
 
 actual open class Foo<R>() : Base<R>() {
-    fun <T> foo(t: T) {}
+    <!ACCIDENTAL_OVERRIDE!>fun <T> foo(t: T)<!> {}
 }
 
 /* GENERATED_FIR_TAGS: actual, classDeclaration, expect, functionDeclaration, nullableType, primaryConstructor,

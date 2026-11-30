@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +NoDeprecationOnDeprecatedEnumEntries
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-37975
 
 @Deprecated("")

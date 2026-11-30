@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// SKIP_TXT
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: JavaClass.java
 public class JavaClass extends ContainerType<Container<JavaClass.Nested>> {
     public static class Nested extends Container<String> {}

@@ -1,13 +1,13 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun baz(s: String?, u: String?): String {
     val t = when(s) {
         is String -> {
-            if (u == null) return <!DEBUG_INFO_SMARTCAST!>s<!>
-            <!DEBUG_INFO_SMARTCAST!>u<!>
+            if (u == null) return s
+            u
         }
         else -> {
             if (u == null) return ""
-            <!DEBUG_INFO_SMARTCAST!>u<!>
+            u
         }
     }
     return t

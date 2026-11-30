@@ -1,5 +1,5 @@
 KtNameReferenceExpression(101,104): 'obj'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null

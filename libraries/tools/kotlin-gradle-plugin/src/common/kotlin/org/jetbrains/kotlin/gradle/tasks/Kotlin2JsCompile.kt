@@ -20,6 +20,8 @@ import org.gradle.work.NormalizeLineEndings
 import org.gradle.workers.WorkerExecutor
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.copyK2JSCompilerArguments
 import org.jetbrains.kotlin.compilerRunner.ArgumentUtils
 import org.jetbrains.kotlin.compilerRunner.GradleCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment
@@ -33,6 +35,7 @@ import org.jetbrains.kotlin.gradle.logging.kotlinDebug
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.ContributeCompilerArgumentsContext
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.create
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportUnsupportedKotlinArchiveLibraries
 import org.jetbrains.kotlin.gradle.report.BuildReportMode
 import org.jetbrains.kotlin.gradle.targets.js.internal.LibraryFilterCachingService
 import org.jetbrains.kotlin.gradle.targets.js.internal.UsesLibraryFilterCachingService
@@ -97,8 +100,6 @@ abstract class Kotlin2JsCompile @Inject constructor(
     val outputFileProperty: Property<File>
         get() = _outputFileProperty
 
-    override val produceUnpackagedKlib: Property<Boolean> = objectFactory.property(Boolean::class.java).value(true).chainedDisallowChanges()
-
     override val klibOutput: Provider<File>
         get() = destinationDirectory.asFile
 
@@ -120,14 +121,6 @@ abstract class Kotlin2JsCompile @Inject constructor(
     @get:Internal
     internal var executionTimeFreeCompilerArgs: List<String>? = null
 
-    @get:Deprecated(
-        message = "Task.moduleName is not used in Kotlin/JS. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    @get:Optional
-    @get:Input
-    abstract override val moduleName: Property<String>
-
     @get:Internal
     internal abstract val mainCompilationModuleName: Property<String>
 
@@ -137,12 +130,8 @@ abstract class Kotlin2JsCompile @Inject constructor(
     @get:Nested
     override val multiplatformStructure: K2MultiplatformStructure = objectFactory.newInstance()
 
-    @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated("KTIJ-25227: Necessary override for IDEs < 2023.2", level = DeprecationLevel.ERROR)
-    override fun setupCompilerArgs(args: K2JSCompilerArguments, defaultsOnly: Boolean, ignoreClasspathResolutionErrors: Boolean) {
-        @Suppress("DEPRECATION_ERROR")
-        super.setupCompilerArgs(args, defaultsOnly, ignoreClasspathResolutionErrors)
-    }
+    @get:Internal
+    internal abstract val getIsWasmPlatform: Property<Boolean>
 
     /**
      * In some cases, test compilations may have both main compilation outputs as directory and klib.
@@ -181,6 +170,7 @@ abstract class Kotlin2JsCompile @Inject constructor(
             }
 
             explicitApiMode.orNull?.run { args.explicitApi = toCompilerValue() }
+            returnValueCheckerMode.orNull?.run { args.returnValueChecker = toCompilerValue() }
 
             // Overriding freeArgs from compilerOptions with enhanced one + additional one set on execution phase
             // containing additional arguments based on the js compilation configuration
@@ -194,7 +184,7 @@ abstract class Kotlin2JsCompile @Inject constructor(
                 listOfNotNull(
                     pluginClasspath, kotlinPluginData?.orNull?.classpath
                 ).reduce(FileCollection::plus).toPathsArray()
-            }
+            } ?: emptyArray()
         }
 
         dependencyClasspath { args ->
@@ -202,6 +192,7 @@ abstract class Kotlin2JsCompile @Inject constructor(
 
             args.libraries = runSafe {
                 libraries
+                    .apply { reportUnsupportedKotlinArchiveLibraries(this@Kotlin2JsCompile) }
                     .filter { libraryFilter(it) }
                     .filterMainCompilationKlibArtifact()
                     .map { it.absolutePath }
@@ -212,8 +203,8 @@ abstract class Kotlin2JsCompile @Inject constructor(
         }
 
         sources { args ->
-            if (!args.sourceMapPrefix.isNullOrEmpty()) {
-                args.sourceMapBaseDirs = sourceMapBaseDir.get().asFile.absolutePath
+            if (args.sourceMap && (!args.sourceMapPrefix.isNullOrEmpty() || sourceMapBaseDir.isPresent)) {
+                args.sourceMapBaseDirs = sourceMapBaseDir.orElse(projectDirectory).getFile().absolutePath
             }
 
             if (multiPlatformEnabled.get()) {
@@ -248,10 +239,10 @@ abstract class Kotlin2JsCompile @Inject constructor(
         .from(friendPaths)
         .filter { libraryFilter(it) }
 
+    private val projectDirectory: Directory = project.layout.projectDirectory
+
     @get:Internal
-    internal val sourceMapBaseDir: Property<Directory> = objectFactory
-        .directoryProperty()
-        .value(project.layout.projectDirectory)
+    internal abstract val sourceMapBaseDir: DirectoryProperty
 
     private val File.asLibraryFilterCacheKey: LibraryFilterCachingService.LibraryFilterCacheKey
         get() = LibraryFilterCachingService.LibraryFilterCacheKey(
@@ -279,6 +270,7 @@ abstract class Kotlin2JsCompile @Inject constructor(
     }
 
     @get:Classpath
+    @get:NormalizeLineEndings
     @get:Incremental
     internal val packedLibraries by lazy {
         libraries.filter { !it.isDirectory }
@@ -299,7 +291,7 @@ abstract class Kotlin2JsCompile @Inject constructor(
 
     protected open fun contributeAdditionalCompilerArguments(context: ContributeCompilerArgumentsContext<K2JSCompilerArguments>) {
         context.primitive { args ->
-            args.irProduceKlibDir = true
+            args.nopack = true
         }
     }
 
@@ -323,6 +315,7 @@ abstract class Kotlin2JsCompile @Inject constructor(
         logger.debug("Calling compiler")
 
         val dependencies = libraries
+            .apply { reportUnsupportedKotlinArchiveLibraries(this@Kotlin2JsCompile) }
             .filter { libraryFilter(it) }
             .filterMainCompilationKlibArtifact()
             .map { it.normalize().absolutePath }
@@ -363,15 +356,27 @@ abstract class Kotlin2JsCompile @Inject constructor(
             defaultCompilerClasspath, gradleMessageCollector, outputItemCollector,
             outputFiles = allOutputFiles(),
             reportingSettings = reportingSettings(),
+            icEventReport = icEventReport.get(),
             incrementalCompilationEnvironment = icEnv,
-            compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get()
+            compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
+            toolingDiagnosticsContext = toolingDiagnosticsContext,
+            toolingDiagnosticsCollector = toolingDiagnosticsCollector,
         )
         processArgsBeforeCompile(args)
-        compilerRunner.runJsCompilerAsync(
-            args,
-            environment,
-            taskOutputsBackup
-        )
+        if (getIsWasmPlatform.getOrElse(false)) {
+            val wasmArgs = copyK2JSCompilerArguments(args, KotlinWasmCompilerArguments())
+            compilerRunner.runWasmCompilerAsync(
+                wasmArgs,
+                environment,
+                taskOutputsBackup
+            )
+        } else {
+            compilerRunner.runJsCompilerAsync(
+                args,
+                environment,
+                taskOutputsBackup
+            )
+        }
         compilerRunner.errorsFiles?.let { gradleMessageCollector.flush(it) }
 
     }

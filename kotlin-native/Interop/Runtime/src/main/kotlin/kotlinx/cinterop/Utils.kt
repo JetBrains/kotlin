@@ -3,10 +3,12 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("INVISIBLE_REFERENCE")
 package kotlinx.cinterop
 
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
+import kotlin.internal.UsedFromCompilerGeneratedCode
 
 @ExperimentalForeignApi
 public interface NativePlacement {
@@ -110,12 +112,12 @@ public class Arena(parent: NativeFreeablePlacement = nativeHeap) : ArenaBase(par
  */
 @ExperimentalForeignApi
 public inline fun <reified T : CVariable> NativePlacement.alloc(): T =
-        @Suppress("DEPRECATION")
-        alloc(typeOf<T>()).reinterpret()
+        alloc(sizeOf<T>(), alignOf<T>()).reinterpret()
 
 @PublishedApi
-@Suppress("DEPRECATION")
+@Suppress("DEPRECATION_ERROR")
 @ExperimentalForeignApi
+@UsedFromCompilerGeneratedCode
 internal fun NativePlacement.alloc(type: CVariable.Type): NativePointed =
         alloc(type.size, type.align)
 
@@ -309,17 +311,17 @@ public fun <T : CVariable> CPointed.readValue(size: Long, align: Int): CValue<T>
     }
 }
 
-@Suppress("DEPRECATION")
+@Suppress("DEPRECATION_ERROR")
 @PublishedApi
 @ExperimentalForeignApi
+@UsedFromCompilerGeneratedCode
 internal fun <T : CVariable> CPointed.readValue(type: CVariable.Type): CValue<T> =
         readValue(type.size, type.align)
 
 // Note: can't be declared as property due to possible clash with a struct field.
 // TODO: find better name.
-@Suppress("DEPRECATION")
 @ExperimentalForeignApi
-public inline fun <reified T : CStructVar> T.readValue(): CValue<T> = this.readValue(typeOf<T>())
+public inline fun <reified T : CStructVar> T.readValue(): CValue<T> = this.readValue(sizeOf<T>(), alignOf<T>())
 
 @ExperimentalForeignApi
 public fun <T : CVariable> CValue<T>.write(location: NativePtr) {
@@ -346,6 +348,7 @@ public fun <T : CVariable> CValues<T>.getBytes(): ByteArray = memScoped {
 public inline fun <reified T : CStructVar, R> CValue<T>.useContents(block: T.() -> R): R {
     contract {
         callsInPlace(block, InvocationKind.EXACTLY_ONCE)
+        returnsResultOf(block)
     }
 
     return memScoped {
@@ -708,9 +711,10 @@ public class MemScope : ArenaBase() {
  */
 @ExperimentalForeignApi
 @OptIn(kotlin.contracts.ExperimentalContracts::class)
-public inline fun <R> memScoped(block: MemScope.()->R): R {
+public inline fun <R> memScoped(block: MemScope.() -> R): R {
     contract {
         callsInPlace(block, InvocationKind.EXACTLY_ONCE)
+        returnsResultOf(block)
     }
 
     val memScope = MemScope()

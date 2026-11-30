@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_EXPRESSION
 
 import kotlin.reflect.KProperty
@@ -27,8 +27,8 @@ class PropertyHolder {
     @Deprecated("text")
     var name = "String"
 
-    val valDelegate by <!DEPRECATION!>Delegate()<!>
-    var varDelegate by <!DEPRECATION, DEPRECATION!>Delegate()<!>
+    val valDelegate by <!DEPRECATION!>Delegate<!>()
+    var varDelegate by <!DEPRECATION, DEPRECATION!>Delegate<!>()
 
     // no deprecation caused by access to itself
     @Deprecated("text")

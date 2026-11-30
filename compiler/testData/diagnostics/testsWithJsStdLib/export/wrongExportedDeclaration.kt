@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // OPT_IN: kotlin.js.ExperimentalJsExport
 // RENDER_DIAGNOSTIC_ARGUMENTS
-// DIAGNOSTICS: -INLINE_CLASS_DEPRECATED
+// DIAGNOSTICS: -INLINE_CLASS_DEPRECATED -INLINE_CLASS_DEPRECATED_ERROR
 
 package foo
 
@@ -15,8 +15,18 @@ suspend fun suspendFun() { }
 val String.extensionProperty<!>
     get() = this.length
 
+<!WRONG_EXPORTED_DECLARATION("property with context parameters")!>@JsExport
+context(x: Int)
+val propertyWithContext<!>
+    get() = x
+
+<!WRONG_EXPORTED_DECLARATION("extension property")!>@JsExport
+context(x: Int)
+val String.extensionPropertyWithContext<!>
+    get() = this.length
+
 @JsExport
-annotation class <!WRONG_EXPORTED_DECLARATION("annotation class")!>AnnotationClass<!>
+annotation class AnnotationClass
 
 @JsExport
 interface SomeInterface
@@ -33,30 +43,39 @@ interface InterfaceWithCompanion {
 
 @JsExport
 interface InterfaceWithNamedCompanion {
-    companion <!NAMED_COMPANION_IN_EXPORTED_INTERFACE!>object Named<!> {
+    companion object Named {
         fun foo() = 42
     }
 }
 
 @JsExport
-interface OuterInterface {
-    class <!WRONG_EXPORTED_DECLARATION("nested class inside exported interface")!>Nested<!>
-}
+<!INLINE_VALUE_CLASS_WITHOUT_EXPLICIT_INLINE_WARNING!>value<!> class A(val a: Int)
 
 @JsExport
-value class <!WRONG_EXPORTED_DECLARATION("value class")!>A(val a: Int)<!>
+inline class B(val b: Int)
 
 @JsExport
-inline class <!WRONG_EXPORTED_DECLARATION("value class")!>B(val b: Int)<!>
-
-@JsExport
-<!INCOMPATIBLE_MODIFIERS("inline; value")!>inline<!> <!INCOMPATIBLE_MODIFIERS("value; inline")!>value<!> class <!WRONG_EXPORTED_DECLARATION("value class")!>C(val c: Int)<!>
+inline value class C(val c: Int)
 
 <!MULTIPLE_JS_EXPORT_DEFAULT_IN_ONE_FILE!>@JsExport.Default
-<!INCOMPATIBLE_MODIFIERS("value; inline")!>value<!> <!INCOMPATIBLE_MODIFIERS("inline; value")!>inline<!> class <!WRONG_EXPORTED_DECLARATION("value class")!>D(val d: Int)<!><!>
+value inline class D(val d: Int)<!>
 
 @JsExport
 external interface ExternalInterface
+
+@JsExport
+external interface ExternalInterfaceWithCompanion {
+    companion <!WRONG_EXPORTED_DECLARATION("external companion object")!>object<!> {
+        fun foo(): String
+    }
+}
+
+@JsExport
+sealed external interface SealedExternalInterfaceWithCompanion {
+    companion <!WRONG_EXPORTED_DECLARATION("external companion object")!>object<!> {
+        val left: SealedExternalInterfaceWithCompanion
+    }
+}
 
 <!MULTIPLE_JS_EXPORT_DEFAULT_IN_ONE_FILE!>@JsExport.Default
 external interface DefaultExternalInterface<!>
@@ -83,14 +102,14 @@ external fun baz(): String<!>
 external var qux: String<!>
 
 external var quux: String
-    <!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET("getter; class, property, function, file")!>@JsExport<!>
+    <!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET("getter; class, property, function, file, typealias")!>@JsExport<!>
     get() = definedExternally
-    <!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET("setter; class, property, function, file")!>@JsExport<!>
+    <!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET("setter; class, property, function, file, typealias")!>@JsExport<!>
     set(v) = definedExternally
 
-<!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET("getter; get; class, property, function, file")!>@get:JsExport<!>
-<!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET("setter; set; class, property, function, file")!>@set:JsExport<!>
+<!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET("getter; get; class, property, function, file, typealias")!>@get:JsExport<!>
+<!NESTED_JS_EXPORT, WRONG_ANNOTATION_TARGET_WITH_USE_SITE_TARGET("setter; set; class, property, function, file, typealias")!>@set:JsExport<!>
 external var quuux: String
 
-<!WRONG_EXPORTED_DECLARATION("typealias")!><!WRONG_ANNOTATION_TARGET("typealias; class, property, function, file")!>@JsExport<!>
-<!WRONG_MODIFIER_TARGET("external; typealias")!>external<!> typealias ExternalTypeAlias = String<!>
+@JsExport
+<!WRONG_MODIFIER_TARGET("external; typealias")!>external<!> typealias ExternalTypeAlias = String

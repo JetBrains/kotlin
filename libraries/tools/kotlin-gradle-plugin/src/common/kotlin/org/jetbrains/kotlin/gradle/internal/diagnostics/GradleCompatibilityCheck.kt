@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnosticOncePerBui
 
 
 internal object GradleCompatibilityCheck {
-    internal const val minSupportedGradleVersionString = "7.6.3"
+    internal const val minSupportedGradleVersionString = "8.14"
 
     private val minSupportedGradleVersion = GradleVersion.version(minSupportedGradleVersionString)
 
@@ -21,7 +21,7 @@ internal object GradleCompatibilityCheck {
         gradleVersionProvider: CurrentGradleVersionProvider = DefaultCurrentGradleVersionProvider
     ) {
         val currentVersion = gradleVersionProvider.get()
-        if (gradleVersionProvider.get() < minSupportedGradleVersion) {
+        if (currentVersion < minSupportedGradleVersion) {
             val diagnostic = KotlinToolingDiagnostics.IncompatibleGradleVersionTooLowFatalError(
                 currentVersion,
                 minSupportedGradleVersion,

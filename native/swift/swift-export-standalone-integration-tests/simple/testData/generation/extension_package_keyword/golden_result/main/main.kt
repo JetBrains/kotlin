@@ -2,9 +2,9 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("org_nonisolated_kotlin_internal_foo")
-public fun org_nonisolated_kotlin_internal_foo(): Unit {
+public fun org_nonisolated_kotlin_internal_foo(): Boolean {
     org.nonisolated.kotlin.`internal`.foo()
+    return true
 }

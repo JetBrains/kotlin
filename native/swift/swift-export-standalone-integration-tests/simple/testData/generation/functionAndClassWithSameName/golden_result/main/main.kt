@@ -5,11 +5,12 @@
 @file:kotlin.native.internal.objc.BindClassToObjCName(ClassWithFactoryWithoutParameters::class, "4main33ClassWithFactoryWithoutParametersC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(ObjectWithFactory::class, "4main17ObjectWithFactoryC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(UtcOffset::class, "4main9UtcOffsetC")
-@file:kotlin.native.internal.objc.BindClassToObjCName(InterfaceWithFactory::class, "_InterfaceWithFactory")
+@file:kotlin.native.internal.objc.BindClassToObjCName(CompletableJob::class, "_main_CompletableJob")
+@file:kotlin.native.internal.objc.BindClassToObjCName(InterfaceWithFactory::class, "_main_InterfaceWithFactory")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Job::class, "_main_Job")
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("ClassWithFactoryWithoutParameters_value_get")
 public fun ClassWithFactoryWithoutParameters_value_get(self: kotlin.native.internal.NativePtr): Int {
@@ -37,10 +38,11 @@ public fun __root___ClassWithFactoryWithoutParameters_init_allocate(): kotlin.na
 }
 
 @ExportedBridge("__root___ClassWithFactoryWithoutParameters_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__")
-public fun __root___ClassWithFactoryWithoutParameters_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(__kt: kotlin.native.internal.NativePtr, value: Int): Unit {
+public fun __root___ClassWithFactoryWithoutParameters_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(__kt: kotlin.native.internal.NativePtr, value: Int): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __value = value
     kotlin.native.internal.initInstance(____kt, ClassWithFactoryWithoutParameters(__value))
+    return true
 }
 
 @ExportedBridge("__root___EnumWithFactory__TypesOfArguments__Swift_Int32__")
@@ -48,6 +50,13 @@ public fun __root___EnumWithFactory__TypesOfArguments__Swift_Int32__(x: Int): ko
     val __x = x
     val _result = EnumWithFactory(__x)
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___EnumWithFactory_ordinal")
+public fun __root___EnumWithFactory_ordinal(self: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as EnumWithFactory
+    val _result = __self.ordinal
+    return _result
 }
 
 @ExportedBridge("__root___FlattenedPackageClass__TypesOfArguments__Swift_Float__")
@@ -67,6 +76,19 @@ public fun __root___InterfaceWithFactory(): kotlin.native.internal.NativePtr {
 public fun __root___InterfaceWithFactory__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__(arg: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __arg = kotlin.native.internal.ref.dereferenceExternalRCRef(arg) as kotlin.Any
     val _result = InterfaceWithFactory(__arg)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___Job__TypesOfArguments__Swift_Optional_anyU20main_Job___")
+public fun __root___Job__TypesOfArguments__Swift_Optional_anyU20main_Job___(parent: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __parent = if (parent == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(parent) as Job
+    val _result = Job(__parent)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___Job")
+public fun __root___Job(): kotlin.native.internal.NativePtr {
+    val _result = Job()
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
@@ -96,9 +118,10 @@ public fun __root___UtcOffset_init_allocate(): kotlin.native.internal.NativePtr 
 }
 
 @ExportedBridge("__root___UtcOffset_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun __root___UtcOffset_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun __root___UtcOffset_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, UtcOffset())
+    return true
 }
 
 @ExportedBridge("test_factory_ClassWithFactoryInAPackage__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__")
@@ -115,9 +138,10 @@ public fun test_factory_ClassWithFactoryInAPackage_init_allocate(): kotlin.nativ
 }
 
 @ExportedBridge("test_factory_ClassWithFactoryInAPackage_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun test_factory_ClassWithFactoryInAPackage_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun test_factory_ClassWithFactoryInAPackage_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, test.factory.ClassWithFactoryInAPackage())
+    return true
 }
 
 @ExportedBridge("test_factory_Nested")
@@ -149,9 +173,10 @@ public fun test_factory_Outer_Nested_init_allocate(): kotlin.native.internal.Nat
 }
 
 @ExportedBridge("test_factory_Outer_Nested_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun test_factory_Outer_Nested_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun test_factory_Outer_Nested_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, test.factory.Outer.Nested())
+    return true
 }
 
 @ExportedBridge("test_factory_Outer_init_allocate")
@@ -161,9 +186,10 @@ public fun test_factory_Outer_init_allocate(): kotlin.native.internal.NativePtr 
 }
 
 @ExportedBridge("test_factory_Outer_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun test_factory_Outer_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun test_factory_Outer_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, test.factory.Outer())
+    return true
 }
 
 @ExportedBridge("test_factory_modules_ClassFromDependency__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable__")

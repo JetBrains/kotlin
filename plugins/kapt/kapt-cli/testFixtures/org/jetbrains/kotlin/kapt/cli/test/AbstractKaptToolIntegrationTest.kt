@@ -8,9 +8,10 @@ package org.jetbrains.kotlin.kapt.cli.test
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.util.text.StringUtil.convertLineSeparators
 import org.jetbrains.kotlin.cli.common.arguments.readArgumentsFromArgFile
-import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.test.services.JUnit5Assertions
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.TestInfo
 import java.io.File
@@ -20,6 +21,9 @@ import kotlin.jvm.optionals.getOrNull
 abstract class AbstractKaptToolIntegrationTest {
     private lateinit var tmpdir: File
     private lateinit var testInfo: TestInfo
+
+    // The JDK of the processes, if not the default one: JDK 8 for `javac` and `java`, and `JAVA_HOME` of the test for `kotlinc` and `kapt`
+    private var jdkHome: File? = null
 
     @BeforeEach
     @OptIn(ExperimentalStdlibApi::class)
@@ -32,7 +36,7 @@ abstract class AbstractKaptToolIntegrationTest {
     }
 
     fun runTest(filePath: String) {
-        val testDir = File(filePath)
+        val testDir = ForTestCompileRuntime.transformTestDataPath(filePath)
         val testFile = File(testDir, "build.txt")
         assert(testFile.isFile) { "build.txt doesn't exist" }
 
@@ -40,10 +44,16 @@ abstract class AbstractKaptToolIntegrationTest {
         doTestInTempDirectory(testFile, File(tmpdir, testFile.name))
     }
 
-    private class GotResult(val actual: String): RuntimeException()
+    private class GotResult(val actual: String) : RuntimeException()
 
     private fun doTestInTempDirectory(originalTestFile: File, testFile: File) {
         val sections = Section.parse(testFile)
+
+        // Value classes (JEP 401) need a JDK with them, and preview class files can only be read by the JDK of the same feature version
+        if (sections.any { it.name == VALHALLA_SECTION }) {
+            Assumptions.assumeTrue(KtTestUtil.isJdkValhallaAvailable(), "The Valhalla JDK is not provided via JDK_VALHALLA")
+            jdkHome = KtTestUtil.getJdkValhallaHome()
+        }
 
         for (section in sections) {
             try {
@@ -61,7 +71,7 @@ abstract class AbstractKaptToolIntegrationTest {
                             "Output\"$output\" is different from the expected string \"$expected\""
                         }
                     }
-                    "after" -> {}
+                    "after", VALHALLA_SECTION -> {}
                     "check-file-is-absent" -> checkFileIsAbsent(section.args)
                     else -> error("Unknown section name ${section.name}")
                 }
@@ -88,14 +98,14 @@ abstract class AbstractKaptToolIntegrationTest {
     }
 
     private fun runKotlinDistBinary(name: String, args: List<String>) {
-        val executableName = if (SystemInfo.isWindows) name + ".bat" else name
-        val executablePath = File("dist/kotlinc/bin/" + executableName).absolutePath
+        val executableName = if (SystemInfo.isWindows) "$name.bat" else name
+        val executablePath = File(ForTestCompileRuntime.distKotlincForTests(), "bin/$executableName").absolutePath
         runProcess(executablePath, args)
     }
 
     private fun runJavac(args: List<String>) {
         val executableName = if (SystemInfo.isWindows) "javac.exe" else "javac"
-        val executablePath = File(KtTestUtil.getJdk8Home(), "bin/" + executableName).absolutePath
+        val executablePath = File(jdkHome ?: KtTestUtil.getJdk8Home(), "bin/$executableName").absolutePath
         runProcess(executablePath, args)
     }
 
@@ -103,7 +113,7 @@ abstract class AbstractKaptToolIntegrationTest {
         val outputFile = File(tmpdir, "javaOutput.txt")
 
         val executableName = if (SystemInfo.isWindows) "java.exe" else "java"
-        val executablePath = File(KtTestUtil.getJdk8Home(), "bin/" + executableName).absolutePath
+        val executablePath = File(jdkHome ?: KtTestUtil.getJdk8Home(), "bin/$executableName").absolutePath
         runProcess(executablePath, args, outputFile)
 
         throw GotResult(outputFile.takeIf { it.isFile }?.readText() ?: "")
@@ -116,6 +126,7 @@ abstract class AbstractKaptToolIntegrationTest {
 
         val transformedArgs = transformArguments(args).toTypedArray()
         val process = ProcessBuilder(executablePath, *transformedArgs).directory(tmpdir)
+            .apply { jdkHome?.let { environment()["JAVA_HOME"] = it.absolutePath } }
             .inheritIO()
             .redirectError(ProcessBuilder.Redirect.to(outputFile))
             .redirectOutput(ProcessBuilder.Redirect.to(outputFile))
@@ -133,8 +144,8 @@ abstract class AbstractKaptToolIntegrationTest {
     private fun transformArguments(args: List<String>): List<String> {
         return args.map {
             val arg = it
-                .replace("%KOTLIN_STDLIB%", File("dist/kotlinc/lib/kotlin-stdlib.jar").absolutePath)
-                .replace("%KOTLIN_COMPILER%", File("dist/kotlinc/lib/kotlin-compiler.jar").absolutePath)
+                .replace("%KOTLIN_STDLIB%", File(ForTestCompileRuntime.distKotlincForTests(), "lib/kotlin-stdlib.jar").absolutePath)
+                .replace("%KOTLIN_COMPILER%", File(ForTestCompileRuntime.distKotlincForTests(), "lib/kotlin-compiler.jar").absolutePath)
             if (SystemInfo.isWindows && (arg.contains("=") || arg.contains(":") || arg.contains(";"))) {
                 "\"" + arg + "\""
             } else {
@@ -143,6 +154,11 @@ abstract class AbstractKaptToolIntegrationTest {
         }
     }
 }
+
+/**
+ * Runs all the processes of a test on the Valhalla JDK (`JDK_VALHALLA`), and skips the test if it's not provided.
+ */
+private const val VALHALLA_SECTION = "valhalla"
 
 private val Section.args get() = readArgumentsFromArgFile(preprocessPathSeparators(content))
 

@@ -1,2 +1,4 @@
 KtBinaryExpression(76,82): 'x /= x'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'divAssign'.>

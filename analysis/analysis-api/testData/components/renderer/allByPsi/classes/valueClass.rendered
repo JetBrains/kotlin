@@ -1,0 +1,11 @@
+@JvmInline
+inline value class Meters(value: Double) {
+  val value: Double
+}
+
+@JvmInline
+inline value class Wrapper(text: String) {
+  val text: String
+
+  fun describe(): String
+}

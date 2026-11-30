@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.DuplicatedFirSourceElementsException
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.isErrorElement
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.builder.toFirOperationOrNull
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
 import org.jetbrains.kotlin.fir.expressions.*
@@ -22,10 +23,16 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.*
-import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
+import org.jetbrains.kotlin.psi.psiUtil.unwrapParenthesesLabelsAndAnnotations
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
+/**
+ * Records the FIR element for each PSI element of the visited FIR tree (see [recordElementsFrom]), which [KtToFirMapping] then reads.
+ *
+ * A FIR element is recorded for its [anchorPsi]. A PSI element without a FIR element of its own, such as the integer literal inside a
+ * literal folded with unary signs, is mapped to a related or a synthetic FIR element instead.
+ */
 internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement, FirElement>>() {
 
     /**
@@ -84,16 +91,84 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
     }
 
     override fun visitLiteralExpression(literalExpression: FirLiteralExpression, data: MutableMap<KtElement, FirElement>) {
-        cacheElement(literalExpression, data)
         literalExpression.annotations.forEach {
             it.accept(this, data)
         }
-        // KtPrefixExpression(-, KtConstExpression(n)) is represented as FirLiteralExpression(-n) with converted constant value.
-        // If one queries FIR for KtConstExpression, we still return FirLiteralExpression(-n) even though its source is KtPrefixExpression.
-        // Here, we cache FirLiteralExpression(n) for KtConstExpression(n) to make everything natural and intuitive!
-        if (literalExpression.isConverted) {
-            literalExpression.kind.reverseConverted(literalExpression)?.let { cacheElement(it, data) }
+
+        when (val psi = literalExpression.anchorPsi as? KtElement) {
+            null -> {}
+            is KtPrefixExpression -> cacheFoldedLiteral(psi, literalExpression, data)
+            else -> cache(psi, literalExpression, data)
         }
+    }
+
+    /**
+     * Caches [foldedLiteral], into which raw FIR folds an integer literal together with the unary minuses and pluses around it,
+     * such as `-(+1)` with [prefixExpression] as its source.
+     *
+     * [prefixExpression] is mapped to [foldedLiteral], and each expression inside it, an inner prefix expression or the integer
+     * literal, to a copy with its own value, see [withoutSigns]. [KtToFirMapping] represents each prefix expression as a fake
+     * operator call of the type of its literal (KT-70774).
+     */
+    private fun cacheFoldedLiteral(
+        prefixExpression: KtPrefixExpression,
+        foldedLiteral: FirLiteralExpression,
+        data: MutableMap<KtElement, FirElement>,
+    ) {
+        val prefixExpressions = mutableListOf<KtPrefixExpression>()
+        var current: PsiElement? = prefixExpression
+        while (current is KtPrefixExpression) {
+            prefixExpressions += current
+            current = current.baseExpression.unwrapParenthesesLabelsAndAnnotations()
+        }
+
+        val constantExpression = current as? KtConstantExpression ?: return
+        cache(prefixExpression, foldedLiteral, data)
+
+        // Each inner expression gets the folded value with the signs above it undone
+        var isNegated = false
+        val innerExpressions = prefixExpressions.drop(1) + constantExpression
+        for ([outerExpression, innerExpression] in prefixExpressions.zip(innerExpressions)) {
+            if (outerExpression.operationToken == KtTokens.MINUS) isNegated = !isNegated
+            val literal = foldedLiteral.withoutSigns(isNegated, innerExpression.toKtPsiSourceElement()) ?: return
+            cache(innerExpression, literal, data)
+        }
+    }
+
+    /**
+     * Returns a copy of this folded literal for an expression inside it, with the value negated if [isNegated].
+     *
+     * A value that doesn't fit the folded kind, such as `2147483648` in `-2147483648` or `128` in `val b: Byte = -128`,
+     * gets the `Int` or the `Long` kind.
+     */
+    private fun FirLiteralExpression.withoutSigns(isNegated: Boolean, source: KtSourceElement): FirLiteralExpression? {
+        if (!isNegated) return buildResolvedLiteral(source, kind, value, resolvedType)
+
+        val negatedValue = (value as? Long)?.let { -it } ?: return null
+        val kindWithoutSigns = when (kind) {
+            ConstantValueKind.IntegerLiteral, ConstantValueKind.Long -> kind
+            ConstantValueKind.Byte -> if (negatedValue in Byte.MIN_VALUE..Byte.MAX_VALUE) kind else ConstantValueKind.Int
+            ConstantValueKind.Short -> if (negatedValue in Short.MIN_VALUE..Short.MAX_VALUE) kind else ConstantValueKind.Int
+            ConstantValueKind.Int -> if (negatedValue in Int.MIN_VALUE..Int.MAX_VALUE) kind else ConstantValueKind.Long
+            else -> return null
+        }
+
+        val typeWithoutSigns = when (kindWithoutSigns) {
+            kind -> resolvedType
+            ConstantValueKind.Int -> StandardTypes.Int
+            else -> StandardTypes.Long
+        }
+
+        return buildResolvedLiteral(source, kindWithoutSigns, negatedValue, typeWithoutSigns)
+    }
+
+    private fun buildResolvedLiteral(
+        source: KtSourceElement,
+        kind: ConstantValueKind,
+        value: Any?,
+        type: ConeKotlinType,
+    ): FirLiteralExpression = buildLiteralExpression(source, kind, value, setType = false).also {
+        it.replaceConeTypeOrNull(type)
     }
 
     //@formatter:off
@@ -124,39 +199,6 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
     protected fun cacheElement(element: FirElement, cache: MutableMap<KtElement, FirElement>) {
         val psi = element.anchorPsi as? KtElement ?: return
         cache(psi, element, cache)
-    }
-
-    private val FirLiteralExpression.isConverted: Boolean
-        get() {
-            val firSourcePsi = this.source?.psi ?: return false
-            return firSourcePsi is KtPrefixExpression && firSourcePsi.operationToken == KtTokens.MINUS
-        }
-
-    private val FirLiteralExpression.ktConstantExpression: KtConstantExpression?
-        get() {
-            val firSourcePsi = this.source?.psi
-            return firSourcePsi?.findDescendantOfType()
-        }
-
-    private fun ConstantValueKind.reverseConverted(original: FirLiteralExpression): FirLiteralExpression? {
-        val value = original.value as? Number ?: return null
-        val convertedValue: Any = when (this) {
-            ConstantValueKind.Byte -> value.toByte().unaryMinus()
-            ConstantValueKind.Double -> value.toDouble().unaryMinus()
-            ConstantValueKind.Float -> value.toFloat().unaryMinus()
-            ConstantValueKind.Int -> value.toInt().unaryMinus()
-            ConstantValueKind.Long -> value.toLong().unaryMinus()
-            ConstantValueKind.Short -> value.toShort().unaryMinus()
-            else -> null
-        } ?: return null
-        return buildLiteralExpression(
-            original.ktConstantExpression?.toKtPsiSourceElement(),
-            this,
-            convertedValue,
-            setType = false
-        ).also {
-            it.replaceConeTypeOrNull(original.resolvedType)
-        }
     }
 
     private fun recordTypeQualifiers(resolvedTypeRef: FirResolvedTypeRef, data: MutableMap<KtElement, FirElement>) {
@@ -195,6 +237,19 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
                         // KtConstructorDelegationCall. In this case, the source in FIR has this fake source kind.
                     KtFakeSourceElementKind.ImplicitConstructor,
                     KtFakeSourceElementKind.DanglingModifierList,
+
+                        /**
+                         * The [FirCodeFragment][org.jetbrains.kotlin.fir.declarations.FirCodeFragment]'s real source is the
+                         * [KtCodeFragment], which also happens to be the [KtFile]. So the FIR code fragment shares a real source with its
+                         * containing FIR file. We still need to record code fragments here so that the [KtCodeFragment] can be mapped to
+                         * `FirCodeFragment`.
+                         *
+                         * Despite sharing a real source with the [FirFile][org.jetbrains.kotlin.fir.declarations.FirFile], this doesn't
+                         * introduce ambiguities. The FIR file is accessed via [getOrBuildFirForKtFile][org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.FirElementBuilder.getOrBuildFirForKtFile]
+                         * or [getOrBuildFirFile][org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade.getOrBuildFirFile],
+                         * while the FIR code fragment is accessed via [getFirForNonKtFileElement][org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.FirElementBuilder.getFirForNonKtFileElement].
+                         */
+                    KtFakeSourceElementKind.CodeFragment.CodeFragmentDeclaration,
                         -> Unit
 
                     else if (
@@ -210,7 +265,6 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
 
                 return source.psi
             }
-
 
         private fun KtSourceElement.isSourceForInvertedInOperator(fir: FirElement) =
             kind == KtFakeSourceElementKind.DesugaredInvertedContains
@@ -238,10 +292,26 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
             }
         }
 
-        // After desugaring, we also have FirBlock with the same source element.
-        // We need to filter it out to map this source element to set/plusAssign call, so we check `is FirFunctionCall`
+        /**
+         * After desugaring, we also have FirBlock with the same source element.
+         * We need to filter it out to map this source element to set/plusAssign call, so we check `is FirFunctionCall`.
+         *
+         * **Note:** even real source elements might be marked as fake ones.
+
+         * ```kotlin
+         * object ClientTransaction {
+         *     operator fun plusAssign(a: Int) {}
+         * }
+         *
+         * fun main() {
+         *     ClientTransaction += 10
+         * }
+         * ```
+         *
+         * Here `ClientTransaction` is marked as `DesugaredAugmentedAssign` even though it is a real source element ([FirResolvedQualifier]).
+         */
         private fun KtSourceElement.isSourceForArrayAugmentedAssign(fir: FirElement): Boolean {
-            return kind is KtFakeSourceElementKind.DesugaredAugmentedAssign && (fir is FirFunctionCall || fir is FirThisReceiverExpression)
+            return kind is KtFakeSourceElementKind.DesugaredAugmentedAssign && (fir is FirFunctionCall || fir is FirThisReceiverExpression || fir is FirResolvedQualifier)
         }
 
         // `FirSmartCastExpression` forward the source from the original expression,

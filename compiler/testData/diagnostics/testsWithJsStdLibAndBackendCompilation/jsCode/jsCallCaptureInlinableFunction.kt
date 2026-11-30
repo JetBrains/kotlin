@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +IrIntraModuleInlinerBeforeKlibSerialization +IrCrossModuleInlinerBeforeKlibSerialization
-// IGNORE_BACKEND_K1: JS_IR, JS_IR_ES6
 
 // MODULE: lib1
 // FILE: A.kt

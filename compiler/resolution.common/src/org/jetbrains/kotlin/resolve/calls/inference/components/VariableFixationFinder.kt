@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.container.DefaultImplementation
 import org.jetbrains.kotlin.resolve.calls.inference.ForkPointData
-import org.jetbrains.kotlin.resolve.calls.inference.components.ConstraintSystemCompletionMode.PARTIAL
 import org.jetbrains.kotlin.resolve.calls.inference.components.InferenceLogger.FixationLogRecord
 import org.jetbrains.kotlin.resolve.calls.inference.components.InferenceLogger.FixationLogVariableInfo
 import org.jetbrains.kotlin.resolve.calls.inference.components.VariableFixationFinder.Context
@@ -19,9 +18,9 @@ import org.jetbrains.kotlin.resolve.calls.inference.hasRecursiveTypeParametersWi
 import org.jetbrains.kotlin.resolve.calls.inference.isRecursiveTypeParameter
 import org.jetbrains.kotlin.resolve.calls.inference.model.*
 import org.jetbrains.kotlin.resolve.calls.model.PostponedResolvedAtomMarker
+import org.jetbrains.kotlin.types.AbstractTypeChecker
+import org.jetbrains.kotlin.types.TypeApproximatorCachesPerConfiguration
 import org.jetbrains.kotlin.types.model.*
-import kotlin.collections.component1
-import kotlin.collections.component2
 
 /**
  * For the K1's DI to properly instantiate it with [LegacyVariableReadinessCalculator], this class must be `abstract`.
@@ -80,6 +79,8 @@ abstract class VariableFixationFinder(
          */
         val typeVariablesThatAreCountedAsProperTypes: Set<TypeConstructorMarker>?
 
+        val approximatorCaches: TypeApproximatorCachesPerConfiguration
+
         fun isReified(variable: TypeVariableMarker): Boolean
     }
 
@@ -98,7 +99,11 @@ abstract class VariableFixationFinder(
         completionMode: ConstraintSystemCompletionMode,
         topLevelType: KotlinTypeMarker,
     ): VariableForFixation? =
-        findTypeVariableForFixation(allTypeVariables, postponedKtPrimitives, completionMode, topLevelType)
+        findTypeVariableForFixation(allTypeVariables, postponedKtPrimitives, completionMode, topLevelType)?.also { variable ->
+            if (AbstractTypeChecker.RUN_SLOW_ASSERTIONS) {
+                require(!variable.isReady || c.notFixedTypeVariables[variable.variable]?.constraints?.any { !it.isNoInfer } == true)
+            }
+        }
 
     context(c: Context)
     fun typeVariableHasProperConstraint(typeVariable: TypeConstructorMarker): Boolean {
@@ -120,7 +125,13 @@ abstract class VariableFixationFinder(
         if (allTypeVariables.isEmpty()) return null
 
         val dependencyProvider = TypeVariableDependencyInformationProvider(
-            c.notFixedTypeVariables, postponedArguments, topLevelType.takeIf { completionMode == PARTIAL }, c,
+            c.notFixedTypeVariables, postponedArguments,
+            // We only prevent from fixation type variables related to return types for PARTIAL-like modes
+            when {
+                completionMode.preventFixingTypeVariablesRelatedToReturnType -> topLevelType
+                else -> null
+            },
+            typeSystemContext = c,
             languageVersionSettings,
         )
 
@@ -170,9 +181,9 @@ abstract class AbstractVariableReadinessCalculator<Readiness : Comparable<Readin
     protected fun TypeConstructorMarker.hasUnprocessedConstraintsInForks(): Boolean {
         if (c.constraintsFromAllForkPoints.isEmpty()) return false
 
-        for ((_, forkPointData) in c.constraintsFromAllForkPoints) {
+        for ([_, forkPointData] in c.constraintsFromAllForkPoints) {
             for (constraints in forkPointData) {
-                for ((typeVariableFromConstraint, constraint) in constraints) {
+                for ([typeVariableFromConstraint, constraint] in constraints) {
                     if (typeVariableFromConstraint.freshTypeConstructor() == this) return true
                     if (constraint.type.containsTypeVariable(this)) return true
                 }
@@ -215,9 +226,9 @@ abstract class AbstractVariableReadinessCalculator<Readiness : Comparable<Readin
                 c.notFixedTypeVariables[it]?.constraints.orEmpty()
             )
         }
-        val chosen = readinessPerVariable.entries.maxByOrNull { (_, value) -> value.readiness }?.key
+        val chosen = readinessPerVariable.entries.maxByOrNull { [_, value] -> value.readiness }?.key
         val newRecord = FixationLogRecord(
-            readinessPerVariable.mapKeys { (key, _) -> c.allTypeVariables[key]!! }, c.allTypeVariables[chosen]
+            readinessPerVariable.mapKeys { [key, _] -> c.allTypeVariables[key]!! }, c.allTypeVariables[chosen]
         )
 
         inferenceLogger.logReadiness(newRecord, c)
@@ -374,28 +385,35 @@ inline fun KotlinTypeMarker.isProperTypeForFixation(
 
 context(c: TypeSystemInferenceExtensionContext)
 fun KotlinTypeMarker.extractProjectionsForAllCapturedTypes(): Set<KotlinTypeMarker> {
+    return buildSet {
+        extractProjectionsForAllCapturedTypesInternal(this)
+    }
+}
+
+context(c: TypeSystemInferenceExtensionContext)
+private fun KotlinTypeMarker.extractProjectionsForAllCapturedTypesInternal(result: MutableSet<KotlinTypeMarker>) {
     if (isFlexible()) {
         val flexibleType = asFlexibleType()!!
-        return buildSet {
-            addAll(flexibleType.lowerBound().extractProjectionsForAllCapturedTypes())
-            addAll(flexibleType.upperBound().extractProjectionsForAllCapturedTypes())
+        flexibleType.lowerBound().extractProjectionsForAllCapturedTypesInternal(result)
+        if (!c.isTriviallyFlexible(flexibleType)) {
+            flexibleType.upperBound().extractProjectionsForAllCapturedTypesInternal(result)
         }
+        return
     }
     val simpleBaseType = asRigidType()?.asCapturedTypeUnwrappingDnn()
 
-    return buildSet {
-        val projectionType = if (simpleBaseType != null) {
-            val argumentType = simpleBaseType.typeConstructorProjection().getType() ?: return@buildSet
-            argumentType.also(::add)
-        } else {
-            this@extractProjectionsForAllCapturedTypes
-        }
-        val argumentsCount = projectionType.argumentsCount().takeIf { it != 0 } ?: return@buildSet
+    val projectionType = if (simpleBaseType != null) {
+        val argumentType = simpleBaseType.typeConstructorProjection().getType() ?: return
+        if (!result.add(argumentType)) return
+        argumentType
+    } else {
+        this@extractProjectionsForAllCapturedTypesInternal
+    }
+    val argumentsCount = projectionType.argumentsCount().takeIf { it != 0 } ?: return
 
-        for (i in 0 until argumentsCount) {
-            val argumentType = projectionType.getArgument(i).getType() ?: continue
-            addAll(argumentType.extractProjectionsForAllCapturedTypes())
-        }
+    for (i in 0 until argumentsCount) {
+        val argumentType = projectionType.getArgument(i).getType() ?: continue
+        argumentType.extractProjectionsForAllCapturedTypesInternal(result)
     }
 }
 

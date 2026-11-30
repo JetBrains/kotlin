@@ -6,22 +6,20 @@
 package org.jetbrains.kotlin.cli.pipeline.metadata
 
 import org.jetbrains.kotlin.KtSourceFile
-import org.jetbrains.kotlin.cli.metadata.AbstractMetadataSerializer.OutputInfo
 import org.jetbrains.kotlin.cli.pipeline.FrontendPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PipelineArtifact
 import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.library.SerializedMetadata
 
 data class MetadataFrontendPipelineArtifact(
     override val frontendOutput: AllModulesFrontendOutput,
     override val configuration: CompilerConfiguration,
-    override val diagnosticCollector: BaseDiagnosticsCollector,
     val sourceFiles: List<KtSourceFile>,
 ) : FrontendPipelineArtifact() {
-    override fun withNewDiagnosticCollectorImpl(newDiagnosticsCollector: BaseDiagnosticsCollector): MetadataFrontendPipelineArtifact {
-        return copy(diagnosticCollector = newDiagnosticsCollector)
+    @CliPipelineInternals(OPT_IN_MESSAGE)
+    override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): MetadataFrontendPipelineArtifact {
+        return copy(configuration = newConfiguration)
     }
 
     override fun withNewFrontendOutputImpl(newFrontendOutput: AllModulesFrontendOutput): FrontendPipelineArtifact {
@@ -31,11 +29,24 @@ data class MetadataFrontendPipelineArtifact(
 
 data class MetadataInMemorySerializationArtifact(
     val metadata: SerializedMetadata,
-    val configuration: CompilerConfiguration,
-) : PipelineArtifact()
+    override val configuration: CompilerConfiguration,
+) : PipelineArtifact() {
+
+    @CliPipelineInternals(OPT_IN_MESSAGE)
+    override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): MetadataInMemorySerializationArtifact {
+        return copy(configuration = newConfiguration)
+    }
+}
 
 data class MetadataSerializationArtifact(
     val outputInfo: OutputInfo?,
-    val configuration: CompilerConfiguration,
+    override val configuration: CompilerConfiguration,
     val destination: String,
-) : PipelineArtifact()
+) : PipelineArtifact() {
+    data class OutputInfo(val totalSize: Int, val totalFiles: Int)
+
+    @CliPipelineInternals(OPT_IN_MESSAGE)
+    override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): MetadataSerializationArtifact {
+        return copy(configuration = newConfiguration)
+    }
+}

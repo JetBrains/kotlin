@@ -21,6 +21,8 @@ fun testListOptNothing(l: List<Nothing?>) = l
 
 fun testStarList(l: List<*>) = l
 
+fun foo(): MutableList<String> = TODO()
+
 // MODULE: ListExport_2
 // EXPORT_TO_SWIFT
 // FILE: main_2.kt
@@ -31,6 +33,7 @@ interface MyList<out T>: List<T> {
 
 }
 
+// KT-85981: the bridge loses the alias's type argument and doesn't compile (List<Any?> passed where List<Int> is expected)
 //typealias MyList<T> = List<T>
 
 fun testListInt(l: MyList<Int>) = l
@@ -50,3 +53,17 @@ fun testListNothing(l: MyList<Nothing>) = l
 fun testListOptNothing(l: MyList<Nothing?>) = l
 
 fun testStarList(l: MyList<*>) = l
+
+// MODULE: KT_85380
+// EXPORT_TO_SWIFT
+// FILE: main_2.kt
+
+import kotlin.reflect.KClass
+
+fun badKClassList(): List<KClass<*>> = TODO()
+
+@OptIn(kotlin.experimental.ExperimentalObjCRefinement::class)
+@HiddenFromObjC
+class Hidden
+
+fun badHiddenList(): List<Hidden> = TODO()

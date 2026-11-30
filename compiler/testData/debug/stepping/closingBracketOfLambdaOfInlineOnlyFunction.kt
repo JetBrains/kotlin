@@ -18,7 +18,7 @@ fun box() {
     flaf()
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:18 box
 // test.kt:10 flaf
 // test.kt:7 flaf
@@ -50,7 +50,7 @@ fun box() {
 // test.kt:15 flaf
 // test.kt:19 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:18 box
 // test.kt:7 flaf
 // test.kt:6 foo
@@ -58,10 +58,10 @@ fun box() {
 // test.kt:15 flaf
 // test.kt:19 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:18 $box (4)
 // test.kt:10 $flaf (4)
-// test.kt:7 $flaf (46)
+// test.kt:7 $flaf (50, 46)
 // test.kt:6 $foo (39)
 // test.kt:7 $flaf$lambda.invoke (52)
 // test.kt:11 $flaf$lambda.invoke (8)

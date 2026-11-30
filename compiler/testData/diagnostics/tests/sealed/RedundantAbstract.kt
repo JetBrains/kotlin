@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 <!REDUNDANT_MODIFIER!>abstract<!> sealed class Base {
 
 }

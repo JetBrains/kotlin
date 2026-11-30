@@ -9,22 +9,16 @@ import kotlinx.metadata.klib.impl.klibExtensions
 import kotlin.metadata.*
 import kotlin.metadata.internal.common.KmModuleFragment
 
-var KmFunction.uniqId: UniqId?
-    get() = klibExtensions.uniqId
-    set(value) {
-        klibExtensions.uniqId = value
-    }
-
 var KmFunction.file: KlibSourceFile?
     get() = klibExtensions.file
     set(value) {
         klibExtensions.file = value
     }
 
-var KmClass.uniqId: UniqId?
-    get() = klibExtensions.uniqId
+var KmFunction.kdoc: String?
+    get() = klibExtensions.kdoc
     set(value) {
-        klibExtensions.uniqId = value
+        klibExtensions.kdoc = value
     }
 
 var KmClass.file: KlibSourceFile?
@@ -33,10 +27,10 @@ var KmClass.file: KlibSourceFile?
         klibExtensions.file = value
     }
 
-var KmProperty.uniqId: UniqId?
-    get() = klibExtensions.uniqId
+var KmClass.kdoc: String?
+    get() = klibExtensions.kdoc
     set(value) {
-        klibExtensions.uniqId = value
+        klibExtensions.kdoc = value
     }
 
 var KmProperty.file: KlibSourceFile?
@@ -51,14 +45,26 @@ var KmProperty.compileTimeValue: KmAnnotationArgument?
         klibExtensions.compileTimeValue = value
     }
 
+var KmProperty.kdoc: String?
+    get() = klibExtensions.kdoc
+    set(value) {
+        klibExtensions.kdoc = value
+    }
+
+var KmProperty.getterKdoc: String?
+    get() = klibExtensions.getterKdoc
+    set(value) {
+        klibExtensions.getterKdoc = value
+    }
+
+var KmProperty.setterKdoc: String?
+    get() = klibExtensions.setterKdoc
+    set(value) {
+        klibExtensions.setterKdoc = value
+    }
+
 val KmType.annotations: MutableList<KmAnnotation>
     get() = klibExtensions.annotations
-
-var KmConstructor.uniqId: UniqId?
-    get() = klibExtensions.uniqId
-    set(value) {
-        klibExtensions.uniqId = value
-    }
 
 var KmPackage.fqName: String?
     get() = klibExtensions.fqName
@@ -75,23 +81,8 @@ var KmModuleFragment.fqName: String?
 val KmModuleFragment.className: MutableList<ClassName>
     get() = klibExtensions.className
 
-val KmModuleFragment.moduleFragmentFiles: MutableList<KlibSourceFile>
-    get() = klibExtensions.moduleFragmentFiles
-
 val KmTypeParameter.annotations: MutableList<KmAnnotation>
     get() = klibExtensions.annotations
-
-var KmTypeParameter.uniqId: UniqId?
-    get() = klibExtensions.uniqId
-    set(value) {
-        klibExtensions.uniqId = value
-    }
-
-var KmTypeAlias.uniqId: UniqId?
-    get() = klibExtensions.uniqId
-    set(value) {
-        klibExtensions.uniqId = value
-    }
 
 var KmEnumEntry.ordinal: Int?
     get() = klibExtensions.ordinal
@@ -99,8 +90,20 @@ var KmEnumEntry.ordinal: Int?
         klibExtensions.ordinal = value
     }
 
-var KmEnumEntry.uniqId: UniqId?
-    get() = klibExtensions.uniqId
+var KmEnumEntry.kdoc: String?
+    get() = klibExtensions.kdoc
     set(value) {
-        klibExtensions.uniqId = value
+        klibExtensions.kdoc = value
+    }
+
+var KmTypeAlias.kdoc: String?
+    get() = klibExtensions.kdoc
+    set(value) {
+        klibExtensions.kdoc = value
+    }
+
+var KmConstructor.kdoc: String?
+    get() = klibExtensions.kdoc
+    set(value) {
+        klibExtensions.kdoc = value
     }

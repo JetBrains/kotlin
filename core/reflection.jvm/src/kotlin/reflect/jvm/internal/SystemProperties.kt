@@ -16,36 +16,22 @@ package kotlin.reflect.jvm.internal
  *
  * See KT-75463 and related issues for more information.
  */
-internal val useK1Implementation = runCatching {
+internal var useK1Implementation = runCatching {
     System.getProperty("kotlin.reflect.jvm.useK1Implementation")
 }.getOrNull()?.toBoolean() == true
 
 /**
- * Fake overrides implementation for new kotlin-reflect is in progress. This feature flag turns it on
+ * True if the system property `kotlin.reflect.jvm.useK1ImplementationForCollections` is set to true.
+ *
+ * It can be used to enable K1-based kotlin-reflect implementation specifically for mapped builtin classes and their subclasses.
+ *
+ * Note that if [useK1Implementation] is enabled, this property is ignored and all classes use the K1-based implementation.
+ *
+ * Changing the value of the system property after it has been read (i.e., after any non-trivial operation in kotlin-reflect)
+ * is not supported and might lead to unexpected or incorrect behavior.
+ *
+ * See KT-85727 for more information.
  */
-internal val newFakeOverridesImplementation = runCatching {
-    System.getProperty("kotlin.reflect.jvm.newFakeOverridesImplementation")
-}.getOrNull()?.toBoolean() == true
-
-/**
- * True if the system property `kotlin.reflect.jvm.loadMetadataDirectly` is set to true.
- *
- * This system property can be used to instruct the kotlin-reflect implementation to avoid using K1 compiler representation unless
- * absolutely required, until KT-75463 is resolved.
- *
- * Currently, kotlin-reflect still uses K1 compiler representation, "descriptors", to implement some API (e.g., `KClass.members`).
- * For most of the remaining API, new implementation is used, which is based on kotlin-metadata-jvm and Java reflection elements.
- * To prevent parsing Kotlin metadata twice in the worst case, the new implementation loads the parsed binary data from descriptors.
- * This is more efficient in case you use both `KClass.members` and something else, however it's less efficient if you don't use API that
- * is still implemented via descriptors.
- *
- * This system property instructs kotlin-reflect to load Kotlin metadata directly in the new implementation, avoiding descriptors.
- * This is more efficient if you only use API that is already implemented without descriptors. However, this is less efficient if API
- * implemented via descriptors (such as `KClass.members`) is used as well, because it will lead to second parsing of Kotlin metadata.
- *
- * Note: at the moment, using reflection for Kotlin built-in classes that are mapped to Java classes is not fully supported when this
- * property is enabled. Such classes will be seen as their corresponding Java counterparts.
- */
-internal val loadMetadataDirectly = runCatching {
-    System.getProperty("kotlin.reflect.jvm.loadMetadataDirectly")
+internal var useK1ImplementationForCollections = runCatching {
+    System.getProperty("kotlin.reflect.jvm.useK1ImplementationForCollections")
 }.getOrNull()?.toBoolean() == true

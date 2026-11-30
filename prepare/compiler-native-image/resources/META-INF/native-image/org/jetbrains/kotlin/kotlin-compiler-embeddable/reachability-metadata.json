@@ -1,0 +1,3707 @@
+{
+  "reflection": [
+    {
+      "type": "androidx.compose.compiler.plugins.kotlin.ComposeCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "androidx.compose.compiler.plugins.kotlin.ComposePluginRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "byte[]",
+      "serializable": true
+    },
+    {
+      "type": "gnu.trove.TObjectHashingStrategy"
+    },
+    {
+      "type": "java.io.IOException",
+      "allDeclaredFields": true,
+      "serializable": true
+    },
+    {
+      "type": "java.io.InvalidClassException",
+      "serializable": true
+    },
+    {
+      "type": "java.io.ObjectStreamException",
+      "serializable": true
+    },
+    {
+      "type": "java.io.Serializable"
+    },
+    {
+      "type": "java.lang.Boolean",
+      "serializable": true,
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "getBoolean",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Byte"
+    },
+    {
+      "type": "java.lang.CharSequence"
+    },
+    {
+      "type": "java.lang.Character"
+    },
+    {
+      "type": "java.lang.Class",
+      "methods": [
+        {
+          "name": "getRecordComponents",
+          "parameterTypes": []
+        },
+        {
+          "name": "isSealed",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.ClassLoader",
+      "methods": [
+        {
+          "name": "getPlatformClassLoader",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.ClassValue"
+    },
+    {
+      "type": "java.lang.Cloneable"
+    },
+    {
+      "type": "java.lang.Comparable"
+    },
+    {
+      "type": "java.lang.Double"
+    },
+    {
+      "type": "java.lang.Enum",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Error",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Exception",
+      "allDeclaredFields": true,
+      "serializable": true
+    },
+    {
+      "type": "java.lang.ExceptionInInitializerError",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Float"
+    },
+    {
+      "type": "java.lang.Integer",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Integer[]",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Iterable"
+    },
+    {
+      "type": "java.lang.LinkageError",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Long",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.NoClassDefFoundError",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Number",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Object"
+    },
+    {
+      "type": "java.lang.Object[]"
+    },
+    {
+      "type": "java.lang.Runtime",
+      "methods": [
+        {
+          "name": "version",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Runtime$Version",
+      "methods": [
+        {
+          "name": "build",
+          "parameterTypes": []
+        },
+        {
+          "name": "major",
+          "parameterTypes": []
+        },
+        {
+          "name": "minor",
+          "parameterTypes": []
+        },
+        {
+          "name": "pre",
+          "parameterTypes": []
+        },
+        {
+          "name": "security",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Short"
+    },
+    {
+      "type": "java.lang.StackTraceElement",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.StackTraceElement[]",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.String",
+      "allDeclaredFields": true,
+      "serializable": true
+    },
+    {
+      "type": "java.lang.String[]",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Throwable",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Void"
+    },
+    {
+      "type": "java.lang.annotation.Annotation"
+    },
+    {
+      "type": "java.lang.reflect.Proxy",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.MarshalException",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.Remote"
+    },
+    {
+      "type": "java.rmi.RemoteException",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.ServerError",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.ServerException",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.UnmarshalException",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.dgc.Lease",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.dgc.VMID",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.registry.Registry"
+    },
+    {
+      "type": "java.rmi.server.ObjID",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.server.ObjID[]",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.server.RemoteObject",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.server.RemoteObjectInvocationHandler",
+      "serializable": true
+    },
+    {
+      "type": "java.rmi.server.UID",
+      "serializable": true
+    },
+    {
+      "type": "java.util.ArrayList",
+      "serializable": true
+    },
+    {
+      "type": "java.util.Collection"
+    },
+    {
+      "type": "java.util.Collections$EmptyList",
+      "serializable": true
+    },
+    {
+      "type": "java.util.Iterator"
+    },
+    {
+      "type": "java.util.List"
+    },
+    {
+      "type": "java.util.ListIterator"
+    },
+    {
+      "type": "java.util.Map"
+    },
+    {
+      "type": "java.util.Map.Entry"
+    },
+    {
+      "type": "java.util.Optional",
+      "methods": [
+        {
+          "name": "isPresent",
+          "parameterTypes": []
+        },
+        {
+          "name": "orElse",
+          "parameterTypes": [
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.util.Set"
+    },
+    {
+      "type": "java.util.logging.FileHandler",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.util.zip.Inflater",
+      "methods": [
+        {
+          "name": "inflate",
+          "parameterTypes": [
+            "java.nio.ByteBuffer"
+          ]
+        },
+        {
+          "name": "setInput",
+          "parameterTypes": [
+            "java.nio.ByteBuffer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "jdk.internal.jrtfs.JrtFileSystemProvider"
+    },
+    {
+      "type": "kotlin.Any"
+    },
+    {
+      "type": "kotlin.Array"
+    },
+    {
+      "type": "kotlin.Boolean"
+    },
+    {
+      "type": "kotlin.Metadata",
+      "methods": [
+        {
+          "name": "bv",
+          "parameterTypes": []
+        },
+        {
+          "name": "d1",
+          "parameterTypes": []
+        },
+        {
+          "name": "d2",
+          "parameterTypes": []
+        },
+        {
+          "name": "k",
+          "parameterTypes": []
+        },
+        {
+          "name": "mv",
+          "parameterTypes": []
+        },
+        {
+          "name": "pn",
+          "parameterTypes": []
+        },
+        {
+          "name": "xi",
+          "parameterTypes": []
+        },
+        {
+          "name": "xs",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "kotlin.SafePublicationLazyImpl"
+    },
+    {
+      "type": "kotlin.String"
+    },
+    {
+      "type": "kotlin.jvm.internal.BooleanCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.ByteCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.CharCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.DefaultConstructorMarker"
+    },
+    {
+      "type": "kotlin.jvm.internal.DoubleCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.EnumCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.FloatCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.IntCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.LongCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.ShortCompanionObject"
+    },
+    {
+      "type": "kotlin.jvm.internal.StringCompanionObject"
+    },
+    {
+      "type": "kotlin.reflect.KCallable",
+      "methods": [
+        {
+          "name": "getName",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "kotlin.reflect.jvm.internal.ReflectionFactoryImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "kotlin.reflect.jvm.internal.impl.load.java.ErasedOverridabilityCondition"
+    },
+    {
+      "type": "kotlin.reflect.jvm.internal.impl.load.java.FieldOverridabilityCondition"
+    },
+    {
+      "type": "kotlin.reflect.jvm.internal.impl.load.java.JavaIncompatibilityRulesOverridabilityCondition"
+    },
+    {
+      "type": "kotlin.reflect.jvm.internal.impl.resolve.scopes.DescriptorKindFilter",
+      "fields": [
+        {
+          "name": "ALL"
+        },
+        {
+          "name": "CALLABLES"
+        },
+        {
+          "name": "CLASSIFIERS"
+        },
+        {
+          "name": "Companion"
+        },
+        {
+          "name": "FUNCTIONS"
+        },
+        {
+          "name": "NON_SINGLETON_CLASSIFIERS"
+        },
+        {
+          "name": "PACKAGES"
+        },
+        {
+          "name": "SINGLETON_CLASSIFIERS"
+        },
+        {
+          "name": "TYPE_ALIASES"
+        },
+        {
+          "name": "VALUES"
+        },
+        {
+          "name": "VARIABLES"
+        }
+      ]
+    },
+    {
+      "type": "kotlin.script.templates.standard.ScriptTemplateWithArgs"
+    },
+    {
+      "type": "kotlinx.coroutines.CancellableContinuationImpl"
+    },
+    {
+      "type": "kotlinx.coroutines.CompletedExceptionally"
+    },
+    {
+      "type": "kotlinx.coroutines.EventLoopImplBase"
+    },
+    {
+      "type": "kotlinx.coroutines.JobSupport"
+    },
+    {
+      "type": "kotlinx.coroutines.JobSupport$Finishing"
+    },
+    {
+      "type": "kotlinx.coroutines.channels.BufferedChannel"
+    },
+    {
+      "type": "kotlinx.coroutines.flow.StateFlowImpl"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.AtomicOp"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.ConcurrentLinkedListNode"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.DispatchedContinuation"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.LimitedDispatcher"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.LockFreeLinkedListNode"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.LockFreeTaskQueue"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.LockFreeTaskQueueCore"
+    },
+    {
+      "type": "kotlinx.coroutines.internal.Segment"
+    },
+    {
+      "type": "kotlinx.coroutines.scheduling.CoroutineScheduler"
+    },
+    {
+      "type": "org.jetbrains.kotlin.KtNodeTypes",
+      "fields": [
+        {
+          "name": "ANNOTATED_EXPRESSION"
+        },
+        {
+          "name": "ANNOTATION"
+        },
+        {
+          "name": "ANNOTATION_ENTRY"
+        },
+        {
+          "name": "ANNOTATION_TARGET"
+        },
+        {
+          "name": "ARRAY_ACCESS_EXPRESSION"
+        },
+        {
+          "name": "BACKING_FIELD"
+        },
+        {
+          "name": "BINARY_EXPRESSION"
+        },
+        {
+          "name": "BINARY_WITH_TYPE"
+        },
+        {
+          "name": "BLOCK"
+        },
+        {
+          "name": "BLOCK_CODE_FRAGMENT"
+        },
+        {
+          "name": "BODY"
+        },
+        {
+          "name": "BOOLEAN_CONSTANT"
+        },
+        {
+          "name": "BREAK"
+        },
+        {
+          "name": "CALLABLE_REFERENCE_EXPRESSION"
+        },
+        {
+          "name": "CALL_EXPRESSION"
+        },
+        {
+          "name": "CATCH"
+        },
+        {
+          "name": "CHARACTER_CONSTANT"
+        },
+        {
+          "name": "CLASS"
+        },
+        {
+          "name": "CLASS_BODY"
+        },
+        {
+          "name": "CLASS_INITIALIZER"
+        },
+        {
+          "name": "CLASS_LITERAL_EXPRESSION"
+        },
+        {
+          "name": "COLLECTION_LITERAL_EXPRESSION"
+        },
+        {
+          "name": "COMPANION_BLOCK"
+        },
+        {
+          "name": "CONDITION"
+        },
+        {
+          "name": "CONSTRUCTOR_CALLEE"
+        },
+        {
+          "name": "CONSTRUCTOR_DELEGATION_CALL"
+        },
+        {
+          "name": "CONSTRUCTOR_DELEGATION_REFERENCE"
+        },
+        {
+          "name": "CONTEXT_PARAMETER_LIST"
+        },
+        {
+          "name": "CONTEXT_RECEIVER"
+        },
+        {
+          "name": "CONTINUE"
+        },
+        {
+          "name": "CONTRACT_EFFECT"
+        },
+        {
+          "name": "CONTRACT_EFFECT_LIST"
+        },
+        {
+          "name": "DELEGATED_SUPER_TYPE_ENTRY"
+        },
+        {
+          "name": "DESTRUCTURING_DECLARATION"
+        },
+        {
+          "name": "DESTRUCTURING_DECLARATION_ENTRY"
+        },
+        {
+          "name": "DOT_QUALIFIED_EXPRESSION"
+        },
+        {
+          "name": "DO_WHILE"
+        },
+        {
+          "name": "DYNAMIC_TYPE"
+        },
+        {
+          "name": "ELSE"
+        },
+        {
+          "name": "ENUM_ENTRY"
+        },
+        {
+          "name": "ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION"
+        },
+        {
+          "name": "ERROR_SAFE_ACCESS_EXPRESSION"
+        },
+        {
+          "name": "ESCAPE_STRING_TEMPLATE_ENTRY"
+        },
+        {
+          "name": "EXPRESSION_CODE_FRAGMENT"
+        },
+        {
+          "name": "FILE"
+        },
+        {
+          "name": "FILE_ANNOTATION_LIST"
+        },
+        {
+          "name": "FINALLY"
+        },
+        {
+          "name": "FLOAT_CONSTANT"
+        },
+        {
+          "name": "FOR"
+        },
+        {
+          "name": "FUN"
+        },
+        {
+          "name": "FUNCTION_LITERAL"
+        },
+        {
+          "name": "FUNCTION_TYPE"
+        },
+        {
+          "name": "FUNCTION_TYPE_RECEIVER"
+        },
+        {
+          "name": "IF"
+        },
+        {
+          "name": "IMPORT_ALIAS"
+        },
+        {
+          "name": "IMPORT_DIRECTIVE"
+        },
+        {
+          "name": "IMPORT_LIST"
+        },
+        {
+          "name": "INDICES"
+        },
+        {
+          "name": "INITIALIZER_LIST"
+        },
+        {
+          "name": "INTEGER_CONSTANT"
+        },
+        {
+          "name": "INTERSECTION_TYPE"
+        },
+        {
+          "name": "IS_EXPRESSION"
+        },
+        {
+          "name": "LABEL"
+        },
+        {
+          "name": "LABELED_EXPRESSION"
+        },
+        {
+          "name": "LABEL_QUALIFIER"
+        },
+        {
+          "name": "LAMBDA_ARGUMENT"
+        },
+        {
+          "name": "LAMBDA_EXPRESSION"
+        },
+        {
+          "name": "LITERAL_STRING_TEMPLATE_ENTRY"
+        },
+        {
+          "name": "LONG_STRING_TEMPLATE_ENTRY"
+        },
+        {
+          "name": "LOOP_RANGE"
+        },
+        {
+          "name": "MODIFIER_LIST"
+        },
+        {
+          "name": "NULL"
+        },
+        {
+          "name": "NULLABLE_TYPE"
+        },
+        {
+          "name": "OBJECT_DECLARATION"
+        },
+        {
+          "name": "OBJECT_LITERAL"
+        },
+        {
+          "name": "OPERATION_REFERENCE"
+        },
+        {
+          "name": "PACKAGE_DIRECTIVE"
+        },
+        {
+          "name": "PARENTHESIZED"
+        },
+        {
+          "name": "POSTFIX_EXPRESSION"
+        },
+        {
+          "name": "PREFIX_EXPRESSION"
+        },
+        {
+          "name": "PRIMARY_CONSTRUCTOR"
+        },
+        {
+          "name": "PROPERTY"
+        },
+        {
+          "name": "PROPERTY_ACCESSOR"
+        },
+        {
+          "name": "PROPERTY_DELEGATE"
+        },
+        {
+          "name": "REFERENCE_EXPRESSION"
+        },
+        {
+          "name": "RETURN"
+        },
+        {
+          "name": "SAFE_ACCESS_EXPRESSION"
+        },
+        {
+          "name": "SCRIPT"
+        },
+        {
+          "name": "SCRIPT_INITIALIZER"
+        },
+        {
+          "name": "SECONDARY_CONSTRUCTOR"
+        },
+        {
+          "name": "SHORT_STRING_TEMPLATE_ENTRY"
+        },
+        {
+          "name": "STRING_INTERPOLATION_PREFIX"
+        },
+        {
+          "name": "STRING_TEMPLATE"
+        },
+        {
+          "name": "SUPER_EXPRESSION"
+        },
+        {
+          "name": "SUPER_TYPE_CALL_ENTRY"
+        },
+        {
+          "name": "SUPER_TYPE_ENTRY"
+        },
+        {
+          "name": "SUPER_TYPE_LIST"
+        },
+        {
+          "name": "THEN"
+        },
+        {
+          "name": "THIS_EXPRESSION"
+        },
+        {
+          "name": "THROW"
+        },
+        {
+          "name": "TRY"
+        },
+        {
+          "name": "TYPEALIAS"
+        },
+        {
+          "name": "TYPE_ARGUMENT_LIST"
+        },
+        {
+          "name": "TYPE_CODE_FRAGMENT"
+        },
+        {
+          "name": "TYPE_CONSTRAINT"
+        },
+        {
+          "name": "TYPE_CONSTRAINT_LIST"
+        },
+        {
+          "name": "TYPE_PARAMETER"
+        },
+        {
+          "name": "TYPE_PARAMETER_LIST"
+        },
+        {
+          "name": "TYPE_PROJECTION"
+        },
+        {
+          "name": "TYPE_REFERENCE"
+        },
+        {
+          "name": "UNION_TYPE"
+        },
+        {
+          "name": "USER_TYPE"
+        },
+        {
+          "name": "VALUE_ARGUMENT"
+        },
+        {
+          "name": "VALUE_ARGUMENT_LIST"
+        },
+        {
+          "name": "VALUE_ARGUMENT_NAME"
+        },
+        {
+          "name": "VALUE_PARAMETER"
+        },
+        {
+          "name": "VALUE_PARAMETER_LIST"
+        },
+        {
+          "name": "WHEN"
+        },
+        {
+          "name": "WHEN_CONDITION_EXPRESSION"
+        },
+        {
+          "name": "WHEN_CONDITION_IN_RANGE"
+        },
+        {
+          "name": "WHEN_CONDITION_IS_PATTERN"
+        },
+        {
+          "name": "WHEN_ENTRY"
+        },
+        {
+          "name": "WHEN_ENTRY_GUARD"
+        },
+        {
+          "name": "WHILE"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.allopen.AllOpenCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.allopen.AllOpenComponentRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.assignment.plugin.AssignmentCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.assignment.plugin.AssignmentComponentRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.backend.jvm.extensions.ClassBuilderExtensionAdapter",
+      "methods": [
+        {
+          "name": "getExtensions",
+          "parameterTypes": [
+            "org.jetbrains.kotlin.config.CompilerConfiguration"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.CliDiagnosticReportingKt",
+      "methods": [
+        {
+          "name": "report$default",
+          "parameterTypes": [
+            "org.jetbrains.kotlin.config.CompilerConfiguration",
+            "org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory",
+            "java.lang.String",
+            "org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation",
+            "int",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.ModuleVisibilityHelperImpl"
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.arguments.Freezable",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.arguments.RemovedCompilerArguments",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocationWithRange",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.codegen.serialization.JvmSerializationBindings",
+      "fields": [
+        {
+          "name": "DELEGATE_METHOD_FOR_PROPERTY"
+        },
+        {
+          "name": "FIELD_FOR_PROPERTY"
+        },
+        {
+          "name": "METHOD_FOR_FUNCTION"
+        },
+        {
+          "name": "SYNTHETIC_METHOD_FOR_PROPERTY"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.AbstractBundle",
+      "methods": [
+        {
+          "name": "getLazyMessage",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.Object[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.DynamicBundle",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Class",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.codeInsight.ContainerProvider"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.codeInsight.multiverse.CodeInsightContextProvider"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.codeInsight.multiverse.MultiverseEnabler"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.concurrency.VarHandleWrapperImpl",
+      "methods": [
+        {
+          "name": "useVarHandlesInConcurrentCollections",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.java.syntax.JavaSyntaxBundle"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.lang.jvm.facade.JvmElementProvider"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.application.ApplicationManager",
+      "fields": [
+        {
+          "name": "ourApplication"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.extensions.impl.ExtensionPointImpl"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.fileTypes.BinaryFileTypeDecompilers",
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.util.SimpleModificationTracker"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.util.UserDataHolderBase",
+      "fields": [
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.vfs.PersistentFSConstants",
+      "fields": [
+        {
+          "name": "ourMaxIntellisenseFileSize"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.psi.PsiElementFinder"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.psi.compiled.ClassFileDecompilers",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.psi.compiled.ClassFileDecompilers$Decompiler"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.psi.impl.java.stubs.JavaStubElementTypePsiElementMappingRegistry",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.psi.impl.source.JavaFileElementType"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.psi.stubs.StubRegistryExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.KeyedLazyInstanceEP"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.QueryExecutor"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentLongObjectHashMap",
+      "fields": [
+        {
+          "name": "baseCount"
+        },
+        {
+          "name": "cellsBusy"
+        },
+        {
+          "name": "sizeCtl"
+        },
+        {
+          "name": "transferIndex"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.LockFreeCopyOnWriteArrayList",
+      "fields": [
+        {
+          "name": "array"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.compiler.plugin.CliOption",
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor",
+      "methods": [
+        {
+          "name": "appendList",
+          "parameterTypes": [
+            "org.jetbrains.kotlin.config.CompilerConfiguration",
+            "org.jetbrains.kotlin.config.CompilerConfigurationKey",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar$ExtensionStorage",
+      "methods": [
+        {
+          "name": "registerExtension",
+          "parameterTypes": [
+            "org.jetbrains.kotlin.extensions.ExtensionPointDescriptor",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.compiler.plugin.FirExtensionRegistrarConfigurationUtilKt",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.config.CompilerConfigurationKey",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.config.CompilerConfigurationKey$Companion",
+      "methods": [
+        {
+          "name": "create",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.CompileServiceImpl_Stub"
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompilationOptions",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompileService",
+      "allPublicMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompileService$CallResult",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Dying",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Error",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Good",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Ok",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompileService$TargetPlatform",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompilerMessageAttachment",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompilerMode",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.CompilerServicesFacadeBase",
+      "allPublicMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.DaemonJVMOptions",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.LoopbackNetworkInterface$AbstractClientLoopbackSocketFactory",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.daemon.common.LoopbackNetworkInterface$ClientLoopbackSocketFactory",
+      "serializable": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryDslKt",
+      "methods": [
+        {
+          "name": "errorWithoutSource",
+          "parameterTypes": [
+            "org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer"
+          ]
+        },
+        {
+          "name": "warningWithoutSource",
+          "parameterTypes": [
+            "org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMapKt",
+      "methods": [
+        {
+          "name": "KtDiagnosticFactoryToRendererMap",
+          "parameterTypes": [
+            "java.lang.String",
+            "kotlin.jvm.functions.Function1"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.diagnostics.rendering.BaseSourcelessDiagnosticRendererFactory",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.CollectAdditionalSourcesExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.CollectAdditionalSourcesExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.CompilerConfigurationExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.CompilerConfigurationExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.DeclarationAttributeAltererExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.DeclarationAttributeAltererExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.PreprocessedVirtualFileFactoryExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.PreprocessedVirtualFileFactoryExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.ProcessSourcesBeforeCompilingExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.ProcessSourcesBeforeCompilingExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.StorageComponentContainerContributor"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.StorageComponentContainerContributor[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.internal.TypeResolutionInterceptorExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.extensions.internal.TypeResolutionInterceptorExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.io.opentelemetry.api.incubator.trace.ExtendedDefaultTracerProvider"
+    },
+    {
+      "type": "org.jetbrains.kotlin.lexer.KtTokens",
+      "fields": [
+        {
+          "name": "ABSTRACT_KEYWORD"
+        },
+        {
+          "name": "ABSTRACT_KEYWORD_Id"
+        },
+        {
+          "name": "ACTUAL_KEYWORD"
+        },
+        {
+          "name": "ACTUAL_KEYWORD_Id"
+        },
+        {
+          "name": "ALL_ASSIGNMENTS"
+        },
+        {
+          "name": "ALL_KEYWORD"
+        },
+        {
+          "name": "ALL_KEYWORD_Id"
+        },
+        {
+          "name": "ALL_SAFE_ACCESSES"
+        },
+        {
+          "name": "AND"
+        },
+        {
+          "name": "ANDAND"
+        },
+        {
+          "name": "ANDAND_Id"
+        },
+        {
+          "name": "AND_Id"
+        },
+        {
+          "name": "ANNOTATION_KEYWORD"
+        },
+        {
+          "name": "ANNOTATION_KEYWORD_Id"
+        },
+        {
+          "name": "ARROW"
+        },
+        {
+          "name": "ARROW_Id"
+        },
+        {
+          "name": "AS_KEYWORD"
+        },
+        {
+          "name": "AS_KEYWORD_Id"
+        },
+        {
+          "name": "AS_SAFE"
+        },
+        {
+          "name": "AS_SAFE_Id"
+        },
+        {
+          "name": "AT"
+        },
+        {
+          "name": "AT_Id"
+        },
+        {
+          "name": "AUGMENTED_ASSIGNMENTS"
+        },
+        {
+          "name": "BLOCK_COMMENT"
+        },
+        {
+          "name": "BLOCK_COMMENT_Id"
+        },
+        {
+          "name": "BREAK_KEYWORD"
+        },
+        {
+          "name": "BREAK_KEYWORD_Id"
+        },
+        {
+          "name": "BY_KEYWORD"
+        },
+        {
+          "name": "BY_KEYWORD_Id"
+        },
+        {
+          "name": "CATCH_KEYWORD"
+        },
+        {
+          "name": "CATCH_KEYWORD_Id"
+        },
+        {
+          "name": "CHARACTER_LITERAL"
+        },
+        {
+          "name": "CHARACTER_LITERAL_Id"
+        },
+        {
+          "name": "CLASS_KEYWORD"
+        },
+        {
+          "name": "CLASS_KEYWORD_Id"
+        },
+        {
+          "name": "CLOSING_QUOTE"
+        },
+        {
+          "name": "CLOSING_QUOTE_Id"
+        },
+        {
+          "name": "COLON"
+        },
+        {
+          "name": "COLONCOLON"
+        },
+        {
+          "name": "COLONCOLON_Id"
+        },
+        {
+          "name": "COLON_Id"
+        },
+        {
+          "name": "COMMA"
+        },
+        {
+          "name": "COMMA_Id"
+        },
+        {
+          "name": "COMMENTS"
+        },
+        {
+          "name": "COMPANION_KEYWORD"
+        },
+        {
+          "name": "COMPANION_KEYWORD_Id"
+        },
+        {
+          "name": "CONSTRUCTOR_KEYWORD"
+        },
+        {
+          "name": "CONSTRUCTOR_KEYWORD_Id"
+        },
+        {
+          "name": "CONST_KEYWORD"
+        },
+        {
+          "name": "CONST_KEYWORD_Id"
+        },
+        {
+          "name": "CONTEXT_KEYWORD"
+        },
+        {
+          "name": "CONTEXT_KEYWORD_Id"
+        },
+        {
+          "name": "CONTINUE_KEYWORD"
+        },
+        {
+          "name": "CONTINUE_KEYWORD_Id"
+        },
+        {
+          "name": "CONTRACT_KEYWORD"
+        },
+        {
+          "name": "CONTRACT_KEYWORD_Id"
+        },
+        {
+          "name": "CROSSINLINE_KEYWORD"
+        },
+        {
+          "name": "CROSSINLINE_KEYWORD_Id"
+        },
+        {
+          "name": "DANGLING_NEWLINE"
+        },
+        {
+          "name": "DANGLING_NEWLINE_Id"
+        },
+        {
+          "name": "DATA_KEYWORD"
+        },
+        {
+          "name": "DATA_KEYWORD_Id"
+        },
+        {
+          "name": "DELEGATE_KEYWORD"
+        },
+        {
+          "name": "DELEGATE_KEYWORD_Id"
+        },
+        {
+          "name": "DIV"
+        },
+        {
+          "name": "DIVEQ"
+        },
+        {
+          "name": "DIVEQ_Id"
+        },
+        {
+          "name": "DIV_Id"
+        },
+        {
+          "name": "DOC_COMMENT"
+        },
+        {
+          "name": "DOT"
+        },
+        {
+          "name": "DOT_Id"
+        },
+        {
+          "name": "DOUBLE_ARROW"
+        },
+        {
+          "name": "DOUBLE_ARROW_Id"
+        },
+        {
+          "name": "DOUBLE_SEMICOLON"
+        },
+        {
+          "name": "DOUBLE_SEMICOLON_Id"
+        },
+        {
+          "name": "DO_KEYWORD"
+        },
+        {
+          "name": "DO_KEYWORD_Id"
+        },
+        {
+          "name": "DYNAMIC_KEYWORD"
+        },
+        {
+          "name": "DYNAMIC_KEYWORD_Id"
+        },
+        {
+          "name": "ELSE_KEYWORD"
+        },
+        {
+          "name": "ELSE_KEYWORD_Id"
+        },
+        {
+          "name": "ELVIS"
+        },
+        {
+          "name": "ELVIS_Id"
+        },
+        {
+          "name": "ENUM_KEYWORD"
+        },
+        {
+          "name": "ENUM_KEYWORD_Id"
+        },
+        {
+          "name": "EOF"
+        },
+        {
+          "name": "EOF_Id"
+        },
+        {
+          "name": "EOL_COMMENT"
+        },
+        {
+          "name": "EOL_COMMENT_Id"
+        },
+        {
+          "name": "EOL_OR_SEMICOLON"
+        },
+        {
+          "name": "EOL_OR_SEMICOLON_Id"
+        },
+        {
+          "name": "EQ"
+        },
+        {
+          "name": "EQEQ"
+        },
+        {
+          "name": "EQEQEQ"
+        },
+        {
+          "name": "EQEQEQ_Id"
+        },
+        {
+          "name": "EQEQ_Id"
+        },
+        {
+          "name": "EQ_Id"
+        },
+        {
+          "name": "ERROR_KEYWORD"
+        },
+        {
+          "name": "ERROR_KEYWORD_Id"
+        },
+        {
+          "name": "ERROR_SAFE_ACCESS"
+        },
+        {
+          "name": "ERROR_SAFE_ACCESS_Id"
+        },
+        {
+          "name": "ESCAPE_SEQUENCE"
+        },
+        {
+          "name": "ESCAPE_SEQUENCE_Id"
+        },
+        {
+          "name": "EXCL"
+        },
+        {
+          "name": "EXCLEQ"
+        },
+        {
+          "name": "EXCLEQEQEQ"
+        },
+        {
+          "name": "EXCLEQEQEQ_Id"
+        },
+        {
+          "name": "EXCLEQ_Id"
+        },
+        {
+          "name": "EXCLEXCL"
+        },
+        {
+          "name": "EXCLEXCL_Id"
+        },
+        {
+          "name": "EXCL_Id"
+        },
+        {
+          "name": "EXPECT_KEYWORD"
+        },
+        {
+          "name": "EXPECT_KEYWORD_Id"
+        },
+        {
+          "name": "EXTERNAL_KEYWORD"
+        },
+        {
+          "name": "EXTERNAL_KEYWORD_Id"
+        },
+        {
+          "name": "FALSE_KEYWORD"
+        },
+        {
+          "name": "FALSE_KEYWORD_Id"
+        },
+        {
+          "name": "FIELD_IDENTIFIER"
+        },
+        {
+          "name": "FIELD_IDENTIFIER_Id"
+        },
+        {
+          "name": "FIELD_KEYWORD"
+        },
+        {
+          "name": "FIELD_KEYWORD_Id"
+        },
+        {
+          "name": "FILE_KEYWORD"
+        },
+        {
+          "name": "FILE_KEYWORD_Id"
+        },
+        {
+          "name": "FINALLY_KEYWORD"
+        },
+        {
+          "name": "FINALLY_KEYWORD_Id"
+        },
+        {
+          "name": "FINAL_KEYWORD"
+        },
+        {
+          "name": "FINAL_KEYWORD_Id"
+        },
+        {
+          "name": "FLOAT_LITERAL"
+        },
+        {
+          "name": "FLOAT_LITERAL_Id"
+        },
+        {
+          "name": "FOR_KEYWORD"
+        },
+        {
+          "name": "FOR_KEYWORD_Id"
+        },
+        {
+          "name": "FUN_KEYWORD"
+        },
+        {
+          "name": "FUN_KEYWORD_Id"
+        },
+        {
+          "name": "GET_KEYWORD"
+        },
+        {
+          "name": "GET_KEYWORD_Id"
+        },
+        {
+          "name": "GT"
+        },
+        {
+          "name": "GTEQ"
+        },
+        {
+          "name": "GTEQ_Id"
+        },
+        {
+          "name": "GT_Id"
+        },
+        {
+          "name": "HASH"
+        },
+        {
+          "name": "HASH_Id"
+        },
+        {
+          "name": "IDENTIFIER"
+        },
+        {
+          "name": "IDENTIFIER_Id"
+        },
+        {
+          "name": "IF_KEYWORD"
+        },
+        {
+          "name": "IF_KEYWORD_Id"
+        },
+        {
+          "name": "IMPORT_KEYWORD"
+        },
+        {
+          "name": "IMPORT_KEYWORD_Id"
+        },
+        {
+          "name": "INCREMENT_AND_DECREMENT"
+        },
+        {
+          "name": "INFIX_KEYWORD"
+        },
+        {
+          "name": "INFIX_KEYWORD_Id"
+        },
+        {
+          "name": "INIT_KEYWORD"
+        },
+        {
+          "name": "INIT_KEYWORD_Id"
+        },
+        {
+          "name": "INLINE_KEYWORD"
+        },
+        {
+          "name": "INLINE_KEYWORD_Id"
+        },
+        {
+          "name": "INNER_KEYWORD"
+        },
+        {
+          "name": "INNER_KEYWORD_Id"
+        },
+        {
+          "name": "INTEGER_LITERAL"
+        },
+        {
+          "name": "INTEGER_LITERAL_Id"
+        },
+        {
+          "name": "INTERFACE_KEYWORD"
+        },
+        {
+          "name": "INTERFACE_KEYWORD_Id"
+        },
+        {
+          "name": "INTERNAL_KEYWORD"
+        },
+        {
+          "name": "INTERNAL_KEYWORD_Id"
+        },
+        {
+          "name": "INTERPOLATION_PREFIX"
+        },
+        {
+          "name": "INTERPOLATION_PREFIX_Id"
+        },
+        {
+          "name": "INVALID_Id"
+        },
+        {
+          "name": "IN_KEYWORD"
+        },
+        {
+          "name": "IN_KEYWORD_Id"
+        },
+        {
+          "name": "IS_KEYWORD"
+        },
+        {
+          "name": "IS_KEYWORD_Id"
+        },
+        {
+          "name": "KEYWORDS"
+        },
+        {
+          "name": "LATEINIT_KEYWORD"
+        },
+        {
+          "name": "LATEINIT_KEYWORD_Id"
+        },
+        {
+          "name": "LBRACE"
+        },
+        {
+          "name": "LBRACE_Id"
+        },
+        {
+          "name": "LBRACKET"
+        },
+        {
+          "name": "LBRACKET_Id"
+        },
+        {
+          "name": "LONG_TEMPLATE_ENTRY_END"
+        },
+        {
+          "name": "LONG_TEMPLATE_ENTRY_END_Id"
+        },
+        {
+          "name": "LONG_TEMPLATE_ENTRY_START"
+        },
+        {
+          "name": "LONG_TEMPLATE_ENTRY_START_Id"
+        },
+        {
+          "name": "LPAR"
+        },
+        {
+          "name": "LPAR_Id"
+        },
+        {
+          "name": "LT"
+        },
+        {
+          "name": "LTEQ"
+        },
+        {
+          "name": "LTEQ_Id"
+        },
+        {
+          "name": "LT_Id"
+        },
+        {
+          "name": "MINUS"
+        },
+        {
+          "name": "MINUSEQ"
+        },
+        {
+          "name": "MINUSEQ_Id"
+        },
+        {
+          "name": "MINUSMINUS"
+        },
+        {
+          "name": "MINUSMINUS_Id"
+        },
+        {
+          "name": "MINUS_Id"
+        },
+        {
+          "name": "MODALITY_MODIFIERS"
+        },
+        {
+          "name": "MODIFIER_KEYWORDS"
+        },
+        {
+          "name": "MODIFIER_KEYWORDS_ARRAY"
+        },
+        {
+          "name": "MUL"
+        },
+        {
+          "name": "MULTEQ"
+        },
+        {
+          "name": "MULTEQ_Id"
+        },
+        {
+          "name": "MUL_Id"
+        },
+        {
+          "name": "NOINLINE_KEYWORD"
+        },
+        {
+          "name": "NOINLINE_KEYWORD_Id"
+        },
+        {
+          "name": "NOT_IN"
+        },
+        {
+          "name": "NOT_IN_Id"
+        },
+        {
+          "name": "NOT_IS"
+        },
+        {
+          "name": "NOT_IS_Id"
+        },
+        {
+          "name": "NULL_KEYWORD"
+        },
+        {
+          "name": "NULL_KEYWORD_Id"
+        },
+        {
+          "name": "OBJECT_KEYWORD"
+        },
+        {
+          "name": "OBJECT_KEYWORD_Id"
+        },
+        {
+          "name": "OPEN_KEYWORD"
+        },
+        {
+          "name": "OPEN_KEYWORD_Id"
+        },
+        {
+          "name": "OPEN_QUOTE"
+        },
+        {
+          "name": "OPEN_QUOTE_Id"
+        },
+        {
+          "name": "OPERATIONS"
+        },
+        {
+          "name": "OPERATOR_KEYWORD"
+        },
+        {
+          "name": "OPERATOR_KEYWORD_Id"
+        },
+        {
+          "name": "OR"
+        },
+        {
+          "name": "OROR"
+        },
+        {
+          "name": "OROR_Id"
+        },
+        {
+          "name": "OR_Id"
+        },
+        {
+          "name": "OUT_KEYWORD"
+        },
+        {
+          "name": "OUT_KEYWORD_Id"
+        },
+        {
+          "name": "OVERRIDE_KEYWORD"
+        },
+        {
+          "name": "OVERRIDE_KEYWORD_Id"
+        },
+        {
+          "name": "PACKAGE_KEYWORD"
+        },
+        {
+          "name": "PACKAGE_KEYWORD_Id"
+        },
+        {
+          "name": "PARAM_KEYWORD"
+        },
+        {
+          "name": "PARAM_KEYWORD_Id"
+        },
+        {
+          "name": "PERC"
+        },
+        {
+          "name": "PERCEQ"
+        },
+        {
+          "name": "PERCEQ_Id"
+        },
+        {
+          "name": "PERC_Id"
+        },
+        {
+          "name": "PLUS"
+        },
+        {
+          "name": "PLUSEQ"
+        },
+        {
+          "name": "PLUSEQ_Id"
+        },
+        {
+          "name": "PLUSPLUS"
+        },
+        {
+          "name": "PLUSPLUS_Id"
+        },
+        {
+          "name": "PLUS_Id"
+        },
+        {
+          "name": "PRIVATE_KEYWORD"
+        },
+        {
+          "name": "PRIVATE_KEYWORD_Id"
+        },
+        {
+          "name": "PROPERTY_KEYWORD"
+        },
+        {
+          "name": "PROPERTY_KEYWORD_Id"
+        },
+        {
+          "name": "PROTECTED_KEYWORD"
+        },
+        {
+          "name": "PROTECTED_KEYWORD_Id"
+        },
+        {
+          "name": "PUBLIC_KEYWORD"
+        },
+        {
+          "name": "PUBLIC_KEYWORD_Id"
+        },
+        {
+          "name": "QUALIFIED_ACCESS"
+        },
+        {
+          "name": "QUEST"
+        },
+        {
+          "name": "QUEST_Id"
+        },
+        {
+          "name": "RANGE"
+        },
+        {
+          "name": "RANGE_Id"
+        },
+        {
+          "name": "RANGE_UNTIL"
+        },
+        {
+          "name": "RANGE_UNTIL_Id"
+        },
+        {
+          "name": "RBRACE"
+        },
+        {
+          "name": "RBRACE_Id"
+        },
+        {
+          "name": "RBRACKET"
+        },
+        {
+          "name": "RBRACKET_Id"
+        },
+        {
+          "name": "RECEIVER_KEYWORD"
+        },
+        {
+          "name": "RECEIVER_KEYWORD_Id"
+        },
+        {
+          "name": "REGULAR_STRING_PART"
+        },
+        {
+          "name": "REGULAR_STRING_PART_Id"
+        },
+        {
+          "name": "REIFIED_KEYWORD"
+        },
+        {
+          "name": "REIFIED_KEYWORD_Id"
+        },
+        {
+          "name": "RESERVED"
+        },
+        {
+          "name": "RESERVED_Id"
+        },
+        {
+          "name": "RESERVED_VALUE_PARAMETER_MODIFIER_KEYWORDS"
+        },
+        {
+          "name": "RETURN_KEYWORD"
+        },
+        {
+          "name": "RETURN_KEYWORD_Id"
+        },
+        {
+          "name": "RPAR"
+        },
+        {
+          "name": "RPAR_Id"
+        },
+        {
+          "name": "SAFE_ACCESS"
+        },
+        {
+          "name": "SAFE_ACCESS_Id"
+        },
+        {
+          "name": "SEALED_KEYWORD"
+        },
+        {
+          "name": "SEALED_KEYWORD_Id"
+        },
+        {
+          "name": "SEMICOLON"
+        },
+        {
+          "name": "SEMICOLON_Id"
+        },
+        {
+          "name": "SETPARAM_KEYWORD"
+        },
+        {
+          "name": "SETPARAM_KEYWORD_Id"
+        },
+        {
+          "name": "SET_KEYWORD"
+        },
+        {
+          "name": "SET_KEYWORD_Id"
+        },
+        {
+          "name": "SHEBANG_COMMENT"
+        },
+        {
+          "name": "SHEBANG_COMMENT_Id"
+        },
+        {
+          "name": "SHORT_TEMPLATE_ENTRY_START"
+        },
+        {
+          "name": "SHORT_TEMPLATE_ENTRY_START_Id"
+        },
+        {
+          "name": "SOFT_KEYWORDS"
+        },
+        {
+          "name": "STRINGS"
+        },
+        {
+          "name": "SUPER_KEYWORD"
+        },
+        {
+          "name": "SUPER_KEYWORD_Id"
+        },
+        {
+          "name": "SUSPEND_KEYWORD"
+        },
+        {
+          "name": "SUSPEND_KEYWORD_Id"
+        },
+        {
+          "name": "TAILREC_KEYWORD"
+        },
+        {
+          "name": "TAILREC_KEYWORD_Id"
+        },
+        {
+          "name": "THIS_KEYWORD"
+        },
+        {
+          "name": "THIS_KEYWORD_Id"
+        },
+        {
+          "name": "THROW_KEYWORD"
+        },
+        {
+          "name": "THROW_KEYWORD_Id"
+        },
+        {
+          "name": "TRUE_KEYWORD"
+        },
+        {
+          "name": "TRUE_KEYWORD_Id"
+        },
+        {
+          "name": "TRY_KEYWORD"
+        },
+        {
+          "name": "TRY_KEYWORD_Id"
+        },
+        {
+          "name": "TYPEOF_KEYWORD"
+        },
+        {
+          "name": "TYPEOF_KEYWORD_Id"
+        },
+        {
+          "name": "TYPE_ALIAS_KEYWORD"
+        },
+        {
+          "name": "TYPE_ALIAS_KEYWORD_Id"
+        },
+        {
+          "name": "TYPE_ARGUMENT_MODIFIER_KEYWORDS"
+        },
+        {
+          "name": "TYPE_MODIFIER_KEYWORDS"
+        },
+        {
+          "name": "VALUE_KEYWORD"
+        },
+        {
+          "name": "VALUE_KEYWORD_Id"
+        },
+        {
+          "name": "VAL_KEYWORD"
+        },
+        {
+          "name": "VAL_KEYWORD_Id"
+        },
+        {
+          "name": "VAL_VAR"
+        },
+        {
+          "name": "VARARG_KEYWORD"
+        },
+        {
+          "name": "VARARG_KEYWORD_Id"
+        },
+        {
+          "name": "VAR_KEYWORD"
+        },
+        {
+          "name": "VAR_KEYWORD_Id"
+        },
+        {
+          "name": "VISIBILITY_MODIFIERS"
+        },
+        {
+          "name": "WHEN_KEYWORD"
+        },
+        {
+          "name": "WHEN_KEYWORD_Id"
+        },
+        {
+          "name": "WHERE_KEYWORD"
+        },
+        {
+          "name": "WHERE_KEYWORD_Id"
+        },
+        {
+          "name": "WHILE_KEYWORD"
+        },
+        {
+          "name": "WHILE_KEYWORD_Id"
+        },
+        {
+          "name": "WHITESPACES"
+        },
+        {
+          "name": "WHITE_SPACE"
+        },
+        {
+          "name": "WHITE_SPACE_OR_COMMENT_BIT_SET"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.load.java.ErasedOverridabilityCondition"
+    },
+    {
+      "type": "org.jetbrains.kotlin.load.java.FieldOverridabilityCondition"
+    },
+    {
+      "type": "org.jetbrains.kotlin.load.java.JavaIncompatibilityRulesOverridabilityCondition"
+    },
+    {
+      "type": "org.jetbrains.kotlin.load.java.structure.impl.source.JavaFixedElementSourceFactory",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.lombok.LombokCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.lombok.LombokComponentRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.metadata.ProtoBuf$Visibility[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.name.ClassId",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "org.jetbrains.kotlin.name.FqName",
+            "org.jetbrains.kotlin.name.Name"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.name.FqName",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.noarg.NoArgCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.noarg.NoArgComponentRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.powerassert.PowerAssertCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.powerassert.PowerAssertCompilerPluginRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtAnnotation"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtAnnotationEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtAnnotationEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtAnnotationUseSiteTarget"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtAnnotationUseSiteTarget[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtAnnotation[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtBackingField"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtBackingField[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtBinaryExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtBinaryExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtBlockStringTemplateEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtBlockStringTemplateEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtCallExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtCallExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClass"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClassBody"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClassBody[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClassInitializer"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClassInitializer[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClassLiteralExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClassLiteralExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtClass[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtCollectionLiteralExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtCollectionLiteralExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtCompanionBlock"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtCompanionBlock[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtConstantExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtConstantExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtConstructorCalleeExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtConstructorCalleeExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContextReceiver"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContextReceiverList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContextReceiverList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContextReceiver[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContractEffect"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContractEffectList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContractEffectList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtContractEffect[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDeclarationModifierList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDeclarationModifierList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDelegatedSuperTypeEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDelegatedSuperTypeEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDestructuringDeclaration"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDestructuringDeclaration[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDotQualifiedExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDotQualifiedExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDynamicType"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtDynamicType[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtEnumEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtEnumEntrySuperclassReferenceExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtEnumEntrySuperclassReferenceExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtEnumEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtFileAnnotationList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtFileAnnotationList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtFunctionType"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtFunctionTypeReceiver"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtFunctionTypeReceiver[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtFunctionType[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtImportAlias"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtImportAlias[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtImportDirective"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtImportDirective[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtImportList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtImportList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtInitializerList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtInitializerList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtIntersectionType"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtIntersectionType[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtLambdaArgument"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtLambdaArgument[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtNameReferenceExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtNameReferenceExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtNamedFunction"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtNamedFunction[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtNullableType"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtNullableType[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtObjectDeclaration"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtObjectDeclaration[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtObjectLiteralExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtObjectLiteralExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtOperationReferenceExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtOperationReferenceExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPackageDirective"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPackageDirective[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtParameter"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtParameterList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtParameterList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtParameter[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtParenthesizedExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtParenthesizedExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPostfixExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPostfixExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPrefixExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPrefixExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPrimaryConstructor"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPrimaryConstructor[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtProperty"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPropertyAccessor"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtPropertyAccessor[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtProperty[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtScript"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtScriptInitializer"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtScriptInitializer[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtScript[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSecondaryConstructor"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSecondaryConstructor[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSimpleNameStringTemplateEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSimpleNameStringTemplateEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtStringInterpolationPrefix"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtStringInterpolationPrefix[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtStringTemplateExpression"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtStringTemplateExpression[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSuperTypeCallEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSuperTypeCallEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSuperTypeEntry"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSuperTypeEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSuperTypeList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtSuperTypeList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeAlias"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeAlias[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeArgumentList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeArgumentList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeConstraint"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeConstraintList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeConstraintList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeConstraint[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeParameter"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeParameterList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeParameterList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeParameter[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeProjection"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeProjection[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeReference"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtTypeReference[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtUserType"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtUserType[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtValueArgument"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtValueArgumentList"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtValueArgumentList[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtValueArgumentName"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtValueArgumentName[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtValueArgument[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.impl.KotlinElementTypeProviderImpl",
+      "fields": [
+        {
+          "name": "INSTANCE"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.stubs.elements.KtFileElementType"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.BindingContext",
+      "fields": [
+        {
+          "name": "ABBREVIATED_TYPE"
+        },
+        {
+          "name": "AMBIGUOUS_LABEL_TARGET"
+        },
+        {
+          "name": "AMBIGUOUS_REFERENCE_TARGET"
+        },
+        {
+          "name": "ANNOTATION"
+        },
+        {
+          "name": "AUTO_CREATED_IT"
+        },
+        {
+          "name": "BACKING_FIELD_REQUIRED"
+        },
+        {
+          "name": "BLOCK"
+        },
+        {
+          "name": "BOUND_INITIALIZER_VALUE"
+        },
+        {
+          "name": "CALL"
+        },
+        {
+          "name": "CAPTURED_IN_CLOSURE"
+        },
+        {
+          "name": "CAST_TYPE_USED_AS_EXPECTED_TYPE"
+        },
+        {
+          "name": "CLASS"
+        },
+        {
+          "name": "COLLECTION_LITERAL_CALL"
+        },
+        {
+          "name": "COMPILER_CONFIGURATION"
+        },
+        {
+          "name": "COMPILE_TIME_VALUE"
+        },
+        {
+          "name": "COMPONENT_RESOLVED_CALL"
+        },
+        {
+          "name": "CONSTRAINT_SYSTEM_COMPLETER"
+        },
+        {
+          "name": "CONSTRUCTOR"
+        },
+        {
+          "name": "CONSTRUCTOR_RESOLVED_DELEGATION_CALL"
+        },
+        {
+          "name": "CONTRACT_NOT_ALLOWED"
+        },
+        {
+          "name": "DATAFLOW_INFO_AFTER_CONDITION"
+        },
+        {
+          "name": "DATA_CLASS_COMPONENT_FUNCTION"
+        },
+        {
+          "name": "DATA_CLASS_COPY_FUNCTION"
+        },
+        {
+          "name": "DATA_FLOW_INFO_BEFORE"
+        },
+        {
+          "name": "DECLARATIONS_TO_DESCRIPTORS"
+        },
+        {
+          "name": "DECLARATION_TO_DESCRIPTOR"
+        },
+        {
+          "name": "DEFERRED_TYPE"
+        },
+        {
+          "name": "DELEGATED_PROPERTY_CALL"
+        },
+        {
+          "name": "DELEGATED_PROPERTY_RESOLVED_CALL"
+        },
+        {
+          "name": "DELEGATE_EXPRESSION_TO_PROVIDE_DELEGATE_CALL"
+        },
+        {
+          "name": "DEPRECATED_SHORT_NAME_ACCESS"
+        },
+        {
+          "name": "DESCRIPTOR_TO_CONTEXT_RECEIVER_MAP"
+        },
+        {
+          "name": "DOUBLE_COLON_LHS"
+        },
+        {
+          "name": "EMPTY"
+        },
+        {
+          "name": "EXHAUSTIVE_WHEN"
+        },
+        {
+          "name": "EXPECTED_EXPRESSION_TYPE"
+        },
+        {
+          "name": "EXPECTED_RETURN_TYPE"
+        },
+        {
+          "name": "EXPRESSION_EFFECTS"
+        },
+        {
+          "name": "EXPRESSION_TYPE_INFO"
+        },
+        {
+          "name": "FQNAME_TO_CLASS_DESCRIPTOR"
+        },
+        {
+          "name": "FUNCTION"
+        },
+        {
+          "name": "IMPLICIT_EXHAUSTIVE_WHEN"
+        },
+        {
+          "name": "IMPLICIT_RECEIVER_SMARTCAST"
+        },
+        {
+          "name": "INDEXED_LVALUE_GET"
+        },
+        {
+          "name": "INDEXED_LVALUE_SET"
+        },
+        {
+          "name": "IS_CONTRACT_DECLARATION_BLOCK"
+        },
+        {
+          "name": "IS_DEFINITELY_NOT_ASSIGNED_IN_CONSTRUCTOR"
+        },
+        {
+          "name": "IS_UNINITIALIZED"
+        },
+        {
+          "name": "LABEL_TARGET"
+        },
+        {
+          "name": "LAMBDA_INVOCATIONS"
+        },
+        {
+          "name": "LEAKING_THIS"
+        },
+        {
+          "name": "LEXICAL_SCOPE"
+        },
+        {
+          "name": "LOOP_RANGE_HAS_NEXT_RESOLVED_CALL"
+        },
+        {
+          "name": "LOOP_RANGE_ITERATOR_RESOLVED_CALL"
+        },
+        {
+          "name": "LOOP_RANGE_NEXT_RESOLVED_CALL"
+        },
+        {
+          "name": "MARKED_EQUALIY_CALL_PROPER_IN_BUILDER_INFERENCE"
+        },
+        {
+          "name": "MUST_BE_LATEINIT"
+        },
+        {
+          "name": "NEW_INFERENCE_CATCH_EXCEPTION_PARAMETER"
+        },
+        {
+          "name": "NEW_INFERENCE_IS_LAMBDA_FOR_OVERLOAD_RESOLUTION_INLINE"
+        },
+        {
+          "name": "NEW_INFERENCE_LAMBDA_INFO"
+        },
+        {
+          "name": "ONLY_RESOLVED_CALL"
+        },
+        {
+          "name": "PACKAGE_TO_FILES"
+        },
+        {
+          "name": "PARTIAL_CALL_RESOLUTION_CONTEXT"
+        },
+        {
+          "name": "PRELIMINARY_VISITOR"
+        },
+        {
+          "name": "PRIMARY_CONSTRUCTOR_PARAMETER"
+        },
+        {
+          "name": "PRIMITIVE_NUMERIC_COMPARISON_INFO"
+        },
+        {
+          "name": "PROCESSED"
+        },
+        {
+          "name": "PROPERTY_ACCESSOR"
+        },
+        {
+          "name": "PROVIDE_DELEGATE_CALL"
+        },
+        {
+          "name": "PROVIDE_DELEGATE_RESOLVED_CALL"
+        },
+        {
+          "name": "QUALIFIER"
+        },
+        {
+          "name": "REFERENCE_TARGET"
+        },
+        {
+          "name": "RESOLVED_CALL"
+        },
+        {
+          "name": "SCRIPT"
+        },
+        {
+          "name": "SCRIPT_SCOPE"
+        },
+        {
+          "name": "SHORT_REFERENCE_TO_COMPANION_OBJECT"
+        },
+        {
+          "name": "SMARTCAST"
+        },
+        {
+          "name": "SMARTCAST_NULL"
+        },
+        {
+          "name": "SUPER_EXPRESSION_FROM_ANY_MIGRATION"
+        },
+        {
+          "name": "THIS_REFERENCE_TARGET"
+        },
+        {
+          "name": "THIS_TYPE_FOR_SUPER_EXPRESSION"
+        },
+        {
+          "name": "TYPE"
+        },
+        {
+          "name": "TYPE_ALIAS"
+        },
+        {
+          "name": "TYPE_PARAMETER"
+        },
+        {
+          "name": "UNSTABLE_SMARTCAST"
+        },
+        {
+          "name": "UNUSED_MAIN_PARAMETER"
+        },
+        {
+          "name": "USED_AS_EXPRESSION"
+        },
+        {
+          "name": "USED_AS_RESULT_OF_LAMBDA"
+        },
+        {
+          "name": "VALUE_PARAMETER"
+        },
+        {
+          "name": "VALUE_PARAMETER_AS_PROPERTY"
+        },
+        {
+          "name": "VARIABLE"
+        },
+        {
+          "name": "VARIABLE_REASSIGNMENT"
+        },
+        {
+          "name": "_static_initializer"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.diagnostics.DiagnosticSuppressor"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.diagnostics.DiagnosticSuppressor[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.extensions.AssignResolutionAltererExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.extensions.AssignResolutionAltererExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.extensions.ExtraImportsProviderExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.extensions.ExtraImportsProviderExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.extensions.SyntheticResolveExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.extensions.SyntheticResolveExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.jvm.extensions.SyntheticJavaResolveExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.resolve.jvm.extensions.SyntheticJavaResolveExtension[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.samWithReceiver.SamWithReceiverCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.samWithReceiver.SamWithReceiverComponentRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingCommandLineProcessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.serialization.DescriptorSerializerPlugin"
+    },
+    {
+      "type": "org.jetbrains.kotlin.serialization.DescriptorSerializerPlugin[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInsLoaderImpl"
+    },
+    {
+      "type": "org.jetbrains.kotlinx.serialization.compiler.extensions.SerializationComponentRegistrar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlinx.serialization.compiler.extensions.SerializationPluginOptions",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.management.VMManagementImpl",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "compTimeMonitoringSupport"
+        },
+        {
+          "name": "currentThreadCpuTimeSupport"
+        },
+        {
+          "name": "objectMonitorUsageSupport"
+        },
+        {
+          "name": "otherThreadCpuTimeSupport"
+        },
+        {
+          "name": "remoteDiagnosticCommandsSupport"
+        },
+        {
+          "name": "synchronizerUsageSupport"
+        },
+        {
+          "name": "threadAllocatedMemorySupport"
+        },
+        {
+          "name": "threadContentionMonitoringSupport"
+        }
+      ]
+    },
+    {
+      "type": "sun.misc.Unsafe",
+      "fields": [
+        {
+          "name": "theUnsafe"
+        }
+      ],
+      "methods": [
+        {
+          "name": "arrayBaseOffset",
+          "parameterTypes": [
+            "java.lang.Class"
+          ]
+        },
+        {
+          "name": "arrayIndexScale",
+          "parameterTypes": [
+            "java.lang.Class"
+          ]
+        },
+        {
+          "name": "compareAndSwapInt",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long",
+            "int",
+            "int"
+          ]
+        },
+        {
+          "name": "compareAndSwapLong",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long",
+            "long",
+            "long"
+          ]
+        },
+        {
+          "name": "compareAndSwapObject",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long",
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        },
+        {
+          "name": "getAndAddInt",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long",
+            "int"
+          ]
+        },
+        {
+          "name": "getIntVolatile",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long"
+          ]
+        },
+        {
+          "name": "getObjectVolatile",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long"
+          ]
+        },
+        {
+          "name": "invokeCleaner",
+          "parameterTypes": [
+            "java.nio.ByteBuffer"
+          ]
+        },
+        {
+          "name": "objectFieldOffset",
+          "parameterTypes": [
+            "java.lang.reflect.Field"
+          ]
+        },
+        {
+          "name": "putObjectVolatile",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.net.www.protocol.jar.Handler",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.rmi.registry.RegistryImpl_Skel",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.rmi.registry.RegistryImpl_Stub",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.rmi.server.RemoteRef"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.rmi.server.UnicastRef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.rmi.server.UnicastRef2",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.rmi.transport.DGCImpl_Skel",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.rmi.transport.DGCImpl_Stub",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.rmi.server.RemoteRef"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.MD5",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.NativePRNG",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.security.SecureRandomParameters"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData"
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData_en"
+    },
+    {
+      "type": "sun.util.resources.cldr.CalendarData"
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.rmi.Remote",
+          "java.rmi.registry.Registry"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.rmi.Remote",
+          "org.jetbrains.kotlin.daemon.common.CompilationResults"
+        ]
+      },
+      "serializable": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.rmi.Remote",
+          "org.jetbrains.kotlin.daemon.common.CompilerServicesFacadeBase"
+        ]
+      },
+      "serializable": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.jetbrains.kotlin.com.intellij.openapi.command.CommandListener"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.jetbrains.kotlin.com.intellij.openapi.vfs.VirtualFileListener"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.jetbrains.kotlin.com.intellij.psi.util.PsiModificationTracker$Listener"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.jetbrains.kotlin.daemon.common.CompileService"
+        ]
+      },
+      "serializable": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.jetbrains.kotlin.daemon.common.CompilerServicesFacadeBase"
+        ]
+      },
+      "serializable": true
+    }
+  ],
+  "resources": [
+    {
+      "glob": "META-INF/MANIFEST.MF"
+    },
+    {
+      "glob": "META-INF/allow-configuring-from-environment"
+    },
+    {
+      "glob": "META-INF/compiler.version"
+    },
+    {
+      "glob": "META-INF/services/java.nio.file.spi.FileSystemProvider"
+    },
+    {
+      "glob": "META-INF/services/java.rmi.server.RMIClassLoaderSpi"
+    },
+    {
+      "glob": "META-INF/services/java.time.zone.ZoneRulesProvider"
+    },
+    {
+      "glob": "META-INF/services/kotlin.reflect.jvm.internal.impl.resolve.ExternalOverridabilityCondition"
+    },
+    {
+      "glob": "META-INF/services/kotlin.reflect.jvm.internal.impl.util.ModuleVisibilityHelper"
+    },
+    {
+      "glob": "META-INF/services/org.jetbrains.kotlin.builtins.BuiltInsLoader"
+    },
+    {
+      "glob": "META-INF/services/org.jetbrains.kotlin.com.intellij.platform.diagnostic.telemetry.TelemetryManager"
+    },
+    {
+      "glob": "META-INF/services/org.jetbrains.kotlin.resolve.ExternalOverridabilityCondition"
+    },
+    {
+      "glob": "META-INF/services/org.jetbrains.kotlin.util.ModuleVisibilityHelper"
+    },
+    {
+      "glob": "kotlin/annotation/annotation.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/collections/collections.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/concurrent/atomics/atomics.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/coroutines/coroutines.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/internal/internal.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/kotlin.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/ranges/ranges.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/reflect/reflect.kotlin_builtins"
+    },
+    {
+      "glob": "kotlin/script/experimental/templates/ScriptWithArgs.class"
+    },
+    {
+      "glob": "kotlin/script/templates/standard/standard.kotlin_builtins"
+    },
+    {
+      "glob": "misc/registry.override.properties"
+    },
+    {
+      "glob": "misc/registry.properties"
+    },
+    {
+      "glob": "org/jetbrains/kotlin/org/fusesource/jansi/internal/native/Mac/arm64/libjansi.jnilib"
+    },
+    {
+      "glob": "org/jetbrains/kotlin/org/fusesource/jansi/jansi.properties"
+    },
+    {
+      "glob": "org/jetbrains/kotlin/scripting/definitions/AutoloadedScriptDefinitions.class"
+    },
+    {
+      "module": "java.logging",
+      "glob": "sun/util/logging/resources/logging_en.properties"
+    },
+    {
+      "module": "java.logging",
+      "glob": "sun/util/logging/resources/logging_en_NL.properties"
+    },
+    {
+      "bundle": "sun.util.logging.resources.logging"
+    }
+  ]
+}

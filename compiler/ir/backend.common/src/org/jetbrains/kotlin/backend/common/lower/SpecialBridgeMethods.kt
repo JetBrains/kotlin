@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.ir.util.nonDispatchParameters
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.util.OperatorNameConventions
 
 data class SpecialMethodWithDefaultInfo(
     val defaultValueGenerator: (IrSimpleFunction) -> IrExpression,
@@ -36,10 +37,13 @@ class BuiltInWithDifferentJvmName(
 class SpecialBridgeMethods(val context: CommonBackendContext) {
     private data class SpecialMethodDescription(val kotlinFqClassName: FqName?, val name: Name, val arity: Int)
 
-    private fun makeDescription(classFqName: FqName, funName: String, arity: Int = 0) =
+    private fun makeDescription(classFqName: FqName, funName: String, arity: Int = 0): SpecialMethodDescription =
+        makeDescription(classFqName, Name.identifier(funName), arity)
+
+    private fun makeDescription(classFqName: FqName, funName: Name, arity: Int = 0): SpecialMethodDescription =
         SpecialMethodDescription(
             classFqName,
-            Name.identifier(funName),
+            funName,
             arity
         )
 
@@ -51,15 +55,15 @@ class SpecialBridgeMethods(val context: CommonBackendContext) {
 
     @Suppress("UNUSED_PARAMETER")
     private fun constFalse(bridge: IrSimpleFunction) =
-        IrConstImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, context.irBuiltIns.booleanType, IrConstKind.Boolean, false)
+        IrConstImpl.boolean(UNDEFINED_OFFSET, UNDEFINED_OFFSET, context.irBuiltIns.booleanType, false)
 
     @Suppress("UNUSED_PARAMETER")
     private fun constNull(bridge: IrSimpleFunction) =
-        IrConstImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, context.irBuiltIns.anyNType, IrConstKind.Null, null)
+        IrConstImpl.constNull(UNDEFINED_OFFSET, UNDEFINED_OFFSET, context.irBuiltIns.anyNType)
 
     @Suppress("UNUSED_PARAMETER")
     private fun constMinusOne(bridge: IrSimpleFunction) =
-        IrConstImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, context.irBuiltIns.intType, IrConstKind.Int, -1)
+        IrConstImpl.int(UNDEFINED_OFFSET, UNDEFINED_OFFSET, context.irBuiltIns.intType, -1)
 
     private fun getSecondArg(bridge: IrSimpleFunction) =
         IrGetValueImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, bridge.parameters[2].symbol)
@@ -97,19 +101,19 @@ class SpecialBridgeMethods(val context: CommonBackendContext) {
     )
 
     private val specialMethods = mapOf(
-        makeDescription(StandardNames.FqNames.number.toSafe(), "toByte") to BuiltInWithDifferentJvmName(),
-        makeDescription(StandardNames.FqNames.number.toSafe(), "toShort") to BuiltInWithDifferentJvmName(),
-        makeDescription(StandardNames.FqNames.number.toSafe(), "toInt") to BuiltInWithDifferentJvmName(),
-        makeDescription(StandardNames.FqNames.number.toSafe(), "toLong") to BuiltInWithDifferentJvmName(),
-        makeDescription(StandardNames.FqNames.number.toSafe(), "toFloat") to BuiltInWithDifferentJvmName(),
-        makeDescription(StandardNames.FqNames.number.toSafe(), "toDouble") to BuiltInWithDifferentJvmName(),
+        makeDescription(StandardNames.FqNames.number.toSafe(), OperatorNameConventions.TO_BYTE) to BuiltInWithDifferentJvmName(),
+        makeDescription(StandardNames.FqNames.number.toSafe(), OperatorNameConventions.TO_SHORT) to BuiltInWithDifferentJvmName(),
+        makeDescription(StandardNames.FqNames.number.toSafe(), OperatorNameConventions.TO_INT) to BuiltInWithDifferentJvmName(),
+        makeDescription(StandardNames.FqNames.number.toSafe(), OperatorNameConventions.TO_LONG) to BuiltInWithDifferentJvmName(),
+        makeDescription(StandardNames.FqNames.number.toSafe(), OperatorNameConventions.TO_FLOAT) to BuiltInWithDifferentJvmName(),
+        makeDescription(StandardNames.FqNames.number.toSafe(), OperatorNameConventions.TO_DOUBLE) to BuiltInWithDifferentJvmName(),
         makeDescription(StandardNames.FqNames.charSequence.toSafe(), "get", 1) to BuiltInWithDifferentJvmName(),
         makeDescription(StandardNames.FqNames.mutableList, "removeAt", 1) to
                 BuiltInWithDifferentJvmName(needsGenericSignature = true, isOverriding = false)
     )
 
-    val specialMethodNames = (specialMethodsWithDefaults + specialMethods).map { (description) -> description.name }.toHashSet()
-    val specialPropertyNames = specialProperties.map { (description) -> description.name }.toHashSet()
+    val specialMethodNames = (specialMethodsWithDefaults + specialMethods).map { [description] -> description.name }.toHashSet()
+    val specialPropertyNames = specialProperties.map { [description] -> description.name }.toHashSet()
 
     fun findSpecialWithOverride(
         irFunction: IrSimpleFunction,
@@ -137,7 +141,7 @@ class SpecialBridgeMethods(val context: CommonBackendContext) {
             val classFqName = irFunction.parentAsClass.fqNameWhenAvailable
                 ?: return null
 
-            return specialProperties[makeDescription(classFqName, it.owner.name.asString())]
+            return specialProperties[makeDescription(classFqName, it.owner.name)]
         }
 
         return specialMethods[irFunction.toDescription()]

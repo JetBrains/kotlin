@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-73508
 // FULL_JDK
 // WITH_STDLIB
@@ -13,7 +13,7 @@ fun main() {
     val rest = Box("Rest")
     val box = AtomicReference(test)
 
-    box.compareAndSet(test, rest)
+    <!ATOMIC_REF_WITHOUT_CONSISTENT_IDENTITY!>box.compareAndSet(<!ATOMIC_REF_CALL_ARGUMENT_WITHOUT_CONSISTENT_IDENTITY!>test<!>, <!ATOMIC_REF_CALL_ARGUMENT_WITHOUT_CONSISTENT_IDENTITY!>rest<!>)<!>
     println(box.get())
 }
 

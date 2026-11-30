@@ -29,7 +29,7 @@ KtSuperTypeList(114,122): 'Sealed()'
   null
 
 KtSuperTypeCallEntry(114,122): 'Sealed()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -47,7 +47,7 @@ KtSuperTypeCallEntry(114,122): 'Sealed()'
       valueArgumentMapping = {}
 
 KtConstructorCalleeExpression(114,120): 'Sealed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -71,7 +71,22 @@ KtUserType(114,120): 'Sealed'
   null
 
 KtNameReferenceExpression(114,120): 'Sealed'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = foo.Sealed
+        symbol = <constructor>(): foo.Sealed
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtValueArgumentList(120,122): '()'
   null
@@ -104,7 +119,7 @@ KtSuperTypeList(154,162): 'Sealed()'
   null
 
 KtSuperTypeCallEntry(154,162): 'Sealed()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -122,7 +137,7 @@ KtSuperTypeCallEntry(154,162): 'Sealed()'
       valueArgumentMapping = {}
 
 KtConstructorCalleeExpression(154,160): 'Sealed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -146,7 +161,22 @@ KtUserType(154,160): 'Sealed'
   null
 
 KtNameReferenceExpression(154,160): 'Sealed'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = foo.Sealed
+        symbol = <constructor>(): foo.Sealed
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtValueArgumentList(160,162): '()'
   null
@@ -161,7 +191,7 @@ KtSuperTypeList(183,191): 'Sealed()'
   null
 
 KtSuperTypeCallEntry(183,191): 'Sealed()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -179,7 +209,7 @@ KtSuperTypeCallEntry(183,191): 'Sealed()'
       valueArgumentMapping = {}
 
 KtConstructorCalleeExpression(183,189): 'Sealed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -203,7 +233,22 @@ KtUserType(183,189): 'Sealed'
   null
 
 KtNameReferenceExpression(183,189): 'Sealed'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = foo.Sealed
+        symbol = <constructor>(): foo.Sealed
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtValueArgumentList(189,191): '()'
   null
@@ -236,7 +281,7 @@ KtSuperTypeList(223,231): 'Sealed()'
   null
 
 KtSuperTypeCallEntry(223,231): 'Sealed()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -254,7 +299,7 @@ KtSuperTypeCallEntry(223,231): 'Sealed()'
       valueArgumentMapping = {}
 
 KtConstructorCalleeExpression(223,229): 'Sealed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -278,7 +323,22 @@ KtUserType(223,229): 'Sealed'
   null
 
 KtNameReferenceExpression(223,229): 'Sealed'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = foo.Sealed
+        symbol = <constructor>(): foo.Sealed
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtValueArgumentList(229,231): '()'
   null
@@ -317,7 +377,7 @@ KtSuperTypeList(278,286): 'Sealed()'
   null
 
 KtSuperTypeCallEntry(278,286): 'Sealed()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -335,7 +395,7 @@ KtSuperTypeCallEntry(278,286): 'Sealed()'
       valueArgumentMapping = {}
 
 KtConstructorCalleeExpression(278,284): 'Sealed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -359,7 +419,22 @@ KtUserType(278,284): 'Sealed'
   null
 
 KtNameReferenceExpression(278,284): 'Sealed'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = foo.Sealed
+        symbol = <constructor>(): foo.Sealed
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtValueArgumentList(284,286): '()'
   null
@@ -470,7 +545,7 @@ KtWhenExpression(483,617): 'when (s) {'
   null
 
 KtNameReferenceExpression(489,490): 's'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -559,7 +634,7 @@ KtWhenConditionWithExpression(576,586): 'CompanionB'
   null
 
 KtNameReferenceExpression(576,586): 'CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -639,7 +714,7 @@ KtWhenExpression(706,875): 'when (s) {'
   null
 
 KtNameReferenceExpression(712,713): 's'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -752,7 +827,7 @@ KtWhenConditionWithExpression(827,844): 'Sealed.CompanionB'
   null
 
 KtDotQualifiedExpression(827,844): 'Sealed.CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -775,7 +850,7 @@ KtNameReferenceExpression(827,833): 'Sealed'
   null
 
 KtNameReferenceExpression(834,844): 'CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -870,7 +945,7 @@ KtWhenExpression(1015,1224): 'when (s) {'
   null
 
 KtNameReferenceExpression(1021,1022): 's'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -983,7 +1058,7 @@ KtWhenConditionWithExpression(1175,1185): 'CompanionB'
   null
 
 KtNameReferenceExpression(1175,1185): 'CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaImplicitReceiverValue:
@@ -1047,7 +1122,7 @@ KtWhenExpression(1283,1533): 'when (s) {'
   null
 
 KtNameReferenceExpression(1289,1290): 's'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1196,7 +1271,7 @@ KtWhenConditionWithExpression(1479,1494): 'this.CompanionB'
   null
 
 KtDotQualifiedExpression(1479,1494): 'this.CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1222,7 +1297,7 @@ KtNameReferenceExpression(1479,1483): 'this'
   null
 
 KtNameReferenceExpression(1484,1494): 'CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1287,7 +1362,7 @@ KtWhenExpression(1593,1851): 'when (s) {'
   null
 
 KtNameReferenceExpression(1599,1600): 's'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1418,7 +1493,7 @@ KtWhenConditionWithExpression(1760,1777): 'Sealed.CompanionA'
   null
 
 KtDotQualifiedExpression(1760,1777): 'Sealed.CompanionA'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1441,7 +1516,7 @@ KtNameReferenceExpression(1760,1766): 'Sealed'
   null
 
 KtNameReferenceExpression(1767,1777): 'CompanionA'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1470,7 +1545,7 @@ KtWhenConditionWithExpression(1795,1812): 'Sealed.CompanionB'
   null
 
 KtDotQualifiedExpression(1795,1812): 'Sealed.CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1493,7 +1568,7 @@ KtNameReferenceExpression(1795,1801): 'Sealed'
   null
 
 KtNameReferenceExpression(1802,1812): 'CompanionB'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:

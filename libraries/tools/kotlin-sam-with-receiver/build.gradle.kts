@@ -1,11 +1,13 @@
+import org.gradle.plugin.compatibility.compatibility
+
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     id("gradle-plugin-common-configuration")
 }
 
 dependencies {
     commonApi(platform(project(":kotlin-gradle-plugins-bom")))
-
-    testImplementation(libs.junit4)
 }
 
 gradlePlugin {
@@ -15,6 +17,12 @@ gradlePlugin {
             displayName = "Kotlin Sam-with-receiver compiler plugin"
             description = displayName
             implementationClass = "org.jetbrains.kotlin.samWithReceiver.gradle.SamWithReceiverGradleSubplugin"
+
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
 }

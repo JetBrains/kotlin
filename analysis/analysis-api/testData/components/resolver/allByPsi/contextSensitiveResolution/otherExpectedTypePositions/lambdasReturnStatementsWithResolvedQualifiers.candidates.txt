@@ -45,7 +45,7 @@ KtSuperTypeCallEntry(122,132): 'MySealed()'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(122,130): 'MySealed'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -70,7 +70,23 @@ KtUserType(122,130): 'MySealed'
   NO_CANDIDATES
 
 KtNameReferenceExpression(122,130): 'MySealed'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MySealed
+        symbol = <constructor>(): MySealed
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtValueArgumentList(130,132): '()'
   NO_CANDIDATES
@@ -104,7 +120,7 @@ KtSuperTypeCallEntry(153,163): 'MySealed()'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(153,161): 'MySealed'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -129,7 +145,23 @@ KtUserType(153,161): 'MySealed'
   NO_CANDIDATES
 
 KtNameReferenceExpression(153,161): 'MySealed'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MySealed
+        symbol = <constructor>(): MySealed
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtValueArgumentList(161,163): '()'
   NO_CANDIDATES
@@ -268,11 +300,11 @@ KtCallExpression(267,273): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(267,271): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -289,7 +321,7 @@ KtNameReferenceExpression(267,271): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -312,7 +344,7 @@ KtNameReferenceExpression(267,271): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(271,273): '()'
@@ -392,11 +424,11 @@ KtCallExpression(297,303): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(297,301): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -413,7 +445,7 @@ KtNameReferenceExpression(297,301): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -436,7 +468,7 @@ KtNameReferenceExpression(297,301): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(301,303): '()'
@@ -467,7 +499,7 @@ KtProperty(332,350): 'val L = MySealed.X'
   NO_CANDIDATES
 
 KtDotQualifiedExpression(340,350): 'MySealed.X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -486,7 +518,7 @@ KtDotQualifiedExpression(340,350): 'MySealed.X'
     isInBestCandidates = false
 
 KtNameReferenceExpression(340,348): 'MySealed'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -505,7 +537,7 @@ KtNameReferenceExpression(340,348): 'MySealed'
     isInBestCandidates = false
 
 KtNameReferenceExpression(349,350): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -561,7 +593,7 @@ KtCallExpression(356,433): 'myRunWithMySealed {'
     isInBestCandidates = true
 
 KtNameReferenceExpression(356,373): 'myRunWithMySealed'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -616,7 +648,7 @@ KtContainerNode(388,389): 'b'
   NO_CANDIDATES
 
 KtNameReferenceExpression(388,389): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -646,7 +678,7 @@ KtLabelReferenceExpression(397,415): '@myRunWithMySealed'
   NO_CANDIDATES
 
 KtNameReferenceExpression(416,417): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -665,7 +697,7 @@ KtNameReferenceExpression(416,417): 'X'
     isInBestCandidates = false
 
 KtNameReferenceExpression(426,427): 'Y'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -721,7 +753,7 @@ KtCallExpression(439,524): 'myRunWithMySealed {'
     isInBestCandidates = true
 
 KtNameReferenceExpression(439,456): 'myRunWithMySealed'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -776,7 +808,7 @@ KtContainerNode(471,472): 'b'
   NO_CANDIDATES
 
 KtNameReferenceExpression(471,472): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -814,13 +846,13 @@ KtCallExpression(499,504): 'id(X)'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MySealed
+        returnType = MySealed.X
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MySealed
+            returnType = MySealed.X
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -828,13 +860,13 @@ KtCallExpression(499,504): 'id(X)'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MySealed)
+        X -> (MySealed.X)
       }
       valueArgumentMapping = {
         X -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MySealed
+          returnType = MySealed.X
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -842,7 +874,7 @@ KtCallExpression(499,504): 'id(X)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(499,501): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -850,13 +882,13 @@ KtNameReferenceExpression(499,501): 'id'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MySealed
+        returnType = MySealed.X
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MySealed
+            returnType = MySealed.X
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -864,13 +896,13 @@ KtNameReferenceExpression(499,501): 'id'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MySealed)
+        X -> (MySealed.X)
       }
       valueArgumentMapping = {
         X -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MySealed
+          returnType = MySealed.X
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -884,7 +916,7 @@ KtValueArgument(502,503): 'X'
   NO_CANDIDATES
 
 KtNameReferenceExpression(502,503): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -911,13 +943,13 @@ KtCallExpression(513,518): 'id(Y)'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MySealed
+        returnType = MySealed.Y
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MySealed
+            returnType = MySealed.Y
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -925,13 +957,13 @@ KtCallExpression(513,518): 'id(Y)'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MySealed)
+        X -> (MySealed.Y)
       }
       valueArgumentMapping = {
         Y -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MySealed
+          returnType = MySealed.Y
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -939,7 +971,7 @@ KtCallExpression(513,518): 'id(Y)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(513,515): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -947,13 +979,13 @@ KtNameReferenceExpression(513,515): 'id'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MySealed
+        returnType = MySealed.Y
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MySealed
+            returnType = MySealed.Y
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -961,13 +993,13 @@ KtNameReferenceExpression(513,515): 'id'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MySealed)
+        X -> (MySealed.Y)
       }
       valueArgumentMapping = {
         Y -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MySealed
+          returnType = MySealed.Y
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -981,7 +1013,7 @@ KtValueArgument(516,517): 'Y'
   NO_CANDIDATES
 
 KtNameReferenceExpression(516,517): 'Y'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1039,7 +1071,7 @@ KtCallExpression(530,593): 'myRun<MySealed> {'
     isInBestCandidates = true
 
 KtNameReferenceExpression(530,535): 'myRun'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1111,7 +1143,7 @@ KtContainerNode(560,561): 'b'
   NO_CANDIDATES
 
 KtNameReferenceExpression(560,561): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1141,7 +1173,7 @@ KtLabelReferenceExpression(569,575): '@myRun'
   NO_CANDIDATES
 
 KtNameReferenceExpression(576,577): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1160,7 +1192,7 @@ KtNameReferenceExpression(576,577): 'X'
     isInBestCandidates = false
 
 KtNameReferenceExpression(586,587): 'Y'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1216,7 +1248,7 @@ KtCallExpression(598,682): 'foo('
     isInBestCandidates = true
 
 KtNameReferenceExpression(598,601): 'foo'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1298,7 +1330,7 @@ KtCallExpression(611,676): 'myRun {'
     isInBestCandidates = true
 
 KtNameReferenceExpression(611,616): 'myRun'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1355,7 +1387,7 @@ KtContainerNode(635,636): 'b'
   NO_CANDIDATES
 
 KtNameReferenceExpression(635,636): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1385,7 +1417,7 @@ KtLabelReferenceExpression(644,650): '@myRun'
   NO_CANDIDATES
 
 KtNameReferenceExpression(651,652): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1404,7 +1436,7 @@ KtNameReferenceExpression(651,652): 'X'
     isInBestCandidates = false
 
 KtNameReferenceExpression(665,666): 'Y'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1474,7 +1506,7 @@ KtCallExpression(706,759): 'myRun {'
     isInBestCandidates = true
 
 KtNameReferenceExpression(706,711): 'myRun'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1531,7 +1563,7 @@ KtContainerNode(726,727): 'b'
   NO_CANDIDATES
 
 KtNameReferenceExpression(726,727): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1561,7 +1593,7 @@ KtLabelReferenceExpression(735,741): '@myRun'
   NO_CANDIDATES
 
 KtNameReferenceExpression(742,743): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1580,7 +1612,7 @@ KtNameReferenceExpression(742,743): 'X'
     isInBestCandidates = false
 
 KtNameReferenceExpression(752,753): 'Y'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1635,11 +1667,11 @@ KtCallExpression(765,818): 'myRun {'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is '() -> ??? (CST(ERROR CLASS: Unresolved name: X, ERROR CLASS: Unresolved name: Y)', but '() -> uninferred T (of fun <T> myRun)' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '{ ... }' of type '() -> ??? (CST(ERROR CLASS: Unresolved name: X, ERROR CLASS: Unresolved name: Y)' does not conform to value parameter 'b' of type '() -> uninferred T (of fun <T> myRun)'.>
     isInBestCandidates = true
 
 KtNameReferenceExpression(765,770): 'myRun'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1675,7 +1707,7 @@ KtNameReferenceExpression(765,770): 'myRun'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is '() -> ??? (CST(ERROR CLASS: Unresolved name: X, ERROR CLASS: Unresolved name: Y)', but '() -> uninferred T (of fun <T> myRun)' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '{ ... }' of type '() -> ??? (CST(ERROR CLASS: Unresolved name: X, ERROR CLASS: Unresolved name: Y)' does not conform to value parameter 'b' of type '() -> uninferred T (of fun <T> myRun)'.>
     isInBestCandidates = true
 
 KtLambdaArgument(771,818): '{'
@@ -1697,7 +1729,7 @@ KtContainerNode(785,786): 'b'
   NO_CANDIDATES
 
 KtNameReferenceExpression(785,786): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1733,7 +1765,7 @@ KtNameReferenceExpression(811,812): 'Y'
   NO_CANDIDATES
 
 KtCallExpression(823,885): 'myRun {'
-  KaInapplicableCallCandidate:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1741,13 +1773,13 @@ KtCallExpression(823,885): 'myRun {'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MySealed.X
+        returnType = MySealed
         symbol = /myRun(b: () -> T): T
         valueParameters = [
           KaVariableSignature:
             name = b
             receiverType = null
-            returnType = () -> MySealed.X
+            returnType = () -> MySealed
             symbol = b: () -> T
             contextParameters = []
             callableId = null
@@ -1755,7 +1787,7 @@ KtCallExpression(823,885): 'myRun {'
         contextParameters = []
         callableId = /myRun
       typeArgumentsMapping = {
-        T -> (MySealed.X)
+        T -> (MySealed)
       }
       valueArgumentMapping = {
         {
@@ -1764,16 +1796,15 @@ KtCallExpression(823,885): 'myRun {'
             } -> (KaVariableSignature:
           name = b
           receiverType = null
-          returnType = () -> MySealed.X
+          returnType = () -> MySealed
           symbol = b: () -> T
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun <T> myRun(b: () -> T): T>
     isInBestCandidates = true
 
 KtNameReferenceExpression(823,828): 'myRun'
-  KaInapplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1781,13 +1812,13 @@ KtNameReferenceExpression(823,828): 'myRun'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MySealed.X
+        returnType = MySealed
         symbol = /myRun(b: () -> T): T
         valueParameters = [
           KaVariableSignature:
             name = b
             receiverType = null
-            returnType = () -> MySealed.X
+            returnType = () -> MySealed
             symbol = b: () -> T
             contextParameters = []
             callableId = null
@@ -1795,7 +1826,7 @@ KtNameReferenceExpression(823,828): 'myRun'
         contextParameters = []
         callableId = /myRun
       typeArgumentsMapping = {
-        T -> (MySealed.X)
+        T -> (MySealed)
       }
       valueArgumentMapping = {
         {
@@ -1804,12 +1835,11 @@ KtNameReferenceExpression(823,828): 'myRun'
             } -> (KaVariableSignature:
           name = b
           receiverType = null
-          returnType = () -> MySealed.X
+          returnType = () -> MySealed
           symbol = b: () -> T
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun <T> myRun(b: () -> T): T>
     isInBestCandidates = true
 
 KtLambdaArgument(829,885): '{'
@@ -1831,7 +1861,7 @@ KtContainerNode(843,844): 'b'
   NO_CANDIDATES
 
 KtNameReferenceExpression(843,844): 'b'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1861,7 +1891,7 @@ KtLabelReferenceExpression(852,858): '@myRun'
   NO_CANDIDATES
 
 KtDotQualifiedExpression(859,869): 'MySealed.X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1880,7 +1910,7 @@ KtDotQualifiedExpression(859,869): 'MySealed.X'
     isInBestCandidates = false
 
 KtNameReferenceExpression(859,867): 'MySealed'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1899,7 +1929,7 @@ KtNameReferenceExpression(859,867): 'MySealed'
     isInBestCandidates = false
 
 KtNameReferenceExpression(868,869): 'X'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1918,7 +1948,7 @@ KtNameReferenceExpression(868,869): 'X'
     isInBestCandidates = false
 
 KtNameReferenceExpression(878,879): 'Y'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []

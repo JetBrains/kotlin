@@ -10,13 +10,14 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.Visibility
+import org.jetbrains.kotlin.fir.builder.CompanionBlockCollector
 import org.jetbrains.kotlin.fir.declarations.builder.FirClassBuilder
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.lightTree.fir.modifier.ModifierList
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 
-class ClassWrapper(
-    val modifiers: ModifierList,
+class ClassWrapper<Node : Any>(
+    val modifiers: ModifierList<Node>,
     private val classKind: ClassKind,
     val classBuilder: FirClassBuilder,
     val hasSecondaryConstructor: Boolean,
@@ -24,6 +25,7 @@ class ClassWrapper(
     val delegatedSelfTypeRef: FirTypeRef,
     val delegatedSuperTypeRef: FirTypeRef,
     val delegatedSuperCalls: List<DelegatedConstructorWrapper>,
+    val companionBlockCollector: CompanionBlockCollector,
 ) {
 
     fun isEnumEntry(): Boolean {

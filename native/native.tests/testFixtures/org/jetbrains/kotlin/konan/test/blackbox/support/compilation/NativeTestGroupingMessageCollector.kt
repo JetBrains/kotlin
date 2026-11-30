@@ -34,7 +34,7 @@ internal class NativeTestGroupingMessageCollector(
         var includedLibraryName: String? = null
         var cachedLibraryName: String? = null
 
-        for ((index, arg) in compilerArgs.withIndex()) {
+        for ([index, arg] in compilerArgs.withIndex()) {
             if ((arg == "-p" || arg == "-produce")
                 && index < compilerArgs.size - 1
                 && compilerArgs[index + 1] == "static_cache"
@@ -68,12 +68,15 @@ internal class NativeTestGroupingMessageCollector(
             isPreReleaseBinariesWarning(message)
                     || isUnsafeCompilerArgumentsWarning(message)
                     || isLibraryIncludedMoreThanOnceWarning(message)
+                    || isUnknownFriendLibrariesWarning(message)
                     || isK2Experimental(message)
                     || isPartialLinkageWarning(message)
-                    || isKlibResolver(message)
+                    || isKlibLoader(message)
                     || isContextReceiversWarning(message)
                     || isK1LanguageVersionWarning(message)
                     || isArgumentPassedMultipleTimesWarning(message)
+                    || isOutdatedRuntimeJdkWarning(message)
+                    || isDuplicatedSignatureInDependenciesWarning(message)
                 -> {
                 // These warnings are known and should not be reported as errors.
                 severity
@@ -113,9 +116,12 @@ internal class NativeTestGroupingMessageCollector(
         return libraryPath == pathOfCachedLibraryWithTests
     }
 
+    private fun isUnknownFriendLibrariesWarning(message: String): Boolean =
+        message.startsWith(UNKNOWN_FRIEND_LIBRARIES_WARNING_PREFIX)
+
     private fun isK2Experimental(message: String): Boolean = message.startsWith(K2_NATIVE_EXPERIMENTAL_WARNING_PREFIX)
 
-    private fun isKlibResolver(message: String): Boolean = message.startsWith(KLIB_RESOLVER_WARNING_PREFIX)
+    private fun isKlibLoader(message: String): Boolean = message.startsWith(KLIB_LOADER_WARNING_PREFIX)
 
     private fun isPartialLinkageWarning(message: String): Boolean = message.matches(PARTIAL_LINKAGE_WARNING_REGEX)
 
@@ -125,19 +131,26 @@ internal class NativeTestGroupingMessageCollector(
 
     private fun isArgumentPassedMultipleTimesWarning(message: String): Boolean = message.matches(ARGUMENT_PASSED_MULTIPLE_TIMES_WARNING_REGEX)
 
+    private fun isOutdatedRuntimeJdkWarning(message: String): Boolean = message.matches(OUTDATED_RUNTIME_JDK_WARNING_REGEX)
+
+    private fun isDuplicatedSignatureInDependenciesWarning(message: String): Boolean = message.matches(DUPLICATED_SIGNATURE_IN_DEPENDENCIES_WARNING_REGEX)
+
     override fun hasErrors() = hasWarningsWithRaisedSeverity || super.hasErrors()
 
     companion object {
         private const val PRE_RELEASE_WARNING_PREFIX = "Following manually enabled features will force generation of pre-release binaries: "
         private const val UNSAFE_COMPILER_ARGS_WARNING_PREFIX = "ATTENTION!\nThis build uses unsafe internal compiler arguments:\n\n"
         private const val LIBRARY_INCLUDED_MORE_THAN_ONCE_WARNING_PREFIX = "library included more than once: "
+        private const val UNKNOWN_FRIEND_LIBRARIES_WARNING_PREFIX = "There are libraries in -friend-modules CLI argument that are not included in -library CLI argument:"
         private const val K2_NATIVE_EXPERIMENTAL_WARNING_PREFIX = "Language version 2.0 is experimental"
-        private const val KLIB_RESOLVER_WARNING_PREFIX = "KLIB resolver: "
+        private const val KLIB_LOADER_WARNING_PREFIX = "KLIB loader: "
         private const val CONTEXT_RECEIVERS_WARNING_PREFIX = "Experimental context receivers are superseded by context parameters"
 
         private val K1_LANGUAGE_VERSIONS_WARNING_REGEX = Regex("Language version 1.[0-9.]+ is deprecated and its support will be removed in a future version of Kotlin")
         private val PARTIAL_LINKAGE_WARNING_REGEX = Regex("^<[^<>]+>( @ (?:(?!: ).)+)?: .*")
         private val ARGUMENT_PASSED_MULTIPLE_TIMES_WARNING_REGEX = Regex("Argument '.*' is passed multiple times: .*")
+        private val OUTDATED_RUNTIME_JDK_WARNING_REGEX = """Running Kotlin compiler using JDK \d+ will not be supported in future versions of Kotlin.*""".toRegex()
+        private val DUPLICATED_SIGNATURE_IN_DEPENDENCIES_WARNING_REGEX = """Libraries .* declare \d+ top-level declarations? with the same signatures?: .*""".toRegex()
 
         private fun parseLanguageFeatureArg(arg: String): String? =
             substringAfter(arg, "-XXLanguage:-") ?: substringAfter(arg, "-XXLanguage:+")

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-65299
 
 val foo = object {
@@ -9,7 +9,7 @@ val foo = object {
             this.field = field
         }
 
-        val property get() = <!UNINITIALIZED_VARIABLE!>field<!>
+        val property get() = field
     }
 }
 

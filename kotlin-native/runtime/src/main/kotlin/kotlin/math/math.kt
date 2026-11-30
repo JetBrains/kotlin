@@ -9,28 +9,37 @@ import kotlin.native.internal.GCUnsafeCall
 
 // region ================ Double Math ========================================
 
-/** Computes the sine of the angle [x] given in radians.
+/**
+ * Computes the sine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `sin(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `sin(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.sin
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_sin")
 external public actual fun sin(x: Double): Double
 
-/** Computes the cosine of the angle [x] given in radians.
+/**
+ * Computes the cosine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `cos(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `cos(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.cos
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_cos")
 external public actual fun cos(x: Double): Double
 
-/** Computes the tangent of the angle [x] given in radians.
+/**
+ * Computes the tangent of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `tan(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `tan(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.tan
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_tan")
@@ -42,6 +51,8 @@ external public actual fun tan(x: Double): Double
  *
  * Special cases:
  *   - `asin(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.asin
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_asin")
@@ -53,6 +64,8 @@ external public actual fun asin(x: Double): Double
  *
  * Special cases:
  *   - `acos(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.acos
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_acos")
@@ -64,6 +77,8 @@ external public actual fun acos(x: Double): Double
  *
  * Special cases:
  *   - `atan(NaN)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.atan
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_atan")
@@ -74,6 +89,11 @@ external public actual fun atan(x: Double): Double
  * to the rectangular coordinates `(x, y)` by computing the arc tangent of the value [y] / [x];
  * the returned value is an angle in the range from `-PI` to `PI` radians.
  *
+ * In other words, this function returns an angle in radians between the positive x-axis and
+ * a ray from the origin (`(0, 0)`) to the point `(x, y)` confined to the interval `(-π, π]`.
+ *
+ * The `r` component (the distance) of the polar coordinates `(r, theta)` could be calculated as `hypot(x, y)`.
+ *
  * Special cases:
  *   - `atan2(0.0, 0.0)` is `0.0`
  *   - `atan2(0.0, x)` is  `0.0` for `x > 0` and `PI` for `x < 0`
@@ -81,9 +101,12 @@ external public actual fun atan(x: Double): Double
  *   - `atan2(y, +Inf)` is `0.0` for `0 < y < +Inf` and `-0.0` for `-Inf < y < 0`
  *   - `atan2(y, -Inf)` is `PI` for `0 < y < +Inf` and `-PI` for `-Inf < y < 0`
  *   - `atan2(y, 0.0)` is `PI/2` for `y > 0` and `-PI/2` for `y < 0`
- *   - `atan2(+Inf, x)` is `PI/2` for finite `x`y
+ *   - `atan2(+Inf, x)` is `PI/2` for finite `x`
  *   - `atan2(-Inf, x)` is `-PI/2` for finite `x`
  *   - `atan2(NaN, x)` and `atan2(y, NaN)` is `NaN`
+ *
+ * @see hypot function.
+ * @sample samples.math.MathSamples.Doubles.atan2
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_atan2")
@@ -201,6 +224,8 @@ external public actual fun sqrt(x: Double): Double
  *   - `exp(NaN)` is `NaN`
  *   - `exp(+Inf)` is `+Inf`
  *   - `exp(-Inf)` is `0.0`
+ *
+ * @sample samples.math.MathSamples.Doubles.exp
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_exp")
@@ -217,6 +242,8 @@ external public actual fun exp(x: Double): Double
  *   - `expm1(-Inf)` is `-1.0`
  *
  * @see [exp] function.
+ * @see [ln1p] function.
+ * @sample samples.math.MathSamples.Doubles.expm1
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_expm1")
@@ -374,28 +401,11 @@ external public actual fun round(x: Double): Double
 external public actual fun abs(x: Double): Double
 
 /**
- * Returns the sign of the given value [x]:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `sign(NaN)` is `NaN`
- *
- * @sample samples.math.MathSamples.Doubles.signFun
- */
-@SinceKotlin("1.2")
-public actual fun sign(x: Double): Double = when {
-    x.isNaN() -> Double.NaN
-    x > 0 -> 1.0
-    x < 0 -> -1.0
-    else -> x
-}
-
-/**
  * Returns the smaller of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Doubles.min
  */
 @SinceKotlin("1.2")
 public actual fun min(a: Double, b: Double): Double = when {
@@ -407,6 +417,8 @@ public actual fun min(a: Double, b: Double): Double = when {
  * Returns the greater of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Doubles.max
  */
 @SinceKotlin("1.2")
 public actual fun max(a: Double, b: Double): Double = when {
@@ -445,6 +457,8 @@ public external actual fun cbrt(x: Double): Double
  *   - `NaN.pow(x)` is `NaN` for `x != 0.0`
  *   - `b.pow(Inf)` is `NaN` for `abs(b) == 1.0`
  *   - `b.pow(x)` is `NaN` for `b < 0` and `x` is finite and not an integer
+ *
+ * @sample samples.math.MathSamples.Doubles.powDouble
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Double_pow")
@@ -454,6 +468,8 @@ external public actual fun Double.pow(x: Double): Double
  * Raises this value to the integer power [n].
  *
  * See the other overload of [pow] for details.
+ *
+ * @sample samples.math.MathSamples.Doubles.powInt
  */
 @SinceKotlin("1.2")
 public actual fun Double.pow(n: Int): Double = pow(n.toDouble())
@@ -488,21 +504,6 @@ public actual val Double.absoluteValue: Double
     get() = abs(this)
 
 /**
- * Returns the sign of this value:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `NaN.sign` is `NaN`
- *
- * @sample samples.math.MathSamples.Doubles.sign
- */
-@SinceKotlin("1.2")
-public actual val Double.sign: Double
-    get() = sign(this)
-
-/**
  * Returns this value with the sign bit same as of the [sign] value.
  *
  * If [sign] is `NaN` the sign of the result is undefined.
@@ -522,47 +523,53 @@ external public actual fun Double.withSign(sign: Double): Double
 public actual fun Double.withSign(sign: Int): Double = withSign(sign.toDouble())
 
 /**
- * Returns the ulp (unit in the last place) of this value.
+ * Returns the [Double] value nearest to this value in a direction of positive infinity.
  *
- * An ulp is a positive distance between this value and the next nearest [Double] value larger in magnitude.
+ * Special cases:
+ *   - `NaN.nextUp()` is `NaN`
+ *   - `Double.POSITIVE_INFINITY.nextUp()` is `+Infinity`
+ *   - `0.0.nextUp()` is `Double.MIN_VALUE`
  *
- * Special Cases:
- *   - `NaN.ulp` is `NaN`
- *   - `x.ulp` is `+Inf` when `x` is `+Inf` or `-Inf`
- *   - `0.0.ulp` is `Double.MIN_VALUE`
- */
-@SinceKotlin("1.2")
-public actual val Double.ulp: Double
-    get() = when {
-        isNaN() -> Double.NaN
-        isInfinite() -> Double.POSITIVE_INFINITY
-        this == Double.MAX_VALUE || this == -Double.MAX_VALUE -> 2.0.pow(971)
-        else -> {
-            val d = absoluteValue
-            d.nextUp() - d
-        }
-    }
-
-/**
- * Returns the [Double] value nearest to this value in direction of positive infinity.
+ * @see nextTowards
+ * @see nextDown
+ * @see ulp
+ * @sample samples.math.MathSamples.Doubles.nextUp
+ * @sample samples.math.MathSamples.Doubles.discreteValues
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Double_nextUp")
 external public actual fun Double.nextUp(): Double
+
 /**
- * Returns the [Double] value nearest to this value in direction of negative infinity.
+ * Returns the [Double] value nearest to this value in a direction of negative infinity.
+ *
+ * Special cases:
+ *   - `NaN.nextDown()` is `NaN`
+ *   - `Double.NEGATIVE_INFINITY.nextDown()` is `-Infinity`
+ *   - `0.0.nextDown()` is `-Double.MIN_VALUE`
+ *
+ * @see nextUp
+ * @see nextTowards
+ * @see ulp
+ * @sample samples.math.MathSamples.Doubles.nextDown
+ * @sample samples.math.MathSamples.Doubles.discreteValues
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Double_nextDown")
 external public actual fun Double.nextDown(): Double
 
 /**
- * Returns the [Double] value nearest to this value in direction from this value towards the value [to].
+ * Returns the [Double] value nearest to this value in a direction from this value towards the value [to].
  *
  * Special cases:
  *   - `x.nextTowards(y)` is `NaN` if either `x` or `y` are `NaN`
  *   - `x.nextTowards(x) == x`
  *
+ * @see nextUp
+ * @see nextDown
+ * @see ulp
+ * @sample samples.math.MathSamples.Doubles.nextTowards
+ * @sample samples.math.MathSamples.Doubles.discreteValues
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Double_nextTowards")
@@ -590,7 +597,15 @@ public actual fun Double.roundToInt(): Int = when {
     isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
     this > Int.MAX_VALUE -> Int.MAX_VALUE
     this < Int.MIN_VALUE -> Int.MIN_VALUE
-    else -> floor(this + 0.5).toInt()
+    else -> {
+        // Even though `this - floor(this)` is not guaranteed to be exact when `-0.5 < x < 0` (see Sterbenz lemma), it does not matter when
+        // ties are resolved towards positive infinity, because:
+        // - `floor` is -1 for every number within the range
+        // - hence the result of the above subtraction, `d`, is `0.5 < d < 1.0` and cannot be rounded to anything below 0.5 because 0.5 is
+        // exactly representable.
+        val floored = floor(this)
+        (if (this - floored >= 0.5) floored + 1.0 else floored).toInt()
+    }
 }
 
 /**
@@ -609,35 +624,48 @@ public actual fun Double.roundToLong(): Long = when {
     isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
     this > Long.MAX_VALUE -> Long.MAX_VALUE
     this < Long.MIN_VALUE -> Long.MIN_VALUE
-    else -> floor(this + 0.5).toLong()
+    else -> {
+        val floored = floor(this)
+        // See the comment in Double.roundToInt().
+        (if (this - floored >= 0.5) floored + 1.0 else floored).toLong()
+    }
 }
 
 // endregion
 
 // region ================ Float Math ========================================
 
-/** Computes the sine of the angle [x] given in radians.
+/**
+ * Computes the sine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `sin(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `sin(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.sin
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_sinf")
 external public actual fun sin(x: Float): Float
 
-/** Computes the cosine of the angle [x] given in radians.
+/**
+ * Computes the cosine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `cos(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `cos(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.cos
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_cosf")
 external public actual fun cos(x: Float): Float
 
-/** Computes the tangent of the angle [x] given in radians.
+/**
+ * Computes the tangent of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `tan(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `tan(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.tan
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_tanf")
@@ -649,6 +677,8 @@ external public actual fun tan(x: Float): Float
  *
  * Special cases:
  *   - `asin(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.asin
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_asinf")
@@ -660,6 +690,8 @@ external public actual fun asin(x: Float): Float
  *
  * Special cases:
  *   - `acos(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.acos
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_acosf")
@@ -671,6 +703,8 @@ external public actual fun acos(x: Float): Float
  *
  * Special cases:
  *   - `atan(NaN)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.atan
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_atanf")
@@ -681,6 +715,11 @@ external public actual fun atan(x: Float): Float
  * to the rectangular coordinates `(x, y)` by computing the arc tangent of the value [y] / [x];
  * the returned value is an angle in the range from `-PI` to `PI` radians.
  *
+ * In other words, this function returns an angle in radians between the positive x-axis and
+ * a ray from the origin (`(0, 0)`) to the point `(x, y)` confined to the interval `(-π, π]`.
+ *
+ * The `r` component (the distance) of the polar coordinates `(r, theta)` could be calculated as `hypot(x, y)`.
+ *
  * Special cases:
  *   - `atan2(0.0, 0.0)` is `0.0`
  *   - `atan2(0.0, x)` is  `0.0` for `x > 0` and `PI` for `x < 0`
@@ -688,9 +727,12 @@ external public actual fun atan(x: Float): Float
  *   - `atan2(y, +Inf)` is `0.0` for `0 < y < +Inf` and `-0.0` for `-Inf < y < 0`
  *   - `atan2(y, -Inf)` is `PI` for `0 < y < +Inf` and `-PI` for `-Inf < y < 0`
  *   - `atan2(y, 0.0)` is `PI/2` for `y > 0` and `-PI/2` for `y < 0`
- *   - `atan2(+Inf, x)` is `PI/2` for finite `x`y
+ *   - `atan2(+Inf, x)` is `PI/2` for finite `x`
  *   - `atan2(-Inf, x)` is `-PI/2` for finite `x`
  *   - `atan2(NaN, x)` and `atan2(y, NaN)` is `NaN`
+ *
+ * @see hypot function.
+ * @sample samples.math.MathSamples.Floats.atan2
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_atan2f")
@@ -808,6 +850,8 @@ external public actual fun sqrt(x: Float): Float
  *   - `exp(NaN)` is `NaN`
  *   - `exp(+Inf)` is `+Inf`
  *   - `exp(-Inf)` is `0.0`
+ *
+ * @sample samples.math.MathSamples.Floats.exp
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_expf")
@@ -824,6 +868,8 @@ external public actual fun exp(x: Float): Float
  *   - `expm1(-Inf)` is `-1.0`
  *
  * @see [exp] function.
+ * @see [ln1p] function.
+ * @sample samples.math.MathSamples.Floats.expm1
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_expm1f")
@@ -982,28 +1028,11 @@ external public actual fun round(x: Float): Float
 external public actual fun abs(x: Float): Float
 
 /**
- * Returns the sign of the given value [x]:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `sign(NaN)` is `NaN`
- *
- * @sample samples.math.MathSamples.Floats.signFun
- */
-@SinceKotlin("1.2")
-public actual fun sign(x: Float): Float = when {
-    x.isNaN() -> Float.NaN
-    x > 0 -> 1.0f
-    x < 0 -> -1.0f
-    else -> x
-}
-
-/**
  * Returns the smaller of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Floats.min
  */
 @SinceKotlin("1.2")
 public actual fun min(a: Float, b: Float): Float = when {
@@ -1015,6 +1044,8 @@ public actual fun min(a: Float, b: Float): Float = when {
  * Returns the greater of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Floats.max
  */
 @SinceKotlin("1.2")
 public actual fun max(a: Float, b: Float): Float = when {
@@ -1054,6 +1085,8 @@ public external actual fun cbrt(x: Float): Float
  *   - `NaN.pow(x)` is `NaN` for `x != 0.0`
  *   - `b.pow(Inf)` is `NaN` for `abs(b) == 1.0`
  *   - `b.pow(x)` is `NaN` for `b < 0` and `x` is finite and not an integer
+ *
+ * @sample samples.math.MathSamples.Floats.powFloat
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Float_pow")
@@ -1063,6 +1096,8 @@ external public actual fun Float.pow(x: Float): Float
  * Raises this value to the integer power [n].
  *
  * See the other overload of [pow] for details.
+ *
+ * @sample samples.math.MathSamples.Floats.powInt
  */
 @SinceKotlin("1.2")
 public actual fun Float.pow(n: Int): Float = pow(n.toFloat())
@@ -1097,21 +1132,6 @@ public actual val Float.absoluteValue: Float
     get() = abs(this)
 
 /**
- * Returns the sign of this value:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `NaN.sign` is `NaN`
- *
- * @sample samples.math.MathSamples.Floats.sign
- */
-@SinceKotlin("1.2")
-public actual val Float.sign: Float
-    get() = sign(this)
-
-/**
  * Returns this value with the sign bit same as of the [sign] value.
  *
  * If [sign] is `NaN` the sign of the result is undefined.
@@ -1135,43 +1155,82 @@ public actual fun Float.withSign(sign: Int): Float = withSign(sign.toFloat())
  *
  * An ulp is a positive distance between this value and the next nearest [Float] value larger in magnitude.
  *
- * Special Cases:
+ * Special cases:
  *   - `NaN.ulp` is `NaN`
  *   - `x.ulp` is `+Inf` when `x` is `+Inf` or `-Inf`
- *   - `0.0.ulp` is `Float.MIN_VALUE`
+ *   - `x.ulp` is `2^104` when `x` is `Float.MAX_VALUE` or `-Float.MAX_VALUE`
+ *   - `0.0f.ulp` is `Float.MIN_VALUE`
+ *
+ * @see nextUp
+ * @see nextDown
+ * @see nextTowards
+ * @sample samples.math.MathSamples.Floats.ulp
+ * @sample samples.math.MathSamples.Floats.discreteValues
  */
 @SinceKotlin("1.2")
 public val Float.ulp: Float
-    get() = when {
-        isNaN() -> Float.NaN
-        isInfinite() -> Float.POSITIVE_INFINITY
-        this == Float.MAX_VALUE || this == -Float.MAX_VALUE -> 2.0f.pow(104)
-        else -> {
-            val d = absoluteValue
-            d.nextUp() - d
+    get() {
+        val magnitude = abs(this)
+        val bits = magnitude.toRawBits()
+        // 1. Check the exponent: drop 23 fraction bits and check if what's left is 0xff (the sign bit isn't set, all eight exponent bits
+        // are), if yes, it's either NaN or +Inf.
+        return if (bits shr 23 != 0xff) {
+            // 2.1. If magnitude is Float.MAX_VALUE return 2^104, otherwise the difference between magnitude.nextUp() & magnitude.
+            if (bits == 0x7f7f_ffff) Float.fromBits(0x7380_0000) else Float.fromBits(bits + 1) - magnitude
+        } else {
+            // 2.2. If this is NaN, return as-is (abs won't change it), if this is +Inf or -Inf, return +Inf.
+            magnitude
         }
     }
 
 /**
- * Returns the [Float] value nearest to this value in direction of positive infinity.
+ * Returns the [Float] value nearest to this value in a direction of positive infinity.
+ *
+ * Special cases:
+ *   - `NaN.nextUp()` is `NaN`
+ *   - `Float.POSITIVE_INFINITY.nextUp()` is `+Infinity`
+ *   - `0.0f.nextUp()` is `Float.MIN_VALUE`
+ *
+ * @see nextTowards
+ * @see nextDown
+ * @see ulp
+ * @sample samples.math.MathSamples.Floats.nextUp
+ * @sample samples.math.MathSamples.Floats.discreteValues
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Float_nextUp")
 external public fun Float.nextUp(): Float
+
 /**
- * Returns the [Float] value nearest to this value in direction of negative infinity.
+ * Returns the [Float] value nearest to this value in a direction of negative infinity.
+ *
+ * Special cases:
+ *   - `NaN.nextDown()` is `NaN`
+ *   - `Float.NEGATIVE_INFINITY.nextDown()` is `-Infinity`
+ *   - `0.0.nextDown()` is `-Float.MIN_VALUE`
+ *
+ * @see nextUp
+ * @see nextTowards
+ * @see ulp
+ * @sample samples.math.MathSamples.Floats.nextDown
+ * @sample samples.math.MathSamples.Floats.discreteValues
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Float_nextDown")
 external public fun Float.nextDown(): Float
 
 /**
- * Returns the [Float] value nearest to this value in direction from this value towards the value [to].
+ * Returns the [Float] value nearest to this value in a direction from this value towards the value [to].
  *
  * Special cases:
  *   - `x.nextTowards(y)` is `NaN` if either `x` or `y` are `NaN`
  *   - `x.nextTowards(x) == x`
  *
+ * @see nextUp
+ * @see nextDown
+ * @see ulp
+ * @sample samples.math.MathSamples.Floats.nextTowards
+ * @sample samples.math.MathSamples.Floats.discreteValues
  */
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_Float_nextTowards")
@@ -1199,7 +1258,11 @@ public actual fun Float.roundToInt(): Int = when {
     isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
     this > Int.MAX_VALUE -> Int.MAX_VALUE
     this < Int.MIN_VALUE -> Int.MIN_VALUE
-    else -> floor(this + 0.5f).toInt()
+    else -> {
+        // See the comment in Double.roundToInt().
+        val floored = floor(this)
+        (if (this - floored >= 0.5f) floored + 1.0f else floored).toInt()
+    }
 }
 
 /**
@@ -1218,7 +1281,11 @@ public actual fun Float.roundToLong(): Long = when {
     isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
     this > Long.MAX_VALUE -> Long.MAX_VALUE
     this < Long.MIN_VALUE -> Long.MIN_VALUE
-    else -> floor(this + 0.5f).toLong()
+    else -> {
+        // See the comment in Double.roundToInt().
+        val floored = floor(this)
+        (if (this - floored >= 0.5f) floored + 1.0f else floored).toLong()
+    }
 }
 
 // endregion
@@ -1237,31 +1304,6 @@ public actual fun Float.roundToLong(): Long = when {
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_absi")
 external public actual fun abs(n: Int): Int
-
-/**
- * Returns the smaller of two values.
- */
-@SinceKotlin("1.2")
-public actual fun min(a: Int, b: Int): Int = if (a < b) a else b
-
-/**
- * Returns the greater of two values.
- */
-@SinceKotlin("1.2")
-public actual fun max(a: Int, b: Int): Int = if (a > b) a else b
-
-/**
- * Returns the absolute value of this value.
- *
- * Special cases:
- *   - `Int.MIN_VALUE.absoluteValue` is `Int.MIN_VALUE` due to an overflow
- *
- * @see abs actual function
- * @sample samples.math.MathSamples.Ints.absoluteValue
- */
-@SinceKotlin("1.2")
-public actual val Int.absoluteValue: Int
-    get() = abs(this)
 
 /**
  * Returns the sign of this value:
@@ -1293,31 +1335,6 @@ public actual val Int.sign: Int
 @SinceKotlin("1.2")
 @GCUnsafeCall("Kotlin_math_absl")
 external public actual fun abs(n: Long): Long
-
-/**
- * Returns the smaller of two values.
- */
-@SinceKotlin("1.2")
-public actual fun min(a: Long, b: Long): Long = if (a < b) a else b
-
-/**
- * Returns the greater of two values.
- */
-@SinceKotlin("1.2")
-public actual fun max(a: Long, b: Long): Long = if (a > b) a else b
-
-/**
- * Returns the absolute value of this value.
- *
- * Special cases:
- *   - `Long.MIN_VALUE.absoluteValue` is `Long.MIN_VALUE` due to an overflow
- *
- * @see abs function
- * @sample samples.math.MathSamples.Longs.absoluteValue
- */
-@SinceKotlin("1.2")
-public actual val Long.absoluteValue: Long
-    get() = abs(this)
 
 /**
  * Returns the sign of this value:

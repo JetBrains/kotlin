@@ -5,13 +5,12 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBaseBackingFieldSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirBackingFieldSymbolPointer
 import org.jetbrains.kotlin.analysis.api.symbols.KaBackingFieldSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaKotlinPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
@@ -29,7 +28,7 @@ internal class KaFirBackingFieldSymbol private constructor(
 ) : KaBackingFieldSymbol(), KaFirKtBasedSymbol<KtBackingField, FirBackingFieldSymbol> {
     constructor(declaration: KtBackingField, session: KaFirSession, owningProperty: KaFirKotlinPropertySymbol<*>) : this(
         backingPsi = declaration,
-        lazyFirSymbol = lazyFirSymbol(declaration, session),
+        lazyFirSymbol = lazyFirSymbol(declaration, analysisSession = session),
         analysisSession = session,
         backingOwningProperty = owningProperty,
     )
@@ -41,36 +40,33 @@ internal class KaFirBackingFieldSymbol private constructor(
         backingOwningProperty = owningProperty
     )
 
-    override val psi: PsiElement?
-        get() = withValidityAssertion { backingPsi }
-
     override val owningProperty: KaKotlinPropertySymbol
-        get() = withValidityAssertion { backingOwningProperty }
+        get() = entryPointImplementation { backingOwningProperty }
 
     override val isNotDefault: Boolean
-        get() = withValidityAssertion { true }
+        get() = entryPointImplementation { true }
 
     override val origin: KaSymbolOrigin
-        get() = withValidityAssertion { super<KaBackingFieldSymbol>.origin }
+        get() = entryPointImplementation { KaSymbolOrigin.PROPERTY_BACKING_FIELD }
 
     override val isVal: Boolean
-        get() = withValidityAssertion { backingOwningProperty.isVal }
+        get() = entryPointImplementation { backingOwningProperty.isVal }
 
     override val returnType: KaType
-        get() = withValidityAssertion { firSymbol.returnType(analysisSession.firSymbolBuilder) }
+        get() = entryPointImplementation { firSymbol.returnType() }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (!backingPsi?.annotationEntries.isNullOrEmpty() || backingOwningProperty.mayHaveBackingFieldAnnotation()) {
-                KaFirAnnotationListForDeclaration.create(firSymbol, builder)
+                KaFirAnnotationListForDeclaration.create(firSymbol)
             } else {
-                KaBaseEmptyAnnotationList(token)
+                KaFirEmptyAnnotationList(this.token)
             }
         }
 
-    override fun createPointer(): KaSymbolPointer<KaBackingFieldSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaBackingFieldSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaBackingFieldSymbol>()
-            ?: KaBaseBackingFieldSymbolPointer(backingOwningProperty.createPointer(), this)
+            ?: KaFirBackingFieldSymbolPointer(backingOwningProperty.createPointer(), this)
     }
 
     override fun equals(other: Any?): Boolean {
@@ -90,8 +86,8 @@ internal class KaFirBackingFieldSymbol private constructor(
  * The compiler preserves annotations on backing fields for properties coming from libraries, so for them the FIR tree needs to be
  * checked directly. However, the FIR tree for compiled declarations is already resolved, so a direct check is virtually free.
  */
-private fun KaFirKotlinPropertySymbol<*>.mayHaveBackingFieldAnnotation(): Boolean {
-    val annotationEntries = backingPsi?.annotationEntries ?: return false
+internal fun KaFirKotlinPropertySymbol<*>.mayHaveBackingFieldAnnotation(): Boolean {
+    val annotationEntries = backingPsi?.annotationEntries ?: return true
     return annotationEntries.any {
         when (it.useSiteTarget?.getAnnotationUseSiteTarget()) {
             null, AnnotationUseSiteTarget.FIELD, AnnotationUseSiteTarget.PROPERTY_DELEGATE_FIELD, AnnotationUseSiteTarget.ALL -> true

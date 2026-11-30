@@ -6,12 +6,10 @@
 package org.jetbrains.kotlin.jps.build
 
 import com.intellij.testFramework.RunAll
-import com.intellij.testFramework.UsefulTestCase
 import com.intellij.util.ThrowableRunnable
 import org.jetbrains.kotlin.TestWithWorkingDir
 import org.jetbrains.kotlin.build.JvmSourceRoot
 import org.jetbrains.kotlin.cli.common.ExitCode
-import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
@@ -22,27 +20,29 @@ import org.jetbrains.kotlin.incremental.components.ICFileMappingTracker
 import org.jetbrains.kotlin.incremental.components.LookupInfo
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.isKotlinFile
-import org.jetbrains.kotlin.incremental.js.*
 import org.jetbrains.kotlin.incremental.makeModuleFile
 import org.jetbrains.kotlin.incremental.testingUtils.*
 import org.jetbrains.kotlin.incremental.utils.TestLookupTracker
 import org.jetbrains.kotlin.jps.build.fixtures.EnableICFixture
 import org.jetbrains.kotlin.jps.incremental.createTestingCompilerEnvironment
-import org.jetbrains.kotlin.jps.incremental.runJSCompiler
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.test.TestDataAssertions
 import org.jetbrains.kotlin.test.kotlinPathsForDistDirectoryForTests
-import org.jetbrains.kotlin.utils.JsMetadataVersion
+import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.assertSameLinesWithFile
 import org.jetbrains.kotlin.utils.PathUtil
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
 import java.io.*
 
 abstract class AbstractJvmLookupTrackerTest : AbstractLookupTrackerTest() {
 
     private val sourceToOutputMapping = hashMapOf<File, MutableSet<File>>()
 
+    @BeforeEach
     override fun setUp() {
         super.setUp()
         sourceToOutputMapping.clear()
@@ -70,10 +70,6 @@ abstract class AbstractJvmLookupTrackerTest : AbstractLookupTrackerTest() {
         }
     }
 
-    open fun configureAdditionalArgs(args: K2JVMCompilerArguments) {
-        args.useFirLT = false
-    }
-
     override fun runCompiler(filesToCompile: Iterable<File>, env: JpsCompilerEnvironment): Any? {
         val moduleFile = makeModuleFile(
             name = "test",
@@ -91,7 +87,6 @@ abstract class AbstractJvmLookupTrackerTest : AbstractLookupTrackerTest() {
             buildFile = moduleFile.canonicalPath
             reportOutputFiles = true
         }
-        configureAdditionalArgs(args)
         val argsArray = ArgumentUtils.convertArgumentsToStringList(args).toTypedArray()
 
         try {
@@ -105,94 +100,6 @@ abstract class AbstractJvmLookupTrackerTest : AbstractLookupTrackerTest() {
         } finally {
             moduleFile.delete()
         }
-    }
-}
-
-abstract class AbstractK1JvmLookupTrackerTest : AbstractJvmLookupTrackerTest() {
-
-    override var filterBuiltins = true
-    override var distinguishPackageAndClassLookups = false
-
-    override fun setUp() {
-        super.setUp()
-        optionalVariantSuffix = OptionalVariantSuffix.K1
-    }
-
-    override fun configureAdditionalArgs(args: K2JVMCompilerArguments) {
-        args.languageVersion = "1.9"
-    }
-
-    override val buildLogFinder: BuildLogFinder
-        get() = BuildLogFinder(isGradleEnabled = false, isFirEnabled = false)
-}
-
-abstract class AbstractJsKlibLookupTrackerTest : AbstractJsLookupTrackerTest() {
-    override fun configureAdditionalArgs(args: K2JSCompilerArguments) {
-        args.irProduceKlibDir = true
-        args.outputDir = outDir.normalize().absolutePath
-        args.moduleName = "out"
-    }
-}
-
-abstract class AbstractJsLookupTrackerTest : AbstractLookupTrackerTest() {
-    private var header: ByteArray? = null
-    private val packageParts: MutableMap<File, TranslationResultValue> = hashMapOf()
-    private val serializedIrFiles: MutableMap<File, IrTranslationResultValue> = hashMapOf()
-
-    override fun setUp() {
-        super.setUp()
-        header = null
-        packageParts.clear()
-        serializedIrFiles.clear()
-    }
-
-    override fun Services.Builder.registerAdditionalServices() {
-        if (header != null) {
-            register(
-                IncrementalDataProvider::class.java,
-                IncrementalDataProviderImpl(
-                    headerMetadata = header!!,
-                    compiledPackageParts = packageParts,
-                    metadataVersion = JsMetadataVersion.INSTANCE.toArray(),
-                    packageMetadata = emptyMap(), // TODO pass correct metadata
-                    serializedIrFiles = serializedIrFiles
-                )
-            )
-        }
-
-        register(IncrementalResultsConsumer::class.java, IncrementalResultsConsumerImpl())
-    }
-
-    override fun markDirty(removedAndModifiedSources: Iterable<File>) {
-        removedAndModifiedSources.forEach {
-            packageParts.remove(it)
-            serializedIrFiles.remove(it)
-        }
-    }
-
-    override fun processCompilationResults(outputItemsCollector: OutputItemsCollectorImpl, services: Services) {
-        val incrementalResults = services[IncrementalResultsConsumer::class.java] as IncrementalResultsConsumerImpl
-        header = incrementalResults.headerMetadata
-        packageParts.putAll(incrementalResults.packageParts)
-        serializedIrFiles.putAll(incrementalResults.irFileData)
-    }
-
-    protected open val jsStdlibFile: File
-        get() = PathUtil.kotlinPathsForDistDirectoryForTests.jsStdLibKlibPath
-
-    protected open fun configureAdditionalArgs(args: K2JSCompilerArguments) {
-    }
-
-    override fun runCompiler(filesToCompile: Iterable<File>, env: JpsCompilerEnvironment): Any? {
-        val args = K2JSCompilerArguments().apply {
-            val libPaths = arrayListOf(jsStdlibFile.absolutePath) + (libraries ?: "").split(File.pathSeparator)
-            libraries = libPaths.joinToString(File.pathSeparator)
-            reportOutputFiles = true
-            freeArgs = filesToCompile.map { it.canonicalPath }
-            useFirLT = false
-        }
-        configureAdditionalArgs(args)
-        return runJSCompiler(args, env)
     }
 }
 
@@ -210,6 +117,7 @@ abstract class AbstractLookupTrackerTest : TestWithWorkingDir() {
     protected open var filterBuiltins = false
     protected open var distinguishPackageAndClassLookups = true
 
+    @BeforeEach
     override fun setUp() {
         super.setUp()
         srcDir = File(workingDir, "src").apply { mkdirs() }
@@ -217,6 +125,7 @@ abstract class AbstractLookupTrackerTest : TestWithWorkingDir() {
         enableICFixture.setUp()
     }
 
+    @AfterEach
     override fun tearDown() {
         RunAll(
             ThrowableRunnable { enableICFixture.tearDown() },
@@ -231,7 +140,7 @@ abstract class AbstractLookupTrackerTest : TestWithWorkingDir() {
     protected open val buildLogFinder: BuildLogFinder
         get() = BuildLogFinder(isGradleEnabled = false)
 
-    fun doTest(path: String) {
+    fun runTest(path: String) {
         val sb = StringBuilder()
         fun StringBuilder.indentln(string: String) {
             appendLine("  $string")
@@ -279,7 +188,7 @@ abstract class AbstractLookupTrackerTest : TestWithWorkingDir() {
             filesToLookups.add(originalFilesToLookups())
 
         }
-        for ((i, modifications) in steps.withIndex()) {
+        for ([i, modifications] in steps.withIndex()) {
             dirtyFiles = modifications.mapNotNullTo(HashSet()) { it.perform(workingDir, workToOriginalFileMap) }
             make(dirtyFiles).apply {
                 logOutput("STEP ${i + 1}")
@@ -288,13 +197,13 @@ abstract class AbstractLookupTrackerTest : TestWithWorkingDir() {
         }
 
         buildLogFinder.findBuildLog(testDir)?.let { expectedBuildLog ->
-            UsefulTestCase.assertSameLinesWithFile(expectedBuildLog.canonicalPath, sb.toString())
+            assertSameLinesWithFile(expectedBuildLog.canonicalPath, sb.toString())
         }
 
         assertEquals(steps.size + 1, filesToLookups.size)
-        for ((i, lookupsAtStepI) in filesToLookups.withIndex()) {
+        for ([i, lookupsAtStepI] in filesToLookups.withIndex()) {
             val step = if (i == 0) "INITIAL BUILD" else "STEP $i"
-            for ((file, lookups) in lookupsAtStepI) {
+            for ([file, lookups] in lookupsAtStepI) {
                 checkLookupsInFile(step, file, lookups)
             }
         }
@@ -339,7 +248,13 @@ abstract class AbstractLookupTrackerTest : TestWithWorkingDir() {
         val text = expectedFile.readText().replace(COMMENT_WITH_LOOKUP_INFO, "")
         val lines = text.lines().toMutableList()
 
-        for ((line, lookupsFromLine) in lookupsFromFile.groupBy { it.position.line }) {
+        val lookupsWithoutPosition = lookupsFromFile.filter { it.position.line <= 0 }
+        assert(lookupsWithoutPosition.isEmpty()) {
+            "Lookups without position after $step in ${expectedFile.name}:\n" +
+                    lookupsWithoutPosition.joinToString("\n") { "  lookup without position: ${it.scopeFqName.ifEmpty { "<root>" }}/${it.name}" }
+        }
+
+        for ([line, lookupsFromLine] in lookupsFromFile.groupBy { it.position.line }) {
             val columnToLookups = lookupsFromLine.groupBy { it.position.column }.toList().sortedBy { it.first }
 
             val lineContent = lines[line - 1]
@@ -347,7 +262,7 @@ abstract class AbstractLookupTrackerTest : TestWithWorkingDir() {
 
             var start = 0
 
-            for ((column, lookupsFromColumn) in columnToLookups) {
+            for ([column, lookupsFromColumn] in columnToLookups) {
                 val end = column - 1
                 parts.add(lineContent.subSequence(start, end))
 

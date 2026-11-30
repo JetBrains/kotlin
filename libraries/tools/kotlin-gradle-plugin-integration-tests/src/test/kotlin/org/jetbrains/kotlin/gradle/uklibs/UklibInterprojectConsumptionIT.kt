@@ -1,11 +1,8 @@
-@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
-
 package org.jetbrains.kotlin.gradle.uklibs
+
 
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.assertNoCompileTasksGotExecuted
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.idea.tcs.IdeaKotlinSourceDependency.Type.Regular
@@ -15,12 +12,15 @@ import org.jetbrains.kotlin.gradle.testing.*
 import org.jetbrains.kotlin.gradle.util.*
 import org.jetbrains.kotlin.gradle.idea.testFixtures.tcs.*
 import org.jetbrains.kotlin.gradle.idea.testFixtures.utils.*
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import kotlin.test.assertEquals
 
-@OptIn(ExperimentalWasmDsl::class)
 @MppGradlePluginTests
 @DisplayName("Smoke test uklib interproject consumption")
+@MustRunOnChangesInGradle
+@Disabled("KT-91874: The Uklib prototype is going to be removed")
 class UklibInterprojectConsumptionIT : KGPBaseTest() {
 
     @GradleTest
@@ -28,7 +28,7 @@ class UklibInterprojectConsumptionIT : KGPBaseTest() {
     fun `interproject uklib consumption - dependency with symmetric targets - resolves uklibs`(gradleVersion: GradleVersion) {
         val targets: KotlinMultiplatformExtension.() -> Unit = {
             iosArm64()
-            @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+            // fixme: KT-89587 Clean up tests after iosX64 target deprecation
             iosX64()
             jvm()
             js()
@@ -87,8 +87,13 @@ class UklibInterprojectConsumptionIT : KGPBaseTest() {
                 }.buildAndReturn(
                     ":consumer:assemble",
                     executingProject = this,
-                    configurationCache = BuildOptions.ConfigurationCacheValue.DISABLED,
-                    configurationCacheProblems = BuildOptions.ConfigurationCacheProblems.WARN,
+                    deriveBuildOptions = {
+                        buildOptions.copy(
+                            configurationCache = BuildOptions.ConfigurationCacheValue.DISABLED,
+                            configurationCacheProblems = BuildOptions.ConfigurationCacheProblems.WARN,
+                            isolatedProjects = BuildOptions.IsolatedProjectsMode.DISABLED,
+                        )
+                    },
                 )
             }
 
@@ -238,7 +243,7 @@ class UklibInterprojectConsumptionIT : KGPBaseTest() {
     fun `interproject ide resolution - dependency with symmetric targets`(gradleVersion: GradleVersion) {
         val targets: KotlinMultiplatformExtension.() -> Unit = {
             iosArm64()
-            @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+            // fixme: KT-89587 Clean up tests after iosX64 target deprecation
             iosX64()
             jvm()
             js()
@@ -324,7 +329,7 @@ class UklibInterprojectConsumptionIT : KGPBaseTest() {
     fun `interproject ide resolution - dependency with symmetric targets - with commonization`(gradleVersion: GradleVersion) {
         val targets: KotlinMultiplatformExtension.() -> Unit = {
             iosArm64()
-            @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+            // fixme: KT-89587 Clean up tests after iosX64 target deprecation
             iosX64()
             sourceSets.commonMain.get().compileSource("class Common")
         }

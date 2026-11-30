@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // Nothing can be cast to Nothing
 fun foo(x: String) {
     x <!CAST_NEVER_SUCCEEDS!>as<!> Nothing

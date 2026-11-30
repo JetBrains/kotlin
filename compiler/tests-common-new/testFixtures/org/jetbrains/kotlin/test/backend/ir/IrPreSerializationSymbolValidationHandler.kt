@@ -6,22 +6,22 @@
 package org.jetbrains.kotlin.test.backend.ir
 
 import org.jetbrains.kotlin.backend.common.ir.*
+import org.jetbrains.kotlin.backend.konan.BoxCache
+import org.jetbrains.kotlin.backend.konan.PrimitiveBinaryType
+import org.jetbrains.kotlin.backend.wasm.BackendWasmSymbols
 import org.jetbrains.kotlin.builtins.PrimitiveType
+import org.jetbrains.kotlin.builtins.UnsignedType
+import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.ir.InternalSymbolFinderAPI
 import org.jetbrains.kotlin.ir.IrBuiltIns
+import org.jetbrains.kotlin.ir.SymbolFinder
 import org.jetbrains.kotlin.ir.backend.js.ReflectionSymbols
-import org.jetbrains.kotlin.ir.declarations.IrDeclaration
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationWithVisibility
-import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classifierOrNull
-import org.jetbrains.kotlin.ir.util.classId
-import org.jetbrains.kotlin.ir.util.constructedClass
-import org.jetbrains.kotlin.ir.util.isAnnotationWithEqualFqName
-import org.jetbrains.kotlin.ir.util.isPublishedApi
-import org.jetbrains.kotlin.ir.util.parentClassOrNull
-import org.jetbrains.kotlin.ir.util.render
+import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -33,9 +33,11 @@ import kotlin.reflect.KProperty
 import kotlin.reflect.KVisibility
 
 abstract class IrSymbolValidationHandler(testServices: TestServices) : AbstractIrHandler(testServices) {
+    protected open val blackList: List<String> = emptyList()
     protected abstract fun getSymbols(irBuiltIns: IrBuiltIns): List<PreSerializationSymbols>
 
     override fun processModule(module: TestModule, info: IrBackendInput) {
+        validateContainer(info.irBuiltIns)
         for (symbols in getSymbols(info.irBuiltIns)) {
             validateContainer(symbols)
         }
@@ -46,6 +48,7 @@ abstract class IrSymbolValidationHandler(testServices: TestServices) : AbstractI
     private fun validateContainer(symbolsContainer: Any) {
         val klass = symbolsContainer::class
         for (member in klass.members) {
+            if (member.name in blackList) continue
             if (member is KProperty<*> && (member.visibility == KVisibility.PUBLIC || member.visibility == KVisibility.INTERNAL)) {
                 member.getter.call(symbolsContainer).also { result ->
                     validateRecursive(result, klass)
@@ -55,10 +58,11 @@ abstract class IrSymbolValidationHandler(testServices: TestServices) : AbstractI
     }
 
     private fun validateRecursive(result: Any?, klass: KClass<*>) {
+        @OptIn(InternalSymbolFinderAPI::class)
         when (result) {
             is PreSerializationKlibSymbols.SharedVariableBoxClassInfo -> validate(result.klass, klass)
             is Iterable<*> -> result.forEach { validateRecursive(it, klass) }
-            is Map<*, *> -> result.entries.forEach { (key, value) ->
+            is Map<*, *> -> result.entries.forEach { [key, value] ->
                 validateRecursive(key, klass)
                 validateRecursive(value, klass)
             }
@@ -68,8 +72,13 @@ abstract class IrSymbolValidationHandler(testServices: TestServices) : AbstractI
                 validateRecursive(result.second, klass)
             }
             is ReflectionSymbols -> validateContainer(result)
+            is BackendWasmSymbols.JsRelatedSymbols -> validateContainer(result)
+            is BackendWasmSymbols.JsInteropAdapters -> validateContainer(result)
+            is BackendWasmSymbols.CoroutinesStackSwitchingIntrinsics -> validateContainer(result)
+            is BackendWasmSymbols.CoroutinesStateMachineIntrinsics -> validateContainer(result)
             is IrType -> validateRecursive(result.classifierOrNull, klass)
-            null, is FqName, is PrimitiveType, is Name, is String -> Unit // do nothing
+            null, is FqName, is Name, is String, is PrimitiveBinaryType, is BoxCache, is PrimitiveType, is UnsignedType,
+            is IrFactory, is LanguageVersionSettings, is IrExternalPackageFragment, is IrModuleFragment, is SymbolFinder -> Unit // do nothing
             else -> error("Unexpected type: ${result::class.qualifiedName}")
         }
     }
@@ -79,7 +88,7 @@ abstract class IrSymbolValidationHandler(testServices: TestServices) : AbstractI
     protected fun checkForSpecialAnnotation(declaration: IrDeclaration) {
         val annotations = declaration.annotations +
                 (declaration as? IrSimpleFunction)?.correspondingPropertySymbol?.owner?.annotations.orEmpty()
-        if (annotations.none { it.symbol.owner.constructedClass.classId == StandardClassIds.Annotations.UsedFromCompilerGeneratedCode }) {
+        if (annotations.none { it.classId == StandardClassIds.Annotations.UsedFromCompilerGeneratedCode }) {
             error("Declaration ${declaration.render()} is not annotated with @${StandardClassIds.Annotations.UsedFromCompilerGeneratedCode}")
         }
     }
@@ -125,7 +134,7 @@ class IrPreSerializationNativeSymbolValidationHandler(testServices: TestServices
     }
 }
 
-abstract class IrSecondPhaseSymbolValidationHandler(testServices: TestServices) : IrSymbolValidationHandler(testServices) {
+abstract class IrSecondStageSymbolValidationHandler(testServices: TestServices) : IrSymbolValidationHandler(testServices) {
     override fun validate(symbol: IrSymbol, symbolsClass: KClass<*>) {
         val owner = symbol.owner as IrDeclarationWithVisibility
         validateVisibility(owner, symbolsClass)

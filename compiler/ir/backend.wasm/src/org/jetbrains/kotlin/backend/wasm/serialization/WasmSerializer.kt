@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.wasm.serialization
 
+import org.jetbrains.kotlin.backend.wasm.ic.WasmIrProgramFragmentsSingleModule
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.*
 import org.jetbrains.kotlin.backend.wasm.serialization.ReferenceTags.IN_PLACE
 import org.jetbrains.kotlin.ir.util.IdSignature
@@ -46,40 +47,79 @@ class WasmSerializer(outputStream: OutputStream) {
     private val body = ByteWriter(outputStream)
     private val serializedReferenceIndexes = IdentityHashMap<Any, Int>()
 
-    fun serialize(compiledFileFragment: WasmCompiledFileFragment) {
-        with(compiledFileFragment) {
-            serializeNullable(fragmentTag, ::serializeString)
-
-            serializeDefinedFunctions(definedFunctions)
-            serializeDefinedGlobals(definedGlobalFields)
-            serializeDefinedGlobals(definedGlobalVTables)
-            serializeDefinedGlobals(definedGlobalClassITables)
-            serializeDefinedGlobals(definedRttiGlobal)
-
-            serializeMap(definedRttiSuperType, ::serializeIdSignature, ::serializeClassSuperType)
-
-            serializeDefinedTypeDeclarations(definedGcTypes)
-            serializeDefinedStructDeclarations(definedVTableGcTypes)
-            serializeDefinedFunctionTypesDeclarations(definedFunctionTypes)
-
-            serializeGlobalLiterals(globalLiterals)
-            serializeMap(globalLiteralsId, ::serializeString, ::serializeIntSymbol)
-            serializeMap(stringLiteralId, ::serializeString, ::serializeIntSymbol)
-
-            serializeConstantArrayDataSegmentId(constantArrayDataSegmentId)
-            serializeMap(jsFuns, ::serializeIdSignature, ::serializeJsCodeSnippet)
-            serializeMap(jsModuleImports, ::serializeIdSignature, ::serializeString)
-            serializeMap(jsBuiltinsPolyfills, ::serializeString, ::serializeString)
-            serializeList(exports, ::serializeWasmExport)
-            serializeList(mainFunctionWrappers, ::serializeIdSignature)
-            serializeList(testFunctionDeclarators, ::serializeIdSignature)
-            serializeList(equivalentFunctions) { serializePair(it, ::serializeString, ::serializeIdSignature) }
-            serializeSet(jsModuleAndQualifierReferences, ::serializeJsModuleAndQualifierReference)
-            serializeList(classAssociatedObjectsInstanceGetters, ::serializeClassAssociatedObjects)
-            serializeNullable(builtinIdSignatures, ::serializeBuiltinIdSignatures)
-            serializeList(objectInstanceFieldInitializers, ::serializeIdSignature)
-            serializeList(nonConstantFieldInitializers, ::serializeIdSignature)
+    fun serialize(data: WasmIrProgramFragmentsSingleModule.SingleModuleFragmentData) {
+        when (data) {
+            is WasmIrProgramFragmentsSingleModule.Compiled -> {
+                withTag(SingleModuleFragmentTag.COMPILED) {
+                    serializeCompiledTypes(data.codeFileFragment.definedTypes)
+                    serializeCompiledDeclarations(data.codeFileFragment.definedDeclarations)
+                    serializeCompiledLinkerData(data.codeFileFragment.linkerData)
+                    serialize(data.referencedDeclarations)
+                }
+            }
+            is WasmIrProgramFragmentsSingleModule.Dependency -> {
+                withTag(SingleModuleFragmentTag.DEPENDENCY) {
+                    serializeCompiledTypes(data.dependencyFragment.definedTypes)
+                    serializeCompiledDeclarations(data.dependencyFragment.definedDeclarations)
+                }
+            }
         }
+    }
+
+    fun serialize(referencedTypes: ModuleReferencedTypes) {
+        with(referencedTypes) {
+            serializeSet(gcTypes, ::serializeIdSignature)
+            serializeSet(functionTypes, ::serializeIdSignature)
+        }
+    }
+
+    fun serialize(declarations: ModuleReferencedDeclarations) {
+        serializeSet(declarations.functions, ::serializeIdSignature)
+        serializeSet(declarations.globalVTable, ::serializeIdSignature)
+        serializeSet(declarations.globalClassITable, ::serializeIdSignature)
+        serializeSet(declarations.rttiGlobal, ::serializeIdSignature)
+    }
+
+    fun serializeReferencedModules(set: MutableSet<String>) {
+        serializeSet(set, ::serializeString)
+    }
+
+    fun serializeCompiledTypes(definedTypes: WasmCompiledTypesFileFragment) = with(definedTypes) {
+        serializeDefinedTypeDeclarations(definedGcTypes)
+        serializeDefinedStructDeclarations(definedVTableGcTypes)
+        serializeDefinedFunctionTypesDeclarations(definedFunctionTypes)
+    }
+
+    fun serializeCompiledDeclarations(definedDeclarations: WasmCompiledDeclarationsFileFragment) = with(definedDeclarations) {
+        serializeDefinedFunctions(definedFunctions)
+        serializeDefinedGlobals(definedGlobalFields)
+        serializeDefinedGlobals(definedGlobalVTables)
+        serializeDefinedGlobals(definedGlobalClassITables)
+        serializeDefinedGlobals(definedRttiGlobal)
+        serializeMap(definedRttiSuperType, ::serializeIdSignature, ::serializeClassSuperType)
+    }
+
+    private fun serializeEquivalentDeclarations(declarations: List<Pair<String, IdSignature>>) =
+        serializeList(declarations) { serializePair(it, ::serializeString, ::serializeIdSignature) }
+
+    fun serializeCompiledLinkerData(linkerData: WasmCompiledLinkerDataFileFragment) = with(linkerData) {
+        serializeGlobalLiterals(globalLiterals)
+        serializeMap(globalLiteralsId, ::serializeString, ::serializeIntSymbol)
+        serializeMap(stringLiteralId, ::serializeString, ::serializeIntSymbol)
+        serializeConstantArrayDataSegmentId(constantArrayDataSegmentId)
+        serializeMap(jsFuns, ::serializeIdSignature, ::serializeJsCodeSnippet)
+        serializeMap(jsModuleImports, ::serializeIdSignature, ::serializeString)
+        serializeMap(jsBuiltinsPolyfills, ::serializeString, ::serializeString)
+        serializeList(exports, ::serializeWasmExport)
+        serializeList(mainFunctionWrappers, ::serializeMainFunctionWrapper)
+        serializeList(testFunctionDeclarators, ::serializeIdSignature)
+        serializeEquivalentDeclarations(equivalentFunctions)
+        serializeEquivalentDeclarations(equivalentTypes)
+        serializeSet(jsModuleAndQualifierReferences, ::serializeJsModuleAndQualifierReference)
+        serializeList(classAssociatedObjectsInstanceGetters, ::serializeClassAssociatedObjects)
+        serializeList(objectInstanceFieldInitializers, ::serializeIdSignature)
+        serializeList(nonConstantFieldInitializers, ::serializeIdSignature)
+        serializeSet(wasmReferencedFunctions, ::serializeIdSignature)
     }
 
     private fun serializeWasmFunction(func: WasmFunction) =
@@ -115,11 +155,17 @@ class WasmSerializer(outputStream: OutputStream) {
             serializeList(funcType.resultTypes, ::serializeWasmType)
         }
 
+    private fun serializeWasmContType(funcType: WasmContType) =
+        serializeNamedModuleField(funcType) {
+            serializeWasmHeapType(funcType.funType)
+        }
+
     private fun serializeWasmTypeDeclaration(typeDecl: WasmTypeDeclaration): Unit =
         when (typeDecl) {
             is WasmFunctionType -> withTag(TypeDeclarationTags.FUNCTION) { serializeWasmFunctionType(typeDecl) }
             is WasmStructDeclaration -> withTag(TypeDeclarationTags.STRUCT) { serializeWasmStructDeclaration(typeDecl) }
             is WasmArrayDeclaration -> withTag(TypeDeclarationTags.ARRAY) { serializeWasmArrayDeclaration(typeDecl) }
+            is WasmContType -> withTag(TypeDeclarationTags.CONT) { serializeWasmContType(typeDecl) }
         }
 
     private fun serializeWasmStructDeclaration(structDecl: WasmStructDeclaration) {
@@ -187,6 +233,7 @@ class WasmSerializer(outputStream: OutputStream) {
             WasmHeapType.Simple.NoExtern -> setTag(HeapTypeTags.NO_EXTERN)
             WasmHeapType.Simple.None -> setTag(HeapTypeTags.NONE)
             WasmHeapType.Simple.NoFunc -> setTag(HeapTypeTags.NO_FUNC)
+            WasmHeapType.Simple.NoCont -> setTag(HeapTypeTags.NO_CONT)
             WasmHeapType.Simple.Struct -> setTag(HeapTypeTags.STRUCT)
             is GcHeapTypeSymbol -> withTag(HeapTypeTags.HEAP_GC_TYPE) { serializeIdSignature(type.type) }
             is VTableHeapTypeSymbol -> withTag(HeapTypeTags.HEAP_VT_TYPE) { serializeIdSignature(type.type) }
@@ -247,7 +294,7 @@ class WasmSerializer(outputStream: OutputStream) {
 
     private fun serializeWasmImmediate(i: WasmImmediate): Unit =
         when (i) {
-            is WasmImmediate.BlockType.Function -> withTag(ImmediateTags.BLOCK_TYPE_FUNCTION) { serializeWasmSymbolReadOnly(i.type, ::serializeWasmFunctionType) }
+            is WasmImmediate.BlockType.Function -> withTag(ImmediateTags.BLOCK_TYPE_FUNCTION) { serializeWasmImmediate(i.type) }
             is WasmImmediate.BlockType.Value -> withTagNullable(ImmediateTags.BLOCK_TYPE_VALUE, i.type) { serializeWasmType(i.type!!) }
             is WasmImmediate.Catch -> withTag(ImmediateTags.CATCH) { serializeCatchImmediate(i) }
             is WasmImmediate.ConstF32 -> withTag(ImmediateTags.CONST_F32) { body.writeUInt32(i.rawBits) }
@@ -280,8 +327,19 @@ class WasmSerializer(outputStream: OutputStream) {
             is WasmImmediate.TableIdx -> withTag(ImmediateTags.TABLE_INDEX) { serializeWasmSymbolReadOnly(i.value) { serializeInt(it) } }
             is WasmImmediate.TagIdx -> withTag(ImmediateTags.TAG_INDEX) { serializeWasmSymbolReadOnly(i.value) { serializeInt(it) } }
             is WasmImmediate.ValTypeVector -> withTag(ImmediateTags.VALUE_TYPE_VECTOR) { serializeList(i.value, ::serializeWasmType) }
+            is WasmImmediate.ContHandle -> withTag(ImmediateTags.CONT_HANDLE) { serializeWasmContHandle(i) }
             else -> error("Unknown WasmImmediate type: ${i::class.simpleName}")
         }
+
+    private fun serializeWasmContHandle(contHandle: WasmImmediate.ContHandle) {
+        val type = when (contHandle.type) {
+            WasmImmediate.ContHandle.ContHandleType.ON -> ImmediateContTags.ON
+            WasmImmediate.ContHandle.ContHandleType.ON_SWITCH -> ImmediateContTags.ON_SWITCH
+        }
+        withTag(type) {
+            serializeList(contHandle.immediates, ::serializeWasmImmediate)
+        }
+    }
 
     private fun serializeCatchImmediate(catch: WasmImmediate.Catch) {
         val type = when (catch.type) {
@@ -352,6 +410,11 @@ class WasmSerializer(outputStream: OutputStream) {
         serializeWasmSymbolReadOnly(descriptor.declarationName, ::serializeString)
     }
 
+    private fun serializeMainFunctionWrapper(wrapper: MainFunctionWrapper) {
+        serializeString(wrapper.fqName)
+        serializeIdSignature(wrapper.function)
+    }
+
     private fun <A, B> serializePair(pair: Pair<A, B>, serializeAFunc: (A) -> Unit, serializeBFunc: (B) -> Unit) {
         serializeAFunc(pair.first)
         serializeBFunc(pair.second)
@@ -369,7 +432,7 @@ class WasmSerializer(outputStream: OutputStream) {
 
     private fun <K, V> serializeMap(map: Map<K, V>, serializeKeyFunc: (K) -> Unit, serializeValueFunc: (V) -> Unit) {
         serializeInt(map.size)
-        map.forEach { (key, value) ->
+        map.forEach { [key, value] ->
             serializeKeyFunc(key)
             serializeValueFunc(value)
         }
@@ -408,14 +471,13 @@ class WasmSerializer(outputStream: OutputStream) {
             is IdSignature.ScopeLocalDeclaration -> withTag(IdSignatureTags.SCOPE_LOCAL_DECLARATION) {
                 serializeScopeLocalDeclaration(idSignature)
             }
-            is IdSignature.SpecialFakeOverrideSignature -> error("SpecialFakeOverrideSignature is not supposed to be serialized")
             is IdSignature.FileSignature -> withTag(IdSignatureTags.FILE) { serializeString(idSignature.fileName) }
         }
     }
 
     private fun serializeAccessorSignature(accessor: IdSignature.AccessorSignature) {
         with(accessor) {
-            serializeIdSignature(propertySignature)
+            serializeCommonSignature(propertySignature)
             serializeCommonSignature(accessorSignature)
         }
     }
@@ -602,18 +664,6 @@ class WasmSerializer(outputStream: OutputStream) {
             },
             serializeValueFunc = ::serializeIntSymbol
         )
-    }
-
-    private fun serializeBuiltinIdSignatures(builtinIdSignatures: BuiltinIdSignatures) {
-        serializeNullable(builtinIdSignatures.throwable, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.kotlinAny, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.tryGetAssociatedObject, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.jsToKotlinAnyAdapter, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.jsToKotlinStringAdapter, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.unitGetInstance, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.runRootSuites, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.createString, ::serializeIdSignature)
-        serializeNullable(builtinIdSignatures.registerModuleDescriptor, ::serializeIdSignature)
     }
 
     private fun serializeClassAssociatedObjects(classAssociatedObjects: ClassAssociatedObjects) {

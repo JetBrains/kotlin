@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // See KT-6293: Smart cast doesn't work after object literal
 abstract class Runnable {
     abstract fun run()
@@ -7,11 +7,11 @@ abstract class Runnable {
 fun foo(): Int {
     val c: Int? = null
     if (c is Int) {
-        val d: Int = <!DEBUG_INFO_SMARTCAST!>c<!>
+        val d: Int = c
         object: Runnable() {
             override fun run() = Unit
         }.run()
-        return <!DEBUG_INFO_SMARTCAST!>c<!> + d
+        return c + d
     }
     else return -1
 }

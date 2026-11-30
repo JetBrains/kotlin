@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclaratio
 import org.jetbrains.kotlin.fir.analysis.checkers.extractClassFromArgument
 import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
+import org.jetbrains.kotlin.fir.analysis.checkers.unwrapVarargValue
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.*
@@ -30,10 +31,10 @@ import org.jetbrains.kotlin.fir.scopes.getDirectOverriddenFunctionsWithBaseScope
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
 import org.jetbrains.kotlin.fir.types.hasError
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.resolve.annotations.KOTLIN_THROWS_ANNOTATION_FQ_NAME
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.utils.addToStdlib.runUnless
 
 sealed class FirNativeThrowsChecker(mppKind: MppCheckerKind) : FirBasicDeclarationChecker(mppKind) {
@@ -82,7 +83,7 @@ sealed class FirNativeThrowsChecker(mppKind: MppCheckerKind) : FirBasicDeclarati
             return
         }
 
-        if (declaration.hasModifier(KtTokens.SUSPEND_KEYWORD) && classIds.none { it in cancellationExceptionAndSupersClassIds }) {
+        if (declaration.hasModifier(KotlinSyntaxTokenIds.SUSPEND_MODIFIER) && classIds.none { it in cancellationExceptionAndSupersClassIds }) {
             reporter.reportOn(
                 throwsAnnotation.source,
                 FirNativeErrors.MISSING_EXCEPTION_IN_THROWS_ON_SUSPEND,
@@ -97,7 +98,6 @@ sealed class FirNativeThrowsChecker(mppKind: MppCheckerKind) : FirBasicDeclarati
         throwsAnnotation: FirAnnotation?,
     ): Boolean {
         if (declaration !is FirNamedFunction) return true
-
         val inherited = getInheritedThrows(declaration, throwsAnnotation).entries.distinctBy { it.value }
 
         if (inherited.size >= 2) {
@@ -108,7 +108,7 @@ sealed class FirNativeThrowsChecker(mppKind: MppCheckerKind) : FirBasicDeclarati
             return false
         }
 
-        val (overriddenMember, overriddenThrows) = inherited.firstOrNull()
+        val [overriddenMember, overriddenThrows] = inherited.firstOrNull()
             ?: return true // Should not happen though.
 
         if (throwsAnnotation?.source != null && decodeThrowsFilter(throwsAnnotation, context.session) != overriddenThrows) {
@@ -185,7 +185,7 @@ sealed class FirNativeThrowsChecker(mppKind: MppCheckerKind) : FirBasicDeclarati
         }
 
         if (this is FirResolvedQualifier) {
-            symbol?.let { symbol ->
+            qualifierSymbol?.let { symbol ->
                 if (symbol is FirTypeAliasSymbol && symbol.resolvedExpandedTypeRef.coneType.hasError()) {
                     return true
                 }

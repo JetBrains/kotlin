@@ -1,8 +1,5 @@
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
-
-// DISABLE_IR_VISIBILITY_CHECKS: ANY
-// ^ Some functions, calls to which are emitted by the serialization plugin into user code, have internal visibility.
-//   See https://github.com/Kotlin/kotlinx.serialization/issues/2703
 
 import kotlinx.serialization.*
 import kotlinx.serialization.encoding.*
@@ -182,3 +179,7 @@ fun box(): String {
     testObject()
     return "OK"
 }
+
+/* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, classReference, enumDeclaration, enumEntry,
+functionDeclaration, integerLiteral, localProperty, multilineStringLiteral, nestedClass, objectDeclaration,
+outProjection, override, primaryConstructor, propertyDeclaration, sealed, starProjection, stringLiteral */

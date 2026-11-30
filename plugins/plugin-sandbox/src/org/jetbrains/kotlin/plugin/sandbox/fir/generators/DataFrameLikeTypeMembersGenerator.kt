@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.plugin.sandbox.fir.generators
 
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
@@ -18,12 +19,14 @@ import org.jetbrains.kotlin.fir.plugin.createConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
-import org.jetbrains.kotlin.plugin.sandbox.fir.*
+import org.jetbrains.kotlin.plugin.sandbox.fir.CallShapeData
+import org.jetbrains.kotlin.plugin.sandbox.fir.DataFrameLikeCallsRefinementExtension
+import org.jetbrains.kotlin.plugin.sandbox.fir.callShapeData
 
 class DataFrameLikeTypeMembersGenerator(session: FirSession) : FirDeclarationGenerationExtension(session) {
 
@@ -53,7 +56,11 @@ class DataFrameLikeTypeMembersGenerator(session: FirSession) : FirDeclarationGen
 
 
     override fun generateConstructors(context: MemberGenerationContext): List<FirConstructorSymbol> {
-        val constructor = createConstructor(context.owner, DataFrameLikeCallsRefinementExtension.Companion.KEY, isPrimary = true) {
+        val constructor = createConstructor(
+            context.owner,
+            DataFrameLikeCallsRefinementExtension.DataFrameLikeCallsRefinementExtensionGeneratorKey,
+            isPrimary = true,
+        ) {
             visibility = Visibilities.Local
         }
         return listOf(constructor.symbol)
@@ -71,9 +78,9 @@ class DataFrameLikeTypeMembersGenerator(session: FirSession) : FirDeclarationGen
     ): FirProperty {
         return createMemberProperty(
             scopeSymbol,
-            DataFrameLikeCallsRefinementExtension.Companion.KEY,
+            DataFrameLikeCallsRefinementExtension.DataFrameLikeCallsRefinementExtensionGeneratorKey,
             propName,
-            session.builtinTypes.intType.coneType
+            StandardTypes.Int
         ) {
             visibility = Visibilities.Local
             extensionReceiverType {
@@ -99,9 +106,9 @@ class DataFrameLikeTypeMembersGenerator(session: FirSession) : FirDeclarationGen
     ): FirProperty {
         return createMemberProperty(
             tokenSymbol,
-            DataFrameLikeCallsRefinementExtension.Companion.KEY,
+            DataFrameLikeCallsRefinementExtension.DataFrameLikeCallsRefinementExtensionGeneratorKey,
             propName,
-            session.builtinTypes.intType.coneType
+            StandardTypes.Int
         ) {
             visibility = Visibilities.Local
             withGeneratedDefaultInitializer()
@@ -115,7 +122,7 @@ class DataFrameLikeTypeMembersGenerator(session: FirSession) : FirDeclarationGen
     ): FirProperty {
         return createMemberProperty(
             scopeSymbol,
-            DataFrameLikeCallsRefinementExtension.Companion.KEY,
+            DataFrameLikeCallsRefinementExtension.DataFrameLikeCallsRefinementExtensionGeneratorKey,
             name,
             ConeClassLikeTypeImpl(
                 ConeClassLikeLookupTagWithFixedSymbol(scope, scopeSymbol),

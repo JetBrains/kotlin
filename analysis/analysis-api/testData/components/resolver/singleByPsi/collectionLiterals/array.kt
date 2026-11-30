@@ -2,6 +2,5 @@ fun test() {
     val x: Array<Number> = <expr>[]</expr>
 }
 
-// LANGUAGE: +CollectionLiterals
-// COMPILATION_ERRORS
+// LANGUAGE: +CollectionLiterals -CompanionBlocks
 // WITH_STDLIB

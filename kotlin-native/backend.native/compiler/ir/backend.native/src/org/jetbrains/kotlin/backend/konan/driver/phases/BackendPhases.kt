@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.backend.konan.OutputFiles
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.driver.utilities.getDefaultIrActions
 import org.jetbrains.kotlin.backend.konan.ir.BackendNativeSymbols
-import org.jetbrains.kotlin.backend.konan.lower.ExpectToActualDefaultValueCopier
 import org.jetbrains.kotlin.backend.konan.lower.SpecialBackendChecksTraversal
 import org.jetbrains.kotlin.backend.konan.makeEntryPoint
 import org.jetbrains.kotlin.backend.konan.objcexport.createTestBundle
@@ -48,14 +47,6 @@ internal val SpecialBackendChecksPhase = createSimpleNamedCompilerPhase<NativeBa
     SpecialBackendChecksTraversal(context, input.symbols, input.irBuiltIns).lower(input.irModule)
 }
 
-internal val CopyDefaultValuesToActualPhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, Pair<IrModuleFragment, IrBuiltIns>>(
-        name = "CopyDefaultValuesToActual",
-        preactions = getDefaultIrActions(),
-        postactions = getDefaultIrActions(),
-) { _, (irModule, irBuiltins) ->
-    ExpectToActualDefaultValueCopier(irModule, irBuiltins).process()
-}
-
 internal fun <T : NativeBackendPhaseContext> PhaseEngine<T>.runSpecialBackendChecks(irModule: IrModuleFragment, irBuiltIns: IrBuiltIns, symbols: BackendNativeSymbols) {
     runPhase(SpecialBackendChecksPhase, SpecialBackendChecksInput(irModule, irBuiltIns, symbols))
 }
@@ -78,12 +69,12 @@ internal val EntryPointPhase = createSimpleNamedCompilerPhase<NativeGenerationSt
     file.addChild(makeEntryPoint(context))
 }
 
-internal val CreateTestBundlePhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, FrontendPhaseOutput.Full>(
+internal val CreateTestBundlePhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, K1FrontendPhaseOutput>(
         "CreateTestBundlePhase",
 ) { context, input ->
     val config = context.config
     val output = OutputFiles(config.outputPath, config.target, config.produce).mainFile
-    createTestBundle(config, input.moduleDescriptor, output)
+    createTestBundle(config, input.moduleDescriptor, input.klibModuleDescriptors, output)
 }
 
 private fun IrModuleFragment.addFile(fileEntry: IrFileEntry, packageFqName: FqName): IrFile {
@@ -91,5 +82,5 @@ private fun IrModuleFragment.addFile(fileEntry: IrFileEntry, packageFqName: FqNa
         override fun getMemberScope(): MemberScope = MemberScope.Empty
     }
 
-    return IrFileImpl(fileEntry, packageFragmentDescriptor).also(this::addFile)
+    return IrFileImpl(fileEntry, packageFragmentDescriptor, this).also(this::addFile)
 }

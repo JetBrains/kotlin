@@ -39,6 +39,8 @@ public class Flags {
     public static final BooleanFlagField IS_VALUE_CLASS = FlagField.booleanAfter(IS_EXPECT_CLASS);
     public static final BooleanFlagField IS_FUN_INTERFACE = FlagField.booleanAfter(IS_VALUE_CLASS);
     public static final BooleanFlagField HAS_ENUM_ENTRIES = FlagField.booleanAfter(IS_FUN_INTERFACE);
+    public static final BooleanFlagField IS_RICH_ERROR = FlagField.booleanAfter(HAS_ENUM_ENTRIES);
+    public static final BooleanFlagField IS_FULL_VALUE_CLASS = FlagField.booleanAfter(IS_RICH_ERROR);
 
     // Constructors
 
@@ -61,6 +63,7 @@ public class Flags {
     public static final BooleanFlagField IS_EXPECT_FUNCTION = FlagField.booleanAfter(IS_SUSPEND);
     public static final BooleanFlagField IS_FUNCTION_WITH_NON_STABLE_PARAMETER_NAMES = FlagField.booleanAfter(IS_EXPECT_FUNCTION);
     public static final FlagField<ProtoBuf.ReturnValueStatus> RETURN_VALUE_STATUS_FUNCTION = FlagField.after(IS_FUNCTION_WITH_NON_STABLE_PARAMETER_NAMES, ProtoBuf.ReturnValueStatus.values());
+    public static final BooleanFlagField IS_STATIC_FUNCTION = FlagField.booleanAfter(RETURN_VALUE_STATUS_FUNCTION);
 
     // Properties
 
@@ -74,6 +77,7 @@ public class Flags {
     public static final BooleanFlagField IS_DELEGATED = FlagField.booleanAfter(IS_EXTERNAL_PROPERTY);
     public static final BooleanFlagField IS_EXPECT_PROPERTY = FlagField.booleanAfter(IS_DELEGATED);
     public static final FlagField<ProtoBuf.ReturnValueStatus> RETURN_VALUE_STATUS_PROPERTY = FlagField.after(IS_EXPECT_PROPERTY, ProtoBuf.ReturnValueStatus.values());
+    public static final BooleanFlagField IS_STATIC_PROPERTY = FlagField.booleanAfter(RETURN_VALUE_STATUS_PROPERTY);
 
     // Parameters
 
@@ -111,7 +115,9 @@ public class Flags {
             boolean isExpect,
             boolean isValue,
             boolean isFun,
-            boolean hasEnumEntries
+            boolean hasEnumEntries,
+            boolean isRichError,
+            boolean isFullValue
     ) {
         return HAS_ANNOTATIONS.toFlags(hasAnnotations)
                | MODALITY.toFlags(modality)
@@ -124,7 +130,13 @@ public class Flags {
                | IS_VALUE_CLASS.toFlags(isValue)
                | IS_FUN_INTERFACE.toFlags(isFun)
                | HAS_ENUM_ENTRIES.toFlags(hasEnumEntries)
+               | IS_RICH_ERROR.toFlags(isRichError)
+               | IS_FULL_VALUE_CLASS.toFlags(isFullValue)
                 ;
+    }
+
+    public static boolean isInlineValueClass(int classFlags) {
+        return IS_VALUE_CLASS.get(classFlags) && !IS_FULL_VALUE_CLASS.get(classFlags);
     }
 
     public static int getConstructorFlags(
@@ -155,6 +167,7 @@ public class Flags {
             boolean isSuspend,
             boolean isExpect,
             boolean hasStableParameterNames,
+            boolean isStatic,
             ProtoBuf.ReturnValueStatus returnValueStatus
     ) {
         return HAS_ANNOTATIONS.toFlags(hasAnnotations)
@@ -170,6 +183,7 @@ public class Flags {
                | IS_EXPECT_FUNCTION.toFlags(isExpect)
                | IS_FUNCTION_WITH_NON_STABLE_PARAMETER_NAMES.toFlags(!hasStableParameterNames)
                | RETURN_VALUE_STATUS_FUNCTION.toFlags(returnValueStatus)
+               | IS_STATIC_FUNCTION.toFlags(isStatic)
                 ;
     }
 
@@ -187,6 +201,7 @@ public class Flags {
             boolean isExternal,
             boolean isDelegated,
             boolean isExpect,
+            boolean isStatic,
             ProtoBuf.ReturnValueStatus returnValueStatus
     ) {
         return HAS_ANNOTATIONS.toFlags(hasAnnotations)
@@ -203,6 +218,7 @@ public class Flags {
                | IS_DELEGATED.toFlags(isDelegated)
                | IS_EXPECT_PROPERTY.toFlags(isExpect)
                | RETURN_VALUE_STATUS_PROPERTY.toFlags(returnValueStatus)
+               | IS_STATIC_PROPERTY.toFlags(isStatic)
                 ;
     }
 

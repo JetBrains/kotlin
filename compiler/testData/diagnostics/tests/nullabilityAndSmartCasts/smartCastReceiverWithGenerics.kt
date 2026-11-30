@@ -1,7 +1,7 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun test(a: Any?) {
     if (a != null) {
-        <!DEBUG_INFO_SMARTCAST!>a<!>.foo(11)
+        a.foo(11)
     }
 }
 

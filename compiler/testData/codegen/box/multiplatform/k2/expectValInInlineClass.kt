@@ -1,7 +1,6 @@
 // LANGUAGE: +MultiPlatformProjects
-// IGNORE_BACKEND_K2: JVM_IR
-// IGNORE_HMPP: JVM_IR
-// IGNORE_LIGHT_TREE
+// IGNORE_BACKEND: JVM
+// IGNORE_HMPP: JVM
 
 // MODULE: common
 // FILE: common.kt

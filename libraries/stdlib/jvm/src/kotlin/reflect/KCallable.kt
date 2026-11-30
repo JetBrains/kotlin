@@ -49,8 +49,9 @@ public actual interface KCallable<out R> : KAnnotatedElement {
 
     /**
      * Calls this callable with the specified mapping of parameters to arguments and returns the result.
-     * If a parameter is not found in the mapping and is not optional (as per [KParameter.isOptional]),
-     * or its type does not match the type of the provided value, an exception is thrown.
+     * Parameter can be omitted from the mapping if it is either optional ([KParameter.isOptional]) or vararg ([KParameter.isVararg]).
+     * If a parameter is not found in the mapping and cannot be omitted, or its type does not match the type of the provided value,
+     * an exception is thrown.
      */
     public fun callBy(args: Map<KParameter, Any?>): R
 
@@ -83,4 +84,18 @@ public actual interface KCallable<out R> : KAnnotatedElement {
      */
     @SinceKotlin("1.3")
     public val isSuspend: Boolean
+
+    /**
+     * Companion extension class of the function or property, if this is a companion extension.
+     */
+    @SinceKotlin("2.5")
+    @ExperimentalCompanionExtensions
+    public val companionExtensionClass: KClass<*>?
+
+    /**
+     * An entity containing this callable declaration.
+     * `null` for local functions and local delegated properties.
+     */
+    @SinceKotlin("2.5")
+    public val container: KDeclarationContainer?
 }

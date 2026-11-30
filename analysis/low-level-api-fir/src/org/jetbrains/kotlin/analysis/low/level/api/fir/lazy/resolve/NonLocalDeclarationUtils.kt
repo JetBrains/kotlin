@@ -1,38 +1,46 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.lazy.resolve
 
-import org.jetbrains.kotlin.analysis.utils.printer.parentOfType
+import com.intellij.psi.util.parentOfType
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
+import org.jetbrains.kotlin.psi.psiUtil.containingScript
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
 /**
  * Note: The `KtCodeFragment` itself is technically lazy-resolvable, but the function doesn't support it yet.
  */
+@OptIn(KtExperimentalApi::class)
 internal fun elementCanBeLazilyResolved(element: KtElement?): Boolean = when (element) {
     null -> false
     is KtFunctionLiteral -> false
     is KtTypeParameter -> elementCanBeLazilyResolved(element.parentOfType<KtNamedDeclaration>(withSelf = false))
     is KtScript -> elementCanBeLazilyResolved(element.parent as? KtFile)
     is KtFile -> element !is KtCodeFragment
-    is KtDestructuringDeclarationEntry -> elementCanBeLazilyResolved(element.parent as? KtDestructuringDeclaration)
     is KtParameter -> elementCanBeLazilyResolved(element.ownerDeclaration)
-    is KtCallableDeclaration, is KtEnumEntry, is KtDestructuringDeclaration, is KtAnonymousInitializer -> {
+    is KtScriptInitializer -> elementCanBeLazilyResolved(element.containingDeclaration)
+    is KtDestructuringDeclarationEntry -> elementCanBeLazilyResolved(element.destructuringDeclaration)
+    is KtCallableDeclaration, is KtEnumEntry, is KtDestructuringDeclaration, is KtClassInitializer -> {
         val parentToCheck = when (val parent = element.parent) {
             is KtClassOrObject, is KtFile -> parent
-            is KtClassBody -> parent.parent as? KtClassOrObject
-            is KtBlockExpression -> parent.parent as? KtScript
+            is KtClassBody -> parent.containingClassOrObject
+            is KtBlockExpression -> parent.containingScript
             else -> null
         }
 
-        elementCanBeLazilyResolved(parentToCheck.takeUnless { it is KtEnumEntry })
+        when (parentToCheck) {
+            is KtEnumEntry -> false
+            else -> elementCanBeLazilyResolved(parentToCheck)
+        }
     }
 
     is KtPropertyAccessor -> elementCanBeLazilyResolved(element.property)
+    is KtBackingField -> elementCanBeLazilyResolved(element.property)
     is KtClassOrObject -> element.isTopLevel() || element.getClassId() != null
     is KtTypeAlias -> element.isTopLevel() || element.getClassId() != null
     is KtModifierList -> element.isNonLocalDanglingModifierList()
@@ -67,7 +75,7 @@ internal fun elementCanBeLazilyResolved(element: KtElement?): Boolean = when (el
 private fun KtModifierList.isNonLocalDanglingModifierList(): Boolean {
     val parentToCheck = when (val parent = parent) {
         is KtFile -> parent
-        is KtClassBody -> (parent.parent as? KtClassOrObject).takeUnless { it is KtEnumEntry }
+        is KtClassBody -> parent.containingClassOrObject?.takeUnless { it is KtEnumEntry }
         else -> null
     }
 

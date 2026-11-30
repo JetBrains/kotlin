@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.gradle.plugin.sources.android
 
-import org.jetbrains.kotlin.gradle.plugin.AndroidGradlePluginVersion
-import org.jetbrains.kotlin.gradle.plugin.compareTo
 import org.jetbrains.kotlin.gradle.plugin.sources.android.checker.*
 import org.jetbrains.kotlin.gradle.plugin.sources.android.configurator.*
 
@@ -26,32 +24,13 @@ internal val singleTargetAndroidSourceSetLayout = KotlinAndroidSourceSetLayout(
         KotlinAndroidSourceSetInfoConfigurator,
         AndroidKaptSourceSetConfigurator,
         GradleConventionAddKotlinSourcesToAndroidSourceSetConfigurator,
-        Agp7AddKotlinSourcesToAndroidSourceSetConfigurator
-            .onlyIf { AndroidGradlePluginVersion.current >= "7.0.0" },
+        Agp7AddKotlinSourcesToAndroidSourceSetConfigurator,
         KotlinAndroidJavaSourceDirConfigurator,
         SingleTargetSourceDirConfigurator,
     ),
     checker = KotlinAndroidSourceSetLayoutChecker()
 )
 
-internal val multiplatformAndroidSourceSetLayoutV1 = KotlinAndroidSourceSetLayout(
-    name = "Multiplatform/Android-V1-SourceSetLayout",
-    naming = MultiplatformLayoutV1KotlinAndroidSourceSetNaming,
-    sourceSetConfigurator = KotlinAndroidSourceSetConfigurator(
-        KotlinAndroidSourceSetInfoConfigurator,
-        AndroidKaptSourceSetConfigurator,
-        GradleConventionAddKotlinSourcesToAndroidSourceSetConfigurator,
-        Agp7AddKotlinSourcesToAndroidSourceSetConfigurator
-            .onlyIf { AndroidGradlePluginVersion.current >= "7.0.0" },
-        KotlinAndroidJavaSourceDirConfigurator,
-        MultiplatformAndroidResourceDirConfigurator,
-        MultiplatformLayoutV1DependsOnConfigurator,
-        MultiplatformLayoutV1SourceDirConfigurator
-    ),
-    checker = KotlinAndroidSourceSetLayoutChecker(
-        MultiplatformLayoutV1DeprecationChecker
-    )
-)
 
 internal val multiplatformAndroidSourceSetLayoutV2 = KotlinAndroidSourceSetLayout(
     name = "Multiplatform/Android-V2-SourceSetLayout",
@@ -61,15 +40,12 @@ internal val multiplatformAndroidSourceSetLayoutV2 = KotlinAndroidSourceSetLayou
         AndroidKaptSourceSetConfigurator,
         MultiplatformAndroidResourceDirConfigurator,
         MultiplatformLayoutV2DependsOnConfigurator,
-        Agp7AddKotlinSourcesToAndroidSourceSetConfigurator
-            .onlyIf { AndroidGradlePluginVersion.current >= "7.0.0" },
+        Agp7AddKotlinSourcesToAndroidSourceSetConfigurator,
         KotlinAndroidJavaSourceDirConfigurator,
         MultiplatformLayoutV2SourceDirConfigurator,
         MultiplatformLayoutV2DefaultManifestLocationConfigurator
     ),
     checker = KotlinAndroidSourceSetLayoutChecker(
-        MultiplatformLayoutV2AgpRequirementChecker,
         MultiplatformLayoutV2AndroidStyleSourceDirUsageChecker,
-        MultiplatformLayoutV2MultiplatformLayoutV1StyleSourceDirUsageChecker
     )
 )

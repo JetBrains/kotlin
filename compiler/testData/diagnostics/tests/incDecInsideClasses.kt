@@ -1,9 +1,9 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-72618
 // DIAGNOSTICS: -EXTENSION_SHADOWED_BY_MEMBER
 
 class MatchSticksInc {
-    <!INAPPLICABLE_OPERATOR_MODIFIER!>operator<!> fun String.inc() = this + "|"
+    operator fun String.inc() = this + "|"
 }
 
 class MatchSticksPlus {

@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NonNls
 import org.jetbrains.kotlin.analysis.decompiled.light.classes.origin.LightMemberOriginForCompiledField
 import org.jetbrains.kotlin.analysis.decompiled.light.classes.origin.LightMemberOriginForCompiledMethod
 import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtClsFile
-import org.jetbrains.kotlin.asJava.KotlinAsJavaSupportBase
+import org.jetbrains.kotlin.asJava.KotlinAsJavaSupport
 import org.jetbrains.kotlin.asJava.classes.*
 import org.jetbrains.kotlin.asJava.isGetEntriesMethod
 import org.jetbrains.kotlin.asJava.isSyntheticValuesOrValueOfMethod
@@ -31,11 +31,11 @@ internal inline fun <R : PsiElement, T> R.cachedValueWithLibraryTracker(
 ): T = CachedValuesManager.getCachedValue(this) {
     CachedValueProvider.Result.createSingleDependency(
         computer(),
-        KotlinAsJavaSupportBase.getInstance(project).librariesTracker(this),
+        KotlinAsJavaSupport.getInstance(project).librariesModificationTracker(),
     )
 }
 
-private inline fun <reified T> Collection<T>.toArrayIfNotEmptyOrDefault(default: Array<T>): Array<T> {
+internal inline fun <reified T> Collection<T>.toArrayIfNotEmptyOrDefault(default: Array<T>): Array<T> {
     return if (isNotEmpty()) toTypedArray() else default
 }
 
@@ -48,7 +48,7 @@ open class KtLightClassForDecompiledDeclaration(
     private val contentFinderCache by lazyPub {
         ClassContentFinderCache(
             extensibleClass = this,
-            modificationTrackers = listOf(KotlinAsJavaSupportBase.getInstance(project).librariesTracker(this)),
+            modificationTrackers = listOf(KotlinAsJavaSupport.getInstance(project).librariesModificationTracker()),
         )
     }
 
@@ -121,6 +121,23 @@ open class KtLightClassForDecompiledDeclaration(
 
     override fun isEnum(): Boolean = clsDelegate.isEnum
     override fun isRecord(): Boolean = clsDelegate.isRecord
+
+    override fun getRecordHeader(): PsiRecordHeader? = cachedValueWithLibraryTracker {
+        val clsRecordHeader = clsDelegate.recordHeader
+        if (clsRecordHeader != null) {
+            KtLightRecordHeaderForDecompiledDeclaration(
+                clsDelegate = clsRecordHeader,
+                containingClass = this,
+                kotlinOrigin = kotlinOrigin?.primaryConstructor,
+            )
+        } else {
+            null
+        }
+    }
+
+    override fun getRecordComponents(): Array<PsiRecordComponent> =
+        recordHeader?.recordComponents ?: PsiRecordComponent.EMPTY_ARRAY
+
     override fun getExtendsListTypes(): Array<PsiClassType> = PsiClassImplUtil.getExtendsListTypes(this)
     override fun getTypeParameterList(): PsiTypeParameterList? = clsDelegate.typeParameterList
     override fun isAnnotationType(): Boolean = clsDelegate.isAnnotationType

@@ -1,9 +1,9 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun set(key : String, value : String) {
   val a : String? = ""
   when (a) {
-    "" -> <!DEBUG_INFO_SMARTCAST!>a<!>.get(0)
-    is String, is Any -> <!DEBUG_INFO_SMARTCAST!>a<!>.compareTo("")
+    "" -> a.get(0)
+    is String, is Any -> a.compareTo("")
     else -> a.toString()
   }
 }

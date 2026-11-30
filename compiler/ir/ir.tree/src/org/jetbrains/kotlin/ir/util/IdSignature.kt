@@ -226,8 +226,13 @@ sealed class IdSignature {
      */
     enum class Flags(val recursive: Boolean) {
         IS_EXPECT(true),
+
+        @Deprecated("KLIBs are not supported for Kotlin/JVM", level = DeprecationLevel.ERROR)
         IS_JAVA_FOR_KOTLIN_OVERRIDE_PROPERTY(false),
+
         IS_NATIVE_INTEROP_LIBRARY(true),
+
+        @Deprecated("KLIBs are not supported for Kotlin/JVM", level = DeprecationLevel.ERROR)
         IS_SYNTHETIC_JAVA_PROPERTY(false);
 
         fun encode(isSet: Boolean): Long = if (isSet) 1L shl ordinal else 0L
@@ -257,9 +262,6 @@ sealed class IdSignature {
     open val hasTopLevel: Boolean get() = !isPackageSignature()
 
     open val isLocal: Boolean get() = !isPubliclyVisible
-
-    // TODO: this API is a bit hacky, consider to act somehow else
-    open val visibleCrossFile: Boolean get() = true
 
     /**
      * This signature corresponds to a publicly accessible Kotlin declaration.
@@ -338,9 +340,6 @@ sealed class IdSignature {
         override val isLocal: Boolean
             get() = inner.isLocal
 
-        override val visibleCrossFile: Boolean
-            get() = container.visibleCrossFile
-
         override fun topLevelSignature(): IdSignature {
             return if (container is FileSignature)
                 CompositeSignature(container, inner.topLevelSignature())
@@ -370,7 +369,7 @@ sealed class IdSignature {
      * @property propertySignature A signature of the property that this accessor corresponds to.
      * @property accessorSignature A signature of the accessor function for the property.
      */
-    class AccessorSignature(val propertySignature: IdSignature, val accessorSignature: CommonSignature) : IdSignature() {
+    class AccessorSignature(val propertySignature: CommonSignature, val accessorSignature: CommonSignature) : IdSignature() {
         override val isPubliclyVisible: Boolean get() = true
 
         override fun topLevelSignature(): IdSignature = propertySignature.topLevelSignature()
@@ -406,7 +405,6 @@ sealed class IdSignature {
         private val fqName: FqName,
         val fileName: String
     ) : IdSignature() {
-
         constructor(fileSymbol: IrFileSymbol) : this(
             fileSymbol, fileSymbol.owner.packageFqName, fileSymbol.owner.fileEntry.name
         )
@@ -417,9 +415,6 @@ sealed class IdSignature {
 
         override val isPubliclyVisible: Boolean
             get() = true
-
-        override val visibleCrossFile: Boolean
-            get() = false
 
         override fun isPackageSignature(): Boolean = true
 
@@ -471,66 +466,6 @@ sealed class IdSignature {
     }
 
     /**
-     * [KT-42020](https://youtrack.jetbrains.com/issue/KT-42020)
-     *
-     * This special signature is required to disambiguate fake overrides 'foo(x: T)[T = String]' and 'foo(x: String)' in the code below:
-     *
-     * ```kotlin
-     * open class Base<T> {
-     *     fun foo(x: T) {}
-     *     fun foo(x: String) {}
-     * }
-     *
-     * class Derived : Base<String>()
-     * ```
-     *
-     * NB: A similar clash is possible for generic member extension properties as well
-     *
-     * For each fake override `foo` we collect non-fake overrides overridden by `foo`
-     * such that their value parameter types contain type parameters of 'Base',
-     * sorted by the fully-qualified name of the containing class.
-     *
-     * NB: this special case of [IdSignature] is JVM-specific.
-     */
-    class SpecialFakeOverrideSignature(
-        val memberSignature: IdSignature,
-        val overriddenSignatures: List<IdSignature>
-    ) : IdSignature() {
-        override val isPubliclyVisible: Boolean
-            get() = memberSignature.isPubliclyVisible
-
-        override fun asPublic(): CommonSignature? = memberSignature.asPublic()
-
-        override fun topLevelSignature(): IdSignature =
-            memberSignature.topLevelSignature()
-
-        override fun nearestPublicSig(): IdSignature =
-            if (memberSignature.isPubliclyVisible)
-                this
-            else
-                memberSignature.nearestPublicSig()
-
-        override fun packageFqName(): FqName =
-            memberSignature.packageFqName()
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (javaClass != other?.javaClass) return false
-
-            other as SpecialFakeOverrideSignature
-
-            if (memberSignature != other.memberSignature) return false
-            if (overriddenSignatures != other.overriddenSignatures) return false
-
-            return true
-        }
-
-        private val hashCode = 31 * memberSignature.hashCode() + overriddenSignatures.hashCode()
-
-        override fun hashCode(): Int = hashCode
-    }
-
-    /**
      * A signature used for local declarations such as functions, properties, classes with their members, etc.
      *
      * This signature is not navigatable through files.
@@ -542,9 +477,6 @@ sealed class IdSignature {
         override val isPubliclyVisible: Boolean get() = false
 
         override fun packageFqName(): FqName = container.packageFqName()
-
-        override val visibleCrossFile: Boolean
-            get() = false
 
         override fun topLevelSignature(): IdSignature {
             val topLevelContainer = container.topLevelSignature()
@@ -574,11 +506,7 @@ sealed class IdSignature {
      * This signature is not navigatable through files.
      */
     data class ScopeLocalDeclaration(val id: Int) : IdSignature() {
-
         override val isPubliclyVisible: Boolean get() = false
-
-        override val visibleCrossFile: Boolean
-            get() = false
 
         override val hasTopLevel: Boolean get() = false
 
@@ -596,9 +524,6 @@ sealed class IdSignature {
         override val isPubliclyVisible: Boolean get() = original.isPubliclyVisible
 
         override val hasTopLevel: Boolean get() = true
-
-        override val visibleCrossFile: Boolean
-            get() = original.visibleCrossFile
 
         override fun topLevelSignature(): IdSignature = this
 
@@ -626,3 +551,28 @@ interface IdSignatureComposer {
 
     val mangler: KotlinMangler.DescriptorMangler
 }
+
+/**
+ * Whether the declaration denoted by this signature can be referenced from an IR file other than the file
+ * it is declared in. That other file may belong to the same module or to a different one.
+ *
+ * If `false`, every reference to the declaration is located in the same IR file as the declaration itself.
+ * So, when a symbol with such a signature is met while deserializing an IR file, its owner can only be found
+ * in that very file. If `true`, the owner may be located in any file of any module.
+ *
+ * - [IdSignature.CommonSignature] and [IdSignature.AccessorSignature] denote publicly accessible declarations
+ *   (see [IdSignature]), which can be referenced from any file.
+ * - [IdSignature.CompositeSignature] follows its [container][IdSignature.CompositeSignature.container]:
+ *     - A top-level private declaration has [IdSignature.FileSignature] as the container. Neither the declaration
+ *       itself nor anything declared inside it can be referenced from other files.
+ *     - A type parameter of a declaration that can be referenced from other files can be referenced from other files
+ *       as well. For example, a non-reified type parameter of an inline function stays in the type argument of a `typeOf`
+ *       call after inlining, and the call site may be in another file.
+ * - All other signatures can't be referenced from other files.
+ */
+val IdSignature.canBeReferencedFromOtherFiles: Boolean
+    get() = when (this) {
+        is IdSignature.CommonSignature, is IdSignature.AccessorSignature -> true
+        is IdSignature.CompositeSignature -> container.canBeReferencedFromOtherFiles
+        else -> false
+    }

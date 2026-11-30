@@ -1,92 +1,101 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
-import org.jetbrains.kotlin.analysis.api.fir.findPsi
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirPropertyGetterSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createOwnerPointer
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBasePropertyGetterSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaPropertyGetterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolModality
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolVisibility
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
-import org.jetbrains.kotlin.descriptors.Visibility
-import org.jetbrains.kotlin.fir.declarations.utils.hasBody
-import org.jetbrains.kotlin.fir.declarations.utils.isEffectivelyExternal
-import org.jetbrains.kotlin.fir.declarations.utils.isExtension
-import org.jetbrains.kotlin.fir.declarations.utils.isOverride
-import org.jetbrains.kotlin.fir.declarations.utils.visibility
+import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.symbols.impl.FirSyntheticPropertyAccessorSymbol
+import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 internal class KaFirSyntheticPropertyGetterSymbol(
-    override val firSymbol: FirSyntheticPropertyAccessorSymbol,
-    override val analysisSession: KaFirSession,
+    internal val owningKaProperty: KaFirSyntheticJavaPropertySymbol,
 ) : KaPropertyGetterSymbol(), KaFirSymbol<FirSyntheticPropertyAccessorSymbol> {
-    init {
-        require(firSymbol.isGetter)
-    }
+    override val firSymbol: FirSyntheticPropertyAccessorSymbol
+        get() {
+            val propertySymbol = owningKaProperty.firSymbol
+            return propertySymbol.getterSymbol ?: errorWithAttachment("Getter is not found") {
+                withFirSymbolEntry("property", propertySymbol)
+            }
+        }
 
-    override val psi: PsiElement?
-        get() = withValidityAssertion { findPsi() }
+    override val analysisSession: KaFirSession
+        get() = owningKaProperty.analysisSession
 
     override val isNotDefault: Boolean
-        get() = withValidityAssertion { true }
+        get() = entryPointImplementation { true }
 
     @Deprecated("Use `!isNotDefault` instead", replaceWith = ReplaceWith("!isNotDefault"))
     override val isDefault: Boolean
-        get() = withValidityAssertion { false }
+        get() = entryPointImplementation { false }
 
     override val isInline: Boolean
-        get() = withValidityAssertion { false }
+        get() = entryPointImplementation { false }
+
+    override val isExpect: Boolean
+        get() = entryPointImplementation { false }
 
     override val isOverride: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             firSymbol.isOverride || firSymbol.fir.propertySymbol.isOverride
         }
 
     override val isExtension: Boolean
-        get() = withValidityAssertion { firSymbol.isExtension }
+        get() = entryPointImplementation { firSymbol.isExtension }
 
-    @Deprecated("Use `isCustom` instead", replaceWith = ReplaceWith("isCustom"))
+    @Deprecated("Use `isNotDefault` instead", replaceWith = ReplaceWith("isNotDefault"))
     override val hasBody: Boolean
-        get() = withValidityAssertion { firSymbol.fir.hasBody }
+        get() = entryPointImplementation { firSymbol.fir.hasBody }
 
     override val modality: KaSymbolModality
-        get() = withValidityAssertion { firSymbol.kaSymbolModality }
+        get() = entryPointImplementation { firSymbol.kaSymbolModality }
 
-    override val compilerVisibility: Visibility
-        get() = withValidityAssertion { firSymbol.visibility }
+    override val visibility: KaSymbolVisibility
+        get() = entryPointImplementation { firSymbol.visibility.asKaSymbolVisibility }
 
     override val returnType: KaType
-        get() = withValidityAssertion { firSymbol.returnType(builder) }
+        get() = entryPointImplementation { firSymbol.returnType() }
 
     override val receiverParameter: KaReceiverParameterSymbol?
-        get() = withValidityAssertion { KaFirReceiverParameterSymbol.create(null, analysisSession, this) }
+        get() = entryPointImplementation { KaFirReceiverParameterSymbol.create(null, this, analysisSession = analysisSession) }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
-            KaFirAnnotationListForDeclaration.create(firSymbol, builder)
+        get() = entryPointImplementation {
+            KaFirAnnotationListForDeclaration.create(firSymbol)
         }
 
     override val callableId: CallableId?
-        get() = withValidityAssertion { firSymbol.delegateFunctionSymbol.callableId }
+        get() = entryPointImplementation { firSymbol.delegateFunctionSymbol.callableId }
 
     override val isExternal: Boolean
-        get() = withValidityAssertion { firSymbol.isEffectivelyExternal(analysisSession.firSession) }
+        get() = entryPointImplementation { firSymbol.isEffectivelyExternal(analysisSession.firSession) }
 
-    override fun createPointer(): KaSymbolPointer<KaPropertyGetterSymbol> = withValidityAssertion {
-        KaBasePropertyGetterSymbolPointer(propertySymbolPointer = analysisSession.createOwnerPointer(this), originalSymbol = this)
+    override fun createPointer(): KaSymbolPointer<KaPropertyGetterSymbol> = entryPointImplementation {
+        KaFirPropertyGetterSymbolPointer(propertySymbolPointer = createOwnerPointer(), originalSymbol = this)
     }
 
-    override fun equals(other: Any?): Boolean = symbolEquals(other)
-    override fun hashCode(): Int = symbolHashCode()
+    /**
+     * Synthetic property accessors are built anew together with their property, so two symbols of the same getter are compared by their
+     * owning property.
+     */
+    override fun equals(other: Any?): Boolean = this === other ||
+            other is KaFirSyntheticPropertyGetterSymbol &&
+            other.owningKaProperty == owningKaProperty
+
+    override fun hashCode(): Int = 31 * owningKaProperty.hashCode() + KaFirKotlinPropertySymbol.HASH_CODE_ADDITION_FOR_GETTER
 }

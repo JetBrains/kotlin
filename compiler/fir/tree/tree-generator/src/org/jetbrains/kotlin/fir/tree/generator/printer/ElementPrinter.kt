@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.generators.tree.printer.*
 private val elementsWithReplaceSource = setOf(
     FirTree.qualifiedAccessExpression,
     FirTree.delegatedConstructorCall,
+    FirTree.annotation,
 )
 
 internal class ElementPrinter(printer: ImportCollectingPrinter) : AbstractElementPrinter<Element, Field>(printer) {
@@ -41,7 +42,7 @@ internal class ElementPrinter(printer: ImportCollectingPrinter) : AbstractElemen
             ) {
                 println()
                 if (name == "source") {
-                    println("@", firImplementationDetailType.render())
+                    println(firImplementationDetailType.render())
                 }
                 replaceFunctionDeclaration(this, override, kind, overriddenType, forceNullable)
                 println()
@@ -49,7 +50,10 @@ internal class ElementPrinter(printer: ImportCollectingPrinter) : AbstractElemen
 
             allFields.filter { it.withReplace }.forEach { field ->
                 val clazz = field.typeRef.copy(nullable = false)
-                val overriddenClasses = field.overriddenFields.map { it -> it.typeRef.copy(nullable = false) }.toSet()
+                val overriddenClasses = field.overriddenFields
+                    .filter { it.withReplace }
+                    .map { it -> it.typeRef.copy(nullable = false) }
+                    .toSet()
 
                 val override = clazz in overriddenClasses && !(field.name == "source" && element in elementsWithReplaceSource)
                 field.replaceDeclaration(override, forceNullable = field.receiveNullableTypeInReplace)

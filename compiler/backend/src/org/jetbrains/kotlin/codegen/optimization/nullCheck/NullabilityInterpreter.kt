@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.codegen.optimization.common.OptimizationBasicInterpr
 import org.jetbrains.kotlin.codegen.optimization.common.StrictBasicValue
 import org.jetbrains.kotlin.codegen.pseudoInsns.PseudoInsn
 import org.jetbrains.kotlin.codegen.pseudoInsns.isPseudo
-import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.tree.AbstractInsnNode
@@ -31,13 +30,13 @@ import org.jetbrains.org.objectweb.asm.tree.MethodInsnNode
 import org.jetbrains.org.objectweb.asm.tree.TypeInsnNode
 import org.jetbrains.org.objectweb.asm.tree.analysis.BasicValue
 
-class NullabilityInterpreter(private val generationState: GenerationState) : OptimizationBasicInterpreter() {
+class NullabilityInterpreter(private val inlineClassUnboxer: InlineClassUnboxer) : OptimizationBasicInterpreter() {
     override fun newOperation(insn: AbstractInsnNode): BasicValue? {
         val defaultResult = super.newOperation(insn)
         val resultType = defaultResult?.type
 
         return when {
-            insn.opcode == Opcodes.ACONST_NULL && !insn.isTypeOf() ->
+            insn.opcode == Opcodes.ACONST_NULL && !insn.isNullForReifiedTypeOf() && !insn.isEnumEntries() ->
                 NullBasicValue
             insn.opcode == Opcodes.NEW ->
                 NotNullBasicValue(resultType)
@@ -70,16 +69,17 @@ class NullabilityInterpreter(private val generationState: GenerationState) : Opt
         }
     }
 
-    private fun AbstractInsnNode.isTypeOf(): Boolean {
-        val marker = previous as? MethodInsnNode ?: return false
-        return ReifiedTypeInliner.isOperationReifiedMarker(previous)
-                && marker.operationKind == ReifiedTypeInliner.OperationKind.TYPE_OF
-    }
-
     private fun AbstractInsnNode.isReifiedSafeAs(): Boolean {
         val marker = previous as? MethodInsnNode ?: return false
         return ReifiedTypeInliner.isOperationReifiedMarker(marker)
                 && marker.operationKind == ReifiedTypeInliner.OperationKind.SAFE_AS
+    }
+
+    private fun AbstractInsnNode.isEnumEntries(): Boolean {
+        val marker = previous as? MethodInsnNode ?: return false
+        return ReifiedTypeInliner.isOperationReifiedMarker(marker)
+                && marker.operationKind == ReifiedTypeInliner.OperationKind.ENUM_REIFIED
+                && next?.opcode == CHECKCAST
     }
 
     override fun naryOperation(insn: AbstractInsnNode, values: List<BasicValue>): BasicValue? {
@@ -87,10 +87,10 @@ class NullabilityInterpreter(private val generationState: GenerationState) : Opt
         val resultType = defaultResult?.type
 
         return when {
-            insn.isBoxing(generationState) ->
+            insn.isBoxing(inlineClassUnboxer) ->
                 NotNullBasicValue(resultType)
             insn.isIteratorMethodCallOfProgression(values) ->
-                ProgressionIteratorBasicValue.byProgressionClassType(insn, values[0].type)
+                ProgressionIteratorBasicValue.byProgressionClassType(values[0].type)
             insn.isNextMethodCallOfProgressionIterator(values) ->
                 NotNullBasicValue(resultType)
             insn.isPseudo(PseudoInsn.AS_NOT_NULL) ->

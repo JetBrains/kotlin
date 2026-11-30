@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName", "DuplicatedCode")
+@file:Suppress("DuplicatedCode")
 
 package org.jetbrains.kotlin.gradle.unitTests
 
@@ -43,7 +43,6 @@ class KotlinAndroidTargetHierarchyDsl {
     @Test
     fun `test - module - is respected in default refines edges`() {
         val project = buildProject {
-            setMultiplatformAndroidSourceSetLayoutVersion(2)
             applyMultiplatformPlugin()
             androidLibrary { compileSdk = 33 }
         }
@@ -66,7 +65,6 @@ class KotlinAndroidTargetHierarchyDsl {
     @Test
     fun `test - module - is respected in targetHierarchy`() {
         val project = buildProject {
-            setMultiplatformAndroidSourceSetLayoutVersion(2)
             applyMultiplatformPlugin()
             androidLibrary { compileSdk = 33 }
         }

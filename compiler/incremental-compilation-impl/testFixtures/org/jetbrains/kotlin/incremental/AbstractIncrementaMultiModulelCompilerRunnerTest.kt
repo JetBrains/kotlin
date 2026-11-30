@@ -30,17 +30,14 @@ abstract class AbstractIncrementalMultiModuleCompilerRunnerTest<Args : CommonCom
     private val nameToModules = mutableMapOf<String, MutableSet<IncrementalModuleEntry>>()
     private val jarToClassListFile = mutableMapOf<File, File>()
     private val jarToModule = mutableMapOf<File, IncrementalModuleEntry>()
-    private val jarToAbiSnapshot = mutableMapOf<File, File>()
 
     protected val incrementalModuleInfo: IncrementalModuleInfo by lazy {
-        IncrementalModuleInfo(workingDir, dirToModule, nameToModules, jarToClassListFile, jarToModule, jarToAbiSnapshot)
+        IncrementalModuleInfo(workingDir, dirToModule, nameToModules, jarToClassListFile, jarToModule)
     }
 
     protected abstract val modulesApiHistory: ApiHistory
 
     override val moduleNames: Collection<String>? get() = modulesOrder
-
-    protected abstract val scopeExpansionMode: CompileScopeExpansionMode
 
     override fun resetTest(testDir: File, newOutDir: File, newCacheDir: File) {
         repository.deleteRecursively()
@@ -74,13 +71,13 @@ abstract class AbstractIncrementalMultiModuleCompilerRunnerTest<Args : CommonCom
             (dependencyGraph[m] ?: error("Expected dependencies for module $m")).map { it.moduleName }
         }.reversed().mapTo(modulesOrder) { it }
 
-        for ((moduleName, fileEntries) in results) {
+        for ([moduleName, fileEntries] in results) {
             val moduleDir = File(workingDir, moduleName).apply { mkdirs() }
             val moduleSrcDir = File(moduleDir, "src")
 
             val moduleDependencies = dependencyGraph[moduleName] ?: error("Cannot find dependency for module $moduleName")
 
-            for ((oldFile, newName) in fileEntries) {
+            for ([oldFile, newName] in fileEntries) {
                 val newFile = File(moduleSrcDir, newName)
                 oldFile.copyTo(newFile)
             }
@@ -98,9 +95,8 @@ abstract class AbstractIncrementalMultiModuleCompilerRunnerTest<Args : CommonCom
         val moduleBuildDir = File(outDir, moduleName)
         val moduleCacheDir = File(cacheDir, moduleName)
         val moduleBuildHistoryFile = buildHistoryFile(moduleCacheDir)
-        val abiSnapshotFile = abiSnapshotFile(moduleCacheDir)
 
-        val moduleEntry = IncrementalModuleEntry(workingDir.absolutePath, moduleName, outDir, moduleBuildHistoryFile, abiSnapshotFile)
+        val moduleEntry = IncrementalModuleEntry(workingDir.absolutePath, moduleName, outDir, moduleBuildHistoryFile)
 
         dirToModule[moduleBuildDir] = moduleEntry
         nameToModules.getOrPut(moduleName) { mutableSetOf() }.add(moduleEntry)
@@ -160,7 +156,6 @@ abstract class AbstractIncrementalMultiModuleCompilerRunnerTest<Args : CommonCom
         moduleBuildHistoryFile: File,
         messageCollector: MessageCollector,
         reporter: ICReporter,
-        scopeExpansion: CompileScopeExpansionMode,
         modulesApiHistory: ApiHistory,
         providedChangedFiles: ChangedFiles?
     )
@@ -234,7 +229,6 @@ abstract class AbstractIncrementalMultiModuleCompilerRunnerTest<Args : CommonCom
                     moduleBuildHistory,
                     messageCollector,
                     reporter,
-                    scopeExpansionMode,
                     modulesApiHistory,
                     changedDepsFiles
                 )

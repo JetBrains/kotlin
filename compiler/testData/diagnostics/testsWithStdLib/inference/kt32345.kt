@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_VARIABLE
 
 import kotlin.reflect.KProperty
@@ -31,7 +31,7 @@ class CleanupTestExample {
         fun addCleanupBlock(value: T?) {
             if (value != null) {
                 @Suppress("UNCHECKED_CAST")
-                cleanupBlocks.add((<!DEBUG_INFO_SMARTCAST!>value<!> to block) as Pair<Any, (Any) -> Unit>)
+                cleanupBlocks.add((value to block) as Pair<Any, (Any) -> Unit>)
             }
 
         }

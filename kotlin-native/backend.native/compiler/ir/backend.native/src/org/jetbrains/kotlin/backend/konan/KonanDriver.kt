@@ -5,33 +5,26 @@
 
 package org.jetbrains.kotlin.backend.konan
 
-import com.intellij.openapi.project.Project
 import org.jetbrains.kotlin.backend.common.reportLoadingProblemsIfAny
-import org.jetbrains.kotlin.backend.common.serialization.IrKlibBytesSource
-import org.jetbrains.kotlin.backend.common.serialization.IrLibraryFileFromBytes
-import org.jetbrains.kotlin.backend.common.serialization.codedInputStream
-import org.jetbrains.kotlin.backend.common.serialization.deserializeFileEntryName
-import org.jetbrains.kotlin.backend.common.serialization.fileEntry
+import org.jetbrains.kotlin.backend.common.serialization.*
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile
 import org.jetbrains.kotlin.backend.konan.driver.NativeCompilerDriver
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
+import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.common.config.kotlinSourceRoots
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.computeKtSources
+import org.jetbrains.kotlin.cli.jvm.compiler.countLinesOfCode
+import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.moduleName
 import org.jetbrains.kotlin.config.zipFileSystemAccessor
-import org.jetbrains.kotlin.konan.config.compileFromBitcode
-import org.jetbrains.kotlin.konan.config.exportedLibraries
-import org.jetbrains.kotlin.konan.config.filesToCache
-import org.jetbrains.kotlin.konan.config.generateTestRunner
-import org.jetbrains.kotlin.konan.config.konanIncludedLibraries
-import org.jetbrains.kotlin.konan.config.konanLibraries
-import org.jetbrains.kotlin.konan.config.konanLibraryToAddToCache
-import org.jetbrains.kotlin.konan.config.listTargets
-import org.jetbrains.kotlin.konan.config.makePerFileCache
+import org.jetbrains.kotlin.konan.config.*
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.isCache
+import org.jetbrains.kotlin.konan.target.isHeaderCache
 import org.jetbrains.kotlin.library.KotlinAbiVersion
+import org.jetbrains.kotlin.library.KotlinAbiVersion.Companion.FIRST_SUPPORTED_COMPILER_VERSION
 import org.jetbrains.kotlin.library.components.irOrFail
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.library.uniqueName
@@ -42,21 +35,18 @@ import org.jetbrains.kotlin.util.PhaseType
 private val softDeprecatedTargets = setOf(
         KonanTarget.LINUX_ARM32_HFP,
         KonanTarget.MACOS_X64,
-        KonanTarget.IOS_X64,
         KonanTarget.TVOS_X64,
         KonanTarget.WATCHOS_X64,
 )
 
 private const val DEPRECATION_LINK = "https://kotl.in/native-targets-tiers"
 
-interface CompilationSpawner {
-    fun spawn(configuration: CompilerConfiguration)
+fun interface CompilationSpawner {
     fun spawn(arguments: List<String>, setupConfiguration: CompilerConfiguration.() -> Unit)
 }
 
 class KonanDriver(
-        val project: Project,
-        val environment: KotlinCoreEnvironment,
+        val environment: VfsBasedProjectEnvironment,
         val configuration: CompilerConfiguration,
         val performanceManager: PerformanceManager?,
         val compilationSpawner: CompilationSpawner
@@ -67,7 +57,7 @@ class KonanDriver(
 
         if (isCompilingFromBitcode && hasSourceRoots) {
             configuration.report(
-                    CompilerMessageSeverity.WARNING,
+                    CliDiagnostics.KONAN_ARGUMENT_WARNING,
                     "Source files will be ignored by the compiler when compiling from bitcode"
             )
         }
@@ -79,6 +69,7 @@ class KonanDriver(
                 configuration.makePerFileCache -> {
                     val result = KlibLoader {
                         libraryPaths(libPath)
+                        minPermittedAbiVersion(KotlinAbiVersion.FIRST_SUPPORTED, FIRST_SUPPORTED_COMPILER_VERSION)
                         maxPermittedAbiVersion(KotlinAbiVersion.CURRENT)
                         configuration.zipFileSystemAccessor?.let(::zipFileSystemAccessor)
                     }.load()
@@ -102,63 +93,79 @@ class KonanDriver(
             configuration.filesToCache = fileNames
         }
 
-        var konanConfig = KonanConfig(project, configuration)
+        val config = NativeSecondStageCompilationConfig(configuration)
 
         if (configuration.listTargets) {
-            konanConfig.targetManager.list()
+            config.targetManager.list()
         }
 
         val hasIncludedLibraries = configuration.konanIncludedLibraries.isNotEmpty()
-        val isProducingExecutableFromLibraries = konanConfig.produce == CompilerOutputKind.PROGRAM
+        val isProducingExecutableFromLibraries = config.produce == CompilerOutputKind.PROGRAM
                 && configuration.konanLibraries.isNotEmpty() && !hasIncludedLibraries
         val hasCompilerInput = configuration.kotlinSourceRoots.isNotEmpty()
                 || hasIncludedLibraries
                 || configuration.exportedLibraries.isNotEmpty()
-                || konanConfig.libraryToCache != null
-                || konanConfig.compileFromBitcode?.isNotEmpty() == true
+                || config.compileFromBitcode?.isNotEmpty() == true
                 || isProducingExecutableFromLibraries
 
-        if (!hasCompilerInput) return
+        // Return early if no input was provided.
+        if (!hasCompilerInput && config.librariesToCache.isEmpty()) return
 
         if (isProducingExecutableFromLibraries && configuration.generateTestRunner != TestRunnerKind.NONE) {
-            configuration.report(CompilerMessageSeverity.STRONG_WARNING,
+            configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING,
                     "Use `-Xinclude=<path-to-klib>` to pass libraries that contain tests.")
         }
 
         // Avoid showing warning twice in 2-phase compilation.
-        if (konanConfig.produce != CompilerOutputKind.LIBRARY && konanConfig.target in softDeprecatedTargets) {
-            configuration.report(CompilerMessageSeverity.STRONG_WARNING,
-                    "target ${konanConfig.target} is deprecated and will be removed soon. See: $DEPRECATION_LINK")
+        if (config.produce != CompilerOutputKind.LIBRARY && config.target in softDeprecatedTargets) {
+            configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING,
+                    "target ${config.target} is deprecated and will be removed soon. See: $DEPRECATION_LINK")
         }
 
-        ensureModuleName(konanConfig)
+        ensureModuleName(config)
 
-        val sourcesFiles = environment.getSourceFiles()
+        val sourcesFiles = environment.computeKtSources(configuration)
         performanceManager?.apply {
-            targetDescription = konanConfig.moduleId
-            this.outputKind = konanConfig.produce.name
-            addSourcesStats(sourcesFiles.size, environment.countLinesOfCode(sourcesFiles))
+            targetDescription = config.moduleId
+            this.outputKind = config.produce.name
+            addSourcesStats(sourcesFiles.size, sourcesFiles.countLinesOfCode())
             // Finishing initialization phase before cache setup. Otherwise, cache building time will be counted as initialization phase.
             // Since cache builders use PerformanceManager to report precise phases, the only timing we lose is "calculating what to cache".
             notifyPhaseFinished(PhaseType.Initialization)
         }
 
-        val cacheBuilder = CacheBuilder(konanConfig, compilationSpawner)
+        val cacheBuilder = CacheBuilder(config, compilationSpawner)
         if (cacheBuilder.needToBuild()) {
+            // Build missing caches.
             cacheBuilder.build()
-            konanConfig = KonanConfig(project, configuration) // TODO: Just set freshly built caches.
+
+            // Reload `CacheSupport` inside `NativeSecondStageCompilationConfig` to reflect the up-to-date state of just built caches.
+            // This is important for further correct compilation of the resulting binary.
+            config.reloadCacheSupport()
+
+            // Parallel cache build might have already built our asked-to-build cache. Check for that and return early if true.
+            if (!hasCompilerInput && config.librariesToCache.isEmpty())
+                return
         }
 
-        if (!konanConfig.produce.isHeaderCache) {
-            konanConfig.cacheSupport.checkConsistency()
+        if (!config.produce.isHeaderCache) {
+            config.cacheSupport.checkConsistency()
         }
 
-        NativeCompilerDriver(performanceManager).run(konanConfig, environment)
+        // The code that is reused from the caches is not inspected by the partial linkage engine in this compilation,
+        // so the issues detected at the moment those caches were built have to be reported once again (KT-78253).
+        // Note: A compilation that produces a cache stores the issues in that cache directory instead;
+        // they are replayed by the compilations that consume it.
+        if (!config.produce.isCache)
+            replayPartialLinkageIssuesFromCaches(config, cacheBuilder::wasRebuiltInThisRun)
+
+        NativeCompilerDriver(performanceManager).run(config)
     }
 
-    private fun ensureModuleName(config: KonanConfig) {
-        if (environment.getSourceFiles().isEmpty()) {
-            val libraries = config.resolvedLibraries.getFullList()
+    private fun ensureModuleName(config: NativeSecondStageCompilationConfig) {
+        if (configuration.kotlinSourceRoots.isEmpty()) {
+            // Note: The order of libraries is not important.
+            val libraries = config.loadedKlibs.all
             val moduleName = config.moduleId
             if (libraries.any { it.uniqueName == moduleName }) {
                 val kexeModuleName = "${moduleName}_kexe"

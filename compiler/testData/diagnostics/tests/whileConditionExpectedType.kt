@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-58674
 // INFERENCE_HELPERS
 
@@ -16,7 +16,7 @@ fun test() {
     }
 
     when (val it = materialize<Boolean>()) {
-        <!NEW_INFERENCE_NO_INFORMATION_FOR_PARAMETER!>materialize<!>() -> {}
+        materialize() -> {}
         else -> {}
     }
 }

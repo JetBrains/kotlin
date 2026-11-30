@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // Based on KT-8643
 public class MyClass
 {
@@ -8,7 +8,7 @@ public class MyClass
         if (str != null)
             callback {
                 // Nodoby writes str, smart cast is possible
-                method1(<!DEBUG_INFO_SMARTCAST!>str<!>)
+                method1(str)
             }
     }
 

@@ -34,7 +34,7 @@ fun box() {
 }
 
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:31 box
 // test.kt:16 <init>
 // test.kt:18 <init>
@@ -97,26 +97,24 @@ fun box() {
 // test.kt:27 testPropertyInInterfaceImpl
 // test.kt:34 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:31 box
 // test.kt:18 <init>
 // test.kt:21 <init>
+// EXPECTATIONS JS_IR
 // test.kt:16 <init>
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:32 box
 // test.kt:9 testPropertyInInterface
-// test.kt:18 <get-propVal2>
 // test.kt:10 testPropertyInInterface
-// test.kt:21 <get-propVar2>
 // test.kt:11 testPropertyInInterface
-// test.kt:21 <set-propVar2>
-// test.kt:21 <set-propVar2>
 // test.kt:12 testPropertyInInterface
 // test.kt:33 box
 // test.kt:26 testPropertyInInterfaceImpl
 // test.kt:27 testPropertyInInterfaceImpl
 // test.kt:34 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:31 $box (17)
 // test.kt:18 $MyInterfaceImplWithBreakpoints.<init> (28)
 // test.kt:21 $MyInterfaceImplWithBreakpoints.<init> (28)

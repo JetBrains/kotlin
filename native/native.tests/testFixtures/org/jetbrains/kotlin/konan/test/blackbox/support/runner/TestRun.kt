@@ -22,8 +22,11 @@ class TestExecutable(
     val testNames: Collection<TestName>
 ) {
     companion object {
-        fun fromCompilationResult(testCase: TestCase, compilationResult: Success<out Executable>): TestExecutable {
-            val testNames = when (testCase.kind) {
+        fun fromCompilationResult(testCase: TestCase, compilationResult: Success<out Executable>): TestExecutable =
+            fromCompilationResult(testCase.kind, compilationResult)
+
+        fun fromCompilationResult(testKind: TestKind, compilationResult: Success<out Executable>): TestExecutable {
+            val testNames = when (testKind) {
                 TestKind.REGULAR, TestKind.STANDALONE -> {
                     val testDumpFile = compilationResult.resultingArtifact.testDumpFile
                     val testDump = try {
@@ -125,6 +128,16 @@ sealed interface TestRunParameter {
             programArgs.add(0, "lldb")
             programArgs.addAll(commands)
         }
+    }
+
+    /**
+     * Enables the test run retry: if the run itself or the checks of its result fail,
+     * the whole sequence is re-executed, up to [maxRetries] times.
+     *
+     * @see AbstractRunner.run
+     */
+    class WithRetriesOnFailure(val maxRetries: Int) : TestRunParameter {
+        override fun applyTo(programArgs: MutableList<String>) = Unit
     }
 
     // Currently, used only for logging the data.

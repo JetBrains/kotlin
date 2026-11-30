@@ -105,7 +105,7 @@ KtSuperTypeCallEntry(269,278): 'MyClass()'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(269,276): 'MyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -130,7 +130,23 @@ KtUserType(269,276): 'MyClass'
   NO_CANDIDATES
 
 KtNameReferenceExpression(269,276): 'MyClass'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass
+        symbol = <constructor>(): MyClass
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtValueArgumentList(276,278): '()'
   NO_CANDIDATES
@@ -169,7 +185,7 @@ KtNameReferenceExpression(300,301): 'X'
   NO_CANDIDATES
 
 KtNameReferenceExpression(304,305): 'x'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -296,11 +312,11 @@ KtCallExpression(386,392): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(386,390): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -317,7 +333,7 @@ KtNameReferenceExpression(386,390): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -340,7 +356,7 @@ KtNameReferenceExpression(386,390): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(390,392): '()'
@@ -456,11 +472,11 @@ KtCallExpression(503,509): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(503,507): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -477,7 +493,7 @@ KtNameReferenceExpression(503,507): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -500,7 +516,7 @@ KtNameReferenceExpression(503,507): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(507,509): '()'
@@ -577,11 +593,11 @@ KtCallExpression(558,564): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(558,562): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -598,7 +614,7 @@ KtNameReferenceExpression(558,562): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -621,7 +637,7 @@ KtNameReferenceExpression(558,562): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(562,564): '()'
@@ -728,11 +744,11 @@ KtCallExpression(646,652): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(646,650): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -749,7 +765,7 @@ KtNameReferenceExpression(646,650): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -772,7 +788,7 @@ KtNameReferenceExpression(646,650): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(650,652): '()'
@@ -891,11 +907,11 @@ KtCallExpression(768,774): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(768,772): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -912,7 +928,7 @@ KtNameReferenceExpression(768,772): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -935,7 +951,7 @@ KtNameReferenceExpression(768,772): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(772,774): '()'
@@ -1054,11 +1070,11 @@ KtCallExpression(897,903): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(897,901): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1075,7 +1091,7 @@ KtNameReferenceExpression(897,901): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1098,7 +1114,7 @@ KtNameReferenceExpression(897,901): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(901,903): '()'
@@ -1211,11 +1227,11 @@ KtCallExpression(998,1004): 'TODO()'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(998,1002): 'TODO'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1232,7 +1248,7 @@ KtNameReferenceExpression(998,1002): 'TODO'
       valueArgumentMapping = {}
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1255,7 +1271,7 @@ KtNameReferenceExpression(998,1002): 'TODO'
         callableId = kotlin/TODO
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 'reason' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(1002,1004): '()'
@@ -1319,7 +1335,7 @@ KtCallExpression(1052,1066): 'id(EnumValue1)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1052,1054): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1361,7 +1377,7 @@ KtValueArgument(1055,1065): 'EnumValue1'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1055,1065): 'EnumValue1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1402,13 +1418,13 @@ KtCallExpression(1089,1108): 'id(InheritorObject)'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MyClass
+        returnType = MyClass.InheritorObject
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MyClass
+            returnType = MyClass.InheritorObject
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -1416,13 +1432,13 @@ KtCallExpression(1089,1108): 'id(InheritorObject)'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MyClass)
+        X -> (MyClass.InheritorObject)
       }
       valueArgumentMapping = {
         InheritorObject -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MyClass
+          returnType = MyClass.InheritorObject
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -1430,7 +1446,7 @@ KtCallExpression(1089,1108): 'id(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1089,1091): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1438,13 +1454,13 @@ KtNameReferenceExpression(1089,1091): 'id'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MyClass
+        returnType = MyClass.InheritorObject
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MyClass
+            returnType = MyClass.InheritorObject
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -1452,13 +1468,13 @@ KtNameReferenceExpression(1089,1091): 'id'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MyClass)
+        X -> (MyClass.InheritorObject)
       }
       valueArgumentMapping = {
         InheritorObject -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MyClass
+          returnType = MyClass.InheritorObject
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -1472,7 +1488,7 @@ KtValueArgument(1092,1107): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1092,1107): 'InheritorObject'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1527,7 +1543,7 @@ KtCallExpression(1114,1145): 'receive<MyEnum>(id(EnumValue1))'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1114,1121): 'receive'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1620,7 +1636,7 @@ KtCallExpression(1130,1144): 'id(EnumValue1)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1130,1132): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1662,7 +1678,7 @@ KtValueArgument(1133,1143): 'EnumValue1'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1133,1143): 'EnumValue1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -1719,7 +1735,7 @@ KtCallExpression(1150,1187): 'receive<MyClass>(id(InheritorObject))'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1150,1157): 'receive'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1784,13 +1800,13 @@ KtCallExpression(1167,1186): 'id(InheritorObject)'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MyClass
+        returnType = MyClass.InheritorObject
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MyClass
+            returnType = MyClass.InheritorObject
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -1798,13 +1814,13 @@ KtCallExpression(1167,1186): 'id(InheritorObject)'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MyClass)
+        X -> (MyClass.InheritorObject)
       }
       valueArgumentMapping = {
         InheritorObject -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MyClass
+          returnType = MyClass.InheritorObject
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -1812,7 +1828,7 @@ KtCallExpression(1167,1186): 'id(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1167,1169): 'id'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1820,13 +1836,13 @@ KtNameReferenceExpression(1167,1169): 'id'
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = MyClass
+        returnType = MyClass.InheritorObject
         symbol = /id(x: X): X
         valueParameters = [
           KaVariableSignature:
             name = x
             receiverType = null
-            returnType = MyClass
+            returnType = MyClass.InheritorObject
             symbol = x: X
             contextParameters = []
             callableId = null
@@ -1834,13 +1850,13 @@ KtNameReferenceExpression(1167,1169): 'id'
         contextParameters = []
         callableId = /id
       typeArgumentsMapping = {
-        X -> (MyClass)
+        X -> (MyClass.InheritorObject)
       }
       valueArgumentMapping = {
         InheritorObject -> (KaVariableSignature:
           name = x
           receiverType = null
-          returnType = MyClass
+          returnType = MyClass.InheritorObject
           symbol = x: X
           contextParameters = []
           callableId = null)
@@ -1854,7 +1870,7 @@ KtValueArgument(1170,1185): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1170,1185): 'InheritorObject'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1907,7 +1923,7 @@ KtCallExpression(1193,1222): 'testNullable(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1193,1205): 'testNullable'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1947,7 +1963,7 @@ KtValueArgument(1206,1221): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1206,1221): 'InheritorObject'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2002,7 +2018,7 @@ KtCallExpression(1227,1266): 'testTypeParam<MyClass>(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1227,1240): 'testTypeParam'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2059,7 +2075,7 @@ KtValueArgument(1250,1265): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1250,1265): 'InheritorObject'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2078,7 +2094,7 @@ KtNameReferenceExpression(1250,1265): 'InheritorObject'
     isInBestCandidates = false
 
 KtCallExpression(1272,1302): 'testTypeParam(InheritorObject)'
-  KaInapplicableCallCandidate:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2092,7 +2108,7 @@ KtCallExpression(1272,1302): 'testTypeParam(InheritorObject)'
           KaVariableSignature:
             name = instance
             receiverType = null
-            returnType = ERROR CLASS: Cannot infer argument for type parameter T
+            returnType = MyClass.InheritorObject
             symbol = instance: T
             contextParameters = []
             callableId = null
@@ -2100,22 +2116,21 @@ KtCallExpression(1272,1302): 'testTypeParam(InheritorObject)'
         contextParameters = []
         callableId = /testTypeParam
       typeArgumentsMapping = {
-        T -> (ERROR CLASS: Cannot infer argument for type parameter T)
+        T -> (MyClass.InheritorObject)
       }
       valueArgumentMapping = {
         InheritorObject -> (KaVariableSignature:
           name = instance
           receiverType = null
-          returnType = ERROR CLASS: Cannot infer argument for type parameter T
+          returnType = MyClass.InheritorObject
           symbol = instance: T
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun <T : MyClass> testTypeParam(instance: T): String>
     isInBestCandidates = true
 
 KtNameReferenceExpression(1272,1285): 'testTypeParam'
-  KaInapplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2129,7 +2144,7 @@ KtNameReferenceExpression(1272,1285): 'testTypeParam'
           KaVariableSignature:
             name = instance
             receiverType = null
-            returnType = ERROR CLASS: Cannot infer argument for type parameter T
+            returnType = MyClass.InheritorObject
             symbol = instance: T
             contextParameters = []
             callableId = null
@@ -2137,18 +2152,17 @@ KtNameReferenceExpression(1272,1285): 'testTypeParam'
         contextParameters = []
         callableId = /testTypeParam
       typeArgumentsMapping = {
-        T -> (ERROR CLASS: Cannot infer argument for type parameter T)
+        T -> (MyClass.InheritorObject)
       }
       valueArgumentMapping = {
         InheritorObject -> (KaVariableSignature:
           name = instance
           receiverType = null
-          returnType = ERROR CLASS: Cannot infer argument for type parameter T
+          returnType = MyClass.InheritorObject
           symbol = instance: T
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun <T : MyClass> testTypeParam(instance: T): String>
     isInBestCandidates = true
 
 KtValueArgumentList(1285,1302): '(InheritorObject)'
@@ -2158,7 +2172,23 @@ KtValueArgument(1286,1301): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1286,1301): 'InheritorObject'
-  NO_CANDIDATES
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass.InheritorObject
+        symbol = <constructor>(): MyClass.InheritorObject
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable candidate>
+    isInBestCandidates = false
 
 KtCallExpression(1307,1354): 'testTypeParamWithMultipleBound(InheritorObject)'
   KaInapplicableCallCandidate:
@@ -2198,7 +2228,7 @@ KtCallExpression(1307,1354): 'testTypeParamWithMultipleBound(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1307,1337): 'testTypeParamWithMultipleBound'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2241,9 +2271,6 @@ KtValueArgument(1338,1353): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1338,1353): 'InheritorObject'
-  NO_CANDIDATES
-
-KtCallExpression(1359,1409): 'testDefinitelyNotNullIntersection(InheritorObject)'
   KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
@@ -2252,36 +2279,18 @@ KtCallExpression(1359,1409): 'testDefinitelyNotNullIntersection(InheritorObject)
       extensionReceiver = null
       signature = KaFunctionSignature:
         receiverType = null
-        returnType = kotlin.String
-        symbol = /testDefinitelyNotNullIntersection(instance: T & Any): kotlin.String
-        valueParameters = [
-          KaVariableSignature:
-            name = instance
-            receiverType = null
-            returnType = ERROR CLASS: Cannot infer argument for type parameter T
-            symbol = instance: T & Any
-            contextParameters = []
-            callableId = null
-        ]
+        returnType = MyClass.InheritorObject
+        symbol = <constructor>(): MyClass.InheritorObject
+        valueParameters = []
         contextParameters = []
-        callableId = /testDefinitelyNotNullIntersection
-      typeArgumentsMapping = {
-        T -> (ERROR CLASS: Cannot infer argument for type parameter T)
-      }
-      valueArgumentMapping = {
-        InheritorObject -> (KaVariableSignature:
-          name = instance
-          receiverType = null
-          returnType = ERROR CLASS: Cannot infer argument for type parameter T
-          symbol = instance: T & Any
-          contextParameters = []
-          callableId = null)
-      }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun <T : MyClass?> testDefinitelyNotNullIntersection(instance: T & Any): String>
-    isInBestCandidates = true
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable candidate>
+    isInBestCandidates = false
 
-KtNameReferenceExpression(1359,1392): 'testDefinitelyNotNullIntersection'
-  KaInapplicableCallCandidateInfo:
+KtCallExpression(1359,1409): 'testDefinitelyNotNullIntersection(InheritorObject)'
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2295,7 +2304,7 @@ KtNameReferenceExpression(1359,1392): 'testDefinitelyNotNullIntersection'
           KaVariableSignature:
             name = instance
             receiverType = null
-            returnType = ERROR CLASS: Cannot infer argument for type parameter T
+            returnType = MyClass.InheritorObject
             symbol = instance: T & Any
             contextParameters = []
             callableId = null
@@ -2303,18 +2312,53 @@ KtNameReferenceExpression(1359,1392): 'testDefinitelyNotNullIntersection'
         contextParameters = []
         callableId = /testDefinitelyNotNullIntersection
       typeArgumentsMapping = {
-        T -> (ERROR CLASS: Cannot infer argument for type parameter T)
+        T -> (MyClass.InheritorObject)
       }
       valueArgumentMapping = {
         InheritorObject -> (KaVariableSignature:
           name = instance
           receiverType = null
-          returnType = ERROR CLASS: Cannot infer argument for type parameter T
+          returnType = MyClass.InheritorObject
           symbol = instance: T & Any
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun <T : MyClass?> testDefinitelyNotNullIntersection(instance: T & Any): String>
+    isInBestCandidates = true
+
+KtNameReferenceExpression(1359,1392): 'testDefinitelyNotNullIntersection'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.String
+        symbol = /testDefinitelyNotNullIntersection(instance: T & Any): kotlin.String
+        valueParameters = [
+          KaVariableSignature:
+            name = instance
+            receiverType = null
+            returnType = MyClass.InheritorObject
+            symbol = instance: T & Any
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = /testDefinitelyNotNullIntersection
+      typeArgumentsMapping = {
+        T -> (MyClass.InheritorObject)
+      }
+      valueArgumentMapping = {
+        InheritorObject -> (KaVariableSignature:
+          name = instance
+          receiverType = null
+          returnType = MyClass.InheritorObject
+          symbol = instance: T & Any
+          contextParameters = []
+          callableId = null)
+      }
     isInBestCandidates = true
 
 KtValueArgumentList(1392,1409): '(InheritorObject)'
@@ -2324,7 +2368,23 @@ KtValueArgument(1393,1408): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1393,1408): 'InheritorObject'
-  NO_CANDIDATES
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass.InheritorObject
+        symbol = <constructor>(): MyClass.InheritorObject
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable candidate>
+    isInBestCandidates = false
 
 KtCallExpression(1414,1451): 'testFakeIntersection(InheritorObject)'
   KaInapplicableCallCandidate:
@@ -2364,7 +2424,7 @@ KtCallExpression(1414,1451): 'testFakeIntersection(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1414,1434): 'testFakeIntersection'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2447,7 +2507,7 @@ KtCallExpression(1456,1500): 'testReverseFakeIntersection(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1456,1483): 'testReverseFakeIntersection'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2530,7 +2590,7 @@ KtCallExpression(1505,1545): 'testRegularIntersection(InheritorObject)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(1505,1528): 'testRegularIntersection'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2573,4 +2633,20 @@ KtValueArgument(1529,1544): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(1529,1544): 'InheritorObject'
-  NO_CANDIDATES
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass.InheritorObject
+        symbol = <constructor>(): MyClass.InheritorObject
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable candidate>
+    isInBestCandidates = false

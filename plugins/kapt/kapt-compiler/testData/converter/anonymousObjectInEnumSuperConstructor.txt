@@ -5,6 +5,10 @@
  *   public abstract fun invoke(): kotlin/String
  *
  *   // module name: main
+ *
+ *   // has method bodies in interface
+ *
+ *   // is compiled in compatibility mode
  * }
  */
 @kotlin.Metadata()
@@ -37,12 +41,12 @@ public abstract interface Callback {
  */
 @kotlin.Metadata()
 public enum Foo {
-    /*public static final*/ FOO /* = new Foo() */;
-    @org.jetbrains.annotations.NotNull()
-    private final Callback callback = null;
+    /*public static final*/ FOO /* = new Foo(null) */;
 
     Foo(Callback callback) {
     }
+    @org.jetbrains.annotations.NotNull()
+    private final Callback callback = null;
 
     @org.jetbrains.annotations.NotNull()
     public final Callback getCallback() {

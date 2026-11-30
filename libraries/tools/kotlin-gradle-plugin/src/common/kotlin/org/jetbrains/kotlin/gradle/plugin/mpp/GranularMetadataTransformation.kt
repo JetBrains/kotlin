@@ -11,10 +11,15 @@ import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.attributes.AttributeContainer
+import org.gradle.api.provider.Provider
 import org.gradle.api.attributes.Usage
 import org.gradle.api.file.FileCollection
 import org.gradle.api.logging.Logging
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Internal
+import org.jetbrains.kotlin.gradle.cache.KotlinGradleTaskExecutionCache
+import org.jetbrains.kotlin.gradle.cache.kotlinGradleTaskExecutionCache
 import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.metadataFragmentAttributes
 import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.serialization.deserializeUklibFromDirectory
 import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.consumption.isFromUklib
@@ -28,6 +33,7 @@ import org.jetbrains.kotlin.gradle.plugin.internal.KotlinProjectSharedDataProvid
 import org.jetbrains.kotlin.gradle.plugin.internal.kotlinSecondaryVariantsDataSharing
 import org.jetbrains.kotlin.gradle.plugin.mpp.MetadataDependencyResolution.ChooseVisibleSourceSets.MetadataProvider.ArtifactMetadataProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.SourceSetVisibilityProvider.PlatformCompilationData
+import org.jetbrains.kotlin.gradle.plugin.mpp.archive.KarLayout
 import org.jetbrains.kotlin.gradle.plugin.mpp.internal.projectStructureMetadataResolvedConfiguration
 import org.jetbrains.kotlin.gradle.plugin.mpp.publishing.KotlinProjectCoordinatesData
 import org.jetbrains.kotlin.gradle.plugin.mpp.publishing.consumeRootModuleCoordinates
@@ -106,48 +112,89 @@ internal class GranularMetadataTransformation(
 ) {
     private val logger = Logging.getLogger("GranularMetadataTransformation[${params.sourceSetName}]")
 
+    /**
+     * If you add anything here, make sure it is properly reflected in [MetadataDependencyTransformationTaskInputs]
+     * FIXME: KT-84222 Merge [MetadataDependencyTransformationTaskInputs] with this class
+     */
     class Params private constructor(
+        @get:Internal
+        val projectId: String,
+
+        @get:Internal
         val build: CurrentBuildIdentifier,
+
+        @get:Input
         val sourceSetName: String,
+
+        @get:Internal // FIXME: KT-84222
         val resolvedMetadataConfiguration: LazyResolvedConfigurationWithArtifacts,
+
+        @get:Internal // FIXME: KT-84222
         val dependingPlatformCompilations: List<PlatformCompilationData>,
+
+        @get:Internal
         val projectStructureMetadataExtractorFactory: IKotlinProjectStructureMetadataExtractorFactory,
+
+        @get:Internal // FIXME: KT-84222
         val projectData: Map<String, ProjectData>,
+
+        @get:Internal // FIXME: KT-84222
         val platformCompilationSourceSets: Set<String>,
+
+        @get:Internal // FIXME: KT-84222
         val projectStructureMetadataResolvedConfiguration: LazyResolvedConfigurationWithArtifacts,
+
+        @get:Internal // FIXME: KT-84222
         val coordinatesOfProjectDependencies: KotlinProjectSharedDataProvider<KotlinProjectCoordinatesData>?,
+
+        @get:Internal
         val objects: ObjectFactory,
-        val kotlinKmpProjectIsolationEnabled: Boolean,
+
+        @get:Internal // FIXME: KT-84222
         val sourceSetMetadataLocationsOfProjectDependencies: KotlinProjectSharedDataProvider<SourceSetMetadataLocations>,
+
+        @get:Input
         val transformProjectDependenciesWithSourceSetMetadataOutputs: Boolean,
+
+        @get:Input
         val uklibFragmentAttributes: Set<String>,
+
+        @get:Input
         val computeTransformedLibraryChecksum: Boolean,
+
+        @get:Input
+        val computeTransformedLibraryVersionChecksum: Boolean,
+
+        @get:Input
         val kmpResolutionStrategy: KmpResolutionStrategy,
+
+        @get:Input
+        val allowMatchingByRequestedCoordinates: Boolean,
+
+        @get:Internal
+        val cache: Provider<out KotlinGradleTaskExecutionCache>
     ) {
         constructor(project: Project, kotlinSourceSet: KotlinSourceSet, transformProjectDependenciesWithSourceSetMetadataOutputs: Boolean = true) : this(
+            projectId = project.path,
             build = project.currentBuild,
             sourceSetName = kotlinSourceSet.name,
             resolvedMetadataConfiguration = LazyResolvedConfigurationWithArtifacts(kotlinSourceSet.internal.resolvableMetadataConfiguration),
             dependingPlatformCompilations = project.allPlatformCompilationData.filter { kotlinSourceSet.name in it.allSourceSets },
-            projectStructureMetadataExtractorFactory =
-                if (project.kotlinPropertiesProvider.kotlinKmpProjectIsolationEnabled) project.kotlinProjectStructureMetadataExtractorFactory
-                else project.kotlinMppDependencyProjectStructureMetadataExtractorFactoryDeprecated,
-            projectData =
-                if (project.kotlinPropertiesProvider.kotlinKmpProjectIsolationEnabled) emptyMap<String, ProjectData>()
-                else project.allProjectsData,
+            projectStructureMetadataExtractorFactory = project.kotlinProjectStructureMetadataExtractorFactory,
+            projectData = emptyMap<String, ProjectData>(),
             platformCompilationSourceSets = project.multiplatformExtension.platformCompilationSourceSets,
             projectStructureMetadataResolvedConfiguration = kotlinSourceSet.internal.projectStructureMetadataResolvedConfiguration(),
-            coordinatesOfProjectDependencies =
-                if (project.kotlinPropertiesProvider.kotlinKmpProjectIsolationEnabled) project.kotlinSecondaryVariantsDataSharing.consumeRootModuleCoordinates(kotlinSourceSet.internal)
-                else null,
+            coordinatesOfProjectDependencies = project.kotlinSecondaryVariantsDataSharing.consumeRootModuleCoordinates(kotlinSourceSet.internal),
             objects = project.objects,
-            kotlinKmpProjectIsolationEnabled = project.kotlinPropertiesProvider.kotlinKmpProjectIsolationEnabled,
             sourceSetMetadataLocationsOfProjectDependencies = project.kotlinSecondaryVariantsDataSharing
                 .consumeCommonSourceSetMetadataLocations(kotlinSourceSet.internal.resolvableMetadataConfiguration),
             transformProjectDependenciesWithSourceSetMetadataOutputs = transformProjectDependenciesWithSourceSetMetadataOutputs,
             uklibFragmentAttributes = kotlinSourceSet.metadataFragmentAttributes.map { it.convertToStringForConsumption() }.toSet(),
             computeTransformedLibraryChecksum = project.kotlinPropertiesProvider.computeTransformedLibraryChecksum,
+            computeTransformedLibraryVersionChecksum = project.kotlinPropertiesProvider.computeTransformedLibraryVersionChecksum,
             kmpResolutionStrategy = project.kotlinPropertiesProvider.kmpResolutionStrategy,
+            allowMatchingByRequestedCoordinates = project.kotlinPropertiesProvider.allowMatchingByRequestedCoordinatesInGMDT.get(),
+            cache = project.kotlinGradleTaskExecutionCache
         )
     }
 
@@ -159,12 +206,19 @@ internal class GranularMetadataTransformation(
         override fun toString(): String = "ProjectData[path='$path']"
     }
 
+    private val sourceSetVisibilityProvider = SourceSetVisibilityProvider(
+        projectId = params.projectId,
+        resolveWithLenientPSMResolutionScheme = params.kmpResolutionStrategy == KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs,
+        allowMatchingByRequestedCoordinates = params.allowMatchingByRequestedCoordinates,
+        cache = params.cache.get()
+    )
+
     val metadataDependencyResolutions: Iterable<MetadataDependencyResolution> by lazy { doTransform() }
 
-    val visibleSourceSetsByComponentId: Map<ComponentIdentifier, Set<String>> by lazy {
+    internal val visibleSourceSetsByKmpModuleIdentifier: Map<KmpModuleIdentifier, Set<String>> by lazy {
         metadataDependencyResolutions
             .filterIsInstance<MetadataDependencyResolution.ChooseVisibleSourceSets>()
-            .groupBy { it.dependency.id }
+            .groupBy { KmpModuleIdentifier.from(it.dependency) }
             .mapValues { (_, visibleSourceSets) -> visibleSourceSets.flatMap { it.allVisibleSourceSetNames }.toSet() }
     }
 
@@ -187,6 +241,7 @@ internal class GranularMetadataTransformation(
             val resolvedDependency: ResolvedDependencyResult = resolvedDependencyQueue.poll()
             val selectedComponent = resolvedDependency.selected
             val componentId = selectedComponent.id
+            val kmpModuleIdentifier = KmpModuleIdentifier.from(selectedComponent)
 
             if (!visitedDependencies.add(componentId)) {
                 /* Already processed this dependency */
@@ -195,7 +250,7 @@ internal class GranularMetadataTransformation(
 
             logger.debug("Transform dependency: $resolvedDependency")
             val dependencyResult = processDependency(
-                resolvedDependency, parentSourceSetVisibilityProvider.getSourceSetsVisibleInParents(componentId)
+                resolvedDependency, parentSourceSetVisibilityProvider.getSourceSetsVisibleInParents(kmpModuleIdentifier)
             )
             logger.debug("Transformation result of dependency $resolvedDependency: $dependencyResult")
 
@@ -323,6 +378,7 @@ internal class GranularMetadataTransformation(
                     ),
                     uklibDependency.module.fragments.toList(),
                     params.computeTransformedLibraryChecksum,
+                    params.computeTransformedLibraryVersionChecksum,
                 )
             )
         }
@@ -361,12 +417,11 @@ internal class GranularMetadataTransformation(
 
         val isResolvedToProject = moduleId in params.build
 
-        val sourceSetVisibility = SourceSetVisibilityProvider().getVisibleSourceSets(
-            dependency,
-            params.dependingPlatformCompilations,
-            projectStructureMetadata,
-            isResolvedToProject,
-            resolveWithLenientPSMResolutionScheme = params.kmpResolutionStrategy == KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs
+        val sourceSetVisibility = sourceSetVisibilityProvider.getVisibleSourceSets(
+            resolvedRootMppDependency = dependency,
+            dependingPlatformCompilations = params.dependingPlatformCompilations,
+            dependencyProjectStructureMetadata = projectStructureMetadata,
+            resolvedToOtherProject = isResolvedToProject,
         )
 
         val allVisibleSourceSets = sourceSetVisibility.visibleSourceSetNames
@@ -423,7 +478,6 @@ internal class GranularMetadataTransformation(
             }
 
             val sourceSetMetadataOutputs = extractSourceSetMetadataOutputsForProjectDependency(
-                moduleId.projectPath,
                 dependency
             )
             ProjectMetadataProvider(sourceSetMetadataOutputs)
@@ -431,7 +485,6 @@ internal class GranularMetadataTransformation(
             // Try to extract for Composite Build if it has a secondary variant
             if (moduleId is ProjectComponentIdentifier && moduleId !in params.build) {
                 val sourceSetMetadataOutputs = extractSourceSetMetadataOutputsForProjectDependency(
-                    moduleId.projectPath,
                     dependency
                 )
                 if (sourceSetMetadataOutputs.isNotEmpty()) {
@@ -446,6 +499,7 @@ internal class GranularMetadataTransformation(
             }
 
             logger.debug("Transform composite metadata artifact: '${compositeMetadataArtifact.file}'")
+            val isKotlinArchive = compositeMetadataArtifact.variant.attributes.getAttribute(KarLayout.Attributes.state) == KarLayout.Attributes.State.DECOMPRESSED
             ArtifactMetadataProvider(
                 CompositeMetadataArtifactImpl(
                     moduleDependencyIdentifier = dependency.toModuleDependencyIdentifier(),
@@ -453,7 +507,9 @@ internal class GranularMetadataTransformation(
                     kotlinProjectStructureMetadata = projectStructureMetadata,
                     primaryArtifactFile = compositeMetadataArtifact.file,
                     hostSpecificArtifactFilesBySourceSetName = hostSpecificMetadataArtifactBySourceSet,
-                    computeChecksum = params.computeTransformedLibraryChecksum
+                    computeChecksum = params.computeTransformedLibraryChecksum,
+                    computeVersionChecksum = params.computeTransformedLibraryVersionChecksum,
+                    archiveRelativePath = if (isKotlinArchive) KarLayout.METADATA_DIRECTORY_NAME else null,
                 )
             )
         }
@@ -473,21 +529,8 @@ internal class GranularMetadataTransformation(
         val moduleId = module.id
 
         // FIXME: KT-73537 psmExtractorFactory -> psmExtractor -> psm while it could be just one "extractPsm" call
-        val psmExtractorFactory = params.projectStructureMetadataExtractorFactory
-        val psmExtractor = when (psmExtractorFactory) {
-            is KotlinProjectStructureMetadataExtractorFactory -> {
-                psmExtractorFactory.create(dependency, params.projectStructureMetadataResolvedConfiguration)
-            }
-            is @Suppress("DEPRECATION") KotlinProjectStructureMetadataExtractorFactoryDeprecated -> {
-                val compositeMetadataArtifact = getCompositeMetadataArtifact(dependency)
-                if (compositeMetadataArtifact == null) {
-                    logger.warn("Composite Metadata Artifact were not found for module $moduleId")
-                    null
-                } else {
-                    psmExtractorFactory.create(compositeMetadataArtifact)
-                }
-            }
-        }
+        val psmExtractor = (params.projectStructureMetadataExtractorFactory as KotlinProjectStructureMetadataExtractorFactory)
+            .create(dependency, params.projectStructureMetadataResolvedConfiguration)
         if (psmExtractor == null) {
             logger.warn("Project Structure Metadata is not found for module $moduleId")
             return null
@@ -508,37 +551,25 @@ internal class GranularMetadataTransformation(
     }
 
     private fun extractSourceSetMetadataOutputsForProjectDependency(
-        projectPath: String,
         dependency: ResolvedDependencyResult,
     ): Map<String, SourceSetMetadataOutputs> {
         val resolvedToIncludedBuild = dependency.selected.id !in params.build
 
-        return if (params.kotlinKmpProjectIsolationEnabled) {
-            val sourceSetMetadataLocations = params
-                .sourceSetMetadataLocationsOfProjectDependencies
-                .getProjectDataFromDependencyOrNull(dependency)
-            if (sourceSetMetadataLocations == null) {
-                if (!resolvedToIncludedBuild) {
-                    logger.warn("No Source Set Metadata locations found for resolved dependency $dependency. Please report this: https://kotl.in/issue")
-                } else {
-                    logger.info("Dependency '$dependency' was resolved to included build that didn't enable KMP Isolated Projects support. Try enabling it to improve import performance.")
-                }
-                return emptyMap()
-            }
+        val sourceSetMetadataLocations = params
+            .sourceSetMetadataLocationsOfProjectDependencies
+            .getProjectDataFromDependencyOrNull(dependency)
 
-            sourceSetMetadataLocations.locationBySourceSetName.mapValues { (_, classDir) ->
-                SourceSetMetadataOutputs(params.objects.fileCollection().from(classDir))
+        if (sourceSetMetadataLocations == null) {
+            if (!resolvedToIncludedBuild) {
+                logger.warn("No Source Set Metadata locations found for resolved dependency $dependency. Please report this: https://kotl.in/issue")
+            } else {
+                logger.info("Dependency '$dependency' was resolved to included build that didn't enable KMP Isolated Projects support. Try enabling it to improve import performance.")
             }
-        } else {
-            // Included builds doesn't store data in ProjectData
-            if (resolvedToIncludedBuild) return emptyMap()
+            return emptyMap()
+        }
 
-            val projectData = params.projectData[projectPath]
-            if (projectData == null) {
-                logger.error("Project data for '$projectPath' not found. Please report this: https://kotl.in/issue")
-                return emptyMap()
-            }
-            return projectData.sourceSetMetadataOutputs.getOrNull() ?: emptyMap()
+        return sourceSetMetadataLocations.locationBySourceSetName.mapValues { (_, classDir) ->
+            SourceSetMetadataOutputs(params.objects.fileCollection().from(classDir))
         }
     }
 
@@ -551,13 +582,8 @@ internal class GranularMetadataTransformation(
             is ModuleComponentIdentifier -> ModuleDependencyIdentifier(componentId.group, componentId.module)
             is ProjectComponentIdentifier -> {
                 if (componentId in params.build) {
-                    if (params.coordinatesOfProjectDependencies != null) {
-                        val projectCoordinates = params.coordinatesOfProjectDependencies.getProjectDataFromDependencyOrNull(this)
-                        projectCoordinates?.moduleId ?: ModuleDependencyIdentifier(component.moduleVersion?.group, componentId.projectName)
-                    } else {
-                        params.projectData[componentId.projectPath]?.moduleId?.getOrThrow()
-                            ?: error("Cant find project Module ID by ${componentId.projectPath}")
-                    }
+                    val projectCoordinates = params.coordinatesOfProjectDependencies!!.getProjectDataFromDependencyOrNull(this)
+                    projectCoordinates?.moduleId ?: ModuleDependencyIdentifier(component.moduleVersion?.group, componentId.projectName)
                 } else {
                     ModuleDependencyIdentifier(
                         component.moduleVersion?.group ?: "unspecified",
@@ -572,21 +598,6 @@ internal class GranularMetadataTransformation(
 
 }
 
-private val Project.allProjectsData: Map<String, GranularMetadataTransformation.ProjectData> by projectStoredProperty {
-    collectAllProjectsData()
-}
-
-private fun Project.collectAllProjectsData(): Map<String, GranularMetadataTransformation.ProjectData> {
-    return rootProject.allprojects.associateBy { it.path }.mapValues { (path, currentProject) ->
-        val moduleId = currentProject.future { ModuleIds.idOfRootModuleSafe(currentProject) }
-
-        GranularMetadataTransformation.ProjectData(
-            path = path,
-            sourceSetMetadataOutputs = currentProject.future { currentProject.collectSourceSetMetadataOutputs() }.lenient,
-            moduleId = moduleId,
-        )
-    }
-}
 
 internal fun MetadataDependencyResolution.projectDependency(currentProject: Project): Project? =
     dependency.toProjectOrNull(currentProject)

@@ -1,4 +1,4 @@
-// IGNORE_BACKEND_K1: JVM_IR
+
 // FILE: test.kt
 inline fun foo1(): String = "O"
 
@@ -15,7 +15,7 @@ fun box(): String {
     )
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:11 box
 // test.kt:8 box
 // test.kt:12 box$lambda$0
@@ -49,20 +49,22 @@ fun box(): String {
 // test.kt:11 box
 // test.kt:16 box
 
-// EXPECTATIONS JS_IR
-// test.kt:12 box
-// test.kt:12 box$lambda
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:11 box
+// test.kt:12 box$lambda
+// test.kt:14 box
 // test.kt:14 box$lambda
 // test.kt:5 foo2
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
+// test.kt:12 $box (8)
 // test.kt:11 $box (11)
 // test.kt:8 $box (4)
 // test.kt:12 $box$lambda.invoke (10)
 // test.kt:3 $box$lambda.invoke (28, 31)
 // test.kt:12 $box$lambda.invoke (16)
 // test.kt:8 $box (4, 9)
+// test.kt:14 $box (8)
 // test.kt:13 $box (8)
 // test.kt:8 $box (4)
 // test.kt:14 $box$lambda.invoke (10)

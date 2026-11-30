@@ -35,7 +35,7 @@ private fun IrFunction.isStaticInlineClassReplacementDelegatingCall(): Boolean {
     if (isStaticInlineClassReplacement) return false
 
     val parentClass = parent as? IrClass ?: return false
-    if (!parentClass.isSingleFieldValueClass) return false
+    if (!parentClass.isInlineClass) return false
 
     return parentClass.declarations.find {
         it.attributeOwnerId == attributeOwnerId && it !== this
@@ -93,7 +93,7 @@ fun IrFunction.hasContinuation(): Boolean = isInvokeSuspendOfLambda() ||
         origin != IrDeclarationOrigin.INLINE_LAMBDA &&
         origin != JvmLoweredDeclarationOrigin.FOR_INLINE_STATE_MACHINE_TEMPLATE &&
         origin != JvmLoweredDeclarationOrigin.FOR_INLINE_STATE_MACHINE_TEMPLATE_CAPTURES_CROSSINLINE &&
-        origin != JvmLoweredDeclarationOrigin.INVOKE_OF_DEFAULT_VALUE_OF_INLINABLE_PARAMETER
+        origin != JvmLoweredDeclarationOrigin.INVOKE_OF_INLINE_SUSPEND_PARAM_DEFAULT_VALUE
 
 fun IrExpression?.isReadOfCrossinline(): Boolean = when (this) {
     is IrGetValue -> (symbol.owner as? IrValueParameter)?.isCrossinline == true

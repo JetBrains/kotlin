@@ -61,6 +61,8 @@ interface SourceCompilerForInline {
 
     val isFinallyMarkerRequired: Boolean
 
+    fun resolveAnonymousObjectCapturedFieldsByConstructorArgument(ownerInternalName: String): List<String?>?
+
     fun isSuspendLambdaCapturedByOuterObjectOrLambda(name: String): Boolean
 
     fun getContextLabels(): Map<String, Label?>
@@ -92,7 +94,7 @@ fun loadCompiledInlineFunction(
     val containerType = AsmUtil.asmTypeByClassId(containerId)
     val resultInCache = state.inlineCache.computeMethodBytes(MethodId(containerType.descriptor, asmMethod)) {
         val bytes = state.inlineCache.computeClassBytes(containerType.internalName) {
-            findVirtualFile(state, containerId)?.contentsToByteArray()
+            findClassBytes(state, containerId)
                 ?: throw IllegalStateException("Couldn't find declaration file for $containerId")
         }
         getMethodNode(containerType, bytes, asmMethod, isSuspend, isMangled, isInternalToBeMatchedIgnoringSuffix)

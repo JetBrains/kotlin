@@ -8,9 +8,9 @@ package org.jetbrains.kotlin.fir.backend
 import org.jetbrains.kotlin.backend.common.actualizer.ClassActualizationInfo
 import org.jetbrains.kotlin.backend.common.actualizer.SpecialFakeOverrideSymbolsResolver
 import org.jetbrains.kotlin.descriptors.Modality
-import org.jetbrains.kotlin.descriptors.ModuleDescriptor
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirClass
+import org.jetbrains.kotlin.fir.descriptors.FirModuleDescriptor
 import org.jetbrains.kotlin.fir.dispatchReceiverClassLookupTagOrNull
 import org.jetbrains.kotlin.fir.isDelegated
 import org.jetbrains.kotlin.fir.lazy.Fir2IrLazyPropertyForPureField
@@ -66,13 +66,6 @@ class Fir2IrFakeOverrideStrategy(
         }
     }
 
-    override fun shouldSeeInternals(
-        thisModule: ModuleDescriptor,
-        memberModule: ModuleDescriptor,
-    ): Boolean {
-        return thisModule.shouldSeeInternalsOf(memberModule)
-    }
-
     fun clearFakeOverrideFields() {
         for (property in fieldOnlyProperties) {
             check(property.isFakeOverride && property.getter == null) { "Not a field-only property: " + property.render() }
@@ -116,8 +109,8 @@ class Fir2IrDelegatedMembersGenerationStrategy(
      */
     private val delegatedClassesInfo: Map<IrClassSymbol, Map<IrClassSymbol, IrFieldSymbol>> = when (classActualizationInfo) {
         null -> delegatedClassesInfo
-        else -> delegatedClassesInfo.mapValues { (_, map) ->
-            map.mapKeys { (classSymbol, _) ->
+        else -> delegatedClassesInfo.mapValues { [_, map] ->
+            map.mapKeys { [classSymbol, _] ->
                 val classId = classSymbol.owner.classId ?: return@mapKeys classSymbol
                 val actualizedDeclaration = classActualizationInfo.getActualWithoutExpansion(classId)?.owner ?: return@mapKeys classSymbol
                 when (actualizedDeclaration) {
@@ -140,7 +133,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
         }.let {
             // There might be a diamond of fake-overrides with a single original declaration
             // see `manyImplFromOneJavaInterfaceWithDelegation.kt` test for reference
-            it.applyIf(it.size > 1) { distinctBy { (member, _) -> member.resolveFakeOverride() } }
+            it.applyIf(it.size > 1) { distinctBy { [member, _] -> member.resolveFakeOverride() } }
         }
 
         when (matched.size) {
@@ -149,7 +142,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
             else -> {
                 errorWithAttachment("Too many suitable delegated supertypes for single delegated declaration") {
                     withEntry("delegated declaration", overridableMember.render())
-                    matched.forEach { (supertypeMember, delegateField) ->
+                    matched.forEach { [supertypeMember, delegateField] ->
                         withEntryGroup("matched delegate") {
                             withEntry("delegate field", delegateField.owner.render())
                             withEntry("supertype member", supertypeMember.render())
@@ -158,7 +151,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
                 }
             }
         }
-        val (delegateTargetFromBaseType, delegateFieldSymbol) = matched.single()
+        val [delegateTargetFromBaseType, delegateFieldSymbol] = matched.single()
 
         if (!fir2IrExtensions.shouldGenerateDelegatedMember(delegateTargetFromBaseType)) return
 
@@ -473,4 +466,3 @@ class Fir2IrDelegatedMembersGenerationStrategy(
         }
     }
 }
-

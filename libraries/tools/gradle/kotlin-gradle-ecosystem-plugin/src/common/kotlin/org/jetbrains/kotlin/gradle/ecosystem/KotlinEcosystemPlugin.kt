@@ -3,49 +3,51 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(
+    InternalKotlinGradlePluginApi::class,
+    DelicateKotlinGradlePluginApi::class,
+    ExperimentalKotlinGradlePluginApi::class,
+)
+
 package org.jetbrains.kotlin.gradle.ecosystem
 
 import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings
-import org.gradle.api.logging.Logging
-import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.ecosystem.internal.declarative.DCL_STATUS_GRADLE_PROPERTY_NAME
-import org.jetbrains.kotlin.gradle.ecosystem.internal.declarative.KotlinDclStatus
-import org.jetbrains.kotlin.gradle.ecosystem.internal.declarative.KotlinDeclarativePlugin
-import org.jetbrains.kotlin.gradle.ecosystem.internal.declarative.dclStatus
+import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ecosystem.internal.KotlinEcosystemExtensionImpl
+import org.jetbrains.kotlin.gradle.ecosystem.internal.isRootProject
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.isKotlinSharedNpmProjectEnabled
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.registerKotlinSharedNpmProjectsRegistry
 
-class KotlinEcosystemPlugin : Plugin<Settings> {
-
-    private val logger = Logging.getLogger("KotlinEcosystemPlugin")
+abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
 
     override fun apply(settings: Settings) {
-        logger.warn(EXPERIMENTAL_WARNING_MESSAGE)
+        settings.extensions.create(
+            KotlinEcosystemExtension::class.java,
+            "kotlin",
+            KotlinEcosystemExtensionImpl::class.java,
+            settings,
+        )
 
-        settings.applyDeclarativeGradleIfEnabled()
+        setupKotlinSharedNpmProject(settings)
     }
 
-    private fun Settings.applyDeclarativeGradleIfEnabled() {
-        val dclStatus = providers.dclStatus.get()
-        if (dclStatus == KotlinDclStatus.ENABLED) {
-            if (GradleVersion.current() in KotlinDeclarativePlugin.MIN_SUPPORTED_GRADLE_VERSION..KotlinDeclarativePlugin.MAX_SUPPORTED_GRADLE_VERSION) {
-                settings.plugins.apply(KotlinDeclarativePlugin::class.java)
-            } else {
-                logger.warn(buildDclUnsupportedMessage(GradleVersion.current()))
-            }
-        } else {
-            logger.info(DCL_DISABLED_MESSAGE)
+    private fun setupKotlinSharedNpmProject(settings: Settings) {
+        if (!isKotlinSharedNpmProjectEnabled(settings.providers)) {
+            // TODO KT-91658 Replace `isKotlinSharedNpmProjectEnabled` opt-in with the settings DSL's `sharedNpmDependenciesMode`.
+            //      Register the registry and apply the plugin if JS or WasmJS is enabled, pass the enabled platforms to the registry,
+            //      and have `KotlinSharedNpmProjectPlugin` only collect registered projects for enabled platforms.
+            return
         }
-    }
 
-    companion object {
-        internal const val EXPERIMENTAL_WARNING_MESSAGE = "The Kotlin Ecosystem plugin ('org.jetbrains.kotlin.ecosystem') is experimental" +
-                " and may change in future releases!"
-        internal const val DCL_DISABLED_MESSAGE =
-            "Kotlin Declarative Gradle is disabled by the property '$DCL_STATUS_GRADLE_PROPERTY_NAME'."
-
-        internal fun buildDclUnsupportedMessage(
-            currentGradleVersion: GradleVersion
-        ) = "Support for Kotlin Declarative Gradle is only available with Gradle version " +
-                "'${KotlinDeclarativePlugin.MIN_SUPPORTED_GRADLE_VERSION}.*'. The current Gradle version is $currentGradleVersion."
+        registerKotlinSharedNpmProjectsRegistry(settings.gradle)
+        settings.gradle.lifecycle.beforeProject { project ->
+            if (project.isRootProject()) {
+                project.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+            }
+        }
     }
 }

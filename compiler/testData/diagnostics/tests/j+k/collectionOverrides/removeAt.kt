@@ -1,7 +1,5 @@
 // DISABLE_JAVA_FACADE
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// JAVAC_EXPECTED_FILE
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: A.java
 abstract public class A<F> extends B<F> {
     public F remove(int x) { }

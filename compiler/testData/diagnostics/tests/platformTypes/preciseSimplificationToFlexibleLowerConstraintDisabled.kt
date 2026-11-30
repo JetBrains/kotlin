@@ -1,6 +1,5 @@
-// FIR_IDENTICAL
-// LANGUAGE: -DontMakeExplicitJavaTypeArgumentsFlexible -PreciseSimplificationToFlexibleLowerConstraint
-// RUN_PIPELINE_TILL: BACKEND
+// LANGUAGE: -DontMakeExplicitNullableJavaTypeArgumentsFlexible
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-78621
 
 

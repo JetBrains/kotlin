@@ -8,10 +8,11 @@ package org.jetbrains.kotlin.fir.analysis.diagnostics.native
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticRenderers.TO_STRING
 import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
-import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.RENDER_TYPE
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.SYMBOL
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.SYMBOLS_ON_NEXT_LINES
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.CALLABLE_REFERENCES_TO_VARIADIC_C_FUNCTIONS_ARE_NOT_SUPPORTED
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.CALLABLE_REFERENCES_TO_VARIADIC_OBJECTIVE_C_METHODS_ARE_NOT_SUPPORTED
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.CANNOT_CHECK_FOR_FORWARD_DECLARATION
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.CONFLICTING_OBJC_OVERLOADS
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.CONSTRUCTOR_DOES_NOT_OVERRIDE_ANY_SUPER_CONSTRUCTOR
@@ -45,12 +46,18 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.MUST
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.MUST_NOT_HAVE_EXTENSION_RECEIVER
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.NATIVE_SPECIFIC_ATOMIC
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.NON_LITERAL_OBJC_NAME_ARG
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.OVERRIDING_VARIADIC_OBJECTIVE_C_METHODS_IS_NOT_SUPPORTED
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.PROPERTY_MUST_BE_VAR
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.REDUNDANT_SWIFT_REFINEMENT
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.STRING_AS_C_OR_OBJC_VARIADIC_ARGUMENT
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.STRING_AS_VARIADIC_OBJC_PARAM_IS_AMBIGUOUS
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.SUBTYPE_OF_HIDDEN_FROM_OBJC
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.THROWS_LIST_EMPTY
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.TWO_OR_LESS_PARAMETERS_ARE_SUPPORTED_HERE
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.UNCHECKED_CAST_TO_FORWARD_DECLARATION
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.VARIADIC_C_SPREAD_IS_SUPPORTED_ONLY_FOR_ARRAYOF
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.VARIADIC_FUNCTION_POINTERS_ARE_NOT_SUPPORTED
+import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors.VARIADIC_OBJC_SPREAD_IS_SUPPORTED_ONLY_FOR_ARRAYOF
 
 object FirNativeErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
     override val MAP: KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("FIR") { map ->
@@ -92,7 +99,7 @@ object FirNativeErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         map.put(INVALID_OBJC_NAME, "'@ObjCName' must have a 'name' and/or 'swiftName'.")
         map.put(EMPTY_OBJC_NAME, "Empty '@ObjCName' names aren't supported.")
         map.put(INVALID_OBJC_NAME_CHARS, "''@ObjCName'' contains illegal characters ''{0}''.", TO_STRING)
-        map.put(INVALID_OBJC_NAME_FIRST_CHAR, "''@ObjCName'' contains illegal first characters ''{0}''.", TO_STRING)
+        map.put(INVALID_OBJC_NAME_FIRST_CHAR, "''@ObjCName'' contains illegal first character ''{0}''.", TO_STRING)
         map.put(
             INCOMPATIBLE_OBJC_NAME_OVERRIDE,
             "Member ''{0}'' inherits inconsistent ''@ObjCName'' from:{1}",
@@ -102,7 +109,7 @@ object FirNativeErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         map.put(INAPPLICABLE_EXACT_OBJC_NAME, "Exact '@ObjCName' is only applicable to classes, objects, and interfaces.")
         map.put(MISSING_EXACT_OBJC_NAME, "Exact '@ObjCName' is required to have an ObjC name.")
         map.put(NON_LITERAL_OBJC_NAME_ARG, "'@ObjCName' accepts only literal 'String' and 'Boolean' values.")
-        map.put(SUBTYPE_OF_HIDDEN_FROM_OBJC, "Only '@HiddenFromObjC' declaration can be a subtype of '@HiddenFromObjC' declaration.")
+        map.put(SUBTYPE_OF_HIDDEN_FROM_OBJC, "Only a '@HiddenFromObjC' declaration can be a subtype of a '@HiddenFromObjC' declaration.")
 
 
         map.put(
@@ -128,7 +135,7 @@ object FirNativeErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         )
         map.put(TWO_OR_LESS_PARAMETERS_ARE_SUPPORTED_HERE, "Only 0, 1 or 2 parameters are supported here.")
         map.put(PROPERTY_MUST_BE_VAR, "''@{0}'' property must be var.", TO_STRING)
-        map.put(MUST_NOT_HAVE_EXTENSION_RECEIVER, "''{0}'' cannot have extension receiver.", TO_STRING)
+        map.put(MUST_NOT_HAVE_EXTENSION_RECEIVER, "''{0}'' cannot have an extension receiver.", TO_STRING)
         map.put(
             MUST_BE_OBJC_OBJECT_TYPE,
             "Unexpected {0}: ''{1}''\nOnly Objective-C object types are supported here.",
@@ -148,12 +155,12 @@ object FirNativeErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         )
         map.put(
             CONSTRUCTOR_DOES_NOT_OVERRIDE_ANY_SUPER_CONSTRUCTOR,
-            "Constructor with ''@{0}'' doesn''t override any super class constructor.\nIt must completely match by parameter names and types.",
+            "Constructor with ''@{0}'' doesn''t override any superclass constructor.\nIt must completely match by parameter names and types.",
             TO_STRING
         )
         map.put(
             CONSTRUCTOR_MATCHES_SEVERAL_SUPER_CONSTRUCTORS,
-            "Constructor with ''@{0}'' matches more than one of super constructors.",
+            "Constructor with ''@{0}'' matches more than one superclass constructor.",
             TO_STRING
         )
         map.put(
@@ -175,6 +182,44 @@ object FirNativeErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
             IDENTITY_HASH_CODE_ON_VALUE_TYPE,
             "Call to ''kotlin.native.identityHashCode'' on an instance of value type ''{0}'' can have unexpected behavior.",
             RENDER_TYPE,
+        )
+        map.put(
+            VARIADIC_FUNCTION_POINTERS_ARE_NOT_SUPPORTED,
+            "Variadic function pointers are not supported: {0}",
+            SYMBOL,
+        )
+        map.put(
+            OVERRIDING_VARIADIC_OBJECTIVE_C_METHODS_IS_NOT_SUPPORTED,
+            "Overriding variadic Objective-C methods is not supported: {0}",
+            SYMBOL,
+        )
+        map.put(
+            CALLABLE_REFERENCES_TO_VARIADIC_C_FUNCTIONS_ARE_NOT_SUPPORTED,
+            "Callable references to variadic C functions are not supported: {0}",
+            SYMBOL,
+        )
+        map.put(
+            CALLABLE_REFERENCES_TO_VARIADIC_OBJECTIVE_C_METHODS_ARE_NOT_SUPPORTED,
+            "Callable references to variadic Objective-C methods are not supported: {0}",
+            SYMBOL,
+        )
+        map.put(
+            STRING_AS_VARIADIC_OBJC_PARAM_IS_AMBIGUOUS,
+            "Passing 'String' as a variadic Objective-C argument is ambiguous; " +
+                    "cast it to 'NSString' or pass with '.cstr' as a C string.",
+        )
+        map.put(
+            STRING_AS_C_OR_OBJC_VARIADIC_ARGUMENT,
+            "Passing 'String' as a variadic C or Objective-C argument is ambiguous; " +
+                    "cast it to 'NSString' or pass with '.cstr' as a C string.",
+        )
+        map.put(
+            VARIADIC_OBJC_SPREAD_IS_SUPPORTED_ONLY_FOR_ARRAYOF,
+            "When calling variadic Objective-C methods, the spread operator is only supported for '*[...]', '*arrayOf(...)', or '*Array.of(...)'.",
+        )
+        map.put(
+            VARIADIC_C_SPREAD_IS_SUPPORTED_ONLY_FOR_ARRAYOF,
+            "When calling variadic C functions, the spread operator is only supported for '*[...]', '*arrayOf(...)', or '*Array.of(...)'.",
         )
     }
 }

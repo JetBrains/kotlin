@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 // ISSUE: KT-76776
 
@@ -14,8 +14,8 @@ class A {
 }
 
 fun test() {
-    A.foo()                 //unused
-    A.Nested().bar()        //unused
+    A.<!RETURN_VALUE_NOT_USED!>foo<!>()                 //unused
+    A.Nested().<!RETURN_VALUE_NOT_USED!>bar<!>()        //unused
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, companionObject, functionDeclaration, integerLiteral, nestedClass,

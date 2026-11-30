@@ -5,8 +5,11 @@
 package org.jetbrains.kotlin.compiler.plugins
 
 import org.jetbrains.kotlin.allopen.AllOpenEnvironmentConfigurator
+import org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostic.compiler.based.AbstractLLDiagnosticsTest
 import org.jetbrains.kotlin.assignment.plugin.AssignmentPluginEnvironmentConfigurator
-import org.jetbrains.kotlin.lombok.LombokAdditionalSourceFileProvider
+import org.jetbrains.kotlin.fir.dataframe.services.DataFrameDirectives
+import org.jetbrains.kotlin.fir.dataframe.services.DataFrameEnvironmentConfigurator
+import org.jetbrains.kotlin.fir.dataframe.services.DataFrameRuntimeClasspathProvider
 import org.jetbrains.kotlin.lombok.LombokEnvironmentConfigurator
 import org.jetbrains.kotlin.lombok.LombokRuntimeClassPathProvider
 import org.jetbrains.kotlin.noarg.NoArgEnvironmentConfigurator
@@ -14,6 +17,10 @@ import org.jetbrains.kotlin.parcelize.test.services.ParcelizeEnvironmentConfigur
 import org.jetbrains.kotlin.parcelize.test.services.ParcelizeMainClassProvider
 import org.jetbrains.kotlin.parcelize.test.services.ParcelizeRuntimeClasspathProvider
 import org.jetbrains.kotlin.parcelize.test.services.ParcelizeUtilSourcesProvider
+import org.jetbrains.kotlin.plugin.sandbox.ExtensionRegistrarConfigurator
+import org.jetbrains.kotlin.plugin.sandbox.PluginAnnotationsProvider
+import org.jetbrains.kotlin.plugin.sandbox.PluginRuntimeAnnotationsProvider
+import org.jetbrains.kotlin.powerassert.PowerAssertEnvironmentConfigurator
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.runners.codegen.AbstractFirLightTreeBlackBoxCodegenTest
@@ -32,6 +39,15 @@ open class AbstractPluginInteractionFirBlackBoxCodegenTest : AbstractFirLightTre
     }
 }
 
+// ---------------------------- LL FIR (IDE) diagnostics ----------------------------
+
+abstract class AbstractPluginInteractionLLDiagnosticsTest : AbstractLLDiagnosticsTest() {
+    override fun configure(builder: TestConfigurationBuilder) {
+        super.configure(builder)
+        builder.enablePlugins()
+    }
+}
+
 // ---------------------------- configuration ----------------------------
 
 /**
@@ -44,19 +60,25 @@ fun TestConfigurationBuilder.enablePlugins() {
         ::SerializationEnvironmentConfigurator.bind(/*noLibraries = */false),
         ::LombokEnvironmentConfigurator,
         ::NoArgEnvironmentConfigurator,
-        ::ParcelizeEnvironmentConfigurator
+        ::ParcelizeEnvironmentConfigurator,
+        ::PowerAssertEnvironmentConfigurator,
+        ::DataFrameEnvironmentConfigurator,
+        // Plugin sandbox configurators.
+        ::ExtensionRegistrarConfigurator, ::PluginAnnotationsProvider,
     )
 
-    enableSerializationRuntimeProviders(defaultsProviderBuilder.targetBackend ?: TargetBackend.JVM_IR)
+    enableSerializationRuntimeProviders(defaultsProviderBuilder.targetBackend ?: TargetBackend.JVM)
     useCustomRuntimeClasspathProviders(
         ::LombokRuntimeClassPathProvider,
-        ::ParcelizeRuntimeClasspathProvider
+        ::ParcelizeRuntimeClasspathProvider,
+        ::PluginRuntimeAnnotationsProvider,
+        ::DataFrameRuntimeClasspathProvider,
     )
 
     useAdditionalSourceProviders(
-        ::LombokAdditionalSourceFileProvider,
-        ::ParcelizeUtilSourcesProvider
+        ::ParcelizeUtilSourcesProvider,
     )
 
     useAdditionalServices(service<JvmBoxMainClassProvider>(::ParcelizeMainClassProvider))
+    useDirectives(DataFrameDirectives)
 }

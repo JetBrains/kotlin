@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -12,12 +12,9 @@ import com.intellij.psi.PsiFileFactory
 import com.intellij.testFramework.LightVirtualFile
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
-import org.jetbrains.kotlin.psi.KtCodeFragment
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.psi.UserDataProperty
-import org.jetbrains.kotlin.psi.analysisContext
-import org.jetbrains.kotlin.psi.doNotAnalyze
+import org.jetbrains.kotlin.psi.*
 
 /**
  * Specifies how references to non-local declarations in dangling files should be resolved.
@@ -114,8 +111,8 @@ public var KtFile.explicitModule: KaModule?
     }
 
 /**
- * Returns the non-dangling module that represents the base context of the [KaDanglingFileModule], skipping any context modules which are
- * themselves [KaDanglingFileModule]s.
+ * The non-dangling module that represents the base context of the [KaDanglingFileModule], skipping any context modules which are themselves
+ * [KaDanglingFileModule]s.
  *
  * When a dangling file is a code fragment, the dangling file module may itself have a dangling file module as a context.
  * [baseContextModule] can be used to find the non-dangling context at the base of the chain.
@@ -133,7 +130,7 @@ public val KaDanglingFileModule.baseContextModule: KaModule
     }
 
 /**
- * Returns the [KaModule]'s [baseContextModule], or the module itself if it's not a [KaDanglingFileModule].
+ * The [KaModule]'s [baseContextModule], or the module itself if it's not a [KaDanglingFileModule].
  */
 @KaPlatformInterface
 public val KaModule.baseContextModuleOrSelf: KaModule
@@ -145,15 +142,13 @@ public val KaModule.baseContextModuleOrSelf: KaModule
 /**
  * Whether the [KtFile] is a *dangling* file.
  *
- * @see org.jetbrains.kotlin.analysis.api.analyzeCopy
+ * @see org.jetbrains.kotlin.analysis.api.session.analyzeCopy
  */
-@OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
+@OptIn(KaExperimentalApi::class)
 public val KtFile.isDangling: Boolean
     get() = when {
         this is KtCodeFragment -> true
         contextModule != null -> true
-        @Suppress("DEPRECATION")
-        virtualFile?.analysisContextModule != null -> false
         !isPhysical -> true
         copyOrigin != null -> true
         analysisContext != null -> true
@@ -172,10 +167,36 @@ public val PsiFile.copyOrigin: PsiFile?
     }
 
 /**
- * Returns the resolution mode that is explicitly set for this dangling file, or `null` for files that are not dangling or if the mode was
- * not set.
+ * Marks a dangling file as a transparent copy origin: its copies are analyzed in the same context as the file, instead of in the context
+ * of the file itself.
  *
- * Use the [analyzeCopy][org.jetbrains.kotlin.analysis.api.analyzeCopy] function for specifying the analysis mode. The effect is
+ * The file remains the [copyOrigin] of its copies, but analysis treats them as independent dangling files. In particular, they are always
+ * analyzed in the [PREFER_SELF][KaDanglingFileResolutionMode.PREFER_SELF] mode.
+ *
+ * The key cannot be set for code fragments.
+ */
+@KaNonPublicApi
+public val TRANSPARENT_COPY_ORIGIN_KEY: Key<Boolean> = Key.create("TRANSPARENT_COPY_ORIGIN")
+
+/**
+ * Whether the file is marked with the [TRANSPARENT_COPY_ORIGIN_KEY].
+ */
+@KaImplementationDetail
+@OptIn(KaNonPublicApi::class)
+public val KtFile.isTransparentCopyOrigin: Boolean
+    get() {
+        if (getUserData(TRANSPARENT_COPY_ORIGIN_KEY) != true) {
+            return false
+        }
+
+        check(this !is KtCodeFragment) { "'TRANSPARENT_COPY_ORIGIN_KEY' cannot be set for code fragments" }
+        return true
+    }
+
+/**
+ * The resolution mode explicitly set for this dangling file, or `null` for files that are not dangling or if the mode was not set.
+ *
+ * Use the [analyzeCopy][org.jetbrains.kotlin.analysis.api.session.analyzeCopy] function for specifying the analysis mode. The effect is
  * thread-local by design, as the file might potentially be resolved concurrently in different threads.
  *
  * The resolution mode affects equality of [KaDanglingFileModule]s. For each resolution mode, a separate resolution module and session will
@@ -187,7 +208,7 @@ public val KtFile.danglingFileResolutionMode: KaDanglingFileResolutionMode?
 /**
  * Runs the [action] with a resolution mode being explicitly set for the dangling [file].
  *
- * Avoid using this function in client-side code. Use [analyzeCopy][org.jetbrains.kotlin.analysis.api.analyzeCopy] instead.
+ * Avoid using this function in client-side code. Use [analyzeCopy][org.jetbrains.kotlin.analysis.api.session.analyzeCopy] instead.
  */
 @KaImplementationDetail
 @OptIn(KaExperimentalApi::class)

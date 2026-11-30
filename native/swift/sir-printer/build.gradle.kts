@@ -1,6 +1,8 @@
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
-    id("project-tests-convention")
+    id("test-inputs-check")
 }
 
 description = "Printer for SIR"
@@ -29,15 +31,11 @@ sourceSets {
     "test" { projectDefault() }
 }
 
-val testDataDir = projectDir.resolve("testData")
-
 projectTests {
-    testTask(jUnitMode = JUnitMode.JUnit5) {
-        inputs.dir(testDataDir)
-    }
-}
+    testData(isolated, "testData")
 
-testsJar()
+    testTask()
+}
 
 publish()
 

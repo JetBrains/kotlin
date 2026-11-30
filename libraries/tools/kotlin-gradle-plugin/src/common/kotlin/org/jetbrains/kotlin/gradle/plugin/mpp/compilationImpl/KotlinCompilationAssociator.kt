@@ -52,32 +52,64 @@ internal object DefaultKotlinCompilationAssociator : KotlinCompilationAssociator
             project.filesProvider { main.defaultSourceSet.kotlin.classesDirectory.orNull?.asFile }
         )
 
-        // Adding declared dependencies
-        fun extend(aux: String, main: String) {
-            project.configurations.matching { it.name == aux }.configureEach { configuration ->
-                configuration.extendsFrom(project.configurations.getByName(main))
-            }
-        }
-        extend(auxiliary.legacyApiConfigurationName, main.legacyApiConfigurationName)
-        extend(auxiliary.legacyImplementationConfigurationName, main.legacyImplementationConfigurationName)
-        extend(auxiliary.legacyCompileOnlyConfigurationName, main.legacyCompileOnlyConfigurationName)
-        extend(auxiliary.legacyRuntimeOnlyConfigurationName, main.legacyRuntimeOnlyConfigurationName)
+        extendCompilationConfigurations(project, auxiliary, main)
     }
+}
+
+/**
+ * Puts 'main' output in the dependency files of 'auxiliary', not in its configurations.
+ * Npm resolvers extend those configurations, so main output there would compile main during npm resolution.
+ */
+internal object KotlinJsCompilationAssociator : KotlinCompilationAssociator {
+    override fun associate(target: KotlinTarget, auxiliary: InternalKotlinCompilation<*>, main: InternalKotlinCompilation<*>) {
+        val project = target.project
+
+        auxiliary as KotlinCompilationImpl
+        auxiliary.compileDependencyFiles = project.files(main.output.classesDirs, auxiliary.compileDependencyFiles)
+        auxiliary.runtimeDependencyFiles = project.files(main.output.allOutputs, auxiliary.runtimeDependencyFiles)
+
+        extendCompilationConfigurations(project, auxiliary, main)
+    }
+}
+
+private fun extendCompilationConfigurations(
+    project: Project,
+    compilation: InternalKotlinCompilation<*>,
+    extendFrom: InternalKotlinCompilation<*>,
+) {
+    fun extend(configurationName: String, extendFromName: String) {
+        project.configurations.matching { it.name == configurationName }.configureEach { configuration ->
+            configuration.extendsFrom(project.configurations.getByName(extendFromName))
+        }
+    }
+    extend(compilation.legacyApiConfigurationName, extendFrom.legacyApiConfigurationName)
+    extend(compilation.legacyImplementationConfigurationName, extendFrom.legacyImplementationConfigurationName)
+    extend(compilation.legacyCompileOnlyConfigurationName, extendFrom.legacyCompileOnlyConfigurationName)
+    extend(compilation.legacyRuntimeOnlyConfigurationName, extendFrom.legacyRuntimeOnlyConfigurationName)
 }
 
 internal object KotlinNativeCompilationAssociator : KotlinCompilationAssociator {
     override fun associate(target: KotlinTarget, auxiliary: InternalKotlinCompilation<*>, main: InternalKotlinCompilation<*>) {
         auxiliary.compileDependencyFiles += main.output.classesDirs
 
+        // Propagate cinterop klib outputs from 'main' to 'auxiliary' so that any associated
+        // compilation (test, swiftExportMain, custom, …) sees all cinterop klibs at compile and
+        // link time without requiring per-feature workarounds. See KT-86015.
+        val mainCinteropOutputs = (main as? AbstractKotlinNativeCompilation)?.cinteropOutputs
+        if (mainCinteropOutputs != null) {
+            auxiliary.compileDependencyFiles += mainCinteropOutputs
+            (auxiliary as? KotlinNativeCompilation)?.cinterops?.all { it.dependencyFiles += mainCinteropOutputs }
+        }
+
         target.project.configurations.named(auxiliary.legacyImplementationConfigurationName).configure { configuration ->
-            configuration.extendsFrom(target.project.configurations.findByName(main.legacyImplementationConfigurationName))
+            target.project.configurations.findByName(main.legacyImplementationConfigurationName)?.let { configuration.extendsFrom(it) }
         }
     }
 }
 
 internal object KotlinJvmCompilationAssociator : KotlinCompilationAssociator {
     override fun associate(target: KotlinTarget, auxiliary: InternalKotlinCompilation<*>, main: InternalKotlinCompilation<*>) {
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         val shouldSkip = when {
             /*
              * Main to Test association handled already by the `java` plugin

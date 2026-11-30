@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.plugin
 
+import com.gradle.develocity.agent.gradle.adapters.BuildScanAdapter
 import org.gradle.api.Project
 import org.gradle.api.flow.FlowAction
 import org.gradle.api.flow.FlowParameters
@@ -15,9 +16,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.ServiceReference
 import org.gradle.api.tasks.Input
-import org.jetbrains.kotlin.gradle.internal.report.BuildScanApi
 import org.jetbrains.kotlin.gradle.plugin.statistics.BuildFinishBuildService
-import org.jetbrains.kotlin.gradle.plugin.statistics.ConfigurationMetricParameterFlowActionBuildFusService
 import org.jetbrains.kotlin.gradle.plugin.statistics.FlowActionBuildFusService
 import org.jetbrains.kotlin.gradle.plugin.statistics.MetricContainer
 import org.jetbrains.kotlin.gradle.report.BuildMetricsService
@@ -46,15 +45,7 @@ internal abstract class StatisticsBuildFlowManager @Inject constructor(
         }
     }
 
-    fun subscribeForBuildResult() {
-        flowScope.always(
-            BuildFinishFlowAction::class.java
-        ) { spec ->
-            spec.parameters.buildFailed.set(flowProviders.buildWorkResult.map { it.failure.isPresent })
-        }
-    }
-
-    fun subscribeForBuildScan(buildScan: BuildScanApi) {
+    fun subscribeForBuildScan(buildScan: BuildScanAdapter) {
         flowScope.always(
             BuildScanFlowAction::class.java
         ) { spec ->
@@ -69,28 +60,11 @@ internal class BuildScanFlowAction : FlowAction<BuildScanFlowAction.Parameters> 
         val buildMetricService: Property<BuildMetricsService>
 
         @get:Input
-        val buildScan: Property<BuildScanApi>
+        val buildScan: Property<BuildScanAdapter>
     }
 
     override fun execute(parameters: Parameters) {
         parameters.buildMetricService.orNull?.addBuildScanReport(parameters.buildScan.orNull)
-    }
-}
-
-internal class BuildFinishFlowAction : FlowAction<BuildFinishFlowAction.Parameters> {
-    interface Parameters : FlowParameters {
-        @get:ServiceReference
-        val buildFusServiceProperty: Property<ConfigurationMetricParameterFlowActionBuildFusService>
-
-        @get:Input
-        val buildFailed: Property<Boolean>
-    }
-
-    override fun execute(parameters: Parameters) {
-        parameters.buildFusServiceProperty.orNull?.recordBuildFinished(
-            parameters.buildFailed.get(),
-            parameters.buildFusServiceProperty.orNull?.parameters?.configurationMetrics?.orNull ?: emptyList()
-        )
     }
 }
 

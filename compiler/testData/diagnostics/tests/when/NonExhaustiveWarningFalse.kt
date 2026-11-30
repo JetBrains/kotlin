@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 /*
  * KOTLIN DIAGNOSTICS SPEC TEST (NEGATIVE)
  *
@@ -15,12 +15,12 @@ enum class X { A, B, C, D }
 
 fun foo(arg: X): String {
     val res: String
-    <!DEBUG_INFO_IMPLICIT_EXHAUSTIVE!>when (arg) {
+    when (arg) {
         X.A -> res = "A"
         X.B -> res = "B"
         X.C -> res = "C"
         X.D -> res = "D"
-    }<!>
+    }
     return res
 }
 

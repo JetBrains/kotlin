@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: JFooWithUpperBound.java
 public interface JFooWithUpperBound<T extends IBase> {
     T foo();

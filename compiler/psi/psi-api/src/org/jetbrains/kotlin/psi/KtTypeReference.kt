@@ -7,10 +7,11 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.KtStubBasedElementTypes
+import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
 import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
+import org.jetbrains.kotlin.resolution.KtResolvable
 
 /**
  * Represents a type reference.
@@ -22,22 +23,69 @@ import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
  * //     ^____^
  * ```
  */
+@OptIn(KtImplementationDetail::class)
 class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeReference>>,
-    KtAnnotated, KtAnnotationsContainer {
+    KtAnnotated, KtAnnotationsContainer, KtResolvable {
 
+    @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
-    constructor(stub: KotlinPlaceHolderStub<KtTypeReference>) : super(stub, KtStubBasedElementTypes.TYPE_REFERENCE)
+    @KtImplementationDetail
+    constructor(stub: KotlinPlaceHolderStub<KtTypeReference>) : super(stub, KtNodeTypes.TYPE_REFERENCE)
 
     override fun <R, D> accept(visitor: KtVisitor<R, D>, data: D): R {
         return visitor.visitTypeReference(this, data)
     }
 
+    /**
+     * `true` if this reference is the underscore placeholder type `_` (used, for example, in partially specified generic type arguments
+     * where the rest is inferred).
+     */
     val isPlaceholder: Boolean
         get() = ((typeElement as? KtUserType)?.referenceExpression as? KtNameReferenceExpression)?.isPlaceholder == true
 
+    /**
+     * The actual type syntax this reference wraps (for example, a [KtUserType] or a [KtFunctionType]), stripped of leading annotations and
+     * modifiers, or `null` if it is absent in incomplete code.
+     */
     val typeElement: KtTypeElement?
         get() = KtStubbedPsiUtil.getStubOrPsiChild(this, KtTokenSets.TYPE_ELEMENT_TYPES, KtTypeElement.ARRAY_FACTORY)
+
+    /**
+     * The context parameter list of an incomplete function type, or `null` if there is none.
+     *
+     * In valid code, the context parameter list belongs to the [KtFunctionType] (see [KtFunctionType.getContextParameterList]). When no
+     * function type follows the list, the parser leaves the list directly under the type reference, and the [typeElement] (if any) is the
+     * type after the list. In a nullable type like `(context(Int))?`, the list is under the [KtNullableType] instead
+     * (see [KtNullableType.getDanglingContextParameterList]).
+     *
+     * ### Example:
+     *
+     * ```kotlin
+     * val x: context(Int) String
+     * //     ^__________^
+     * ```
+     */
+    val danglingContextParameterList: KtContextParameterList?
+        get() = getStubOrPsiChild(KtNodeTypes.CONTEXT_PARAMETER_LIST, KtContextParameterList::class.java)
+
+    /**
+     * The receiver of an incomplete function type, or `null` if there is none.
+     *
+     * In valid code, the receiver belongs to the [KtFunctionType] (see [KtFunctionType.getReceiver]). When no parameter list follows the
+     * dot after the receiver type, the parser leaves the receiver directly under the type reference. In a nullable type like
+     * `(context(Int) (String).)?`, the receiver is under the [KtNullableType] instead
+     * (see [KtNullableType.getDanglingFunctionTypeReceiver]).
+     *
+     * ### Example:
+     *
+     * ```kotlin
+     * val x: context(Int) (String).
+     * //                  ^______^
+     * ```
+     */
+    val danglingFunctionTypeReceiver: KtFunctionTypeReceiver?
+        get() = getStubOrPsiChild(KtNodeTypes.FUNCTION_TYPE_RECEIVER, KtFunctionTypeReceiver::class.java)
 
     override fun getAnnotations(): List<KtAnnotation> {
         return modifierList?.annotations.orEmpty()
@@ -47,10 +95,18 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
         return modifierList?.annotationEntries.orEmpty()
     }
 
+    /**
+     * Returns `true` if this type reference is wrapped in parentheses (as in `(Int) -> String` written as `((Int)) -> String`, or a
+     * parenthesized nullable function type).
+     */
     fun hasParentheses(): Boolean {
         return findChildByType<PsiElement>(KtTokens.LPAR) != null && findChildByType<PsiElement>(KtTokens.RPAR) != null
     }
 
+    /**
+     * Returns the short name to use as an implicit label for a receiver of this type (the simple name of the user type), or `null` if the
+     * type is not a user type.
+     */
     fun nameForReceiverLabel() = (typeElement as? KtUserType)?.referencedName
 
     /**
@@ -74,6 +130,7 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
         return getQualifiedName(qualifier) + "." + userType.referencedName
     }
 
+    @OptIn(KtExperimentalApi::class)
     private fun getTypeText(typeElement: KtTypeElement?, nameFunction: (KtUserType) -> String?): String? {
         return when (typeElement) {
             is KtUserType -> buildString {
@@ -112,10 +169,11 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
                 typeElement.getLeftTypeRef()?.typeElement,
                 nameFunction
             ) + " & " + getTypeText(typeElement.getRightTypeRef()?.typeElement, nameFunction)
+            is KtUnionType -> typeElement.types.joinToString(" | ") { getTypeText(it.typeElement, nameFunction) ?: "" }
             is KtNullableType -> {
                 val innerType = typeElement.innerType
                 buildString {
-                    val parenthesisRequired = innerType is KtFunctionType
+                    val parenthesisRequired = innerType is KtFunctionType || innerType is KtUnionType
                     if (parenthesisRequired) {
                         append("(")
                     }
@@ -130,5 +188,11 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
             null -> null
             else -> error("Unsupported type $typeElement")
         }
+    }
+
+    companion object {
+        /** A shared empty array, which can be reused to avoid unnecessary allocations. */
+        @JvmField
+        val EMPTY_ARRAY: Array<KtTypeReference> = emptyArray()
     }
 }

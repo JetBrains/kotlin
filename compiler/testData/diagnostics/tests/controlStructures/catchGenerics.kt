@@ -1,13 +1,12 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// JAVAC_EXPECTED_FILE
 // See KT-9816, KT-9742
 
 // Not allowed in Java
-class ZException<!GENERIC_THROWABLE_SUBCLASS!><T><!>(val p: T) : Exception()
+class ZException<<!GENERIC_THROWABLE_SUBCLASS!>T<!>>(val p: T) : Exception()
 
-class YException<!GENERIC_THROWABLE_SUBCLASS!><T><!>(val p: T): java.lang.RuntimeException()
+class YException<<!GENERIC_THROWABLE_SUBCLASS!>T<!>>(val p: T): java.lang.RuntimeException()
 
-class XException<!GENERIC_THROWABLE_SUBCLASS!><T><!>(val p: T): Throwable()
+class XException<<!GENERIC_THROWABLE_SUBCLASS!>T<!>>(val p: T): Throwable()
 
 fun bar() {
     try {

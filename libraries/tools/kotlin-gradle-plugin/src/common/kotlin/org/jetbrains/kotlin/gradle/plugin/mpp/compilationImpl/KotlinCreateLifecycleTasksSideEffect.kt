@@ -38,11 +38,10 @@ private fun DefaultTask.configureCompileAllTask(
     description = "Assembles outputs for compilation '${compilation.name}' of target '${compilation.target.name}'"
     inputs.files(Callable {
         // the task may not be registered at this point, reference it lazily
-        @Suppress("DEPRECATION_ERROR")
-        compilation.compileKotlinTaskProvider.map { it.outputs.files }
+        compilation.compileTaskProvider.map { it.outputs.files }
     })
 
-    @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION_ERROR")
     if (compilation is KotlinJvmCompilation && compilation.target.withJavaEnabled) {
         inputs.files({ compilation.compileJavaTaskProvider?.map { it.outputs.files } })
     }

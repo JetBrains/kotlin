@@ -1,6 +1,5 @@
 // WITH_STDLIB
 // WORKS_WHEN_VALUE_CLASS
-// LANGUAGE: +ValueClasses, +GenericInlineClassParameter
 
 fun <T: String> underlying(a: IC<T>): T = bar(a) {
     it.value

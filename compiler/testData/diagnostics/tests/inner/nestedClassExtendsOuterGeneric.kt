@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 open class Outer<T> {
     class Nested<U> : Outer<U>() {
         fun bar(): U = foo()

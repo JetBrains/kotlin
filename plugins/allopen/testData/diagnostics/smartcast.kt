@@ -1,3 +1,4 @@
+// RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-58049
 
@@ -19,6 +20,9 @@ class Test(
         println(<!SMARTCAST_IMPOSSIBLE!>publicProp<!>.length)
         println(<!SMARTCAST_IMPOSSIBLE!>protectedProp<!>.length)
         println(<!SMARTCAST_IMPOSSIBLE!>internalProp<!>.length)
-        println(<!DEBUG_INFO_SMARTCAST!>privateProp<!>.length)
+        println(privateProp.length)
     }
 }
+
+/* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, functionDeclaration, nullableType, primaryConstructor,
+propertyDeclaration, smartcast */

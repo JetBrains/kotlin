@@ -3,26 +3,35 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.components
 
 import org.jetbrains.kotlin.analysis.api.KaContextParameterApi
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
-import org.jetbrains.kotlin.analysis.api.KaK1Unsupported
+import org.jetbrains.kotlin.analysis.api.KaObsoleteComponentApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.name.ClassId
 
+@Deprecated(
+    message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
+    level = DeprecationLevel.WARNING,
+)
 @KaSessionComponentImplementationDetail
 @SubclassOptInRequired(KaSessionComponentImplementationDetail::class)
-public interface KaTypeRelationChecker : KaSessionComponent {
+public interface KaTypeRelationChecker : KaLifetimeOwner {
     /**
      * Returns whether this [KaType] is semantically equal to [other].
      *
      * Semantic equality stands in contrast to the structural equality implemented by [KaType.equals]. See [KaType] for a detailed
      * discussion about structural vs. semantic type equality.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.types.semanticallyEquals' from the context-parameter API instead.",
+        level = DeprecationLevel.WARNING,
+    )
     public fun KaType.semanticallyEquals(
         other: KaType,
         errorTypePolicy: KaSubtypingErrorTypePolicy = KaSubtypingErrorTypePolicy.STRICT,
@@ -31,6 +40,10 @@ public interface KaTypeRelationChecker : KaSessionComponent {
     /**
      * Returns whether this [KaType] is a subtype of [supertype]. The relation is non-strict, i.e. any type `t` is a subtype of itself.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.types.isSubtypeOf' from the context-parameter API instead.",
+        level = DeprecationLevel.WARNING,
+    )
     public fun KaType.isSubtypeOf(
         supertype: KaType,
         errorTypePolicy: KaSubtypingErrorTypePolicy = KaSubtypingErrorTypePolicy.STRICT,
@@ -60,6 +73,10 @@ public interface KaTypeRelationChecker : KaSessionComponent {
      *   right-hand side of [isSubtypeOf]. Hence, with a [LENIENT][KaSubtypingErrorTypePolicy.LENIENT] error type policy, [isSubtypeOf]
      *   is `true` for all unresolved class IDs.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.types.isSubtypeOf' from the context-parameter API instead.",
+        level = DeprecationLevel.WARNING,
+    )
     public fun KaType.isSubtypeOf(
         classId: ClassId,
         errorTypePolicy: KaSubtypingErrorTypePolicy = KaSubtypingErrorTypePolicy.STRICT,
@@ -83,25 +100,32 @@ public interface KaTypeRelationChecker : KaSessionComponent {
      * the expanded type, as other [isSubtypeOf] implementations also take expansion into account. If the type alias doesn't expand to a
      * [KaClassType][org.jetbrains.kotlin.analysis.api.types.KaClassType], [isSubtypeOf] is trivially `false`.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.types.isSubtypeOf' from the context-parameter API instead.",
+        level = DeprecationLevel.WARNING,
+    )
     public fun KaType.isSubtypeOf(
         symbol: KaClassLikeSymbol,
         errorTypePolicy: KaSubtypingErrorTypePolicy = KaSubtypingErrorTypePolicy.STRICT,
     ): Boolean
-
-
-    /**
-     * Returns whether the given [receiverType] can be used as an extension receiver for [this].
-     *
-     * If [this] is not an extension callable, the result is `false`.
-     */
-    @KaExperimentalApi
-    @KaK1Unsupported
-    public fun KaCallableSymbol.canBeCalledAsExtensionOn(receiverType: KaType): Boolean
 }
 
 /**
+ * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.types.KaSubtypingErrorTypePolicy] instead.**
+ *
  * [KaSubtypingErrorTypePolicy] determines the treatment of error types in type equality and subtyping checks.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.types.KaSubtypingErrorTypePolicy' instead.",
+    replaceWith = ReplaceWith(
+        expression = "KaSubtypingErrorTypePolicy",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.KaSubtypingErrorTypePolicy",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@KaObsoleteComponentApi
 public enum class KaSubtypingErrorTypePolicy {
     /**
      * Error types are not considered equal to or subtypes of any other type.
@@ -137,7 +161,14 @@ public enum class KaSubtypingErrorTypePolicy {
  * Semantic equality stands in contrast to the structural equality implemented by [KaType.equals]. See [KaType] for a detailed
  * discussion about structural vs. semantic type equality.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
+    replaceWith = ReplaceWith(
+        "this.semanticallyEquals(other, errorTypePolicy)",
+        "org.jetbrains.kotlin.analysis.api.types.semanticallyEquals",
+    ),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public fun KaType.semanticallyEquals(
@@ -155,7 +186,14 @@ public fun KaType.semanticallyEquals(
 /**
  * Returns whether this [KaType] is a subtype of [supertype]. The relation is non-strict, i.e. any type `t` is a subtype of itself.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
+    replaceWith = ReplaceWith(
+        "this.isSubtypeOf(supertype, errorTypePolicy)",
+        "org.jetbrains.kotlin.analysis.api.types.isSubtypeOf",
+    ),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public fun KaType.isSubtypeOf(
@@ -194,7 +232,14 @@ public fun KaType.isSubtypeOf(
  *   right-hand side of [isSubtypeOf]. Hence, with a [LENIENT][KaSubtypingErrorTypePolicy.LENIENT] error type policy, [isSubtypeOf]
  *   is `true` for all unresolved class IDs.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
+    replaceWith = ReplaceWith(
+        "this.isSubtypeOf(classId, errorTypePolicy)",
+        "org.jetbrains.kotlin.analysis.api.types.isSubtypeOf",
+    ),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public fun KaType.isSubtypeOf(
@@ -227,7 +272,14 @@ public fun KaType.isSubtypeOf(
  * the expanded type, as other [isSubtypeOf] implementations also take expansion into account. If the type alias doesn't expand to a
  * [KaClassType][org.jetbrains.kotlin.analysis.api.types.KaClassType], [isSubtypeOf] is trivially `false`.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
+    replaceWith = ReplaceWith(
+        "this.isSubtypeOf(symbol, errorTypePolicy)",
+        "org.jetbrains.kotlin.analysis.api.types.isSubtypeOf",
+    ),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public fun KaType.isSubtypeOf(
@@ -238,24 +290,6 @@ public fun KaType.isSubtypeOf(
         isSubtypeOf(
             symbol = symbol,
             errorTypePolicy = errorTypePolicy,
-        )
-    }
-}
-
-/**
- * Returns whether the given [receiverType] can be used as an extension receiver for [this].
- *
- * If [this] is not an extension callable, the result is `false`.
- */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaExperimentalApi
-@KaK1Unsupported
-@KaContextParameterApi
-context(session: KaSession)
-public fun KaCallableSymbol.canBeCalledAsExtensionOn(receiverType: KaType): Boolean {
-    return with(session) {
-        canBeCalledAsExtensionOn(
-            receiverType = receiverType,
         )
     }
 }

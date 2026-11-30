@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -190,8 +190,24 @@ internal class ControlFlowGraphCopier : ControlFlowGraphVisitor<CFGNode<*>, Unit
         return ClassExitNode(get(node.owner), node.fir, node.level)
     }
 
+    override fun visitStaticEnterNode(node: StaticEnterNode, data: Unit): CFGNode<*> {
+        return StaticEnterNode(get(node.owner), node.fir, node.level)
+    }
+
+    override fun visitStaticExitNode(node: StaticExitNode, data: Unit): CFGNode<*> {
+        return StaticExitNode(get(node.owner), node.fir, node.level)
+    }
+
     override fun visitLocalClassExitNode(node: LocalClassExitNode, data: Unit): CFGNode<*> {
         return LocalClassExitNode(get(node.owner), node.fir, node.level)
+    }
+
+    override fun visitEnumEntryEnterNode(node: EnumEntryEnterNode, data: Unit): CFGNode<*> {
+        return EnumEntryEnterNode(get(node.owner), node.fir, node.level)
+    }
+
+    override fun visitEnumEntryExitNode(node: EnumEntryExitNode, data: Unit): CFGNode<*> {
+        return EnumEntryExitNode(get(node.owner), node.fir, node.level)
     }
 
     override fun visitScriptEnterNode(node: ScriptEnterNode, data: Unit): CFGNode<*> {
@@ -208,14 +224,6 @@ internal class ControlFlowGraphCopier : ControlFlowGraphVisitor<CFGNode<*>, Unit
 
     override fun visitCodeFragmentExitNode(node: CodeFragmentExitNode, data: Unit): CFGNode<*> {
         return CodeFragmentExitNode(get(node.owner), node.fir, node.level)
-    }
-
-    override fun visitReplSnippetEnterNode(node: ReplSnippetEnterNode, data: Unit): CFGNode<*> {
-        return ReplSnippetEnterNode(get(node.owner), node.fir, node.level)
-    }
-
-    override fun visitReplSnippetExitNode(node: ReplSnippetExitNode, data: Unit): CFGNode<*> {
-        return ReplSnippetExitNode(get(node.owner), node.fir, node.level)
     }
 
     override fun visitPropertyInitializerEnterNode(node: PropertyInitializerEnterNode, data: Unit): CFGNode<*> {
@@ -473,7 +481,7 @@ internal class ControlFlowGraphCopier : ControlFlowGraphVisitor<CFGNode<*>, Unit
         return SmartCastExpressionExitNode(get(node.owner), node.fir, node.level)
     }
 
-    override fun visitFakeExpressionEnterNode(node: FakeExpressionEnterNode, data: Unit): CFGNode<*> {
-        return FakeExpressionEnterNode(get(node.owner), node.level)
+    override fun visitFakeExpressionEnterNode(node: FakeExpressionTerminalNode, data: Unit): CFGNode<*> {
+        return FakeExpressionTerminalNode(get(node.owner), node.level)
     }
 }

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 fun foo0() : String = "noarg"
 
 fun foo0(vararg t : Int) : String = "vararg"

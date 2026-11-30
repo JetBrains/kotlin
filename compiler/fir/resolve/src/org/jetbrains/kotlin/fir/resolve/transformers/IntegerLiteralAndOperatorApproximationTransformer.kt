@@ -6,15 +6,17 @@
 package org.jetbrains.kotlin.fir.resolve.transformers
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.fakeElement
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionAndScopeSessionHolder
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirIntegerLiteralOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirStatement
+import org.jetbrains.kotlin.fir.expressions.buildResolvedArgumentList
 import org.jetbrains.kotlin.fir.expressions.builder.buildFunctionCall
+import org.jetbrains.kotlin.fir.expressions.impl.FirResolvedArgumentList
 import org.jetbrains.kotlin.fir.references.FirResolvedErrorReference
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.builder.buildResolvedErrorReference
@@ -32,18 +34,14 @@ import org.jetbrains.kotlin.fir.types.impl.FirImplicitBuiltinTypeRef
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.ConstantValueKind
+import org.jetbrains.kotlin.util.OperatorNameConventions
 
 class IntegerLiteralAndOperatorApproximationTransformer(
     override val session: FirSession,
     override val scopeSession: ScopeSession
 ) : FirTransformer<ConeKotlinType?>(), SessionAndScopeSessionHolder {
-    companion object {
-        private val TO_LONG = Name.identifier("toLong")
-        private val TO_U_LONG = Name.identifier("toULong")
-    }
-
-    private val toLongSymbol by lazy { findConversionFunction(session.builtinTypes.intType, TO_LONG) }
-    private val toULongSymbol by lazy { findConversionFunction(session.builtinTypes.uIntType, TO_U_LONG) }
+    private val toLongSymbol by lazy { findConversionFunction(session.builtinTypes.intType, OperatorNameConventions.TO_LONG) }
+    private val toULongSymbol by lazy { findConversionFunction(session.builtinTypes.uIntType, OperatorNameConventions.TO_ULONG) }
 
     private fun findConversionFunction(receiverType: FirImplicitBuiltinTypeRef, name: Name): FirNamedFunctionSymbol {
         return receiverType.coneType.scope(
@@ -104,32 +102,49 @@ class IntegerLiteralAndOperatorApproximationTransformer(
             }
 
             call.replaceCalleeReference(newCalleeReference)
+
+            // The wrapped function has its own value parameters, so the arguments have to be mapped to the original ones.
+            call.replaceArgumentMappingWithOriginalParameters(wrappedFunctionSymbol, originalFunctionSymbol)
         }
 
         if (approximatedType.isInt || approximatedType.isUInt) return call
         val typeBeforeConversion = if (operatorType.isUnsigned) {
             session.builtinTypes.uIntType.coneType
         } else {
-            session.builtinTypes.intType.coneType
+            StandardTypes.Int
         }
         call.replaceConeTypeOrNull(typeBeforeConversion)
 
         return buildFunctionCall {
             val fakeSource = call.source?.fakeElement(KtFakeSourceElementKind.IntToLongConversion)
             source = fakeSource
-            coneTypeOrNull = session.builtinTypes.longType.coneType
+            coneTypeOrNull = StandardTypes.Long
             explicitReceiver = call
             dispatchReceiver = call
             this.calleeReference = buildResolvedNamedReference {
                 source = fakeSource
                 if (operatorType.isUnsigned) {
-                    name = TO_U_LONG
+                    name = OperatorNameConventions.TO_ULONG
                     resolvedSymbol = toULongSymbol
                 } else {
-                    name = TO_LONG
+                    name = OperatorNameConventions.TO_LONG
                     resolvedSymbol = toLongSymbol
                 }
             }
         }
+    }
+
+    private fun FirIntegerLiteralOperatorCall.replaceArgumentMappingWithOriginalParameters(
+        wrappedFunctionSymbol: FirNamedFunctionSymbol,
+        originalFunctionSymbol: FirNamedFunctionSymbol,
+    ) {
+        val argumentList = argumentList as? FirResolvedArgumentList ?: return
+        val wrappedParameters = wrappedFunctionSymbol.fir.valueParameters
+        val originalParameters = originalFunctionSymbol.fir.valueParameters
+        val mapping = argumentList.mapping.mapValuesTo(LinkedHashMap()) { [_, parameter] ->
+            originalParameters[wrappedParameters.indexOf(parameter)]
+        }
+
+        replaceArgumentList(buildResolvedArgumentList(argumentList.originalArgumentList, mapping))
     }
 }

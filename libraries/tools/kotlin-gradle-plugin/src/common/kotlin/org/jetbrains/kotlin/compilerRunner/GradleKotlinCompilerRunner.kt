@@ -11,20 +11,19 @@ import org.gradle.api.logging.Logger
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.bundling.AbstractArchiveTask
-import org.gradle.api.tasks.bundling.Zip
 import org.gradle.jvm.tasks.Jar
 import org.gradle.workers.WorkQueue
 import org.gradle.workers.WorkerExecutor
 import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.compilerRunner.btapi.BtaToolchain
 import org.jetbrains.kotlin.compilerRunner.btapi.BuildSessionService
 import org.jetbrains.kotlin.compilerRunner.btapi.GradleBuildToolsApiCompilerRunner
 import org.jetbrains.kotlin.daemon.client.CompileServiceSession
 import org.jetbrains.kotlin.daemon.common.CompilerId
 import org.jetbrains.kotlin.daemon.common.configureDaemonJVMOptions
 import org.jetbrains.kotlin.daemon.common.filterExtractProps
-import org.jetbrains.kotlin.gradle.dsl.KotlinJsProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtensionOrNull
@@ -35,6 +34,7 @@ import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.internal.BuildIdService
 import org.jetbrains.kotlin.gradle.plugin.internal.state.TaskLoggers
@@ -42,7 +42,9 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaTarget
 import org.jetbrains.kotlin.gradle.plugin.statistics.CompilerArgumentMetrics
 import org.jetbrains.kotlin.gradle.plugin.statistics.KotlinCompilerRefIndexMetrics
 import org.jetbrains.kotlin.gradle.tasks.*
-import org.jetbrains.kotlin.gradle.utils.*
+import org.jetbrains.kotlin.gradle.utils.IsolatedKotlinClasspathClassCastException
+import org.jetbrains.kotlin.gradle.utils.javaSourceSetsIfAvailable
+import org.jetbrains.kotlin.gradle.utils.newTmpFile
 import org.jetbrains.kotlin.incremental.IncrementalModuleEntry
 import org.jetbrains.kotlin.incremental.IncrementalModuleInfo
 import org.jetbrains.kotlin.statistics.metrics.StatisticsValuesConsumer
@@ -75,25 +77,25 @@ internal fun createGradleCompilerRunner(
     diagnosticsReporter: UsesKotlinToolingDiagnostics,
 ): GradleCompilerRunner {
     if (runViaBuildToolsApi) {
-        @Suppress("DEPRECATION")
-        if (compilerExecutionSettings.strategy != KotlinCompilerExecutionStrategy.OUT_OF_PROCESS) {
-            return GradleBuildToolsApiCompilerRunner(
-                taskProvider,
-                toolsJar,
-                compilerExecutionSettings,
-                buildMetricsReporter,
-                workerExecutor,
-                cachedClassLoadersService,
-                buildFinishedListenerService,
-                buildIdService,
-                buildSessionService,
-                fusMetricsConsumer
-            )
-        } else {
-            diagnosticsReporter.reportDiagnostic(KotlinToolingDiagnostics.UsingOutOfProcessDisablesBuildToolsApi())
-        }
+        return GradleBuildToolsApiCompilerRunner(
+            taskProvider,
+            toolsJar,
+            compilerExecutionSettings,
+            buildMetricsReporter,
+            workerExecutor,
+            cachedClassLoadersService,
+            buildFinishedListenerService,
+            buildIdService,
+            buildSessionService,
+            fusMetricsConsumer,
+        )
     } else if (compilerExecutionSettings.generateCompilerRefIndex) {
-        diagnosticsReporter.reportDiagnostic(KotlinToolingDiagnostics.GeneratingCompilerRefIndexWithoutBuildToolsApi())
+        diagnosticsReporter.reportDiagnostic(
+            KotlinToolingDiagnostics.GeneratingCompilerRefIndexWithoutBuildToolsApi(
+                taskProvider.projectName.get(),
+                taskProvider.projectPath.get(),
+            )
+        )
     }
     return GradleCompilerRunnerWithWorkers(
         taskProvider,
@@ -123,7 +125,7 @@ internal open class GradleCompilerRunner(
     internal val buildDirProvider = taskProvider.buildDir.get().asFile
     internal val projectDirProvider = taskProvider.projectDir.get()
     internal val sessionDirProvider = taskProvider.sessionsDir.get()
-    internal val projectNameProvider = taskProvider.projectName.get()
+    internal val rootProjectNameProvider = taskProvider.rootProjectName.get()
     internal val incrementalModuleInfoProvider = taskProvider.buildModulesInfo
     internal val errorsFiles = taskProvider.errorsFiles.get()
 
@@ -158,6 +160,18 @@ internal open class GradleCompilerRunner(
      * Compiler might be executed asynchronously. Do not do anything requiring end of compilation after this function is called.
      * @see [GradleKotlinCompilerWork]
      */
+    fun runWasmCompilerAsync(
+        args: KotlinWasmCompilerArguments,
+        environment: GradleCompilerEnvironment,
+        taskOutputsBackup: TaskOutputsBackup?,
+    ): WorkQueue? {
+        return runCompilerAsync(KotlinCompilerClass.WASM, args, environment, taskOutputsBackup)
+    }
+
+    /**
+     * Compiler might be executed asynchronously. Do not do anything requiring end of compilation after this function is called.
+     * @see [GradleKotlinCompilerWork]
+     */
     fun runMetadataCompilerAsync(
         args: K2MetadataCompilerArguments,
         environment: GradleCompilerEnvironment,
@@ -178,10 +192,17 @@ internal open class GradleCompilerRunner(
             )
             compilerArgs.version = false
         }
-        val argsArray = ArgumentUtils.convertArgumentsToStringList(compilerArgs).toTypedArray()
+        // adds -- to separate free args from other args to survive KGP's parsing back until reaching BTA
+        val argsArray = compilerArgs.toArgumentStrings(false, addFreeArgsDelimiter = this is GradleBuildToolsApiCompilerRunner).toTypedArray()
 
         fusMetricsConsumer.orNull?.let { metricsConsumer ->
-            CompilerArgumentMetrics.collectMetrics(compilerArgs, argsArray, metricsConsumer)
+            CompilerArgumentMetrics.collectMetrics(
+                compilerArgs,
+                // -- delimeter is needed for BTA, but not needed for arguments reparsing
+                compilerArgs.toArgumentStrings(addFreeArgsDelimiter = false).toTypedArray(),
+                loggerProvider,
+                metricsConsumer,
+            )
             KotlinCompilerRefIndexMetrics.collectMetrics(compilerExecutionSettings.generateCompilerRefIndex, metricsConsumer)
         }
 
@@ -192,7 +213,7 @@ internal open class GradleCompilerRunner(
                 loggerProvider,
                 projectDirProvider,
                 buildDirProvider,
-                projectNameProvider,
+                rootProjectNameProvider,
                 sessionDirProvider
             ),
             compilerFullClasspath = environment.compilerFullClasspath(jdkToolsJar),
@@ -204,6 +225,7 @@ internal open class GradleCompilerRunner(
             outputFiles = environment.outputFiles.toList(),
             taskPath = pathProvider,
             reportingSettings = environment.reportingSettings,
+            icEventReport = environment.icEventReport,
             kotlinScriptExtensions = environment.kotlinScriptExtensions,
             allWarningsAsErrors = compilerArgs.allWarningsAsErrors,
             compilerExecutionSettings = compilerExecutionSettings,
@@ -212,21 +234,41 @@ internal open class GradleCompilerRunner(
             //no need to log warnings in MessageCollector hear it will be logged by compiler
             kotlinLanguageVersion = compilerArgs.languageVersion?.let { v -> KotlinVersion.fromVersion(v) } ?: KotlinVersion.DEFAULT,
             compilerArgumentsLogLevel = environment.compilerArgumentsLogLevel,
+            btaToolchain = toBtaToolchain(compilerClassName, compilerArgs),
         )
         TaskLoggers.put(pathProvider, loggerProvider)
         return runCompilerAsync(
             workArgs,
-            taskOutputsBackup
+            taskOutputsBackup,
+            diagnostics = environment,
         )
+    }
+
+    private fun toBtaToolchain(
+        compilerClassName: String,
+        compilerArgs: CommonCompilerArguments,
+    ): BtaToolchain? = when (compilerClassName) {
+        KotlinCompilerClass.JVM -> BtaToolchain.JVM
+        KotlinCompilerClass.JS -> {
+            if ((compilerArgs as K2JSCompilerArguments).includes == null) BtaToolchain.JS_COMPILATION
+            else BtaToolchain.JS_LINKING
+        }
+        KotlinCompilerClass.WASM -> {
+            if ((compilerArgs as KotlinWasmCompilerArguments).includes == null) BtaToolchain.WASM_COMPILATION
+            else BtaToolchain.WASM_LINKING
+        }
+        KotlinCompilerClass.METADATA -> BtaToolchain.METADATA
+        else -> null
     }
 
     protected open fun runCompilerAsync(
         workArgs: GradleKotlinCompilerWorkArguments,
         taskOutputsBackup: TaskOutputsBackup?,
+        diagnostics: UsesKotlinToolingDiagnosticsParameters,
     ): WorkQueue? {
         try {
             buildMetrics.addTimeMetric(CALL_WORKER)
-            val kotlinCompilerRunnable = GradleKotlinCompilerWork(workArgs)
+            val kotlinCompilerRunnable = GradleKotlinCompilerWork(workArgs, diagnostics)
             kotlinCompilerRunnable.run()
         } catch (e: FailedCompilationException) {
             // Restore outputs only for CompilationErrorException or OOMErrorException (see GradleKotlinCompilerWorkAction.execute)
@@ -278,6 +320,7 @@ internal open class GradleCompilerRunner(
         @Volatile
         private var cachedModulesInfo: IncrementalModuleInfo? = null
 
+        // Note: this function is not compatible with Isolated Projects KT-80262
         @Synchronized
         internal fun buildModulesInfo(gradle: Gradle): IncrementalModuleInfo {
             if (cachedGradle.get() === gradle && cachedModulesInfo != null) return cachedModulesInfo!!
@@ -286,7 +329,6 @@ internal open class GradleCompilerRunner(
             val nameToModules = HashMap<String, HashSet<IncrementalModuleEntry>>()
             val jarToClassListFile = HashMap<File, File>()
             val jarToModule = HashMap<File, IncrementalModuleEntry>()
-            val jarToAbiSnapshot = HashMap<File, File>()
 
             val multiplatformProjectTasks = mutableMapOf<Project, MutableSet<String>>()
 
@@ -317,17 +359,13 @@ internal open class GradleCompilerRunner(
                         task.taskModuleName,
                         project.layout.buildDirectory.get().asFile,
                         task.buildHistoryFile.get().asFile,
-                        task.abiSnapshotFile.get().asFile
                     )
                     dirToModule[task.destinationDirectory.get().asFile] = module
                     task.javaOutputDir.orNull?.asFile?.let { dirToModule[it] = module }
                     nameToModules.getOrPut(module.name) { HashSet() }.add(module)
 
                     if (task is Kotlin2JsCompile) {
-                        (jarForJavaSourceSet(project, task.sourceSetName.get()) ?: jarForSingleTargetJs(
-                            project,
-                            task.sourceSetName.get()
-                        ))?.let {
+                        (jarForJavaSourceSet(project, task.sourceSetName.get()))?.let {
                             jarToModule[it] = module
                         }
                     }
@@ -350,7 +388,6 @@ internal open class GradleCompilerRunner(
                             kotlinTask.taskModuleName,
                             project.layout.buildDirectory.get().asFile,
                             kotlinTask.buildHistoryFile.get().asFile,
-                            kotlinTask.abiSnapshotFile.get().asFile
                         )
                         val jarTask = project.tasks.findByName(target.artifactsTaskName) as? AbstractArchiveTask ?: continue
                         jarToModule[jarTask.archiveFile.get().asFile.normalize().absoluteFile] = module
@@ -358,9 +395,6 @@ internal open class GradleCompilerRunner(
                             val jar = project.tasks.getByName(target.artifactsTaskName) as Jar
                             jarToClassListFile[jar.archiveFile.get().asFile.normalize().absoluteFile] =
                                 target.defaultArtifactClassesListFile.get()
-                            //configure abiSnapshot mapping for jars
-                            jarToAbiSnapshot[jar.archiveFile.get().asFile.normalize().absoluteFile] =
-                                target.buildDir.get().file(kotlinTask.abiSnapshotRelativePath).get().asFile
                         }
 
                     }
@@ -373,7 +407,6 @@ internal open class GradleCompilerRunner(
                 nameToModules = nameToModules,
                 jarToClassListFile = jarToClassListFile,
                 jarToModule = jarToModule,
-                jarToAbiSnapshot = jarToAbiSnapshot
             ).also {
                 cachedGradle = WeakReference(gradle)
                 cachedModulesInfo = it
@@ -384,7 +417,10 @@ internal open class GradleCompilerRunner(
             get() = when (this) {
                 is KotlinCompile -> compilerOptions.moduleName.get()
                 is Kotlin2JsCompile -> compilerOptions.moduleName.get()
-                is KotlinCompileCommon -> moduleName.get()
+                is KotlinCompileCommon -> {
+                    @Suppress("DEPRECATION")
+                    moduleName.get()
+                }
                 else -> throw IllegalStateException("Unknown AbstractKotlinCompile task instance: ${this::class.qualifiedName}")
             }
 
@@ -396,17 +432,6 @@ internal open class GradleCompilerRunner(
             val sourceSet = sourceSets.findByName(sourceSetName) ?: return null
 
             val jarTask = project.tasks.findByName(sourceSet.jarTaskName) as? Jar
-            return jarTask?.archiveFile?.get()?.asFile
-        }
-
-        private fun jarForSingleTargetJs(
-            project: Project,
-            sourceSetName: String,
-        ): File? {
-            if (sourceSetName != KotlinCompilation.MAIN_COMPILATION_NAME) return null
-            val jarTaskName = project.extensions.findByType<KotlinJsProjectExtension>()?.js()?.artifactsTaskName
-
-            val jarTask = jarTaskName?.let { project.tasks.findByName(jarTaskName) } as? Zip
             return jarTask?.archiveFile?.get()?.asFile
         }
 

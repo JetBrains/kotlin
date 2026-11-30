@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
 /*
  * KOTLIN DIAGNOSTICS SPEC TEST (POSITIVE)
@@ -17,8 +17,8 @@ class DTO {
 
 fun foo(intDTO: DTO?, p: KProperty1<*, Int>) {
     if (intDTO != null) {
-        <!DEBUG_INFO_SMARTCAST!>intDTO<!>[DTO::q]
-        <!DEBUG_INFO_SMARTCAST!>intDTO<!>.q
+        intDTO[DTO::q]
+        intDTO.q
     }
 }
 

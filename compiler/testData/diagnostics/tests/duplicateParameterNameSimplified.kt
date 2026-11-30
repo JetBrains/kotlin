@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-65584
 
 fun <T> giveItName(it: T, block: (myName: T) -> Unit) = block(it)

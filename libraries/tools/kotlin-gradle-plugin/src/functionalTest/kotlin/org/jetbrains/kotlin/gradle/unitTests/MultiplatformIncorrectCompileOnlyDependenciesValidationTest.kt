@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName")
-
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.Project
@@ -31,13 +29,13 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
 
                 linuxX64()
                 mingwX64()
-                @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
-                macosX64()
 
                 js { browser() }
 
                 wasmJs { browser() }
-                wasmWasi { nodejs() }
+                wasmWasi {
+                    wasmtime()
+                }
             }
 
             configure()
@@ -51,7 +49,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
         val project = setupKmpProject {}
 
         project.runLifecycleAwareTest {
-            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this)
+            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path)
 
             diagnostics.assertNoDiagnostics(IncorrectCompileOnlyDependencyWarning)
         }
@@ -77,7 +75,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
         }
 
         project.runLifecycleAwareTest {
-            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this)
+            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path)
 
             diagnostics.assertNoDiagnostics(IncorrectCompileOnlyDependencyWarning)
         }
@@ -99,7 +97,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
 
         project.runLifecycleAwareTest {
             val diagnostics = project.kotlinToolingDiagnosticsCollector
-                .getDiagnosticsForProject(project)
+                .getDiagnosticsForProject(project.path)
 
             val actualWarning = diagnostics.assertContainsSingleDiagnostic(IncorrectCompileOnlyDependencyWarning)
 
@@ -118,7 +116,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
                 actual = actualWarning.message,
             )
             assertContains(
-                expected = "(source sets: jsMain, linuxX64Main, macosX64Main, mingwX64Main, wasmJsMain, wasmWasiMain)",
+                expected = "(source sets: jsMain, linuxX64Main, mingwX64Main, wasmJsMain, wasmWasiMain)",
                 actual = actualWarning.message,
             )
         }
@@ -140,7 +138,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
         }
 
         project.runLifecycleAwareTest {
-            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this)
+            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path)
 
             diagnostics.assertNoDiagnostics(IncorrectCompileOnlyDependencyWarning)
         }
@@ -172,12 +170,12 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
 
         project.runLifecycleAwareTest {
             val diagnostics = project.kotlinToolingDiagnosticsCollector
-                .getDiagnosticsForProject(project)
+                .getDiagnosticsForProject(project.path)
 
             val actualWarning = diagnostics.assertContainsSingleDiagnostic(IncorrectCompileOnlyDependencyWarning)
 
             assertContains(
-                expected = "- org.jetbrains.kotlinx:atomicfu:latest.release (source sets: jsMain, linuxX64Main, macosX64Main, mingwX64Main, wasmJsMain, wasmWasiMain)",
+                expected = "- org.jetbrains.kotlinx:atomicfu:latest.release (source sets: jsMain, linuxX64Main, mingwX64Main, wasmJsMain, wasmWasiMain)",
                 actual = actualWarning.message,
             )
             assertContains(
@@ -185,7 +183,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
                 actual = actualWarning.message,
             )
             assertContains(
-                expected = "- org.jetbrains.kotlinx:kotlinx-serialization-json:latest.release (source sets: linuxX64Main, macosX64Main, mingwX64Main)",
+                expected = "- org.jetbrains.kotlinx:kotlinx-serialization-json:latest.release (source sets: linuxX64Main, mingwX64Main)",
                 actual = actualWarning.message,
             )
         }
@@ -207,7 +205,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
         }
 
         project.runLifecycleAwareTest {
-            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this)
+            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path)
             diagnostics.assertNoDiagnostics(IncorrectCompileOnlyDependencyWarning)
         }
     }
@@ -241,7 +239,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
         }
 
         project.runLifecycleAwareTest {
-            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this)
+            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path)
             diagnostics.assertNoDiagnostics(IncorrectCompileOnlyDependencyWarning)
         }
 
@@ -266,7 +264,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
         }
 
         project.runLifecycleAwareTest {
-            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this)
+            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path)
             diagnostics.assertNoDiagnostics(IncorrectCompileOnlyDependencyWarning)
         }
     }
@@ -290,7 +288,7 @@ class MultiplatformIncorrectCompileOnlyDependenciesValidationTest {
         }
 
         project.runLifecycleAwareTest {
-            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this)
+            val diagnostics = kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path)
             diagnostics.assertNoDiagnostics(IncorrectCompileOnlyDependencyWarning)
 
             val deprecatedPropertyWarning = diagnostics.filter { it.id == KotlinToolingDiagnostics.DeprecatedWarningGradleProperties.id }

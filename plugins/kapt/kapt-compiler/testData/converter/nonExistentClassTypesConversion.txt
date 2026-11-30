@@ -79,13 +79,15 @@ import kotlin.reflect.KClass;
  *
  *   public typealias Nested1 = error/NonExistentClass (* = error/NonExistentClass *)
  *
- *   public typealias Nested2 = Nested1^ (* = error/NonExistentClass *)
+ *   public typealias Nested2 = Nested1^ (* = error/NonExistentClass (* = Nested1^ *) *)
+ *
+ *   public typealias Two<T#0 (* X *), T#1 (* Y *)> = error/NonExistentClass (* = error/NonExistentClass *)
  *
  *   // module name: main
  * }
  */
 @kotlin.Metadata()
-@kotlin.Suppress(names = {"UNRESOLVED_REFERENCE", "ANNOTATION_ARGUMENT_MUST_BE_CONST", "NON_CONST_VAL_USED_IN_CONSTANT_EXPRESSION", "UNSUPPORTED_FEATURE"})
+@kotlin.Suppress(names = {"UNRESOLVED_REFERENCE", "ANNOTATION_ARGUMENT_MUST_BE_CONST", "NON_CONST_VAL_USED_IN_CONSTANT_EXPRESSION", "UNSUPPORTED_FEATURE", "WRONG_NUMBER_OF_TYPE_ARGUMENTS"})
 public final class NonExistentClassTypesConversionKt {
 }
 
@@ -95,8 +97,9 @@ public final class NonExistentClassTypesConversionKt {
 import java.util.Calendar;
 import kotlin.reflect.KClass;
 
-@Anno(a = Blah.class, b = {NoFoo1.class, NoBar1.class}, c = {NoFoo2.class, kotlin.String.class}, d = {kotlin.Boolean.class, NoBar3.class})
+@Anno(a = Blah.class, b = {NoFoo1.class, NoBar1.class}, c = {NoFoo2.class, java.lang.String.class}, d = {boolean.class, NoBar3.class})
 /**
+ * @Anno(b = [], c = [kotlin/String::class], d = [kotlin/Boolean::class])
  * public final class Test<T#0 (* G *)> : kotlin/Any {
  *
  *   // signature: <init>()V
@@ -116,6 +119,12 @@ import kotlin.reflect.KClass;
  *
  *   // signature: f5(LMyType;)Ljava/lang/Class;
  *   public final fun <T#1 (* T *)> MyType<T#1>.f5(): java/lang/Class<kotlin/Enum<*>>?
+ *
+ *   // signature: f6()Ljava/util/List;
+ *   public final fun f6(): kotlin/collections/List<error/NonExistentClass>
+ *
+ *   // signature: wrongArityAlias(Lerror/NonExistentClass;)Lerror/NonExistentClass;
+ *   public final fun wrongArityAlias(p: error/NonExistentClass): error/NonExistentClass
  *
  *   // field: a:Lerror/NonExistentClass;
  *   // getter: getA()Lerror/NonExistentClass;
@@ -137,35 +146,35 @@ import kotlin.reflect.KClass;
  *   // field: coocoo:Lerror/NonExistentClass;
  *   // getter: getCoocoo()Lerror/NonExistentClass;
  *   // setter: setCoocoo(Lerror/NonExistentClass;)V
- *   public final lateinit var coocoo: error/NonExistentClass
+ *   public final lateinit var coocoo: error/NonExistentClass (* = Coocoo^ *)
  *     public final get
  *     public final set
  *
  *   // field: coocoo2:Lerror/NonExistentClass;
  *   // getter: getCoocoo2()Lerror/NonExistentClass;
  *   // setter: setCoocoo2(Lerror/NonExistentClass;)V
- *   public final lateinit var coocoo2: error/NonExistentClass
+ *   public final lateinit var coocoo2: error/NonExistentClass (* = Coocoo2^<kotlin/String> *)
  *     public final get
  *     public final set
  *
  *   // field: coocoo21:Lerror/NonExistentClass;
  *   // getter: getCoocoo21()Lerror/NonExistentClass;
  *   // setter: setCoocoo21(Lerror/NonExistentClass;)V
- *   public final lateinit var coocoo21: error/NonExistentClass
+ *   public final lateinit var coocoo21: error/NonExistentClass (* = Coocoo2^<error/NonExistentClass (* = Coocoo^ *)> *)
  *     public final get
  *     public final set
  *
  *   // field: coocoo3:Lerror/NonExistentClass;
  *   // getter: getCoocoo3()Lerror/NonExistentClass;
  *   // setter: setCoocoo3(Lerror/NonExistentClass;)V
- *   public final lateinit var coocoo3: error/NonExistentClass
+ *   public final lateinit var coocoo3: error/NonExistentClass (* = Coocoo3^<kotlin/String> *)
  *     public final get
  *     public final set
  *
  *   // field: coocoo31:Lerror/NonExistentClass;
  *   // getter: getCoocoo31()Lerror/NonExistentClass;
  *   // setter: setCoocoo31(Lerror/NonExistentClass;)V
- *   public final lateinit var coocoo31: error/NonExistentClass
+ *   public final lateinit var coocoo31: error/NonExistentClass (* = Coocoo3^<error/NonExistentClass (* = Coocoo2^<error/NonExistentClass (* = Coocoo^ *)> *)> *)
  *     public final get
  *     public final set
  *
@@ -243,7 +252,7 @@ import kotlin.reflect.KClass;
  *   // field: nested:Lerror/NonExistentClass;
  *   // getter: getNested()Lerror/NonExistentClass;
  *   // setter: setNested(Lerror/NonExistentClass;)V
- *   public final lateinit var nested: error/NonExistentClass
+ *   public final lateinit var nested: error/NonExistentClass (* = Nested2^ *)
  *     public final get
  *     public final set
  *
@@ -268,43 +277,28 @@ import kotlin.reflect.KClass;
  *     public final get
  *     public final set
  *
+ *   // field: q:Ljava/util/List;
+ *   // getter: getQ()Ljava/util/List;
+ *   public final val q: kotlin/collections/List<error/NonExistentClass>
+ *     public final get
+ *
+ *   // field: wrongArityAlias:Lerror/NonExistentClass;
+ *   // getter: getWrongArityAlias()Lerror/NonExistentClass;
+ *   // setter: setWrongArityAlias(Lerror/NonExistentClass;)V
+ *   public final lateinit var wrongArityAlias: error/NonExistentClass
+ *     public final get
+ *     public final set
+ *
  *   // module name: main
  * }
  */
 @kotlin.Metadata()
 public final class Test<G extends java.lang.Object> {
-    public ABC a;
-    @org.jetbrains.annotations.Nullable()
-    private final ABC b = null;
-    @org.jetbrains.annotations.Nullable()
-    private final java.util.List<ABC> c = null;
-    @org.jetbrains.annotations.Nullable()
-    private final java.util.List<java.util.Map<BCD, ABC<java.util.List<BCD>>>> d = null;
-    public java.util.List<java.util.Map<? extends ABC, BCD>> e;
-    public ABC<?> f;
-    public java.util.List<?> g;
-    public ABC<java.lang.Integer, java.lang.String> h;
-    public Function2<ABC, java.util.List<BCD>, CDE> i;
-    public Function0<CDE> j;
-    public Function2<ABC, java.util.List<BCD>, CDE> k;
-    public ABC.BCD.EFG l;
-    public ABC coocoo;
-    public ABC<java.lang.String> coocoo2;
-    public ABC<ABC> coocoo21;
-    public ABC<java.lang.String, java.lang.String> coocoo3;
-    public ABC<java.lang.String, ABC<ABC>> coocoo31;
-    public ABC nested;
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.Object m = null;
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String n = "";
-    public java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<error.NonExistentClass>>>>>>>>>> o11;
-    public java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<ABC>>>>>>>>> o10;
-    public java.util.Calendar.Builder p;
 
     public Test() {
         super();
     }
+    public ABC a;
 
     @org.jetbrains.annotations.NotNull()
     public final ABC getA() {
@@ -314,21 +308,28 @@ public final class Test<G extends java.lang.Object> {
     public final void setA(@org.jetbrains.annotations.NotNull()
     ABC p0) {
     }
+    @org.jetbrains.annotations.Nullable()
+    private final ABC b = null;
 
     @org.jetbrains.annotations.Nullable()
     public final ABC getB() {
         return null;
     }
+    @org.jetbrains.annotations.Nullable()
+    private final java.util.List<ABC> c = null;
 
     @org.jetbrains.annotations.Nullable()
     public final java.util.List<ABC> getC() {
         return null;
     }
+    @org.jetbrains.annotations.Nullable()
+    private final java.util.List<java.util.Map<BCD, ABC<java.util.List<BCD>>>> d = null;
 
     @org.jetbrains.annotations.Nullable()
     public final java.util.List<java.util.Map<BCD, ABC<java.util.List<BCD>>>> getD() {
         return null;
     }
+    public java.util.List<? extends java.util.Map<? extends ABC, BCD>> e;
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.util.Map<? extends ABC, BCD>> getE() {
@@ -336,8 +337,9 @@ public final class Test<G extends java.lang.Object> {
     }
 
     public final void setE(@org.jetbrains.annotations.NotNull()
-    java.util.List<? extends java.util.Map<? extends ABC, ? extends BCD>> p0) {
+    java.util.List<? extends java.util.Map<? extends ABC, BCD>> p0) {
     }
+    public ABC<?> f;
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<?> getF() {
@@ -347,6 +349,7 @@ public final class Test<G extends java.lang.Object> {
     public final void setF(@org.jetbrains.annotations.NotNull()
     ABC<?> p0) {
     }
+    public java.util.List<?> g;
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<?> getG() {
@@ -361,46 +364,52 @@ public final class Test<G extends java.lang.Object> {
     public final ABC<java.lang.Integer, java.lang.String> getH() {
         return null;
     }
+    public ABC<java.lang.Integer, java.lang.String> h;
 
     public final void setH(@org.jetbrains.annotations.NotNull()
     ABC<java.lang.Integer, java.lang.String> p0) {
     }
 
     @org.jetbrains.annotations.NotNull()
-    public final Function2<ABC, java.util.List<BCD>, CDE> getI() {
+    public final kotlin.jvm.functions.Function2<ABC, java.util.List<BCD>, CDE> getI() {
         return null;
     }
+    public kotlin.jvm.functions.Function2<ABC, ? super java.util.List<BCD>, CDE> i;
 
     public final void setI(@org.jetbrains.annotations.NotNull()
-    Function2<ABC, java.util.List<? extends BCD>, CDE> p0) {
+    kotlin.jvm.functions.Function2<ABC, ? super java.util.List<BCD>, CDE> p0) {
     }
 
     @org.jetbrains.annotations.NotNull()
-    public final Function0<CDE> getJ() {
+    public final kotlin.jvm.functions.Function0<CDE> getJ() {
         return null;
     }
+    public kotlin.jvm.functions.Function0<CDE> j;
 
     public final void setJ(@org.jetbrains.annotations.NotNull()
-    Function0<CDE> p0) {
+    kotlin.jvm.functions.Function0<CDE> p0) {
     }
 
     @org.jetbrains.annotations.NotNull()
-    public final Function2<ABC, java.util.List<BCD>, CDE> getK() {
+    public final kotlin.jvm.functions.Function2<ABC, java.util.List<BCD>, CDE> getK() {
         return null;
     }
+    public kotlin.jvm.functions.Function2<ABC, ? super java.util.List<BCD>, CDE> k;
 
     public final void setK(@org.jetbrains.annotations.NotNull()
-    Function2<ABC, java.util.List<? extends BCD>, CDE> p0) {
+    kotlin.jvm.functions.Function2<ABC, ? super java.util.List<BCD>, CDE> p0) {
     }
 
     @org.jetbrains.annotations.NotNull()
     public final ABC.BCD.EFG getL() {
         return null;
     }
+    public ABC.BCD.EFG l;
 
     public final void setL(@org.jetbrains.annotations.NotNull()
     ABC.BCD.EFG p0) {
     }
+    public ABC coocoo;
 
     @org.jetbrains.annotations.NotNull()
     public final ABC getCoocoo() {
@@ -410,6 +419,7 @@ public final class Test<G extends java.lang.Object> {
     public final void setCoocoo(@org.jetbrains.annotations.NotNull()
     ABC p0) {
     }
+    public ABC<java.lang.String> coocoo2;
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<java.lang.String> getCoocoo2() {
@@ -419,6 +429,7 @@ public final class Test<G extends java.lang.Object> {
     public final void setCoocoo2(@org.jetbrains.annotations.NotNull()
     ABC<java.lang.String> p0) {
     }
+    public ABC<ABC> coocoo21;
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<ABC> getCoocoo21() {
@@ -428,6 +439,7 @@ public final class Test<G extends java.lang.Object> {
     public final void setCoocoo21(@org.jetbrains.annotations.NotNull()
     ABC<ABC> p0) {
     }
+    public ABC<java.lang.String, java.lang.String> coocoo3;
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<java.lang.String, java.lang.String> getCoocoo3() {
@@ -437,6 +449,7 @@ public final class Test<G extends java.lang.Object> {
     public final void setCoocoo3(@org.jetbrains.annotations.NotNull()
     ABC<java.lang.String, java.lang.String> p0) {
     }
+    public ABC<java.lang.String, ABC<ABC>> coocoo31;
 
     @org.jetbrains.annotations.NotNull()
     public final ABC<java.lang.String, ABC<ABC>> getCoocoo31() {
@@ -451,25 +464,54 @@ public final class Test<G extends java.lang.Object> {
     public final ABC getNested() {
         return null;
     }
+    public ABC nested;
 
     public final void setNested(@org.jetbrains.annotations.NotNull()
     ABC p0) {
     }
 
     @org.jetbrains.annotations.NotNull()
-    public final java.lang.Object getM() {
+    public final Two getWrongArityAlias() {
         return null;
     }
+
+    public final void setWrongArityAlias(@org.jetbrains.annotations.NotNull()
+    Two p0) {
+    }
+    public Two wrongArityAlias;
+
+    @org.jetbrains.annotations.NotNull()
+    public final Two wrongArityAlias(@org.jetbrains.annotations.NotNull()
+    Two p) {
+        return null;
+    }
+
+    @org.jetbrains.annotations.NotNull()
+    public final error.NonExistentClass getM() {
+        return null;
+    }
+    @org.jetbrains.annotations.NotNull()
+    private final error.NonExistentClass m = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getN() {
         return null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String n = "";
+
+    @org.jetbrains.annotations.NotNull()
+    public final java.util.List<error.NonExistentClass> getQ() {
+        return null;
+    }
+    @org.jetbrains.annotations.NotNull()
+    private final java.util.List<error.NonExistentClass> q = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<error.NonExistentClass>>>>>>>>>> getO11() {
         return null;
     }
+    public java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<error.NonExistentClass>>>>>>>>>> o11;
 
     public final void setO11(@org.jetbrains.annotations.NotNull()
     java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<error.NonExistentClass>>>>>>>>>> p0) {
@@ -479,15 +521,17 @@ public final class Test<G extends java.lang.Object> {
     public final java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<java.util.List<ABC>>>>>>>>> getO10() {
         return null;
     }
+    public java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<ABC>>>>>>>>> o10;
 
     public final void setO10(@org.jetbrains.annotations.NotNull()
-    java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends ABC>>>>>>>>> p0) {
+    java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<? extends java.util.List<ABC>>>>>>>>> p0) {
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.Calendar.Builder getP() {
         return null;
     }
+    public java.util.Calendar.Builder p;
 
     public final void setP(@org.jetbrains.annotations.NotNull()
     java.util.Calendar.Builder p0) {
@@ -500,7 +544,7 @@ public final class Test<G extends java.lang.Object> {
     }
 
     public final <T extends java.lang.Object>void f2(@org.jetbrains.annotations.NotNull()
-    ABC<java.lang.String, java.lang.Integer, Function0<BCD>> a) {
+    ABC<java.lang.String, java.lang.Integer, kotlin.jvm.functions.Function0<BCD>> a) {
     }
 
     public final <T extends java.lang.Object>long f3(@org.jetbrains.annotations.NotNull()
@@ -509,7 +553,12 @@ public final class Test<G extends java.lang.Object> {
     }
 
     @org.jetbrains.annotations.NotNull()
-    public final java.lang.Object f4() {
+    public final error.NonExistentClass f4() {
+        return null;
+    }
+
+    @org.jetbrains.annotations.NotNull()
+    public final java.util.List<error.NonExistentClass> f6() {
         return null;
     }
 
@@ -518,6 +567,42 @@ public final class Test<G extends java.lang.Object> {
     MyType<T> $this$f5) {
         return null;
     }
+}
+
+////////////////////
+
+
+import java.util.Calendar;
+import kotlin.reflect.KClass;
+
+/**
+ * public final class VarargClass : kotlin/Any {
+ *
+ *   // signature: <init>([Lerror/NonExistentClass;)V
+ *   public constructor(vararg vc: error/NonExistentClass (* kotlin/Array<out error/NonExistentClass> *))
+ *
+ *   // field: vc:[Lerror/NonExistentClass;
+ *   // getter: getVc()[Lerror/NonExistentClass;
+ *   public final val vc: kotlin/Array<out error/NonExistentClass>
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class VarargClass {
+
+    public VarargClass(@org.jetbrains.annotations.NotNull()
+    Unresolved... vc) {
+        super();
+    }
+
+    @org.jetbrains.annotations.NotNull()
+    public final Unresolved[] getVc() {
+        return null;
+    }
+    @org.jetbrains.annotations.NotNull()
+    private final Unresolved[] vc = null;
 }
 
 ////////////////////

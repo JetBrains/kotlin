@@ -1,9 +1,11 @@
 KT element: KtClass
 KT element text:
-@kotlin.js.JsModule @kotlin.js.JsNonModule @kotlin.js.JsName public abstract external class JQuery public constructor() {
+@kotlin.js.JsModule(import = "jquery")
+@kotlin.js.JsNonModule
+@kotlin.js.JsName(name = "\$")
+public abstract external class JQuery public constructor() {
 }
 FIR element: FirRegularClassImpl
-FIR source kind: KtRealSourceElementKind
 
 FIR element rendered:
 @R|kotlin/js/JsModule|(import = String(jquery)) @R|kotlin/js/JsNonModule|() @R|kotlin/js/JsName|(name = String($)) public abstract external [ResolvedTo(BODY_RESOLVE)] class JQuery : R|kotlin/Any| {

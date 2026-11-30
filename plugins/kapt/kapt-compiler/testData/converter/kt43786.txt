@@ -21,13 +21,11 @@
 @kotlin.Metadata()
 @kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
 public final class Application {
-    public DataStore<Preferences> _preferencesDataStore;
-    @org.jetbrains.annotations.NotNull()
-    public static final Application.Companion Companion = null;
 
     public Application() {
         super();
     }
+    public DataStore<Preferences> _preferencesDataStore;
 
     @org.jetbrains.annotations.NotNull()
     public final DataStore<Preferences> get_preferencesDataStore() {
@@ -38,18 +36,6 @@ public final class Application {
     DataStore<Preferences> p0) {
     }
 
-    @kotlin.jvm.JvmStatic()
-    @org.jetbrains.annotations.NotNull()
-    public static final Application get() {
-        return null;
-    }
-
-    @kotlin.jvm.JvmStatic()
-    @org.jetbrains.annotations.NotNull()
-    public static final java.lang.Object getPreferencesDataStore() {
-        return null;
-    }
-
     /**
      * public final companion object Application.Companion : kotlin/Any {
      *
@@ -57,9 +43,11 @@ public final class Application {
      *   private constructor()
      *
      *   // signature: get()LApplication;
+     *   @kotlin/jvm/JvmStatic
      *   public final fun get(): Application
      *
      *   // signature: getPreferencesDataStore()Lerror/NonExistentClass;
+     *   @kotlin/jvm/JvmStatic
      *   public final fun getPreferencesDataStore(): error/NonExistentClass
      *
      *   // module name: main
@@ -80,8 +68,22 @@ public final class Application {
 
         @kotlin.jvm.JvmStatic()
         @org.jetbrains.annotations.NotNull()
-        public final java.lang.Object getPreferencesDataStore() {
+        public final DataStore<Preferences> getPreferencesDataStore() {
             return null;
         }
     }
+
+    @kotlin.jvm.JvmStatic()
+    @org.jetbrains.annotations.NotNull()
+    public static final Application get() {
+        return null;
+    }
+
+    @kotlin.jvm.JvmStatic()
+    @org.jetbrains.annotations.NotNull()
+    public static final DataStore<Preferences> getPreferencesDataStore() {
+        return null;
+    }
+    @org.jetbrains.annotations.NotNull()
+    public static final Application.Companion Companion = null;
 }

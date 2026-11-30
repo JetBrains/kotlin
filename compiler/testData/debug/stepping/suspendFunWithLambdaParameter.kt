@@ -11,15 +11,11 @@ suspend fun box() {
     }
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:8 box
 // test.kt:9 box
 // test.kt:5 foo
-// EXPECTATIONS ClassicFrontend JVM_IR
-// test.kt:10 invoke
-// EXPECTATIONS FIR JVM_IR
 // test.kt:10 box$lambda$0
-// EXPECTATIONS JVM_IR
 // test.kt:5 foo
 // test.kt:9 box
 // test.kt:12 box
@@ -47,16 +43,21 @@ suspend fun box() {
 // test.kt:10 box$lambda
 // test.kt:12 doResume
 
-// EXPECTATIONS WASM
+// EXPECTATIONS JS_IR_ES6
+// test.kt:10 box$lambda
+// test.kt:12 box
+
+// EXPECTATIONS WASM_JS
 // test.kt:12 $box (1)
 // coroutineHelpers.kt:9 $EmptyContinuation.<get-context> (37)
 // test.kt:12 $box (1)
-// test.kt:9 $$boxCOROUTINE$.doResume (4)
+// test.kt:9 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:5 $foo (14, 11, 14)
+// test.kt:9 $box$lambda.invoke (8)
 // test.kt:10 $box$lambda.invoke (8, 12)
 // test.kt:5 $foo (14, 4)
 // test.kt:9 $$boxCOROUTINE$.doResume (4)
 // test.kt:12 $$boxCOROUTINE$.doResume (1)
-// test.kt:9 $$boxCOROUTINE$.doResume (4)
+// test.kt:9 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:12 $$boxCOROUTINE$.doResume (0)
 // test.kt:12 $box (1)

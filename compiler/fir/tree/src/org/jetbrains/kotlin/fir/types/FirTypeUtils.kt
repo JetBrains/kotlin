@@ -6,7 +6,9 @@
 package org.jetbrains.kotlin.fir.types
 
 import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.symbols.ConeTypeParameterLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitBuiltinTypeRef
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.name.ClassId
@@ -56,6 +58,15 @@ val FirExpression.resolvedType: ConeKotlinType
         ?: errorWithAttachment("Expected expression '${this::class.simpleName}' to be resolved") {
             withFirEntry("expression", this@resolvedType)
         }
+
+@RequiresOptIn("""The type of the qualifier to a class depends on whether the class has a companion object,
+but **not** on whether it's used as an expression, which can lead to subtle bugs.
+Refer to the KDoc of FirResolvedQualifier for its contract or consider using other properties like `accessedObjectSymbol`.""")
+annotation class ResolvedQualifierTypeAccess
+
+@ResolvedQualifierTypeAccess
+val FirResolvedQualifier.resolvedType: ConeKotlinType
+    get() = (this as FirExpression).resolvedType
 
 /**
  * @return true if [this] expression has an already resolved type. This means that [resolvedType]
@@ -176,6 +187,9 @@ fun FirTypeProjection.toConeTypeProjection(): ConeTypeProjection = when (this) {
     }
 }
 
+fun ConeTypeParameterLookupTag(typeParameterSymbol: FirTypeParameterSymbol): ConeTypeParameterLookupTag =
+    ConeTypeParameterLookupTagImpl(typeParameterSymbol)
+
 fun ConeKotlinType.arrayElementType(checkUnsignedArrays: Boolean = true): ConeKotlinType? {
     return when (val argument = arrayElementTypeArgument(checkUnsignedArrays)) {
         is ConeKotlinTypeProjection -> argument.type
@@ -193,5 +207,5 @@ fun ConeKotlinType.arrayElementTypeArgument(checkUnsignedArrays: Boolean = true)
     val elementType = StandardClassIds.elementTypeByPrimitiveArrayType[classId] ?: runIf(checkUnsignedArrays) {
         StandardClassIds.elementTypeByUnsignedArrayType[classId]
     }
-    return elementType?.constructClassLikeType(emptyArray(), isMarkedNullable = false)
+    return elementType?.constructClassLikeType()
 }

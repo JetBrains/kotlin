@@ -1,4 +1,8 @@
+import org.jetbrains.kotlin.testFederation.testFederation
+
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("generated-sources")
 }
@@ -28,3 +32,9 @@ publish()
 runtimeJar()
 sourcesJar()
 javadocJar()
+
+tasks.test.configure {
+    testFederation {
+        smokeTests { includeAll() }
+    }
+}

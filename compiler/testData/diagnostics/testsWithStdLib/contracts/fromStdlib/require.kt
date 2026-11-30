@@ -1,8 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +ReadDeserializedContracts +UseReturnsEffect
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -INVISIBLE_REFERENCE, -INVISIBLE_MEMBER, -DEBUG_INFO_SMARTCAST
-// SKIP_TXT
 
 fun testRequireSmartcast(x: Any?) {
     require(x is String)

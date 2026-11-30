@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.FqNameUnsafe
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.model.*
+import org.jetbrains.kotlin.types.typeUtil.getEffectiveVariance
 
 interface TypeSystemCommonBackendContext : TypeSystemContext {
     fun nullableAnyType(): SimpleTypeMarker
@@ -31,12 +32,11 @@ interface TypeSystemCommonBackendContext : TypeSystemContext {
     fun KotlinTypeMarker.getAnnotationFirstArgumentValue(fqName: FqName): Any?
 
     fun TypeConstructorMarker.isInlineClass(): Boolean
-    fun TypeConstructorMarker.isMultiFieldValueClass(): Boolean
     fun TypeConstructorMarker.getValueClassProperties(): List<Pair<Name, RigidTypeMarker>>?
     fun TypeConstructorMarker.isInnerClass(): Boolean
     fun TypeParameterMarker.getRepresentativeUpperBound(): KotlinTypeMarker
 
-    fun KotlinTypeMarker.getUnsubstitutedUnderlyingType(): KotlinTypeMarker?
+    fun KotlinTypeMarker.getUnsubstitutedUnderlyingTypeInJvm(): KotlinTypeMarker?
     fun typeSubstitutorForUnderlyingType(map: Map<TypeConstructorMarker, KotlinTypeMarker>): TypeSubstitutorMarker =
         typeSubstitutorByTypeConstructor(map)
 
@@ -78,4 +78,35 @@ interface TypeSystemCommonBackendContextForTypeMapping : TypeSystemCommonBackend
     fun functionNTypeConstructor(n: Int): TypeConstructorMarker
 
     fun KotlinTypeMarker.getNameForErrorType(): String?
+}
+
+// Error types are explicitly considered "most precise" here to make FIR and IR type system agree
+// about them - in IR error-class stubs are final.
+// The only current practical use of it is Kapt handling of the missing (AP-generated) classes,
+// that shall be treated as final for compatibility with APs like Dagger
+
+fun TypeSystemCommonBackendContext.isMostPreciseContravariantArgument(type: KotlinTypeMarker): Boolean =
+    type.isError() || type.typeConstructor().isAnyConstructor()
+
+fun TypeSystemCommonBackendContext.isMostPreciseCovariantArgument(type: KotlinTypeMarker): Boolean =
+    type.isError() || !canHaveSubtypesIgnoringNullability(type)
+
+private fun TypeSystemCommonBackendContext.canHaveSubtypesIgnoringNullability(kotlinType: KotlinTypeMarker): Boolean {
+    val constructor = kotlinType.typeConstructor()
+
+    if (!constructor.isClassTypeConstructor() || !constructor.isFinalClassOrEnumEntryOrAnnotationClassConstructor()) return true
+
+    for (i in 0 until constructor.parametersCount()) {
+        val parameter = constructor.getParameter(i)
+        val argument = kotlinType.getArgument(i)
+
+        val type = argument.getType() ?: return true
+        val projectionKind = argument.getVariance().convertVariance()
+
+        val effectiveVariance = getEffectiveVariance(parameter.getVariance().convertVariance(), projectionKind)
+        if (effectiveVariance == Variance.OUT_VARIANCE && !isMostPreciseCovariantArgument(type)) return true
+        if (effectiveVariance == Variance.IN_VARIANCE && !isMostPreciseContravariantArgument(type)) return true
+    }
+
+    return false
 }

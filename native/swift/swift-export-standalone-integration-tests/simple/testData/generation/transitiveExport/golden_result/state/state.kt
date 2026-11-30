@@ -5,7 +5,6 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("oh_my_state_ExtractedByTypealias_init_allocate")
 public fun oh_my_state_ExtractedByTypealias_init_allocate(): kotlin.native.internal.NativePtr {
@@ -14,9 +13,10 @@ public fun oh_my_state_ExtractedByTypealias_init_allocate(): kotlin.native.inter
 }
 
 @ExportedBridge("oh_my_state_ExtractedByTypealias_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun oh_my_state_ExtractedByTypealias_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun oh_my_state_ExtractedByTypealias_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, oh.my.state.ExtractedByTypealias())
+    return true
 }
 
 @ExportedBridge("oh_my_state_State_init_allocate")
@@ -26,10 +26,11 @@ public fun oh_my_state_State_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("oh_my_state_State_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_ExportedKotlinPackages_oh_my_state_inner_InnerState___")
-public fun oh_my_state_State_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_ExportedKotlinPackages_oh_my_state_inner_InnerState___(__kt: kotlin.native.internal.NativePtr, innerState: kotlin.native.internal.NativePtr): Unit {
+public fun oh_my_state_State_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_ExportedKotlinPackages_oh_my_state_inner_InnerState___(__kt: kotlin.native.internal.NativePtr, innerState: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __innerState = if (innerState == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(innerState) as oh.my.state.inner.InnerState
     kotlin.native.internal.initInstance(____kt, oh.my.state.State(__innerState))
+    return true
 }
 
 @ExportedBridge("oh_my_state_State_innerState_get")
@@ -53,8 +54,9 @@ public fun oh_my_state_inner_InnerState_init_allocate(): kotlin.native.internal.
 }
 
 @ExportedBridge("oh_my_state_inner_InnerState_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_ExportedKotlinPackages_kotlin_ByteArray___")
-public fun oh_my_state_inner_InnerState_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_ExportedKotlinPackages_kotlin_ByteArray___(__kt: kotlin.native.internal.NativePtr, bytes: kotlin.native.internal.NativePtr): Unit {
+public fun oh_my_state_inner_InnerState_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_ExportedKotlinPackages_kotlin_ByteArray___(__kt: kotlin.native.internal.NativePtr, bytes: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __bytes = if (bytes == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(bytes) as kotlin.ByteArray
     kotlin.native.internal.initInstance(____kt, oh.my.state.inner.InnerState(__bytes))
+    return true
 }

@@ -1,7 +1,6 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-76826
 // LANGUAGE: +InferenceEnhancementsIn23, +DontIgnoreUpperBoundViolatedOnImplicitArguments
-// FIR_IDENTICAL
 
 class Recursive<T1 : Recursive<T1>>
 

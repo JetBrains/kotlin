@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-63840
 // CHECK_TYPE_WITH_EXACT
 // WITH_STDLIB
@@ -6,7 +6,7 @@
 fun test() {
     val buildee = build {
         select(
-            <!TYPE_MISMATCH("DifferentType; TargetType"), TYPE_MISMATCH("DifferentType; TargetType")!>replaceTypeVariable(TargetType())<!>,
+            replaceTypeVariable(TargetType()),
             DifferentType()
         )
     }

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 val x: Char = '1'.plus(1)
 
 /* GENERATED_FIR_TAGS: integerLiteral, propertyDeclaration */

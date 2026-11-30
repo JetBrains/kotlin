@@ -5,26 +5,35 @@
 
 package org.jetbrains.kotlin.sir.providers.impl.BridgeProvider
 
+import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.sir.*
 import org.jetbrains.kotlin.sir.providers.SirSession
 import org.jetbrains.kotlin.sir.providers.SirTypeNamer
 import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.Bridge.*
 import org.jetbrains.kotlin.sir.providers.sirModule
+import org.jetbrains.kotlin.sir.providers.source.kaSymbolOrNull
 import org.jetbrains.kotlin.sir.providers.toBridge
+import org.jetbrains.kotlin.sir.providers.utils.KotlinCoroutineSupportModule
 import org.jetbrains.kotlin.sir.providers.utils.KotlinRuntimeModule
 import org.jetbrains.kotlin.sir.providers.utils.KotlinRuntimeSupportModule
-import org.jetbrains.kotlin.sir.util.SirPlatformModule
+import org.jetbrains.kotlin.sir.providers.utils.allRequiredOptIns
+import org.jetbrains.kotlin.sir.providers.withSessions
+import org.jetbrains.kotlin.sir.util.SirPlatformLikeModule
 import org.jetbrains.kotlin.sir.util.SirSwiftModule
-import org.jetbrains.kotlin.sir.util.isNever
 import org.jetbrains.kotlin.sir.util.isValueType
 import org.jetbrains.kotlin.sir.util.name
 import org.jetbrains.kotlin.sir.util.swiftName
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
+import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
+
+private val SirFunctionalType.bridgeNameSuffix: String
+    get() = (if (isAsync) "async_" else "") + returnType.swiftName
 
 context(session: SirSession)
-internal fun bridgeType(type: SirType): Bridge =
-    bridgeType(type, SirTypeVariance.INVARIANT) as Bridge
+internal fun bridgeType(type: SirType): BidirectionalBridge =
+    bridgeType(type, SirTypeVariance.INVARIANT) as BidirectionalBridge
 
 context(session: SirSession)
 internal fun bridgeParameterType(type: SirType): SwiftToKotlinBridge =
@@ -35,75 +44,129 @@ internal fun bridgeReturnType(type: SirType): KotlinToSwiftBridge =
     bridgeType(type, SirTypeVariance.COVARIANT) as KotlinToSwiftBridge
 
 context(session: SirSession)
-private fun bridgeTypeForVariadicParameter(type: SirType): AnyBridge =
+internal fun asyncContinuationBridges(
+    resultBridge: SwiftToKotlinBridge,
+): Triple<KotlinToSwiftBridge, KotlinToSwiftBridge, KotlinToSwiftBridge> = Triple(
+    // continuation
+    AsInvariantBlock(parameters = listOf(resultBridge), returnType = AsVoid),
+    // exception
+    // A `null` exception is used to signal a cancellation, see `suspendSwiftCoroutine`.
+    AsInvariantBlock(
+        parameters = listOf(AsOptionalWrapper(AsError())),
+        returnType = AsVoid,
+    ),
+    // cancellation
+    AsObject(
+        swiftType = KotlinCoroutineSupportModule.swiftJob.nominalType(),
+        kotlinType = KotlinType.KotlinObject,
+        cType = CType.Object,
+    ),
+)
+
+context(session: SirSession)
+internal fun renderKotlinSuspendSwiftCoroutine(
+    typeNamer: SirTypeNamer,
+    async: Triple<KotlinToSwiftBridge, KotlinToSwiftBridge, KotlinToSwiftBridge>,
+    prelude: String = "",
+    call: (continuation: String, exception: String, cancellation: String) -> String,
+): String {
+    val args = listOf(
+        "continuation" to async.first,
+        "exception" to async.second,
+        "cancellation" to async.third,
+    )
+    val defineArgs = args.joinToString(prefix = " ", postfix = " ->") {
+        "${it.first}: ${typeNamer.kotlinFqName(it.second.swiftType, SirTypeNamer.KotlinNameType.PARAMETRIZED)}"
+    }
+    val lines = buildList {
+        if (prelude.isNotEmpty()) add(prelude)
+        args.forEach { add("val _${it.first} = ${it.second.inKotlinSources.kotlinToSwift(typeNamer, it.first)}") }
+        add(call("_continuation", "_exception", "_cancellation"))
+    }
+    return "suspendSwiftCoroutine {$defineArgs\n${lines.joinToString("\n").prependIndent("    ")}\n}"
+}
+
+context(session: SirSession)
+private fun bridgeTypeForVariadicParameter(type: SirType): Bridge =
     AsNSArrayForVariadic(SirArrayType(type), bridgeAsNSCollectionElement(type))
 
 context(session: SirSession)
-internal fun bridgeType(type: SirType, position: SirTypeVariance): AnyBridge =
-    when (type) {
+internal fun bridgeType(type: SirType, position: SirTypeVariance): Bridge =
+    bridgeReifiedType(type, position) ?: when (type) {
         is SirNominalType -> bridgeNominalType(type, position)
         is SirExistentialType -> bridgeExistential(type, position)
-        is SirFunctionalType -> when (position) {
-            SirTypeVariance.COVARIANT -> AsCovariantBlock(type)
-            SirTypeVariance.CONTRAVARIANT -> AsContravariantBlock(type)
-            SirTypeVariance.INVARIANT -> error("Attempt to bridge functional type as invariant: $type")
-        }
+        is SirFunctionalType -> AsInvariantBlock(type)
         else -> error("Attempt to bridge unbridgeable type: $type.")
     }
 
-private fun bridgeExistential(type: SirExistentialType, position: SirTypeVariance): AnyBridge {
-    if (type.protocols.singleOrNull() == KotlinRuntimeSupportModule.kotlinBridgeable) {
+context(session: SirSession)
+private fun bridgeReifiedType(type: SirType, position: SirTypeVariance): Bridge? {
+    val origin = type.origin as? SirType.Origin.ReifiedType ?: return null
+    val untypedBridge = bridgeType(origin.erasedType, position)
+    check(untypedBridge is BidirectionalBridge) { "Reified type $type requires a BidirectionalBridge" }
+    return when (origin) {
+        is SirType.Origin.ReifiedType.Flow -> AsTyped.Flow(origin, untypedBridge)
+    }
+}
+
+private fun bridgeExistential(type: SirExistentialType, position: SirTypeVariance): Bridge {
+    if (type.protocols.singleOrNull()?.first == KotlinRuntimeSupportModule.kotlinBridgeable) {
         return AsAnyBridgeable
     }
-    return AsExistential(
-        swiftType = type,
-        KotlinType.KotlinObject,
-        CType.Object
-    )
+    if (type.protocols.singleOrNull()?.first?.parent is SirPlatformLikeModule) {
+        return AsObjCProtocol(type)
+    }
+    return AsExistential(type)
 }
 
 context(session: SirSession)
-internal fun bridgeAsNSCollectionElement(type: SirType): WithSingleType = when (val bridge = bridgeType(type)) {
+internal fun bridgeAsNSCollectionElement(type: SirType): BidirectionalBridge = when (val bridge = bridgeType(type)) {
     is AsIs -> AsNSNumber(bridge.swiftType)
-    is AsOptionalWrapper -> AsObjCBridgedOptional(bridge.wrappedObject.swiftType)
+    is AsOptionalWrapper -> when (bridge.wrappedObject) {
+        is AsInvariantBlock -> AsBlockPointerInCollection(bridge.wrappedObject, bridge.swiftType)
+        else -> AsObjCBridgedOptional(bridge.wrappedObject.swiftType)
+    }
     is AsOptionalNothing -> AsObjCBridgedOptional(bridge.swiftType)
+    is AsOptionalVoid -> AsObjCBridgedOptional(bridge.swiftType)
     is AsObject,
     is AsExistential,
     is AsAnyBridgeable,
+    is AsTyped,
     is AsOpaqueObject,
-    is SirCustomTypeTranslatorImpl.RangeBridge
+    is SirCustomTypeTranslatorImpl.RangeBridge,
+    AsNothing,
         -> AsObjCBridged(bridge.swiftType, CType.id)
+    is AsInvariantBlock -> AsBlockPointerInCollection(bridge)
+    is AsBlockPointerInCollection,
     is AsObjCBridged,
     AsOutError,
+    is AsError,
     AsVoid,
-        -> bridge as WithSingleType
+        -> bridge
 }
 
 context(session: SirSession)
-private fun bridgeNominalType(type: SirNominalType, position: SirTypeVariance): AnyBridge {
+private fun bridgeNominalType(type: SirNominalType, position: SirTypeVariance): Bridge {
     val customTypeBridgeWrapper = type.toBridge()
     if (customTypeBridgeWrapper != null) return customTypeBridgeWrapper.bridge
     return when (val subtype = type.typeDeclaration) {
         SirSwiftModule.unsafeMutableRawPointer -> AsOpaqueObject(type, KotlinType.KotlinObject, CType.Object)
-        SirSwiftModule.never -> AsOpaqueObject(type, KotlinType.KotlinObject, CType.Void)
+        SirSwiftModule.never -> AsNothing
+        SirSwiftModule.error -> AsError()
 
         SirSwiftModule.optional -> when (val bridge = bridgeType(type.typeArguments.first(), position)) {
             is AsObject,
             is AsObjCBridged,
             is AsExistential,
             is AsAnyBridgeable,
-            is AsContravariantBlock,
-            is AsCovariantBlock,
+            is AsTyped,
+            is AsInvariantBlock,
+            is AsError,
             is SirCustomTypeTranslatorImpl.RangeBridge
                 -> AsOptionalWrapper(bridge)
 
-            is AsOpaqueObject -> {
-                if (bridge.swiftType.isNever) {
-                    AsOptionalNothing
-                } else {
-                    error("Found Optional wrapping for OpaqueObject. That is impossible")
-                }
-            }
+            is AsNothing -> AsOptionalNothing
+            is AsVoid -> AsOptionalVoid
 
             is AsIs,
                 -> AsOptionalWrapper(
@@ -119,7 +182,7 @@ private fun bridgeNominalType(type: SirNominalType, position: SirTypeVariance): 
         is SirTypealias -> bridgeType(subtype.type, position)
 
         // TODO: Right now, we just assume everything nominal that we do not recognize is a class. We should make this decision looking at kotlin type?
-        else -> if (type.typeDeclaration.parent is SirPlatformModule) {
+        else -> if (type.typeDeclaration.parent is SirPlatformLikeModule) {
             AsNSObject(type)
         } else {
             AsObject(type, KotlinType.KotlinObject, CType.Object)
@@ -155,11 +218,9 @@ internal sealed interface BridgedParameter {
 
     data class InOut(
         override val name: String,
-        override val bridge: Bridge,
+        override val bridge: BidirectionalBridge,
         override val isExplicit: Boolean = false,
     ) : BridgedParameter
-
-    val isRenderable: Boolean get() = bridge !is AsOptionalNothing && bridge !is AsVoid
 }
 
 internal val SirType.isChar: Boolean
@@ -169,6 +230,7 @@ internal val SirType.isChar: Boolean
  * Generate value conversions from Swift to Kotlin.
  */
 internal interface SwiftToKotlinValueConversion {
+    context(session: SirSession)
     fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String = valueExpression
 }
 
@@ -176,6 +238,7 @@ internal interface SwiftToKotlinValueConversion {
  * Generate value conversions from Kotlin to Swift.
  */
 internal interface KotlinToSwiftValueConversion {
+    context(session: SirSession)
     fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String = valueExpression
 }
 
@@ -185,7 +248,10 @@ internal interface KotlinToSwiftValueConversion {
 internal interface ValueConversion : SwiftToKotlinValueConversion, KotlinToSwiftValueConversion
 
 internal object IdentityValueConversion : ValueConversion {
+    context(session: SirSession)
     override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) = valueExpression
+
+    context(session: SirSession)
     override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) = valueExpression
 }
 
@@ -194,24 +260,17 @@ private fun String.mapSwift(temporalName: String = "it", transform: (String) -> 
     return this + (adapter?.let { ".map { $temporalName in $it }" } ?: "")
 }
 
-internal sealed interface AnyBridge {
-    val swiftType: SirType
-    val typeList: List<TypePair>
 
-    fun nativePointerToMultipleObjCBridge(index: Int): SirFunctionBridge
-
-    context(sir: SirSession)
-    fun helperBridges(typeNamer: SirTypeNamer): List<SirBridge> = emptyList()
-
-    data class TypePair(val kotlinType: KotlinType, val cType: CType)
-}
-
-internal sealed interface KotlinToSwiftBridge : AnyBridge {
+internal sealed interface KotlinToSwiftBridge : Bridge {
+    val kotlinType: KotlinType
+    val cType: CType
     val inKotlinSources: KotlinToSwiftValueConversion
     val inSwiftSources: KotlinToSwiftValueConversion
 }
 
-internal sealed interface SwiftToKotlinBridge : AnyBridge {
+internal sealed interface SwiftToKotlinBridge : Bridge {
+    val kotlinType: KotlinType
+    val cType: CType
     val inKotlinSources: SwiftToKotlinValueConversion
     val inSwiftSources: SwiftToKotlinValueConversion
 }
@@ -237,44 +296,20 @@ internal sealed interface SwiftToKotlinBridge : AnyBridge {
  * 7. The result is returned to the Swift function.
  * 8. Finally, the Swift function converts the result from Objective-C to Swift using [inSwiftSources].kotlinToSwift and returns it to the caller.
  */
-internal sealed class Bridge(
-    override val swiftType: SirType,
-    override val typeList: List<AnyBridge.TypePair>,
-) : SwiftToKotlinBridge, KotlinToSwiftBridge {
-    abstract override val inKotlinSources: ValueConversion
-    abstract override val inSwiftSources: ValueConversion
+internal sealed interface BidirectionalBridge : SwiftToKotlinBridge, KotlinToSwiftBridge {
+    override val inKotlinSources: ValueConversion
+    override val inSwiftSources: ValueConversion
+}
 
-    sealed interface AnyBridgeWithSingleType : AnyBridge {
-        val kotlinType: KotlinType get() = typeList.single().kotlinType
+internal sealed interface Bridge {
+    val swiftType: SirType
 
-        val cType: CType get() = typeList.single().cType
+    context(session: SirSession)
+    fun kotlinReverseParameterTypeFqName(typeNamer: SirTypeNamer): String =
+        typeNamer.kotlinFqName(swiftType, SirTypeNamer.KotlinNameType.PARAMETRIZED)
 
-        override fun nativePointerToMultipleObjCBridge(index: Int): SirFunctionBridge {
-            throw UnsupportedOperationException("Should never be called if a bridge has single ObjC type")
-        }
-    }
-
-    sealed class WithSingleType(
-        swiftType: SirType,
-        kotlinType: KotlinType,
-        cType: CType,
-    ) : Bridge(swiftType, listOf(AnyBridge.TypePair(kotlinType, cType))), AnyBridgeWithSingleType
-
-    sealed class SwiftToKotlinBridgeWithSingleType(
-        override val swiftType: SirType,
-        kotlinType: KotlinType,
-        cType: CType,
-    ) : SwiftToKotlinBridge, AnyBridgeWithSingleType {
-        override val typeList: List<AnyBridge.TypePair> = listOf(AnyBridge.TypePair(kotlinType, cType))
-    }
-
-    sealed class KotlinToSwiftBridgeWithSingleType(
-        override val swiftType: SirType,
-        kotlinType: KotlinType,
-        cType: CType,
-    ) : KotlinToSwiftBridge, AnyBridgeWithSingleType {
-        override val typeList: List<AnyBridge.TypePair> = listOf(AnyBridge.TypePair(kotlinType, cType))
-    }
+    context(sir: SirSession)
+    fun helperBridges(typeNamer: SirTypeNamer, position: SirTypeVariance): List<SirBridge> = emptyList()
 
     /**
      * A bridge that performs an as-is (trivial) conversion.
@@ -284,7 +319,7 @@ internal sealed class Bridge(
      * across all three languages (Kotlin, Swift, and Objective-C).
      *
      */
-    class AsIs(swiftType: SirType, kotlinType: KotlinType, cType: CType) : WithSingleType(swiftType, kotlinType, cType) {
+    class AsIs(override val swiftType: SirType, override val kotlinType: KotlinType, override val cType: CType) : BidirectionalBridge {
         constructor(swiftDeclaration: SirScopeDefiningDeclaration, kotlinType: KotlinType, cType: CType) : this(
             SirNominalType(swiftDeclaration), kotlinType, cType
         )
@@ -293,27 +328,53 @@ internal sealed class Bridge(
         override val inSwiftSources = IdentityValueConversion
     }
 
-    object AsVoid : WithSingleType(SirNominalType(SirSwiftModule.void), KotlinType.Unit, CType.Void) {
+    object AsVoid : BidirectionalBridge {
+        override val swiftType = SirNominalType(SirSwiftModule.void)
+        override val kotlinType = KotlinType.Boolean
+        override val cType = CType.Bool
         override val inKotlinSources = object : ValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String = "Unit"
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "run<Unit> { $valueExpression }"
 
-            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String = valueExpression
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "run { ${valueExpression}; true }"
         }
 
-        override val inSwiftSources = IdentityValueConversion
+        override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "{ ${valueExpression}; return true }()"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "{ ${valueExpression}; return () }()"
+        }
     }
 
-    object AsOutVoid : SwiftToKotlinBridgeWithSingleType(
-        SirNominalType(SirSwiftModule.void),
-        KotlinType.Unit,
-        CType.Int32
-    ) {
-        override val inKotlinSources = object : SwiftToKotlinValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String = valueExpression
+    object AsOptionalVoid : BidirectionalBridge {
+        override val swiftType = SirNominalType(SirSwiftModule.optional, listOf(SirNominalType(SirSwiftModule.void)))
+        override val kotlinType = KotlinType.Boolean
+        override val cType = CType.Bool
+        override val inKotlinSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "(if ($valueExpression) Unit else null)"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "($valueExpression != null)"
         }
 
-        override val inSwiftSources = object : SwiftToKotlinValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String = "{ $valueExpression; return 0 }()"
+        override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "($valueExpression != nil)"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "($valueExpression ? () : nil)"
         }
     }
 
@@ -332,9 +393,10 @@ internal sealed class Bridge(
      *
      * Exception: Some Kotlin class-like types are represented by Swift value types (for example, enums) and consequently use some different bridge strategy instead.
      */
-    class AsObject(swiftType: SirNominalType, kotlinType: KotlinType, cType: CType) : WithSingleType(swiftType, kotlinType, cType) {
+    class AsObject(override val swiftType: SirNominalType, override val kotlinType: KotlinType, override val cType: CType) : BidirectionalBridge {
         override val inKotlinSources = object : ValueConversion {
             // nulls are handled by AsOptionalWrapper, so safe to cast from nullable to non-nullable
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
                 "kotlin.native.internal.ref.dereferenceExternalRCRef($valueExpression) as ${
                     typeNamer.kotlinFqName(
@@ -343,13 +405,16 @@ internal sealed class Bridge(
                     )
                 }"
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
                 "kotlin.native.internal.ref.createRetainedExternalRCRef($valueExpression)"
         }
 
         override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) = "${valueExpression}.__externalRCRef()"
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
                 val swiftFqName = typeNamer.swiftFqName(swiftType)
                 return if (swiftType.isValueType) {
@@ -358,6 +423,40 @@ internal sealed class Bridge(
                     "$swiftFqName.__createClassWrapper(externalRCRef: $valueExpression)"
                 }
             }
+        }
+    }
+
+    /**
+     * Bridge between swift errors and kotlin throwables
+     *
+     * Unlike a borrowing [AsObject] parameter, the CONSUMER owns and disposes the `+1` ref the producer created, in both directions
+     */
+    class AsError(override val swiftType: SirType = SirSwiftModule.error.nominalType()) : BidirectionalBridge {
+        override val kotlinType = KotlinType.KotlinObject
+        override val cType = CType.Object
+
+        override val inKotlinSources = object : ValueConversion {
+            // reverse: Kotlin CONSUMES a Swift-produced Throwable RCRef (owns the +1 -> deref + release + dispose)
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
+                "throwableFromReverseBridge($valueExpression)"
+
+            // forward: Kotlin PRODUCES the ref from the thrown Throwable
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                "kotlin.native.internal.ref.createRetainedExternalRCRef($valueExpression)"
+        }
+
+        override val inSwiftSources = object : ValueConversion {
+            // reverse: Swift PRODUCES the ref from the caught Error
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
+                "KotlinRuntimeSupport.kotlinThrowableRCRef(for: $valueExpression)"
+
+            // forward: Swift CONSUMES the ref -> concrete/transparent Error (adopts+disposes via __createClassWrapper)
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                "KotlinRuntimeSupport.swiftError(fromKotlinThrowable: ${typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))}.__createClassWrapper(externalRCRef: $valueExpression))"
         }
     }
 
@@ -375,18 +474,24 @@ internal sealed class Bridge(
      * 1. The Swift function uses `_KotlinBridgeable.__externalRCRef` to obtain a GC-aware pointer to a Kotlin object, represented in Swift as `UnsafeMutableRawPointer`.
      * 2. The Kotlin wrapper function uses `dereferenceExternalRCRef(ptr)` to obtain the Kotlin object as `Any`.
      * 3. After receiving the Kotlin result, the wrapper function calls `createRetainedExternalRCRef(res)` to obtain the pointer back.
-     * 4. Finally, the Swift function calls `__createProtocolWrapper(ptr) as! _KotlinBridgeable` to reconstruct the Swift value.
+     * 4. Finally, the Swift function calls `__createProtocolWrapper(externalRCRef: ptr, conformsTo: nil)` to reconstruct the Swift value.
      */
-    object AsAnyBridgeable : WithSingleType(KotlinRuntimeSupportModule.kotlinBridgeableType, KotlinType.KotlinObject, CType.Object) {
+    object AsAnyBridgeable : BidirectionalBridge {
+        override val swiftType: SirType = KotlinRuntimeSupportModule.kotlinBridgeableType
+        override val kotlinType = KotlinType.KotlinObject
+        override val cType = CType.Object
         override val inKotlinSources = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
                 "kotlin.native.internal.ref.dereferenceExternalRCRef($valueExpression) as kotlin.Any"
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
                 "kotlin.native.internal.ref.createRetainedExternalRCRef($valueExpression)"
         }
 
         override val inSwiftSources: ValueConversion = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(
                 typeNamer: SirTypeNamer,
                 valueExpression: String,
@@ -394,8 +499,9 @@ internal sealed class Bridge(
                 return "$valueExpression.__externalRCRef()"
             }
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
-                "${typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))}.__createProtocolWrapper(externalRCRef: $valueExpression) as! ${typeNamer.swiftFqName(swiftType)}"
+                "${typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))}.__createBridgeable(externalRCRef: $valueExpression)"
         }
     }
 
@@ -410,36 +516,94 @@ internal sealed class Bridge(
      * 1. The Swift function uses `_KotlinBridgeable.__externalRCRef` to obtain a GC-aware pointer to a Kotlin object, represented in Swift as `UnsafeMutableRawPointer`.
      * 2. The Kotlin wrapper function uses `dereferenceExternalRCRef(ptr) as KotlinInterfaceName` to obtain a Kotlin object of the corresponding type.
      * 3. After receiving the Kotlin result, the wrapper function calls `createRetainedExternalRCRef(res)` to obtain the pointer back.
-     * 4. Finally, the Swift function calls `__createProtocolWrapper(ptr) as! SwiftProtocolName` to reconstruct the Swift value.
+     * 4. Finally, the Swift function calls `__createProtocolWrapper(externalRCRef: ptr, conformsTo: SwiftProtocolName.Type.self)` to reconstruct the Swift value.
      */
-    class AsExistential(swiftType: SirExistentialType, kotlinType: KotlinType, cType: CType) : WithSingleType(swiftType, kotlinType, cType) {
-        override val inKotlinSources = object : ValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
-                "kotlin.native.internal.ref.dereferenceExternalRCRef($valueExpression) as ${
-                    typeNamer.kotlinFqName(
-                        swiftType,
-                        SirTypeNamer.KotlinNameType.PARAMETRIZED
-                    )
-                }"
+    class AsExistential(override val swiftType: SirExistentialType) : BidirectionalBridge {
+        override val kotlinType = KotlinType.KotlinObject
+        override val cType = CType.Object
 
+        override val inKotlinSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val fqName = typeNamer.kotlinFqName(swiftType, SirTypeNamer.KotlinNameType.PARAMETRIZED)
+                return "kotlin.native.internal.ref.dereferenceExternalRCRef($valueExpression) as $fqName"
+            }
+
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
                 "kotlin.native.internal.ref.createRetainedExternalRCRef($valueExpression)"
         }
 
         override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) = "${valueExpression}.__externalRCRef()"
 
-            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
-                "${typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))}.__createProtocolWrapper(externalRCRef: $valueExpression) as! ${typeNamer.swiftFqName(swiftType)}"
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val kotlinBase = typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))
+                val swiftFqName = typeNamer.swiftFqName(swiftType)
+                val swiftMetaFqName = typeNamer.swiftFqName(SirType.Metatype(swiftType))
+                return "${kotlinBase}.__createProtocolWrapper(externalRCRef: $valueExpression, conformsTo: $swiftMetaFqName.self) as! $swiftFqName"
+            }
         }
     }
 
-    class AsOpaqueObject(swiftType: SirType, kotlinType: KotlinType, cType: CType) : WithSingleType(swiftType, kotlinType, cType) {
+    sealed class AsTyped : BidirectionalBridge, ValueConversion {
+
+        abstract val origin: SirType.Origin.ReifiedType
+        abstract val untypedBridge: BidirectionalBridge
+
+        final override val swiftType: SirType get() = origin.reifiedType
+        final override val kotlinType get() = untypedBridge.kotlinType
+        final override val cType get() = untypedBridge.cType
+
+        final override val inKotlinSources get() = untypedBridge.inKotlinSources
+        final override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val valueExpression = this@AsTyped.swiftToKotlin(typeNamer, valueExpression)
+                return untypedBridge.inSwiftSources.swiftToKotlin(typeNamer, valueExpression)
+            }
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val valueExpression = untypedBridge.inSwiftSources.kotlinToSwift(typeNamer, valueExpression)
+                return this@AsTyped.kotlinToSwift(typeNamer, valueExpression)
+            }
+        }
+
+        /**
+         * A bridge for the typed `KotlinTypedFlow<Element>` wrapper protocols/structs.
+         *
+         * On the Kotlin/C side it's the same opaque pointer as for [AsExistential].
+         * On the Swift side, the return path wraps the pointer in a `KotlinTypedFlow<Element>` protocol,
+         * and the parameter path (theoretical – typed flow only appears in return position)
+         * unwraps via `.wrapped.__externalRCRef()`.
+         */
+        class Flow(
+            override val origin: SirType.Origin.ReifiedType.Flow,
+            override val untypedBridge: BidirectionalBridge,
+        ) : AsTyped() {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) = "${valueExpression}.wrapped"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val structFqName = typeNamer.swiftFqName(origin.structType)
+                val elementType = typeNamer.swiftFqName(SirType.Metatype(origin.elementType.nonOptional()))
+                return "$structFqName.create($valueExpression, $elementType.self)"
+            }
+        }
+    }
+
+    class AsOpaqueObject(override val swiftType: SirType, override val kotlinType: KotlinType, override val cType: CType) : BidirectionalBridge {
         override val inKotlinSources = object : ValueConversion {
             // nulls are handled by AsOptionalWrapper, so safe to cast from nullable to non-nullable
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
                 "kotlin.native.internal.ref.dereferenceExternalRCRef($valueExpression)!!"
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
                 "kotlin.native.internal.ref.createRetainedExternalRCRef($valueExpression)"
         }
@@ -448,13 +612,16 @@ internal sealed class Bridge(
     }
 
     open class AsObjCBridged(
-        swiftType: SirType,
-        cType: CType,
-    ) : WithSingleType(swiftType, KotlinType.ObjCObjectUnretained, cType) {
+        override val swiftType: SirType,
+        override val cType: CType,
+    ) : BidirectionalBridge {
+        override val kotlinType = KotlinType.ObjCObjectUnretained
         override val inKotlinSources = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
                 "interpretObjCPointer<${typeNamer.kotlinFqName(swiftType, SirTypeNamer.KotlinNameType.PARAMETRIZED)}>($valueExpression)"
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
                 "$valueExpression.objcPtr()"
         }
@@ -468,10 +635,12 @@ internal sealed class Bridge(
     ) : AsObjCBridged(swiftType, CType.id) {
 
         override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
                 return "$valueExpression as! NSObject? ?? NSNull()"
             }
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String = valueExpression
         }
     }
@@ -485,9 +654,11 @@ internal sealed class Bridge(
                 // promotes `UInt16` (which `UTF16.CodeUnit` is) to the closest fitting signed integer storage (C int).
                 // -[NSNumber toKotlin] then produces Int box when crossing bridge,
                 // which doesn't pass strict cast checks near interpretObjCPointer
+                context(session: SirSession)
                 override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
                     "interpretObjCPointer<Int>($valueExpression).toChar()"
 
+                context(session: SirSession)
                 override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
                     "$valueExpression.objcPtr()"
             }
@@ -497,9 +668,11 @@ internal sealed class Bridge(
 
 
         override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
                 "NSNumber(value: $valueExpression)"
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
                 require(swiftType is SirNominalType)
                 val fromNSNumberValue = when (swiftType.typeDeclaration) {
@@ -531,6 +704,7 @@ internal sealed class Bridge(
         }
 
         override val inKotlinSources = object : ValueConversion by super.inKotlinSources {
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
                 super@OptionalChar.inKotlinSources.kotlinToSwift(typeNamer, "${valueExpression}?.code")
         }
@@ -540,6 +714,17 @@ internal sealed class Bridge(
         swiftType: SirNominalType,
     ) : AsObjCBridged(swiftType, CType.NSObject) {
         override val inSwiftSources: ValueConversion = object : ValueConversion {
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "$valueExpression as! ${typeNamer.swiftFqName(swiftType)}"
+        }
+    }
+
+    class AsObjCProtocol(
+        swiftType: SirExistentialType,
+    ) : AsObjCBridged(swiftType, CType.id) {
+        override val inSwiftSources: ValueConversion = object : ValueConversion {
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
                 "$valueExpression as! ${typeNamer.swiftFqName(swiftType)}"
         }
@@ -550,52 +735,102 @@ internal sealed class Bridge(
         cType: CType,
     ) : AsObjCBridged(swiftType, cType) {
         abstract inner class InSwiftSources : ValueConversion {
+            context(session: SirSession)
             abstract override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
                 return "$valueExpression as! ${typeNamer.swiftFqName(swiftType)}"
             }
         }
     }
 
-    open class AsNSArray(swiftType: SirNominalType, elementBridge: WithSingleType) : AsNSCollection(swiftType, CType.NSArray(elementBridge.cType)) {
+    open class AsNSArray(swiftType: SirNominalType, private val elementBridge: BidirectionalBridge) : AsNSCollection(swiftType, CType.NSArray(elementBridge.cType)) {
         override val inSwiftSources = object : InSwiftSources() {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
                 return valueExpression.mapSwift { elementBridge.inSwiftSources.swiftToKotlin(typeNamer, it) }
             }
-        }
-    }
 
-    class AsNSArrayForVariadic(swiftType: SirNominalType, elementBridge: WithSingleType) : AsNSArray(swiftType, elementBridge) {
-        override val inKotlinSources: ValueConversion = object : ValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
-                val arrayKind = typeNamer.kotlinPrimitiveFqNameIfAny(swiftType.typeArguments.single()) ?: "Typed"
-                return "interpretObjCPointer<${
-                    typeNamer.kotlinFqName(
-                        swiftType,
-                        SirTypeNamer.KotlinNameType.PARAMETRIZED
-                    )
-                }>($valueExpression).to${arrayKind}Array()"
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                if (elementBridge !is AsBlockPointerInCollection) {
+                    return super.kotlinToSwift(typeNamer, valueExpression)
+                }
+                val elementConversion = elementBridge.inSwiftSources.kotlinToSwift(typeNamer, "__element as! Swift.Int")
+                return "($valueExpression as! [Any]).map { __element in $elementConversion }"
+            }
+        }
+
+        override val inKotlinSources: ValueConversion
+            get() = if (elementBridge is AsBlockPointerInCollection) {
+                object : ValueConversion {
+                    context(session: SirSession)
+                    override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
+                        val elementConversion = elementBridge.inKotlinSources.swiftToKotlin(typeNamer, "__element")
+                        return "interpretObjCPointer<kotlin.collections.List<kotlin.Any>>($valueExpression).map { __element -> " +
+                                "$elementConversion }"
+                    }
+
+                    context(session: SirSession)
+                    override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                        val elementConversion = elementBridge.inKotlinSources.kotlinToSwift(typeNamer, "__element")
+                        return "$valueExpression.map { __element -> $elementConversion }.objcPtr()"
+                    }
+                }
+            } else {
+                super.inKotlinSources
             }
 
-            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
-                "$valueExpression.objcPtr()"
+        context(sir: SirSession)
+        override fun helperBridges(typeNamer: SirTypeNamer, position: SirTypeVariance): List<SirBridge> {
+            return super.helperBridges(typeNamer, position) + elementBridge.helperBridges(typeNamer, position)
         }
     }
 
-    class AsNSSet(swiftType: SirNominalType, elementBridge: WithSingleType) : AsNSCollection(swiftType, CType.NSSet(elementBridge.cType)) {
+    class AsNSArrayForVariadic(swiftType: SirNominalType, elementBridge: BidirectionalBridge) : AsNSArray(swiftType, elementBridge) {
+        private val elementType get() = (swiftType as SirNominalType).typeArguments.single()
+
+        private fun arrayKind(typeNamer: SirTypeNamer): String? = typeNamer.kotlinPrimitiveFqNameIfAny(elementType)
+
+        context(session: SirSession)
+        override fun kotlinReverseParameterTypeFqName(typeNamer: SirTypeNamer): String =
+            arrayKind(typeNamer)?.let { "kotlin.${it}Array" }
+                ?: "kotlin.Array<out ${typeNamer.kotlinFqName(elementType, SirTypeNamer.KotlinNameType.PARAMETRIZED)}>"
+
+        override val inKotlinSources: ValueConversion = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "interpretObjCPointer<${
+                    typeNamer.kotlinFqName(swiftType, SirTypeNamer.KotlinNameType.PARAMETRIZED)
+                }>($valueExpression).to${arrayKind(typeNamer) ?: "Typed"}Array()"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                "$valueExpression.toList().objcPtr()"
+        }
+    }
+
+    class AsNSSet(swiftType: SirNominalType, private val elementBridge: BidirectionalBridge) : AsNSCollection(swiftType, CType.NSSet(elementBridge.cType)) {
         override val inSwiftSources = object : InSwiftSources() {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
                 val transformedElements = valueExpression.mapSwift { elementBridge.inSwiftSources.swiftToKotlin(typeNamer, it) }
                 return if (transformedElements == valueExpression) valueExpression else "Set($transformedElements)"
             }
         }
+
+        context(sir: SirSession)
+        override fun helperBridges(typeNamer: SirTypeNamer, position: SirTypeVariance): List<SirBridge> {
+            return super.helperBridges(typeNamer, position) + elementBridge.helperBridges(typeNamer, position)
+        }
     }
 
-    class AsNSDictionary(swiftType: SirNominalType, val keyBridge: WithSingleType, val valueBridge: WithSingleType) :
+    class AsNSDictionary(swiftType: SirNominalType, private val keyBridge: BidirectionalBridge, private val valueBridge: BidirectionalBridge) :
         AsNSCollection(swiftType, CType.NSDictionary(keyBridge.cType, valueBridge.cType)) {
 
         override val inSwiftSources = object : InSwiftSources() {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
                 val keyAdapter = keyBridge.inSwiftSources.swiftToKotlin(typeNamer, "key")
                 val valueAdapter = valueBridge.inSwiftSources.swiftToKotlin(typeNamer, "value")
@@ -609,34 +844,95 @@ internal sealed class Bridge(
                 }
             }
         }
+
+        context(sir: SirSession)
+        override fun helperBridges(typeNamer: SirTypeNamer, position: SirTypeVariance): List<SirBridge> {
+            return super.helperBridges(typeNamer, position) + keyBridge.helperBridges(typeNamer, position) +
+                    valueBridge.helperBridges(typeNamer, position)
+        }
     }
 
-    data object AsOptionalNothing : WithSingleType(
-        SirNominalType(SirSwiftModule.optional, listOf(SirNominalType(SirSwiftModule.never))),
-        KotlinType.Unit,
-        CType.Void
-    ) {
+    data object AsNothing : BidirectionalBridge {
+        override val swiftType = SirNominalType(SirSwiftModule.never)
+        override val kotlinType = KotlinType.Boolean
+        override val cType = CType.Bool
         override val inKotlinSources = object : ValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) = "null"
-            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) = "Unit"
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "run { ${valueExpression}; throw IllegalStateException() }"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String = valueExpression
         }
 
         override val inSwiftSources = object : ValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) = error("unrepresentable")
-            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
-                "{ ${valueExpression}; return nil; }()"
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "{ $valueExpression }()"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String =
+                "{ ${valueExpression}; fatalError() }()"
         }
     }
 
-    class AsOptionalWrapper(
-        val wrappedObject: AnyBridge,
-    ) : Bridge(
-        wrappedObject.swiftType.optional(),
-        wrappedObject.typeList.map { AnyBridge.TypePair(it.kotlinType, it.cType.nullable) },
-    ) {
+    data object AsOptionalNothing : BidirectionalBridge {
+        override val swiftType = SirNominalType(SirSwiftModule.optional, listOf(SirNominalType(SirSwiftModule.never)))
+        override val kotlinType = KotlinType.Boolean
+        override val cType = CType.Bool
+        override val inKotlinSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
+                "run { ${valueExpression}; null }"
 
-        override val inKotlinSources: ValueConversion
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                "run { ${valueExpression}; true }"
+        }
+
+        override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
+                "{ ${valueExpression}; return true }()"
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                "{ ${valueExpression}; return nil }()"
+        }
+    }
+
+    sealed class AsOptionalWrapper private constructor(
+        val wrappedObject: Bridge,
+    ) : Bridge {
+
+        class Bidirectional(wrappedObject: BidirectionalBridge) : AsOptionalWrapper(wrappedObject), BidirectionalBridge
+        class SwiftToKotlin(wrappedObject: SwiftToKotlinBridge) : AsOptionalWrapper(wrappedObject), SwiftToKotlinBridge
+        class KotlinToSwift(wrappedObject: KotlinToSwiftBridge) : AsOptionalWrapper(wrappedObject), KotlinToSwiftBridge
+
+        companion object {
+            operator fun invoke(wrappedObject: BidirectionalBridge): Bidirectional = Bidirectional(wrappedObject)
+            operator fun invoke(wrappedObject: SwiftToKotlinBridge): SwiftToKotlin = SwiftToKotlin(wrappedObject)
+            operator fun invoke(wrappedObject: KotlinToSwiftBridge): KotlinToSwift = KotlinToSwift(wrappedObject)
+            operator fun invoke(wrappedObject: Bridge): AsOptionalWrapper = when (wrappedObject) {
+                is BidirectionalBridge -> Bidirectional(wrappedObject)
+                is SwiftToKotlinBridge -> SwiftToKotlin(wrappedObject)
+                is KotlinToSwiftBridge -> KotlinToSwift(wrappedObject)
+            }
+        }
+
+        override val swiftType = wrappedObject.swiftType.optional()
+        val kotlinType = when (wrappedObject) {
+            is SwiftToKotlinBridge -> wrappedObject.kotlinType
+            is KotlinToSwiftBridge -> wrappedObject.kotlinType
+        }
+        val cType = when (wrappedObject) {
+            is SwiftToKotlinBridge -> wrappedObject.cType
+            is KotlinToSwiftBridge -> wrappedObject.cType
+        }.nullable
+
+        val inKotlinSources: ValueConversion
             get() = object : ValueConversion {
+                context(session: SirSession)
                 override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
                     require(wrappedObject is SwiftToKotlinBridge)
                     return "if ($valueExpression == kotlin.native.internal.NativePtr.NULL) null else ${
@@ -644,6 +940,7 @@ internal sealed class Bridge(
                     }"
                 }
 
+                context(session: SirSession)
                 override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
                     require(wrappedObject is KotlinToSwiftBridge)
                     return "if ($valueExpression == null) kotlin.native.internal.NativePtr.NULL else ${
@@ -652,224 +949,374 @@ internal sealed class Bridge(
                 }
             }
 
-        override val inSwiftSources: ValueConversion = object : ValueConversion {
+        val inSwiftSources: ValueConversion = object : ValueConversion {
+            context(session: SirSession)
             override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
                 require(
                     wrappedObject is AsObjCBridged || wrappedObject is AsObject ||
-                            wrappedObject is AsExistential || wrappedObject is AsAnyBridgeable || wrappedObject is AsContravariantBlock ||
+                            wrappedObject is AsExistential || wrappedObject is AsAnyBridgeable || wrappedObject is AsTyped ||
+                            wrappedObject is AsInvariantBlock ||
+                            wrappedObject is AsError ||
                             wrappedObject is SirCustomTypeTranslatorImpl.RangeBridge
                 )
                 return valueExpression.mapSwift { wrappedObject.inSwiftSources.swiftToKotlin(typeNamer, it) } +
                         " ?? ${wrappedObject.renderNil()}"
             }
 
+            context(session: SirSession)
             override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
                 return when (wrappedObject) {
-                    is AsObjCBridged, is AsCovariantBlock ->
+                    is AsObjCBridged, is AsInvariantBlock ->
                         valueExpression.mapSwift { wrappedObject.inSwiftSources.kotlinToSwift(typeNamer, it) }
-                    is AsObject, is AsExistential, is AsAnyBridgeable, is SirCustomTypeTranslatorImpl.RangeBridge ->
-                        "{ switch $valueExpression { case ${wrappedObject.renderNil()}: .none; case let res: ${
+                    is AsObject, is AsExistential, is AsAnyBridgeable, is AsTyped, is AsError, is SirCustomTypeTranslatorImpl.RangeBridge ->
+                        "{ switch $valueExpression { case ${wrappedObject.renderNil()}: .none; case let res?: ${
                             wrappedObject.inSwiftSources.kotlinToSwift(typeNamer, "res")
                         }; } }()"
-                    is AsContravariantBlock,
+                    is AsBlockPointerInCollection,
                     is AsIs,
-                    is AsVoid,
-                    is AsOutVoid,
                     is AsOpaqueObject,
                     is AsOutError,
                         -> TODO("not yet supported")
 
-                    is AsOptionalWrapper, AsOptionalNothing -> error("there is not optional wrappers for optional")
+                    is AsNothing -> error("AsOptionalNothing must be used for AsNothing")
+                    is AsVoid -> error("AsOptionalVoid must be used for AsVoid")
+                    is AsOptionalWrapper, AsOptionalNothing, AsOptionalVoid -> error("there is not optional wrappers for optional")
                 }
             }
         }
 
-        override fun nativePointerToMultipleObjCBridge(index: Int): SirFunctionBridge {
-            // TODO: support Optional on Range(s) and other tuple-based types properly
-            return wrappedObject.nativePointerToMultipleObjCBridge(index)
-        }
-
         context(sir: SirSession)
-        override fun helperBridges(typeNamer: SirTypeNamer): List<SirBridge> {
-            return wrappedObject.helperBridges(typeNamer)
+        override fun helperBridges(typeNamer: SirTypeNamer, position: SirTypeVariance): List<SirBridge> {
+            return wrappedObject.helperBridges(typeNamer, position)
         }
     }
 
-    class AsContravariantBlock private constructor(
+    class AsInvariantBlock private constructor(
         override val swiftType: SirFunctionalType,
-        private val parameters: List<KotlinToSwiftBridge>,
-        private val returnType: SwiftToKotlinBridge,
-    ) : SwiftToKotlinBridgeWithSingleType(
-        swiftType = swiftType,
-        kotlinType = KotlinType.KotlinObject,
-        cType = CType.BlockPointer(
-            // TODO: think about it, as types like ranges seems possible here making first() call illegal (?)
-            parameters = parameters.map { it.typeList.first().cType },
-            returnType = returnType.typeList.first().cType,
-        )
-    ) {
-        private val kotlinFunctionTypeRendered =
-            "(${parameters.joinToString { it.typeList.single().kotlinType.repr }})->${returnType.typeList.single().kotlinType.repr}"
+        private val contravariantBlock: AsContravariantBlock,
+        private val covariantBlock: AsCovariantBlock,
+    ) : BidirectionalBridge {
+        override val kotlinType = KotlinType.KotlinObject
+        override val cType = CType.Object
 
         companion object {
             context(session: SirSession)
-            operator fun invoke(
-                swiftType: SirFunctionalType,
-            ): AsContravariantBlock = AsContravariantBlock(
-                swiftType,
-                parameters = swiftType.parameterTypes.map { bridgeReturnType(it) },
-                returnType = bridgeParameterType(swiftType.returnType),
-            )
+            operator fun invoke(swiftType: SirFunctionalType): AsInvariantBlock {
+                return AsInvariantBlock(
+                    swiftType,
+                    AsContravariantBlock(swiftType),
+                    AsCovariantBlock(swiftType),
+                )
+            }
 
-            operator fun invoke(
-                parameters: List<KotlinToSwiftBridge>,
-                returnType: SwiftToKotlinBridge,
-            ): AsContravariantBlock = AsContravariantBlock(
+            context(session: SirSession)
+            operator fun invoke(parameters: List<Bridge>, returnType: Bridge): AsInvariantBlock = invoke(
                 SirFunctionalType(
-                    parameterTypes = parameters.map { it.swiftType },
+                    parameterTypes = parameters.map { it.swiftType.escaping },
                     returnType = returnType.swiftType,
-                ),
-                parameters,
-                returnType,
+                )
             )
         }
 
-        override val inKotlinSources: SwiftToKotlinValueConversion
-            get() = object : ValueConversion {
-                override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
-                    val argsInClosure = parameters
-                        .mapIndexed { idx, el -> "arg${idx}" to el }.takeIf { it.isNotEmpty() }
-                    val defineArgs = argsInClosure
-                        ?.let {
-                            " ${
-                                it.joinToString {
-                                    "${it.first}: ${
-                                        typeNamer.kotlinFqName(
-                                            it.second.swiftType,
-                                            SirTypeNamer.KotlinNameType.PARAMETRIZED
-                                        )
-                                    }"
-                                }
-                            } ->"
-                        }
-                    val callArgs = argsInClosure
-                        ?.let { it.joinToString { it.second.inKotlinSources.kotlinToSwift(typeNamer, it.first) } } ?: ""
-                    return """run {    
-                    |    val kotlinFun = convertBlockPtrToKotlinFunction<$kotlinFunctionTypeRendered>($valueExpression);
-                    |    {${defineArgs ?: ""}
-                    |        val _result = kotlinFun($callArgs)
-                    |        ${returnType.inKotlinSources.swiftToKotlin(typeNamer, "_result")} 
-                    |    }
-                    |}""".replaceIndentByMargin("    ")
-                }
-            }
+        override val inKotlinSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String) =
+                contravariantBlock.inKotlinSources.swiftToKotlin(typeNamer, valueExpression)
 
-        override val inSwiftSources = object : SwiftToKotlinValueConversion {
-            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
-                val argsInClosure = parameters
-                    .mapIndexed { idx, el -> "arg${idx}" to el }.takeIf { it.isNotEmpty() }
-                val defineArgs = argsInClosure
-                    ?.let { " ${it.joinToString { it.first }} in" } ?: ""
-                val callArgs = argsInClosure
-                    ?.let {
-                        it.joinToString { param ->
-                            param.second.inSwiftSources.kotlinToSwift(typeNamer, param.first)
-                        }
-                    } ?: ""
-                return """{
-                |    let originalBlock = $valueExpression
-                |    return {$defineArgs ${"return ${returnType.inSwiftSources.swiftToKotlin(typeNamer, "originalBlock($callArgs)")}"} }
-                |}()""".trimMargin()
-            }
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                covariantBlock.inKotlinSources.kotlinToSwift(typeNamer, valueExpression)
+        }
+
+        override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                contravariantBlock.inSwiftSources.swiftToKotlin(typeNamer, valueExpression)
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                covariantBlock.inSwiftSources.kotlinToSwift(typeNamer, valueExpression)
         }
 
         context(sir: SirSession)
-        override fun helperBridges(typeNamer: SirTypeNamer): List<SirBridge> {
-            return parameters.flatMap { it.helperBridges(typeNamer) } + returnType.helperBridges(typeNamer)
+        override fun helperBridges(typeNamer: SirTypeNamer, position: SirTypeVariance): List<SirBridge> = when (position) {
+            SirTypeVariance.CONTRAVARIANT -> contravariantBlock.helperBridges(typeNamer)
+            SirTypeVariance.COVARIANT -> covariantBlock.helperBridges(typeNamer)
+            SirTypeVariance.INVARIANT -> error("A block bridge is used in a single direction at a time")
         }
-    }
 
-    class AsCovariantBlock private constructor(
-        override val swiftType: SirFunctionalType,
-        private val bridgeProxy: BridgeFunctionProxy,
-    ) : KotlinToSwiftBridgeWithSingleType(
-        swiftType = swiftType,
-        kotlinType = KotlinType.KotlinObject,
-        cType = CType.Object
-    ) {
-        companion object {
-            context(session: SirSession)
-            operator fun invoke(
-                swiftType: SirFunctionalType,
-            ): AsCovariantBlock = AsCovariantBlock(
-                swiftType,
-                bridgeProxy = session.generateFunctionBridge(
-                    baseBridgeName = session.moduleToTranslate.sirModule().name + "_internal_functional_type_caller_" + swiftType.returnType.swiftName,
+        private class AsContravariantBlock private constructor(
+            val swiftType: SirFunctionalType,
+            private val contextParameters: List<KotlinToSwiftBridge>,
+            private val parameters: List<KotlinToSwiftBridge>,
+            private val returnType: SwiftToKotlinBridge,
+            private val asyncParameters: Triple<KotlinToSwiftBridge, KotlinToSwiftBridge, KotlinToSwiftBridge>?,
+            private val bridgeProxy: BridgeFunctionProxy?,
+        ) {
+            companion object {
+                context(session: SirSession)
+                private fun computeAsyncParameters(
+                    returnType: SwiftToKotlinBridge
+                ): Triple<KotlinToSwiftBridge, KotlinToSwiftBridge, KotlinToSwiftBridge> = asyncContinuationBridges(returnType)
+
+                context(session: SirSession)
+                private fun generateCalleeBridge(swiftType: SirFunctionalType): BridgeFunctionProxy? = session.generateFunctionBridge(
+                    baseBridgeName = session.moduleToTranslate.sirModule().name + "_internal_functional_type_callee_" + swiftType.bridgeNameSuffix,
                     explicitParameters = listOf(
                         SirParameter(
-                            argumentName = "pointerToBlock",
+                            argumentName = "pointerToClosure",
                             type = SirSwiftModule.unsafeMutableRawPointer.nominalType()
                         )
-                    ) + swiftType.parameterTypes.map { SirParameter(type = it) },
+                    ) + swiftType.contextTypes.mapIndexed { idx, type ->
+                        SirParameter(argumentName = "ctx${idx}", type = type)
+                    } + swiftType.parameterTypes.map { SirParameter(type = it) },
                     returnType = swiftType.returnType,
                     kotlinFqName = FqName(""),
+                    kotlinOptIns = swiftType.allRequiredOptIns,
                     selfParameter = null,
+                    contextParameters = emptyList(),
                     extensionReceiverParameter = null,
                     errorParameter = null,
                     isAsync = swiftType.isAsync
-                )!!
-            )
+                )
 
-            context(session: SirSession)
-            operator fun invoke(
-                parameters: List<SwiftToKotlinBridge>,
-                returnType: KotlinToSwiftBridge
-            ): AsCovariantBlock = AsCovariantBlock(
-                SirFunctionalType(
-                    parameterTypes = parameters.map { it.swiftType },
-                    returnType = returnType.swiftType,
-                ),
-            )
-        }
+                context(session: SirSession)
+                operator fun invoke(
+                    swiftType: SirFunctionalType,
+                ): AsContravariantBlock {
+                    val parameters = swiftType.parameterTypes.map { bridgeReturnType(it) }
+                    val contextParameters = swiftType.contextTypes.map { bridgeReturnType(it) }
+                    val returnType = bridgeParameterType(swiftType.returnType)
+                    val asyncParameters = swiftType.isAsync.ifTrue { computeAsyncParameters(returnType) }
 
-        override val inKotlinSources: KotlinToSwiftValueConversion
-            get() = object : ValueConversion {
-                override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
-                    "kotlin.native.internal.ref.createRetainedExternalRCRef($valueExpression)"
+                    return AsContravariantBlock(
+                        swiftType,
+                        contextParameters,
+                        parameters,
+                        asyncParameters?.let { AsVoid } ?: returnType,
+                        asyncParameters,
+                        generateCalleeBridge(swiftType),
+                    )
+                }
             }
 
-        override val inSwiftSources = object : KotlinToSwiftValueConversion {
-            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
-                val allArgs = bridgeProxy.argumentsForInvocation().applyIf(swiftType.isAsync) { dropLast(3) }
-                val defineArgs = allArgs
-                    .drop(1).takeIf { it.isNotEmpty() }
-                    ?.let { " ${it.joinToString()} in" } ?: ""
-                return """{
-                |    let ${allArgs.first()} = $valueExpression
-                |    return {$defineArgs ${bridgeProxy.createSwiftInvocation({ "return $it" }).joinToString(";")} }
-                |}()""".trimMargin()
+            val inKotlinSources: SwiftToKotlinValueConversion = object : ValueConversion {
+                context(session: SirSession)
+                override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
+                    val argsInClosure = buildList {
+                        addAll(contextParameters.mapIndexed { idx, el -> "ctx${idx}" to el })
+                        addAll(parameters.mapIndexed { idx, el -> "arg${idx}" to el })
+                    }.takeIf { it.isNotEmpty() }
+                    val regularConversions = argsInClosure.orEmpty().joinToString(separator = "\n") { [name, bridge] ->
+                        "val _$name = ${bridge.inKotlinSources.kotlinToSwift(typeNamer, name)}"
+                    }
+                    val regularCallArgs = argsInClosure.orEmpty().map { [name, _] -> "_$name" }
+
+                    val body = asyncParameters?.let { async ->
+                        renderKotlinSuspendSwiftCoroutine(typeNamer, async, prelude = regularConversions) { continuation, exception, cancellation ->
+                            "val _result = ${invokeClosure(regularCallArgs + listOf(continuation, exception, cancellation))}\n" +
+                                    returnType.inKotlinSources.swiftToKotlin(typeNamer, "_result")
+                        }
+                    } ?: run {
+                        val mappedArgs = regularConversions.takeIf { it.isNotEmpty() }?.let { "$it\n" } ?: ""
+                        mappedArgs + "val _result = ${invokeClosure(regularCallArgs)}\n" +
+                                returnType.inKotlinSources.swiftToKotlin(typeNamer, "_result")
+                    }
+
+                    return """run {
+                    |    val closurePtr = $valueExpression;
+                    |    val closureBox = interpretObjCPointer<kotlin.Any>(closurePtr).also { objc_release(closurePtr) };
+                    |    ${asyncParameters?.let { "suspend " } ?: ""}{${argsInClosure.defineArgs(typeNamer)}
+                    ${body.prependIndent("|        ")}
+                    |    }
+                    |}""".trimMargin()
+                }
+
+                /** Call of the generated reverse bridge that reaches the boxed Swift closure. */
+                private fun invokeClosure(arguments: List<String>): String = bridgeProxy
+                    ?.let { "${it.cBridgeName}(${(listOf("closureBox.objcPtr()") + arguments).joinToString()})" }
+                    ?: "error(\"Unsupported functional type: ${swiftType.swiftName}\")"
+
+                context(session: SirSession)
+                private fun List<Pair<String, KotlinToSwiftBridge>>?.defineArgs(typeNamer: SirTypeNamer): String = this?.let { args ->
+                    " ${
+                        args.joinToString { [name, bridge] ->
+                            "${name}: ${typeNamer.kotlinFqName(bridge.swiftType, SirTypeNamer.KotlinNameType.FQN)}"
+                        }
+                    } ->"
+                } ?: ""
+            }
+
+            val inSwiftSources = object : SwiftToKotlinValueConversion {
+                context(session: SirSession)
+                override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String =
+                    "Unmanaged.passRetained(($valueExpression as ${swiftType.swiftName}) as AnyObject).toOpaque()"
+            }
+
+            private fun invokeBoxedClosure(paramExprs: List<String>): String {
+                val pointerToClosure = paramExprs.first()
+                val arguments = paramExprs.drop(1)
+                val contextArgument = arguments.take(contextParameters.size)
+                    .takeIf { it.isNotEmpty() }?.joinToString(prefix = "(", postfix = ")")
+                val callArgs = (listOfNotNull(contextArgument) + arguments.drop(contextParameters.size)).joinToString()
+                val awaitPrefix = if (swiftType.isAsync) "try await " else ""
+                return "$awaitPrefix(Unmanaged<AnyObject>.fromOpaque($pointerToClosure)" +
+                        ".takeUnretainedValue() as! ${swiftType.swiftName})($callArgs)"
+            }
+
+            context(sir: SirSession)
+            fun helperBridges(typeNamer: SirTypeNamer): List<SirBridge> {
+                return bridgeProxy?.createReverseInvocationBridges(::invokeBoxedClosure).orEmpty()
             }
         }
 
-        context(sir: SirSession)
-        override fun helperBridges(typeNamer: SirTypeNamer): List<SirBridge> {
-            return bridgeProxy.createSirBridges {
-                val actualArgs = argNames.drop(1).also { if (extensionReceiverParameter != null) it.drop(1) else it }
-                buildCall("(__pointerToBlock as ${typeNamer.kotlinFqName(swiftType, SirTypeNamer.KotlinNameType.PARAMETRIZED)}).invoke(${actualArgs.joinToString()})")
+        private class AsCovariantBlock private constructor(
+            val swiftType: SirFunctionalType,
+            private val bridgeProxy: BridgeFunctionProxy?,
+        ) {
+            companion object {
+                context(session: SirSession)
+                operator fun invoke(
+                    swiftType: SirFunctionalType,
+                ): AsCovariantBlock = AsCovariantBlock(
+                    swiftType,
+                    bridgeProxy = session.generateFunctionBridge(
+                        baseBridgeName = session.moduleToTranslate.sirModule().name + "_internal_functional_type_caller_" + swiftType.bridgeNameSuffix,
+                        explicitParameters = listOf(
+                            SirParameter(
+                                argumentName = "pointerToBlock",
+                                type = SirSwiftModule.unsafeMutableRawPointer.nominalType()
+                            )
+                        ) + swiftType.contextTypes.mapIndexed { idx, type ->
+                            SirParameter(argumentName = "ctx${idx}", type = type)
+                        } + swiftType.parameterTypes.map { SirParameter(type = it) },
+                        returnType = swiftType.returnType,
+                        kotlinFqName = FqName(""),
+                        kotlinOptIns = swiftType.allRequiredOptIns,
+                        selfParameter = null,
+                        contextParameters = emptyList(),
+                        extensionReceiverParameter = null,
+                        errorParameter = null,
+                        isAsync = swiftType.isAsync
+                    )
+                )
+            }
+
+            val inKotlinSources: KotlinToSwiftValueConversion
+                get() = object : ValueConversion {
+                    context(session: SirSession)
+                    override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String) =
+                        "kotlin.native.internal.ref.createRetainedExternalRCRef($valueExpression)"
+                }
+
+            val inSwiftSources = object : KotlinToSwiftValueConversion {
+                context(session: SirSession)
+                override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                    val allArgs = bridgeProxy?.argumentsForInvocation()?.applyIf(swiftType.isAsync) { dropLast(3) }
+                        ?: List(1 + swiftType.contextTypes.size + swiftType.parameterTypes.size) { "_" }
+                    val defineArgs = buildList {
+                        if (swiftType.contextType != null) add("context")
+                        addAll(allArgs.drop(1 + swiftType.contextTypes.size))
+                    }.takeIf { it.isNotEmpty() }?.let { " ${it.joinToString()} in" } ?: ""
+                    val closureHolderRef = "${allArgs.first()}.__externalRCRef()"
+                    val swiftInvocation = buildList {
+                        if (swiftType.contextType != null) {
+                            add(List(swiftType.contextTypes.size) { idx -> "ctx$idx" }.joinToString(prefix = "let (", postfix = ") = context"))
+                        }
+                        if (bridgeProxy != null) {
+                            addAll(bridgeProxy.createSwiftInvocation(mapOf(allArgs.first() to closureHolderRef)) { "return $it" })
+                        } else {
+                            add("fatalError()")
+                        }
+                    }
+                    val kotlinBaseName = typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))
+                    val invokeBody = swiftInvocation.joinToString(";")
+                    return """{
+                    |    let ${allArgs.first()} = $kotlinBaseName(__externalRCRefUnsafe: $valueExpression, options: .asBestFittingWrapper)
+                    |    return {$defineArgs $invokeBody }
+                    |}()""".trimMargin()
+                }
+            }
+
+            context(sir: SirSession)
+            fun helperBridges(typeNamer: SirTypeNamer): List<SirBridge> {
+                return bridgeProxy?.createSirBridges {
+                    val actualArgs = argNames.drop(1 + if (extensionReceiverParameter != null) 1 else 0)
+                    buildCall("(${argNames.first()} as ${typeNamer.kotlinFqName(swiftType, SirTypeNamer.KotlinNameType.PARAMETRIZED)}).invoke(${actualArgs.joinToString()})")
+                } ?: emptyList()
             }
         }
     }
 
-    object AsOutError : WithSingleType(swiftType = SirType.never, kotlinType = KotlinType.PointerToKotlinObject, cType = CType.OutObject.nonnulll) {
+    /**
+     * Bridge for block types used as elements of ObjC collections (e.g. NSArray).
+     *
+     * ObjC collections can only hold `id`s, while a function value travels as a plain reference
+     * (see [AsInvariantBlock]). The reference is therefore smuggled through as a `Swift.Int` bit pattern,
+     * which bridges to NSNumber; `0` encodes `nil` for optional elements.
+     */
+    class AsBlockPointerInCollection(
+        private val block: AsInvariantBlock,
+        override val swiftType: SirType = block.swiftType,
+    ) : BidirectionalBridge {
+        override val kotlinType = KotlinType.ObjCObjectUnretained
+        override val cType = CType.id
+        private val isOptional = swiftType is SirOptionalType
+
+        override val inSwiftSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val boxedClosure = block.inSwiftSources
+                    .swiftToKotlin(typeNamer, if (isOptional) "__unwrapped" else valueExpression)
+                val nonNullConversion = "Swift.Int(bitPattern: $boxedClosure)"
+                return if (isOptional) "$valueExpression.map { __unwrapped in $nonNullConversion } ?? 0" else nonNullConversion
+            }
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val covariantConversion = block.inSwiftSources.kotlinToSwift(
+                    typeNamer, "Swift.UnsafeMutableRawPointer(bitPattern: ${if (isOptional) "__v" else valueExpression})!"
+                )
+                return if (isOptional) "{ let __v = $valueExpression; return __v == 0 ? nil : $covariantConversion }()" else covariantConversion
+            }
+        }
+
+        override val inKotlinSources = object : ValueConversion {
+            context(session: SirSession)
+            override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val reference = "kotlin.native.internal.NativePtr.NULL + ($valueExpression as Long)"
+                val nonNullConversion = block.inKotlinSources.swiftToKotlin(typeNamer, reference)
+                return if (isOptional) "if (($valueExpression as Long) == 0L) null else $nonNullConversion" else nonNullConversion
+            }
+
+            context(session: SirSession)
+            override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
+                val refCreation = block.inKotlinSources.kotlinToSwift(typeNamer, valueExpression)
+                val nonNullConversion = "$refCreation.toLong()"
+                return if (isOptional) "if ($valueExpression == null) 0L else $nonNullConversion" else nonNullConversion
+            }
+        }
+
+        context(sir: SirSession)
+        override fun helperBridges(typeNamer: SirTypeNamer, position: SirTypeVariance): List<SirBridge> =
+            block.helperBridges(typeNamer, position)
+    }
+
+    object AsOutError : BidirectionalBridge {
+        override val swiftType: SirType = SirType.never
+        override val kotlinType = KotlinType.PointerToKotlinObject
+        override val cType = CType.OutObject.nonnulll
         override val inKotlinSources: ValueConversion
             get() = IdentityValueConversion
 
         override val inSwiftSources: ValueConversion
             get() = object : ValueConversion {
+                context(session: SirSession)
                 override fun swiftToKotlin(typeNamer: SirTypeNamer, valueExpression: String): String {
                     return "&$valueExpression"
                 }
 
+                context(session: SirSession)
                 override fun kotlinToSwift(typeNamer: SirTypeNamer, valueExpression: String): String {
                     return "${typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))}.__createClassWrapper(externalRCRef: $valueExpression)"
                 }
@@ -877,4 +1324,34 @@ internal sealed class Bridge(
     }
 }
 
-private fun AnyBridge.renderNil(): String = if (this is AsObjCBridgedOptional) "NSNull()" else "nil"
+private fun Bridge.renderNil(): String = if (this is AsObjCBridgedOptional) "NSNull()" else "nil"
+
+context(session: SirSession)
+private val SirType.allRequiredOptIns: List<ClassId>
+    get() = when (this) {
+        is SirNominalType -> buildList {
+            generateSequence(this@allRequiredOptIns) { it.parent }.forEach { type ->
+                addAll(type.typeArguments.flatMap { it.allRequiredOptIns })
+                addAll(type.typeDeclaration.allRequiredOptIns)
+            }
+        }
+        is SirExistentialType -> buildList {
+            protocols.forEach { [protocol, typeArguments] ->
+                addAll(typeArguments.flatMap { it.allRequiredOptIns })
+                addAll(protocol.allRequiredOptIns)
+            }
+        }
+        is SirFunctionalType -> buildList {
+            addAll(contextTypes.flatMap { it.allRequiredOptIns })
+            addAll(parameterTypes.flatMap { it.allRequiredOptIns })
+            addAll(errorType.allRequiredOptIns)
+            addAll(returnType.allRequiredOptIns)
+        }
+        is SirTupleType -> types.flatMap { it.second.allRequiredOptIns }
+        is SirType.Metatype -> type.allRequiredOptIns
+        is SirErrorType, SirUnsupportedType -> emptyList()
+    }
+
+context(session: SirSession)
+private val SirDeclaration.allRequiredOptIns: List<ClassId>
+    get() = session.withSessions { kaSymbolOrNull<KaDeclarationSymbol>()?.allRequiredOptIns.orEmpty() }

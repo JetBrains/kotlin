@@ -14,7 +14,7 @@
 
 #include "Alignment.hpp"
 #include "FinalizerHooks.hpp"
-#include "HeapObject.hpp"
+#include "alloc/HeapObject.hpp"
 #include "Memory.h"
 #include "concurrent/Mutex.hpp"
 #include "Porting.h"
@@ -54,7 +54,12 @@ public:
         constexpr static size_t DataOffset() noexcept { return AlignUp(sizeof(Node), DataAlignment); }
 
     public:
-        ~Node() = default;
+        ~Node() {
+            // Avoid recursive destruction of a lonked list
+            while (next_) {
+                next_ = std::move(next_->next_);
+            }
+        }
 
         constexpr static uint64_t GetSizeForDataSize(uint64_t dataSize) noexcept {
             uint64_t dataSizeAligned = AlignUp<uint64_t>(dataSize, DataAlignment);
@@ -536,7 +541,6 @@ public:
             auto& heapObject = *descriptor.construct(producer_.Insert(descriptor.size()).Data());
             ObjHeader* object = heapObject.object();
             object->typeInfoOrMeta_ = const_cast<TypeInfo*>(typeInfo);
-            // TODO: Consider supporting TF_IMMUTABLE: mark instance as frozen upon creation.
             return object;
         }
 
@@ -547,7 +551,6 @@ public:
             ArrayHeader* array = heapArray.array();
             array->typeInfoOrMeta_ = const_cast<TypeInfo*>(typeInfo);
             array->count_ = count;
-            // TODO: Consider supporting TF_IMMUTABLE: mark instance as frozen upon creation.
             return array;
         }
 

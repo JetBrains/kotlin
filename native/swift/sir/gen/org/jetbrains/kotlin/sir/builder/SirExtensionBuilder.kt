@@ -19,10 +19,10 @@ class SirExtensionBuilder {
     var origin: SirOrigin = SirOrigin.Unknown
     var visibility: SirVisibility = SirVisibility.PUBLIC
     var documentation: String? = null
-    val attributes: MutableList<SirAttribute> = mutableListOf()
-    val declarations: MutableList<SirDeclaration> = mutableListOf()
-    val constraints: MutableList<SirTypeConstraint> = mutableListOf()
-    val protocols: MutableList<SirProtocol> = mutableListOf()
+    val attributes: MutableList<SirAttribute> = []
+    val declarations: MutableList<SirDeclaration> = []
+    val constraints: MutableList<SirTypeConstraint> = []
+    val protocols: MutableList<SirProtocol> = []
     lateinit var extendedType: SirType
 
     fun build(): SirExtension {
@@ -46,21 +46,4 @@ inline fun buildExtension(init: SirExtensionBuilder.() -> Unit): SirExtension {
         callsInPlace(init, InvocationKind.EXACTLY_ONCE)
     }
     return SirExtensionBuilder().apply(init).build()
-}
-
-@OptIn(ExperimentalContracts::class)
-inline fun buildExtensionCopy(original: SirExtension, init: SirExtensionBuilder.() -> Unit): SirExtension {
-    contract {
-        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
-    }
-    val copyBuilder = SirExtensionBuilder()
-    copyBuilder.origin = original.origin
-    copyBuilder.visibility = original.visibility
-    copyBuilder.documentation = original.documentation
-    copyBuilder.attributes.addAll(original.attributes)
-    copyBuilder.declarations.addAll(original.declarations)
-    copyBuilder.constraints.addAll(original.constraints)
-    copyBuilder.protocols.addAll(original.protocols)
-    copyBuilder.extendedType = original.extendedType
-    return copyBuilder.apply(init).build()
 }

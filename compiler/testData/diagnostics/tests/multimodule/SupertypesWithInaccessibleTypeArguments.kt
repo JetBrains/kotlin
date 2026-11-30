@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// LANGUAGE: -ForbidUsingSupertypesWithInaccessibleContentInTypeArguments
+// RUN_PIPELINE_TILL: CODEGEN
 
 // MODULE: start
 // FILE: start.kt

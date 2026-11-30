@@ -21,6 +21,7 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.gradle.workers.WorkerExecutor
 import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
@@ -38,40 +39,42 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilationInfo
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.create
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.filterAndReportUnsupportedKotlinArchiveLibraries
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.useXcodeMessageStyle
-import org.jetbrains.kotlin.gradle.plugin.statistics.NativeCompilerOptionMetrics
+import org.jetbrains.kotlin.gradle.plugin.statistics.CompilerArgumentMetrics
 import org.jetbrains.kotlin.gradle.plugin.statistics.UsesBuildFusService
 import org.jetbrains.kotlin.gradle.plugin.tcs
 import org.jetbrains.kotlin.gradle.report.GradleBuildMetricsReporter
 import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
 import org.jetbrains.kotlin.gradle.targets.native.UsesKonanPropertiesBuildService
+import org.jetbrains.kotlin.gradle.targets.native.tasks.CInteropWorkAction
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CompilerPluginData
 import org.jetbrains.kotlin.gradle.targets.native.tasks.SharedCompilationData
-import org.jetbrains.kotlin.gradle.targets.native.tasks.createExecutionContext
+import org.jetbrains.kotlin.gradle.targets.native.tasks.readHeaderHashes
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.NoopKotlinNativeProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.UsesKotlinNativeBundleBuildService
 import org.jetbrains.kotlin.gradle.utils.*
-import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeCInteropRunner
 import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeCompilerRunner
 import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolRunner
+import org.jetbrains.kotlin.internal.compilerRunner.native.UsesKotlinNativeToolParallelismProbe
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind.*
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.util.DefFile
-import org.jetbrains.kotlin.project.model.LanguageSettings
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
 import java.nio.file.Files
 import java.security.MessageDigest
 import javax.inject.Inject
-import org.jetbrains.kotlin.utils.ResolvedDependencies as KResolvedDependencies
-import org.jetbrains.kotlin.utils.ResolvedDependenciesSupport as KResolvedDependenciesSupport
-import org.jetbrains.kotlin.utils.ResolvedDependency as KResolvedDependency
-import org.jetbrains.kotlin.utils.ResolvedDependencyArtifactPath as KResolvedDependencyArtifactPath
-import org.jetbrains.kotlin.utils.ResolvedDependencyId as KResolvedDependencyId
-import org.jetbrains.kotlin.utils.ResolvedDependencyVersion as KResolvedDependencyVersion
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencies as KResolvedDependencies
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependenciesSupport as KResolvedDependenciesSupport
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependency as KResolvedDependency
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencyArtifactPath as KResolvedDependencyArtifactPath
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencyId as KResolvedDependencyId
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencyVersion as KResolvedDependencyVersion
 
 // region Useful extensions
 internal fun MutableList<String>.addArg(parameter: String, value: String) {
@@ -114,7 +117,10 @@ private val File.canKlibBePassedToCompiler get() = (extension == "klib" || isDir
 /**
  * [File.exists] is called on files, it could leads to issues with configuration cache
  */
-internal fun Collection<File>.filterKlibsPassedToCompiler(): List<File> = filter(File::canKlibBePassedToCompiler)
+internal fun Collection<File>.filterKlibsPassedToCompiler(diagnostics: UsesKotlinToolingDiagnostics): List<File> {
+    return filterAndReportUnsupportedKotlinArchiveLibraries(diagnostics)
+        .filter(File::canKlibBePassedToCompiler)
+}
 
 // endregion
 @Suppress("DEPRECATION_ERROR")
@@ -125,7 +131,7 @@ abstract class AbstractKotlinNativeCompile<
         >
 @Inject constructor(
     private val objectFactory: ObjectFactory,
-    private val providerFactory: ProviderFactory
+    private val providerFactory: ProviderFactory,
 ) : AbstractKotlinCompileTool<M>(objectFactory), ProducesKlib {
     @get:Internal
     internal abstract val compilation: KotlinCompilationInfo
@@ -143,16 +149,13 @@ abstract class AbstractKotlinNativeCompile<
     @get:Internal
     abstract val baseName: String
 
-    override val produceUnpackagedKlib: Property<Boolean> = objectFactory.propertyWithConvention(false)
-
-    @Suppress("unused")
-    @Deprecated("KT-72387: used in KSP", level = DeprecationLevel.HIDDEN)
-    internal val produceUnpackedKlib: Property<Boolean>
-        get() = produceUnpackagedKlib
-
     @get:Input
     @get:Optional
     internal abstract val explicitApiMode: Property<ExplicitApiMode>
+
+    @get:Input
+    @get:Optional
+    abstract val returnValueCheckerMode: Property<ReturnValueCheckerMode>
 
     @get:Internal
     internal val konanTarget by providerFactory.provider {
@@ -163,6 +166,7 @@ abstract class AbstractKotlinNativeCompile<
     internal val konanDistribution = project.nativeProperties.actualNativeHomeDirectory
 
     @get:Classpath
+    @get:NormalizeLineEndings
     override val libraries: ConfigurableFileCollection by providerFactory.provider {
         val nativeCompilation = compilation.tcs.compilation as AbstractKotlinNativeCompilation
         if (nativeCompilation.crossCompilationOnCurrentHostSupported) {
@@ -173,9 +177,11 @@ abstract class AbstractKotlinNativeCompile<
     }
 
     @get:Classpath
+    @get:NormalizeLineEndings
     internal val friendModule: FileCollection = objectFactory.fileCollection().from({ compilation.friendPaths })
 
     @get:Classpath
+    @get:NormalizeLineEndings
     internal val refinesModule: FileCollection = objectFactory.fileCollection().from({ compilation.refinesPaths })
 
     @get:Input
@@ -189,21 +195,6 @@ abstract class AbstractKotlinNativeCompile<
     )
     @get:Internal
     abstract val kotlinOptions: T
-
-    @Deprecated("Use implementations compilerOptions to get/set freeCompilerArgs")
-    @get:Input
-    abstract val additionalCompilerOptions: Provider<Collection<String>>
-
-    @Deprecated("Use implementations compilerOptions")
-    @get:Internal
-    val languageSettings: LanguageSettings
-        get() = compilation.languageSettings
-
-    @Suppress("DeprecatedCallableAddReplaceWith")
-    @get:Deprecated("Replaced with 'compilerOptions.progressiveMode'")
-    @get:Internal
-    val progressiveMode: Boolean
-        get() = compilation.compilerOptions.options.progressiveMode.get()
     // endregion.
 
     @get:Input
@@ -213,8 +204,7 @@ abstract class AbstractKotlinNativeCompile<
     open val outputFile: Provider<File>
         get() = destinationDirectory.flatMap {
             val prefix = outputKind.prefix(konanTarget)
-            val suffix = if (produceUnpackagedKlib.get()) "" else outputKind.suffix(konanTarget)
-            val filename = "$prefix${baseName}$suffix".let {
+            val filename = "$prefix${baseName}".let {
                 when {
                     outputKind == FRAMEWORK ->
                         it.asValidFrameworkName
@@ -239,6 +229,7 @@ abstract class AbstractKotlinNativeCompile<
 
     @Optional
     @Classpath
+    @NormalizeLineEndings
     open var compilerPluginClasspath: FileCollection? = null
 
     /**
@@ -272,8 +263,10 @@ internal constructor(
     UsesBuildMetricsService,
     UsesBuildFusService,
     UsesKotlinNativeBundleBuildService,
+    UsesKotlinNativeToolParallelismProbe,
     UsesClassLoadersCachingBuildService,
-    UsesKonanPropertiesBuildService {
+    UsesKonanPropertiesBuildService,
+    UsesKotlinToolingDiagnostics {
 
     @get:Input
     override val outputKind = LIBRARY
@@ -292,13 +285,6 @@ internal constructor(
         if (compilation.isMain) project.name
         else "${project.name}_${compilation.compilationName}"
     }
-
-    @Deprecated(
-        message = "Please use 'compilerOptions.moduleName' to configure",
-        replaceWith = ReplaceWith("compilerOptions.moduleName.get()")
-    )
-    @get:Internal
-    val moduleName: String get() = compilerOptions.moduleName.get()
 
     @get:Input
     val shortModuleName: String by providerFactory.provider { baseName }
@@ -325,54 +311,12 @@ internal constructor(
             NoopKotlinNativeProvider(project)
         )
 
-    @Deprecated(
-        message = "This property will be removed in future releases. Don't use it in your code.",
-    )
-    @get:Internal
-    val konanDataDir: Provider<String?> = kotlinNativeProvider.flatMap { it.konanDataDir }
-
-    @Deprecated(
-        message = "This property will be removed in future releases. Don't use it in your code.",
-    )
-    @get:Internal
-    val konanHome: Provider<String> = kotlinNativeProvider.flatMap { it.bundleDirectory }
-
     @get:Nested
     override val multiplatformStructure: K2MultiplatformStructure = objectFactory.newInstance()
 
     private val commonSourcesTree: FileTree
         get() = commonSources.asFileTree
 
-    // endregion.
-
-    // region Language settings imported from a SourceSet.
-    @Deprecated(
-        message = "Replaced with kotlinOptions.languageVersion",
-        replaceWith = ReplaceWith("kotlinOptions.languageVersion")
-    )
-    val languageVersion: String?
-        @Optional @Input get() = compilerOptions.languageVersion.orNull?.version
-
-    @Deprecated(
-        message = "Replaced with kotlinOptions.apiVersion",
-        replaceWith = ReplaceWith("kotlinOptions.apiVersion")
-    )
-    val apiVersion: String?
-        @Optional @Input get() = compilerOptions.apiVersion.orNull?.version
-
-    @Deprecated("Language features is internal Kotlin compiler flags and should not be used directly")
-    val enabledLanguageFeatures: Set<String>
-        @Internal get() = compilerOptions
-            .freeCompilerArgs.get()
-            .filter { it.startsWith("-XXLanguage:+") }
-            .toSet()
-
-    @Deprecated(
-        message = "Replaced with compilerOptions.optIn",
-        replaceWith = ReplaceWith("compilerOptions.optIn")
-    )
-    val optInAnnotationsInUse: Set<String>
-        @Internal get() = compilerOptions.optIn.get().toSet()
     // endregion.
 
     // region Kotlin options
@@ -391,15 +335,6 @@ internal constructor(
         override val options: KotlinCommonCompilerOptions
             get() = compilerOptions
     }
-
-    @Suppress("UNCHECKED_CAST")
-    @Deprecated(
-        message = "Replaced with compilerOptions.freeCompilerArgs",
-        replaceWith = ReplaceWith("compilerOptions.freeCompilerArgs.get()")
-    )
-    @get:Input
-    override val additionalCompilerOptions: Provider<Collection<String>>
-        get() = compilerOptions.freeCompilerArgs as Provider<Collection<String>>
 
     @get:Internal
     internal val kotlinCompilerArgumentsLogLevel: Property<KotlinCompilerArgumentsLogLevel> = objectFactory
@@ -430,13 +365,6 @@ internal constructor(
     override val klibOutput: Provider<File>
         get() = outputFile
 
-    @Suppress("DeprecatedCallableAddReplaceWith")
-    @Deprecated("KTIJ-25227: Necessary override for IDEs < 2023.2", level = DeprecationLevel.ERROR)
-    override fun setupCompilerArgs(args: K2NativeCompilerArguments, defaultsOnly: Boolean, ignoreClasspathResolutionErrors: Boolean) {
-        @Suppress("DEPRECATION_ERROR")
-        super.setupCompilerArgs(args, defaultsOnly, ignoreClasspathResolutionErrors)
-    }
-
     override fun createCompilerArguments(context: CreateCompilerArgumentsContext) = context.create<K2NativeCompilerArguments> {
         val sharedCompilationData = createSharedCompilationDataOrNull()
 
@@ -449,8 +377,6 @@ internal constructor(
             args.moduleName = compilerOptions.moduleName.get()
             args.shortModuleName = shortModuleName
             args.multiPlatform = true
-            @Suppress("DEPRECATION")
-            args.noendorsedlibs = true
             args.outputName = outputFile.get().absolutePath
             args.optimization = optimized
             args.debug = debuggable
@@ -461,7 +387,7 @@ internal constructor(
             args.nodefaultlibs = sharedCompilationData != null
             args.nostdlib = true
             args.exportKDoc = exportKdoc.get()
-            args.nopack = produceUnpackagedKlib.get()
+            args.nopack = true
 
             args.pluginOptions = compilerPlugins.flatMap { it.options.arguments }.toTypedArray()
 
@@ -474,6 +400,7 @@ internal constructor(
             KotlinNativeCompilerOptionsHelper.fillCompilerArguments(compilerOptions, args)
 
             explicitApiMode.orNull?.run { args.explicitApi = toCompilerValue() }
+            returnValueCheckerMode.orNull?.run { args.returnValueChecker = toCompilerValue() }
             kotlinNativeProvider.get().konanDataDir.orNull?.let {
                 args.konanDataDir = it
             }
@@ -487,15 +414,20 @@ internal constructor(
         dependencyClasspath { args ->
             args.libraries = runSafe {
                 //filterKlibsPassedToCompiler call exists on files
-                val filteredLibraries = libraries.exclude(originalPlatformLibraries()).files.filterKlibsPassedToCompiler().toMutableList()
+                val filteredLibraries = libraries.exclude(originalPlatformLibraries()).files
+                    .filterKlibsPassedToCompiler(this@KotlinNativeCompile).toMutableList()
+
                 filteredLibraries.toPathsArray()
-            }
+            } ?: emptyArray()
             args.friendModules = runSafe {
-                friendModule.files.takeIf { it.isNotEmpty() }?.map { it.absolutePath }?.joinToString(File.pathSeparator)
+                friendModule.files.takeIf { it.isNotEmpty() }
+                    ?.filterKlibsPassedToCompiler(this@KotlinNativeCompile)
+                    ?.map { it.absolutePath }
+                    ?.joinToString(File.pathSeparator)
             }
             args.refinesPaths = runSafe {
                 sharedCompilationData?.refinesPaths?.files?.takeIf { it.isNotEmpty() }?.toPathsArray()
-            }
+            } ?: emptyArray()
         }
 
         sources { args ->
@@ -510,7 +442,7 @@ internal constructor(
                     args.fragmentFriendDependencies = emptyArray()
                 }
             } else {
-                args.commonSources = commonSourcesTree.files.takeIf { it.isNotEmpty() }?.toPathsArray()
+                args.commonSources = commonSourcesTree.files.toPathsArray()
             }
 
             args.freeArgs += sources.asFileTree.map { it.absolutePath }
@@ -557,19 +489,23 @@ internal constructor(
                 val output = outputFile.get()
                 output.parentFile.mkdirs()
 
+                val buildArguments = ArgumentUtils.convertArgumentsToStringList(arguments)
+
                 buildFusService.orNull?.reportFusMetrics {
-                    NativeCompilerOptionMetrics.collectMetrics(compilerOptions, separateKmpCompilation.get(), it)
+                    CompilerArgumentMetrics.collectMetrics(arguments, buildArguments.toTypedArray(), logger, it)
                 }
 
-                ArgumentUtils.convertArgumentsToStringList(arguments)
+                buildArguments
             }
 
-            nativeCompilerRunner.runTool(
+            nativeCompilerRunner.runToolWithWorkers(
                 KotlinNativeToolRunner.ToolArguments(
                     shouldRunInProcessMode = !forceDisableRunningInProcess.get(),
                     compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
                     arguments = buildArguments,
-                )
+                ),
+                taskPath = path,
+                parallelismProbe = kotlinNativeToolParallelismProbe,
             )
         }
 
@@ -757,6 +693,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     UsesKotlinNativeBundleBuildService,
     UsesClassLoadersCachingBuildService,
     UsesKonanPropertiesBuildService,
+    UsesKotlinToolingDiagnostics,
     ProducesKlib {
 
     internal class Params(
@@ -793,7 +730,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     val konanTarget: KonanTarget = params.konanTarget
 
     @Suppress("unused")
-    @get:Input
+    @get:Internal
+    @Deprecated("Unused property. Scheduled for removal in Kotlin 2.7.0.")
     val libraryVersion = project.version.toString()
 
     @Suppress("unused")
@@ -806,21 +744,13 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
 
     @get:Internal
     val outputFileName: String
-        get() = with(LIBRARY) {
-            val suffix = if (produceUnpackagedKlib.get()) "" else suffix(konanTarget)
-            "$baseKlibName$suffix"
-        }
+        get() = baseKlibName
 
     @get:Input
-    val moduleName: String = project.klibModuleName(baseKlibName)
+    val moduleName: String = project.moduleName(baseKlibName)
 
-    @Deprecated(
-        "Eager outputFile was replaced with lazy outputFileProvider",
-        replaceWith = ReplaceWith("outputFileProvider")
-    )
     @get:Internal
-    val outputFile: File
-        get() = outputFileProvider.get()
+    internal var isGeneratedCinterop: Boolean = false
 
     @get:Nested
     internal val kotlinNativeProvider: Property<KotlinNativeProvider> =
@@ -831,31 +761,12 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
             NoopKotlinNativeProvider(project)
         )
 
-    @Deprecated(
-        message = "This property will be removed in future releases. Don't use it in your code.",
-    )
-    @get:Internal
-    val konanDataDir: Provider<String?> = kotlinNativeProvider.flatMap { it.konanDataDir }
-
-    @Deprecated(
-        message = "This property will be removed in future releases. Don't use it in your code.",
-    )
-    @get:Internal
-    val konanHome: Provider<String> = kotlinNativeProvider.flatMap { it.bundleDirectory }
-
     private val actualNativeHomeDirectory = project.nativeProperties.actualNativeHomeDirectory
     private val runnerJvmArgs = project.nativeProperties.jvmArgs
     private val useXcodeMessageStyle = project.useXcodeMessageStyle
 
-    private val cinteropRunner: KotlinNativeToolRunner
-        get() = objectFactory.KotlinNativeCInteropRunner(
-            metrics,
-            classLoadersCachingService,
-            actualNativeHomeDirectory,
-            runnerJvmArgs,
-            useXcodeMessageStyle,
-            konanPropertiesService,
-        )
+    @get:Inject
+    internal abstract val workerExecutor: WorkerExecutor
 
     // Inputs and outputs.
 
@@ -865,8 +776,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     override val klibOutput: Provider<File>
         get() = outputFileProvider
 
-    //Error file will be written only for errors during a project sync because for the sync task mustn't fail
-    //see: org.jetbrains.kotlin.gradle.targets.native.tasks.IdeaSyncKotlinNativeCInteropRunnerExecutionContext
+    // Error file will be written only for errors during a project sync because for the sync task mustn't fail.
+    // See IDE sync error handling in CInteropWorkAction.
     @get:OutputFile
     internal val errorFileProvider: Provider<File> = destinationDirectory.map { it.asFile.resolve("cinterop_error.out") }
 
@@ -883,14 +794,6 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     @get:NormalizeLineEndings
     @get:Optional
     abstract val definitionFile: RegularFileProperty
-
-    @get:Internal
-    @Deprecated(
-        "This eager parameter is deprecated.",
-        replaceWith = ReplaceWith("definitionFile")
-    )
-    val defFile: File get() = definitionFile.asFile.get()
-
 
     @get:Optional
     @get:Input
@@ -910,11 +813,13 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
 
     @get:IgnoreEmptyDirectories
     @get:InputFiles
+    @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.RELATIVE)
     val allHeadersDirs: Set<File> get() = settings.includeDirs.allHeadersDirs.files
 
     @get:IgnoreEmptyDirectories
     @get:InputFiles
+    @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.RELATIVE)
     val headerFilterDirs: Set<File> get() = settings.includeDirs.headerFilterDirs.files
 
@@ -927,6 +832,39 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     @get:Input
     val extraOpts: List<String> get() = settings.extraOpts
 
+    /**
+     * Static libraries that cinterop embeds into the klib: `staticLibraries` resolved against `libraryPaths`
+     * from the .def file, plus `-staticLibrary` and `-libraryPath` from [extraOpts].
+     * Tracked so that rebuilding a library reruns cinterop (KT-89558).
+     */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    internal val staticLibraryFiles: ConfigurableFileCollection = objectFactory.fileCollection().from({ resolveStaticLibraries() })
+
+    // The cinterop tool runs with the project directory as its working directory.
+    private val projectDirectory: Directory = project.layout.projectDirectory
+
+    internal enum class MacroNamesCollectingMode {
+        LEGACY,
+        LIBCLANGEXT,
+        LIBCLANGEXT_PARALLEL;
+
+        val value: String
+            get() = when (this) {
+                LEGACY -> "legacy"
+                LIBCLANGEXT -> "libclangext"
+                LIBCLANGEXT_PARALLEL -> "libclangext_parallel"
+            }
+
+        companion object {
+            val OPTION = "-Xmacro-collection-impl"
+        }
+    }
+
+    @get:Optional
+    @get:Input
+    internal abstract val macroNamesCollectingMode: Property<MacroNamesCollectingMode>
+
     @get:Internal
     val metrics: Property<BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>> = project.objects
         .property(GradleBuildMetricsReporter())
@@ -938,8 +876,6 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
 
     private val allHeadersHashesFile: Provider<RegularFile> =
         destinationDirectory.dir(interopName).map { it.file("cinterop-headers-hash.json") }
-
-    override val produceUnpackagedKlib: Property<Boolean> = objectFactory.propertyWithConvention(false)
 
     init {
         outputs.upToDateWhen {
@@ -971,7 +907,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
                 addArg("-linker-option", it)
             }
 
-            libraries.files.filterKlibsPassedToCompiler().forEach { library ->
+            libraries.files.filterKlibsPassedToCompiler(this@CInteropProcess).forEach { library ->
                 addArg("-library", library.absolutePath)
             }
 
@@ -979,31 +915,34 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
             addArgs("-headerFilterAdditionalSearchPrefix", headerFilterDirs.map { it.absolutePath })
             addArg("-Xmodule-name", moduleName)
             addArgIfNotNull("-Xkonan-data-dir", kotlinNativeProvider.get().konanDataDir.orNull)
-            if (produceUnpackagedKlib.get()) {
-                add("-nopack")
+            add("-nopack")
+            if (macroNamesCollectingMode.isPresent) {
+                addArg(MacroNamesCollectingMode.OPTION, macroNamesCollectingMode.get().value)
             }
 
             addAll(extraOpts)
         }
 
-        addBuildMetricsForTaskAction(buildMetrics, languageVersion = null) {
-            outputFileProvider.get().parentFile.mkdirs()
-            createExecutionContext(
-                isInIdeaSync = isInIdeaSync.get(),
-                cinteropRunner = cinteropRunner,
-            ).runWithContext {
-                runTool(
-                    KotlinNativeToolRunner.ToolArguments(
-                        shouldRunInProcessMode = false,
-                        compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
-                        arguments = args,
-                    )
-                )
-            }
+        // Pre-compute header hashes while we have access to task state
+        val headerHashes = createHeadersHashByPathMap()
 
-            val allHeadersMetadataDirectory = allHeadersHashesFile.get().asFile
-            allHeadersMetadataDirectory.parentFile.mkdirs()
-            allHeadersMetadataDirectory.writeText(JsonUtils.gson.toJson(createHeadersHashByPathMap()))
+        addBuildMetricsForTaskAction(buildMetrics, languageVersion = null) {
+            workerExecutor.noIsolation().submit(CInteropWorkAction::class.java) { params ->
+                params.arguments.set(args)
+                params.outputFile.set(outputFileProvider.get())
+                params.errorFile.set(errorFileProvider.get())
+                params.ideaSyncEnabled.set(isInIdeaSync.get())
+                params.taskPath.set(path)
+                params.compilerArgumentsLogLevel.set(kotlinCompilerArgumentsLogLevel.get())
+                params.allHeadersHashesFile.set(allHeadersHashesFile)
+                params.headerHashMap.set(headerHashes)
+                params.metricsReporter.set(metrics)
+                params.classLoadersCachingService.set(classLoadersCachingService)
+                params.konanPropertiesService.set(konanPropertiesService)
+                params.actualNativeHomeDirectory.set(actualNativeHomeDirectory.get())
+                params.runnerJvmArgs.set(runnerJvmArgs.get())
+                params.useXcodeMessageStyle.set(useXcodeMessageStyle.get())
+            }
         }
     }
 
@@ -1012,7 +951,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
         if (!allHeadersHashesFile.get().asFile.exists()) {
             return false
         }
-        val previousBuildHeaders = JsonUtils.toMap<String, String>(allHeadersHashesFile.get().asFile.readText())
+        val previousBuildHeaders = allHeadersHashesFile.get().asFile.readHeaderHashes()
 
         val currentBuildHeaders = createHeadersHashByPathMap()
 
@@ -1060,5 +999,30 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
                 .flatMap { header -> includedDirectories.map { dir -> dir + File.separator + header } }
                 .toTypedArray())
         .filter { file -> file.exists() }
+
+    // Mirrors the cinterop tool (main.kt and resolveLibraries): relative library paths are based on -Xproject-dir
+    // when it is passed, the first `<libraryPath>/<library>` that exists wins, and a path that is still relative is
+    // based on the tool's working directory. Only a regular file is tracked, so an empty segment never adds a directory.
+    private fun resolveStaticLibraries(): List<File> {
+        val defFileConfig = definitionFile.orNull?.asFile?.takeIf { it.exists() }?.let { DefFile(it, konanTarget).config }
+        val staticLibraries = defFileConfig?.staticLibraries.orEmpty() + extraOpts.listOptionValues("-staticLibrary")
+        // The tool rejects a repeated -Xproject-dir, so a successful run has at most one.
+        val projectDir = extraOpts.optionValues("-Xproject-dir").singleOrNull()
+        val libraryPaths = (defFileConfig?.libraryPaths.orEmpty() + extraOpts.listOptionValues("-libraryPath")).map { path ->
+            if (projectDir == null || File(path).isAbsolute) path else File(projectDir, path).path
+        }
+        val workingDir = projectDirectory.asFile
+        return staticLibraries.mapNotNull { library ->
+            libraryPaths.map { workingDir.resolve("$it/$library") }.firstOrNull { it.exists() }?.takeIf { it.isFile }
+        }
+    }
+
+    private fun List<String>.optionValues(option: String): List<String> =
+        zipWithNext().filter { (name, _) -> name == option }.map { (_, value) -> value }
+
+    // The tool accepts both repeated options and comma-separated values for -staticLibrary and -libraryPath,
+    // and keeps empty segments.
+    private fun List<String>.listOptionValues(option: String): List<String> =
+        optionValues(option).flatMap { it.split(',') }
 
 }

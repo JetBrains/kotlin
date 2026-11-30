@@ -1,5 +1,5 @@
-KtNameReferenceExpression(100,109): 'asDynamic'
-  KaSuccessCallInfo:
+KtNameReferenceExpression(85,94): 'asDynamic'
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []

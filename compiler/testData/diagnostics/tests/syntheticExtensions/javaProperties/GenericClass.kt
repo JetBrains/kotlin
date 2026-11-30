@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: KotlinFile.kt
 fun foo(javaClass: JavaClass<String>) {
     javaClass.something += "x"

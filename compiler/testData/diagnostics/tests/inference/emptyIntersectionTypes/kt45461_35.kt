@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: -ForbidInferringTypeVariablesIntoEmptyIntersection
-// FIR_IDENTICAL
 // WITH_STDLIB
 
 class Foo<T>

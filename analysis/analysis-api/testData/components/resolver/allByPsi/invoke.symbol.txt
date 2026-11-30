@@ -5,7 +5,13 @@ KtPackageDirective(0,9): 'package r'
   null
 
 KtNameReferenceExpression(8,9): 'r'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r
+    ]
 
 KtImportList(9,9): ''
   null
@@ -26,10 +32,19 @@ KtParameterList(50,52): '()'
   null
 
 KtThisExpression(55,59): 'this'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtNameReferenceExpression(55,59): 'this'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtNamedFunction(65,82): 'fun self() = this'
   null
@@ -38,10 +53,19 @@ KtParameterList(73,75): '()'
   null
 
 KtThisExpression(78,82): 'this'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtNameReferenceExpression(78,82): 'this'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtNamedFunction(86,104): 'fun foo(): Int = 1'
   null
@@ -50,13 +74,25 @@ KtParameterList(93,95): '()'
   null
 
 KtTypeReference(97,100): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtUserType(97,100): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNameReferenceExpression(97,100): 'Int'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtConstantExpression(103,104): '1'
   null
@@ -65,22 +101,40 @@ KtProperty(105,133): 'val foo: MyClass = MyClass()'
   null
 
 KtTypeReference(114,121): 'MyClass'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtUserType(114,121): 'MyClass'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtNameReferenceExpression(114,121): 'MyClass'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtCallExpression(124,133): 'MyClass()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): r.MyClass
     ]
 
 KtNameReferenceExpression(124,131): 'MyClass'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtValueArgumentList(131,133): '()'
   null
@@ -95,13 +149,19 @@ KtParameterList(151,153): '()'
   null
 
 KtCallExpression(156,165): 'MyClass()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): r.MyClass
     ]
 
 KtNameReferenceExpression(156,163): 'MyClass'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass
+    ]
 
 KtValueArgumentList(163,165): '()'
   null
@@ -116,28 +176,43 @@ KtBlockExpression(180,260): '{'
   null
 
 KtCallExpression(186,191): 'foo()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       r/foo(): kotlin.Int
     ]
 
 KtNameReferenceExpression(186,189): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/foo(): kotlin.Int
+    ]
 
 KtValueArgumentList(189,191): '()'
   null
 
 KtNameReferenceExpression(196,199): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val foo: r.MyClass
+    ]
 
 KtDotQualifiedExpression(204,226): '(((foo)())()).invoke()'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
+    ]
 
 KtParenthesizedExpression(204,217): '(((foo)())())'
   null
 
 KtCallExpression(205,216): '((foo)())()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
     ]
@@ -146,7 +221,7 @@ KtParenthesizedExpression(205,214): '((foo)())'
   null
 
 KtCallExpression(206,213): '(foo)()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
     ]
@@ -155,7 +230,13 @@ KtParenthesizedExpression(206,211): '(foo)'
   null
 
 KtNameReferenceExpression(207,210): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val foo: r.MyClass
+    ]
 
 KtValueArgumentList(211,213): '()'
   null
@@ -164,43 +245,70 @@ KtValueArgumentList(214,216): '()'
   null
 
 KtCallExpression(218,226): 'invoke()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
     ]
 
 KtNameReferenceExpression(218,224): 'invoke'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
+    ]
 
 KtValueArgumentList(224,226): '()'
   null
 
 KtDotQualifiedExpression(231,243): 'foo.invoke()'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
+    ]
 
 KtNameReferenceExpression(231,234): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val foo: r.MyClass
+    ]
 
 KtCallExpression(235,243): 'invoke()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
     ]
 
 KtNameReferenceExpression(235,241): 'invoke'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
+    ]
 
 KtValueArgumentList(241,243): '()'
   null
 
 KtCallExpression(248,258): 'property()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       r/MyClass.invoke(<dispatch receiver>: r.MyClass): r.MyClass
     ]
 
 KtNameReferenceExpression(248,256): 'property'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val property: r.MyClass
+    ]
 
 KtValueArgumentList(256,258): '()'
   null

@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.js.backend.ast.JsCompositeBlock
 import org.jetbrains.kotlin.js.config.JsGenerationGranularity
-
+import org.jetbrains.kotlin.js.util.NameTable
 
 class JsStaticContext(
     val backendContext: JsIrBackendContext,
@@ -27,5 +27,7 @@ class JsStaticContext(
     val initializerBlock = JsCompositeBlock()
     val eagerInitializerBlock = JsCompositeBlock()
 
-    val isPerFile: Boolean get() = mode.granularity === JsGenerationGranularity.PER_FILE
+    val isPerFile: Boolean
+        get() = mode.granularity === JsGenerationGranularity.PER_FILE ||
+                mode.granularity === JsGenerationGranularity.PER_CLASS
 }

@@ -5,14 +5,16 @@
 
 package org.jetbrains.kotlin.gradle.mpp
 
-import org.gradle.api.logging.LogLevel
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.build.report.metrics.BuildAttribute
-import org.jetbrains.kotlin.gradle.plugin.KotlinJsCompilerType
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.report.BuildReportType
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.replaceWithVersion
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInCompilerInfrastructure
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 
 /**
@@ -21,6 +23,9 @@ import org.junit.jupiter.api.DisplayName
  * [CommonCodeWithPlatformSymbolsIT] should be removed with the IC option when the underlying compiler issue is fixed
  */
 
+@MustRunOnChangesInCompilerInfrastructure
+@MustRunOnChangesInBuildToolsApi
+@MustRunOnChangesInGradle
 abstract class CommonCodeWithPlatformSymbolsITBase(
     val platformType: KotlinPlatformType,
     val taskToExecute: String,
@@ -28,9 +33,7 @@ abstract class CommonCodeWithPlatformSymbolsITBase(
 ) : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy(
-            logLevel = LogLevel.DEBUG,
-            languageVersion = "2.0",
-            enableUnsafeIncrementalCompilationForMultiplatform = false,
+            buildReport = listOf(BuildReportType.FILE),
             isolatedProjects = when (platformType) {
                 KotlinPlatformType.js -> BuildOptions.IsolatedProjectsMode.DISABLED
                 else -> super.defaultBuildOptions.isolatedProjects
@@ -38,37 +41,6 @@ abstract class CommonCodeWithPlatformSymbolsITBase(
         )
 
     private val platformSourceSet = "${platformType.name}Main"
-
-    @GradleTest
-    @DisplayName("Baseline - compilation failure without hotfix")
-    @TestMetadata("kt-62686-mpp-source-set-boundary")
-    fun testBaselineForCommonSourceSetIC(gradleVersion: GradleVersion) {
-        project(
-            "kt-62686-mpp-source-set-boundary",
-            gradleVersion,
-            buildOptions = defaultBuildOptions.copy(enableUnsafeIncrementalCompilationForMultiplatform = true)
-        ) {
-            buildScriptInjection(setupBuildScript)
-
-            // initial build is good
-            build(taskToExecute) {
-                assertTasksExecuted(taskToExecute)
-            }
-
-            projectPath.resolve("src/commonMain/kotlin/riskyCode.kt").replaceWithVersion("useMemberFunctionFromExpectClass")
-
-            // common source file is recompiled, and the incorrect overload resolution happens:
-            buildAndFail(taskToExecute) {
-                assertTasksFailed(taskToExecute)
-                assertOutputContains("Return type mismatch: expected 'String', actual '${platformSourceSet}OnlyType'.")
-            }
-
-            // but changed code is valid for full compilation:
-            build("clean", taskToExecute) {
-                assertTasksExecuted(taskToExecute)
-            }
-        }
-    }
 
     @GradleTest
     @DisplayName("Use member function of an expect class that is overloaded in the actual class")
@@ -87,7 +59,7 @@ abstract class CommonCodeWithPlatformSymbolsITBase(
 
             build(taskToExecute) {
                 assertTasksExecuted(taskToExecute)
-                assertNonIncrementalCompilation(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
             }
         }
     }
@@ -109,7 +81,7 @@ abstract class CommonCodeWithPlatformSymbolsITBase(
 
             build(taskToExecute) {
                 assertTasksExecuted(taskToExecute)
-                assertNonIncrementalCompilation(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
             }
         }
     }
@@ -134,7 +106,7 @@ abstract class CommonCodeWithPlatformSymbolsITBase(
 
             build(taskToExecute) {
                 assertTasksExecuted(taskToExecute)
-                assertNonIncrementalCompilation(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
             }
         }
     }
@@ -159,7 +131,7 @@ abstract class CommonCodeWithPlatformSymbolsITBase(
 
             build(taskToExecute) {
                 assertTasksExecuted(taskToExecute)
-                assertNonIncrementalCompilation(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.UNSAFE_INCREMENTAL_CHANGE_KT_62686)
             }
         }
     }
@@ -186,6 +158,6 @@ class CommonCodeWithPlatformSymbolsJsIT() : CommonCodeWithPlatformSymbolsITBase(
     platformType = KotlinPlatformType.js,
     taskToExecute = ":compileKotlinJs",
     setupBuildScript = {
-        kotlinMultiplatform.js(KotlinJsCompilerType.IR)
+        kotlinMultiplatform.js()
     }
 )

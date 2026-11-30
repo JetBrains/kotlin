@@ -20,21 +20,32 @@ import com.intellij.psi.javadoc.PsiDocComment
 import com.intellij.psi.scope.PsiScopeProcessor
 import com.intellij.psi.util.PsiUtil
 import org.jetbrains.annotations.NonNls
-import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
-import org.jetbrains.kotlin.asJava.KotlinAsJavaSupportBase
+import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.javaInterop.KaSymbolJavaView
+import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.classSymbol
+import org.jetbrains.kotlin.asJava.KotlinAsJavaSupport
 import org.jetbrains.kotlin.asJava.classes.*
-import org.jetbrains.kotlin.asJava.toLightClass
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.light.classes.symbol.SymbolFakeFile
-import org.jetbrains.kotlin.light.classes.symbol.analyzeForLightClasses
-import org.jetbrains.kotlin.light.classes.symbol.cachedValue
-import org.jetbrains.kotlin.light.classes.symbol.toArrayIfNotEmptyOrDefault
+import org.jetbrains.kotlin.light.classes.symbol.utils.analyzeForLightClasses
+import org.jetbrains.kotlin.light.classes.symbol.utils.cachedValue
+import org.jetbrains.kotlin.light.classes.symbol.utils.toArrayIfNotEmptyOrDefault
+import org.jetbrains.kotlin.psi.KtElement
+import org.jetbrains.kotlin.psi.KtImplementationDetail
+import org.jetbrains.kotlin.psi.KtPsiUtil
 import org.jetbrains.kotlin.utils.addToStdlib.ifFalse
 import javax.swing.Icon
 
+/**
+ * Typealias to [SymbolLightClassBaseImpl] that can be used to avoid constantly specifying the required type argument.
+ */
+internal typealias SymbolLightClassBase = SymbolLightClassBaseImpl<KaSymbol>
 
-internal abstract class SymbolLightClassBase protected constructor(val ktModule: KaModule, manager: PsiManager) :
-    LightElement(manager, KotlinLanguage.INSTANCE), PsiClass, KtExtensibleLightClass {
+@OptIn(KaImplementationDetail::class, KtImplementationDetail::class)
+internal abstract class SymbolLightClassBaseImpl<out SType : KaSymbol> protected constructor(manager: PsiManager) :
+    LightElement(manager, KotlinLanguage.INSTANCE), PsiClass, KtExtensibleLightClass, KaSymbolJavaView<SType> {
 
     private val contentFinderCache by lazyPub {
         ClassContentFinderCache(
@@ -44,7 +55,7 @@ internal abstract class SymbolLightClassBase protected constructor(val ktModule:
     }
 
     open fun contentModificationTrackers(): List<ModificationTracker> = listOf(
-        KotlinAsJavaSupportBase.getInstance(project).outOfBlockModificationTracker(this)
+        KotlinAsJavaSupport.getInstance(project).sourceModificationTracker()
     )
 
     override fun getFields(): Array<PsiField> = ownFields.toArrayIfNotEmptyOrDefault(PsiField.EMPTY_ARRAY)
@@ -76,6 +87,12 @@ internal abstract class SymbolLightClassBase protected constructor(val ktModule:
         checkBases: Boolean,
     ): PsiClass? = contentFinderCache.findInnerClassByName(name, checkBases)
 
+    override fun findOwnMethodsByKotlinOrigin(kotlinOrigin: KtElement): List<PsiMethod> =
+        contentFinderCache.findOwnMethodsByKotlinOrigin(kotlinOrigin)
+
+    override fun findOwnFieldsByKotlinOrigin(kotlinOrigin: KtElement): List<PsiField> =
+        contentFinderCache.findOwnFieldsByKotlinOrigin(kotlinOrigin)
+
     abstract override fun getOwnFields(): List<PsiField>
     abstract override fun getOwnMethods(): List<PsiMethod>
     abstract override fun getOwnInnerClasses(): List<PsiClass>
@@ -83,7 +100,7 @@ internal abstract class SymbolLightClassBase protected constructor(val ktModule:
     open val ownConstructors: Array<PsiMethod> get() = cachedValue { PsiImplUtil.getConstructors(this) }
 
     override fun processDeclarations(
-        processor: PsiScopeProcessor, state: ResolveState, lastParent: PsiElement?, place: PsiElement
+        processor: PsiScopeProcessor, state: ResolveState, lastParent: PsiElement?, place: PsiElement,
     ): Boolean = PsiClassImplUtil.processDeclarationsInClass(
         /* aClass = */ this,
         /* processor = */ processor,
@@ -103,7 +120,7 @@ internal abstract class SymbolLightClassBase protected constructor(val ktModule:
         val baseClassOrigin = (baseClass as? KtLightClass)?.kotlinOrigin
 
         return if (baseClassOrigin != null && thisClassOrigin != null) {
-            analyzeForLightClasses(ktModule) {
+            analyzeForLightClasses(useSiteModule) {
                 checkIsInheritor(thisClassOrigin, baseClassOrigin, checkDeep)
             }
         } else {
@@ -116,7 +133,12 @@ internal abstract class SymbolLightClassBase protected constructor(val ktModule:
 
     private val _containingFile: PsiFile? by lazyPub {
         val kotlinOrigin = kotlinOrigin ?: return@lazyPub null
-        val containingClass = isTopLevel.ifFalse { getOutermostClassOrObject(kotlinOrigin).toLightClass() } ?: this
+        val containingClass = isTopLevel.ifFalse {
+            analyzeForLightClasses(useSiteModule) {
+                val outermostClass = KtPsiUtil.getOutermostClassOrObject(kotlinOrigin)
+                outermostClass.classSymbol?.asPsiClass() as? KtLightClass
+            }
+        } ?: this
         SymbolFakeFile(kotlinOrigin, containingClass)
     }
 
@@ -125,7 +147,7 @@ internal abstract class SymbolLightClassBase protected constructor(val ktModule:
     private fun PsiClass.hasSuper(
         baseClass: PsiClass,
         checkDeep: Boolean,
-        visitedSupers: MutableSet<PsiClass> = mutableSetOf()
+        visitedSupers: MutableSet<PsiClass> = mutableSetOf(),
     ): Boolean {
         visitedSupers.add(this)
         val notVisitedSupers = supers.filterNot { visitedSupers.contains(it) }

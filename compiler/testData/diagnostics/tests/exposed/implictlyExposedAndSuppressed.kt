@@ -1,6 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // RENDER_DIAGNOSTICS_FULL_TEXT
-// LANGUAGE: -ReportExposedTypeForMoreCasesOfTypeParameterBounds, -ForbidInferOfInvisibleTypeAsReifiedVarargOrReturnType
+// LANGUAGE: -ReportExposedTypeForMoreCasesOfTypeParameterBounds
 
 // MODULE: a
 
@@ -10,9 +10,9 @@ internal interface Inter {
 
 class Wrapper<T>(val it: T)
 
-fun <T: Inter?> public(a: T & Any) = Wrapper(a)
+fun <T: <!EXPOSED_TYPE_PARAMETER_BOUND!>Inter?<!>> public(a: T & Any) = Wrapper(a)
 
-@Suppress("EXPOSED_FUNCTION_RETURN_TYPE")
+@Suppress(<!ERROR_SUPPRESSION!>"EXPOSED_FUNCTION_RETURN_TYPE"<!>)
 fun other() = public(object : Inter {})
 
 /* GENERATED_FIR_TAGS: anonymousObjectExpression, capturedType, classDeclaration, dnnType, functionDeclaration,

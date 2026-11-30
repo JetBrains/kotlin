@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // NamedFunctionDescriptor.substitute substitutes "overrides"
 // this test checks it does it properly
 

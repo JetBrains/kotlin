@@ -1,9 +1,9 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 class C(val f : () -> Unit)
 
 fun test(e : Any) {
     if (e is C) {
-        (<!DEBUG_INFO_SMARTCAST!>e<!>.f)()
+        (e.f)()
     }
 }
 

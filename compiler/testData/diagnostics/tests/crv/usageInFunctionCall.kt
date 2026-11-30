@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 fun foo(): String = "1"
@@ -23,7 +23,7 @@ fun usage() {
     fun local(a: String) {}
     local(foo())
 
-    fun(): String { return foo() }
+    <!UNUSED_EXPRESSION!>fun(): String { return foo() }<!>
 
     val anonim = fun(a: String) {}
     anonim(foo())

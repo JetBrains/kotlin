@@ -15,15 +15,17 @@ import org.jetbrains.kotlin.backend.jvm.ir.replaceThisByStaticReference
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrStatement
+import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyFunctionBase
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.IrBlockImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrGetObjectValueImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrTypeOperatorCallImpl
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
-import org.jetbrains.kotlin.resolve.annotations.JVM_STATIC_ANNOTATION_FQ_NAME
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 
 /**
  * Makes `@JvmStatic` functions in non-companion objects static and replaces all call sites in the module.
@@ -44,9 +46,9 @@ internal class JvmStaticInCompanionLowering(val context: JvmBackendContext) : Fi
 }
 
 private fun IrDeclaration.isJvmStaticDeclaration(): Boolean =
-    hasAnnotation(JVM_STATIC_ANNOTATION_FQ_NAME) ||
-            (this as? IrSimpleFunction)?.correspondingPropertySymbol?.owner?.hasAnnotation(JVM_STATIC_ANNOTATION_FQ_NAME) == true ||
-            (this as? IrProperty)?.getter?.hasAnnotation(JVM_STATIC_ANNOTATION_FQ_NAME) == true
+    hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) ||
+            (this as? IrSimpleFunction)?.correspondingPropertySymbol?.owner?.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) == true ||
+            (this as? IrProperty)?.getter?.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) == true
 
 private fun IrDeclaration.isJvmStaticInCompanion(): Boolean =
     isJvmStaticDeclaration() && (parent as? IrClass)?.isCompanion == true
@@ -54,22 +56,20 @@ private fun IrDeclaration.isJvmStaticInCompanion(): Boolean =
 internal fun IrDeclaration.isJvmStaticInObject(): Boolean =
     isJvmStaticDeclaration() && (parent as? IrClass)?.isNonCompanionObject == true
 
-// `coerceToUnit()` is private in InsertImplicitCasts, have to reproduce it here
-private fun IrExpression.coerceToUnit(irBuiltIns: IrBuiltIns) =
-    IrTypeOperatorCallImpl(startOffset, endOffset, irBuiltIns.unitType, IrTypeOperator.IMPLICIT_COERCION_TO_UNIT, irBuiltIns.unitType, this)
-
 private fun IrMemberAccessExpression<*>.makeStatic(irBuiltIns: IrBuiltIns, replaceCallee: IrSimpleFunction?): IrExpression {
     val receiver = arguments.removeAt(0)
     if (replaceCallee != null) {
         (this as IrCall).symbol = replaceCallee.symbol
     }
-    if (receiver == null || receiver.isTrivial()) {
-        // Receiver has no side effects (aside from maybe class initialization) so discard it.
-        return this
-    }
+    if (receiver == null) return this
+    return this.addEvaluationOfArgIfSideEffects(receiver, irBuiltIns)
+}
+
+private fun IrExpression.addEvaluationOfArgIfSideEffects(arg: IrExpression, builtIns: IrBuiltIns): IrExpression {
+    if (arg.isTrivial()) return this
     return IrBlockImpl(startOffset, endOffset, type).apply {
-        statements += receiver.coerceToUnit(irBuiltIns) // evaluate for side effects
-        statements += this@makeStatic
+        statements += arg.coerceToUnit(builtIns)
+        statements += this@addEvaluationOfArgIfSideEffects
     }
 }
 
@@ -117,6 +117,19 @@ class SingletonObjectJvmStaticTransformer(
         }
         return expression
     }
+
+    override fun visitRichPropertyReference(expression: IrRichPropertyReference): IrExpression {
+        expression.transformChildrenVoid(this)
+        val property = expression.reflectionTargetSymbol?.owner
+        if (property is IrDeclaration && property.isJvmStaticInObject()) {
+            val boundReceiver = expression.boundReceiverOrNull ?: return expression
+            val objectClass = property.parentAsClass
+            val objectValue = IrGetObjectValueImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, objectClass.defaultType, objectClass.symbol)
+            expression.boundValues[expression.boundValues.lastIndex] = objectValue
+            return expression.addEvaluationOfArgIfSideEffects(boundReceiver, irBuiltIns)
+        }
+        return expression
+    }
 }
 
 private class CompanionObjectJvmStaticTransformer(val context: JvmBackendContext) : IrElementTransformerVoid() {
@@ -140,7 +153,7 @@ private class CompanionObjectJvmStaticTransformer(val context: JvmBackendContext
         super.visitClass(declaration).also {
             declaration.companionObject()?.declarations?.transformInPlace {
                 if (it is IrSimpleFunction && it.isJvmStaticDeclaration() && it.needsStaticProxy()) {
-                    val (static, companionFun) = context.cachedDeclarations.getStaticAndCompanionDeclaration(it)
+                    val [static, companionFun] = context.cachedDeclarations.getStaticAndCompanionDeclaration(it)
                     declaration.declarations.add(static)
                     companionFun
                 } else it
@@ -153,7 +166,7 @@ private class CompanionObjectJvmStaticTransformer(val context: JvmBackendContext
         expression.transformChildrenVoid(this)
         val callee = expression.symbol.owner
         return if (shouldReplaceWithStaticCall(callee)) {
-            val (staticProxy, _) = context.cachedDeclarations.getStaticAndCompanionDeclaration(callee)
+            val [staticProxy, _] = context.cachedDeclarations.getStaticAndCompanionDeclaration(callee)
             expression.makeStatic(context.irBuiltIns, staticProxy)
         } else {
             expression

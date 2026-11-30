@@ -5,7 +5,13 @@ KtPackageDirective(0,9): 'package f'
   null
 
 KtNameReferenceExpression(8,9): 'f'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f
+    ]
 
 KtImportList(9,9): ''
   null
@@ -23,25 +29,49 @@ KtParameter(32,46): 'val start: Int'
   null
 
 KtTypeReference(43,46): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtUserType(43,46): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNameReferenceExpression(43,46): 'Int'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtParameter(48,60): 'val end: Int'
   null
 
 KtTypeReference(57,60): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtUserType(57,60): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNameReferenceExpression(57,60): 'Int'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNamedFunction(63,267): 'operator fun IntProgression.iterator() = object : Iterator<Int> {'
   null
@@ -50,13 +80,25 @@ KtDeclarationModifierList(63,71): 'operator'
   null
 
 KtTypeReference(76,90): 'IntProgression'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f/IntProgression
+    ]
 
 KtUserType(76,90): 'IntProgression'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f/IntProgression
+    ]
 
 KtNameReferenceExpression(76,90): 'IntProgression'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f/IntProgression
+    ]
 
 KtParameterList(99,101): '()'
   null
@@ -71,16 +113,31 @@ KtSuperTypeList(113,126): 'Iterator<Int>'
   null
 
 KtSuperTypeEntry(113,126): 'Iterator<Int>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/collections/Iterator
+    ]
 
 KtTypeReference(113,126): 'Iterator<Int>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/collections/Iterator
+    ]
 
 KtUserType(113,126): 'Iterator<Int>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/collections/Iterator
+    ]
 
 KtNameReferenceExpression(113,121): 'Iterator'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/collections/Iterator
+    ]
 
 KtTypeArgumentList(121,126): '<Int>'
   null
@@ -89,13 +146,25 @@ KtTypeProjection(122,125): 'Int'
   null
 
 KtTypeReference(122,125): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtUserType(122,125): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNameReferenceExpression(122,125): 'Int'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtClassBody(127,267): '{'
   null
@@ -104,26 +173,23 @@ KtProperty(133,166): 'var current = this@iterator.start'
   null
 
 KtDotQualifiedExpression(147,166): 'this@iterator.start'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val start: kotlin.Int
+    ]
 
 KtThisExpression(147,160): 'this@iterator'
-  null
-
-KtNameReferenceExpression(147,151): 'this'
-  null
-
-KtContainerNode(151,160): '@iterator'
-  null
-
-KtLabelReferenceExpression(151,160): '@iterator'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       KaReceiverParameterSymbol:
+        anchorPsi: KtTypeReference
         annotations: []
         callableId: null
-        compilerVisibility: Public
+        contextParameters: []
         contextReceivers: []
         isActual: false
+        isCompanion: false
+        isDelegated: false
         isExpect: false
         isExtension: false
         isExternal: false
@@ -133,16 +199,72 @@ KtLabelReferenceExpression(151,160): '@iterator'
         name: <receiver>
         origin: SOURCE
         owningCallableSymbol: KaNamedFunctionSymbol(f/iterator)
+        psi: KtTypeReference
+        realPsi: KtTypeReference
         receiverParameter: null
         returnType: KaUsualClassType:
           annotations: []
           typeArguments: []
           type: f/IntProgression
+        typeParameters: []
         visibility: PUBLIC
     ]
 
-KtNameReferenceExpression(161,166): 'start'
+KtNameReferenceExpression(147,151): 'this'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      KaReceiverParameterSymbol:
+        anchorPsi: KtTypeReference
+        annotations: []
+        callableId: null
+        contextParameters: []
+        contextReceivers: []
+        isActual: false
+        isCompanion: false
+        isDelegated: false
+        isExpect: false
+        isExtension: false
+        isExternal: false
+        isVal: true
+        location: LOCAL
+        modality: FINAL
+        name: <receiver>
+        origin: SOURCE
+        owningCallableSymbol: KaNamedFunctionSymbol(f/iterator)
+        psi: KtTypeReference
+        realPsi: KtTypeReference
+        receiverParameter: null
+        returnType: KaUsualClassType:
+          annotations: []
+          typeArguments: []
+          type: f/IntProgression
+        typeParameters: []
+        visibility: PUBLIC
+    ]
+
+KtContainerNode(151,160): '@iterator'
   null
+
+KtLabelReferenceExpression(151,160): '@iterator'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f/iterator(<extension receiver>: f.IntProgression): kotlin.collections.Iterator<kotlin.Int>
+    ]
+
+KtNameReferenceExpression(161,166): 'start'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val start: kotlin.Int
+    ]
 
 KtNamedFunction(171,224): 'override fun hasNext() = current <= this@iterator.end'
   null
@@ -154,35 +276,47 @@ KtParameterList(191,193): '()'
   null
 
 KtBinaryExpression(196,224): 'current <= this@iterator.end'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int.compareTo(<dispatch receiver>: kotlin.Int, other: kotlin.Int): kotlin.Int
+    ]
 
 KtNameReferenceExpression(196,203): 'current'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      var current: kotlin.Int
+    ]
 
 KtOperationReferenceExpression(204,206): '<='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int.compareTo(<dispatch receiver>: kotlin.Int, other: kotlin.Int): kotlin.Int
+    ]
 
 KtDotQualifiedExpression(207,224): 'this@iterator.end'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val end: kotlin.Int
+    ]
 
 KtThisExpression(207,220): 'this@iterator'
-  null
-
-KtNameReferenceExpression(207,211): 'this'
-  null
-
-KtContainerNode(211,220): '@iterator'
-  null
-
-KtLabelReferenceExpression(211,220): '@iterator'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       KaReceiverParameterSymbol:
+        anchorPsi: KtTypeReference
         annotations: []
         callableId: null
-        compilerVisibility: Public
+        contextParameters: []
         contextReceivers: []
         isActual: false
+        isCompanion: false
+        isDelegated: false
         isExpect: false
         isExtension: false
         isExternal: false
@@ -192,16 +326,72 @@ KtLabelReferenceExpression(211,220): '@iterator'
         name: <receiver>
         origin: SOURCE
         owningCallableSymbol: KaNamedFunctionSymbol(f/iterator)
+        psi: KtTypeReference
+        realPsi: KtTypeReference
         receiverParameter: null
         returnType: KaUsualClassType:
           annotations: []
           typeArguments: []
           type: f/IntProgression
+        typeParameters: []
         visibility: PUBLIC
     ]
 
-KtNameReferenceExpression(221,224): 'end'
+KtNameReferenceExpression(207,211): 'this'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      KaReceiverParameterSymbol:
+        anchorPsi: KtTypeReference
+        annotations: []
+        callableId: null
+        contextParameters: []
+        contextReceivers: []
+        isActual: false
+        isCompanion: false
+        isDelegated: false
+        isExpect: false
+        isExtension: false
+        isExternal: false
+        isVal: true
+        location: LOCAL
+        modality: FINAL
+        name: <receiver>
+        origin: SOURCE
+        owningCallableSymbol: KaNamedFunctionSymbol(f/iterator)
+        psi: KtTypeReference
+        realPsi: KtTypeReference
+        receiverParameter: null
+        returnType: KaUsualClassType:
+          annotations: []
+          typeArguments: []
+          type: f/IntProgression
+        typeParameters: []
+        visibility: PUBLIC
+    ]
+
+KtContainerNode(211,220): '@iterator'
   null
+
+KtLabelReferenceExpression(211,220): '@iterator'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f/iterator(<extension receiver>: f.IntProgression): kotlin.collections.Iterator<kotlin.Int>
+    ]
+
+KtNameReferenceExpression(221,224): 'end'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val end: kotlin.Int
+    ]
 
 KtNamedFunction(229,265): 'override fun next(): Int = current++'
   null
@@ -213,22 +403,50 @@ KtParameterList(246,248): '()'
   null
 
 KtTypeReference(250,253): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtUserType(250,253): 'Int'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtNameReferenceExpression(250,253): 'Int'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int
+    ]
 
 KtPostfixExpression(256,265): 'current++'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      var current: kotlin.Int,
+      kotlin/Int.inc(<dispatch receiver>: kotlin.Int): kotlin.Int
+    ]
 
 KtNameReferenceExpression(256,263): 'current'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      var current: kotlin.Int
+    ]
 
 KtOperationReferenceExpression(263,265): '++'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Int.inc(<dispatch receiver>: kotlin.Int): kotlin.Int
+    ]
 
 KtNamedFunction(269,330): 'fun usage() {'
   null
@@ -240,7 +458,12 @@ KtBlockExpression(281,330): '{'
   null
 
 KtForExpression(287,328): 'for (i in IntProgression(1, 10)) {'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f/iterator(<extension receiver>: f.IntProgression): kotlin.collections.Iterator<kotlin.Int>,
+      kotlin/collections/Iterator.hasNext(<dispatch receiver>: kotlin.collections.Iterator<T>): kotlin.Boolean,
+      kotlin/collections/Iterator.next(<dispatch receiver>: kotlin.collections.Iterator<T>): T
+    ]
 
 KtParameter(292,293): 'i'
   null
@@ -249,13 +472,19 @@ KtContainerNode(297,318): 'IntProgression(1, 10)'
   null
 
 KtCallExpression(297,318): 'IntProgression(1, 10)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(start: kotlin.Int, end: kotlin.Int): f.IntProgression
     ]
 
 KtNameReferenceExpression(297,311): 'IntProgression'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      f/IntProgression
+    ]
 
 KtValueArgumentList(311,318): '(1, 10)'
   null

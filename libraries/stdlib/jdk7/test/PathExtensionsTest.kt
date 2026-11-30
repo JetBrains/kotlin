@@ -213,7 +213,12 @@ class PathExtensionsTest : AbstractPathTest() {
         val dstDirectory = root.resolve("dstDirectory")
 
         withRestrictedRead(srcDirectory, alsoReset = listOf(dstDirectory)) {
-            srcDirectory.copyTo(dstDirectory) // successfully copies restricted directory
+            try {
+                // successfully copies restricted directory before jdk22, fails with AccessDeniedException after
+                srcDirectory.copyTo(dstDirectory)
+            } catch (_: AccessDeniedException) {
+                return@withRestrictedRead
+            }
             assertFalse(dstDirectory.isReadable()) // copies access permissions
         }
     }
@@ -633,8 +638,8 @@ class PathExtensionsTest : AbstractPathTest() {
 
         // The default value of these depends on the current operating system, so just check that
         // they don't throw an exception.
-        file.isExecutable()
-        file.isHidden()
+        val _ = file.isExecutable()
+        val _ = file.isHidden()
     }
 
     @Test
@@ -649,8 +654,8 @@ class PathExtensionsTest : AbstractPathTest() {
         assertTrue(file.isWritable())
         assertTrue(file.isSameFileAs(file))
 
-        file.isExecutable()
-        file.isHidden()
+        val _ = file.isExecutable()
+        val _ = file.isHidden()
     }
 
     @Test
@@ -665,7 +670,7 @@ class PathExtensionsTest : AbstractPathTest() {
         assertFalse(file.isWritable())
         assertTrue(file.isSameFileAs(file))
 
-        file.isExecutable()
+        val _ = file.isExecutable()
         // This function will either throw an exception or return false,
         // depending on the operating system.
         try {

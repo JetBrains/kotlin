@@ -21,6 +21,8 @@ import kotlin.random.*
  * Returns `true` if [element] is found in the sequence.
  *
  * The operation is _terminal_.
+ * 
+ * @sample samples.collections.Collections.Elements.contains
  */
 public operator fun <@kotlin.internal.OnlyInputTypes T> Sequence<T>.contains(element: T): Boolean {
     return indexOf(element) >= 0
@@ -110,6 +112,8 @@ public inline fun <T> Sequence<T>.findLast(predicate: (T) -> Boolean): T? {
  * The operation is _terminal_.
  * 
  * @throws NoSuchElementException if the sequence is empty.
+ * 
+ * @sample samples.collections.Collections.Elements.first
  */
 public fun <T> Sequence<T>.first(): T {
     val iterator = iterator()
@@ -123,6 +127,8 @@ public fun <T> Sequence<T>.first(): T {
  * @throws [NoSuchElementException] if no such element is found.
  *
  * The operation is _terminal_.
+ * 
+ * @sample samples.collections.Collections.Elements.first
  */
 public inline fun <T> Sequence<T>.first(predicate: (T) -> Boolean): T {
     for (element in this) if (predicate(element)) return element
@@ -446,8 +452,7 @@ public fun <T> Sequence<T>.filter(predicate: (T) -> Boolean): Sequence<T> {
  * @sample samples.collections.Collections.Filtering.filterIndexed
  */
 public fun <T> Sequence<T>.filterIndexed(predicate: (index: Int, T) -> Boolean): Sequence<T> {
-    // TODO: Rewrite with generalized MapFilterIndexingSequence
-    return TransformingSequence(FilteringSequence(IndexingSequence(this), true, { predicate(it.index, it.value) }), { it.value })
+    return FilteringIndexedSequence(this, predicate)
 }
 
 /**
@@ -581,6 +586,175 @@ public fun <T> Sequence<T>.take(n: Int): Sequence<T> {
  */
 public fun <T> Sequence<T>.takeWhile(predicate: (T) -> Boolean): Sequence<T> {
     return TakeWhileSequence(this, predicate)
+}
+
+/**
+ * Returns `true` if each element in the sequence is less than or equal
+ * to the following element according to their natural sort order.
+ * 
+ * Returns `true` if the sequence has fewer than two elements.
+ * 
+ * The elements are compared sequentially using [Comparable.compareTo],
+ * and the sequence is considered sorted if for each pair of adjacent elements
+ * the preceding element is not greater than the following one.
+ * 
+ * Note that the result depends on the iteration order of the sequence.
+ * The iteration order of some [Sequence] implementations may be unstable
+ * (change from one invocation to the next),
+ * in which case this function may return inconsistent results.
+ * 
+ * For elements of floating-point types (`Double`, `Float`), `NaN` is considered greater
+ * than any other value (including positive infinity), and `-0.0` is considered less than `0.0`,
+ * consistent with [Double.compareTo] and [Float.compareTo].
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.issorted.IsSortedSequencesSamples.isSorted
+ */
+@SinceKotlin("2.4")
+public fun <T : Comparable<T>> Sequence<T>.isSorted(): Boolean {
+    return isSortedWith(naturalOrder())
+}
+
+/**
+ * Returns `true` if each element in the sequence yields a [selector] value
+ * that is less than or equal to the [selector] value of the following element
+ * according to the natural sort order of the selector values.
+ * 
+ * Returns `true` if the sequence has fewer than two elements.
+ * 
+ * The [selector] values of adjacent elements are compared sequentially using [compareValues],
+ * and the sequence is considered sorted if for each pair of adjacent elements
+ * the [selector] value of the preceding element is not greater than that of the following one.
+ * 
+ * If the [selector] returns `null` for an element, the `null` value is treated as less than any non-null value.
+ * 
+ * Note that the result depends on the iteration order of the sequence.
+ * The iteration order of some [Sequence] implementations may be unstable
+ * (change from one invocation to the next),
+ * in which case this function may return inconsistent results.
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.issorted.IsSortedSequencesSamples.isSortedBy
+ */
+@SinceKotlin("2.4")
+public inline fun <T, R : Comparable<R>> Sequence<T>.isSortedBy(selector: (T) -> R?): Boolean {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return true
+    var element = iterator.next()
+    if (!iterator.hasNext()) return true
+    var previousValue: R? = null
+    while (true) {
+        val currentValue = selector(element)
+        if (compareValues(previousValue, currentValue) > 0) return false
+        previousValue = currentValue
+        if (!iterator.hasNext()) break
+        element = iterator.next()
+    }
+    return true
+}
+
+/**
+ * Returns `true` if each element in the sequence yields a [selector] value
+ * that is greater than or equal to the [selector] value of the following element
+ * according to the natural sort order of the selector values.
+ * 
+ * Returns `true` if the sequence has fewer than two elements.
+ * 
+ * The [selector] values of adjacent elements are compared sequentially using [compareValues],
+ * and the sequence is considered sorted in descending order if for each pair
+ * of adjacent elements the [selector] value of the preceding element is not less
+ * than that of the following one.
+ * 
+ * If the [selector] returns `null` for an element, the `null` value is treated as less than any non-null value.
+ * 
+ * Note that the result depends on the iteration order of the sequence.
+ * The iteration order of some [Sequence] implementations may be unstable
+ * (change from one invocation to the next),
+ * in which case this function may return inconsistent results.
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.issorted.IsSortedSequencesSamples.isSortedByDescending
+ */
+@SinceKotlin("2.4")
+public inline fun <T, R : Comparable<R>> Sequence<T>.isSortedByDescending(selector: (T) -> R?): Boolean {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return true
+    var element = iterator.next()
+    if (!iterator.hasNext()) return true
+    var previousValue: R? = null
+    var isFirst = true
+    while (true) {
+        val currentValue = selector(element)
+        if (!isFirst && compareValues(previousValue, currentValue) < 0) return false
+        previousValue = currentValue
+        isFirst = false
+        if (!iterator.hasNext()) break
+        element = iterator.next()
+    }
+    return true
+}
+
+/**
+ * Returns `true` if each element in the sequence is greater than or equal
+ * to the following element according to their natural sort order.
+ * 
+ * Returns `true` if the sequence has fewer than two elements.
+ * 
+ * The elements are compared sequentially using [Comparable.compareTo],
+ * and the sequence is considered sorted in descending order if for each
+ * pair of adjacent elements the preceding element is not less than the following one.
+ * 
+ * Note that the result depends on the iteration order of the sequence.
+ * The iteration order of some [Sequence] implementations may be unstable
+ * (change from one invocation to the next),
+ * in which case this function may return inconsistent results.
+ * 
+ * For elements of floating-point types (`Double`, `Float`), `NaN` is considered greater
+ * than any other value (including positive infinity), and `-0.0` is considered less than `0.0`,
+ * consistent with [Double.compareTo] and [Float.compareTo].
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.issorted.IsSortedSequencesSamples.isSortedDescending
+ */
+@SinceKotlin("2.4")
+public fun <T : Comparable<T>> Sequence<T>.isSortedDescending(): Boolean {
+    return isSortedWith(reverseOrder())
+}
+
+/**
+ * Returns `true` if each element in the sequence is less than or equal
+ * to the following element according to the specified [comparator].
+ * 
+ * Returns `true` if the sequence has fewer than two elements.
+ * 
+ * The elements are compared sequentially using [Comparator.compare],
+ * and the sequence is considered sorted if for each pair of adjacent elements
+ * the preceding element is not greater than the following one.
+ * 
+ * Note that the result depends on the iteration order of the sequence.
+ * The iteration order of some [Sequence] implementations may be unstable
+ * (change from one invocation to the next),
+ * in which case this function may return inconsistent results.
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.issorted.IsSortedSequencesSamples.isSortedWith
+ */
+@SinceKotlin("2.4")
+public fun <T> Sequence<T>.isSortedWith(comparator: Comparator<in T>): Boolean {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return true
+    var current = iterator.next()
+    while (iterator.hasNext()) {
+        val next = iterator.next()
+        if (comparator.compare(current, next) > 0) return false
+        current = next
+    }
+    return true
 }
 
 /**
@@ -1251,6 +1425,137 @@ public fun <T> Sequence<T>.toMutableSet(): MutableSet<T> {
  */
 public inline fun <T> Sequence<T>.all(predicate: (T) -> Boolean): Boolean {
     for (element in this) if (!predicate(element)) return false
+    return true
+}
+
+/**
+ * Returns `true` if all elements in the sequence are distinct from each other,
+ * that is, no two elements are equal.
+ * 
+ * Returns `true` for an empty sequence.
+ * 
+ * The elements are compared using structural equality (`==`).
+ * The operation returns `false` as soon as a duplicate element is found.
+ * 
+ * For elements of floating-point types (`Double`, `Float`), `NaN` is considered equal to `NaN`,
+ * and `-0.0` is considered not equal to `0.0`, consistent with [Double.equals] and [Float.equals].
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.alldistinct.AllDistinctSequencesSamples.allDistinct
+ */
+@SinceKotlin("2.4")
+@ExperimentalStdlibApi
+public fun <T> Sequence<T>.allDistinct(): Boolean {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return true
+    val first = iterator.next()
+    if (!iterator.hasNext()) return true
+    val seen = HashSet<T>()
+    seen.add(first)
+    do {
+        if (!seen.add(iterator.next())) return false
+    } while (iterator.hasNext())
+    return true
+}
+
+/**
+ * Returns `true` if all values produced by applying the given [selector] function to the
+ * elements in the sequence are distinct from each other.
+ * 
+ * Returns `true` for an empty sequence.
+ * 
+ * The [selector] values are compared using structural equality (`==`).
+ * The operation returns `false` as soon as a duplicate [selector] value is found.
+ * 
+ * For selector values of floating-point types (`Double`, `Float`), `NaN` is considered equal to `NaN`,
+ * and `-0.0` is considered not equal to `0.0`, consistent with [Double.equals] and [Float.equals].
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.alldistinct.AllDistinctSequencesSamples.allDistinctBy
+ */
+@SinceKotlin("2.4")
+@ExperimentalStdlibApi
+public inline fun <T, K> Sequence<T>.allDistinctBy(selector: (T) -> K): Boolean {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return true
+    var element = iterator.next()
+    if (!iterator.hasNext()) return true
+    val seen = HashSet<K>()
+    while (true) {
+        if (!seen.add(selector(element))) return false
+        if (!iterator.hasNext()) break
+        element = iterator.next()
+    }
+    return true
+}
+
+/**
+ * Returns `true` if all elements in the sequence are equal to each other.
+ * 
+ * Returns `true` for an empty sequence.
+ * 
+ * The elements are compared sequentially using structural equality (`==`),
+ * and all elements are considered equal if the first element equals
+ * every subsequent element.
+ * 
+ * For elements of floating-point types (`Double`, `Float`), `NaN` is considered equal to `NaN`,
+ * and `-0.0` is considered not equal to `0.0`, consistent with [Double.equals] and [Float.equals].
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.allequal.AllEqualSequencesSamples.allEqual
+ */
+@SinceKotlin("2.4")
+@ExperimentalStdlibApi
+public fun <T> Sequence<T>.allEqual(): Boolean {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return true
+    val first = iterator.next()
+    while (iterator.hasNext()) {
+        if (first != iterator.next()) return false
+    }
+    return true
+}
+
+/**
+ * Returns `true` if all elements in the sequence yield the same value
+ * produced by the given [selector] function.
+ * 
+ * Returns `true` for an empty sequence.
+ * 
+ * The [selector] values are compared sequentially using structural equality (`==`),
+ * and all elements are considered equal by the [selector] value if the [selector]
+ * value of the first element equals the [selector] value of every subsequent element.
+ * 
+ * For selector values of floating-point types (`Double`, `Float`), `NaN` is considered equal to `NaN`,
+ * and `-0.0` is considered not equal to `0.0`, consistent with [Double.equals] and [Float.equals].
+ *
+ * The operation is _terminal_.
+ * 
+ * @sample samples.generated.allequal.AllEqualSequencesSamples.allEqualBy
+ */
+@SinceKotlin("2.4")
+@ExperimentalStdlibApi
+public inline fun <T, K> Sequence<T>.allEqualBy(selector: (T) -> K): Boolean {
+    val iterator = iterator()
+    if (!iterator.hasNext()) return true
+    var element = iterator.next()
+    if (!iterator.hasNext()) return true
+    var firstKey: K? = null
+    var isFirst = true
+    while (true) {
+        val key = selector(element)
+        if (isFirst) {
+            firstKey = key
+            isFirst = false
+        } else if (firstKey != key) {
+            return false
+        }
+        if (!iterator.hasNext()) break
+        element = iterator.next()
+    }
     return true
 }
 
@@ -2695,7 +3000,8 @@ public inline fun <T> Sequence<T>.sumOf(selector: (T) -> ULong): ULong {
 }
 
 /**
- * Returns an original collection containing all the non-`null` elements, throwing an [IllegalArgumentException] if there are any `null` elements.
+ * Returns a sequence containing all the elements of this sequence, each guaranteed to be non-`null`.
+ * Throws an [IllegalArgumentException] if a `null` element is encountered while iterating the returned sequence.
  *
  * The operation is _intermediate_ and _stateless_.
  */
@@ -3006,7 +3312,9 @@ public fun <T, R> Sequence<T>.zipWithNext(transform: (a: T, b: T) -> R): Sequenc
 /**
  * Appends the string from all the elements separated using [separator] and using the given [prefix] and [postfix] if supplied.
  * 
- * If the collection could be huge, you can specify a non-negative value of [limit], in which case only the first [limit]
+ * If the collection has no elements, the function appends only [prefix] followed by [postfix] to [buffer] (both are empty by default).
+ * 
+ * If the collection is huge, you can specify a non-negative value of [limit], in which case only the first [limit]
  * elements will be appended, followed by the [truncated] string (which defaults to "...").
  * 
  * @return the [buffer] argument with appended elements.
@@ -3033,7 +3341,9 @@ public fun <T, A : Appendable> Sequence<T>.joinTo(buffer: A, separator: CharSequ
 /**
  * Creates a string from all the elements separated using [separator] and using the given [prefix] and [postfix] if supplied.
  * 
- * If the collection could be huge, you can specify a non-negative value of [limit], in which case only the first [limit]
+ * If the collection has no elements, the result consists of only [prefix] followed by [postfix] (both are empty by default).
+ * 
+ * If the collection is huge, you can specify a non-negative value of [limit], in which case only the first [limit]
  * elements will be appended, followed by the [truncated] string (which defaults to "...").
  *
  * The operation is _terminal_.

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -14,6 +14,10 @@ import org.jetbrains.kotlin.test.services.targetPlatform
 import java.nio.file.Path
 
 /**
+ * A [KtTestModuleFactory] for script test modules.
+ *
+ * Note: currently only single-file scripts are supported.
+ *
  * @see TestModuleKind.ScriptSource
  */
 object KtScriptTestModuleFactory : KtTestModuleFactory {

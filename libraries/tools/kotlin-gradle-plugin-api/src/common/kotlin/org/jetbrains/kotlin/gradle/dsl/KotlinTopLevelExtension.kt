@@ -34,16 +34,16 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetContainer
 interface KotlinTopLevelExtension : KotlinTopLevelExtensionConfig, KotlinSourceSetContainer {
 
     /**
-     * Configures [Java toolchain](https://docs.gradle.org/current/userguide/toolchains.html)
-     * both for Kotlin JVM and Java tasks in the project.
+     * Configures the [Java toolchain](https://docs.gradle.org/current/userguide/toolchains.html)
+     * both for Kotlin/JVM and Java tasks in the project.
      *
      * @param action - action to configure [JavaToolchainSpec]
      */
     fun jvmToolchain(action: Action<JavaToolchainSpec>)
 
     /**
-     * Configures [Java toolchain](https://docs.gradle.org/current/userguide/toolchains.html)
-     * both for Kotlin JVM and Java tasks in the project.
+     * Configures the [Java toolchain](https://docs.gradle.org/current/userguide/toolchains.html)
+     * both for Kotlin/JVM and Java tasks in the project.
      *
      * @param jdkVersion - JDK version as number. For example, 17 for Java 17.
      */
@@ -52,31 +52,48 @@ interface KotlinTopLevelExtension : KotlinTopLevelExtensionConfig, KotlinSourceS
     /**
      * Configures Kotlin daemon JVM arguments for all tasks in this project.
      *
-     * **Note**: In case other projects are using different JVM arguments,
-     * a new instance of Kotlin daemon will be started.
+     * **Note**: If other projects are using different JVM arguments,
+     * a new instance of Kotlin daemon is started.
      */
     @ExperimentalKotlinGradlePluginApi
     @get:JvmSynthetic
     var kotlinDaemonJvmArgs: List<String>
 
     /**
-     * The version of the Kotlin compiler.
+     * The version of the Kotlin compiler to use for compilation.
      *
-     * By default, the Kotlin Build Tools API implementation of the same version as the KGP is used.
+     * Default: The same version as the Kotlin Gradle Plugin.
      *
      * Be careful with reading the property's value as eager reading will finalize the value and prevent it from being configured.
      *
-     * Note: Currently only has an effect if the `kotlin.compiler.runViaBuildToolsApi` Gradle property is set to `true`.
+     * Note: This value only has an effect if the `kotlin.compiler.runViaBuildToolsApi` Gradle property is set to `true`.
      */
     @ExperimentalKotlinGradlePluginApi
     @ExperimentalBuildToolsApi
     val compilerVersion: Property<String>
 
     /**
-     * Can be used to configure objects that are not yet created, or will be created in
+     * Specifies the version of the core Kotlin libraries that are added to the Kotlin compile classpath,
+     * unless there is already a dependency added to this project.
+     *
+     * The core Kotlin libraries are:
+     * - 'kotlin-stdlib'
+     * - 'kotlin-test'
+     * - 'kotlin-dom-api-compat'
+     * - 'kotlin-reflect'
+     *
+     * Be careful with reading the property's value as eager reading will finalize the value and prevent it from being configured.
+     *
+     * Default: The same version as the version used in [compilerVersion]
+     */
+    @ExperimentalKotlinGradlePluginApi
+    val coreKotlinLibrariesVersion: Property<String>
+
+    /**
+     * This function can be used to configure objects that are not yet created, or are created by
      * 'afterEvaluate' (for example, typically for Android source sets containing flavors and buildTypes).
      *
-     * Will fail project evaluation if the domain object is not created before 'afterEvaluate' listeners in the buildscript.
+     * Project evaluation will fail if the domain object is not created before 'afterEvaluate' listeners in the buildscript.
      *
      * @param configure Called inline if the value is already present. Called once the domain object is created.
      */
@@ -102,6 +119,8 @@ interface KotlinTopLevelExtension : KotlinTopLevelExtensionConfig, KotlinSourceS
      * }
      * ```
      *
+     * Accessing this property causes ABI validation to be enabled and the corresponding tasks to be created.
+     *
      * Note that this DSL is experimental, and it will likely change in future versions until it is stable.
      *
      * @since 2.4.0
@@ -125,10 +144,25 @@ interface KotlinTopLevelExtension : KotlinTopLevelExtensionConfig, KotlinSourceS
      * }
      * ```
      *
+     * Calling this function causes ABI validation to be enabled and corresponding tasks to be created.
+     *
      * Note that this DSL is experimental, and it will likely change in future versions until it is stable.
      *
      * @since 2.4.0
      */
     @ExperimentalAbiValidation
     fun abiValidation(action: Action<AbiValidationExtension>)
+
+    /**
+     * Enables ABI validation in Kotlin.
+     *
+     * An *experimental* plugin DSL extension to configure Application Binary Interface (ABI) validation.
+     *
+     * ABI validation is a part of the Kotlin toolset designed to control which declarations are available to other modules.
+     * You can use this tool to control the binary compatibility of your library or shared module.
+     *
+     * @since 2.4.0
+     */
+    @ExperimentalAbiValidation
+    fun abiValidation()
 }

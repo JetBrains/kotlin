@@ -1,5 +1,5 @@
 // LATEST_LV_DIFFERENCE
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-54866
 // LANGUAGE: -ProhibitExtendingAnnotationClasses
 
@@ -31,9 +31,9 @@ public class JavaNonEmptyAnnoClass implements JavaNonEmptyAnno {
 }
 
 // FILE: KotlinAnnoClasses.kt
-class KotlinEmptyAnnoClass : JavaEmptyAnnoClass()
+class <!EXTENDING_AN_ANNOTATION_CLASS_WARNING!>KotlinEmptyAnnoClass<!> : JavaEmptyAnnoClass()
 
-class KotlinNonEmptyAnnoClass : JavaNonEmptyAnnoClass()
+class <!CONFLICTING_INHERITED_JVM_DECLARATIONS, EXTENDING_AN_ANNOTATION_CLASS_WARNING!>KotlinNonEmptyAnnoClass<!> : JavaNonEmptyAnnoClass()
 
 fun main() {
     KotlinEmptyAnnoClass()

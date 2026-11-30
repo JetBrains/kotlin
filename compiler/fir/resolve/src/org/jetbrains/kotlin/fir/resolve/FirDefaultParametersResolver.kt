@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -7,7 +7,10 @@ package org.jetbrains.kotlin.fir.resolve
 
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.FirSessionComponent
-import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.FirFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
+import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
+import org.jetbrains.kotlin.fir.declarations.itOrExpectHasDefaultParameterValue
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.scopes.*
 import org.jetbrains.kotlin.fir.scopes.impl.FirAbstractImportingScope
@@ -31,18 +34,22 @@ class FirDefaultParametersResolver : FirSessionComponent {
             is FirActualizingScope,
             is FirAbstractImportingScope -> {
                 val containingClass = function.getContainingClass() ?: return false
+                val containingClassSymbol = containingClass.symbol
                 containingClass.scopeForClass(
                     ConeSubstitutor.Empty,
                     session,
                     scopeSession,
-                    containingClass.symbol.toLookupTag(),
-                    memberRequiredPhase = null,
+                    memberOwnerClass = containingClassSymbol,
+                    memberOwnerLookupTag = containingClassSymbol.toLookupTag(),
+                    // Overridden functions are processed below, so their fake overrides require resolved statuses
+                    memberRequiredPhase = FirResolvePhase.STATUS,
                 )
             }
             else -> return false
         }
         var result = false
 
+        typeScope.processFunctionsByName(symbol.name) {}
         typeScope.processOverriddenFunctions(symbol) { overridden ->
             if (overridden.fir.itOrExpectHasDefaultParameterValue(index)) {
                 result = true

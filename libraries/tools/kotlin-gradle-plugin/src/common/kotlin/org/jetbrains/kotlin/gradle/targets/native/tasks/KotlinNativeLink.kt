@@ -18,6 +18,8 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
+import org.gradle.api.tasks.Optional
+import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
 import org.jetbrains.kotlin.commonizer.KonanDistribution
 import org.jetbrains.kotlin.compilerRunner.*
@@ -32,12 +34,15 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.useXcodeMessageStyle
+import org.jetbrains.kotlin.gradle.plugin.statistics.CompilerArgumentMetrics
 import org.jetbrains.kotlin.gradle.plugin.statistics.UsesBuildFusService
 import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
 import org.jetbrains.kotlin.gradle.targets.native.DisableNativeCacheSettings
 import org.jetbrains.kotlin.gradle.targets.native.UsesKonanPropertiesBuildService
+import org.jetbrains.kotlin.gradle.targets.native.appliesTo
 import org.jetbrains.kotlin.gradle.targets.native.internal.getOriginalPlatformLibrariesForTargetWithKonanDistribution
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CompilerPluginData
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeLinkOutputs
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeFromToolchainProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.NoopKotlinNativeProvider
@@ -45,17 +50,16 @@ import org.jetbrains.kotlin.gradle.targets.native.toolchain.UsesKotlinNativeBund
 import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeCompilerRunner
 import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolRunner
+import org.jetbrains.kotlin.internal.compilerRunner.native.UsesKotlinNativeToolParallelismProbe
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.HostManager
-import org.jetbrains.kotlin.project.model.LanguageSettings
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.jetbrains.kotlin.tooling.core.toKotlinVersion
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
 import java.io.Serializable
-import java.util.Locale
+import java.util.*
 import javax.inject.Inject
-import kotlin.collections.map
 
 /**
  * A task producing a final binary from a compilation.
@@ -74,6 +78,7 @@ constructor(
     UsesClassLoadersCachingBuildService,
     KotlinToolTask<KotlinCommonCompilerToolOptions>,
     UsesKotlinNativeBundleBuildService,
+    UsesKotlinNativeToolParallelismProbe,
     UsesKotlinToolingDiagnostics,
     UsesBuildFusService {
 
@@ -87,7 +92,8 @@ constructor(
         }
     }
 
-    @Deprecated("Visibility will be lifted to private in Kotlin 2.3.", level = DeprecationLevel.ERROR)
+    // Used by IDEA import, should be addressed via KTIJ-38346
+    @Deprecated("Visibility will be lifted to private in future Kotlin releases", level = DeprecationLevel.ERROR)
     @get:Internal
     val compilation: KotlinNativeCompilation
         get() = binary.compilation
@@ -95,6 +101,9 @@ constructor(
     final override val toolOptions: KotlinCommonCompilerToolOptions = objectFactory
         .newInstance<KotlinCommonCompilerToolOptionsDefault>()
 
+    // Other tasks put files next to the binary (KT-89241), so the directory is not an
+    // output. The task declares the files it writes, see linkOutputs.
+    @get:Internal
     override val destinationDirectory: DirectoryProperty = binary.outputDirectoryProperty
 
     @Suppress("DEPRECATION_ERROR")
@@ -111,6 +120,7 @@ constructor(
         }, konanTarget)
 
     @get:Classpath
+    @get:NormalizeLineEndings
     override val libraries: ConfigurableFileCollection = objectFactory.fileCollection().from(
         {
             // Avoid resolving these dependencies during task graph construction when we can't build the target:
@@ -145,21 +155,12 @@ constructor(
         binary.buildType.name.lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) }
     }
 
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated("Use toolOptions to configure the task")
-    @get:Internal
-    val languageSettings: LanguageSettings = compilation.defaultSourceSet.languageSettings
-
     @get:Internal
     internal val disableCache: Provider<Boolean> = objects.propertyWithConvention(
         simpleKotlinNativeVersion
             .map { KotlinToolingVersion(it) }
             .zip(disableCacheSettings) { version, settings ->
-                settings.any { disableSetting ->
-                    disableSetting.version.major == version.major &&
-                            disableSetting.version.minor == version.minor &&
-                            disableSetting.version.patch == version.patch
-                }
+                settings.any { it.appliesTo(version) }
             }
     )
 
@@ -187,14 +188,6 @@ constructor(
         object NonCacheableTarget : CacheSettingsInput
         data class Configured(val kind: NativeCacheKind) : CacheSettingsInput
     }
-
-    @Suppress("unused", "UNCHECKED_CAST")
-    @Deprecated(
-        "Use toolOptions.freeCompilerArgs",
-        replaceWith = ReplaceWith("toolOptions.freeCompilerArgs.get()")
-    )
-    @get:Internal
-    val additionalCompilerOptions: Provider<Collection<String>> = toolOptions.freeCompilerArgs as Provider<Collection<String>>
 
     @Suppress("DEPRECATION_ERROR")
     @Deprecated(KOTLIN_OPTIONS_AS_TOOLS_DEPRECATION_MESSAGE)
@@ -234,8 +227,30 @@ constructor(
     @get:Input
     val linkerOpts: List<String> by lazyConvention { binary.linkerOpts }
 
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    @get:InputFiles
+    internal val linkerOptsFiles: ConfigurableFileCollection = objectFactory.fileCollection().apply {
+        val projectDirectory = project.layout.projectDirectory
+        // linkerOpts is still an input itself. Register existing options that point to files
+        // lazily so that files created after task initialization are also tracked.
+        val linkerOptPaths = objectFactory.fileCollection()
+        linkerOptPaths.from({
+            linkerOpts.map { projectDirectory.file(it) }
+        })
+        from(linkerOptPaths.filter { it.isFile })
+    }
+
+    /**
+     * FIXME: KT-85118 This @Input annotation is incorrect and will not be part of KotlinNativeLink fingerprint because it is now used to
+     * pass linker options in doFirst
+     */
     @get:Input
     internal val additionalLinkerOpts: MutableList<String> = mutableListOf()
+
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    @get:InputFiles
+    @get:NormalizeLineEndings
+    internal abstract val linkerOptionsProducerFingerprint: ConfigurableFileCollection
 
     @get:Input
     val binaryOptions: Map<String, String> by lazy { PropertiesProvider(project).nativeBinaryOptions + binary.binaryOptions }
@@ -244,6 +259,7 @@ constructor(
     val processTests: Boolean by lazyConvention { binary is TestExecutable }
 
     @get:Classpath
+    @get:NormalizeLineEndings
     val exportLibraries: FileCollection get() = exportLibrariesResolvedConfiguration?.files ?: objectFactory.fileCollection()
 
     private val exportLibrariesResolvedConfiguration = if (binary is AbstractNativeLibrary) {
@@ -272,20 +288,20 @@ constructor(
     @get:Internal
     internal val externalDependenciesBuildCompilerArgs: ListProperty<String> = objectFactory.listProperty<String>().empty()
 
-    private val gradleUserHomeDir = project.gradle.gradleUserHomeDir
-
     private class CacheSettings(
         val icEnabled: Boolean,
         val threads: Int,
         val gradleUserHomeDir: File,
         val gradleBuildDir: File,
+        val enabledWithOptimizations: Boolean,
     )
 
     private val cacheSettings = CacheSettings(
-        project.isKonanIncrementalCompilationEnabled(),
+        project.isKonanIncrementalCompilationEnabled(konanTarget),
         project.getKonanParallelThreads(),
         project.gradle.gradleUserHomeDir,
-        project.layout.buildDirectory.get().asFile
+        project.layout.buildDirectory.get().asFile,
+        PropertiesProvider(project).nativeEnableReleaseBinaryCache,
     )
 
     override fun createCompilerArguments(context: CreateCompilerArgumentsContext) = context.create<K2NativeCompilerArguments> {
@@ -302,8 +318,6 @@ constructor(
             args.target = konanTarget.name
             args.produce = outputKind.name.toLowerCaseAsciiOnly()
             args.multiPlatform = true
-            @Suppress("DEPRECATION")
-            args.noendorsedlibs = true
             args.nostdlib = true
             args.exportKDoc = exportKdoc.get()
             args.pluginOptions = compilerPlugins.flatMap { it.options.arguments }.toTypedArray()
@@ -323,9 +337,9 @@ constructor(
 
         dependencyClasspath { args ->
             args.libraries = runSafe {
-                libraries.exclude(excludeDependencies).files.filterKlibsPassedToCompiler()
-            }?.toPathsArray()
-            args.exportedLibraries = runSafe { exportLibraries.files.filterKlibsPassedToCompiler() }?.toPathsArray()
+                libraries.exclude(excludeDependencies).files.filterKlibsPassedToCompiler(this@KotlinNativeLink)
+            }?.toPathsArray() ?: emptyArray()
+            args.exportedLibraries = runSafe { exportLibraries.files.filterKlibsPassedToCompiler(this@KotlinNativeLink) }?.toPathsArray() ?: emptyArray()
             args.friendModules = runSafe { friendModule.files.toList().takeIf { it.isNotEmpty() } }
                 ?.joinToString(File.pathSeparator) { it.absolutePath }
         }
@@ -343,7 +357,8 @@ constructor(
             .allDependencies
             .filterIsInstance<ResolvedDependencyResult>()
             .forEach {
-                val dependencyFiles = exportLibrariesResolvedConfiguration.getArtifacts(it).map { it.file }.filterKlibsPassedToCompiler()
+                val dependencyFiles = exportLibrariesResolvedConfiguration.getArtifacts(it).map { it.file }
+                    .filterKlibsPassedToCompiler(this@KotlinNativeLink)
                 if (!apiFiles.files.containsAll(dependencyFiles)) {
                     failed.add(it)
                 }
@@ -383,67 +398,62 @@ constructor(
     }
 
     private fun validateDisabledNativeCache() {
-        if (hasDisabledNativeCache) {
-            val diagnostics = disableCacheSettings.get().map { disableCache ->
-                if (konanPropertiesService.get().defaultCacheKindForTarget(konanTarget) == NativeCacheKind.NONE) {
+        val settings = disableCacheSettings.get()
+        if (settings.isEmpty()) return
+
+        if (konanPropertiesService.get().defaultCacheKindForTarget(konanTarget) == NativeCacheKind.NONE) {
+            // The target has no cache on this host, so the entry is redundant for any Kotlin/Native version.
+            settings.forEach { _ ->
+                reportDiagnostic(
                     KotlinToolingDiagnostics.NativeCacheRedundantDiagnostic(
                         binaryBuildType.get(),
                         binaryName.get(),
                         konanTarget.visibleName,
                         HostManager.platformName()
                     )
-                } else {
-                    val version = simpleKotlinNativeVersion.map { version ->
-                        KotlinToolingVersion(version).toKotlinVersion()
-                    }
-
-                    KotlinToolingDiagnostics.NativeCacheDisabledDiagnostic(
-                        version.get(),
-                        binaryBuildType.get(),
-                        binaryName.get(),
-                        konanTarget.visibleName,
-                        disableCache.reason,
-                        disableCache.issueUrl
-                    )
-                }
+                )
             }
+            return
+        }
 
-            diagnostics.forEach { reportDiagnostic(it) }
+        val nativeVersion = KotlinToolingVersion(simpleKotlinNativeVersion.get())
+        settings.filter { it.appliesTo(nativeVersion) }.forEach { disableCache ->
+            reportDiagnostic(
+                KotlinToolingDiagnostics.NativeCacheDisabledDiagnostic(
+                    nativeVersion.toKotlinVersion(),
+                    binaryBuildType.get(),
+                    binaryName.get(),
+                    konanTarget.visibleName,
+                    disableCache.reason,
+                    disableCache.issueUrl
+                )
+            )
         }
     }
 
     @Suppress("DEPRECATION_ERROR")
     @get:Classpath
+    @get:NormalizeLineEndings
     protected val friendModule: FileCollection = objectFactory.fileCollection().from({ compilation.friendPaths })
 
-    @Suppress("DEPRECATION_ERROR")
-    private val resolvedConfiguration = LazyResolvedConfigurationWithArtifacts(
-        project.configurations.getByName(compilation.compileDependencyConfigurationName)
+    @get:Nested
+    internal val linkOutputs = KotlinNativeLinkOutputs(
+        destinationDirectory.map {
+            KotlinNativeLinkOutputs.Layout(it.asFile, outputKind, konanTarget, baseName, debuggable, isStaticFramework)
+        },
+        toolOptions.freeCompilerArgs,
     )
 
     @get:Internal
     open val outputFile: Provider<File>
-        get() = destinationDirectory.flatMap {
-            val prefix = outputKind.prefix(konanTarget)
-            val suffix = outputKind.suffix(konanTarget)
-            val filename = "$prefix${baseName}$suffix".let {
-                when {
-                    outputKind == CompilerOutputKind.FRAMEWORK ->
-                        it.asValidFrameworkName
-                    outputKind in listOf(CompilerOutputKind.STATIC, CompilerOutputKind.DYNAMIC) ->
-                        it.replace('-', '_')
-                    else -> it
-                }
-            }
-
-            objectFactory.property(it.file(filename).asFile)
-        }
+        get() = linkOutputs.mainOutput.builtBy(this, objectFactory)
 
     @Internal
     val compilerPluginOptions = CompilerPluginOptions()
 
     @Optional
     @Classpath
+    @NormalizeLineEndings
     open var compilerPluginClasspath: FileCollection? = null
 
     /**
@@ -461,18 +471,6 @@ constructor(
             // and added convention for backwards compatibility.
             NoopKotlinNativeProvider(project)
         )
-
-    @Deprecated(
-        message = "This property will be removed in future releases. Don't use it in your code.",
-    )
-    @get:Internal
-    val konanDataDir: Provider<String?> = kotlinNativeProvider.flatMap { it.konanDataDir }
-
-    @Deprecated(
-        message = "This property will be removed in future releases. Don't use it in your code.",
-    )
-    @get:Internal
-    val konanHome: Provider<String> = kotlinNativeProvider.flatMap { it.bundleDirectory }
 
     @get:Internal
     internal abstract val kotlinCompilerArgumentsLogLevel: Property<KotlinCompilerArgumentsLogLevel>
@@ -511,12 +509,12 @@ constructor(
             val additionalOptions = mutableListOf<String>().apply {
                 addAll(externalDependenciesBuildCompilerArgs.get())
                 if (konanCacheKind.get() != NativeCacheKind.NONE
-                    && !optimized
+                    && (!optimized || cacheSettings.enabledWithOptimizations)
                     && konanPropertiesService.get().cacheWorksFor(konanTarget)
                 ) {
                     add("-Xauto-cache-from=${cacheSettings.gradleUserHomeDir}")
                     add("-Xbackend-threads=${cacheSettings.threads}")
-                    if (cacheSettings.icEnabled) {
+                    if (cacheSettings.icEnabled && !optimized) {
                         val icCacheDir = cacheSettings.gradleBuildDir
                             .resolve("kotlin-native-ic-cache")
                             .resolve(binaryName.get())
@@ -530,12 +528,19 @@ constructor(
             val arguments = createCompilerArguments()
             val buildArguments = ArgumentUtils.convertArgumentsToStringList(arguments) + additionalOptions
 
-            nativeCompilerRunner.runTool(
+            // 'additionalOptions' is appended after serialization, so only the flat list is the complete picture.
+            buildFusService.orNull?.reportFusMetrics {
+                CompilerArgumentMetrics.collectMetrics(arguments, buildArguments.toTypedArray(), logger, it)
+            }
+
+            nativeCompilerRunner.runToolWithWorkers(
                 KotlinNativeToolRunner.ToolArguments(
                     shouldRunInProcessMode = !forceDisableRunningInProcess.get(),
                     compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
                     arguments = buildArguments
-                )
+                ),
+                taskPath = path,
+                parallelismProbe = kotlinNativeToolParallelismProbe,
             )
         }
     }
@@ -547,5 +552,4 @@ constructor(
 
 internal val String.asValidFrameworkName get() = replace('-', '_')
 
-private val KotlinNativeLink.hasDisabledNativeCache get() = disableCacheSettings.get().isNotEmpty()
 private val KotlinNativeLink.hasIncompatibleConfiguration get() = (debuggable && optimized) || (!debuggable && !optimized)

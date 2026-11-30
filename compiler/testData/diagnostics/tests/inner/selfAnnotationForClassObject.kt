@@ -1,8 +1,8 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-63063
 
 class Test {
-    @<!UNRESOLVED_REFERENCE!>ClassObjectAnnotation<!>
+    @ClassObjectAnnotation
     @NestedAnnotation
     companion object {
         annotation class ClassObjectAnnotation

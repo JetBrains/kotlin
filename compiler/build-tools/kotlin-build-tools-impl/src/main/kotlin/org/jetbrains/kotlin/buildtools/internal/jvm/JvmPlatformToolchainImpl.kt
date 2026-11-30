@@ -5,38 +5,41 @@
 
 package org.jetbrains.kotlin.buildtools.internal.jvm
 
-import org.jetbrains.kotlin.buildtools.api.ProjectId
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain
+import org.jetbrains.kotlin.buildtools.api.jvm.KaptConfiguration
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmClasspathSnapshottingOperation
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
 import org.jetbrains.kotlin.buildtools.internal.jvm.operations.DiscoverScriptExtensionsOperationImpl
 import org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmClasspathSnapshottingOperationImpl
 import org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl
-import java.io.File
 import java.nio.file.Path
 
-internal class JvmPlatformToolchainImpl(private val buildIdToSessionFlagFile: MutableMap<ProjectId, File>) : JvmPlatformToolchain {
+internal class JvmPlatformToolchainImpl(
+    private val compilerVersion: String,
+) : JvmPlatformToolchain {
     @Deprecated(
         "Use jvmCompilationOperationBuilder instead",
-        replaceWith = ReplaceWith("jvmCompilationOperationBuilder(sources, destinationDirectory)")
+        replaceWith = ReplaceWith("jvmCompilationOperationBuilder(sources, destinationDirectory)"),
+        level = DeprecationLevel.HIDDEN
     )
-    override fun createJvmCompilationOperation(
+    fun createJvmCompilationOperation(
         sources: List<Path>,
         destinationDirectory: Path,
     ): JvmCompilationOperation =
-        JvmCompilationOperationImpl(sources, destinationDirectory, buildIdToSessionFlagFile = buildIdToSessionFlagFile)
+        JvmCompilationOperationImpl(sources, destinationDirectory, compilerVersion = compilerVersion)
 
     override fun jvmCompilationOperationBuilder(
         sources: List<Path>,
         destinationDirectory: Path,
     ): JvmCompilationOperation.Builder =
-        JvmCompilationOperationImpl(sources, destinationDirectory, buildIdToSessionFlagFile = buildIdToSessionFlagFile)
+        JvmCompilationOperationImpl(sources, destinationDirectory, compilerVersion = compilerVersion)
 
     @Deprecated(
         "Use `classpathSnapshottingOperationBuilder` instead",
-        replaceWith = ReplaceWith("classpathSnapshottingOperationBuilder(classpathEntry)")
+        replaceWith = ReplaceWith("classpathSnapshottingOperationBuilder(classpathEntry)"),
+        level = DeprecationLevel.HIDDEN
     )
-    override fun createClasspathSnapshottingOperation(classpathEntry: Path): JvmClasspathSnapshottingOperation {
+    fun createClasspathSnapshottingOperation(classpathEntry: Path): JvmClasspathSnapshottingOperation {
         return JvmClasspathSnapshottingOperationImpl(classpathEntry)
     }
 
@@ -45,5 +48,17 @@ internal class JvmPlatformToolchainImpl(private val buildIdToSessionFlagFile: Mu
 
     override fun discoverScriptExtensionsOperationBuilder(classpath: List<Path>): DiscoverScriptExtensionsOperationImpl {
         return DiscoverScriptExtensionsOperationImpl(classpath)
+    }
+
+    override fun kaptCompilerPluginBuilder(
+        kaptClasspath: List<Path>,
+        stubsOutputDir: Path,
+        annotationProcessorsClasspath: List<Path>
+    ): KaptConfiguration.Builder {
+        return KaptConfigurationImpl(
+            kaptClasspath = kaptClasspath,
+            stubsOutputDir = stubsOutputDir,
+            annotationProcessorsClasspath = annotationProcessorsClasspath
+        )
     }
 }

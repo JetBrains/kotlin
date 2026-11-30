@@ -1,16 +1,17 @@
 /*
- * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.objcexport.tests
 
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.scopes.memberScope
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.export.test.InlineSourceCodeAnalysis
-import org.jetbrains.kotlin.objcexport.analysisApiUtils.isVisibleInObjC
-import org.jetbrains.kotlin.objcexport.testUtils.createObjCExportFile
 import org.jetbrains.kotlin.export.test.getClassOrFail
 import org.jetbrains.kotlin.export.test.getFunctionOrFail
+import org.jetbrains.kotlin.objcexport.analysisApiUtils.isVisibleInObjC
+import org.jetbrains.kotlin.objcexport.testUtils.createObjCExportFile
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -194,7 +195,7 @@ class IsVisibleInObjCTest(
         )
 
         analyze(file) {
-            assertTrue(isVisibleInObjC(getClassOrFail(file, "PublicClass").getFunctionOrFail("foo", this)))
+            assertTrue(isVisibleInObjC(getFunctionOrFail(getClassOrFail(file, "PublicClass"), "foo")))
         }
     }
 
@@ -209,7 +210,7 @@ class IsVisibleInObjCTest(
         )
 
         analyze(file) {
-            assertFalse(isVisibleInObjC(getClassOrFail(file, "PrivateClass").getFunctionOrFail("foo", this)))
+            assertFalse(isVisibleInObjC(getFunctionOrFail(getClassOrFail(file, "PrivateClass"), "foo")))
         }
     }
 
@@ -228,11 +229,10 @@ class IsVisibleInObjCTest(
         )
 
         analyze(file) {
-            val foo = file
-                .getClassOrFail("PublicA", this).memberScope
+            val foo = getClassOrFail(file, "PublicA").memberScope
                 .getClassOrFail("PublicB").memberScope
-                .getClassOrFail("PublicC")
-                .getFunctionOrFail("foo", this)
+                .getClassOrFail("PublicC").memberScope
+                .getFunctionOrFail("foo")
             assertTrue(isVisibleInObjC(foo))
         }
     }
@@ -252,11 +252,10 @@ class IsVisibleInObjCTest(
         )
 
         analyze(file) {
-            val foo = file
-                .getClassOrFail("PublicA", this).memberScope
+            val foo = getClassOrFail(file, "PublicA").memberScope
                 .getClassOrFail("PrivateB").memberScope
-                .getClassOrFail("PublicC")
-                .getFunctionOrFail("foo", this)
+                .getClassOrFail("PublicC").memberScope
+                .getFunctionOrFail("foo")
             assertFalse(isVisibleInObjC(foo))
         }
     }
@@ -292,16 +291,16 @@ class IsVisibleInObjCTest(
             assertFalse(isVisibleInObjC(hiddenB))
             assertFalse(isVisibleInObjC(hiddenC))
 
-            assertTrue(isVisibleInObjC(publicA.getFunctionOrFail("publicA", this)))
-            assertTrue(isVisibleInObjC(hiddenB.getFunctionOrFail("publicB", this)))
-            assertTrue(isVisibleInObjC(hiddenC.getFunctionOrFail("publicC", this)))
+            assertTrue(isVisibleInObjC(getFunctionOrFail(publicA, "publicA")))
+            assertTrue(isVisibleInObjC(getFunctionOrFail(hiddenB, "publicB")))
+            assertTrue(isVisibleInObjC(getFunctionOrFail(hiddenC, "publicC")))
         }
     }
 
     @Test
     fun `test - class with no provided name is invisible`() {
         inlineSourceCodeAnalysis.createObjCExportFile("class") { file ->
-            with(analysisSession) {
+            context(analysisSession) {
                 assertFalse(isVisibleInObjC(file.classifierSymbols.first()))
             }
         }
@@ -310,7 +309,7 @@ class IsVisibleInObjCTest(
     @Test
     fun `test - interface with no provided name is invisible`() {
         inlineSourceCodeAnalysis.createObjCExportFile("interface") { file ->
-            with(analysisSession) {
+            context(analysisSession) {
                 assertFalse(isVisibleInObjC(file.classifierSymbols.first()))
             }
         }
@@ -319,7 +318,7 @@ class IsVisibleInObjCTest(
     @Test
     fun `test - object with no provided name is invisible`() {
         inlineSourceCodeAnalysis.createObjCExportFile("object") { file ->
-            with(analysisSession) {
+            context(analysisSession) {
                 assertFalse(isVisibleInObjC(file.classifierSymbols.first()))
             }
         }
@@ -328,7 +327,7 @@ class IsVisibleInObjCTest(
     @Test
     fun `test - enum class with no provided name is invisible`() {
         inlineSourceCodeAnalysis.createObjCExportFile("object") { file ->
-            with(analysisSession) {
+            context(analysisSession) {
                 assertFalse(isVisibleInObjC(file.classifierSymbols.first()))
             }
         }
@@ -337,7 +336,7 @@ class IsVisibleInObjCTest(
     @Test
     fun `test - fun with no provided name is invisible`() {
         inlineSourceCodeAnalysis.createObjCExportFile("fun") { file ->
-            with(analysisSession) {
+            context(analysisSession) {
                 assertFalse(isVisibleInObjC(file.callableSymbols.first()))
             }
         }
@@ -346,7 +345,7 @@ class IsVisibleInObjCTest(
     @Test
     fun `test - val with no provided name is invisible`() {
         inlineSourceCodeAnalysis.createObjCExportFile("val") { file ->
-            with(analysisSession) {
+            context(analysisSession) {
                 assertFalse(isVisibleInObjC(file.callableSymbols.first()))
             }
         }

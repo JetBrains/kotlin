@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.runProcess
 import org.jetbrains.kotlin.incremental.testingUtils.assertEqualDirectories
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.io.File
@@ -26,6 +27,7 @@ import kotlin.test.assertEquals
 @OsCondition(supportedOn = [OS.MAC], enabledOnCI = [OS.MAC])
 @NativeGradlePluginTests
 @DisplayName("Test multiplatform resources publication embedded in XCFramework")
+@MustRunOnChangesInGradle
 class XCFrameworkResourcesIT : KGPBaseTest() {
 
     /**
@@ -41,7 +43,7 @@ class XCFrameworkResourcesIT : KGPBaseTest() {
         project("empty", gradleVersion) {
             configureForResources {
                 listOf(
-                    @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+                    // fixme: KT-89587 Clean up tests after iosX64 target deprecation
                     iosX64(),
                     iosArm64(),
                     iosSimulatorArm64(),
@@ -88,7 +90,7 @@ class XCFrameworkResourcesIT : KGPBaseTest() {
         project("empty", gradleVersion) {
             configureForResources {
                 listOf(
-                    @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+                    // fixme: KT-89587 Clean up tests after iosX64 target deprecation
                     iosX64(),
                     iosArm64(),
                     iosSimulatorArm64(),
@@ -267,22 +269,14 @@ class XCFrameworkResourcesIT : KGPBaseTest() {
 
                 val stubSymbols = runProcess(
                     listOf("nm", "-U", "Shared"),
-                    frameworkPath.toFile()
-                )
-
-                // Ensure the binary does not export any symbols.
-                // We ignore blank lines and file headers like "Shared:",
-                // but any actual symbol lines should fail the test.
-                val cleanedOutput = stubSymbols.output
-                    .lines()
-                    .map { line -> line.trim() }
-                    .filter { line -> line.isNotEmpty() && !line.endsWith(":") } // filter out empty and filename lines
-                    .joinToString("\n")
+                    frameworkPath.toFile(),
+                    redirectErrorStream = false,
+                ).output
 
                 assertEquals(
                     "",
-                    cleanedOutput,
-                    "Shared is not a stub binary – unexpected symbols:\n$cleanedOutput"
+                    stubSymbols,
+                    "Shared is not a stub binary – unexpected symbols:\n$stubSymbols",
                 )
             }
         }

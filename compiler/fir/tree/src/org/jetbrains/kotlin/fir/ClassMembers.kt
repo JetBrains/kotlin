@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir
 
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.declarations.utils.isSynthetic
@@ -65,9 +66,10 @@ var FirClassLikeDeclaration.containingReplSymbolAttr: FirReplSnippetSymbol? by F
 private object HasNoEnumEntriesKey : FirDeclarationDataKey()
 var FirClass.hasNoEnumEntriesAttr: Boolean? by FirDeclarationDataRegistry.data(HasNoEnumEntriesKey)
 
-// Must be true iff the class metadata contains the hasEnumEntries flag
+// For a deserialized enum class, must be true iff the class metadata contains the hasEnumEntries flag
 val FirClass.hasEnumEntries: Boolean get() = hasNoEnumEntriesAttr != true
 
+// Only set to `true`, so that classes deserialized from metadata and classes built from stubs agree. An unset value means `false`.
 private object IsNewPlaceForBodyGeneration : FirDeclarationDataKey()
 var FirRegularClass.isNewPlaceForBodyGeneration: Boolean? by FirDeclarationDataRegistry.data(IsNewPlaceForBodyGeneration)
 
@@ -76,7 +78,11 @@ val FirCallableDeclaration.isSubstitutionOverride: Boolean get() = origin is Fir
 val FirCallableDeclaration.isSubstitutionOrIntersectionOverride: Boolean get() = isSubstitutionOverride || isIntersectionOverride
 val FirCallableDeclaration.isDelegated: Boolean get() = origin == FirDeclarationOrigin.Delegated
 val FirCallableDeclaration.isCopyCreatedInScope: Boolean get() = isSubstitutionOrIntersectionOverride || isDelegated
-val FirCallableDeclaration.canHaveDeferredReturnTypeCalculation: Boolean get() = isCopyCreatedInScope || origin == FirDeclarationOrigin.Enhancement || origin == FirDeclarationOrigin.Synthetic.JavaProperty
+val FirCallableDeclaration.canHaveDeferredReturnTypeCalculation: Boolean
+    get() = isCopyCreatedInScope ||
+            origin is FirDeclarationOrigin.Enhancement ||
+            origin == FirDeclarationOrigin.Synthetic.JavaProperty ||
+            origin == FirDeclarationOrigin.ImportedFromObjectOrStatic
 
 val FirCallableSymbol<*>.isIntersectionOverride: Boolean get() = origin == FirDeclarationOrigin.IntersectionOverride
 val FirCallableSymbol<*>.isSubstitutionOverride: Boolean get() = origin is FirDeclarationOrigin.SubstitutionOverride
@@ -124,6 +130,19 @@ inline fun <reified D : FirCallableDeclaration> D.unwrapFakeOverrides(): D {
     } while (true)
 }
 
+inline fun <reified D : FirCallableDeclaration> D.unwrapFakeOverridesAccountingForExplicitBackingFields(): D {
+    var current = this
+
+    do {
+        // Explicit fields of intersection overrides point to the proper
+        // bases themselves, unlike other types of fake overrides.
+        if (current.isIntersectionOverride) return current
+
+        val next = current.originalIfFakeOverride() ?: return current
+        current = next
+    } while (true)
+}
+
 inline fun <reified D : FirCallableDeclaration> D.unwrapFakeOverridesOrDelegated(): D {
     var current = this
 
@@ -160,6 +179,9 @@ inline fun <reified S : FirCallableSymbol<*>> S.unwrapUseSiteSubstitutionOverrid
 }
 
 inline fun <reified S : FirCallableSymbol<*>> S.unwrapFakeOverrides(): S = fir.unwrapFakeOverrides().symbol as S
+
+inline fun <reified S : FirCallableSymbol<*>> S.unwrapFakeOverridesAccountingForExplicitBackingFields(): S =
+    fir.unwrapFakeOverridesAccountingForExplicitBackingFields().symbol as S
 
 inline fun <reified S : FirCallableSymbol<*>> S.unwrapSubstitutionOverrides(): S = fir.unwrapSubstitutionOverrides().symbol as S
 
@@ -211,6 +233,9 @@ private object CorrespondingProperty : FirDeclarationDataKey()
  */
 var FirValueParameter.correspondingProperty: FirProperty? by FirDeclarationDataRegistry.data(CorrespondingProperty)
 
+val FirValueParameterSymbol.correspondingProperty: FirPropertySymbol?
+    get() = fir.correspondingProperty?.symbol
+
 val FirCallableDeclaration.propertyIfAccessor: FirCallableDeclaration
     get() = (this as? FirPropertyAccessor)?.propertySymbol?.fir ?: this
 
@@ -219,6 +244,10 @@ val FirCallableDeclaration.propertyIfBackingField: FirCallableDeclaration
 
 private object IsJavaRecordKey : FirDeclarationDataKey()
 var FirRegularClass.isJavaRecord: Boolean? by FirDeclarationDataRegistry.data(IsJavaRecordKey)
+
+private object IsJavaValueClassKey : FirDeclarationDataKey()
+// A Java class declared with the `value` modifier (JEP 401 value class), loaded from source or a binary dependency.
+var FirRegularClass.isJavaValueClass: Boolean? by FirDeclarationDataRegistry.data(IsJavaValueClassKey)
 
 private object IsJavaRecordComponentKey : FirDeclarationDataKey()
 var FirFunction.isJavaRecordComponent: Boolean? by FirDeclarationDataRegistry.data(IsJavaRecordComponentKey)
@@ -273,3 +302,18 @@ private object LocalClassJvmTypeKey : FirDeclarationDataKey()
  */
 var FirClass.localClassJvmType: FqName? by FirDeclarationDataRegistry.data(LocalClassJvmTypeKey)
 val FirClassSymbol<*>.localClassJvmType: FqName? get() = fir.localClassJvmType
+
+private object FirCompanionBlockDataKey : FirDeclarationDataKey()
+
+class CompanionBlockInfo(
+    val validCompanionBlocks: List<KtSourceElement>,
+    val nestedCompanionBlocks: List<KtSourceElement>,
+) {
+    override fun toString(): String = "[valid=${validCompanionBlocks.size} nested=${nestedCompanionBlocks.size}]"
+}
+
+var FirClass.companionBlocks: CompanionBlockInfo? by FirDeclarationDataRegistry.data(FirCompanionBlockDataKey)
+
+private object FirIllegalCompanionBlockMemberKey : FirDeclarationDataKey()
+
+var FirDeclaration.isIllegalCompanionBlockMember: Boolean? by FirDeclarationDataRegistry.data(FirIllegalCompanionBlockMemberKey)

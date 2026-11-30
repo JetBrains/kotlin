@@ -5,25 +5,34 @@
 
 package org.jetbrains.kotlin.android.tests
 
+import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.util.io.FileUtilRt
+import org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory
+import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
+import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoots
 import org.jetbrains.kotlin.cli.common.disposeRootInWriteAction
+import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
+import org.jetbrains.kotlin.cli.common.moduleChunk
+import org.jetbrains.kotlin.cli.common.modules.ModuleBuilder
+import org.jetbrains.kotlin.cli.common.modules.ModuleChunk
 import org.jetbrains.kotlin.cli.common.output.writeAllTo
-import org.jetbrains.kotlin.cli.create
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.codegen.CodegenTestFiles
-import org.jetbrains.kotlin.codegen.GenerationUtils
+import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoot
+import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
+import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
+import org.jetbrains.kotlin.cli.pipeline.executePhaseIsolatedWithActions
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCodegenPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFir2IrPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmLoweringsPipelinePhase
+import org.jetbrains.kotlin.cli.pipeline.withNewDiagnosticCollector
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
-import org.jetbrains.kotlin.config.CommonConfigurationKeys
-import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.config.JvmTarget
-import org.jetbrains.kotlin.config.languageVersionSettings
+import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.test.*
 import org.jetbrains.kotlin.test.InTextDirectivesUtils.IGNORE_BACKEND_DIRECTIVE_PREFIXES
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
@@ -44,10 +53,10 @@ import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsS
 import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
 import org.jetbrains.kotlin.test.util.KtTestUtil
 import org.jetbrains.kotlin.test.utils.TransformersFunctions.Android
-import org.junit.Assert
 import java.io.File
 import java.io.FileWriter
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
@@ -55,25 +64,67 @@ import kotlin.test.assertTrue
 
 data class ConfigurationKey(val kind: ConfigurationKind, val jdkKind: TestJdkKind, val configuration: String)
 
+private fun CompilerConfiguration.copyWithOwnContentRoots(): CompilerConfiguration =
+    copy().also { copy ->
+        copy.get(CLIConfigurationKeys.CONTENT_ROOTS)?.let { contentRoots ->
+            copy.put(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots.toMutableList())
+        }
+    }
+
+internal class AndroidTestPlan(
+    val tests: List<AndroidPlannedTest>,
+    private val generator: CodegenTestsOnAndroidGenerator
+) {
+    val flavorsToRun: List<String> = tests.map { it.flavorName }.distinct()
+
+    fun compile(test: AndroidPlannedTest) {
+        generator.compile(test)
+    }
+
+    fun generateUnitTestFiles() {
+        generator.generateUnitTestFiles()
+    }
+}
+
+internal data class AndroidPlannedTest(
+    val testFiles: List<TestClassInfo>,
+    val info: TestInfo,
+    val flavorName: String,
+    val configuration: CompilerConfiguration,
+    val moduleName: String,
+) {
+    val displayName: String get() = UnitTestFileWriter.testNameForFileName(info.file.name)
+
+    companion object {
+        val ROOT_PATH: File by lazy { Path("../testData").toAbsolutePath().toFile() }
+    }
+}
+
 class CodegenTestsOnAndroidGenerator private constructor(private val pathManager: PathManager) {
     private var currentModuleIndex = 1
 
-    private val pathFilter: String? = System.getProperties().getProperty("kotlin.test.android.path.filter")
+    private val pathFilter: String? = System.getProperty("kotlin.test.android.path.filter")
 
-    private val pendingUnitTestGenerators = hashMapOf<String, UnitTestFileWriter>()
+    private val plannedTests = arrayListOf<AndroidPlannedTest>()
+    private val compiledTestNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val flavorOutputLocks = ConcurrentHashMap<String, Any>()
+
+    private val patchedSourcesRoot: File by lazy {
+        FileUtil.createTempDirectory("android-test-sources", "", /* deleteOnExit = */ true).canonicalFile
+    }
 
     //keep it globally to avoid test grouping on TC
     private val generatedTestNames = hashSetOf<String>()
 
-    private val commonFlavor = FlavorConfig(TargetBackend.ANDROID, "common", 4)
-    private val reflectFlavor = FlavorConfig(TargetBackend.ANDROID, "reflect", 1)
+    private val commonFlavor = FlavorConfig("common", 5)
+    private val reflectFlavor = FlavorConfig("reflect", 1)
 
-    class FlavorConfig(private val backend: TargetBackend, private val prefix: String, val limit: Int) {
+    class FlavorConfig(private val prefix: String, val limit: Int) {
 
         private var writtenFilesCount = 0
 
         fun printStatistics() {
-            println("FlavorTestCompiler for $backend: $prefix, generated file count: $writtenFilesCount")
+            println("FlavorTestCompiler for ${TargetBackend.ANDROID}: $prefix, generated file count: $writtenFilesCount")
         }
 
         fun getFlavorForNewFiles(newFilesCount: Int): String {
@@ -94,8 +145,14 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
     }
 
     private fun prepareAndroidModuleAndGenerateTests(skipSdkDirWriting: Boolean) {
+        val plan = prepareAndroidModuleAndDiscoverTests(skipSdkDirWriting)
+        plan.tests.forEach(plan::compile)
+        plan.generateUnitTestFiles()
+    }
+
+    private fun prepareAndroidModuleAndDiscoverTests(skipSdkDirWriting: Boolean): AndroidTestPlan {
         prepareAndroidModule(skipSdkDirWriting)
-        generateTestsAndFlavourSuites()
+        return discoverTests()
     }
 
     private fun prepareAndroidModule(skipSdkDirWriting: Boolean) {
@@ -110,16 +167,19 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
     }
 
     private fun copyGradleWrapperAndPatch() {
+        val gradleWrapper = File(System.getProperty("kotlin.test.android.gradleWrapper"))
+        val gradlew = File(System.getProperty("kotlin.test.android.gradlew"))
+        val gradlewBat = File(System.getProperty("kotlin.test.android.gradlewBat"))
+
         val projectRoot = File(pathManager.tmpFolder)
         val target = File(projectRoot, "gradle/wrapper")
-        File("./gradle/wrapper/").copyRecursively(target)
-        val gradlew = File(projectRoot, "gradlew")
-        File("./gradlew").copyTo(gradlew).also {
+        gradleWrapper.copyRecursively(target)
+        gradlew.copyTo(File(projectRoot, "gradlew")).also {
             if (!SystemInfo.isWindows) {
                 it.setExecutable(true)
             }
         }
-        File("./gradlew.bat").copyTo(File(projectRoot, "gradlew.bat"))
+        gradlewBat.copyTo(File(projectRoot, "gradlew.bat"))
         val file = File(target, "gradle-wrapper.properties")
         file.readLines().map {
             when {
@@ -153,17 +213,18 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
         )
     }
 
-    private fun generateTestsAndFlavourSuites() {
-        println("Generating test files...")
+    private fun discoverTests(): AndroidTestPlan {
+        println("Discovering Android test files...")
 
         val folders = arrayOf(
-            File("compiler/testData/codegen/box"),
-            File("compiler/testData/codegen/boxInline")
+            ForTestCompileRuntime.transformTestDataPath("compiler/testData/codegen/box"),
+            ForTestCompileRuntime.transformTestDataPath("compiler/testData/codegen/boxJvm"),
+            ForTestCompileRuntime.transformTestDataPath("compiler/testData/codegen/boxInline")
         )
 
         generateTestMethodsForDirectories(commonFlavor, reflectFlavor, *folders)
 
-        pendingUnitTestGenerators.values.forEach { it.generate() }
+        return AndroidTestPlan(plannedTests.toList(), this)
     }
 
     private fun generateTestMethodsForDirectories(
@@ -174,12 +235,8 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
         val holders = mutableMapOf<ConfigurationKey, FilesWriter>()
 
         for (dir in dirs) {
-            val files = dir.listFiles() ?: error("Folder with testData is empty: ${dir.absolutePath}")
+            val files = dir.listFilesDeterministically()
             processFiles(files, holders, commonFlavor, reflectionFlavor)
-        }
-
-        holders.values.forEach {
-            it.writeFilesOnDisk()
         }
 
         commonFlavor.printStatistics()
@@ -190,103 +247,131 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
         private val flavorConfig: FlavorConfig,
         private val configuration: CompilerConfiguration
     ) {
-        private val rawFiles = arrayListOf<TestClassInfo>()
-        private val unitTestDescriptions = arrayListOf<TestInfo>()
-
-        private fun shouldWriteFilesOnDisk(): Boolean = rawFiles.size > 300
-
-        fun writeFilesOnDiskIfNeeded() {
-            if (shouldWriteFilesOnDisk()) {
-                writeFilesOnDisk()
-            }
-        }
-
-        fun writeFilesOnDisk() {
-            val disposable = Disposer.newDisposable("Disposable for ${FilesWriter::class.qualifiedName}.writeFilesOnDisk")
-            val environment = KotlinCoreEnvironment.createForTests(
-                disposable,
-                configuration.copy().apply {
-                    put(CommonConfigurationKeys.MODULE_NAME, "android-module-" + currentModuleIndex++)
-                },
-                EnvironmentConfigFiles.JVM_CONFIG_FILES
-            )
-
-            try {
-                writeFiles(
-                    rawFiles.map {
-                        try {
-                            CodegenTestFiles.create(it.name, it.content, environment.project).psiFile
-                        } catch (e: Throwable) {
-                            throw RuntimeException("Error on processing ${it.name}:\n${it.content}", e)
-                        }
-                    }, environment, unitTestDescriptions
-                )
-            } finally {
-                rawFiles.clear()
-                unitTestDescriptions.clear()
-                disposeRootInWriteAction(disposable)
-            }
-        }
-
-        private fun writeFiles(
-            filesToCompile: List<KtFile>,
-            environment: KotlinCoreEnvironment,
-            unitTestDescriptions: ArrayList<TestInfo>
-        ) {
-            if (filesToCompile.isEmpty()) return
-
-            val flavorName = flavorConfig.getFlavorForNewFiles(filesToCompile.size)
-
-            val outputDir = File(pathManager.getOutputForCompiledFiles(flavorName))
-            println("Generating ${filesToCompile.size} files into ${outputDir.name}, configuration: '${environment.configuration}'...")
-
-            val state = GenerationUtils.compileFiles(filesToCompile, environment)
-
-            if (!outputDir.exists()) {
-                outputDir.mkdirs()
-            }
-            Assert.assertTrue("Cannot create directory for compiled files", outputDir.exists())
-            val unitTestFileWriter = pendingUnitTestGenerators.getOrPut(flavorName) {
-                UnitTestFileWriter(
-                    getFlavorUnitTestFolder(flavorName),
-                    flavorName,
-                    generatedTestNames
-                )
-            }
-            unitTestFileWriter.addTests(unitTestDescriptions)
-            state.factory.writeAllTo(outputDir)
-        }
-
-        private fun getFlavorUnitTestFolder(flavourName: String): String {
-            return pathManager.srcFolderInAndroidTmpFolder +
-                    "/androidTest${flavourName.replaceFirstChar(Char::uppercaseChar)}/java/" +
-                    testClassPackage.replace(".", "/") + "/"
-        }
-
         fun addTest(testFiles: List<TestClassInfo>, info: TestInfo) {
-            rawFiles.addAll(testFiles)
-            unitTestDescriptions.add(info)
+            plannedTests += AndroidPlannedTest(
+                testFiles = testFiles,
+                info = TestInfo(UnitTestFileWriter.generateTestName(info.file.name, generatedTestNames), info.fqName, info.file),
+                flavorName = flavorConfig.getFlavorForNewFiles(testFiles.size),
+                configuration = configuration.copyWithOwnContentRoots(),
+                moduleName = "android-module-" + currentModuleIndex++,
+            )
+        }
+
+    }
+
+    @OptIn(MessageCollectorAccess::class)
+    internal fun compile(test: AndroidPlannedTest) {
+        if (test.testFiles.isEmpty()) {
+            compiledTestNames += test.info.name
+            return
+        }
+
+        val outputDir = File(pathManager.getOutputForCompiledFiles(test.flavorName))
+
+        val messageCollector = MessageCollectorImpl()
+
+        val configuration = test.configuration.apply {
+            put(CommonConfigurationKeys.MODULE_NAME, test.moduleName)
+            // KT-84021 Use full K/JVM stdlib, not minimal K/JVM stdlib
+            addJvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())
+            addJvmClasspathRoot(ForTestCompileRuntime.kotlinTestJarForTests())
+
+            // The frontend phase requires a module chunk. The module name ends up in `META-INF/*.kotlin_module`, and all tests of
+            // one flavor share the output directory, so it has to be unique per test, just like `MODULE_NAME` above.
+            moduleChunk = ModuleChunk(
+                listOf(ModuleBuilder(name = test.moduleName, outputDir = outputDir.path, type = "android-test-module"))
+            )
+            addKotlinSourceRoots(writePatchedSources(test).map { it.path })
+            // Compile files in the order in which they are declared in the test data.
+            dontSortSourceFiles = true
+            this.messageCollector = messageCollector
+        }
+
+        println("Generating ${test.testFiles.size} from ${test.info.name} (${test.info.fqName}) files into ${outputDir.name}...")
+
+        val disposable = Disposer.newDisposable("Disposable for ${CodegenTestsOnAndroidGenerator::class.qualifiedName}.compile")
+        try {
+            val output = runCompilationPipeline(configuration, disposable, test, messageCollector)
+
+            synchronized(flavorOutputLocks.computeIfAbsent(test.flavorName) { Any() }) {
+                if (!outputDir.exists()) {
+                    outputDir.mkdirs()
+                }
+                assertTrue(outputDir.exists(), "Cannot create directory for compiled files")
+                output.classFileFactory.writeAllTo(outputDir)
+            }
+
+            compiledTestNames += test.info.name
+        } finally {
+            disposeRootInWriteAction(disposable)
+        }
+    }
+
+    private fun writePatchedSources(test: AndroidPlannedTest): List<File> {
+        val testSourcesDir = File(patchedSourcesRoot, test.moduleName)
+        return test.testFiles.map { testFile ->
+            File(testSourcesDir, testFile.name).also { file ->
+                file.parentFile.mkdirs()
+                file.writeText(testFile.content)
+            }
+        }
+    }
+
+    private fun runCompilationPipeline(
+        configuration: CompilerConfiguration,
+        disposable: Disposable,
+        test: AndroidPlannedTest,
+        messageCollector: MessageCollectorImpl,
+    ): JvmIrCodegenFactory.BackendOutput {
+        val input = ConfigurationPipelineArtifact(configuration, disposable)
+            .withNewDiagnosticCollector(DiagnosticsCollectorImpl())
+        val pipelineConfiguration = input.configuration
+
+        fun failed(phase: String): Nothing {
+            CheckDiagnosticCollector.reportToMessageCollector(pipelineConfiguration)
+            throw AssertionError("The $phase phase failed for ${test.info.name} (${test.info.file.path}):\n$messageCollector")
+        }
+
+        val frontendOutput = JvmFrontendPipelinePhase.executePhaseIsolatedWithActions(input) ?: failed("frontend")
+        val fir2IrOutput = JvmFir2IrPipelinePhase.executePhaseIsolatedWithActions(frontendOutput) ?: failed("fir2ir")
+        val loweringsOutput = JvmLoweringsPipelinePhase.executePhaseIsolatedWithActions(fir2IrOutput) ?: failed("lowerings")
+        val codegenOutput = JvmCodegenPipelinePhase.executePhaseIsolatedWithActions(loweringsOutput) ?: failed("codegen")
+        return codegenOutput.outputs.single()
+    }
+
+    private fun getFlavorUnitTestFolder(flavorName: String): String {
+        return pathManager.srcFolderInAndroidTmpFolder +
+                "/androidTest${flavorName.replaceFirstChar(Char::uppercaseChar)}/java/" +
+                testClassPackage.replace(".", "/") + "/"
+    }
+
+    internal fun generateUnitTestFiles() {
+        val missingTests = plannedTests.map { it.info.name }.filterNot(compiledTestNames::contains)
+        assertTrue(missingTests.isEmpty(), "Compilation phase did not compile tests: ${missingTests.joinToString()}")
+        for (entry in plannedTests.groupBy { it.flavorName }) {
+            val flavorName = entry.key
+            UnitTestFileWriter(
+                getFlavorUnitTestFolder(flavorName),
+                flavorName,
+            ).also { writer ->
+                writer.addTests(entry.value.map { it.info })
+                writer.generate()
+            }
         }
     }
 
     @OptIn(TestInfrastructureInternals::class)
     @Throws(IOException::class)
     private fun processFiles(
-        files: Array<File>,
+        files: List<File>,
         holders: MutableMap<ConfigurationKey, FilesWriter>,
         commonFlavor: FlavorConfig,
         reflectionFlavor: FlavorConfig
     ) {
-        holders.values.forEach {
-            it.writeFilesOnDiskIfNeeded()
-        }
-
         for (file in files) {
             if (file.isDirectory) {
-                val listFiles = file.listFiles()
-                if (listFiles != null) {
-                    processFiles(listFiles, holders, commonFlavor, reflectionFlavor)
-                }
+                val listFiles = file.listFilesDeterministically()
+                processFiles(listFiles, holders, commonFlavor, reflectionFlavor)
             } else if (FileUtilRt.getExtension(file.name) != KotlinFileType.EXTENSION) {
                 // skip non kotlin files
             } else {
@@ -294,7 +379,7 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
                     continue
                 }
 
-                if (!InTextDirectivesUtils.isPassingTarget(TargetBackend.JVM_IR, file) ||
+                if (!InTextDirectivesUtils.isPassingTarget(TargetBackend.JVM, file) ||
                     InTextDirectivesUtils.isIgnoredTarget(
                         TargetBackend.ANDROID, file, /*includeAny=*/ true, *IGNORE_BACKEND_DIRECTIVE_PREFIXES
                     )
@@ -304,17 +389,14 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
 
                 val fullFileText = FileUtil.loadFile(file, true)
 
-                if (fullFileText.contains("// WITH_COROUTINES")) {
-                    if (fullFileText.contains("kotlin.coroutines.experimental")) continue
-                    if (fullFileText.contains("// LANGUAGE_VERSION: 1.2")) continue
-                }
+                // Cannot dex -> cannot run
+                if (fullFileText.contains("// IGNORE_DEXING")) continue
 
                 //TODO support JvmPackageName
                 if (fullFileText.contains("@file:JvmPackageName(")) continue
                 // TODO: Support jvm assertions
                 if (fullFileText.contains("// ASSERTIONS_MODE: jvm")) continue
                 if (fullFileText.contains("// MODULE: ")) continue
-                if (fullFileText.contains("// IGNORE_BACKEND_K1")) continue
                 val targets = InTextDirectivesUtils.findLinesWithPrefixesRemoved(fullFileText, "// JVM_TARGET:")
 
                 val isAtLeastJvm8Target = !targets.contains(JvmTarget.JVM_1_6.description)
@@ -344,7 +426,7 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
                     val module = moduleStructure.modules.singleOrNull() ?: continue
                     if (module.files.any { it.isJavaFile || it.isKtsFile }) continue
                     if (module.files.isEmpty()) continue
-                    services.registerArtifactsProvider(ArtifactsProvider(services, moduleStructure.modules))
+                    services.registerArtifactsProvider(ArtifactsProvider())
 
                     // The configuration is used as a key here and not used for the actual compiler invocation
                     // So if the configuration is created with default services inside, it messes up the
@@ -361,14 +443,8 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
                     val jdkKind = JvmEnvironmentConfigurator.extractJdkKind(module.directives)
 
                     keyConfiguration.languageVersionSettings = module.languageVersionSettings
-                    keyConfiguration.put(
-                        CommonConfigurationKeys.ENABLE_IR_VISIBILITY_CHECKS,
-                        !CodegenTestDirectives.DISABLE_IR_VISIBILITY_CHECKS.isApplicableTo(module, services),
-                    )
-                    keyConfiguration.put(
-                        CommonConfigurationKeys.ENABLE_IR_VARARG_TYPES_CHECKS,
-                        !CodegenTestDirectives.DISABLE_IR_VARARG_TYPE_CHECKS.isApplicableTo(module, services),
-                    )
+                    keyConfiguration.disableIrCheckers = IrCheckersDisabledByTestDirectives.filter { it.key.isApplicableTo(module, services) }.values.toList()
+                    keyConfiguration.additionalIrCheckers = IrCheckersEnabledByTestDirectives.filter { module.directives.contains(it.key) }.values.toList()
 
                     val key = ConfigurationKey(kind, jdkKind, keyConfiguration.toString())
                     val compiler = if (kind.withReflection) reflectionFlavor else commonFlavor
@@ -392,7 +468,11 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
         }
     }
 
-    private fun createTestConfiguration(testDataFile: File): TestConfiguration {
+    private fun File.listFilesDeterministically(): List<File> =
+        (listFiles() ?: emptyArray())
+            .sortedBy { FileUtil.toSystemIndependentName(it.path) }
+
+    private fun createTestConfiguration(testDataFile: File): NonGroupingStageTestConfiguration {
         return TestConfigurationBuilder().apply {
             configure()
             testInfo = KotlinTestInfo(
@@ -401,12 +481,14 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
                 emptySet()
             )
             startingArtifactFactory = { ResultingArtifact.Source() }
+            @OptIn(TestInfrastructureInternals::class)
+            useCustomCompilerConfigurationProvider(::CompilerConfigurationProviderImpl)
         }.build(testDataFile.path)
     }
 
     private fun TestConfigurationBuilder.configure() {
         globalDefaults {
-            frontend = FrontendKinds.ClassicFrontend
+            frontend = FrontendKinds.FIR
             targetBackend = TargetBackend.ANDROID
             targetPlatform = JvmPlatforms.defaultJvmPlatform
             dependencyKind = DependencyKind.Binary
@@ -441,12 +523,9 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
     }
 
     companion object {
-        const val GRADLE_VERSION = "6.8.1" // update GRADLE_SHA_256 on change
-        const val GRADLE_SHA_256 = "fd591a34af7385730970399f473afabdb8b28d57fd97d6625c388d090039d6fd"
+        const val GRADLE_VERSION = "8.14" // update GRADLE_SHA_256 on change
+        const val GRADLE_SHA_256 = "61ad310d3c7d3e5da131b76bbf22b5a4c0786e9d892dae8c1658d4b484de3caa"
         const val testClassPackage = "org.jetbrains.kotlin.android.tests"
-        const val testClassName = "CodegenTestCaseOnAndroid"
-        const val baseTestClassPackage = "org.jetbrains.kotlin.android.tests"
-        const val baseTestClassName = "AbstractCodegenTestCaseOnAndroid"
 
 
         @JvmOverloads
@@ -454,6 +533,13 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
         @Throws(Throwable::class)
         fun generate(pathManager: PathManager, skipSdkDirWriting: Boolean = false) {
             CodegenTestsOnAndroidGenerator(pathManager).prepareAndroidModuleAndGenerateTests(skipSdkDirWriting)
+        }
+
+        @JvmOverloads
+        @JvmStatic
+        @Throws(Throwable::class)
+        internal fun discover(pathManager: PathManager, skipSdkDirWriting: Boolean = false): AndroidTestPlan {
+            return CodegenTestsOnAndroidGenerator(pathManager).prepareAndroidModuleAndDiscoverTests(skipSdkDirWriting)
         }
 
         private fun hasBoxMethod(text: String): Boolean {
@@ -474,7 +560,7 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
             val tmpFolder = createTempDirectory().toAbsolutePath().toString()
             println("Created temporary folder for android tests: $tmpFolder")
             val rootFolder = Path("").toAbsolutePath().toString()
-            val pathManager = PathManager(rootFolder, tmpFolder)
+            val pathManager = PathManager(tmpFolder)
             generate(pathManager, true)
             println("Android test project is generated into $tmpFolder folder")
         }

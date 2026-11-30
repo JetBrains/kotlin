@@ -1,9 +1,9 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 class My {
     // No initialization needed because no backing field
     val two: Int
         get() {
-            val <!NAME_SHADOWING!>field<!> = 2
+            val field = 2
             return field
         }
 }

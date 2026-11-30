@@ -24,34 +24,36 @@ interface OutputItemsCollector {
     fun add(sourceFiles: Collection<File>, outputFile: File)
     fun addSourceReferencedByCompilerPlugin(sourceFile: File)
     fun addOutputFileGeneratedForPlugin(outputFile: File)
+    fun addSourceFileGeneratedForPlugin(sourceFile: File)
 }
 
 class OutputItemsCollectorImpl : OutputItemsCollector {
     val outputs: List<SimpleOutputItem>
-        get() = _outputs
-
-    private val _outputs: MutableList<SimpleOutputItem> = mutableListOf()
+        field = mutableListOf()
 
     val sourcesReferencedByCompilerPlugin: List<File>
-        get() = _sourcesReferencedByCompilerPlugin
+        field = mutableListOf()
 
-    private val _sourcesReferencedByCompilerPlugin: MutableList<File> = mutableListOf()
+    val sourceFileGeneratedForPlugin: List<File>
+        field = mutableListOf()
 
     val outputsFileGeneratedForPlugin: List<File>
-        get() = _outputsFileGeneratedForPlugin
-
-    private val _outputsFileGeneratedForPlugin: MutableList<File> = mutableListOf()
+        field = mutableListOf()
 
     override fun add(sourceFiles: Collection<File>, outputFile: File) {
-        _outputs.add(SimpleOutputItem(sourceFiles, outputFile))
+        outputs.add(SimpleOutputItem(sourceFiles, outputFile))
     }
 
     override fun addSourceReferencedByCompilerPlugin(sourceFile: File) {
-        _sourcesReferencedByCompilerPlugin.add(sourceFile)
+        sourcesReferencedByCompilerPlugin.add(sourceFile)
     }
 
     override fun addOutputFileGeneratedForPlugin(outputFile: File) {
-        _outputsFileGeneratedForPlugin.add(outputFile)
+        outputsFileGeneratedForPlugin.add(outputFile)
+    }
+
+    override fun addSourceFileGeneratedForPlugin(sourceFile: File) {
+        sourceFileGeneratedForPlugin.add(sourceFile)
     }
 }
 
@@ -60,8 +62,13 @@ data class SimpleOutputItem(val sourceFiles: Collection<File>, val outputFile: F
         "$sourceFiles->$outputFile"
 }
 
-fun SimpleOutputItem.toGeneratedFile(metadataVersionFromLanguageVersion: MetadataVersion): GeneratedFile =
+fun SimpleOutputItem.toGeneratedFile(
+    metadataVersionFromLanguageVersion: MetadataVersion,
+    compilerGeneratedSyntheticSources: Set<File> = emptySet(),
+): GeneratedFile =
     when {
-        outputFile.name.endsWith(".class") -> GeneratedJvmClass(sourceFiles, outputFile, metadataVersionFromLanguageVersion)
-        else -> GeneratedFile(sourceFiles, outputFile)
+        outputFile.name.endsWith(".class") -> GeneratedJvmClass(
+            sourceFiles, outputFile, metadataVersionFromLanguageVersion, compilerGeneratedSyntheticSources
+        )
+        else -> GeneratedFile(sourceFiles, outputFile, compilerGeneratedSyntheticSources)
     }

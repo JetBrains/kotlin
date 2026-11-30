@@ -6,34 +6,34 @@
 package org.jetbrains.kotlin.fir.resolve.transformers.body.resolve
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.fakeElement
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
-import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.builder.buildArgumentList
 import org.jetbrains.kotlin.fir.expressions.builder.buildCollectionLiteral
-import org.jetbrains.kotlin.fir.references.FirResolvedErrorReference
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.isError
-import org.jetbrains.kotlin.fir.resolve.calls.candidate.FirNamedReferenceWithCandidate
-import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
-import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
-import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.types.coneTypeSafe
-import org.jetbrains.kotlin.fir.types.isArrayType
+import org.jetbrains.kotlin.fir.declarations.isArrayOfCall
 import org.jetbrains.kotlin.fir.types.resolvedType
-import org.jetbrains.kotlin.fir.visitors.FirDefaultTransformer
+import org.jetbrains.kotlin.fir.visitors.FirTransformer
+import org.jetbrains.kotlin.util.ArrayLiteralResolution
 
 /**
- * A transformer that converts resolved arrayOf() call to [FirCollectionLiteral].
+ * A transformer that recursively converts resolved `arrayOf()` call to [FirCollectionLiteral].
  *
- * Note that arrayOf() calls only in [FirAnnotation] or the default value of annotation constructor are transformed.
+ * Note that `arrayOf()` calls only in [FirAnnotation] or the default value of annotation constructor are transformed.
+ *
+ * We run the transformer on every call in hierarchy, sometimes from [FirExpressionsResolveTransformer],
+ * sometimes from [org.jetbrains.kotlin.fir.resolve.transformers.FirCallCompletionResultsWriterTransformer].
+ *
+ * NB: Used only with the (old) so-called array literal resolution.
+ * When [org.jetbrains.kotlin.config.LanguageFeature.CollectionLiteralsBasedAnnotationResolution] is enabled,
+ * the corresponding logic is applied on the [FirExpressionEvaluator] level.
  */
-class FirArrayOfCallTransformer : FirDefaultTransformer<FirSession>() {
+@ArrayLiteralResolution
+class FirArrayOfCallTransformer : FirTransformer<FirSession>() {
     private fun toArrayLiteral(functionCall: FirFunctionCall, session: FirSession): FirExpression? {
-        if (!functionCall.isArrayOfCall(session)) return null
+        if (!functionCall.isArrayOfCall()) return null
         if (functionCall.calleeReference !is FirResolvedNamedReference) return null
         val arrayLiteral = buildCollectionLiteral {
             source = functionCall.source
@@ -62,47 +62,13 @@ class FirArrayOfCallTransformer : FirDefaultTransformer<FirSession>() {
         }
     }
 
-    override fun transformFunctionCall(functionCall: FirFunctionCall, data: FirSession): FirStatement {
+    override fun transformFunctionCall(functionCall: FirFunctionCall, data: FirSession): FirExpression {
         functionCall.transformChildren(this, data)
         return toArrayLiteral(functionCall, data) ?: functionCall
     }
 
     override fun <E : FirElement> transformElement(element: E, data: FirSession): E {
         @Suppress("UNCHECKED_CAST")
-        return (element.transformChildren(this, data) as E)
+        return element.transformChildren(this, data) as E
     }
-
-    companion object {
-        fun FirFunctionCall.isArrayOfCall(session: FirSession): Boolean {
-            val function: FirCallableDeclaration = getOriginalFunction() ?: return false
-            val returnTypeRef = function.returnTypeRef
-            return function is FirNamedFunction &&
-                    returnTypeRef.coneTypeSafe<ConeKotlinType>()?.fullyExpandedType(session)?.isArrayType == true &&
-                    isArrayOf(function, arguments) &&
-                    function.receiverParameter == null
-        }
-
-        private val arrayOfNames = hashSetOf("kotlin/arrayOf") +
-                hashSetOf(
-                    "boolean", "byte", "char", "double", "float", "int", "long", "short",
-                    "ubyte", "uint", "ulong", "ushort"
-                ).map { "kotlin/" + it + "ArrayOf" }
-
-        private fun isArrayOf(function: FirNamedFunction, arguments: List<FirExpression>): Boolean =
-            when (function.symbol.callableId.toString()) {
-                "kotlin/emptyArray" -> function.valueParameters.isEmpty() && arguments.isEmpty()
-                in arrayOfNames -> function.valueParameters.size == 1 && function.valueParameters[0].isVararg && arguments.size <= 1
-                else -> false
-            }
-    }
-}
-
-private fun FirFunctionCall.getOriginalFunction(): FirCallableDeclaration? {
-    val symbol: FirBasedSymbol<*>? = when (val reference = calleeReference) {
-        is FirResolvedErrorReference -> reference.resolvedSymbol
-        is FirResolvedNamedReference -> reference.resolvedSymbol
-        is FirNamedReferenceWithCandidate -> reference.candidateSymbol
-        else -> null
-    }
-    return symbol?.fir as? FirCallableDeclaration
 }

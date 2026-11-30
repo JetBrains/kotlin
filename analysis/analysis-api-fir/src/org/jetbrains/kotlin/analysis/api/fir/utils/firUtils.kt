@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 package org.jetbrains.kotlin.analysis.api.fir.utils
@@ -10,13 +10,11 @@ import org.jetbrains.kotlin.analysis.api.KaConstantValueForAnnotation
 import org.jetbrains.kotlin.analysis.api.KaInitializerValue
 import org.jetbrains.kotlin.analysis.api.KaNonConstantInitializerValue
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
 import org.jetbrains.kotlin.analysis.api.fir.evaluate.FirAnnotationValueConverter
 import org.jetbrains.kotlin.analysis.api.fir.evaluate.FirCompileTimeConstantEvaluator
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.classKind
-import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
@@ -25,6 +23,7 @@ import org.jetbrains.kotlin.fir.expressions.FirEqualityOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.psi
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.scope
 import org.jetbrains.kotlin.fir.scopes.CallableCopyTypeCalculator
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -79,13 +78,14 @@ internal fun FirCallableSymbol<*>.computeImportableName(): FqName? {
     return if (canBeImported) callableId.asSingleFqName() else null
 }
 
-internal fun FirExpression.asKaInitializerValue(builder: KaSymbolByFirBuilder, forAnnotationDefaultValue: Boolean): KaInitializerValue {
+context(analysisSession: KaFirSession)
+internal fun FirExpression.asKaInitializerValue(forAnnotationDefaultValue: Boolean): KaInitializerValue {
     val ktExpression = psi as? KtExpression
-    val evaluated = FirCompileTimeConstantEvaluator.evaluateAsKtConstantValue(this, builder.rootSession)
+    val evaluated = FirCompileTimeConstantEvaluator.evaluateAsKtConstantValue(this, analysisSession.firSession)
 
     return when (evaluated) {
         null -> if (forAnnotationDefaultValue) {
-            val annotationConstantValue = FirAnnotationValueConverter.toConstantValue(this, builder)
+            val annotationConstantValue = FirAnnotationValueConverter.toConstantValue(this)
             if (annotationConstantValue != null) {
                 KaConstantValueForAnnotation(annotationConstantValue, ktExpression)
             } else {
@@ -98,9 +98,9 @@ internal fun FirExpression.asKaInitializerValue(builder: KaSymbolByFirBuilder, f
     }
 }
 
+context(analysisSession: KaFirSession)
 internal fun FirEqualityOperatorCall.processEqualsFunctions(
     session: FirSession,
-    analysisSession: KaFirSession,
     processor: (FirNamedFunctionSymbol) -> Unit,
 ) {
     val lhs = arguments.firstOrNull() ?: return

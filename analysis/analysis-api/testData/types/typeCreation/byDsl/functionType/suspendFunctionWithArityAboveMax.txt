@@ -1,0 +1,12 @@
+KaType
+KaErrorType:
+  abbreviation: null
+  annotations: []
+  errorMessage: Functional type ref has too large arity: 254, max supported arity: 253
+  presentableText: null
+  isMarkedNullable: false
+  isNullable: false
+  hasFlexibleNullability: false
+
+Rendered type:
+ERROR

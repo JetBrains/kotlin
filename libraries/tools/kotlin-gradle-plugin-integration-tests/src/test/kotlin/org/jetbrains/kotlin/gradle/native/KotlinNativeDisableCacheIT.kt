@@ -17,16 +17,18 @@ import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInNative
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.net.URI
-import kotlin.io.path.appendText
 
 @DisplayName("Kotlin/Native disable cache tests")
 @NativeGradlePluginTests
+@MustRunOnChangesInGradle
 internal class KotlinNativeDisableCacheIT : KGPBaseTest() {
 
-    @OptIn(KotlinNativeCacheApi::class)
     @GradleTest
     @OsCondition(supportedOn = [OS.MAC, OS.LINUX], enabledOnCI = [OS.LINUX])
     fun testNativeCacheDisabledDiagnostic(
@@ -46,7 +48,6 @@ internal class KotlinNativeDisableCacheIT : KGPBaseTest() {
         }
     }
 
-    @OptIn(KotlinNativeCacheApi::class)
     @GradleTest
     @OsCondition(supportedOn = [OS.MAC, OS.LINUX, OS.WINDOWS], enabledOnCI = [OS.LINUX, OS.WINDOWS])
     fun testNativeCacheRedundantDiagnostic(
@@ -66,7 +67,7 @@ internal class KotlinNativeDisableCacheIT : KGPBaseTest() {
         }
     }
 
-    @OptIn(KotlinNativeCacheApi::class)
+    @TestMetadata("native-simple-project")
     @GradleTest
     @OsCondition(supportedOn = [OS.MAC, OS.LINUX], enabledOnCI = [OS.LINUX])
     // KT-83353 DisableNativeCache breaks up-to-date checks for non-cacheable K/N targets
@@ -108,10 +109,9 @@ internal class KotlinNativeDisableCacheIT : KGPBaseTest() {
                 |kotlin {
                 |    mingwX64 {
                 |        binaries.staticLib {
-                |            @Suppress("DEPRECATION")
                 |            @OptIn(org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCacheApi::class)
                 |            disableNativeCache(
-                |              org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion.`2_3_20`,
+                |              org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion.$latestDisableCacheInKotlinVersionName,
                 |              "Disabled for integration testing"
                 |            )
                 |        }
@@ -125,8 +125,38 @@ internal class KotlinNativeDisableCacheIT : KGPBaseTest() {
             }
         }
     }
+
+    @TestMetadata("native-simple-project")
+    @GradleTest
+    @OsCondition(supportedOn = [OS.MAC, OS.LINUX, OS.WINDOWS], enabledOnCI = [OS.LINUX, OS.WINDOWS])
+    fun testDisableNativeCacheWithoutOptInShowsActionableError(
+        gradleVersion: GradleVersion,
+    ) {
+        nativeProject("native-simple-project", gradleVersion) {
+            buildGradleKts.append(
+                """
+                |kotlin {
+                |    targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget> {
+                |        binaries.all {
+                |            disableNativeCache(
+                |              org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion.$latestDisableCacheInKotlinVersionName,
+                |              "Disabled for integration testing"
+                |            )
+                |        }
+                |    }
+                |}
+                """.trimMargin()
+            )
+
+            buildAndFail("help") {
+                assertOutputContains("This API requires opt-in.")
+                assertOutputContains("@OptIn(KotlinNativeCacheApi::class)")
+            }
+        }
+    }
 }
 
+@MustRunOnChangesInNative
 internal class KotlinNativeDisableCacheUnsupportedHostIT : KGPDaemonsBaseTest() {
 
     /**
@@ -135,7 +165,6 @@ internal class KotlinNativeDisableCacheUnsupportedHostIT : KGPDaemonsBaseTest() 
      */
     private val linuxArm64HostParameters = listOf("-Dos.name=Linux", "-Dos.arch=aarch64")
 
-    @OptIn(KotlinNativeCacheApi::class)
     @GradleTest
     @OsCondition(supportedOn = [OS.MAC, OS.LINUX], enabledOnCI = [OS.LINUX])
     fun testNoNativeCacheDiagnosticsOnUnsupportedHost(
@@ -173,6 +202,24 @@ private fun getDebugStaticTaskName(targetName: String) = lowerCamelCaseName(
     targetName
 )
 
+/**
+ * The newest constant of [DisableCacheInKotlinVersion], resolved reflectively.
+ *
+ * The generated constants follow a rolling cycle where N-1 is deprecated, N-2 is a deprecation error and N-3 is dropped, so a literal
+ * constant makes this test fail to compile on every Kotlin version bump. The newest one is always available and never deprecated.
+ */
+@OptIn(KotlinNativeCacheApi::class)
+private fun latestDisableCacheInKotlinVersion(): DisableCacheInKotlinVersion =
+    DisableCacheInKotlinVersion::class.java.declaredClasses
+        .mapNotNull { nested -> nested.fields.singleOrNull { it.name == "INSTANCE" }?.get(null) }
+        .filterIsInstance<DisableCacheInKotlinVersion>()
+        .maxOrNull() ?: error("No DisableCacheInKotlinVersion constants found")
+
+/** Name of [latestDisableCacheInKotlinVersion] as it has to be spelled in a build script, for example ``2_5_0``. */
+@OptIn(KotlinNativeCacheApi::class)
+private val latestDisableCacheInKotlinVersionName: String
+    get() = latestDisableCacheInKotlinVersion().let { "`${it.major}_${it.minor}_${it.patch}`" }
+
 @OptIn(KotlinNativeCacheApi::class)
 private fun KGPBaseTest.setupNativeCacheTest(
     gradleVersion: GradleVersion,
@@ -188,9 +235,8 @@ private fun KGPBaseTest.setupNativeCacheTest(
                 val target = targetProvider()
 
                 target.binaries.staticLib {
-                    @Suppress("DEPRECATION")
                     disableNativeCache(
-                        DisableCacheInKotlinVersion.`2_3_20`,
+                        latestDisableCacheInKotlinVersion(),
                         "Disabled for integration testing",
                         URI("https://kotlinlang.org")
                     )

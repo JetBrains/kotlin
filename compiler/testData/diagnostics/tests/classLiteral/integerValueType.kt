@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // KT-13110 Strange type mismatch error on class literal with integer receiver expression
 
 import kotlin.reflect.KClass

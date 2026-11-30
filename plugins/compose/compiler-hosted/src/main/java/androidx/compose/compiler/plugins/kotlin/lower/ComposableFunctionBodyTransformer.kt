@@ -25,7 +25,6 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.backend.common.pop
 import org.jetbrains.kotlin.backend.common.push
-import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineParameter
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.Modality
@@ -39,7 +38,6 @@ import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.Companion.ADAPTER_FOR_CALLABLE_REFERENCE
 import org.jetbrains.kotlin.ir.declarations.impl.IrVariableImpl
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.*
@@ -111,9 +109,13 @@ const val BITS_PER_INT = 31
 const val SLOTS_PER_INT = 10
 const val BITS_PER_SLOT = 3
 
-fun bitsForSlot(bits: Int, slot: Int): Int {
+fun bitShiftForSlot(slot: Int): Int {
     val realSlot = slot.rem(SLOTS_PER_INT)
-    return bits shl (realSlot * BITS_PER_SLOT + 1)
+    return realSlot * BITS_PER_SLOT + 1
+}
+
+fun bitsForSlot(bits: Int, slot: Int): Int {
+    return bits shl bitShiftForSlot(slot)
 }
 
 fun defaultsParamIndex(index: Int): Int = index / BITS_PER_INT
@@ -210,7 +212,6 @@ interface IrChangedBitMaskValue {
 
 interface IrDefaultBitMaskValue {
     fun irIsolateBitAtIndex(index: Int): IrExpression
-    fun irHasAnyProvidedAndUnstable(unstable: BooleanArray): IrExpression
     fun putAsValueArgumentIn(fn: IrFunctionAccessExpression, startIndex: Int)
 }
 
@@ -380,6 +381,7 @@ interface IrChangedBitMaskVariable : IrChangedBitMaskValue {
  */
 class ComposableFunctionBodyTransformer(
     context: IrPluginContext,
+    irModule: IrModuleFragment,
     metrics: ModuleMetrics,
     stabilityInferencer: StabilityInferencer,
     private val collectSourceInformation: Boolean,
@@ -387,7 +389,7 @@ class ComposableFunctionBodyTransformer(
     targetRuntimeVersion: ComposeRuntimeVersion?,
     featureFlags: FeatureFlags,
 ) :
-    AbstractComposeLowering(context, metrics, stabilityInferencer, featureFlags),
+    AbstractComposeLowering(context, irModule, metrics, stabilityInferencer, featureFlags),
     FileLoweringPass,
     ModuleLoweringPass {
 
@@ -586,8 +588,7 @@ class ComposableFunctionBodyTransformer(
     }
 
     private val emitParameterNames =
-        context.languageVersionSettings.languageVersion.usesK2 &&
-                context.platform.isJvm() &&
+        context.platform.isJvm() &&
                 targetRuntimeVersion.supportsFeature(ComposeRuntimeFeature.SourceInfoParameterNames) {
                     context.finderForBuiltins().findClass(ComposeClassIds.SourceInformation) != null
                 }
@@ -610,14 +611,10 @@ class ComposableFunctionBodyTransformer(
         get() = currentScope.functionScope
             ?: error("Expected a FunctionScope but none exist. \n${printScopeStack()}")
 
-    override fun visitClass(declaration: IrClass): IrStatement {
-        if (declaration.isComposableSingletonClass()) {
-            return declaration
-        }
-        return inScope(Scope.ClassScope(declaration.name)) {
+    override fun visitClass(declaration: IrClass): IrStatement =
+        inScope(Scope.ClassScope(declaration.name)) {
             super.visitDeclaration(declaration)
         }
-    }
 
     override fun visitFunction(declaration: IrFunction): IrStatement {
         val scope = Scope.FunctionScope(declaration, this)
@@ -643,7 +640,7 @@ class ComposableFunctionBodyTransformer(
             // don't transform the body of the stub normally
             return visitComposableFunctionStub(declaration)
         }
-        if (declaration.origin == ADAPTER_FOR_CALLABLE_REFERENCE) {
+        if (declaration.isComposableReferenceInvoke) {
             return visitComposableReferenceAdapter(declaration, scope)
         }
 
@@ -664,15 +661,18 @@ class ComposableFunctionBodyTransformer(
                     readonly = false
                 )
 
+                val fileContainingDeclaration = declaration.fileOrNull
                 scope.allTrackedParams.forEach {
-                    val stability = stabilityInferencer.stabilityOf(it.varargElementType ?: it.type)
+                    val stability = stabilityInferencer.stabilityOf(
+                        it.varargElementType ?: it.type,
+                        fileContainingDependent = fileContainingDeclaration
+                    )
                     val default = it.defaultValue?.expression
                     scope.metrics.recordParameter(
                         declaration = it,
-                        type = it.type,
                         stability = stability,
                         default = default,
-                        defaultStatic = default?.isStatic() == true,
+                        defaultStatic = default?.isStatic(fileContainingDependent = fileContainingDeclaration) == true,
                         used = true,
                     )
                 }
@@ -703,39 +703,6 @@ class ComposableFunctionBodyTransformer(
                 changedParam,
                 defaultParam
             )
-        }.also { function ->
-            val assignableParams = function.parameters.filter { it.isAssignable }.toSet()
-            val defaultArgs = assignableParams // only default args and composer are marked as `isAssignable`
-
-            if (assignableParams.isNotEmpty()) {
-                function.transform(
-                    object : IrElementTransformerVoid() {
-                        override fun visitGetValue(expression: IrGetValue): IrExpression {
-                            if (expression.symbol.owner !in defaultArgs) {
-                                return super.visitGetValue(expression)
-                            }
-                            val defaultParameterType = expression.type.defaultParameterType()
-                            if (defaultParameterType != expression.type) {
-                                return IrTypeOperatorCallImpl(
-                                    expression.startOffset,
-                                    expression.endOffset,
-                                    expression.type,
-                                    IrTypeOperator.IMPLICIT_CAST,
-                                    expression.type,
-                                    IrGetValueImpl(
-                                        expression.startOffset,
-                                        expression.endOffset,
-                                        defaultParameterType,
-                                        expression.symbol,
-                                        expression.origin
-                                    )
-                                )
-                            }
-                            return super.visitGetValue(expression)
-                        }
-                    }, null
-                )
-            }
         }
     }
 
@@ -780,7 +747,7 @@ class ComposableFunctionBodyTransformer(
 
         val defaultScope = transformDefaults(scope)
 
-        var (transformed, returnVar) = body.asBodyAndResultVar()
+        var [transformed, returnVar] = body.asBodyAndResultVar()
 
         val emitTraceMarkers = traceEventMarkersEnabled &&
                 !scope.function.isInline &&
@@ -925,9 +892,12 @@ class ComposableFunctionBodyTransformer(
         }
 
         // we start off assuming that we *can* skip execution of the function
+        val fileContainingDeclaration = declaration.fileOrNull
         var canSkipExecution = declaration.returnType.isUnit() &&
                 !isInlineLambda &&
-                scope.allTrackedParams.none { stabilityInferencer.stabilityOf(it.type).knownUnstable() }
+                scope.allTrackedParams.none {
+                    stabilityInferencer.stabilityOf(it.type, fileContainingDependent = fileContainingDeclaration).knownUnstable()
+                }
 
         // if the function can never skip, or there are no parameters to test, then we
         // don't need to have the dirty parameter locally since it will never be different from
@@ -948,7 +918,7 @@ class ComposableFunctionBodyTransformer(
 
         scope.dirty = dirty
 
-        val (nonReturningBody, returnVar) = body.asBodyAndResultVar(declaration)
+        val [nonReturningBody, returnVar] = body.asBodyAndResultVar(declaration)
 
         val emitTraceMarkers = traceEventMarkersEnabled && !scope.isInlinedLambda
 
@@ -1108,7 +1078,7 @@ class ComposableFunctionBodyTransformer(
 
         scope.dirty = dirty
 
-        val (nonReturningBody, returnVar) = body.asBodyAndResultVar()
+        val [nonReturningBody, returnVar] = body.asBodyAndResultVar()
 
         val end = {
             irEndRestartGroupAndUpdateScope(
@@ -1184,36 +1154,10 @@ class ComposableFunctionBodyTransformer(
 
             // (3) is only necessary to check if we actually have unstable params, so we only
             // generate that check if we need to.
-            var shouldExecute = irShouldExecute(
+            val shouldExecute = irShouldExecute(
                 dirtyForSkipping.irHasDifferences(scope.usedParams),
                 dirtyForSkipping.irRestartFlags(),
             )
-
-            // boolean array mapped to parameters. true indicates that the type is unstable
-            // NOTE: the unstable mask is indexed by valueParameter index, which is different
-            // than the slotIndex but that is OKAY because we only care about defaults, which
-            // also use the value parameter index.
-            val realParams = declaration.namedParameters.take(scope.realValueParamCount)
-
-            val unstableMask = realParams.map {
-                stabilityInferencer.stabilityOf((it.varargElementType ?: it.type)).knownUnstable()
-            }.toBooleanArray()
-
-            val hasAnyUnstableParams = unstableMask.any { it }
-
-            // If we aren't in strong skipping mode and
-            // if there are unstable params, then we fence the whole expression with a check to
-            // see if any of the unstable params were the ones that were provided to the
-            // function. If they were, then we short-circuit and always execute
-            if (
-                !FeatureFlag.StrongSkipping.enabled &&
-                hasAnyUnstableParams && defaultParam != null
-            ) {
-                shouldExecute = irOrOr(
-                    defaultParam.irHasAnyProvidedAndUnstable(unstableMask),
-                    shouldExecute
-                )
-            }
 
             irIfThenElse(
                 condition = shouldExecute,
@@ -1286,42 +1230,52 @@ class ComposableFunctionBodyTransformer(
     private fun visitInlinedLambdaInComposableScope(declaration: IrFunction): IrStatement {
         val scope = currentFunctionScope
         val parentScope = scope.parent
-        val outerGroupRequired = parentScope is Scope.CaptureScope && parentScope.forceInlinedLambdaGroup
+        val forceInlineLambdaGroup = parentScope is Scope.CaptureScope && parentScope.forceInlinedLambdaGroup
 
-        if (!outerGroupRequired) {
-            val result = super.visitFunction(declaration)
-            if (scope.hasComposableCalls) {
+        if (!forceInlineLambdaGroup) {
+            val transformed = super.visitFunction(declaration)
+            if (scope.hasComposableCallsWithGroups) {
                 encounteredCapturedComposableCall()
             }
-            return result
+            return transformed
         }
 
         val originalBody = declaration.body ?: return super.visitFunction(declaration)
-        val (body, returnVar) = originalBody.asBodyAndResultVar()
+        val [body, returnVar] = originalBody.asBodyAndResultVar(expectedTarget = declaration)
         body.transformChildrenVoid()
 
-        scope.realizeGroup {
-            irEndReplaceGroup(scope = scope, startOffset = body.endOffset, endOffset = body.endOffset)
+        // Avoid emitting groups for functions that are not referencing anything composable, as they cannot use slots (read-only is fine).
+        val needsGroup = scope.hasComposableCallsWithGroups
+        if (needsGroup) {
+            encounteredCapturedComposableCall()
+
+            scope.realizeGroup {
+                irEndReplaceGroup(scope = scope, startOffset = body.endOffset, endOffset = body.endOffset)
+            }
         }
 
         declaration.body = context.irFactory.createBlockBody(body.startOffset, body.endOffset) {
-            statements.add(
-                irStartReplaceGroup(
-                    body,
-                    scope,
-                    irFunctionSourceKey(),
-                    startOffset = body.startOffset,
-                    endOffset = body.startOffset
+            if (needsGroup) {
+                statements.add(
+                    irStartReplaceGroup(
+                        body,
+                        scope,
+                        irFunctionSourceKey(),
+                        startOffset = body.startOffset,
+                        endOffset = body.startOffset
+                    )
                 )
-            )
+            }
             statements.addAll(body.statements)
-            statements.add(
-                irEndReplaceGroup(
-                    startOffset = body.endOffset,
-                    endOffset = body.endOffset,
-                    scope
+            if (needsGroup) {
+                statements.add(
+                    irEndReplaceGroup(
+                        startOffset = body.endOffset,
+                        endOffset = body.endOffset,
+                        scope
+                    )
                 )
-            )
+            }
             if (returnVar != null) {
                 statements.add(
                     irReturnVar(declaration.symbol, returnVar)
@@ -1396,12 +1350,13 @@ class ComposableFunctionBodyTransformer(
         defaultScope: Scope.ParametersScope,
     ): Boolean {
         val parameters = scope.allTrackedParams
+        val fileContainingParameters = scope.function.fileOrNull
         // we default to true because the absence of a default expression we want to consider as
         // "static"
         val defaultExprIsStatic = BooleanArray(parameters.size) { true }
         val defaultExpr = Array<IrExpression?>(parameters.size) { null }
         val stabilities = Array(parameters.size) { Stability.Unstable }
-        var mightSkip = isSkippableDeclaration
+        val mightSkip = isSkippableDeclaration
 
         val setDefaults = mutableStatementContainer()
         val skipDefaults = mutableStatementContainer()
@@ -1413,7 +1368,7 @@ class ComposableFunctionBodyTransformer(
                 if (defaultParam != null && defaultValue != null) {
 
                     // we want to call this on the transformed version.
-                    defaultExprIsStatic[slotIndex] = defaultValue.isStatic()
+                    defaultExprIsStatic[slotIndex] = defaultValue.isStatic(fileContainingDependent = fileContainingParameters)
                     defaultExpr[slotIndex] = defaultValue
                     val hasStaticDefaultExpr = defaultExprIsStatic[slotIndex]
                     when {
@@ -1458,33 +1413,20 @@ class ComposableFunctionBodyTransformer(
         }
 
         parameters.fastForEachIndexed { slotIndex, param ->
-            val stability = stabilityInferencer.stabilityOf(param.varargElementType ?: param.type)
+            val stability =
+                stabilityInferencer.stabilityOf(param.varargElementType ?: param.type, fileContainingDependent = fileContainingParameters)
 
             stabilities[slotIndex] = stability
 
-            val isRequired = param.defaultValue == null
-            val isUnstable = stability.knownUnstable()
             val isUsed = scope.usedParams[slotIndex]
 
             scope.metrics.recordParameter(
                 declaration = param,
-                type = param.type,
                 stability = stability,
                 default = defaultExpr[slotIndex],
                 defaultStatic = defaultExprIsStatic[slotIndex],
                 used = isUsed
             )
-
-            if (
-                !FeatureFlag.StrongSkipping.enabled &&
-                isUsed &&
-                isUnstable &&
-                isRequired
-            ) {
-                // if it is a used + unstable parameter with no default expression and we are
-                // not in strong skipping mode, the fn will _never_ skip
-                mightSkip = false
-            }
         }
 
         // we start the skipPreamble with all of the changed calls. These need to go at the top
@@ -1497,7 +1439,6 @@ class ComposableFunctionBodyTransformer(
             val defaultIndex = scope.defaultIndexForSlotIndex(slotIndex)
             val defaultValue = param.defaultValue
             val stability = stabilities[slotIndex]
-            val isUnstable = stability.knownUnstable()
             val isUsed = scope.usedParams[slotIndex]
 
             when {
@@ -1508,20 +1449,7 @@ class ComposableFunctionBodyTransformer(
                     // this will only ever be true when mightSkip is false, but we put this
                     // branch here so that `dirty` gets smart cast in later branches
                 }
-                !FeatureFlag.StrongSkipping.enabled && isUnstable && defaultParam != null &&
-                        defaultValue != null -> {
-                    // if it has a default parameter then the function can still potentially skip
-                    skipPreamble.statements.add(
-                        irIf(
-                            condition = irGetBit(defaultParam, defaultIndex),
-                            body = dirty.irOrSetBitsAtSlot(
-                                slotIndex,
-                                irConst(ParamState.Same.bitsForSlot(slotIndex))
-                            )
-                        )
-                    )
-                }
-                FeatureFlag.StrongSkipping.enabled || !isUnstable -> {
+                else -> {
                     val defaultValueIsStatic = defaultExprIsStatic[slotIndex]
                     val callChanged = irCallChanged(stability, changedParam, slotIndex, param)
 
@@ -1531,22 +1459,10 @@ class ComposableFunctionBodyTransformer(
                         callChanged
                     val modifyDirtyFromChangedResult = dirty.irOrSetBitsAtSlot(
                         slotIndex,
-                        irIfThenElse(
-                            context.irBuiltIns.intType,
-                            isChanged,
-                            // if the value has changed, update the bits in the slot to be
-                            // "Different"
-                            thenPart = irConst(ParamState.Different.bitsForSlot(slotIndex)),
-                            // if the value has not changed, update the bits in the slot to
-                            // be "Same"
-                            elsePart = irConst(ParamState.Same.bitsForSlot(slotIndex))
-                        )
+                        irDifferentOrSameBitsAtSlot(slotIndex, isChanged)
                     )
 
-                    val skipCondition = if (FeatureFlag.StrongSkipping.enabled)
-                        irIsUncertain(changedParam, slotIndex)
-                    else
-                        irIsUncertainAndStable(changedParam, slotIndex)
+                    val skipCondition = irIsUncertain(changedParam, slotIndex)
                     val stmt = if (defaultParam != null && defaultValue != null && defaultValueIsStatic) {
                         // if the default expression is "static", then we know that if we are using the
                         // default expression, the parameter can be considered "static".
@@ -1620,28 +1536,28 @@ class ComposableFunctionBodyTransformer(
                     )
                 )
 
-                // dirty = if (composer.changed(values.length)) 0b0100 else 0b0000
-                // for (value in values) {
-                //     dirty = dirty or if (composer.changed(value)) 0b0100 else 0b0000
-                // }
+                // For varargs, if changed we set ParamState.Different (0b010), else ParamState.Uncertain (0b000).
                 statements.add(
                     dirty.irOrSetBitsAtSlot(
                         slotIndex,
-                        irIfThenElse(
-                            context.irBuiltIns.intType,
-                            irChanged(irMethodCall(irGet(param), sizeGetter), compareInstanceForFunctionTypes = true),
-                            thenPart = irConst(ParamState.Different.bitsForSlot(slotIndex)),
-                            elsePart = irConst(ParamState.Uncertain.bitsForSlot(slotIndex))
+                        irDifferentOrUncertainBitsAtSlot(
+                            slotIndex,
+                            irChanged(
+                                irMethodCall(irGet(param), sizeGetter),
+                                fileContainingValue = fileContainingParameters,
+                                compareInstanceForFunctionTypes = true
+                            ),
                         )
                     )
                 )
                 statements.add(
                     irForLoop(
+                        parent = scope.function,
                         varargElementType,
                         irGet(param)
                     ) { loopVar ->
                         val changedCall = irCallChanged(
-                            stabilityInferencer.stabilityOf(varargElementType),
+                            stabilityInferencer.stabilityOf(varargElementType, fileContainingDependent = fileContainingParameters),
                             changedParam,
                             slotIndex,
                             loopVar
@@ -1649,16 +1565,7 @@ class ComposableFunctionBodyTransformer(
 
                         dirty.irOrSetBitsAtSlot(
                             slotIndex,
-                            irIfThenElse(
-                                context.irBuiltIns.intType,
-                                changedCall,
-                                // if the value has changed, update the bits in the slot to be
-                                // "Different".
-                                thenPart = irConst(ParamState.Different.bitsForSlot(slotIndex)),
-                                // if the value has not changed, we are still uncertain if the entire
-                                // list of values has gone unchanged or not, so we use Uncertain
-                                elsePart = irConst(ParamState.Uncertain.bitsForSlot(slotIndex))
-                            )
+                            irDifferentOrUncertainBitsAtSlot(slotIndex, changedCall)
                         )
                     }
                 )
@@ -1724,35 +1631,92 @@ class ComposableFunctionBodyTransformer(
         return mightSkip
     }
 
+    /**
+     * Returns an expression that evaluates to a mask with zeros at all slots other than slot
+     * [slotIndex], and a value at slot [slotIndex] of [ParamState.Different] if [isChanged] is
+     * true, and [ParamState.Same] otherwise.
+     */
+    private fun irDifferentOrSameBitsAtSlot(slotIndex: Int, isChanged: IrExpression): IrExpression =
+        if (!context.platform.isNative()) {
+            // `ParamState.Same` is 0b001 and `ParamState.Different` is 0b010, so shifting
+            // ((changed as Int) + 1) by bitShiftForSlot produces the desired mask.
+            irShl(
+                irPlus(
+                    irReinterpretCast(isChanged, context.irBuiltIns.intType),
+                    irConst(1)
+                ),
+                irConst(bitShiftForSlot(slotIndex))
+            )
+        } else {
+            // The bits are selected with a branch on Kotlin/Native, because it does not support
+            // `REINTERPRET_CAST`.
+            irIfThenElse(
+                context.irBuiltIns.intType,
+                isChanged,
+                thenPart = irConst(ParamState.Different.bitsForSlot(slotIndex)),
+                elsePart = irConst(ParamState.Same.bitsForSlot(slotIndex))
+            )
+        }
+
+    /**
+     * Returns an expression that evaluates to a mask with zeros at all slots other than slot
+     * [slotIndex], and a value at slot [slotIndex] of [ParamState.Different] if [isChanged] is
+     * true, and [ParamState.Uncertain] otherwise.
+     */
+    private fun irDifferentOrUncertainBitsAtSlot(slotIndex: Int, isChanged: IrExpression): IrExpression =
+        if (!context.platform.isNative()) {
+            // `ParamState.Uncertain` is 0b000 and `ParamState.Different` is 0b010, so shifting
+            // (changed as Int) by (bitShiftForSlot + 1) produces the desired mask.
+            irShl(
+                irReinterpretCast(isChanged, context.irBuiltIns.intType),
+                irConst(bitShiftForSlot(slotIndex) + 1)
+            )
+        } else {
+            // The bits are selected with a branch on Kotlin/Native, because it does not support
+            // `REINTERPRET_CAST`.
+            irIfThenElse(
+                context.irBuiltIns.intType,
+                isChanged,
+                thenPart = irConst(ParamState.Different.bitsForSlot(slotIndex)),
+                elsePart = irConst(ParamState.Uncertain.bitsForSlot(slotIndex))
+            )
+        }
+
     private fun irCallChanged(
         stability: Stability,
         changedParam: IrChangedBitMaskValue,
         slotIndex: Int,
         param: IrValueDeclaration,
-    ) = if (FeatureFlag.StrongSkipping.enabled && stability.isUncertain()) {
-        irIfThenElse(
-            type = context.irBuiltIns.booleanType,
-            condition = irIsStable(changedParam, slotIndex),
-            thenPart = irChanged(
-                irCurrentComposer(),
-                irGet(param),
-                inferredStable = true,
-                compareInstanceForFunctionTypes = true,
-                compareInstanceForUnstableValues = true
-            ),
-            elsePart = irChanged(
-                irCurrentComposer(),
-                irGet(param),
-                inferredStable = false,
-                compareInstanceForFunctionTypes = true,
-                compareInstanceForUnstableValues = true
+    ): IrExpression {
+        val fileContainingParam = param.fileOrNull
+        return if (stability.isUncertain()) {
+            irIfThenElse(
+                type = context.irBuiltIns.booleanType,
+                condition = irIsStable(changedParam, slotIndex),
+                thenPart = irChanged(
+                    irCurrentComposer(),
+                    irGet(param),
+                    fileContainingValue = fileContainingParam,
+                    inferredStable = true,
+                    compareInstanceForFunctionTypes = true,
+                    compareInstanceForUnstableValues = true
+                ),
+                elsePart = irChanged(
+                    irCurrentComposer(),
+                    irGet(param),
+                    fileContainingValue = fileContainingParam,
+                    inferredStable = false,
+                    compareInstanceForFunctionTypes = true,
+                    compareInstanceForUnstableValues = true
+                )
             )
-        )
-    } else {
-        irChanged(
-            irGet(param),
-            compareInstanceForFunctionTypes = true
-        )
+        } else {
+            irChanged(
+                irGet(param),
+                fileContainingValue = fileContainingParam,
+                compareInstanceForFunctionTypes = true
+            )
+        }
     }
 
     private fun irEndRestartGroupAndUpdateScope(
@@ -2259,11 +2223,13 @@ class ComposableFunctionBodyTransformer(
 
     private fun irChanged(
         value: IrExpression,
+        fileContainingValue: IrFile?,
         compareInstanceForFunctionTypes: Boolean,
-        compareInstanceForUnstableValues: Boolean = FeatureFlag.StrongSkipping.enabled,
+        compareInstanceForUnstableValues: Boolean = true,
     ): IrExpression = irChanged(
         irCurrentComposer(),
         value,
+        fileContainingValue,
         inferredStable = false,
         compareInstanceForFunctionTypes = compareInstanceForFunctionTypes,
         compareInstanceForUnstableValues = compareInstanceForUnstableValues
@@ -2807,7 +2773,11 @@ class ComposableFunctionBodyTransformer(
      * Argument information extracted from the call site and argument expression itself.
      */
     data class CallArgumentMeta(
-        /** stability of argument expression */
+        var fileContainingArg: IrFile?,
+        /**
+         * The stability of the argument expression. Only elements within [fileContainingArg] may
+         * depend on this value.
+         */
         var stability: Stability = Stability.Unstable,
         /** whether argument is vararg */
         var isVararg: Boolean = false,
@@ -2834,16 +2804,16 @@ class ComposableFunctionBodyTransformer(
         val hasNonStaticDefault: Boolean = false,
     )
 
-    private fun argumentMetaOf(arg: IrExpression, isProvided: Boolean): CallArgumentMeta {
-        val meta = CallArgumentMeta(isProvided = isProvided)
+    private fun argumentMetaOf(arg: IrExpression, fileContainingArg: IrFile?, isProvided: Boolean): CallArgumentMeta {
+        val meta = CallArgumentMeta(fileContainingArg, isProvided = isProvided)
         populateArgumentMeta(arg, meta)
         return meta
     }
 
     private fun populateArgumentMeta(arg: IrExpression, meta: CallArgumentMeta) {
-        meta.stability = stabilityInferencer.stabilityOf(arg)
+        meta.stability = stabilityInferencer.stabilityOf(arg, fileContainingDependent = meta.fileContainingArg)
         when {
-            arg.isStatic() -> meta.isStatic = true
+            arg.isStatic(fileContainingDependent = meta.fileContainingArg) -> meta.isStatic = true
             arg is IrGetValue -> {
                 when (val owner = arg.symbol.owner) {
                     is IrValueParameter -> {
@@ -2863,6 +2833,9 @@ class ComposableFunctionBodyTransformer(
                     IrTypeOperator.CAST,
                     IrTypeOperator.IMPLICIT_CAST -> {
                         populateArgumentMeta(arg.argument, meta)
+                        // `arg.type` is the target type of the cast, and we want `meta.stability`
+                        // to store the stability of that type.
+                        meta.stability = stabilityInferencer.stabilityOf(arg, fileContainingDependent = meta.fileContainingArg)
                     }
                     else -> {
                         // Do nothing
@@ -2870,7 +2843,7 @@ class ComposableFunctionBodyTransformer(
                 }
             }
             arg is IrVararg -> {
-                meta.stability = stabilityInferencer.stabilityOf(arg.varargElementType)
+                meta.stability = stabilityInferencer.stabilityOf(arg.varargElementType, fileContainingDependent = meta.fileContainingArg)
             }
         }
     }
@@ -2889,7 +2862,7 @@ class ComposableFunctionBodyTransformer(
                                     maskSlot = slotIndex,
                                     maskParam = scope.dirty,
                                     hasNonStaticDefault = if (param is IrValueParameter) {
-                                        param.defaultValue?.expression?.isStatic() == false
+                                        param.defaultValue?.expression?.isStatic(fileContainingDependent = scope.function.fileOrNull) == false
                                     } else {
                                         // No default for this parameter
                                         false
@@ -2990,77 +2963,50 @@ class ComposableFunctionBodyTransformer(
     }
 
     override fun visitFunctionAccess(expression: IrFunctionAccessExpression): IrExpression {
-        if (expression.associatedComposableSingletonStub != null) {
-            // This call has an associated stub in ComposableSingletons class. This stub is not
-            // directly reachable by any code in this module, but might be used by other external libraries.
-            // Transform it the same way as the one above.
-            val getterCall = expression.associatedComposableSingletonStub
-            val property = getterCall?.symbol?.owner?.correspondingPropertySymbol?.owner
-            property?.transformChildrenVoid()
-        }
-
-        if (expression is IrCall && (expression.isComposableCall() || expression.isSyntheticComposableCall())) {
+        if (expression is IrCall && expression.isComposableCall()) {
             return visitComposableCall(expression)
         }
 
-        when {
-            expression.symbol.owner.isInline || expression.symbol.owner.isInlineArrayConstructor() -> {
-                val captureScope = Scope.CaptureScope()
-                withScope(Scope.CallScope(expression, this)) {
-                    val owner = expression.symbol.owner
+        val owner = expression.symbol.owner
+        if (!owner.isInline && !owner.isInlineArrayConstructor()) {
+            return super.visitFunctionAccess(expression)
+        }
 
-                    // if it is a non-composable call with multiple inline lambdas, we need to force a group for each inline function.
-                    // this preserves structure in the argument body in cases when inline function hides some control flow.
-                    val inlineLambdaCount = owner.parameters.count { it.isInlineParameter() }
-                    captureScope.forceInlinedLambdaGroup = inlineLambdaCount > 1
+        val captureScope = Scope.CaptureScope()
+        withScope(Scope.CallScope(expression, this)) {
+            // if it is a non-composable call with multiple inline lambdas, we need to force a group for each inline function.
+            // this preserves structure in the argument body in cases when inline function hides some control flow.
+            val inlineLambdaCount = owner.parameters.count { it.isInlineParameter() }
+            captureScope.forceInlinedLambdaGroup = inlineLambdaCount > 1
 
-                    expression.arguments.fastForEachIndexed { index, arg ->
-                        val parameter = owner.parameters[index]
-                        val transformed = if (parameter.isInlineParameter()) {
-                            // if it is not a composable call but it is an inline function, then we allow
-                            // composable calls to happen inside of the inlined lambdas. This means that we have
-                            // some control flow analysis to handle there as well. We wrap the call in a
-                            // CaptureScope and coalescable group if the call has any composable invocations
-                            // inside of it.
-                            inScope(captureScope) { arg?.transform(this, null) }
-                        } else {
-                            arg?.transform(this, null)
-                        }
-
-                        expression.arguments[index] = transformed
-                    }
-                }
-                return if (captureScope.hasCapturedComposableCall && !captureScope.forceInlinedLambdaGroup) {
-                    // the outer group around the call is only required when the inline function body is not
-                    // wrapped with a group.
-                    captureScope.realizeAllDirectChildren()
-                    expression.asCoalescableGroup(captureScope)
+            expression.arguments.fastForEachIndexed { index, arg ->
+                val parameter = owner.parameters[index]
+                val transformed = if (parameter.isInlineParameter()) {
+                    // if it is not a composable call but it is an inline function, then we allow
+                    // composable calls to happen inside of the inlined lambdas. This means that we have
+                    // some control flow analysis to handle there as well. We wrap the call in a
+                    // CaptureScope and coalescable group if the call has any composable invocations
+                    // inside of it.
+                    inScope(captureScope) { arg?.transform(this, null) }
                 } else {
-                    expression
+                    arg?.transform(this, null)
                 }
+
+                expression.arguments[index] = transformed
             }
-            expression is IrCall && expression.isComposableSingletonGetter() -> {
-                // This looks like `ComposableSingletonClass.lambda-123`, which is a static/saved
-                // call of composableLambdaInstance. We want to transform the property here now
-                // so the assumptions about the invocation order assumed by source locations is
-                // preserved.
-                val getter = expression.symbol.owner
-                val property = getter.correspondingPropertySymbol?.owner
-                property?.transformChildrenVoid()
-                return super.visitFunctionAccess(expression)
-            }
-            else -> return super.visitFunctionAccess(expression)
+        }
+        return if (captureScope.hasCapturedComposableCall) {
+            captureScope.realizeAllDirectChildren()
+            expression.asCoalescableGroup(captureScope)
+        } else {
+            expression
         }
     }
 
     private fun visitComposableCall(expression: IrCall): IrExpression {
         return when (expression.symbol.owner.kotlinFqName) {
             ComposeFqNames.remember -> {
-                if (FeatureFlag.IntrinsicRemember.enabled) {
-                    visitRememberCall(expression)
-                } else {
-                    visitNormalComposableCall(expression)
-                }
+                visitRememberCall(expression)
             }
             ComposeFqNames.key -> visitKeyCall(expression)
             else -> visitNormalComposableCall(expression)
@@ -3089,7 +3035,7 @@ class ComposableFunctionBodyTransformer(
         val hasDefaults = ownerFn.parameters.any {
             it.kind == IrParameterKind.Regular && it.name == ComposeNames.DefaultParameter
         }
-        if (!hasDefaults && expression.isInvoke()) {
+        if (!hasDefaults && expression.isLambdaInvoke()) {
             // in the case of an invoke without any defaults, all of the parameters are going to
             // be type parameter args which won't have special names.
             // In this case, we know that the values cannot
@@ -3145,6 +3091,7 @@ class ComposableFunctionBodyTransformer(
             }
         }
 
+        val fileContainingExpression = currentScope.fileScope?.declaration
         var dispatchMeta: CallArgumentMeta? = null
         val argsMeta = mutableListOf<CallArgumentMeta>()
         var valueParamIndex = 0
@@ -3158,24 +3105,28 @@ class ComposableFunctionBodyTransformer(
                     // missed something.
                     error("Unexpected null argument for composable call: ${expression.dump()}")
                 } else {
-                    argsMeta.add(CallArgumentMeta(isVararg = true))
+                    argsMeta.add(CallArgumentMeta(fileContainingArg = fileContainingExpression, isVararg = true))
                     continue
                 }
             }
             when (param.kind) {
                 IrParameterKind.DispatchReceiver -> {
-                    dispatchMeta = argumentMetaOf(arg, isProvided = true)
+                    dispatchMeta = argumentMetaOf(arg, fileContainingArg = fileContainingExpression, isProvided = true)
                 }
                 IrParameterKind.Context,
                 IrParameterKind.ExtensionReceiver -> {
-                    val meta = argumentMetaOf(arg, isProvided = true)
+                    val meta = argumentMetaOf(arg, fileContainingArg = fileContainingExpression, isProvided = true)
                     argsMeta.add(meta)
                 }
                 IrParameterKind.Regular -> {
                     val index = valueParamIndex++
                     val bitIndex = defaultsBitIndex(index)
                     val maskValue = if (hasDefaultArgs) defaultMasks[defaultsParamIndex(index)] else 0
-                    val meta = argumentMetaOf(arg, isProvided = maskValue and (0b1 shl bitIndex) == 0)
+                    val meta = argumentMetaOf(
+                        arg,
+                        fileContainingArg = fileContainingExpression,
+                        isProvided = maskValue and (0b1 shl bitIndex) == 0
+                    )
                     argsMeta.add(meta)
                 }
             }
@@ -3203,6 +3154,7 @@ class ComposableFunctionBodyTransformer(
     }
 
     private fun visitRememberCall(expression: IrCall): IrExpression {
+        val fileContainingRememberCall = currentScope.fileScope?.declaration
         val inputArgs = mutableListOf<IrExpression>()
         var hasSpreadArgs = false
         var calculationArg: IrExpression? = null
@@ -3257,9 +3209,12 @@ class ComposableFunctionBodyTransformer(
 
         // Build the change parameters as if this was a call to remember to ensure the
         // use of the $dirty flags are calculated correctly.
-        val inputArgMetas = inputArgs.map { argumentMetaOf(it, isProvided = true) }.also {
-            buildChangedArgumentsForCall(it)
-        }
+        val inputArgMetas =
+            inputArgs.map {
+                argumentMetaOf(it, fileContainingArg = fileContainingRememberCall, isProvided = true)
+            }.also {
+                buildChangedArgumentsForCall(it)
+            }
 
         // If intrinsic remember uses $dirty, we are not sure if it is going to be populated,
         // so we have to apply fixups after function body is transformed
@@ -3289,9 +3244,10 @@ class ComposableFunctionBodyTransformer(
         val metaMaskConsistent = updateChangedFlagsFunction != null
         val changedFunction: (Boolean, IrExpression, CallArgumentMeta) -> IrExpression? =
             if (usesDirty || !metaMaskConsistent) {
-                { _, arg, _ ->
+                { _, arg, meta ->
                     irChanged(
                         arg,
+                        meta.fileContainingArg,
                         compareInstanceForFunctionTypes = false,
                         compareInstanceForUnstableValues = isMemoizedLambda
                     )
@@ -3365,11 +3321,10 @@ class ComposableFunctionBodyTransformer(
                 )
             }
         }.also { expr ->
-            if (
-                stabilityInferencer.stabilityOf(expr.type).knownStable() &&
-                inputArgMetas.all { it.isStatic }
-            ) {
-                context.irTrace.record(ComposeWritableSlices.IS_STATIC_EXPRESSION, expr, true)
+            if (inputArgMetas.all { it.isStatic }) {
+                // The result of a remember call whose inputs are all static is static because it
+                // will be the same instance for the lifetime of its group.
+                expr.isStaticExpression = true
             }
         }
     }
@@ -3455,6 +3410,7 @@ class ComposableFunctionBodyTransformer(
                     irNotEqual(stableBits, irConst(0)),
                     irChanged(
                         arg,
+                        argInfo.fileContainingArg,
                         compareInstanceForFunctionTypes = false,
                         compareInstanceForUnstableValues = isMemoizedLambda
                     )
@@ -3489,6 +3445,7 @@ class ComposableFunctionBodyTransformer(
                         maskIsUnstableOrUncertain,
                         irChanged(
                             arg,
+                            argInfo.fileContainingArg,
                             compareInstanceForFunctionTypes = false,
                             compareInstanceForUnstableValues = isMemoizedLambda
                         )
@@ -3501,6 +3458,7 @@ class ComposableFunctionBodyTransformer(
             }
             else -> irChanged(
                 arg,
+                argInfo.fileContainingArg,
                 compareInstanceForFunctionTypes = false,
                 compareInstanceForUnstableValues = isMemoizedLambda
             )
@@ -3539,7 +3497,7 @@ class ComposableFunctionBodyTransformer(
         if (blockArg !is IrFunctionExpression)
             error("Expected function expression but was ${blockArg?.let { it::class }}")
 
-        val (block, resultVar) = blockArg.function.body!!.asBodyAndResultVar(expectedTarget = blockArg.function)
+        val [block, resultVar] = blockArg.function.body!!.asBodyAndResultVar(expectedTarget = blockArg.function)
 
         var transformed: IrExpression = block
 
@@ -3640,13 +3598,6 @@ class ComposableFunctionBodyTransformer(
         arguments.fastForEachIndexed { slot, argInfo ->
             val stability = argInfo.stability
             when {
-                !FeatureFlag.StrongSkipping.enabled && stability.knownUnstable() -> {
-                    bitMaskConstant = bitMaskConstant or StabilityBits.UNSTABLE.bitsForSlot(slot)
-                    // If it is known to be unstable, there's no purpose in propagating any
-                    // additional metadata _for this parameter_, but we still want to propagate
-                    // the other parameters.
-                    return@fastForEachIndexed
-                }
                 stability.knownStable() -> {
                     bitMaskConstant = bitMaskConstant or StabilityBits.STABLE.bitsForSlot(slot)
                 }
@@ -3901,7 +3852,7 @@ class ComposableFunctionBodyTransformer(
             expression.branches.fastForEachIndexed { index, it ->
                 if (it is IrElseBranch) {
                     hasElseBranch = true
-                    val (resultScope, result) = it.result.transformWithScope(Scope.BranchScope())
+                    val [resultScope, result] = it.result.transformWithScope(Scope.BranchScope())
 
                     condScopes.add(Scope.BranchScope())
                     resultScopes.add(resultScope)
@@ -3918,10 +3869,10 @@ class ComposableFunctionBodyTransformer(
                         )
                     )
                 } else {
-                    val (condScope, condition) = it
+                    val [condScope, condition] = it
                         .condition
                         .transformWithScope(Scope.BranchScope())
-                    val (resultScope, result) = it
+                    val [resultScope, result] = it
                         .result
                         .transformWithScope(Scope.BranchScope())
 
@@ -3929,12 +3880,12 @@ class ComposableFunctionBodyTransformer(
                     resultScopes.add(resultScope)
 
                     // the first condition is always executed so if it has a composable call in it,
-                    // it doesn't necessitate a group. However, non-skipping group optimization is
-                    // enabled, we need a wrapping group if any conditions have a composable call.
+                    // it doesn't necessitate a group.
                     needsWrappingGroup = needsWrappingGroup || ((index != 0) && condScope.hasComposableCalls)
 
-                    if (resultScope.hasComposableCalls && !it.result.isGroupBalanced())
+                    if (resultScope.hasComposableCalls) {
                         resultsWithCalls++
+                    }
 
                     transformed.branches.add(
                         IrBranchImpl(
@@ -4031,14 +3982,6 @@ class ComposableFunctionBodyTransformer(
         }
     }
 
-    // Returns true if the number of groups added are required to be fix and a group is inserted  to balance the groups if they are not.
-    // Currently this is only guaranteed for IrWhen nodes when the group non-skipping group optimization is enabled. This avoids
-    // inserting a redundant group to balance an already balanced set of groups.
-    private fun IrExpression.isGroupBalanced(): Boolean = when (this) {
-        is IrWhen -> FeatureFlag.OptimizeNonSkippingGroups.enabled
-        else -> false
-    }
-
     sealed class Scope(val name: String) {
         var parent: Scope? = null
         var level: Int = 0
@@ -4076,7 +4019,7 @@ class ComposableFunctionBodyTransformer(
             val inComposableCall: Boolean
                 get() = (parent as? CallScope)?.expression?.let { call ->
                     with(transformer) {
-                        call is IrCall && (call.isComposableCall() || call.isSyntheticComposableCall())
+                        call is IrCall && call.isComposableCall()
                     }
                 } == true
 
@@ -4143,11 +4086,11 @@ class ComposableFunctionBodyTransformer(
 
             private fun parameterInformation(): String =
                 if (!transformer.emitParameterNames) {
-                    function.parameterInformation()
+                    function.parameterInformation(transformer.context.platform.isJvm())
                 } else {
                     // D8 removes all parameter information when processing invokedynamic.
                     // It does not sort parameters by name though, so we only need the parameter names here.
-                    function.parameterNameInformation()
+                    function.parameterNameInformation(transformer.context.platform.isJvm())
                 }
 
             override fun sourceLocationOf(call: IrElement): SourceLocation {
@@ -4211,7 +4154,11 @@ class ComposableFunctionBodyTransformer(
                     }
                 }
                 slotCount += realValueParamCount
-                if (function.origin == IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA) {
+                if (
+                    function.origin == IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA &&
+                    !function.isComposableReferenceInvoke &&
+                    !function.isComposableReferenceAdapter
+                ) {
                     slotCount++
                 }
                 changedParameter = if (composerParameter != null) {
@@ -4235,20 +4182,30 @@ class ComposableFunctionBodyTransformer(
             val isComposable = composerParameter != null
 
             val allTrackedParams = buildList {
-                var parameterCount = realValueParamCount
+                // The leading parameters of a composable reference's `invokeFunction` receive its
+                // bound values. The `$changed` read by such an `invokeFunction` comes unmodified
+                // from the caller of the reference, which knows nothing about the bound values, so
+                // these leading parameters are left untracked here, and the remaining parameters
+                // are numbered the way the caller sees them. The leading parameters are left
+                // untracked, but they are still counted by `slotCount`, because `slotCount` has to
+                // stay consistent with the number of `$changed` parameters added by
+                // `ComposerParamTransformer`.
+                val composableReferenceBoundParameters = function.parameters.take(function.composableReferenceBoundParameterCount ?: 0)
+                val parameters = function.parameters.drop(composableReferenceBoundParameters.size)
+                var parameterCount = realValueParamCount - composableReferenceBoundParameters.count { it.kind == IrParameterKind.Regular }
                 // reorder to match $changed: [context, extension, value, dispatch]
-                function.parameters.fastForEach {
+                parameters.fastForEach {
                     if (it.kind == IrParameterKind.Context || it.kind == IrParameterKind.ExtensionReceiver) {
                         add(it)
                     }
                 }
-                function.parameters.fastForEach {
+                parameters.fastForEach {
                     if (parameterCount > 0 && it.kind == IrParameterKind.Regular) {
                         parameterCount--
                         add(it)
                     }
                 }
-                function.parameters.fastForEach {
+                parameters.fastForEach {
                     if (it.kind == IrParameterKind.DispatchReceiver) {
                         add(it)
                     }
@@ -4265,6 +4222,8 @@ class ComposableFunctionBodyTransformer(
             init {
                 if (
                     isComposable &&
+                    !function.isComposableReferenceInvoke &&
+                    !function.isComposableReferenceAdapter &&
                     (
                             // We are interested in any object which has skippable function body and
                             // is being able to capture values from outside scope. Technically, that
@@ -4606,28 +4565,6 @@ class ComposableFunctionBodyTransformer(
             )
         }
 
-        override fun irHasAnyProvidedAndUnstable(unstable: BooleanArray): IrExpression {
-            require(count == unstable.size)
-            val expressions = params.mapIndexed { index, param ->
-                val start = index * BITS_PER_INT
-                val end = min(start + BITS_PER_INT, count)
-                val unstableMask = bitMask(*unstable.sliceArray(start until end))
-                irNotEqual(
-                    // $default and unstableMask will be different from unstableMask
-                    // iff any parameters were *provided* AND *unstable*
-                    irAnd(
-                        irGet(param),
-                        irConst(unstableMask)
-                    ),
-                    irConst(unstableMask)
-                )
-            }
-            return if (expressions.size == 1)
-                expressions.single()
-            else
-                expressions.reduce { lhs, rhs -> irOrOr(lhs, rhs) }
-        }
-
         override fun putAsValueArgumentIn(fn: IrFunctionAccessExpression, startIndex: Int) {
             params.fastForEachIndexed { i, param ->
                 fn.arguments[startIndex + i] = irGet(param)
@@ -4726,7 +4663,7 @@ class ComposableFunctionBodyTransformer(
                 // we _only_ use this pattern for the slots where the body of the function
                 // actually uses that parameter, otherwise we pass in 0b000 which will transfer
                 // none of the bits to the rhs
-                val lhsMask = if (FeatureFlag.StrongSkipping.enabled) 0b001 else 0b101
+                val lhsMask = 0b001
                 val lhs = (start until end).fold(0) { mask, slot ->
                     if (usedParams[slot]) mask or bitsForSlot(lhsMask, slot) else mask
                 }
@@ -4988,7 +4925,7 @@ private fun IrFunction.callInformation(): String =
 // of the parameter information that implies the rest of the parameters are in order.
 // If the parameter information is missing it implies "P()" which implies all the
 // parameters are in sorted order.
-private fun IrFunction.parameterInformation(): String {
+private fun IrFunction.parameterInformation(isJvm: Boolean): String {
     val builder = StringBuilder("P(")
     val parameters = namedParameters.filter {
         !it.name.asString().startsWith("$")
@@ -4999,7 +4936,7 @@ private fun IrFunction.parameterInformation(): String {
     parameters
         .mapIndexed { index, parameter -> Pair(index, parameter) }
         .sortedBy { it.second.name }
-        .forEachIndexed { sortedIndex, (originalIndex, _) ->
+        .forEachIndexed { sortedIndex, [originalIndex, _] ->
             sortIndex[originalIndex] = sortedIndex
         }
 
@@ -5018,7 +4955,7 @@ private fun IrFunction.parameterInformation(): String {
 
     parameters.fastForEachIndexed { originalIndex, parameter ->
         if (expectedIndexes.first() == sortIndex[originalIndex] &&
-            !parameter.type.isInlineClassType()
+            !parameter.type.isInlineClassType(isJvm)
         ) {
             run++
             expectedIndexes.removeAt(0)
@@ -5028,7 +4965,7 @@ private fun IrFunction.parameterInformation(): String {
             val index = sortIndex[originalIndex]
             builder.append(index)
             expectedIndexes.remove(index)
-            if (parameter.type.isInlineClassType()) {
+            if (parameter.type.isInlineClassType(isJvm)) {
                 builder.appendParameterType(parameter)
             }
             parameterEmitted = true
@@ -5044,7 +4981,7 @@ private fun IrFunction.parameterInformation(): String {
 //   parameters: "N(" <name> [":" <inline-class>] ["," <name> [":" <inline-class>]]* ")"
 //   name, inline-class: <chars not "," or ":">
 //
-private fun IrFunction.parameterNameInformation(): String {
+private fun IrFunction.parameterNameInformation(isJvm: Boolean): String {
     val sourceParameters = namedParameters.filter {
         !it.name.asString().startsWith("$")
     }
@@ -5055,7 +4992,7 @@ private fun IrFunction.parameterNameInformation(): String {
                 if (i > 0) append(',')
                 val p = sourceParameters[i]
                 append(p.name.asString())
-                if (p.type.isInlineClassType()) {
+                if (p.type.isInlineClassType(isJvm)) {
                     appendParameterType(p)
                 }
             }

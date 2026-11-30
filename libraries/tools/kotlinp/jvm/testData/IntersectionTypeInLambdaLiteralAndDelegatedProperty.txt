@@ -3,12 +3,20 @@
 public abstract interface A : kotlin/Any {
 
   // module name: test-module
+
+  // has method bodies in interface
+
+  // is compiled in compatibility mode
 }
 // B.class
 // ------------------------------------------
 public abstract interface B : kotlin/Any {
 
   // module name: test-module
+
+  // has method bodies in interface
+
+  // is compiled in compatibility mode
 }
 // Delegate.class
 // ------------------------------------------
@@ -62,7 +70,7 @@ lambda {
 // ------------------------------------------
 lambda {
 
-  // signature: invoke(Ljava/lang/Object;Ljava/lang/Object;)LInv;
+  // signature: invoke(LInv;LInv;)LInv;
   local final fun kotlin/Nothing.<anonymous>(it: kotlin/Nothing): Inv<out kotlin/Any>
 }
 // IntersectionTypeInLambdaLiteralAndDelegatedPropertyKt$test$d$2.class

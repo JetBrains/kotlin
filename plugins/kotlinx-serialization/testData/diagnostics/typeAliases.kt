@@ -1,6 +1,5 @@
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
-// SKIP_TXT
 
 import kotlinx.serialization.*
 
@@ -20,3 +19,6 @@ class Foo(
     val bb: MyBox<Long>,
     val bbb: MyBox<MyLong>
 )
+
+/* GENERATED_FIR_TAGS: classDeclaration, nullableType, primaryConstructor, propertyDeclaration, typeAliasDeclaration,
+typeAliasDeclarationWithTypeParameter, typeParameter */

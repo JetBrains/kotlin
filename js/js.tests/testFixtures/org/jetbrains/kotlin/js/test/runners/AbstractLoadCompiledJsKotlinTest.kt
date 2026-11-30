@@ -13,10 +13,11 @@ import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureKlibArtifactsHandlersStep
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.FIR_PARSER
-import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerWithTargetBackendTest
+import org.jetbrains.kotlin.test.directives.TestDumpDirectives.DUMP_CLASSIFIER
+import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerJsTest
 import org.jetbrains.kotlin.utils.bind
 
-abstract class AbstractLoadCompiledJsKotlinTest : AbstractKotlinCompilerWithTargetBackendTest(TargetBackend.JS_IR) {
+abstract class AbstractLoadCompiledJsKotlinTest : AbstractKotlinCompilerJsTest(TargetBackend.JS_IR) {
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
         commonConfigurationForJsTest()
 
@@ -24,12 +25,13 @@ abstract class AbstractLoadCompiledJsKotlinTest : AbstractKotlinCompilerWithTarg
             useHandlers(::KlibJsLoadedMetadataDumpHandler)
         }
 
-        useAfterAnalysisCheckers(
+        useFailureSuppressors(
             ::FirMetadataLoadingTestSuppressor.bind(CodegenTestDirectives.IGNORE_FIR_METADATA_LOADING_K2),
         )
 
         defaultDirectives {
             FIR_PARSER with FirParser.LightTree
+            DUMP_CLASSIFIER with "klib"
         }
     }
 }

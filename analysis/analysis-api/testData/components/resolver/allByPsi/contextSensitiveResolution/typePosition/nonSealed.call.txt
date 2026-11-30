@@ -122,12 +122,10 @@ KtUserType(235,239): 'Left'
   null
 
 KtNameReferenceExpression(235,239): 'Left'
-  KaErrorCallInfo:
-    candidateCalls = []
-    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Left'.>
+  null
 
 KtNameReferenceExpression(243,244): 'x'
-  KaErrorCallInfo:
+  KaSimpleCallResolutionError:
     candidateCalls = []
     diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'x'.>
 
@@ -144,11 +142,9 @@ KtUserType(252,257): 'Right'
   null
 
 KtNameReferenceExpression(252,257): 'Right'
-  KaErrorCallInfo:
-    candidateCalls = []
-    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Right'.>
+  null
 
 KtNameReferenceExpression(261,262): 'y'
-  KaErrorCallInfo:
+  KaSimpleCallResolutionError:
     candidateCalls = []
     diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'y'.>

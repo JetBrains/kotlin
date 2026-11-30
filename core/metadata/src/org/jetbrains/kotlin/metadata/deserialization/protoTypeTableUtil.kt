@@ -58,6 +58,17 @@ fun ProtoBuf.Function.receiverType(typeTable: TypeTable): ProtoBuf.Type? = when 
     else -> null
 }
 
+fun ProtoBuf.Function.hasCompanionExtensionReceiver(): Boolean = hasCompanionExtensionReceiverType() || hasCompanionExtensionReceiverTypeId()
+
+fun ProtoBuf.Function.companionExtensionReceiverType(typeTable: TypeTable): ProtoBuf.Type? = when {
+    hasCompanionExtensionReceiverType() -> companionExtensionReceiverType
+    hasCompanionExtensionReceiverTypeId() -> typeTable[companionExtensionReceiverTypeId]
+    else -> null
+}
+
+fun ProtoBuf.Function.receiverOrCompanionExtensionReceiverType(typeTable: TypeTable): ProtoBuf.Type? =
+    receiverType(typeTable) ?: companionExtensionReceiverType(typeTable)
+
 fun ProtoBuf.Property.returnType(typeTable: TypeTable): ProtoBuf.Type = when {
     hasReturnType() -> returnType
     hasReturnTypeId() -> typeTable[returnTypeId]
@@ -65,6 +76,18 @@ fun ProtoBuf.Property.returnType(typeTable: TypeTable): ProtoBuf.Type = when {
 }
 
 fun ProtoBuf.Property.hasReceiver(): Boolean = hasReceiverType() || hasReceiverTypeId()
+
+fun ProtoBuf.Property.hasCompanionExtensionReceiver(): Boolean = hasCompanionExtensionReceiverType() || hasCompanionExtensionReceiverTypeId()
+
+fun ProtoBuf.Property.companionExtensionReceiverType(typeTable: TypeTable): ProtoBuf.Type? = when {
+    hasCompanionExtensionReceiverType() -> companionExtensionReceiverType
+    hasCompanionExtensionReceiverTypeId() -> typeTable[companionExtensionReceiverTypeId]
+    else -> null
+}
+
+fun ProtoBuf.Property.receiverOrCompanionExtensionReceiverType(typeTable: TypeTable): ProtoBuf.Type? =
+    receiverType(typeTable) ?: companionExtensionReceiverType(typeTable)
+
 
 fun ProtoBuf.Property.receiverType(typeTable: TypeTable): ProtoBuf.Type? = when {
     hasReceiverType() -> receiverType
@@ -84,6 +107,12 @@ fun ProtoBuf.ValueParameter.varargElementType(typeTable: TypeTable): ProtoBuf.Ty
     else -> null
 }
 
+fun ProtoBuf.ValueParameter.equalityBoundType(typeTable: TypeTable): ProtoBuf.Type? = when {
+    hasEqualityBoundType() -> equalityBoundType
+    hasEqualityBoundTypeId() -> typeTable[equalityBoundTypeId]
+    else -> null
+}
+
 fun ProtoBuf.Type.outerType(typeTable: TypeTable): ProtoBuf.Type? = when {
     hasOuterType() -> outerType
     hasOuterTypeId() -> typeTable[outerTypeId]
@@ -95,6 +124,15 @@ fun ProtoBuf.Type.abbreviatedType(typeTable: TypeTable): ProtoBuf.Type? = when {
     hasAbbreviatedTypeId() -> typeTable[abbreviatedTypeId]
     else -> null
 }
+
+fun ProtoBuf.Type.unionAbbreviatedType(typeTable: TypeTable): ProtoBuf.Type? = when {
+    hasUnionAbbreviatedType() -> unionAbbreviatedType
+    hasUnionAbbreviatedTypeId() -> typeTable[unionAbbreviatedTypeId]
+    else -> null
+}
+
+fun ProtoBuf.Type.richErrors(typeTable: TypeTable): List<ProtoBuf.Type> =
+    richErrorList.takeIf(Collection<*>::isNotEmpty) ?: richErrorIdList.map { typeTable[it] }
 
 fun ProtoBuf.TypeAlias.underlyingType(typeTable: TypeTable): ProtoBuf.Type = when {
     hasUnderlyingType() -> underlyingType

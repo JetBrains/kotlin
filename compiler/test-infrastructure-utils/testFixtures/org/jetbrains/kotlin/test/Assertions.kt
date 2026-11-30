@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.test
 
 import java.io.File
 import java.nio.file.Path
+import kotlin.time.Duration
 
 val isTeamCityBuild: Boolean = System.getenv("TEAMCITY_VERSION") != null
 
@@ -42,12 +43,23 @@ abstract class Assertions {
     abstract fun assertTrue(value: Boolean, message: (() -> String)? = null)
     abstract fun assertFalse(value: Boolean, message: (() -> String)? = null)
     abstract fun assertNotNull(value: Any?, message: (() -> String)? = null)
-    abstract fun <T> assertSameElements(expected: Collection<T>, actual: Collection<T>, message: (() -> String)?)
 
+    /**
+     * Asserts that all the elements from [expected] are contained in [actual] and vice versa.
+     * The order doesn't matter.
+     */
+    abstract fun <T> assertSameElements(expected: Collection<T>, actual: Collection<T>, message: (() -> String)? = null)
+
+    /**
+     * Asserts that all [expected] elements are contained in [collection].
+     */
     fun <T> assertContainsElements(collection: Collection<T>, vararg expected: T) {
         assertContainsElements(collection, expected.toList())
     }
 
+    /**
+     * Asserts that all [expected] elements are contained in [collection].
+     */
     fun <T> assertContainsElements(collection: Collection<T>, expected: Collection<T>) {
         val copy = ArrayList(collection)
         copy.retainAll(expected)
@@ -65,6 +77,12 @@ abstract class Assertions {
     abstract fun failAll(exceptions: List<Throwable>)
     abstract fun assertAll(conditions: List<() -> Unit>)
 
+    /**
+     * This method is used to unfold an exception in case the exception represents
+     * a group of failed exceptions thrown by [assertAll].
+     */
+    open fun unfoldException(e: Throwable): List<Throwable> = listOf(e)
+
     fun assertAll(vararg conditions: () -> Unit) {
         assertAll(conditions.toList())
     }
@@ -75,4 +93,14 @@ abstract class Assertions {
     open fun assumeFalse(value: Boolean, message: () -> String) {
         assertFalse(value, message)
     }
+
+    /**
+     * Asserts that the given [action] does not take longer than the given [timeout].
+     *
+     * The action is executed in a new thread so that its elapsed time can be tracked and monitored. If the action takes longer, the thread
+     * is aborted preemptively.
+     *
+     * Not supported in JUnit 4.
+     */
+    abstract fun assertTimeoutPreemptively(timeout: Duration, message: () -> String, action: () -> Unit)
 }

@@ -8,14 +8,15 @@ package org.jetbrains.kotlin.config.keys.generator
 import org.jetbrains.kotlin.config.DuplicatedUniqueNameStrategy
 import org.jetbrains.kotlin.config.KlibAbiCompatibilityLevel
 import org.jetbrains.kotlin.config.keys.generator.model.KeysContainer
-import org.jetbrains.kotlin.konan.file.ZipFileSystemAccessor
+import org.jetbrains.kotlin.incremental.js.IncrementalDataProvider
+import org.jetbrains.kotlin.incremental.js.IncrementalNextRoundChecker
+import org.jetbrains.kotlin.incremental.js.IncrementalResultsConsumer
+import org.jetbrains.kotlin.io.ZipFileSystemAccessor
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 
 @Suppress("unused")
 object KlibConfigurationKeysContainer : KeysContainer("org.jetbrains.kotlin.config", "KlibConfigurationKeys") {
     val KLIB_RELATIVE_PATH_BASES by key<List<String>>("Provides a path from which relative paths in klib are being computed.")
-
-    val KLIB_NORMALIZE_ABSOLUTE_PATH by key<Boolean>("Normalize absolute paths in klib (replace file separator with '/').")
 
     val PRODUCE_KLIB_SIGNATURES_CLASH_CHECKS by key<Boolean>("Turn on the checks on uniqueness of signatures.")
 
@@ -26,4 +27,22 @@ object KlibConfigurationKeysContainer : KeysContainer("org.jetbrains.kotlin.conf
     val KLIB_ABI_COMPATIBILITY_LEVEL by key<KlibAbiCompatibilityLevel>(defaultValue = "KlibAbiCompatibilityLevel.LATEST_STABLE")
 
     val ZIP_FILE_SYSTEM_ACCESSOR by key<ZipFileSystemAccessor>("Zip file system accessor, used for klib reading.")
+
+    val SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS by key<Boolean>("Skip library compatibility checks for stdlib and kotlin.test library.")
+
+    val INCREMENTAL_DATA_PROVIDER by key<IncrementalDataProvider>(
+        comment = "Provides the compilation results from previous iteration of IC",
+        throwOnNull = false
+    )
+
+    val INCREMENTAL_RESULTS_CONSUMER by key<IncrementalResultsConsumer>(
+        comment = "Consumes the compilation results from current iteration of IC",
+        throwOnNull = false
+    )
+
+    val INCREMENTAL_NEXT_ROUND_CHECKER by key<IncrementalNextRoundChecker>(
+        comment = "Responsible for checking if next round of IC is needed",
+        throwOnNull = false
+    )
+
 }

@@ -1,64 +1,67 @@
 /*
- * Copyright 2010-2022 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.types.qualifiers
 
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
-import org.jetbrains.kotlin.analysis.api.impl.base.types.KaBaseResolvedClassTypeQualifier
-import org.jetbrains.kotlin.analysis.api.impl.base.types.KaBaseUnresolvedClassTypeQualifier
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.fir.types.KaFirResolvedClassTypeQualifier
+import org.jetbrains.kotlin.analysis.api.fir.types.KaFirUnresolvedClassTypeQualifier
 import org.jetbrains.kotlin.analysis.api.types.KaClassTypeQualifier
 import org.jetbrains.kotlin.analysis.api.types.KaResolvedClassTypeQualifier
-import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.diagnostics.*
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.types.toConeTypeProjection
 
 internal object ErrorClassTypeQualifierBuilder {
+    context(analysisSession: KaFirSession)
     fun createQualifiersForUnresolvedType(
         coneDiagnostic: ConeUnresolvedError,
-        builder: KaSymbolByFirBuilder,
     ): List<KaClassTypeQualifier> {
         return when (coneDiagnostic) {
             is ConeUnresolvedTypeQualifierError ->
                 coneDiagnostic.qualifiers.map { part ->
-                    KaBaseUnresolvedClassTypeQualifier(
+                    KaFirUnresolvedClassTypeQualifier(
                         part.name,
-                        part.typeArgumentList.typeArguments.map { builder.typeBuilder.buildTypeProjection(it.toConeTypeProjection()) },
-                        builder.token
+                        part.typeArgumentList.typeArguments.map {
+                            firSymbolBuilder.typeBuilder.buildTypeProjection(it.toConeTypeProjection())
+                        },
+                        analysisSession.token
                     )
                 }
 
             is ConeUnresolvedNameError -> listOf(
-                KaBaseUnresolvedClassTypeQualifier(coneDiagnostic.name, emptyList(), builder.token)
+                KaFirUnresolvedClassTypeQualifier(coneDiagnostic.name, emptyList(), analysisSession.token)
             )
 
             is ConeUnresolvedReferenceError -> listOf(
-                KaBaseUnresolvedClassTypeQualifier(coneDiagnostic.name, emptyList(), builder.token)
+                KaFirUnresolvedClassTypeQualifier(coneDiagnostic.name, emptyList(), analysisSession.token)
             )
 
             is ConeUnresolvedSymbolError ->
                 coneDiagnostic.classId.asSingleFqName().pathSegments()
-                    .map { KaBaseUnresolvedClassTypeQualifier(it, emptyList(), builder.token) }
+                    .map { KaFirUnresolvedClassTypeQualifier(it, emptyList(), analysisSession.token) }
 
         }
     }
 
+    context(analysisSession: KaFirSession)
     fun createQualifiersForUnmatchedTypeArgumentsType(
-        coneDiagnostic: ConeUnmatchedTypeArgumentsError,
-        builder: KaSymbolByFirBuilder
+        coneDiagnostic: ConeUnmatchedTypeArgumentsError
     ): List<KaClassTypeQualifier> {
-        return createQualifiersByClassSymbol(coneDiagnostic.symbol, builder)
+        return createQualifiersByClassSymbol(coneDiagnostic.symbol)
     }
 
+    context(analysisSession: KaFirSession)
     private fun createQualifiersByClassSymbol(
-        firSymbol: FirClassLikeSymbol<*>,
-        builder: KaSymbolByFirBuilder
+        firSymbol: FirClassLikeSymbol<*>
     ): List<KaResolvedClassTypeQualifier> {
         return generateSequence(firSymbol) { it.getContainingClassSymbol() }.mapTo(mutableListOf()) { classSymbol ->
-            KaBaseResolvedClassTypeQualifier(
-                builder.classifierBuilder.buildClassLikeSymbol(classSymbol),
+            KaFirResolvedClassTypeQualifier(
+                firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(classSymbol),
                 emptyList(),
             )
         }

@@ -55,7 +55,7 @@ class ModelDumpAndReadTest {
 
         assertEquals("testmain", moduleData.name)
         assertEquals(listOf(mainKt, main2Kt), moduleData.sources.toList())
-        assertTrue(moduleData.classpath.any { it.name == "kotlin-stdlib.jar" })
+        assertTrue(moduleData.classpath.any { it.name == "kotlin-stdlib.jar" } xor moduleData.modulepath.any { it.name == "kotlin-stdlib.jar" })
     }
 
     @Test
@@ -127,7 +127,7 @@ class ModelDumpAndReadTest {
         assertEquals("17", arguments.jvmTarget)
         assertTrue(arguments.reportOutputFiles)
         // optIn maps to list/array
-        assertTrue(arguments.optIn?.contains("kotlin.ExperimentalStdlibApi") == true)
+        assertTrue(arguments.optIn.contains("kotlin.ExperimentalStdlibApi"))
         assertEquals(listOf(src1.absolutePath, src2.absolutePath), arguments.freeArgs)
     }
 

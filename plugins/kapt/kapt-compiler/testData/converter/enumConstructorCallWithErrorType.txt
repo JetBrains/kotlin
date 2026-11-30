@@ -23,11 +23,9 @@
 @kotlin.Metadata()
 @kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
 public enum E {
-    /*public static final*/ E1 /* = new E() */,
-    /*public static final*/ E2 /* = new E() */,
-    /*public static final*/ E3 /* = new E() */;
-    @org.jetbrains.annotations.NotNull()
-    private final I i = null;
+    /*public static final*/ E1 /* = new E(null) */,
+    /*public static final*/ E2 /* = new E(null) */,
+    /*public static final*/ E3 /* = new E(null) */;
 
     E(I i) {
     }
@@ -36,6 +34,8 @@ public enum E {
     public final I getI() {
         return null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private final I i = null;
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<E> getEntries() {
@@ -50,6 +50,10 @@ public enum E {
  * public abstract interface I : kotlin/Any {
  *
  *   // module name: main
+ *
+ *   // has method bodies in interface
+ *
+ *   // is compiled in compatibility mode
  * }
  */
 @kotlin.Metadata()

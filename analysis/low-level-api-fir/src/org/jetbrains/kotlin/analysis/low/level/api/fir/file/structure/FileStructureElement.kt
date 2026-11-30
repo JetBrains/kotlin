@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -30,14 +30,20 @@ import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildTypeProjectionWithVariance
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.psi.psiUtil.unwrapParenthesesLabelsAndAnnotations
 import org.jetbrains.kotlin.toKtPsiSourceElement
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -73,6 +79,84 @@ internal class KtToFirMapping(private val elementMapper: LLElementMapper) {
     }
 
     companion object {
+        context(session: FirSession)
+        private fun findUnaryOperator(receiver: FirExpression, name: Name): FirNamedFunctionSymbol? {
+            // A literal keeps the integer literal type in some red code, such as the receiver of an unresolved call.
+            // That type has no class, so the literal gets the operator of `Int`
+            val receiverClass = receiver.resolvedType.toRegularClassSymbol(session)
+                ?: session.builtinTypes.intType.toRegularClassSymbol(session)
+
+            return receiverClass?.fir?.declarations?.singleOrNull {
+                it is FirNamedFunction && it.name == name
+            }?.symbol as? FirNamedFunctionSymbol
+        }
+
+        /**
+         * Returns a fake `unaryMinus()` or `unaryPlus()` call for [expression], a prefix expression of an integer literal folded with
+         * unary signs, or `null` for any other prefix expression.
+         *
+         * Raw FIR folds an integer literal and the unary signs around it into one literal, so the prefix expressions have no FIR of
+         * their own (KT-70774). The call takes the type of the literal that [FirElementsRecorder] maps [expression] to. For example,
+         * `val b: Byte = -(+128)` has the folded literal `-128` of type `Byte`, and:
+         *
+         * - `-(+128)` becomes `(+128).unaryMinus()` of type `Byte`, the type that the compiler reports for the folded literal, though
+         *   both its receiver and `Int.unaryMinus` have the type `Int`;
+         * - `+128` becomes `128.unaryPlus()` of type `Int`, the type of its own value, as `128` doesn't fit into `Byte`.
+         */
+        context(session: FirSession)
+        private fun fakeCallForIntLiteralWithUnaryExpression(
+            expression: KtPrefixExpression,
+            mapping: Map<KtElement, FirElement>,
+        ): FirElement? {
+            val literal = mapping[expression] as? FirLiteralExpression ?: return null
+            val operatorExpression = expression.operationReference
+            val operatorName = when (operatorExpression.getReferencedNameElementType()) {
+                KtTokens.PLUS -> OperatorNameConventions.UNARY_PLUS
+                KtTokens.MINUS -> OperatorNameConventions.UNARY_MINUS
+                else -> null
+            } ?: return null
+
+            val baseExpression = expression.baseExpression?.unwrapParenthesesLabelsAndAnnotations() as? KtElement ?: return null
+            val firReceiver = firReceiverForUnaryIntLiteral(baseExpression, mapping) ?: return null
+            val operatorSymbol = findUnaryOperator(firReceiver, operatorName) ?: return null
+            return buildFunctionCall {
+                source = expression.toKtPsiSourceElement()
+                origin = FirFunctionCallOrigin.Operator
+                calleeReference = buildResolvedNamedReference {
+                    source = operatorExpression.toKtPsiSourceElement()
+                    name = operatorName
+                    resolvedSymbol = operatorSymbol
+                }
+
+                dispatchReceiver = firReceiver
+                explicitReceiver = firReceiver
+
+                coneTypeOrNull = literal.resolvedType
+            }
+        }
+
+        /**
+         * Resolves the FIR receiver for [fakeCallForIntLiteralWithUnaryExpression] strictly downwards.
+         *
+         * The operand of a desugared unary integer literal is either another desugared `+`/`-` unary prefix,
+         * or the recorded integer literal itself. Resolving it via the general parent-walking [getFir]
+         * could climb back up to the enclosing prefix expression and recurse infinitely (KT-87131).
+         * Descending into [operand] is guaranteed to terminate because the PSI tree is finite.
+         */
+        context(session: FirSession)
+        private fun firReceiverForUnaryIntLiteral(
+            operand: KtElement,
+            mapping: Map<KtElement, FirElement>,
+        ): FirExpression? {
+            val fir = if (operand is KtPrefixExpression) {
+                fakeCallForIntLiteralWithUnaryExpression(operand, mapping)
+            } else {
+                mapping[operand]
+            }
+
+            return fir as? FirExpression
+        }
+
         private fun checkStringLiteralFolderExpression(
             element: KtElement,
             session: FirSession,
@@ -162,6 +246,15 @@ internal class KtToFirMapping(private val elementMapper: LLElementMapper) {
         }
 
         fun getFir(element: KtElement, session: FirSession, mapping: Map<KtElement, FirElement>): FirElement? {
+            // The prefix expressions of a folded integer literal are mapped to literals, so the fake call goes first
+            if (element is KtPrefixExpression) {
+                fakeCallForIntLiteralWithUnaryExpression(
+                    expression = element,
+                    mapping = mapping,
+                    session = session,
+                )?.let { return it }
+            }
+
             var current: PsiElement? = element
             while (
                 current == element ||
@@ -173,22 +266,29 @@ internal class KtToFirMapping(private val elementMapper: LLElementMapper) {
                 // We are still referring to the same element with possible type parameter/name qualification/nullability,
                 // hence it is always correct to return a corresponding element if present
                 if (current is KtElement) mapping[current]?.let { return it }
-                if (current is KtCallExpression) fakeCallToBuiltInSuspendOrNull(current, mapping, session)?.let {
-                    return it
+                if (current is KtCallExpression) {
+                    fakeCallToBuiltInSuspendOrNull(current, mapping, session)?.let {
+                        return it
+                    }
                 }
+
                 current = current.parent
             }
 
             // Here current is the lowest ancestor that has different corresponding text
             return when (current) {
-                // Constants with unary operation (i.e., +1 or -1) are saved as a leaf element of FIR tree
-                is KtPrefixExpression,
-                    // There is no separate element for annotation construction call
+                // Fake literals where applicable
+                is KtPrefixExpression ->
+                    fakeCallForIntLiteralWithUnaryExpression(
+                        expression = current,
+                        mapping = mapping,
+                        session = session,
+                    )
+
+                // There is no separate element for annotation construction call
                 is KtAnnotationEntry,
                     // We replace a source for selector with the whole expression
                 is KtSafeQualifiedExpression,
-                    // Top level destructuring declarations do not have FIR for r-value at the moment, would probably be changed later
-                is KtDestructuringDeclaration,
                     // There is no separate FIR node for this in this@foo expressions, same for super@Foo
                 is KtThisExpression,
                 is KtSuperExpression,
@@ -219,13 +319,11 @@ internal class KtToFirMapping(private val elementMapper: LLElementMapper) {
                         mapping[current] ?: fakeReferenceToBuiltInSuspendOrNull(element, session)
                     }
                 }
-                is KtParenthesizedExpression -> checkStringLiteralFolderExpression(element, session, mapping)
                 is KtBinaryExpression -> checkStringLiteralFolderExpression(element, session, mapping)
                 // Here there is no separate FIR node for partial operator calls (like for a[i] = 1, there is no separate node for a[i])
                     ?: if (element is KtArrayAccessExpression || element is KtOperationReferenceExpression) mapping[current] else null
-                is KtBlockExpression ->
-                    // For script initializers, we need to return FIR element for script itself
-                    if (element is KtScriptInitializer) mapping[current.parent as KtScript] else null
+                // Syntax not allowed on a destructuring declaration is wrapped in an error element,
+                // as a receiver in `val Int.(a, b) = ...` or a type annotation in `val (a, b): Int = ...`
                 is PsiErrorElement -> {
                     val parent = current.parent
                     if (parent is KtDestructuringDeclaration) mapping[parent] else null
@@ -316,11 +414,14 @@ internal abstract class FirElementContainerRecorder(
             true
         }
 
-        if (recordElement) {
-            // A separate recorder is called here as we don't have to check
-            // conditions for nested elements – they should be recorded deeply
-            element.accept(DeclarationStructureElement.Recorder, data)
+        if (!recordElement) {
+            return
         }
+
+        // A separate recorder is called here as we don't have to check
+        // conditions for nested elements – they should be recorded deeply.
+        // Technically, this is just an optimization
+        element.accept(DeclarationStructureElement.Recorder, data)
     }
 }
 
@@ -337,8 +438,8 @@ internal abstract class FirElementContainerRecorder(
 internal val FirDeclaration.isPartOfClassStructureElement: Boolean
     get() = when (source?.kind) {
         KtFakeSourceElementKind.ImplicitConstructor,
-        KtFakeSourceElementKind.DataClassGeneratedMembers,
-        KtFakeSourceElementKind.EnumGeneratedDeclaration,
+        is KtFakeSourceElementKind.DataClassGeneratedMembers,
+        is KtFakeSourceElementKind.EnumGeneratedDeclaration,
         KtFakeSourceElementKind.ClassDelegationField,
             -> true
 

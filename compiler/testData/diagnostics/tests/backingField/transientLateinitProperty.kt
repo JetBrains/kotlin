@@ -1,10 +1,10 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 // ISSUE: KT-73961
 
 class Bar {
     @kotlin.jvm.Transient
-    <!UNNECESSARY_LATEINIT!>lateinit<!> var foo: String
+    lateinit var foo: String
 
     constructor(foo: String) {
         this.foo = foo

@@ -21,8 +21,7 @@ import kotlin.io.path.Path
 public data class SwiftExportConfig(
     val outputPath: Path,
     val stableDeclarationsOrder: Boolean = false,
-    val renderDocComments: Boolean = false,
-    val enableCoroutinesSupport: Boolean,
+    val enableCoroutinesSupport: Boolean = false,
     val distribution: Distribution = Distribution(KotlinNativePaths.homePath.absolutePath),
     val konanTarget: KonanTarget,
     val errorTypeStrategy: ErrorTypeStrategy = ErrorTypeStrategy.Fail,
@@ -35,6 +34,7 @@ public data class SwiftExportConfig(
     val runtimeModuleName: String = "KotlinRuntime"
 
     val stdlibInputModule: InputModule by lazy { createInputModuleForStdlib(distribution) }
+
     val platformLibsInputModule: Set<InputModule> by lazy { createInputModuleForPlatformLibs(Path(distribution.platformLibs(konanTarget)).toFile()) }
 
     val targetPlatform: TargetPlatform by lazy { NativePlatforms.nativePlatformBySingleTarget(konanTarget) }
@@ -43,7 +43,7 @@ public data class SwiftExportConfig(
         InputModule(
             "KotlinStdlib",
             Path(distribution.stdlib),
-            SwiftModuleConfig(shouldBeFullyExported = false)
+            SwiftModuleConfig(exportMode = SwiftModuleExportMode.Transitive)
         )
 
     private fun createInputModuleForPlatformLibs(platformLibsRootFile: File) = platformLibsRootFile.list()!!
@@ -51,7 +51,7 @@ public data class SwiftExportConfig(
             InputModule(
                 name = it.split(".").last(),
                 platformLibsRootFile.resolve(it).toPath(),
-                SwiftModuleConfig(shouldBeFullyExported = false)
+                SwiftModuleConfig(exportMode = SwiftModuleExportMode.Transitive)
             )
         }.toSet()
 }

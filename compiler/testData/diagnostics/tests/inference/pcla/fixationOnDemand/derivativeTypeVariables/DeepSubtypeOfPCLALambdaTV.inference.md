@@ -32,9 +32,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. Choose `TypeVariable(OT)` with `Readiness(
    	 true ALLOWED
@@ -45,9 +48,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
 ### Call 2
@@ -56,7 +62,7 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
 R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideContainer|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
@@ -66,17 +72,12 @@ R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/T
 1. `ContravariantContainer<TypeVariable(OT)> <: ContravariantContainer<TypeVariable(PNT)>` _from Argument R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideContainer|()_
     1. `TypeVariable(PNT) <: TypeVariable(OT)`
 
-#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
 
-##### Resolution Stages > CheckArguments:
-
-1. `ContravariantContainer<TypeVariable(OT)> <: InvariantContainer<in TypeVariable(PNT)>` _from Argument R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideContainer|()_
-2. __NewConstraintError: `ContravariantContainer<TypeVariable(OT)> <: InvariantContainer<in TypeVariable(PNT)>`__
-
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>`
 ##### Call Completion:
 
 1. Choose `TypeVariable(PNT)` with `Readiness(
@@ -88,9 +89,12 @@ R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/T
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
 ### Call 3
@@ -99,7 +103,7 @@ R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/T
 R?C|<local>/pntvOwner|.constrain#(R|/ScopeOwner.ScopeOwner|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: ScopeOwner): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: ScopeOwner): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `ScopeOwner <: TypeVariable(PNT)` _from Argument R|/ScopeOwner.ScopeOwner|()_
@@ -112,7 +116,7 @@ R?C|<local>/pntvOwner|.constrain#(R|/ScopeOwner.ScopeOwner|())
 R?C|<local>/otvOwner|.provide#()
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.provide` --- `fun provide(): ScopeOwner↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.provide` --- `fun provide(): ScopeOwner`
 ##### Call Completion:
 
 1. `TypeVariable(OT) == ScopeOwner` _from Fix variable OT_
@@ -122,18 +126,6 @@ R?C|<local>/otvOwner|.provide#()
     1. `TypeVariable(PNT) == ScopeOwner`
 4. Combine `TypeVariable(PNT) == ScopeOwner` with `TypeVariable(PNT) <: TypeVariable(OT)`
     1. `ScopeOwner <: TypeVariable(OT)`
-
-### Call 5
-
-```
-R?C|<local>/otvOwner|.constrain#(Q|Interloper|)
-```
-
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: ScopeOwner): Unit↩`
-##### Resolution Stages > CheckArguments:
-
-1. `Interloper <: TypeVariable(OT)` _from Argument Q|Interloper|_
-2. __NewConstraintError: `Interloper <: ScopeOwner`__
 
 ### Call 1
 
@@ -160,9 +152,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	 true HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
     1. `TypeVariable(PNT)` is `Readiness(
        	 true ALLOWED
@@ -173,9 +168,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
        	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-       	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+       	false REIFIED
+       	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
        	 true HAS_PROPER_NON_ILT_CONSTRAINT
        	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+       	 true HAS_PROPER_EQUALITY_CONSTRAINT
+       	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
        )`
 3. `TypeVariable(OT) == ScopeOwner` _from Fix variable OT_
 4. Combine `TypeVariable(PNT) <: TypeVariable(OT)` with `TypeVariable(OT) == ScopeOwner`
@@ -189,13 +187,16 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	 true HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 6. `TypeVariable(PNT) == ScopeOwner` _from Fix variable PNT_
 
-### Call 6
+### Call 5
 
 ```
 pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <inline=Unknown>  {
@@ -228,9 +229,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. Choose `TypeVariable(OT)` with `Readiness(
    	 true ALLOWED
@@ -241,18 +245,21 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
-### Call 7
+### Call 6
 
 ```
 R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideContainer|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
@@ -262,17 +269,12 @@ R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/T
 1. `ContravariantContainer<TypeVariable(OT)> <: ContravariantContainer<TypeVariable(PNT)>` _from Argument R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideContainer|()_
     1. `TypeVariable(PNT) <: TypeVariable(OT)`
 
-#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
 
-##### Resolution Stages > CheckArguments:
-
-1. `ContravariantContainer<TypeVariable(OT)> <: InvariantContainer<in TypeVariable(PNT)>` _from Argument R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideContainer|()_
-2. __NewConstraintError: `ContravariantContainer<TypeVariable(OT)> <: InvariantContainer<in TypeVariable(PNT)>`__
-
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>`
 ##### Call Completion:
 
 1. Choose `TypeVariable(PNT)` with `Readiness(
@@ -284,47 +286,50 @@ R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/T
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
-### Call 8
+### Call 7
 
 ```
 R?C|<local>/otvOwner|.constrain#(R|/ScopeOwner.ScopeOwner|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `ScopeOwner <: TypeVariable(OT)` _from Argument R|/ScopeOwner.ScopeOwner|()_
 
-### Call 9
+### Call 8
 
 ```
 R?C|<local>/otvOwner|.constrain#(Q|Interloper|)
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `Interloper <: TypeVariable(OT)` _from Argument Q|Interloper|_
 
-### Call 10
+### Call 9
 
 ```
 R?C|<local>/pntvOwner|.constrain#(Q|Interloper|)
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: Interloper): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: Interloper): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `Interloper <: TypeVariable(PNT)` _from Argument Q|Interloper|_
 2. Combine `Interloper <: TypeVariable(PNT)` with `TypeVariable(PNT) <: TypeVariable(OT)`
     1. `Interloper <: TypeVariable(OT)`
 
-### Call 6
+### Call 5
 
 ```
 pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <inline=Unknown>  {
@@ -350,9 +355,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
     1. `TypeVariable(PNT)` is `Readiness(
        	 true ALLOWED
@@ -363,9 +371,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
        	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-       	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+       	false REIFIED
+       	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
        	 true HAS_PROPER_NON_ILT_CONSTRAINT
        	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+       	false HAS_PROPER_EQUALITY_CONSTRAINT
+       	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
        )`
 3. `TypeVariable(OT) == BaseType` _from Fix variable OT_
 4. Combine `TypeVariable(PNT) <: TypeVariable(OT)` with `TypeVariable(OT) == BaseType`
@@ -379,13 +390,16 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 6. `TypeVariable(PNT) == Interloper` _from Fix variable PNT_
 
-### Call 11
+### Call 10
 
 ```
 pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <inline=Unknown>  {
@@ -417,9 +431,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. Choose `TypeVariable(OT)` with `Readiness(
    	 true ALLOWED
@@ -430,28 +447,26 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
-### Call 12
+### Call 11
 
 ```
 R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideProjectedContainer|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
 
-##### Resolution Stages > CheckArguments:
-
-1. `InvariantContainer<CapturedType(in TypeVariable(OT))> <: ContravariantContainer<TypeVariable(PNT)>` _from Argument R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideProjectedContainer|()_
-2. __NewConstraintError: `InvariantContainer<CapturedType(in TypeVariable(OT))> <: ContravariantContainer<TypeVariable(PNT)>`__
-
-#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
@@ -473,56 +488,45 @@ R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/T
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
-### Call 13
+### Call 12
 
 ```
 R?C|<local>/pntvOwner|.constrain#(R|/ScopeOwner.ScopeOwner|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: ScopeOwner): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: ScopeOwner): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `ScopeOwner <: TypeVariable(PNT)` _from Argument R|/ScopeOwner.ScopeOwner|()_
 2. Combine `ScopeOwner <: TypeVariable(PNT)` with `TypeVariable(PNT) <: TypeVariable(OT)`
     1. `ScopeOwner <: TypeVariable(OT)`
 
-### Call 14
+### Call 13
 
 ```
 R?C|<local>/otvOwner|.provide#()
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.provide` --- `fun provide(): ScopeOwner↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.provide` --- `fun provide(): ScopeOwner`
 ##### Call Completion:
 
 1. `TypeVariable(OT) == ScopeOwner` _from Fix variable OT_
 2. Combine `TypeVariable(PNT) <: TypeVariable(OT)` with `TypeVariable(OT) == ScopeOwner`
     1. `TypeVariable(PNT) <: ScopeOwner`
-3. Combine `TypeVariable(OT) == ScopeOwner` with `TypeVariable(PNT) <: CapturedType(in TypeVariable(OT))`
-    1. `TypeVariable(PNT) <: CapturedType(in ScopeOwner)`
-4. Combine `ScopeOwner <: TypeVariable(PNT)` with `TypeVariable(PNT) <: ScopeOwner`
+3. Combine `ScopeOwner <: TypeVariable(PNT)` with `TypeVariable(PNT) <: ScopeOwner`
     1. `TypeVariable(PNT) == ScopeOwner`
-5. Combine `TypeVariable(PNT) == ScopeOwner` with `TypeVariable(PNT) <: TypeVariable(OT)`
+4. Combine `TypeVariable(PNT) == ScopeOwner` with `TypeVariable(PNT) <: TypeVariable(OT)`
     1. `ScopeOwner <: TypeVariable(OT)`
 
-### Call 15
-
-```
-R?C|<local>/otvOwner|.constrain#(Q|Interloper|)
-```
-
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: ScopeOwner): Unit↩`
-##### Resolution Stages > CheckArguments:
-
-1. `Interloper <: TypeVariable(OT)` _from Argument Q|Interloper|_
-2. __NewConstraintError: `Interloper <: ScopeOwner`__
-
-### Call 11
+### Call 10
 
 ```
 pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <inline=Unknown>  {
@@ -547,9 +551,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	 true HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
     1. `TypeVariable(PNT)` is `Readiness(
        	 true ALLOWED
@@ -560,15 +567,17 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
        	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-       	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+       	false REIFIED
+       	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
        	 true HAS_PROPER_NON_ILT_CONSTRAINT
        	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+       	 true HAS_PROPER_EQUALITY_CONSTRAINT
+       	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
        )`
 3. `TypeVariable(OT) == ScopeOwner` _from Fix variable OT_
 4. Combine `TypeVariable(PNT) <: TypeVariable(OT)` with `TypeVariable(OT) == ScopeOwner`
     1. `TypeVariable(PNT) <: ScopeOwner`
-5. Combine `TypeVariable(OT) == ScopeOwner` with `TypeVariable(PNT) <: CapturedType(in TypeVariable(OT))`
-    1. `TypeVariable(PNT) <: CapturedType(in ScopeOwner)`
+5. `TypeVariable(PNT) <: CapturedType(in ScopeOwner)` _from Fix variable OT_
 6. Choose `TypeVariable(PNT)` with `Readiness(
    	 true ALLOWED
    	 true HAS_PROPER_CONSTRAINTS
@@ -578,13 +587,16 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	 true HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 7. `TypeVariable(PNT) == ScopeOwner` _from Fix variable PNT_
 
-### Call 16
+### Call 14
 
 ```
 pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <inline=Unknown>  {
@@ -617,9 +629,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. Choose `TypeVariable(OT)` with `Readiness(
    	 true ALLOWED
@@ -630,28 +645,26 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
-### Call 17
+### Call 15
 
 ```
 R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideProjectedContainer|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: ContravariantContainer<PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
 
-##### Resolution Stages > CheckArguments:
-
-1. `InvariantContainer<CapturedType(in TypeVariable(OT))> <: ContravariantContainer<TypeVariable(PNT)>` _from Argument R?C|<local>/otvOwner|.R?C|/TypeVariableOwner.provideProjectedContainer|()_
-2. __NewConstraintError: `InvariantContainer<CapturedType(in TypeVariable(OT))> <: ContravariantContainer<TypeVariable(PNT)>`__
-
-#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>↩`
+#### Candidate 2: `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable` --- `fun <PNT> createDerivativeTypeVariable(constrainingTypeValue: InvariantContainer<in PNT>): TypeVariableOwner<PNT>`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(PNT)` for `FirNamedFunctionSymbol /TypeVariableOwner.createDerivativeTypeVariable`s parameter 0
@@ -673,67 +686,63 @@ R?C|<local>/otvOwner|.createDerivativeTypeVariable#(R?C|<local>/otvOwner|.R?C|/T
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	false HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 
-### Call 18
+### Call 16
 
 ```
 R?C|<local>/otvOwner|.constrain#(R|/ScopeOwner.ScopeOwner|())
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `ScopeOwner <: TypeVariable(OT)` _from Argument R|/ScopeOwner.ScopeOwner|()_
 
-### Call 19
+### Call 17
 
 ```
 R?C|<local>/pntvOwner|.provide#()
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.provide` --- `fun provide(): BaseType↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.provide` --- `fun provide(): BaseType`
 ##### Call Completion:
 
-1. `TypeVariable(OT) == TypeVariable(PNT)` _from SimpleConstraintSystemConstraintPosition_
-2. Combine `ScopeOwner <: TypeVariable(OT)` with `TypeVariable(OT) == TypeVariable(PNT)`
-    1. `ScopeOwner <: TypeVariable(PNT)`
-3. Combine `TypeVariable(OT) == TypeVariable(PNT)` with `TypeVariable(PNT) <: CapturedType(in TypeVariable(OT))`
-    1. `TypeVariable(PNT) <: CapturedType(in TypeVariable(PNT))`
-4. Combine `ScopeOwner <: TypeVariable(PNT)` with `TypeVariable(PNT) <: TypeVariable(OT)`
-    1. `ScopeOwner <: TypeVariable(OT)`
-5. `TypeVariable(PNT) == TypeVariable(OT)` _from Fix variable PNT_
-6. Combine `TypeVariable(PNT) == TypeVariable(OT)` with `TypeVariable(PNT) <: CapturedType(in TypeVariable(OT))`
+1. `TypeVariable(PNT) == TypeVariable(OT)` _from Fix variable PNT_
+2. Combine `TypeVariable(PNT) == TypeVariable(OT)` with `TypeVariable(PNT) <: CapturedType(in TypeVariable(OT))`
     1. `TypeVariable(OT) <: CapturedType(in TypeVariable(OT))`
 
-### Call 20
+### Call 18
 
 ```
 R?C|<local>/otvOwner|.constrain#(Q|Interloper|)
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `Interloper <: TypeVariable(OT)` _from Argument Q|Interloper|_
-2. Combine `Interloper <: TypeVariable(OT)` with `TypeVariable(PNT) == TypeVariable(OT)`
-    1. `Interloper <: TypeVariable(PNT)`
 
-### Call 21
+### Call 19
 
 ```
 R?C|<local>/pntvOwner|.constrain#(Q|Interloper|)
 ```
 
-#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit↩`
+#### Candidate 1: `FirNamedFunctionSymbol /TypeVariableOwner.constrain` --- `fun constrain(subtypeValue: BaseType): Unit`
 ##### Resolution Stages > CheckArguments:
 
 1. `Interloper <: TypeVariable(PNT)` _from Argument Q|Interloper|_
+2. Combine `Interloper <: TypeVariable(PNT)` with `TypeVariable(PNT) <: TypeVariable(OT)`
+    1. `Interloper <: TypeVariable(OT)`
 
-### Call 16
+### Call 14
 
 ```
 pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <inline=Unknown>  {
@@ -759,9 +768,12 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
     1. `TypeVariable(PNT)` is `Readiness(
        	 true ALLOWED
@@ -772,46 +784,46 @@ pcla#(<L> = pcla@fun <implicit>.<anonymous>(otvOwner: <implicit>): <implicit> <i
        	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
        	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-       	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+       	false REIFIED
+       	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
        	 true HAS_PROPER_NON_ILT_CONSTRAINT
        	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+       	false HAS_PROPER_EQUALITY_CONSTRAINT
+       	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
        )`
 3. `TypeVariable(OT) == BaseType` _from Fix variable OT_
 4. Combine `TypeVariable(PNT) <: TypeVariable(OT)` with `TypeVariable(OT) == BaseType`
     1. `TypeVariable(PNT) <: BaseType`
 5. Combine `TypeVariable(OT) == BaseType` with `TypeVariable(OT) <: CapturedType(in TypeVariable(OT))`
     1. `BaseType <: TypeVariable(OT)`
-6. Combine `TypeVariable(OT) == BaseType` with `TypeVariable(PNT) <: CapturedType(in TypeVariable(OT))`
-    1. `TypeVariable(PNT) <: CapturedType(in BaseType)`
-7. Combine `TypeVariable(OT) == BaseType` with `TypeVariable(PNT) == TypeVariable(OT)`
-    1. `BaseType <: TypeVariable(PNT)`
-8. Combine `TypeVariable(OT) == BaseType` with `TypeVariable(OT) <: CapturedType(in TypeVariable(OT))`
-    1. `TypeVariable(OT) <: CapturedType(in BaseType)`
-9. Combine `TypeVariable(PNT) == TypeVariable(OT)` with `TypeVariable(PNT) <: BaseType`
+6. Combine `TypeVariable(PNT) == TypeVariable(OT)` with `TypeVariable(PNT) <: BaseType`
     1. `TypeVariable(OT) <: BaseType`
-10. Combine `TypeVariable(PNT) <: BaseType` with `BaseType <: TypeVariable(PNT)`
-    1. `TypeVariable(PNT) == BaseType`
-11. Choose `TypeVariable(PNT)` with `Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    )`
+7. `TypeVariable(PNT) <: CapturedType(in BaseType)` _from Fix variable OT_
+8. `TypeVariable(PNT) == BaseType` _from Fix variable OT_
+9. Choose `TypeVariable(PNT)` with `Readiness(
+   	 true ALLOWED
+   	 true HAS_PROPER_CONSTRAINTS
+   	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+   	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+   	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+   	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+   	 true HAS_PROPER_NON_ILT_CONSTRAINT
+   	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	 true HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+   )`
 
-### Call 22
+### Call 20
 
 ```
 Null(null)!!
 ```
 
-#### Candidate 1: `FirSyntheticFunctionSymbol _synthetic/CHECK_NOT_NULL_CALL` --- `fun <K> CHECK_NOT_NULL_CALL(arg: K?): K & Any↩`
+#### Candidate 1: `FirSyntheticFunctionSymbol _synthetic/CHECK_NOT_NULL_CALL` --- `fun <K> CHECK_NOT_NULL_CALL(arg: K?): K & Any`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(K)` for `FirSyntheticFunctionSymbol _synthetic/CHECK_NOT_NULL_CALL`s parameter 0
@@ -837,13 +849,16 @@ Null(null)!!
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. `TypeVariable(K) == kotlin/Nothing` _from Fix variable K_
 
-### Call 23
+### Call 21
 
 ```
 ContravariantContainer#()
@@ -870,9 +885,87 @@ ContravariantContainer#()
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+   )`
+2. `TypeVariable(CT) == T` _from Fix variable CT_
+
+### Call 22
+
+```
+TypeVariableOwner#()
+```
+
+#### Candidate 1: `FirConstructorSymbol /TypeVariableOwner.TypeVariableOwner` --- `constructor<T>(): TypeVariableOwner<T>`
+##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
+
+1. New `TypeVariable(T)` for `FirRegularClassSymbol TypeVariableOwner`s parameter 0
+
+##### Resolution Stages > CheckLambdaAgainstTypeVariableContradiction:
+
+1. `TypeVariableOwner<TypeVariable(T)> <: TypeVariableOwner<PNT>` _from ExpectedType for some call_
+    1. `TypeVariable(T) <: PNT`
+    2. `PNT <: TypeVariable(T)`
+2. Combine `TypeVariable(T) <: PNT` with `PNT <: TypeVariable(T)`
+    1. `TypeVariable(T) == PNT`
+
+##### Call Completion:
+
+1. Choose `TypeVariable(T)` with `Readiness(
+   	 true ALLOWED
+   	 true HAS_PROPER_CONSTRAINTS
+   	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+   	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+   	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+   	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+   	 true HAS_PROPER_NON_ILT_CONSTRAINT
+   	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	 true HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+   )`
+2. `TypeVariable(T) == PNT` _from Fix variable T_
+
+### Call 23
+
+```
+InvariantContainer#()
+```
+
+#### Candidate 1: `FirConstructorSymbol /InvariantContainer.InvariantContainer` --- `constructor<CT>(): InvariantContainer<CT>`
+##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
+
+1. New `TypeVariable(CT)` for `FirRegularClassSymbol InvariantContainer`s parameter 0
+
+##### Resolution Stages > CheckLambdaAgainstTypeVariableContradiction:
+
+1. `InvariantContainer<TypeVariable(CT)> <: InvariantContainer<in T>` _from ExpectedType for some call_
+    1. `T <: TypeVariable(CT)`
+
+##### Call Completion:
+
+1. Choose `TypeVariable(CT)` with `Readiness(
+   	 true ALLOWED
+   	 true HAS_PROPER_CONSTRAINTS
+   	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+   	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+   	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+   	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+   	 true HAS_PROPER_NON_ILT_CONSTRAINT
+   	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. `TypeVariable(CT) == T` _from Fix variable CT_
 
@@ -906,88 +999,22 @@ TypeVariableOwner#()
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	 true HAS_PROPER_EQUALITY_CONSTRAINT
+   	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. `TypeVariable(T) == PNT` _from Fix variable T_
 
 ### Call 25
 
 ```
-InvariantContainer#()
-```
-
-#### Candidate 1: `FirConstructorSymbol /InvariantContainer.InvariantContainer` --- `constructor<CT>(): InvariantContainer<CT>`
-##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
-
-1. New `TypeVariable(CT)` for `FirRegularClassSymbol InvariantContainer`s parameter 0
-
-##### Resolution Stages > CheckLambdaAgainstTypeVariableContradiction:
-
-1. `InvariantContainer<TypeVariable(CT)> <: InvariantContainer<in T>` _from ExpectedType for some call_
-    1. `T <: TypeVariable(CT)`
-
-##### Call Completion:
-
-1. Choose `TypeVariable(CT)` with `Readiness(
-   	 true ALLOWED
-   	 true HAS_PROPER_CONSTRAINTS
-   	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-   	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-   	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-   	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	 true HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
-   	 true HAS_PROPER_NON_ILT_CONSTRAINT
-   	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-   )`
-2. `TypeVariable(CT) == T` _from Fix variable CT_
-
-### Call 26
-
-```
-TypeVariableOwner#()
-```
-
-#### Candidate 1: `FirConstructorSymbol /TypeVariableOwner.TypeVariableOwner` --- `constructor<T>(): TypeVariableOwner<T>`
-##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
-
-1. New `TypeVariable(T)` for `FirRegularClassSymbol TypeVariableOwner`s parameter 0
-
-##### Resolution Stages > CheckLambdaAgainstTypeVariableContradiction:
-
-1. `TypeVariableOwner<TypeVariable(T)> <: TypeVariableOwner<PNT>` _from ExpectedType for some call_
-    1. `TypeVariable(T) <: PNT`
-    2. `PNT <: TypeVariable(T)`
-2. Combine `TypeVariable(T) <: PNT` with `PNT <: TypeVariable(T)`
-    1. `TypeVariable(T) == PNT`
-
-##### Call Completion:
-
-1. Choose `TypeVariable(T)` with `Readiness(
-   	 true ALLOWED
-   	 true HAS_PROPER_CONSTRAINTS
-   	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-   	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-   	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-   	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-   	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
-   	 true HAS_PROPER_NON_ILT_CONSTRAINT
-   	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-   )`
-2. `TypeVariable(T) == PNT` _from Fix variable T_
-
-### Call 27
-
-```
 Null(null)!!
 ```
 
-#### Candidate 1: `FirSyntheticFunctionSymbol _synthetic/CHECK_NOT_NULL_CALL` --- `fun <K> CHECK_NOT_NULL_CALL(arg: K?): K & Any↩`
+#### Candidate 1: `FirSyntheticFunctionSymbol _synthetic/CHECK_NOT_NULL_CALL` --- `fun <K> CHECK_NOT_NULL_CALL(arg: K?): K & Any`
 ##### Resolution Stages > CreateFreshTypeVariableSubstitutorStage:
 
 1. New `TypeVariable(K)` for `FirSyntheticFunctionSymbol _synthetic/CHECK_NOT_NULL_CALL`s parameter 0
@@ -1013,9 +1040,12 @@ Null(null)!!
    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-   	false HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT
+   	false REIFIED
+   	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
    	 true HAS_PROPER_NON_ILT_CONSTRAINT
    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+   	false HAS_PROPER_EQUALITY_CONSTRAINT
+   	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
    )`
 2. `TypeVariable(K) == kotlin/Nothing` _from Fix variable K_
 

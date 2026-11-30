@@ -8,9 +8,6 @@ open class Base {
 }
 
 class TestInitBlock : Base {
-  val x: Int
-    get
-
   init {
     <this>.#x = 0
   }
@@ -30,6 +27,9 @@ class TestInitBlock : Base {
     /* <init>() */
 
   }
+
+  val x: Int
+    get
 
 }
 

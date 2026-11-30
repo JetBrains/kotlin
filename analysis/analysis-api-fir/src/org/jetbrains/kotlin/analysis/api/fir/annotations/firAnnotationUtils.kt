@@ -1,24 +1,20 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.annotations
 
-import org.jetbrains.kotlin.analysis.api.annotations.*
-import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
+import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
+import org.jetbrains.kotlin.analysis.api.annotations.KaNamedAnnotationValue
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.evaluate.FirAnnotationValueConverter
 import org.jetbrains.kotlin.analysis.api.fir.toKaAnnotation
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaArrayAnnotationValueImpl
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseNamedAnnotationValue
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaEnumEntryAnnotationValueImpl
-import org.jetbrains.kotlin.analysis.api.utils.errors.withClassEntry
 import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
 import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -27,8 +23,8 @@ import org.jetbrains.kotlin.fir.symbols.resolvedAnnotationsWithClassIds
 import org.jetbrains.kotlin.fir.symbols.resolvedCompilerRequiredAnnotations
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.name.*
-import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
+import org.jetbrains.kotlin.utils.exceptions.withClassEntry
 import java.lang.annotation.ElementType
 
 internal fun mapAnnotationParameters(annotation: FirAnnotation): Map<Name, FirExpression> {
@@ -43,75 +39,72 @@ internal fun mapAnnotationParameters(annotation: FirAnnotation): Map<Name, FirEx
         annotation.toReferenceUnsafe()?.let { withClassEntry("calleeReference", it) }
     }
 
-    return annotation.argumentMapping.mapping.mapKeys { (name, _) -> name }
+    return annotation.argumentMapping.mapping.mapKeys { [name, _] -> name }
 }
 
+context(analysisSession: KaFirSession)
 internal fun annotationsByClassId(
     firSymbol: FirBasedSymbol<*>,
     classId: ClassId,
-    builder: KaSymbolByFirBuilder,
     annotationContainer: FirAnnotationContainer = firSymbol.fir,
 ): List<KaAnnotation> {
-    val session = builder.rootSession
-    if (firSymbol.isFromCompilerRequiredAnnotationsPhase(classId, builder.rootSession)) {
+    val session = analysisSession.firSession
+    if (firSymbol.isFromCompilerRequiredAnnotationsPhase(classId, session)) {
         // This is safe to iterate over the collection without indices since all annotations after 582b640b commit
         // declared as `MutableOrEmptyList<FirAnnotation>`, so:
         // - `replaceAnnotations` replaces the entire collection without modifications
         // - `transformAnnotations` theoretically may modify annotations, but it is not allowed due
         // to the compiler contract to change already published annotations – only their content can be changed
         return annotationContainer.resolvedCompilerRequiredAnnotations(firSymbol).mapNotNull { annotation ->
-            if (annotation.toAnnotationClassIdSafe(session) != classId) {
+            if (annotation.toAnnotationNonErrorClassId(session) != classId) {
                 return@mapNotNull null
             }
 
-            annotation.toKaAnnotation(builder)
+            annotation.toKaAnnotation()
         }
     }
 
     return annotationContainer.resolvedAnnotationsWithClassIds(firSymbol).mapNotNull { annotation ->
-        if (annotation.toAnnotationClassId(session) != classId) {
+        if (annotation.toAnnotationNonErrorClassId(session) != classId) {
             return@mapNotNull null
         }
 
-        annotation.toKaAnnotation(builder)
+        annotation.toKaAnnotation()
     }
 }
 
-internal fun computeAnnotationArguments(annotation: FirAnnotation, builder: KaSymbolByFirBuilder): List<KaNamedAnnotationValue> {
+context(analysisSession: KaFirSession)
+internal fun computeAnnotationArguments(annotation: FirAnnotation): List<KaNamedAnnotationValue> {
     if (annotation is FirAnnotationCall) {
         if (annotation.arguments.isEmpty()) return emptyList()
 
         val symbol = annotation.containingDeclarationSymbol
         if (symbol.fir.resolvePhase < FirResolvePhase.ANNOTATION_ARGUMENTS) {
-            when (annotation.toAnnotationClassId(builder.rootSession)) {
-                StandardClassIds.Annotations.Target -> return computeKotlinTargetAnnotationArguments(annotation, builder)
-                JvmStandardClassIds.Annotations.Java.Target -> return computeJavaTargetAnnotationArguments(annotation, builder)
+            when (annotation.toAnnotationClassId(analysisSession.firSession)) {
+                StandardClassIds.Annotations.Target -> return computeKotlinTargetAnnotationArguments(annotation)
+                JvmStandardClassIds.Annotations.Java.Target -> return computeJavaTargetAnnotationArguments(annotation)
             }
         }
 
         symbol.lazyResolveToPhase(FirResolvePhase.ANNOTATION_ARGUMENTS)
     }
 
-    return FirAnnotationValueConverter.toNamedConstantValue(
-        builder.analysisSession,
-        mapAnnotationParameters(annotation),
-        builder,
-    )
+    return FirAnnotationValueConverter.toNamedConstantValue(mapAnnotationParameters(annotation))
 }
 
+context(analysisSession: KaFirSession)
 private fun computeTargetAnnotationArguments(
     annotation: FirAnnotation,
-    builder: KaSymbolByFirBuilder,
     expectedEnumClassId: ClassId,
     annotationParameterName: Name,
     nameMapper: (String) -> String?,
 ): List<KaNamedAnnotationValue> {
-    val rawValues = annotation.findFromRawArguments(expectedEnumClass = expectedEnumClassId, nameMapper)
+    val rawValues = annotation.findFromArgumentMapping(expectedEnumClass = expectedEnumClassId, nameMapper)
 
     if (rawValues.isNotEmpty()) {
-        val token = builder.token
+        val token = analysisSession.token
 
-        val value = KaBaseNamedAnnotationValue(
+        val value = KaFirNamedAnnotationValue(
             annotationParameterName,
             KaArrayAnnotationValueImpl(
                 values = rawValues.map {
@@ -132,21 +125,23 @@ private fun computeTargetAnnotationArguments(
     return emptyList()
 }
 
-private fun computeKotlinTargetAnnotationArguments(annotation: FirAnnotation, builder: KaSymbolByFirBuilder): List<KaNamedAnnotationValue> {
+context(analysisSession: KaFirSession)
+private fun computeKotlinTargetAnnotationArguments(annotation: FirAnnotation): List<KaNamedAnnotationValue> {
     val enumClassId = StandardClassIds.AnnotationTarget
     val parameterName = StandardClassIds.Annotations.ParameterNames.targetAllowedTargets
-    return computeTargetAnnotationArguments(annotation, builder, enumClassId, parameterName) { KotlinTarget.valueOrNull(it)?.name }
+    return computeTargetAnnotationArguments(annotation, enumClassId, parameterName) { KotlinTarget.valueOrNull(it)?.name }
 }
 
-private fun computeJavaTargetAnnotationArguments(annotation: FirAnnotation, builder: KaSymbolByFirBuilder): List<KaNamedAnnotationValue> {
+context(analysisSession: KaFirSession)
+private fun computeJavaTargetAnnotationArguments(annotation: FirAnnotation): List<KaNamedAnnotationValue> {
     val enumClassId = JvmStandardClassIds.Annotations.Java.ElementType
     val parameterName = StandardClassIds.Annotations.ParameterNames.value
-    return computeTargetAnnotationArguments(annotation, builder, enumClassId, parameterName) {
+    return computeTargetAnnotationArguments(annotation, enumClassId, parameterName) {
         ElementType.entries.firstOrNull { enumValue -> enumValue.name == it }?.name
     }
 }
 
-private fun <T> FirAnnotation.findFromRawArguments(expectedEnumClass: ClassId, transformer: (String) -> T?): Set<T> = buildSet {
+private fun <T> FirAnnotation.findFromArgumentMapping(expectedEnumClass: ClassId, transformer: (String) -> T?): Set<T> = buildSet {
     fun addIfMatching(arg: FirExpression) {
         if (arg !is FirQualifiedAccessExpression) return
         val callableSymbol = arg.calleeReference.toResolvedCallableSymbol() ?: return
@@ -155,19 +150,17 @@ private fun <T> FirAnnotation.findFromRawArguments(expectedEnumClass: ClassId, t
         transformer(identifier)?.let(::add)
     }
 
-    if (this@findFromRawArguments is FirAnnotationCall) {
-        for (arg in argumentList.arguments) {
-            arg.unwrapAndFlattenArgument(flattenArrays = true).forEach(::addIfMatching)
-        }
+    for (arg in argumentMapping.mapping.values) {
+        arg.unwrapAndFlattenArgument(flattenArrays = true).forEach(::addIfMatching)
     }
 }
 
+context(analysisSession: KaFirSession)
 internal fun annotations(
     firSymbol: FirBasedSymbol<*>,
-    builder: KaSymbolByFirBuilder,
     annotationContainer: FirAnnotationContainer = firSymbol.fir,
 ): List<KaAnnotation> = annotationContainer.resolvedAnnotationsWithClassIds(firSymbol).map { annotation ->
-    annotation.toKaAnnotation(builder)
+    annotation.toKaAnnotation()
 }
 
 internal fun annotationClassIds(
@@ -175,7 +168,7 @@ internal fun annotationClassIds(
     useSiteSession: FirSession,
     annotationContainer: FirAnnotationContainer = firSymbol.fir,
 ): Collection<ClassId> = annotationContainer.resolvedAnnotationsWithClassIds(firSymbol).mapNotNull {
-    it.toAnnotationClassId(useSiteSession)
+    it.toAnnotationNonErrorClassId(useSiteSession)
 }
 
 internal fun hasAnnotation(
@@ -190,11 +183,11 @@ internal fun hasAnnotation(
     // - `transformAnnotations` theoretically may modify annotations, but it is not allowed due
     // to the compiler contract to change already published annotations – only their content can be changed
     annotationContainer.resolvedCompilerRequiredAnnotations(firSymbol).any {
-        it.toAnnotationClassIdSafe(useSiteSession) == classId
+        it.toAnnotationNonErrorClassId(useSiteSession) == classId
     }
 } else {
     annotationContainer.resolvedAnnotationsWithClassIds(firSymbol).any {
-        it.toAnnotationClassId(useSiteSession) == classId
+        it.toAnnotationNonErrorClassId(useSiteSession) == classId
     }
 }
 

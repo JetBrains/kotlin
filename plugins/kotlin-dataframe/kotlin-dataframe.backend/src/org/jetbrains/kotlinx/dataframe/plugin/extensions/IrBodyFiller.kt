@@ -10,36 +10,52 @@ import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
+import org.jetbrains.kotlin.ir.builders.declarations.buildVariable
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.*
-import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
-import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
+import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlinx.dataframe.DataColumn
 import org.jetbrains.kotlinx.dataframe.columns.ColumnGroup
 import org.jetbrains.kotlinx.dataframe.plugin.DataFramePlugin
+import org.jetbrains.kotlinx.dataframe.plugin.DataFrameScope
 import org.jetbrains.kotlinx.dataframe.plugin.DataFrameTokenContentKey
 import org.jetbrains.kotlinx.dataframe.plugin.utils.Names
 
-class IrBodyFiller : IrGenerationExtension {
+class IrBodyFiller(
+    private val handleExtensionPropertyExceptionId: CallableId? = HANDLE_EXTENSION_PROPERTY_EXCEPTION_ID,
+) : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
-        DataFrameFileLowering(pluginContext).lower(moduleFragment)
+        DataFrameFileLowering(pluginContext, handleExtensionPropertyExceptionId).lower(moduleFragment)
         IrImportedSchemaGenerator(pluginContext).lower(moduleFragment)
+    }
+
+    companion object {
+        val HANDLE_EXTENSION_PROPERTY_EXCEPTION_ID: CallableId = CallableId(
+            FqName("org.jetbrains.kotlinx.dataframe.exceptions"),
+            Name.identifier("handleExtensionPropertyException"),
+        )
     }
 }
 
-private class DataFrameFileLowering(val context: IrPluginContext) : FileLoweringPass,
-    IrElementTransformerVoid() {
+private class DataFrameFileLowering(
+    val context: IrPluginContext,
+    val handleExtensionPropertyExceptionId: CallableId?,
+) : FileLoweringPass,
+    IrTransformer<IrDeclarationParent>() {
     companion object {
         val COLUMNS_SCOPE_ID =
             CallableId(ClassId(FqName("org.jetbrains.kotlinx.dataframe"), Name.identifier("ColumnsScope")), Name.identifier("get"))
@@ -48,39 +64,80 @@ private class DataFrameFileLowering(val context: IrPluginContext) : FileLowering
     }
 
     override fun lower(irFile: IrFile) {
-        irFile.transformChildren(this, null)
+        irFile.transformChildren(this, irFile)
     }
 
-    override fun visitConstructor(declaration: IrConstructor): IrStatement {
+    override fun visitConstructor(declaration: IrConstructor, data: IrDeclarationParent): IrStatement {
         val origin = declaration.origin
         if (!(origin is IrDeclarationOrigin.GeneratedByPlugin && (origin.pluginKey is DataFrameTokenContentKey || origin.pluginKey is DataFramePlugin))) return declaration
         declaration.body = generateBodyForDefaultConstructor(context, declaration)
         return declaration
     }
 
+    override fun visitFunction(declaration: IrFunction, data: IrDeclarationParent): IrStatement {
+        declaration.transformChildren(this, declaration)
+        return declaration
+    }
+
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    override fun visitProperty(declaration: IrProperty): IrStatement {
+    override fun visitProperty(declaration: IrProperty, data: IrDeclarationParent): IrStatement {
         val origin = declaration.origin
         val pluginKey = (origin as? IrDeclarationOrigin.GeneratedByPlugin)?.pluginKey as? DataFramePlugin
         if (pluginKey == null || declaration.modality == Modality.ABSTRACT) {
-            declaration.transformChildren(this, null)
+            declaration.transformChildren(this, data)
             return declaration
         }
         val getter = declaration.getter ?: return declaration
 
-        val finder = context.finderForBuiltins()
-        val constructors = finder.findConstructors(ClassId(FqName("kotlin.jvm"), Name.identifier("JvmName")))
-        val jvmName = constructors.single { it.owner.parameters.size == 1 }
         val getterExtensionReceiver = getter.parameters.single { it.kind == IrParameterKind.ExtensionReceiver }
         val marker = ((getterExtensionReceiver.type as IrSimpleType).arguments.single() as IrSimpleType).classOrFail.owner
-        val jvmNameArg = "${marker.nestedName()}_${declaration.name.identifier}"
-        getter.annotations = listOf(
-            IrAnnotationImpl(-1, -1, jvmName.owner.returnType, jvmName, 0, 1)
-                .also {
-                    it.arguments[0] = IrConstImpl.string(-1, -1, context.irBuiltIns.stringType, jvmNameArg)
-                }
-        )
+
         val returnType = getter.returnType
+        val typeOp = generateColumnAccessCall(
+            receiver = IrGetValueImpl(-1, -1, getterExtensionReceiver.symbol), declaration, returnType, marker, data = getter
+        )
+        val returnExpression = IrReturnImpl(-1, -1, context.irBuiltIns.nothingType, getter.symbol, typeOp)
+        getter.apply {
+            body = factory.createBlockBody(-1, -1, listOf(returnExpression))
+        }
+
+        return declaration
+    }
+
+    /**
+     * Generate a catch block for column accessor that delegates to
+     * [org.jetbrains.kotlinx.dataframe.exceptions.handleExtensionPropertyException],
+     * which throws an [IllegalStateException] with a custom message depending on the original exception type.
+     */
+    private fun generateColumnAccessCatchBlock(
+        context: IrPluginContext,
+        catchParameter: IrVariable,
+        columnName: String,
+        handleFn: IrSimpleFunctionSymbol,
+    ): IrBlock {
+
+        // handleExtensionPropertyException(e, columnName)
+        val handleCall = IrCallImpl(
+            -1, -1, context.irBuiltIns.unitType, handleFn, 0
+        ).also {
+            it.arguments[0] = IrGetValueImpl(-1, -1, catchParameter.symbol)
+            it.arguments[1] = IrConstImpl.string(-1, -1, context.irBuiltIns.stringType, columnName)
+        }
+
+        return IrBlockImpl(
+            -1, -1, context.irBuiltIns.nothingType,
+            statements = listOf(handleCall),
+        )
+    }
+
+    private fun generateColumnAccessCall(
+        receiver: IrExpression,
+        property: IrProperty,
+        returnType: IrType,
+        marker: IrClass?,
+        data: IrDeclarationParent,
+    ): IrExpression {
+        val finder = context.finderForBuiltins()
         val isDataColumn = returnType.classFqName?.asString()?.let {
             it == DataColumn::class.qualifiedName!! || it == ColumnGroup::class.qualifiedName!!
         } ?: false
@@ -107,76 +164,135 @@ private class DataFrameFileLowering(val context: IrPluginContext) : FileLowering
                 }
         }
 
+        val columnName = marker?.properties?.firstOrNull { it.name == property.name }
+            ?.getAnnotationArgumentValue<String>(Names.COLUMN_NAME_ANNOTATION.asSingleFqName(), Names.COLUMN_NAME_ARGUMENT.identifier)
+            ?: property.name.identifier
+
         val call = IrCallImpl(-1, -1, context.irBuiltIns.anyNType, get, 0).also {
-            val thisSymbol: IrValueSymbol = getterExtensionReceiver.symbol
-            it.arguments[0] = IrGetValueImpl(-1, -1, thisSymbol)
-            val columnName = marker.properties.firstOrNull { it.name == declaration.name }
-                ?.getAnnotationArgumentValue<String>(Names.COLUMN_NAME_ANNOTATION.asSingleFqName(), Names.COLUMN_NAME_ARGUMENT.identifier)
-            val arg = columnName ?: declaration.name.identifier
-            it.arguments[1] = IrConstImpl.string(-1, -1, context.irBuiltIns.stringType, arg)
+            it.arguments[0] = receiver
+            it.arguments[1] = IrConstImpl.string(-1, -1, context.irBuiltIns.stringType, columnName)
         }
 
-        val typeOp = IrTypeOperatorCallImpl(-1, -1, returnType, IrTypeOperator.CAST, returnType, call)
-        val returnExpression = IrReturnImpl(-1, -1, returnType, getter.symbol, typeOp)
-        getter.apply {
-            body = factory.createBlockBody(-1, -1, listOf(returnExpression))
-        }
+        // cast expression
+        // this["name"] as Type
+        val cast = IrTypeOperatorCallImpl(-1, -1, returnType, IrTypeOperator.CAST, returnType, call)
 
-        return declaration
-    }
+        // try to find handleExtensionPropertyException
+        // not found (for older KDF versions) -> just return cast expression;
+        // otherwise wrap it into try/catch
+        val handleFn = handleExtensionPropertyExceptionId
+            ?.let { finder.findFunctions(it).singleOrNull() }
+            ?: return cast
 
-    private fun IrDeclarationWithName.nestedName() = buildString { computeNestedName(this@nestedName, this) }
+        val exceptionClass = finder.findClass(ClassId(FqName("kotlin"), Name.identifier("Exception")))!!
 
-    private fun computeNestedName(declaration: IrDeclarationWithName, result: StringBuilder): Boolean {
-        when (val parent = declaration.parent) {
-            is IrClass -> {
-                if (!computeNestedName(parent, result)) return false
-            }
-            is IrPackageFragment -> {}
-            else -> return false
-        }
-        if (result.isNotEmpty()) result.append('_')
-        result.append(declaration.name.asString())
-        return true
+        // e: Exception
+        val catchParameter = buildVariable(
+            parent = data,
+            startOffset = -1,
+            endOffset = -1,
+            origin = IrDeclarationOrigin.CATCH_PARAMETER,
+            name = Name.identifier("e"),
+            type = exceptionClass.defaultType,
+        )
+
+        // exceptions handling inside catch { ... }
+        val catchBlock = generateColumnAccessCatchBlock(context, catchParameter, columnName, handleFn)
+
+        // cast block inside try { ... }
+        val tryCastBlock = IrBlockImpl(-1, -1, returnType, statements = listOf(cast))
+
+        // single catch(e: Exception) { catchBlock }
+        val catchExpression = IrCatchImpl(-1, -1, catchParameter, result = catchBlock)
+
+        // try { castBlock } catch(e: Exception) { catchBlock }
+        val tryExpression = IrTryImpl(-1, -1, returnType, tryCastBlock, listOf(catchExpression), null)
+
+        return tryExpression
     }
 
     // Implicit receivers injected by org.jetbrains.kotlinx.dataframe.plugin.extensions.ReturnTypeBasedReceiverInjector
     // don't "exist": they are used for resolve, but there's no value on the stack.
     // We need to find all calls that use them as arguments and generate valid code
-
-    override fun visitCall(expression: IrCall): IrExpression {
+    // region injected receivers lowering
+    override fun visitCall(expression: IrCall, data: IrDeclarationParent): IrElement {
         val origin = expression.symbol.owner.origin
         if (expression.origin == IrStatementOrigin.GET_PROPERTY && origin is IrDeclarationOrigin.GeneratedByPlugin && origin.pluginKey == DataFramePlugin) {
-            val type = expression.symbol.owner.parameters.getOrNull(0)?.type
-            if (type != null && isScope(type)) {
-                val constructor = type.classOrFail.constructors.single()
-                expression.arguments[0] = IrConstructorCallImpl(-1, -1, type, constructor, 0, 0)
+            val receiverType = expression.symbol.owner.parameters.getOrNull(0)?.type
+            if (receiverType != null) {
+                if (receiverType.isScope()) {
+                    expression.arguments[0] = receiverType.scopeClassConstructorCall()
+                } else if (expression.arguments.size == 1) {
+                    return inlineExtensionProperty(receiverType, extensionPropertyCall = expression, data = data)
+                }
+
             }
-            return super.visitCall(expression)
+            return super.visitCall(expression, data)
         }
-        return super.visitCall(expression)
+        return super.visitCall(expression, data)
     }
 
-    override fun visitErrorCallExpression(expression: IrErrorCallExpression): IrExpression {
-        if (!isScope(expression.type)) {
-            return expression
+    // A parameter can expect a scope while the argument is the value that is really on the stack,
+    // e.g. `let` called on an injected implicit receiver has `T` inferred to a scope.
+    override fun visitFunctionAccess(expression: IrFunctionAccessExpression, data: IrDeclarationParent): IrElement {
+        val function = expression.symbol.owner
+        val substitutor = IrTypeSubstitutor(expression.typeSubstitutionMap, allowEmptySubstitution = true)
+        for ([index, parameter] in function.parameters.withIndex()) {
+            val argument = expression.arguments.getOrNull(index) ?: continue
+            val expectedType = substitutor.substitute(parameter.type)
+            if (argument.type.classOrNull == expectedType.classOrNull) continue
+            if (expectedType.isScope()) {
+                expression.arguments[index] = expectedType.scopeClassConstructorCall()
+            }
         }
-        return expression.replaceWithConstructorCall()
+        return super.visitFunctionAccess(expression, data)
+    }
+
+    private fun inlineExtensionProperty(
+        receiverType: IrType,
+        extensionPropertyCall: IrCall,
+        data: IrDeclarationParent,
+    ): IrExpression = generateColumnAccessCall(
+        receiver = extensionPropertyCall.arguments.getOrNull(0)?.transform(this, data)
+            ?: errorWithAttachment("Generated property with unexpected shape") {
+                withEntry("Expression", extensionPropertyCall) { it.render() }
+                withEntry("Symbol", extensionPropertyCall.symbol.owner) { it.render() }
+            },
+        extensionPropertyCall.symbol.owner.correspondingPropertySymbol!!.owner,
+        extensionPropertyCall.type,
+        marker = ((receiverType as IrSimpleType).arguments[0] as IrSimpleType).classOrFail.owner,
+        data = data
+    )
+
+    private fun IrType.isScope(): Boolean {
+        val origin = getClass()?.origin ?: return false
+        return origin is IrDeclarationOrigin.GeneratedByPlugin
+                && origin.pluginKey is DataFrameScope
+    }
+
+    override fun visitErrorCallExpression(expression: IrErrorCallExpression, data: IrDeclarationParent): IrExpression {
+        if (expression.type.isScope()) {
+            return expression.type.scopeClassConstructorCall()
+        }
+        return super.visitErrorCallExpression(expression, data)
+    }
+
+    override fun visitTypeOperator(expression: IrTypeOperatorCall, data: IrDeclarationParent): IrExpression {
+        if (expression.type.isScope() &&
+            expression.operator == IrTypeOperator.IMPLICIT_CAST &&
+            expression.argument is IrGetValue
+        ) {
+            return expression.type.scopeClassConstructorCall()
+        }
+        return super.visitTypeOperator(expression, data)
     }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun isScope(type: IrType): Boolean {
-        val origin = (type.classifierOrNull?.owner as? IrClass)?.origin ?: return false
-        val fromPlugin = origin is IrDeclarationOrigin.GeneratedByPlugin && origin.pluginKey is DataFramePlugin
-        val scopeReference = type.classFqName?.shortName()?.asString()?.startsWith("Scope") ?: false
-        return fromPlugin || scopeReference
+    private fun IrType.scopeClassConstructorCall(): IrConstructorCallImpl {
+        val constructor = getClass()!!.constructors.single()
+        return IrConstructorCallImpl(-1, -1, this, constructor.symbol, 0, 0)
     }
-
-    @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrExpression.replaceWithConstructorCall(): IrConstructorCallImpl {
-        val constructor = type.getClass()!!.constructors.toList().single()
-        return IrConstructorCallImpl(-1, -1, type, constructor.symbol, 0, 0)
-    }
+    // endregion
 }
 
 @OptIn(UnsafeDuringIrConstructionAPI::class)

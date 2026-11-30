@@ -4,8 +4,11 @@
 suspend fun box() {}
 
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:4 box: $completion:kotlin.coroutines.Continuation=Generated_Box_MainKt$main$1
 
 // EXPECTATIONS JS_IR
 // test.kt:4 box: $completion=EmptyContinuation
+
+// EXPECTATIONS WASM_JS
+// test.kt:4 $box: $$completion:(ref $EmptyContinuation)=(ref $EmptyContinuation) (19, 19)

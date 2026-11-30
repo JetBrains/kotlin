@@ -1,5 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// LANGUAGE: +EnumEntries -PrioritizedEnumEntries
+// RUN_PIPELINE_TILL: CODEGEN
+// LANGUAGE: -PrioritizedEnumEntries
 // WITH_STDLIB
 // ISSUE: KT-56587
 
@@ -9,7 +9,7 @@ enum class E05 {
 }
 
 fun test05() {
-    println(E05.entries)
+    println(<!DEPRECATED_ACCESS_TO_ENTRIES_AS_QUALIFIER!>E05.entries<!>)
 }
 
 enum class E07(val entries: String) {

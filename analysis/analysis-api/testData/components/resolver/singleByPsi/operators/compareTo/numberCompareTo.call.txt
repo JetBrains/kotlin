@@ -1,5 +1,5 @@
 KtNameReferenceExpression(20,29): 'compareTo'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []

@@ -7,6 +7,7 @@ package kotlin.reflect.jvm.internal.types
 
 import org.jetbrains.kotlin.types.model.CapturedTypeConstructorMarker
 import org.jetbrains.kotlin.types.model.CapturedTypeMarker
+import kotlin.LazyThreadSafetyMode.NONE
 import kotlin.reflect.*
 import kotlin.reflect.jvm.internal.KotlinReflectionInternalError
 
@@ -15,12 +16,12 @@ internal class CapturedKType(
     val lowerType: KType?,
     val typeConstructor: CapturedKTypeConstructor,
     override val isMarkedNullable: Boolean,
-) : AbstractKType(::javaTypeNotSupported), CapturedTypeMarker {
+) : AbstractKType(lazy(NONE, ::javaTypeNotSupported)), CapturedTypeMarker {
     override val classifier: KClassifier? = null
 
     override val arguments: List<KTypeProjection> get() = emptyList()
 
-    override val annotations: List<Annotation> get() = emptyList()
+    override val lazyAnnotations: Lazy<List<Annotation>> = lazyOf(emptyList())
 
     override fun makeNullableAsSpecified(nullable: Boolean): AbstractKType =
         if (nullable == isMarkedNullable) this else CapturedKType(lowerType, typeConstructor, nullable)
@@ -55,7 +56,7 @@ internal class CapturedKTypeConstructor(val projection: KTypeProjection) : Captu
     override fun toString(): String = "CapturedType($projection)"
 }
 
-internal fun captureKTypeFromArguments(type: KType): KType? {
+internal fun captureKTypeFromArguments(type: AbstractKType): AbstractKType? {
     val klass = type.classifier as? KClass<*> ?: return null
 
     val arguments = type.arguments
@@ -70,15 +71,13 @@ internal fun captureKTypeFromArguments(type: KType): KType? {
         KTypeProjection.invariant(CapturedKType(lowerType, CapturedKTypeConstructor(projection), isMarkedNullable = false))
     }
 
-    val substitutor = KTypeSubstitutor.create(klass, capturedArguments, isSuspendFunctionType = false)
+    val substitutor = KTypeSubstitutor.create(klass, capturedArguments, isSuspendFunctionType = false, isRaw = false)
 
     for (index in arguments.indices) {
         val oldProjection = arguments[index]
         if (oldProjection.variance == KVariance.INVARIANT) continue
 
-        val capturedTypeSupertypes = parameters[index].upperBounds.mapTo(mutableListOf()) {
-            substitutor.substitute(it).type!!
-        }
+        val capturedTypeSupertypes = parameters[index].upperBounds.mapTo(mutableListOf(), substitutor::substituteTopLevelType)
 
         if (oldProjection.variance == KVariance.OUT) {
             capturedTypeSupertypes += oldProjection.type!!
@@ -92,12 +91,12 @@ internal fun captureKTypeFromArguments(type: KType): KType? {
         klass,
         capturedArguments,
         type.isMarkedNullable,
-        type.annotations,
-        (type as? AbstractKType)?.abbreviation,
+        type.lazyAnnotations,
+        type.abbreviation,
         isDefinitelyNotNullType = false,
         isNothingType = false,
         isSuspendFunctionType = false,
-        (type as? AbstractKType)?.mutableCollectionClass,
+        type.mutableCollectionClass,
     )
 }
 

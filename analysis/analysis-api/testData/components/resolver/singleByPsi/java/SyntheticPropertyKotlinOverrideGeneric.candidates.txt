@@ -1,6 +1,6 @@
 <caret_1>:
-  KtNameReferenceExpression(309,312): 'foo'
-    KaApplicableCallCandidateInfo:
+  KtNameReferenceExpression(273,276): 'foo'
+    KaApplicableCallCandidate:
       candidate = KaSimpleVariableAccessCall:
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
@@ -21,8 +21,8 @@
       isInBestCandidates = true
 
 <caret_2>:
-  KtNameReferenceExpression(330,333): 'foo'
-    KaApplicableCallCandidateInfo:
+  KtNameReferenceExpression(294,297): 'foo'
+    KaApplicableCallCandidate:
       candidate = KaSimpleVariableAccessCall:
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
@@ -44,8 +44,8 @@
       isInBestCandidates = true
 
 <caret_3>:
-  KtNameReferenceExpression(442,445): 'foo'
-    KaApplicableCallCandidateInfo:
+  KtNameReferenceExpression(406,409): 'foo'
+    KaApplicableCallCandidate:
       candidate = KaSimpleVariableAccessCall:
         contextArguments = []
         dispatchReceiver = KaSmartCastedReceiverValue:

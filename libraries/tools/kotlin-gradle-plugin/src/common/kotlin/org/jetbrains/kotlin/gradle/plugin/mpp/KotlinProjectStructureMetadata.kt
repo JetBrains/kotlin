@@ -5,26 +5,10 @@
 
 package org.jetbrains.kotlin.gradle.plugin.mpp
 
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
-import com.google.gson.stream.JsonWriter
-import org.gradle.api.Project
-import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Nested
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
-import org.jetbrains.kotlin.gradle.plugin.*
-import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
-import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupCoroutine
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
-import org.jetbrains.kotlin.gradle.plugin.await
-import org.jetbrains.kotlin.gradle.plugin.internal.compatAccessor
-import org.jetbrains.kotlin.gradle.plugin.sources.KotlinDependencyScope
-import org.jetbrains.kotlin.gradle.plugin.sources.sourceSetDependencyConfigurationByScope
-import org.jetbrains.kotlin.gradle.targets.metadata.dependsOnClosureWithInterCompilationDependencies
 import org.jetbrains.kotlin.gradle.targets.metadata.getPublishedPlatformCompilations
 import org.jetbrains.kotlin.gradle.targets.metadata.isNativeSourceSet
 import org.jetbrains.kotlin.gradle.targets.native.internal.CInteropCommonizerCompositeMetadataJarBundling.cinteropMetadataDirectoryPath
@@ -34,10 +18,10 @@ import org.w3c.dom.Element
 import org.w3c.dom.Node
 import org.w3c.dom.NodeList
 import java.io.Serializable
-import java.io.StringWriter
 import javax.xml.parsers.DocumentBuilderFactory
 
 // FIXME support module classifiers for PM2.0 or drop this class in favor of KotlinModuleIdentifier
+@kotlinx.serialization.Serializable
 open class ModuleDependencyIdentifier(
     @get:Input
     open val groupId: String?,
@@ -182,7 +166,8 @@ private fun buildKotlinProjectStructureMetadata(extension: KotlinMultiplatformEx
         sourceSetsDependsOnRelation = sourceSetsWithMetadataCompilations.keys.associate { sourceSet ->
             sourceSet.name to sourceSet.dependsOn.filter { it in sourceSetsWithMetadataCompilations }.map { it.name }.toSet()
         },
-        sourceSetModuleDependencies = project.sourceSetModuleDependencies(sourceSetsWithMetadataCompilations),
+        /** Will be populated in task action [GenerateProjectStructureMetadata.generateMetadataXml] because requires configuration resolution */
+        sourceSetModuleDependencies = emptyMap(),
         sourceSetCInteropMetadataDirectory = sourceSetsWithMetadataCompilations.keys
             .filter { it.isNativeSourceSet.getOrThrow() }
             .associate { sourceSet -> sourceSet.name to cinteropMetadataDirectoryPath(sourceSet.name) },
@@ -195,38 +180,6 @@ private fun buildKotlinProjectStructureMetadata(extension: KotlinMultiplatformEx
         isPublishedAsRoot = true,
         sourceSetNames = sourceSetsWithMetadataCompilations.keys.map { it.name }.toSet(),
     )
-}
-
-private fun Project.sourceSetModuleDependencies(
-    sourceSetsWithMetadataCompilations: Map<KotlinSourceSet, KotlinCompilation<*>>,
-): Map<String, Set<ModuleDependencyIdentifier>> {
-    /**
-     * When PI is enabled, calling [ModuleIds.fromDependency] is not PI friendly
-     * So Sources Set Dependencies will be populated in the [GenerateProjectStructureMetadata] task.
-     * */
-    if (kotlinPropertiesProvider.kotlinKmpProjectIsolationEnabled) return emptyMap()
-    return sourceSetsWithMetadataCompilations.keys.associate { sourceSet ->
-        /**
-         * Currently, Kotlin/Native dependencies must include the implementation dependencies, too. These dependencies must also be
-         * published as API dependencies of the metadata module to get into the resolution result, see
-         * [KotlinMetadataTargetConfigurator.exportDependenciesForPublishing].
-         */
-        val isNativeSharedSourceSet = sourceSet.isNativeSourceSet.getOrThrow()
-        val scopes = listOfNotNull(
-            KotlinDependencyScope.API_SCOPE,
-            KotlinDependencyScope.IMPLEMENTATION_SCOPE.takeIf { isNativeSharedSourceSet }
-        )
-        val sourceSetsToIncludeDependencies =
-            if (isNativeSharedSourceSet)
-                dependsOnClosureWithInterCompilationDependencies(sourceSet).plus(sourceSet)
-            else listOf(sourceSet)
-        val sourceSetExportedDependencies = scopes.flatMap { scope ->
-            sourceSetsToIncludeDependencies.flatMap { hierarchySourceSet ->
-                configurations.sourceSetDependencyConfigurationByScope(hierarchySourceSet, scope).allDependencies.toList()
-            }
-        }
-        sourceSet.name to sourceSetExportedDependencies.map { ModuleIds.fromDependency(sourceSet.project, it) }.toSet()
-    }
 }
 
 internal fun <Serializer> KotlinProjectStructureMetadata.serialize(
@@ -284,32 +237,78 @@ internal fun KotlinProjectStructureMetadata.toXmlDocument(): Document {
 }
 
 internal fun KotlinProjectStructureMetadata.toJson(): String {
-    val gson = GsonBuilder().setPrettyPrinting().create()
-    val stringWriter = StringWriter()
-    with(gson.newJsonWriter(stringWriter)) {
-        val obj: JsonWriter.(String, JsonWriter.() -> Unit) -> Unit =
-            { name, content -> if (name.isNotEmpty()) name(name); beginObject(); content(); endObject() }
-        val property: JsonWriter.(String, String) -> Unit = { name, value -> name(name); value(value) }
-        val array: JsonWriter.(String, JsonWriter.() -> Unit) -> Unit =
-            { name, contents -> name(name); beginArray(); contents(); endArray() }
+    return KotlinProjectStructureMetadataJson(
+        projectStructure = ProjectStructureNodeJson(
+            formatVersion = formatVersion,
+            isPublishedAsRoot = isPublishedAsRoot,
+            variants = sourceSetNamesByVariantName.map { (variantName, sourceSets) ->
+                VariantNodeJson(
+                    name = variantName,
+                    sourceSet = sourceSets.toList(),
+                )
+            },
+            sourceSets = sourceSetNames.map { sourceSetName ->
+                SourceSetNodeJson(
+                    name = sourceSetName,
+                    dependsOn = sourceSetsDependsOnRelation[sourceSetName].orEmpty().toList(),
+                    moduleDependency = sourceSetModuleDependencies[sourceSetName].orEmpty().toList(),
+                    sourceSetCInteropMetadataDirectory = sourceSetCInteropMetadataDirectory[sourceSetName],
+                    binaryLayout = sourceSetBinaryLayout[sourceSetName]?.name,
+                    hostSpecific = sourceSetName in hostSpecificSourceSets,
+                )
+            },
+        )
+    ).encodeToString()
+}
 
-        beginObject()
-        serialize(this, obj, array, { _, fn -> obj("", fn) }, property, { key, values -> array(key) { values.forEach { value(it) } } })
-        endObject()
+/** Parses `groupId:moduleId`. Extra segments are ignored. */
+internal fun parseModuleDependencyIdentifier(moduleDependency: String): ModuleDependencyIdentifier {
+    val parts = moduleDependency.split(":")
+    check(parts.size >= 2) {
+        "Malformed module dependency '$moduleDependency' in project structure metadata, expected '<groupId>:<moduleId>'"
     }
-    return stringWriter.toString()
+    return ModuleDependencyIdentifier(parts[0], parts[1])
 }
 
 private val NodeList.elements: Iterable<Element> get() = (0 until length).map { this@elements.item(it) }.filterIsInstance<Element>()
 
 internal fun parseKotlinSourceSetMetadataFromJson(string: String): KotlinProjectStructureMetadata {
-    @Suppress("DEPRECATION") // The replacement doesn't compile against old dependencies such as AS 4.0
-    val json = JsonParser().parse(string).asJsonObject
-    val valueNamed: JsonObject.(String) -> String? = { name -> get(name)?.asString }
-    val multiObjects: JsonObject.(String?) -> Iterable<JsonObject> = { name -> get(name).asJsonArray.map { it.asJsonObject } }
-    val multiValues: JsonObject.(String?) -> Iterable<String> = { name -> get(name).asJsonArray.map { it.asString } }
+    val projectStructure = decodeKotlinProjectStructureMetadataJson(string).projectStructure
 
-    return parseKotlinSourceSetMetadata({ json.get(ROOT_NODE_NAME).asJsonObject }, valueNamed, multiObjects, multiValues)
+    val sourceSetNames = mutableSetOf<String>()
+    val sourceSetsDependsOnRelation = mutableMapOf<String, Set<String>>()
+    val sourceSetModuleDependencies = mutableMapOf<String, Set<ModuleDependencyIdentifier>>()
+    val sourceSetCInteropMetadataDirectory = mutableMapOf<String, String>()
+    val sourceSetBinaryLayout = mutableMapOf<String, SourceSetMetadataLayout>()
+    val hostSpecificSourceSets = mutableSetOf<String>()
+
+    for (sourceSet in projectStructure.sourceSets) {
+        val sourceSetName = sourceSet.name
+        sourceSetNames.add(sourceSetName)
+        sourceSetsDependsOnRelation[sourceSetName] = sourceSet.dependsOn.toSet()
+        sourceSetModuleDependencies[sourceSetName] = sourceSet.moduleDependency.toSet()
+        sourceSet.sourceSetCInteropMetadataDirectory?.let { cinteropMetadataDirectory ->
+            sourceSetCInteropMetadataDirectory[sourceSetName] = cinteropMetadataDirectory
+        }
+        sourceSet.binaryLayout?.let { binaryLayout ->
+            SourceSetMetadataLayout.byName(binaryLayout)?.let { layout -> sourceSetBinaryLayout[sourceSetName] = layout }
+        }
+        if (sourceSet.hostSpecific) {
+            hostSpecificSourceSets.add(sourceSetName)
+        }
+    }
+
+    return KotlinProjectStructureMetadata(
+        sourceSetNamesByVariantName = projectStructure.variants.associate { variant -> variant.name to variant.sourceSet.toSet() },
+        sourceSetsDependsOnRelation = sourceSetsDependsOnRelation,
+        sourceSetBinaryLayout = sourceSetBinaryLayout,
+        sourceSetModuleDependencies = sourceSetModuleDependencies,
+        sourceSetCInteropMetadataDirectory = sourceSetCInteropMetadataDirectory,
+        hostSpecificSourceSets = hostSpecificSourceSets,
+        isPublishedAsRoot = projectStructure.isPublishedAsRoot,
+        sourceSetNames = sourceSetNames,
+        formatVersion = projectStructure.formatVersion,
+    )
 }
 
 internal fun parseKotlinSourceSetMetadataFromXml(document: Document): KotlinProjectStructureMetadata {
@@ -395,58 +394,6 @@ internal fun <ParsingContext> parseKotlinSourceSetMetadata(
     )
 }
 
-internal val GlobalProjectStructureMetadataStorageSetupAction = KotlinProjectSetupCoroutine {
-    // Run in AfterEvaluate stage to avoid issues with Precompiled Script Plugins
-    // When Gradle runs `:generatePrecompiledScriptPluginAccessors` it creates dummy project and
-    // applies plugins from *.gradle.kts file to and generates accessors from it.
-    // These dummy projects never gets evaluated and should not expose any Project Structure Metadata.
-    // Putting registerProjectStructureMetadata in AfterEvaluate stage prevents PSM registration in dummy projects.
-    KotlinPluginLifecycle.Stage.AfterEvaluateBuildscript.await()
-    GlobalProjectStructureMetadataStorage.registerProjectStructureMetadata(project) {
-        multiplatformExtension.kotlinProjectStructureMetadata
-    }
-}
-
-internal object GlobalProjectStructureMetadataStorage {
-    private const val propertyPrefix = "kotlin.projectStructureMetadata.build"
-
-    fun propertyName(buildName: String, projectPath: String) = "$propertyPrefix.$buildName.path.$projectPath"
-
-    fun registerProjectStructureMetadata(project: Project, metadataProvider: () -> KotlinProjectStructureMetadata) {
-        project.compositeBuildRootProject {
-            (it as ExtensionAware).extensions.extraProperties.set(
-                propertyName(project.currentBuildId().compatAccessor(project).buildPath, project.path),
-                { metadataProvider().toJson() }
-            )
-        }
-    }
-
-    fun getProjectStructureMetadataProvidersFromAllGradleBuilds(project: Project): Map<ProjectPathWithBuildPath, Lazy<KotlinProjectStructureMetadata?>> {
-        return project.compositeBuildRootProject.extensions.extraProperties.properties
-            .filterKeys { it.startsWith(propertyPrefix) }
-            .entries
-            .associate { (propertyName, propertyValue) ->
-                Pair(
-                    propertyName.toProjectPathWithBuildName(),
-                    lazy { propertyValue?.getProjectStructureMetadataOrNull() }
-                )
-            }
-    }
-
-    private fun Any.getProjectStructureMetadataOrNull(): KotlinProjectStructureMetadata? {
-        val jsonStringProvider = this as? Function0<*> ?: return null
-        val jsonString = jsonStringProvider.invoke() as? String ?: return null
-        return parseKotlinSourceSetMetadataFromJson(jsonString)
-    }
-
-    private fun String.toProjectPathWithBuildName(): ProjectPathWithBuildPath {
-        val (buildPath, projectPath) = removePrefix("$propertyPrefix.").split(".path.")
-        return ProjectPathWithBuildPath(
-            projectPath = projectPath,
-            buildPath = buildPath
-        )
-    }
-}
 
 private const val ROOT_NODE_NAME = "projectStructure"
 private const val PUBLISHED_AS_ROOT_NAME = "isPublishedAsRoot"

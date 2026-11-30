@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER, -UNUSED_VARIABLE, -UNUSED_ANONYMOUS_PARAMETER
-// LANGUAGE: +TrailingCommas
 
 @Target(AnnotationTarget.TYPE)
 annotation class Anno1(val x: IntArray)
@@ -61,12 +60,12 @@ fun main1() {
     foo1(fun () {},)
     foo1(if (true) 1 else 2,/**/)
 
-    <!UNREACHABLE_CODE!>foo1(<!>return,<!UNREACHABLE_CODE!>)<!>
+    foo1(return,)
 }
 
 fun main2(x: A1) {
-    <!UNREACHABLE_CODE!>val x1 =<!> x[object {}, return, ]
-    <!UNREACHABLE_CODE!>val x2 = x[fun () {}, throw Exception(), /**/]<!>
+    val x1 = x[object {}, return, ]
+    val x2 = x[fun () {}, throw Exception(), /**/]
 }
 
 /* GENERATED_FIR_TAGS: annotationDeclaration, anonymousFunction, anonymousObjectExpression, classDeclaration,

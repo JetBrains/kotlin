@@ -7,8 +7,6 @@ package org.jetbrains.kotlin.fir.scopes.jvm
 
 import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.builtins.jvm.JvmBuiltInsSignatures
-import org.jetbrains.kotlin.descriptors.EffectiveVisibility
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.FirSessionComponent
@@ -16,7 +14,7 @@ import org.jetbrains.kotlin.fir.caches.*
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.buildNamedFunction
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.classId
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
@@ -33,14 +31,9 @@ import org.jetbrains.kotlin.fir.scopes.impl.FirFakeOverrideGenerator
 import org.jetbrains.kotlin.fir.scopes.impl.FirStandardOverrideChecker
 import org.jetbrains.kotlin.fir.scopes.impl.buildSubstitutorForOverridesCheck
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
-import org.jetbrains.kotlin.fir.symbols.ConeTypeParameterLookupTag
 import org.jetbrains.kotlin.fir.symbols.impl.*
-import org.jetbrains.kotlin.fir.types.ConeErrorType
+import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.classLikeLookupTagIfAny
-import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.types.impl.ConeTypeParameterTypeImpl
-import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.load.java.BuiltinSpecialProperties
 import org.jetbrains.kotlin.load.java.SpecialGenericSignatures
 import org.jetbrains.kotlin.load.java.getPropertyNamesCandidatesByAccessorName
@@ -199,11 +192,11 @@ class JvmMappedScope(
         return buildNamedFunction {
             moduleData = firKotlinClass.moduleData
             origin = FirDeclarationOrigin.Synthetic.FakeHiddenInPreparationForNewJdk
-            status = FirResolvedDeclarationStatusImpl(Visibilities.Public, Modality.OPEN, EffectiveVisibility.Public)
+            status = FirResolvedCallableDeclarationStatusImpl(Visibilities.Public, OPEN, Public)
             isLocal = firKotlinClass.isLocal
             returnTypeRef = buildResolvedTypeRef {
                 coneType = firKotlinClass.typeParameters.firstOrNull()
-                    ?.let { ConeTypeParameterTypeImpl(it.symbol.toLookupTag(), isMarkedNullable = false) }
+                    ?.let { ConeTypeParameterType(it.symbol.toLookupTag(), isMarkedNullable = false) }
                     ?: ConeErrorType(ConeSimpleDiagnostic("No type parameter found on '${firKotlinClass.classKind}'"))
             }
             this.name = name
@@ -216,7 +209,7 @@ class JvmMappedScope(
     }
 
     @OptIn(ScopeFunctionRequiresPrewarm::class)
-    private fun isOverrideOfKotlinDeclaredFunction(symbol: FirNamedFunctionSymbol) =
+    private fun isOverrideOfKotlinDeclaredFunction(symbol: FirNamedFunctionSymbol): Boolean =
         javaMappedClassUseSiteScope.anyOverriddenOf(symbol, ::isDeclaredInBuiltinClass)
 
     @OptIn(ScopeFunctionRequiresPrewarm::class)
@@ -258,11 +251,11 @@ class JvmMappedScope(
         return declaredMemberScope.getProperties(name).isNotEmpty()
     }
 
-    // Mostly, what this function checks is if the member was serialized to built-ins, but not loaded from JDK.
-    // Currently, we use FirDeclarationOrigin.Library for all deserialized members, including built-in ones.
-    // Another implementation might be `it.origin != FirDeclarationOrigin.Enhancement`, but that shouldn't really matter.
-    private fun isDeclaredInBuiltinClass(it: FirNamedFunctionSymbol) =
-        it.origin == FirDeclarationOrigin.Library
+    // Mostly, what this function checks is if the member was serialized to built-ins but not loaded from JDK.
+    // Currently, in compiler mode we use `FirDeclarationOrigin.Library` for all deserialized members, including built-in ones.
+    // But in AA mode they have `BuiltIns` origin.
+    private fun isDeclaredInBuiltinClass(symbol: FirNamedFunctionSymbol): Boolean =
+        symbol.origin.isBuiltIns || symbol.origin == FirDeclarationOrigin.Library
 
     private fun FirNamedFunctionSymbol.isDeclaredInMappedJavaClass(): Boolean {
         return !fir.isSubstitutionOrIntersectionOverride && firJavaClass.symbol.toLookupTag().isRealOwnerOf(fir.symbol)
@@ -336,7 +329,7 @@ class JvmMappedScope(
                 val valueParamsFromKotlin = ctorFromKotlin.fir.valueParameters
                 if (valueParams.size != valueParamsFromKotlin.size) return false
                 val substitutor = buildSubstitutorForOverridesCheck(ctorFromKotlin.fir, this@isShadowedBy, session) ?: return false
-                return valueParamsFromKotlin.zip(valueParams).all { (kotlinCtorParam, javaCtorParam) ->
+                return valueParamsFromKotlin.zip(valueParams).all { [kotlinCtorParam, javaCtorParam] ->
                     overrideChecker.isEqualTypes(kotlinCtorParam.returnTypeRef, javaCtorParam.returnTypeRef, substitutor)
                 }
             }
@@ -412,7 +405,7 @@ class JvmMappedScope(
 
         internal class MappedSymbolsCache(cachesFactory: FirCachesFactory) {
             val mappedFunctions: FirCache<FirNamedFunctionSymbol, FirNamedFunctionSymbol, Pair<JvmMappedScope, JDKMemberStatus>> =
-                cachesFactory.createCache { symbol, (scope, jdkMemberStatus) ->
+                cachesFactory.createCache { symbol, [scope, jdkMemberStatus] ->
                     scope.createMappedFunction(symbol, jdkMemberStatus)
                 }
 
@@ -435,8 +428,8 @@ class JvmMappedScope(
          */
         private fun createMappingSubstitutor(fromClass: FirRegularClass, toClass: FirRegularClass, session: FirSession): ConeSubstitutor =
             substitutorByMap(
-                fromClass.typeParameters.zip(toClass.typeParameters).associate { (fromTypeParameter, toTypeParameter) ->
-                    fromTypeParameter.symbol to ConeTypeParameterTypeImpl(
+                fromClass.typeParameters.zip(toClass.typeParameters).associate { [fromTypeParameter, toTypeParameter] ->
+                    fromTypeParameter.symbol to ConeTypeParameterType(
                         ConeTypeParameterLookupTag(toTypeParameter.symbol),
                         isMarkedNullable = false
                     )

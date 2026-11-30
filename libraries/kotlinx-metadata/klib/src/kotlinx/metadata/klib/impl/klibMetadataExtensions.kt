@@ -8,22 +8,24 @@ package kotlinx.metadata.klib.impl
 import kotlinx.metadata.klib.*
 import org.jetbrains.kotlin.library.metadata.KlibMetadataProtoBuf
 import org.jetbrains.kotlin.metadata.ProtoBuf
-import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.metadata.deserialization.NameResolverImpl
 import org.jetbrains.kotlin.metadata.deserialization.getExtensionOrNull
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.serialization.StringTableImpl
+import org.jetbrains.kotlin.serialization.SerializableStringTable
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import kotlin.metadata.*
 import kotlin.metadata.internal.*
 import kotlin.metadata.internal.common.KmModuleFragment
 import kotlin.metadata.internal.extensions.*
 
-@OptIn(ExperimentalAnnotationsInMetadata::class)
 internal class KlibMetadataExtensions : MetadataExtensions {
 
     private fun ReadContext.getSourceFile(index: Int) =
         strings.getString(index).let(::KlibSourceFile)
+
+    private fun ReadContext.processTypeAfterReading(type: KmType) {
+        contextExtensions.firstIsInstanceOrNull<KlibTypeReadExtension>()?.processType(type)
+    }
 
     private fun WriteContext.getIndexOf(file: KlibSourceFile) =
         strings.getStringIndex(file.name)
@@ -35,12 +37,27 @@ internal class KlibMetadataExtensions : MetadataExtensions {
         contextExtensions.firstIsInstanceOrNull<KlibMetadataVersionWriteExtension>()?.version
             ?: error("No KlibMetadataVersionWriteExtension found")
 
+    private fun WriteContext.processTypeBeforeWriting(type: KmType) {
+        contextExtensions.firstIsInstanceOrNull<KlibTypeWriteExtension>()?.processType(type)
+    }
+
     private fun readAnnotations(
         commonMetadataSource: List<ProtoBuf.Annotation>,
         klibMetadataSource: List<ProtoBuf.Annotation>,
         c: ReadContext,
         destination: MutableList<KmAnnotation>,
-    ) = commonMetadataSource.ifEmpty { klibMetadataSource }.mapTo(destination) { it.readAnnotation(c.strings) }
+    ) {
+        val metadataSource = commonMetadataSource.ifEmpty { klibMetadataSource }
+        if (metadataSource.isEmpty()) return
+
+        val annotationExt: KlibAnnotationReadExtension? = c.contextExtensions.firstIsInstanceOrNull<KlibAnnotationReadExtension>()
+
+        for (proto in metadataSource) {
+            val annotation = proto.readAnnotation(c.strings)
+            annotationExt?.processAnnotation(annotation)
+            destination += annotation
+        }
+    }
 
     private fun writeAnnotations(
         annotations: List<KmAnnotation>,
@@ -49,6 +66,12 @@ internal class KlibMetadataExtensions : MetadataExtensions {
         writeToKlibMetadata: (List<ProtoBuf.Annotation>) -> Unit,
     ) {
         if (annotations.isEmpty()) return
+
+        c.contextExtensions.firstIsInstanceOrNull<KlibAnnotationWriteExtension>()?.let { annotationExt ->
+            for (annotation in annotations) {
+                annotationExt.processAnnotation(annotation)
+            }
+        }
 
         val serializedAnnotations = annotations.map { it.writeAnnotation(c.strings).build() }
         if (c.shouldWriteKlibAnnotationsToCommonMetadata()) {
@@ -63,12 +86,10 @@ internal class KlibMetadataExtensions : MetadataExtensions {
 
         readAnnotations(proto.annotationList, proto.getExtension(KlibMetadataProtoBuf.classAnnotation), c, kmClass.annotations)
 
-        proto.getExtensionOrNull(KlibMetadataProtoBuf.classUniqId)?.let { uniqId ->
-            extension.uniqId = uniqId.readUniqId()
-        }
         proto.getExtensionOrNull(KlibMetadataProtoBuf.classFile)?.let {
             extension.file = c.getSourceFile(it)
         }
+        extension.kdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.classKdoc)
     }
 
     override fun readPackageExtensions(kmPackage: KmPackage, proto: ProtoBuf.Package, c: ReadContext) {
@@ -82,9 +103,6 @@ internal class KlibMetadataExtensions : MetadataExtensions {
     override fun readModuleFragmentExtensions(kmModuleFragment: KmModuleFragment, proto: ProtoBuf.PackageFragment, c: ReadContext) {
         val extension = kmModuleFragment.klibExtensions
 
-        for (file in proto.getExtension(KlibMetadataProtoBuf.packageFragmentFiles)) {
-            extension.moduleFragmentFiles.add(c.getSourceFile(file))
-        }
         proto.getExtensionOrNull(KlibMetadataProtoBuf.fqName)?.let {
             extension.fqName = it
         }
@@ -104,12 +122,10 @@ internal class KlibMetadataExtensions : MetadataExtensions {
             kmFunction.extensionReceiverParameterAnnotations
         )
 
-        proto.getExtensionOrNull(KlibMetadataProtoBuf.functionUniqId)?.let { uniqId ->
-            extension.uniqId = uniqId.readUniqId()
-        }
         proto.getExtensionOrNull(KlibMetadataProtoBuf.functionFile)?.let {
             extension.file = c.getSourceFile(it)
         }
+        extension.kdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.functionKdoc)
     }
 
     override fun readPropertyExtensions(kmProperty: KmProperty, proto: ProtoBuf.Property, c: ReadContext) {
@@ -149,9 +165,6 @@ internal class KlibMetadataExtensions : MetadataExtensions {
             kmProperty.delegateFieldAnnotations
         )
 
-        proto.getExtensionOrNull(KlibMetadataProtoBuf.propertyUniqId)?.let { uniqId ->
-            extension.uniqId = uniqId.readUniqId()
-        }
         proto.getExtensionOrNull(KlibMetadataProtoBuf.propertyFile)?.let { file ->
             extension.file = c.getSourceFile(file)
         }
@@ -160,53 +173,43 @@ internal class KlibMetadataExtensions : MetadataExtensions {
                 extension.compileTimeValue = it
             }
         }
+        extension.kdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.propertyKdoc)
+        extension.getterKdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.propertyGetterKdoc)
+        extension.setterKdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.propertySetterKdoc)
     }
 
     override fun readConstructorExtensions(kmConstructor: KmConstructor, proto: ProtoBuf.Constructor, c: ReadContext) {
-        val extension = kmConstructor.klibExtensions
-
         readAnnotations(proto.annotationList, proto.getExtension(KlibMetadataProtoBuf.constructorAnnotation), c, kmConstructor.annotations)
 
-        proto.getExtensionOrNull(KlibMetadataProtoBuf.constructorUniqId)?.let { uniqId ->
-            extension.uniqId = uniqId.readUniqId()
-        }
+        kmConstructor.klibExtensions.kdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.constructorKdoc)
     }
 
     override fun readTypeParameterExtensions(kmTypeParameter: KmTypeParameter, proto: ProtoBuf.TypeParameter, c: ReadContext) {
-        val extension = kmTypeParameter.klibExtensions
-
         readAnnotations(
             proto.annotationList,
             proto.getExtension(KlibMetadataProtoBuf.typeParameterAnnotation),
             c,
             kmTypeParameter.annotations
         )
-
-
-        proto.getExtensionOrNull(KlibMetadataProtoBuf.typeParamUniqId)?.let { uniqId ->
-            extension.uniqId = uniqId.readUniqId()
-        }
     }
 
     override fun readEnumEntryExtensions(kmEnumEntry: KmEnumEntry, proto: ProtoBuf.EnumEntry, c: ReadContext) {
         val extension = kmEnumEntry.klibExtensions
 
         extension.ordinal = proto.getExtensionOrNull(KlibMetadataProtoBuf.enumEntryOrdinal)
-        extension.uniqId = proto.getExtensionOrNull(KlibMetadataProtoBuf.enumEntryUniqId)?.readUniqId()
 
         readAnnotations(proto.annotationList, proto.getExtension(KlibMetadataProtoBuf.enumEntryAnnotation), c, kmEnumEntry.annotations)
+
+        extension.kdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.enumEntryKdoc)
     }
 
     override fun readTypeExtensions(kmType: KmType, proto: ProtoBuf.Type, c: ReadContext) {
         readAnnotations(proto.annotationList, proto.getExtension(KlibMetadataProtoBuf.typeAnnotation), c, kmType.annotations)
+        c.processTypeAfterReading(kmType)
     }
 
     override fun readTypeAliasExtensions(kmTypeAlias: KmTypeAlias, proto: ProtoBuf.TypeAlias, c: ReadContext) {
-        val extension = kmTypeAlias.klibExtensions
-
-        proto.getExtension(KlibMetadataProtoBuf.typeAliasUniqId).let { uniqId ->
-            extension.uniqId = uniqId.readUniqId()
-        }
+        kmTypeAlias.klibExtensions.kdoc = proto.getExtensionOrNull(KlibMetadataProtoBuf.typeAliasKdoc)
     }
 
     override fun readValueParameterExtensions(kmValueParameter: KmValueParameter, proto: ProtoBuf.ValueParameter, c: ReadContext) {
@@ -218,12 +221,11 @@ internal class KlibMetadataExtensions : MetadataExtensions {
             proto.setExtension(KlibMetadataProtoBuf.classAnnotation, it)
         }
 
-        kmClass.uniqId?.let { uniqId ->
-            proto.setExtension(KlibMetadataProtoBuf.classUniqId, uniqId.writeUniqId().build())
-        }
-
         kmClass.file?.let { file ->
             proto.setExtension(KlibMetadataProtoBuf.classFile, c.getIndexOf(file))
+        }
+        kmClass.kdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.classKdoc, kdoc)
         }
     }
 
@@ -236,16 +238,12 @@ internal class KlibMetadataExtensions : MetadataExtensions {
     override fun writeModuleFragmentExtensions(
         kmModuleFragment: KmModuleFragment, proto: ProtoBuf.PackageFragment.Builder, c: WriteContext,
     ) {
-        for (file in kmModuleFragment.moduleFragmentFiles) {
-            proto.addExtension(KlibMetadataProtoBuf.packageFragmentFiles, c.getIndexOf(file))
-        }
-
         kmModuleFragment.fqName?.let { fqName ->
             proto.setExtension(KlibMetadataProtoBuf.fqName, fqName)
         }
 
         for (className in kmModuleFragment.className) {
-            val classNameIdx = (c.strings as StringTableImpl).getQualifiedClassNameIndex(ClassId.fromString(className))
+            val classNameIdx = (c.strings as SerializableStringTable).getClassIdIndex(ClassId.fromString(className))
             proto.addExtension(KlibMetadataProtoBuf.className, classNameIdx)
         }
     }
@@ -258,12 +256,11 @@ internal class KlibMetadataExtensions : MetadataExtensions {
             proto.setExtension(KlibMetadataProtoBuf.functionExtensionReceiverAnnotation, it)
         }
 
-        kmFunction.uniqId?.let { uniqId ->
-            proto.setExtension(KlibMetadataProtoBuf.functionUniqId, uniqId.writeUniqId().build())
-        }
-
         kmFunction.file?.let { file ->
             proto.setExtension(KlibMetadataProtoBuf.functionFile, c.getIndexOf(file))
+        }
+        kmFunction.kdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.functionKdoc, kdoc)
         }
     }
 
@@ -287,10 +284,6 @@ internal class KlibMetadataExtensions : MetadataExtensions {
             proto.setExtension(KlibMetadataProtoBuf.propertyDelegatedFieldAnnotation, it)
         }
 
-        kmProperty.uniqId?.let { uniqId ->
-            proto.setExtension(KlibMetadataProtoBuf.propertyUniqId, uniqId.writeUniqId().build())
-        }
-
         kmProperty.file?.let { file ->
             proto.setExtension(KlibMetadataProtoBuf.propertyFile, c.getIndexOf(file))
         }
@@ -298,15 +291,23 @@ internal class KlibMetadataExtensions : MetadataExtensions {
         kmProperty.compileTimeValue?.let { value ->
             proto.setExtension(KlibMetadataProtoBuf.compileTimeValue, value.writeAnnotationArgument(c.strings).build())
         }
+        kmProperty.kdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.propertyKdoc, kdoc)
+        }
+        kmProperty.getterKdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.propertyGetterKdoc, kdoc)
+        }
+        kmProperty.setterKdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.propertySetterKdoc, kdoc)
+        }
     }
 
     override fun writeConstructorExtensions(kmConstructor: KmConstructor, proto: ProtoBuf.Constructor.Builder, c: WriteContext) {
         writeAnnotations(kmConstructor.annotations, c, proto::addAllAnnotation) {
             proto.setExtension(KlibMetadataProtoBuf.constructorAnnotation, it)
         }
-
-        kmConstructor.uniqId?.let { uniqId ->
-            proto.setExtension(KlibMetadataProtoBuf.constructorUniqId, uniqId.writeUniqId().build())
+        kmConstructor.kdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.constructorKdoc, kdoc)
         }
     }
 
@@ -314,34 +315,32 @@ internal class KlibMetadataExtensions : MetadataExtensions {
         writeAnnotations(kmTypeParameter.annotations, c, proto::addAllAnnotation) {
             proto.setExtension(KlibMetadataProtoBuf.typeParameterAnnotation, it)
         }
-
-        kmTypeParameter.uniqId?.let { uniqId ->
-            proto.setExtension(KlibMetadataProtoBuf.typeParamUniqId, uniqId.writeUniqId().build())
-        }
     }
 
     override fun writeEnumEntryExtensions(enumEntry: KmEnumEntry, proto: ProtoBuf.EnumEntry.Builder, c: WriteContext) {
         enumEntry.ordinal?.let { ordinal ->
             proto.setExtension(KlibMetadataProtoBuf.enumEntryOrdinal, ordinal)
         }
-        enumEntry.uniqId?.let { uniqId ->
-            proto.setExtension(KlibMetadataProtoBuf.enumEntryUniqId, uniqId.writeUniqId().build())
-        }
 
         writeAnnotations(enumEntry.annotations, c, proto::addAllAnnotation) {
             proto.setExtension(KlibMetadataProtoBuf.enumEntryAnnotation, it)
         }
+
+        enumEntry.kdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.enumEntryKdoc, kdoc)
+        }
     }
 
     override fun writeTypeExtensions(type: KmType, proto: ProtoBuf.Type.Builder, c: WriteContext) {
+        c.processTypeBeforeWriting(type)
         writeAnnotations(type.annotations, c, proto::addAllAnnotation) {
             proto.setExtension(KlibMetadataProtoBuf.typeAnnotation, it)
         }
     }
 
     override fun writeTypeAliasExtensions(typeAlias: KmTypeAlias, proto: ProtoBuf.TypeAlias.Builder, c: WriteContext) {
-        typeAlias.uniqId?.let { uniqId ->
-            proto.setExtension(KlibMetadataProtoBuf.typeAliasUniqId, uniqId.writeUniqId().build())
+        typeAlias.kdoc?.let { kdoc ->
+            proto.setExtension(KlibMetadataProtoBuf.typeAliasKdoc, kdoc)
         }
     }
 

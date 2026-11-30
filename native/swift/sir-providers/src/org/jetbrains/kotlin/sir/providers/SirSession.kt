@@ -1,14 +1,14 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.sir.providers
 
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaType
@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.sir.*
-import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.Bridge
+import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.BidirectionalBridge
 import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.BridgeFunctionProxy
 import org.jetbrains.kotlin.sir.providers.impl.SirTypeProviderImpl.TypeTranslationCtx
 import org.jetbrains.kotlin.sir.providers.impl.StandaloneSirTypeNamer
@@ -81,8 +81,8 @@ public interface SirSession :
 
     override fun KaModule.sirModule(): SirModule = with(moduleProvider) { this@sirModule.sirModule() }
 
+    context(ka: KaSession)
     override fun KaType.translateType(
-        ktAnalysisSession: KaSession,
         position: SirTypeVariance,
         reportErrorType: (String) -> Nothing,
         reportUnsupportedType: () -> Nothing,
@@ -91,7 +91,6 @@ public interface SirSession :
     ): SirType =
         with(typeProvider) {
             this@translateType.translateType(
-                ktAnalysisSession,
                 position,
                 reportErrorType,
                 reportUnsupportedType,
@@ -130,7 +129,9 @@ public interface SirSession :
         explicitParameters: List<SirParameter>,
         returnType: SirType,
         kotlinFqName: FqName,
+        kotlinOptIns: List<ClassId>,
         selfParameter: SirParameter?,
+        contextParameters: List<SirParameter>,
         extensionReceiverParameter: SirParameter?,
         errorParameter: SirParameter?,
         isAsync: Boolean,
@@ -140,7 +141,9 @@ public interface SirSession :
             explicitParameters,
             returnType,
             kotlinFqName,
+            kotlinOptIns,
             selfParameter,
+            contextParameters,
             extensionReceiverParameter,
             errorParameter,
             isAsync,
@@ -149,10 +152,11 @@ public interface SirSession :
 
     override fun generateTypeBridge(
         kotlinFqName: FqName?,
+        kotlinOptIns: List<ClassId>,
         swiftFqName: String,
         swiftSymbolName: String,
     ): SirTypeBindingBridge? = with(bridgeProvider) {
-        generateTypeBridge(kotlinFqName, swiftFqName, swiftSymbolName)
+        generateTypeBridge(kotlinFqName, kotlinOptIns, swiftFqName, swiftSymbolName)
     }
 }
 
@@ -188,8 +192,11 @@ public sealed interface SirTranslationResult {
         override val primaryDeclaration: SirDeclaration? get() = null
     }
 
-    public data class RegularClass(public override val declaration: SirClass) : TypeDeclaration {
-        override val allDeclarations: List<SirDeclaration> = listOf(declaration)
+    public data class RegularClass(
+        public override val declaration: SirClass,
+        public val sealedType: SirScopeDefiningDeclaration?,
+    ) : TypeDeclaration {
+        override val allDeclarations: List<SirDeclaration> = listOfNotNull(declaration, sealedType)
     }
 
     public data class TypeAlias(public override val declaration: SirTypealias) : TypeDeclaration {
@@ -216,7 +223,10 @@ public sealed interface SirTranslationResult {
 
     }
 
-    public data class ExtensionProperty(public val getter: SirFunction, public val setter: SirFunction?) : SirTranslationResult {
+    public data class ExtensionProperty(
+        public val getter: SirGetterFunction,
+        public val setter: SirSetterFunction?,
+    ) : SirTranslationResult {
         override val allDeclarations: List<SirDeclaration> = listOfNotNull(getter, setter)
         override val primaryDeclaration: SirDeclaration get() = getter
     }
@@ -246,19 +256,27 @@ public sealed interface SirTranslationResult {
         public val declaration: SirProtocol,
         public val bridgedImplementation: SirExtension?,
         public val markerDeclaration: SirProtocol,
+        public val implementationMarkerDeclaration: SirProtocol,
+        public val penBoxMarkerConformance: SirExtension,
         public val existentialExtension: SirExtension,
         public val auxExtension: SirExtension,
         public val samConverter: SirDeclaration?,
+        public val sealedType: SirScopeDefiningDeclaration?,
     ) : SirTranslationResult {
         override val primaryDeclaration: SirDeclaration get() = declaration
+        // `declaration` MUST stay first: callers use `allDeclarations.firstIsInstanceOrNull<SirProtocol>()`
+        // to recover the public protocol. The markers are appended after it.
         override val allDeclarations: List<SirDeclaration> =
             listOfNotNull(
                 declaration,
                 bridgedImplementation,
                 markerDeclaration,
+                implementationMarkerDeclaration,
+                penBoxMarkerConformance,
                 existentialExtension,
                 auxExtension,
                 samConverter,
+                sealedType,
             )
     }
 
@@ -375,8 +393,8 @@ public interface SirTypeProvider {
      *
      * [processTypeImports] is called with the imports required to use the resulting type properly.
      */
+    context(ka: KaSession)
     public fun KaType.translateType(
-        ktAnalysisSession: KaSession,
         position: SirTypeVariance,
         reportErrorType: (String) -> Nothing,
         reportUnsupportedType: () -> Nothing,
@@ -391,7 +409,7 @@ public fun KaType.translateType(
     reportErrorType: (String) -> Nothing,
     reportUnsupportedType: () -> Nothing,
     processTypeImports: (List<SirImport>) -> Unit,
-): SirType = with(sir) { translateType(ka, position, reportErrorType, reportUnsupportedType, processTypeImports) }
+): SirType = with(sir) { translateType(position, reportErrorType, reportUnsupportedType, processTypeImports) }
 
 context(kaSession: KaSession, sir: SirSession)
 public fun KaUsualClassType.toSirTypeBridge(ctx: TypeTranslationCtx): SirCustomTypeTranslator.BridgeWrapper? =
@@ -409,7 +427,7 @@ public interface SirCustomTypeTranslator {
 
     public fun SirNominalType.toBridge(): BridgeWrapper?
 
-    public class BridgeWrapper internal constructor(internal val bridge: Bridge)
+    public class BridgeWrapper internal constructor(internal val bridge: BidirectionalBridge)
 }
 
 /**
@@ -421,7 +439,9 @@ public interface SirBridgeProvider {
         explicitParameters: List<SirParameter>,
         returnType: SirType,
         kotlinFqName: FqName,
+        kotlinOptIns: List<ClassId>,
         selfParameter: SirParameter?,
+        contextParameters: List<SirParameter>,
         extensionReceiverParameter: SirParameter?,
         errorParameter: SirParameter?,
         isAsync: Boolean,
@@ -429,6 +449,7 @@ public interface SirBridgeProvider {
 
     public fun generateTypeBridge(
         kotlinFqName: FqName?,
+        kotlinOptIns: List<ClassId>,
         swiftFqName: String,
         swiftSymbolName: String,
     ): SirTypeBindingBridge?
@@ -440,7 +461,9 @@ public fun generateFunctionBridge(
     explicitParameters: List<SirParameter>,
     returnType: SirType,
     kotlinFqName: FqName,
+    kotlinOptIns: List<ClassId>,
     selfParameter: SirParameter?,
+    contextParameters: List<SirParameter>,
     extensionReceiverParameter: SirParameter?,
     errorParameter: SirParameter?,
     isAsync: Boolean,
@@ -450,7 +473,9 @@ public fun generateFunctionBridge(
         explicitParameters,
         returnType,
         kotlinFqName,
+        kotlinOptIns,
         selfParameter,
+        contextParameters,
         extensionReceiverParameter,
         errorParameter,
         isAsync,
@@ -473,6 +498,8 @@ public interface SirTypeNamer {
     }
 
     public fun swiftFqName(type: SirType): String
+
+    context(session: SirSession)
     public fun kotlinFqName(sirType: SirType, nameType: KotlinNameType): String
     public fun kotlinPrimitiveFqNameIfAny(sirType: SirType): String?
 }

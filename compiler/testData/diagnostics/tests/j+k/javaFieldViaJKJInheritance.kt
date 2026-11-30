@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-76426
-// FIR_IDENTICAL
 // FILE: MyClass.java
 public class MyClass {
     int myField = 1000;

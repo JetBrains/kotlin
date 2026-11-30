@@ -1,2 +1,8 @@
-KtNameReferenceExpression(134,141): 'MyAlias'
-  null
+KtNameReferenceExpression(105,112): 'MyAlias'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      test/MyAlias
+    ]

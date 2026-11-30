@@ -1,5 +1,5 @@
-KtCallExpression(105,111): 'peek()'
-  KaSymbolResolutionSuccess:
+KtCallExpression(90,96): 'peek()'
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /F.peek(<dispatch receiver>: F): F
     ]

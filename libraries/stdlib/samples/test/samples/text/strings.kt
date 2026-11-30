@@ -70,6 +70,16 @@ class Strings {
     }
 
     @Sample
+    fun chunkedSequence() {
+        val dnaFragment = "ATTCGCCAAXXX"
+        val knownAcids = setOf("ATT", "CGC", "CAA") // XXX would cause error if processed
+        val codons = dnaFragment.chunkedSequence(3).onEach { check(it in knownAcids) }
+        val firstTwo = codons.take(2).toList()
+
+        assertPrints(firstTwo, "[ATT, CGC]")
+    }
+
+    @Sample
     fun chunkedTransform() {
         val codonTable = mapOf("ATT" to "Isoleucine", "CAA" to "Glutamine", "CGC" to "Arginine", "GGC" to "Glycine")
         val dnaFragment = "ATTCGCGGCCGCCAA"
@@ -91,6 +101,51 @@ class Strings {
     }
 
     @Sample
+    fun groupBy() {
+        val text = "a1B2c3"
+        val byCategory = text.groupBy { if (it.isDigit()) "digits" else "letters" }
+
+        assertPrints(byCategory, "{letters=[a, B, c], digits=[1, 2, 3]}")
+    }
+
+    @Sample
+    fun groupByTo() {
+        val text = "a1B2c3"
+        val destination = mutableMapOf("letters" to mutableListOf('x'))
+        val result = text.groupByTo(destination) { if (it.isDigit()) "digits" else "letters" }
+
+        // Characters are appended to existing groups, and new groups are added as needed.
+        assertPrints(destination, "{letters=[x, a, B, c], digits=[1, 2, 3]}")
+        assertSame(destination, result)
+    }
+
+    @Sample
+    fun groupByKeysAndValues() {
+        val text = "a1B2c3"
+        val uppercaseByCategory = text.groupBy(
+            keySelector = { if (it.isDigit()) "digits" else "letters" },
+            valueTransform = { it.uppercase() }
+        )
+
+        assertPrints(uppercaseByCategory, "{letters=[A, B, C], digits=[1, 2, 3]}")
+    }
+
+    @Sample
+    fun groupByToWithValueTransform() {
+        val text = "a1B2c3"
+        val destination = mutableMapOf("letters" to mutableListOf("X"))
+        val result = text.groupByTo(
+            destination,
+            keySelector = { if (it.isDigit()) "digits" else "letters" },
+            valueTransform = { it.uppercase() }
+        )
+
+        // The destination contains the transformed strings rather than the original characters.
+        assertPrints(destination, "{letters=[X, A, B, C], digits=[1, 2, 3]}")
+        assertSame(destination, result)
+    }
+
+    @Sample
     fun elementAt() {
         val string = "kotlin"
         assertPrints(string.elementAt(0), "k")
@@ -103,6 +158,38 @@ class Strings {
     }
 
     @Sample
+    fun elementAtOrElse() {
+        val phone = "+263783"
+
+        // in-bounds indices return the character at that position
+        assertPrints(phone.elementAtOrElse(0) { 'X' }, "+")
+        assertPrints(phone.elementAtOrElse(phone.lastIndex) { 'X' }, "3")
+
+        // an out-of-bounds index evaluates the fallback lambda
+        assertPrints(phone.elementAtOrElse(-1) { if (it < 0) '<' else '>' }, "<")
+        assertPrints(phone.elementAtOrElse(8) { if (it < 0) '<' else '>' }, ">")
+
+        // empty string always evaluates the fallback lambda
+        assertPrints("".elementAtOrElse(0) { 'X' }, "X")
+    }
+
+    @Sample
+    fun elementAtOrNull() {
+        val lion = "Lion"
+
+        // safe access returns char at the given index
+        assertPrints(lion.elementAtOrNull(0), "L")
+        assertPrints(lion.elementAtOrNull(lion.lastIndex), "n")
+
+        // index out of bounds returns null
+        assertPrints(lion.elementAtOrNull(-1), "null")
+        assertPrints(lion.elementAtOrNull(20), "null")
+
+        // empty string always returns null
+        assertPrints("".elementAtOrNull(0), "null")
+    }
+
+    @Sample
     fun filter() {
         val text = "a1b2c3d4e5"
 
@@ -112,12 +199,42 @@ class Strings {
     }
 
     @Sample
+    fun filterTo() {
+        val text = "a1b2c3"
+        val destination = StringBuilder()
+
+        text.filterTo(destination) { it.isDigit() }
+
+        assertPrints(destination, "123")
+    }
+
+    @Sample
     fun filterNot() {
         val text = "a1b2c3d4e5"
 
         val textWithoutDigits = text.filterNot { it.isDigit() }
 
         assertPrints(textWithoutDigits, "abcde")
+    }
+
+    @Sample
+    fun filterNotTo() {
+        val text = "a1b2c3"
+        val destination = StringBuilder()
+
+        text.filterNotTo(destination) { it.isDigit() }
+
+        assertPrints(destination, "abc")
+    }
+
+    @Sample
+    fun find() {
+        val text = "a1b2c3d4e5"
+
+        assertPrints(text.find { it.isLetter() }, "a")
+        assertPrints(text.find { it.isDigit() }, "1")
+        assertPrints(text.find { it.isUpperCase() }, "null")
+        assertPrints("".find { it.isLowerCase() }, "null")
     }
 
     @Sample
@@ -426,6 +543,25 @@ class Strings {
     }
 
     @Sample
+    fun flatMap() {
+        val text = "ab"
+
+        val fragments = text.flatMap { char -> listOf("$char", "$char$char") }
+
+        assertPrints(fragments, "[a, aa, b, bb]")
+    }
+
+    @Sample
+    fun flatMapTo() {
+        val text = "ab"
+        val destination = mutableListOf<String>()
+
+        text.flatMapTo(destination) { char -> listOf("$char", "$char$char") }
+
+        assertPrints(destination, "[a, aa, b, bb]")
+    }
+
+    @Sample
     fun allWithPredicate() {
         val string = "Kotlin"
         // All characters are letters
@@ -537,6 +673,36 @@ class Strings {
         assertFalse(string in "Kotlin")
     }
 
+    @Sample
+    fun containsChar() {
+        val text = "kotlin"
+
+        // The string contains lowercase 'k'
+        assertTrue('k' in text)
+
+        // The string does not contain uppercase 'K' (case-sensitive check)
+        assertFalse('K' in text)
+
+        // However, it will be located if the case is ignored
+        assertTrue(text.contains('K', ignoreCase = true))
+
+        // The string does not contain 'z'
+        assertFalse('z' in text)
+    }
+
+    @Sample
+    fun first() {
+        val string = "Kotlin 1.4.0"
+        assertPrints(string.first(), "K")
+        assertPrints(string.first { it.isDigit() }, "1")
+        assertPrints(string.firstOrNull { it > 'z' }, "null")
+        assertFailsWith<NoSuchElementException> { string.first { it > 'z' } }
+
+        val emptyString = ""
+        assertPrints(emptyString.firstOrNull(), "null")
+        assertFailsWith<NoSuchElementException> { emptyString.first() }
+    }
+    
     @Sample
     fun last() {
         val string = "Kotlin 1.4.0"
@@ -964,6 +1130,15 @@ class Strings {
     }
 
     @Sample
+    fun nullableStringPlus() {
+        // null is not a string, but plus concatenates its string representation with the "Hello" string
+        assertPrints(null + "Hello", "nullHello")
+        assertPrints(null + null, "nullnull")
+        // list is converted to a String first and then concatenated with the "Numbers: " string
+        assertPrints("Numbers: " + listOf(1, 2, 3), "Numbers: [1, 2, 3]")
+    }
+
+    @Sample
     fun replaceRange() {
         val text = "Hello, world!"
 
@@ -989,4 +1164,97 @@ class Strings {
         // For ranges, the end is inclusive, so it has to be lower than the length of a char sequence
         assertFails { text.replaceRange(7..text.length, replacement = "Kotlin") }
     }
+
+    @Sample
+    fun removeSurroundingPrefixSuffixString() {
+        val textString = "[content]"
+        assertPrints(textString.removeSurrounding("[", "]"), "content")
+        // Does not start with prefix
+        assertPrints("content]".removeSurrounding("[", "]"), "content]")
+        // Does not end with suffix
+        assertPrints("[content".removeSurrounding("[", "]"), "[content")
+        // Does not start or end with prefix/suffix
+        assertPrints("content".removeSurrounding("[", "]"), "content")
+        // Empty content
+        assertPrints("[]".removeSurrounding("[", "]"), "")
+        // Different delimiters
+        assertPrints("<content>".removeSurrounding("[", "]"), "<content>")
+    }
+
+    @Sample
+    fun removeSurroundingPrefixSuffixCharSequence() {
+        val textCharSequence: CharSequence = StringBuilder("[content]")
+        assertPrints(textCharSequence.removeSurrounding("[", "]"), "content")
+        // Does not start with prefix
+        assertPrints(StringBuilder("content]").removeSurrounding("[", "]"), "content]")
+        // Does not end with suffix
+        assertPrints(StringBuilder("[content").removeSurrounding("[", "]"), "[content")
+        // Does not start or end with prefix/suffix
+        assertPrints(StringBuilder("content").removeSurrounding("[", "]"), "content")
+        // Empty content
+        assertPrints(StringBuilder("[]").removeSurrounding("[", "]"), "")
+        // Different delimiters
+        assertPrints(StringBuilder("<content>").removeSurrounding("[", "]"), "<content>")
+    }
+
+    @Sample
+    fun removeSurroundingDelimiterString() {
+        val textString = "***content***"
+        assertPrints(textString.removeSurrounding("***"), "content")
+        // Does not end with delimiter
+        assertPrints("##content".removeSurrounding("##"), "##content")
+        // Does not start with delimiter
+        assertPrints("content##".removeSurrounding("##"), "content##")
+        // No delimiters
+        assertPrints("content".removeSurrounding("##"), "content")
+        // Empty content
+        assertPrints("****".removeSurrounding("**"), "")
+        // Delimiter is single char, removes only one pair
+        assertPrints("!!!content!!!".removeSurrounding("!"), "!!content!!")
+    }
+
+    @Sample
+    fun removeSurroundingDelimiterCharSequence() {
+        val textCharSequence: CharSequence = StringBuilder("***content***")
+        assertPrints(textCharSequence.removeSurrounding("***"), "content")
+        // Does not end with delimiter
+        assertPrints(StringBuilder("##content").removeSurrounding("##"), "##content")
+        // Does not start with delimiter
+        assertPrints(StringBuilder("content##").removeSurrounding("##"), "content##")
+        // No delimiters
+        assertPrints(StringBuilder("content").removeSurrounding("##"), "content")
+        // Empty content
+        assertPrints(StringBuilder("****").removeSurrounding("**"), "")
+        // Delimiter is single char, removes only one pair
+        assertPrints(StringBuilder("!!!content!!!").removeSurrounding("!"), "!!content!!")
+    }
+
+    @Sample
+    fun indexOfFirst() {
+        val string = "Kotlin knowledge"
+
+        assertPrints(string.indexOfFirst { it == 'K' }, "0")
+        assertPrints(string.indexOfFirst { it == 'k' }, "7")
+        assertPrints(string.indexOfFirst { it == 'n' }, "5")
+        assertPrints(string.indexOfFirst { it == ' ' }, "6")
+        assertPrints(string.indexOfFirst { it == 'z' }, "-1")
+
+        val emptyString = "";
+        assertPrints(emptyString.indexOfFirst { it == 'z' }, "-1")
+    }
+
+    @Sample
+    fun indexOfLast() {
+        val string = "Kotlin knowledge"
+
+        assertPrints(string.indexOfLast { it == 'K' }, "0")
+        assertPrints(string.indexOfLast { it == 'k' }, "7")
+        assertPrints(string.indexOfLast { it == 'n' }, "8")
+        assertPrints(string.indexOfLast { it == ' ' }, "6")
+        assertPrints(string.indexOfLast { it == 'z' }, "-1")
+
+        val emptyString = "";
+        assertPrints(emptyString.indexOfLast { it == 'z' }, "-1")
+    }
+
 }

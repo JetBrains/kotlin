@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 enum class E(val x: Int, val y: Int) {
     A(1, 2),
     B(1),

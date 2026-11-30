@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-56520 (case 7, enum entry vs companion member, one companion in scope)
 // FIR_DUMP
 
@@ -34,7 +34,7 @@ import some.*
 import some2.*
 import some3.*
 
-fun test() = <!UNRESOLVED_REFERENCE!>Some<!>.<!DEBUG_INFO_MISSING_UNRESOLVED!>foo<!>
+fun test() = Some.foo
 
 /* GENERATED_FIR_TAGS: companionObject, enumDeclaration, enumEntry, functionDeclaration, objectDeclaration,
 propertyDeclaration, stringLiteral */

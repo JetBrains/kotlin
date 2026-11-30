@@ -1,4 +1,4 @@
-// IGNORE_BACKEND_K2_MULTI_MODULE: JS_IR
+// IGNORE_BACKEND_MULTI_MODULE: JS_IR
 // ^^^ KT-80626: Wrong source file for debuginfo in splitted stepping tests
 // This is same as kotlin/compiler/testData/codegen/boxInline/smap/smap.kt
 // FILE: test.kt
@@ -42,7 +42,7 @@ inline fun html(init: () -> Unit) {
     return init(init)
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:20 box
 // test.kt:8 box
 // test.kt:10 box
@@ -87,7 +87,7 @@ inline fun html(init: () -> Unit) {
 // test.kt:22 box
 // test.kt:23 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:8 box
 // 1.kt:34 box
 // test.kt:12 box
@@ -95,7 +95,7 @@ inline fun html(init: () -> Unit) {
 // test.kt:16 box
 // test.kt:22 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:20 $box (19)
 // test.kt:8 $box (14)
 // test.kt:10 $box (4)

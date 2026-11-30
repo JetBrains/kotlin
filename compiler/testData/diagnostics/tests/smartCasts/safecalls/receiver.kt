@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun foo(x: String): String? = x
 
 fun calc(x: String?): Int {
     // Smart cast because of x!! in receiver
-    foo(x!!)?.subSequence(0, <!DEBUG_INFO_SMARTCAST!>x<!>.length)
+    foo(x!!)?.subSequence(0, x.length)
     // Smart cast because of x!! in receiver
-    return <!DEBUG_INFO_SMARTCAST!>x<!>.length
+    return x.length
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, functionDeclaration, integerLiteral, nullableType, safeCall, smartcast */

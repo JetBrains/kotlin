@@ -1,0 +1,7 @@
+/companionBlocksAndExtensions.kt:19:5: error: Unresolved reference 'assign' on receiver of type 'StringProperty'.
+
+/companionBlocksAndExtensions.kt:19:16: error: No applicable 'assign' function found for '=' overload.
+
+/companionBlocksAndExtensions.kt:20:5: error: Unresolved reference 'assign' on receiver of type 'StringProperty'.
+
+/companionBlocksAndExtensions.kt:20:16: error: No applicable 'assign' function found for '=' overload.

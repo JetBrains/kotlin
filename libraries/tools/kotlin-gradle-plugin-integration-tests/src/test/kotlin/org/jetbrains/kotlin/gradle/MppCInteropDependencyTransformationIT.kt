@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.gradle.util.reportSourceSetCommonizerDependencies
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -37,6 +38,7 @@ import kotlin.test.assertTrue
  */
 @DisplayName("CInterop dependency transformation")
 @NativeGradlePluginTests
+@MustRunOnChangesInGradle
 class MppCInteropDependencyTransformationIT : KGPBaseTest() {
 
     private val projectDependencyMode = "-PdependencyMode=project"
@@ -80,6 +82,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
 
     private val cinteropProjectName = "cinterop-MetadataDependencyTransformation"
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation")
     @DisplayName("Compile project with project mode")
     @GradleTest
     fun compileDependencyModeProject(
@@ -96,6 +99,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation")
     @DisplayName("Compile project with repository mode")
     @GradleTest
     fun compileDependencyModeRepository(
@@ -160,6 +164,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation")
     @DisplayName("Source set dependency in project mode")
     @GradleTest
     fun sourceSetDependencyProjectMode(gradleVersion: GradleVersion) {
@@ -190,6 +195,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation")
     @DisplayName("Source set dependency in repository mode")
     @GradleTest
     fun sourceSetDependencyRepositoryMode(
@@ -237,7 +243,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
                         KonanTarget.IOS_ARM64,
                         KonanTarget.IOS_SIMULATOR_ARM64,
                         KonanTarget.IOS_X64,
-                        KonanTarget.MACOS_X64,
+                        KonanTarget.MACOS_ARM64,
                         KonanTarget.MINGW_X64
                     )
                 )
@@ -254,7 +260,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
                             KonanTarget.IOS_ARM64,
                             KonanTarget.IOS_SIMULATOR_ARM64,
                             KonanTarget.IOS_X64,
-                            KonanTarget.MACOS_X64
+                            KonanTarget.MACOS_ARM64
                         )
                     )
             }
@@ -267,7 +273,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
                             KonanTarget.IOS_ARM64,
                             KonanTarget.IOS_X64,
                             KonanTarget.IOS_SIMULATOR_ARM64,
-                            KonanTarget.MACOS_X64
+                            KonanTarget.MACOS_ARM64
                         )
                     )
             }
@@ -309,7 +315,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
                         KonanTarget.IOS_ARM64,
                         KonanTarget.IOS_X64,
                         KonanTarget.IOS_SIMULATOR_ARM64,
-                        KonanTarget.MACOS_X64,
+                        KonanTarget.MACOS_ARM64,
                         KonanTarget.MINGW_X64
                     )
                 )
@@ -326,7 +332,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
                             KonanTarget.IOS_ARM64,
                             KonanTarget.IOS_X64,
                             KonanTarget.IOS_SIMULATOR_ARM64,
-                            KonanTarget.MACOS_X64,
+                            KonanTarget.MACOS_ARM64,
                         )
                     )
             }
@@ -345,6 +351,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation")
     @DisplayName("UP-TO-DATE transformations for P3 subproject")
     @GradleTest
     fun transformationsUpToDateOnP3(
@@ -390,7 +397,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
 
             // Replace dependency to :p2 with coordinates directly
             p3BuildGradleKts.writeText(
-                p3BuildGradleKtsContent.replace("""project(":p2")""", """"kotlin-multiplatform-projects:p1:1.0.0-SNAPSHOT"""")
+                p3BuildGradleKtsContent.replace("""project(":p2")""", """"kotlin-multiplatform-projects:p1:1.0.0"""")
             )
             build(":p3:transformNativeMainCInteropDependenciesMetadata", repositoryDependencyMode) {
                 /* Same binaries to transform; but project(":p2") is excluded from Task Inputs now */
@@ -399,6 +406,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation")
     @DisplayName("UP-TO-DATE transformations on adding/removing targets in repositories mode")
     @GradleTest
     fun upToDateTransformationsAddingRemovingTargetRepositoriesMode(
@@ -416,6 +424,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation")
     @DisplayName("UP-TO-DATE transformations on adding/removing targets in project mode")
     @GradleTest
     fun upToDateTransformationsAddingRemovingTargetProjectMode(gradleVersion: GradleVersion) {
@@ -440,6 +449,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
 
     private val cinteropProjectNameForKt50952 = "cinterop-MetadataDependencyTransformation-kt-50952"
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation-kt-50952")
     @DisplayName("KT-50952: UP-TO-DATE on changing consumer targets in repository mode")
     @GradleTest
     fun kt50952UpToDateChangingConsumerTargetsRepositoryMode(
@@ -456,6 +466,7 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("cinterop-MetadataDependencyTransformation-kt-50952")
     @DisplayName("KT-50952: UP-TO-DATE on changing consumer targets in project mode")
     @GradleTest
     fun kt50952UpToDateChangingConsumerTargetsProjectMode(gradleVersion: GradleVersion) {
@@ -510,7 +521,10 @@ class MppCInteropDependencyTransformationIT : KGPBaseTest() {
         // configuration cache may hide the problem,
         // especially from Gradle 8.0 as it started to serialize the state even before the first execution
         // so disabling it in this test is mandatory
-        val buildOptions = defaultBuildOptions.copy(configurationCache = ConfigurationCacheValue.DISABLED)
+        val buildOptions = defaultBuildOptions.copy(
+            configurationCache = ConfigurationCacheValue.DISABLED,
+            isolatedProjects = BuildOptions.IsolatedProjectsMode.DISABLED,
+        )
         project("kt-71328", gradleVersion, buildOptions = buildOptions) {
             val projectsToApply = listOf(this, subProject("lib"))
             for (testProject in projectsToApply) {

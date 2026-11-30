@@ -1,16 +1,18 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("generated-sources")
+    id("java-test-fixtures")
 }
 
 dependencies {
-    api(project(":core:descriptors"))
-    api(project(":core:deserialization"))
+    implementation(project(":core:descriptors"))
     api(project(":compiler:frontend.common"))
     implementation(project(":compiler:util"))
-    implementation(project(":compiler:config"))
+    testFixturesImplementation(project(":core:descriptors"))
 
     if (kotlinBuildProperties.isInIdeaSync.get()) {
         compileOnly(project("tree-generator")) // Provided, so that IDEA can recognize references to this module in KDoc.
@@ -24,7 +26,9 @@ optInToUnsafeDuringIrConstructionAPI()
 sourceSets {
     "main" { projectDefault() }
     "test" {}
+    "testFixtures" { projectDefault() }
 }
+
 
 tasks.withType<KotlinJvmCompile> {
     compilerOptions.freeCompilerArgs.add("-Xconsistent-data-class-copy-visibility")
@@ -35,4 +39,3 @@ generatedSourcesTask(
     generatorProject = ":compiler:ir.tree:tree-generator",
     generatorMainClass = "org.jetbrains.kotlin.ir.generator.MainKt",
 )
-

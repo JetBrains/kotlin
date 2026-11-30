@@ -16,11 +16,10 @@ import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
 import org.jetbrains.kotlin.fir.expressions.impl.FirResolvedArgumentList
 import org.jetbrains.kotlin.fir.expressions.impl.toAnnotationArgumentMapping
-import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedNameError
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.declarations.isArrayOfOrArrayDotOfCall
 import org.jetbrains.kotlin.fir.resolve.scope
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
-import org.jetbrains.kotlin.fir.resolve.transformers.body.resolve.FirArrayOfCallTransformer.Companion.isArrayOfCall
 import org.jetbrains.kotlin.fir.scopes.CallableCopyTypeCalculator
 import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -30,8 +29,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitor
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -103,15 +100,7 @@ private fun FirElement.toConstantValueImpl(): ConstantValue<*>? {
         is FirGetClassCall -> create(this.argument.resolvedType, c.session)
         is FirEnumEntryDeserializedAccessExpression -> EnumValue(this.enumClassId, this.enumEntryName)
         is FirCollectionLiteral -> ArrayValue(this.argumentList.arguments.mapNotNull { it.toConstantValueImpl() })
-        is FirVarargArgumentsExpression -> {
-            val arguments = this.arguments.let {
-                // Named, spread or array literal arguments for vararg parameters have the form Vararg(Named/Spread?(ArrayLiteral(..))).
-                // We need to extract the ArrayLiteral, otherwise we will get two nested ArrayValue as a result.
-                (it.singleOrNull()?.unwrapArgument() as? FirCollectionLiteral)?.arguments ?: it
-            }
-
-            ArrayValue(arguments.mapNotNull { it.toConstantValueImpl() })
-        }
+        is FirVarargArgumentsExpression -> ArrayValue(arguments.mapNotNull { it.toConstantValueImpl() })
         else -> null
     }
 }
@@ -119,7 +108,7 @@ private fun FirElement.toConstantValueImpl(): ConstantValue<*>? {
 context(c: SessionAndScopeSessionHolder)
 private fun FirAnnotation.evaluateToAnnotationValue(): AnnotationValue {
     val result = buildMap {
-        for ((name, value) in argumentMapping.mapping) {
+        for ([name, value] in argumentMapping.mapping) {
             val constValue = value.toConstantValueImpl() ?: continue
             put(name, constValue)
         }
@@ -145,7 +134,7 @@ private fun FirAnnotation.toAnnotationValue(mapping: Map<Name, ConstantValue<*>>
 }
 
 // For serialization, the compiler should insert an empty array in the place where an array was expected, but wasn't provided
-fun Map<Name, ConstantValue<*>>.fillEmptyArray(
+private fun Map<Name, ConstantValue<*>>.fillEmptyArray(
     annotationConstructorSymbol: FirConstructorSymbol?,
     session: FirSession
 ): Map<Name, ConstantValue<*>> {
@@ -229,7 +218,7 @@ private object FirToConstantValueChecker : FirDefaultVisitor<Boolean, FirSession
     }
 
     override fun visitFunctionCall(functionCall: FirFunctionCall, data: FirSession): Boolean {
-        if (functionCall.isArrayOfCall(data)) return functionCall.arguments.all { it.accept(this, data) }
+        if (functionCall.isArrayOfOrArrayDotOfCall()) return functionCall.arguments.all { it.accept(this, data) }
         return visitQualifiedAccessExpression(functionCall, data)
     }
 

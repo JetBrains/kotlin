@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-50453
 // CHECK_TYPE_WITH_EXACT
 
 fun test() {
     val buildee = build {
         setTypeVariable(TargetType())
-        consume(<!TYPE_MISMATCH("DifferentType; TargetType"), TYPE_MISMATCH("DifferentType; TargetType")!>getTypeVariable()<!>)
+        consume(getTypeVariable())
     }
     // exact type equality check — turns unexpected compile-time behavior into red code
     // considered to be non-user-reproducible code for the purposes of these tests

@@ -1,8 +1,7 @@
 // TARGET_BACKEND: JVM
 // DUMP_EXTERNAL_CLASS: JavaEnum
-
-// Minor bug: some parameter types' flexibility mismatch
-// KOTLIN_REFLECT_DUMP_MISMATCH
+// DUMP_IR_DIFFERENCE: JKLIB
+// ^ JKlib tests compile against JDK 17 instead of the mock JDK.
 
 // FILE: test.kt
 fun foo() {

@@ -1,20 +1,18 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.*
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.asKaSymbolModality
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.toKtClassKind
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
-import org.jetbrains.kotlin.descriptors.Visibility
+import org.jetbrains.kotlin.fir.declarations.isInlineClass
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -46,7 +44,7 @@ internal class KaFirNamedClassSymbol private constructor(
 
     constructor(declaration: KtClassOrObject, session: KaFirSession) : this(
         backingPsi = declaration,
-        lazyFirSymbol = lazyFirSymbol(declaration, session),
+        lazyFirSymbol = lazyFirSymbol(declaration, analysisSession = session),
         analysisSession = session,
     )
 
@@ -56,16 +54,14 @@ internal class KaFirNamedClassSymbol private constructor(
         analysisSession = session,
     )
 
-    override val psi: PsiElement? get() = withValidityAssertion { backingPsi ?: findPsi() }
-
     override val name: Name
-        get() = withValidityAssertion { backingPsi?.nameAsSafeName ?: firSymbol.name }
+        get() = entryPointImplementation { backingPsi?.nameAsSafeName ?: firSymbol.name }
 
     override val superTypes: List<KaType>
-        get() = withValidityAssertion { createSuperTypes() }
+        get() = entryPointImplementation { createSuperTypes() }
 
     override val classId: ClassId?
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi != null) {
                 backingPsi.getClassId()
             } else {
@@ -74,77 +70,87 @@ internal class KaFirNamedClassSymbol private constructor(
         }
 
     override val modality: KaSymbolModality
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.kaSymbolModality ?: firSymbol.modality.asKaSymbolModality
         }
 
-    override val compilerVisibility: Visibility
-        get() = withValidityAssertion { backingPsi?.visibility ?: firSymbol.visibility }
+    override val visibility: KaSymbolVisibility
+        get() = entryPointImplementation { (backingPsi?.visibility ?: firSymbol.visibility).asKaSymbolVisibility }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             psiOrSymbolAnnotationList()
         }
 
     override val isInner: Boolean
-        get() = withValidityAssertion { backingPsi?.hasModifier(KtTokens.INNER_KEYWORD) ?: firSymbol.isInner }
+        get() = entryPointImplementation { backingPsi?.hasModifier(KtTokens.INNER_KEYWORD) ?: firSymbol.isInner }
 
     override val isData: Boolean
-        get() = withValidityAssertion { backingPsi?.hasModifier(KtTokens.DATA_KEYWORD) ?: firSymbol.isData }
+        get() = entryPointImplementation { backingPsi?.hasModifier(KtTokens.DATA_KEYWORD) ?: firSymbol.isData }
 
     override val isInline: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
+            when {
+                backingPsi == null -> firSymbol.isInlineClass
+                backingPsi.hasModifier(KtTokens.INLINE_KEYWORD) -> true
+                backingPsi.hasModifier(KtTokens.VALUE_KEYWORD) -> firSymbol.isInlineClass
+                else -> false
+            }
+        }
+
+    override val isValue: Boolean
+        get() = entryPointImplementation {
             if (backingPsi != null) {
                 backingPsi.hasModifier(KtTokens.VALUE_KEYWORD) || backingPsi.hasModifier(KtTokens.INLINE_KEYWORD)
             } else {
-                firSymbol.isInlineOrValue
+                firSymbol.isValue
             }
         }
 
     override val isExternal: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.isExternalDeclaration ?: firSymbol.isEffectivelyExternal(analysisSession.firSession)
         }
 
     override val isActual: Boolean
-        get() = withValidityAssertion { backingPsi?.isActualDeclaration() ?: firSymbol.isActual }
+        get() = entryPointImplementation { backingPsi?.isActualDeclaration() ?: firSymbol.isActual }
 
     override val isExpect: Boolean
-        get() = withValidityAssertion { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
+        get() = entryPointImplementation { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
 
     override val contextReceivers: List<KaContextReceiver>
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi != null && backingPsi.modifierList?.contextParameterList == null)
                 emptyList()
             else
-                firSymbol.createContextReceivers(builder)
+                firSymbol.createContextReceivers()
         }
 
     override val companionObject: KaNamedClassSymbol?
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi != null) {
                 backingPsi.companionObjects.firstOrNull()?.let {
                     return KaFirNamedClassSymbol(it, analysisSession)
                 }
 
                 // No compiler plugin – no new companion object possibility
-                if (!analysisSession.hasDeclarationGeneratorCompilerPlugin(backingPsi)) {
+                if (!hasDeclarationGeneratorCompilerPlugin(backingPsi, analysisSession = analysisSession)) {
                     return null
                 }
             }
 
             firSymbol.resolvedCompanionObjectSymbol?.let {
-                builder.classifierBuilder.buildNamedClassSymbol(it)
+                firSymbolBuilder.classifierBuilder.buildNamedClassSymbol(it)
             }
         }
 
     override val typeParameters: List<KaTypeParameterSymbol>
-        get() = withValidityAssertion {
-            createKaTypeParameters() ?: firSymbol.createRegularKtTypeParameters(builder)
+        get() = entryPointImplementation {
+            createKaTypeParameters() ?: firSymbol.createRegularKtTypeParameters()
         }
 
     override val classKind: KaClassKind
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             when (backingPsi) {
                 null -> firSymbol.classKind.toKtClassKind(isCompanionObject = firSymbol.isCompanion)
                 is KtObjectDeclaration -> if (backingPsi.isCompanion()) KaClassKind.COMPANION_OBJECT else KaClassKind.OBJECT
@@ -160,5 +166,5 @@ internal class KaFirNamedClassSymbol private constructor(
         }
 
     override val location: KaSymbolLocation
-        get() = withValidityAssertion { backingPsi?.location ?: getSymbolKind() }
+        get() = entryPointImplementation { backingPsi?.location ?: getSymbolKind() }
 }

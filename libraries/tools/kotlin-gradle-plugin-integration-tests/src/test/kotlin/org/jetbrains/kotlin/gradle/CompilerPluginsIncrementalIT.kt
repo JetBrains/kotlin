@@ -5,18 +5,21 @@
 
 package org.jetbrains.kotlin.gradle
 
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.util.runProcess
-import org.junit.jupiter.api.Disabled
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInCompilerPlugins
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.DisabledOnOs
 import org.junit.jupiter.api.condition.OS
-import java.nio.file.Path
 
 @DisplayName("Compiler plugin incremental compilation")
 @OtherGradlePluginTests
-abstract class CompilerPluginsIncrementalIT : KGPBaseTest() {
+@MustRunOnChangesInGradle
+@MustRunOnChangesInCompilerPlugins
+class CompilerPluginsIncrementalIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy(
             incremental = true
@@ -25,8 +28,9 @@ abstract class CompilerPluginsIncrementalIT : KGPBaseTest() {
     @DisabledOnOs(OS.WINDOWS, disabledReason = "Kotlin compiler holds an open file descriptor to plugin jar file")
     @DisplayName("KT-38570: After changing compiler plugin code, next incremental build picks it up")
     @GradleTest
-    open fun afterChangeInPluginBuildDoesIncrementalProcessing(gradleVersion: GradleVersion) {
-        project("incrementalChangeInPlugin".prefix, gradleVersion) {
+    @TestMetadata("compilerPlugins/incrementalChangeInPlugin")
+    fun afterChangeInPluginBuildDoesIncrementalProcessing(gradleVersion: GradleVersion) {
+        project("compilerPlugins/incrementalChangeInPlugin", gradleVersion) {
             val classesDirectory = subProject("library").kotlinClassesDir("main")
             build("assemble") {
                 assertClassDeclarationsContain(
@@ -59,13 +63,69 @@ abstract class CompilerPluginsIncrementalIT : KGPBaseTest() {
         }
     }
 
-    private val String.prefix get() = "compilerPlugins/$this"
-}
-
-class CompilerPluginsK1IncrementalIT : CompilerPluginsIncrementalIT() {
-    override val defaultBuildOptions = super.defaultBuildOptions.copyEnsuringK1()
-}
-
-class CompilerPluginsK2IncrementalIT : CompilerPluginsIncrementalIT() {
-    override val defaultBuildOptions = super.defaultBuildOptions.copyEnsuringK2()
+    @DisabledOnOs(OS.WINDOWS, disabledReason = "Kotlin compiler holds an open file descriptor to plugin jar file")
+    @DisplayName("KT-53644: Changes to lombok annotation parameters should be detected and used in incremental compilation")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED) // Gradle version is irrelevant
+    fun testLombokAnnotationParameterChange(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("jvm")
+                kotlin("plugin.lombok")
+                id("io.freefair.lombok")
+            }
+            javaSourcesDir().source("City.java") {
+                """
+                |import lombok.Builder;
+                |import lombok.Getter;
+                |import lombok.Singular;
+                |import lombok.ToString;
+                |
+                |import java.util.SortedMap;
+                |
+                |@Builder
+                |@Getter
+                |@ToString
+                |public class City {
+                |   @Singular("record")
+                |   private SortedMap<String, Integer> manual;
+                |}    
+                """.trimMargin()
+            }
+            kotlinSourcesDir().source("main.kt") {
+                """
+                |fun test() {
+                |   val a = City.builder().record("Fontanka", 76).build()
+                |}
+                """.trimMargin()
+            }
+            build("compileKotlin")
+            javaSourcesDir().source("City.java") {
+                """
+                |import lombok.Builder;
+                |import lombok.Getter;
+                |import lombok.Singular;
+                |import lombok.ToString;
+                |
+                |import java.util.SortedMap;
+                |
+                |@Builder
+                |@Getter
+                |@ToString
+                |public class City {
+                |   @Singular("re")
+                |   private SortedMap<String, Integer> manual;
+                |}    
+                """.trimMargin()
+            }
+            buildAndFail("compileKotlin") {
+                if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_7)) {
+                    assertOutputContains("main.kt:2:27 Unresolved reference 'record' on receiver of type 'City.CityBuilder'.")
+                } else {
+                    assertOutputContains("Unresolved reference 'record' on receiver of type 'City.CityBuilder'.")
+                    assertOutputContains("Location: .*main.kt".toRegex())
+                }
+            }
+        }
+    }
 }

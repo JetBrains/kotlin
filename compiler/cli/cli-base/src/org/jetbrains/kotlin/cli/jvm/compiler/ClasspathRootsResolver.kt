@@ -20,25 +20,28 @@ import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiJavaModule
-import com.intellij.psi.PsiManager
 import com.intellij.psi.impl.light.LightJavaModule
-import com.intellij.psi.search.GlobalSearchScope
+import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.jvm.modules.javaModuleInfoSourceReader
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.*
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageUtil
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
+import org.jetbrains.kotlin.cli.jvm.modules.ModuleInfoClassSelection
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRootBase
 import org.jetbrains.kotlin.cli.jvm.config.JvmContentRootBase
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
+import org.jetbrains.kotlin.cli.jvm.modules.readJavaModuleInfo
+import org.jetbrains.kotlin.cli.report
+import org.jetbrains.kotlin.cli.reportLog
+import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassIdToJavaClass
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.isValidJavaFqName
-import org.jetbrains.kotlin.resolve.jvm.KotlinCliJavaFileManager
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import org.jetbrains.kotlin.resolve.jvm.modules.KOTLIN_STDLIB_MODULE_NAME
@@ -47,25 +50,33 @@ import java.util.jar.Attributes
 import java.util.jar.Manifest
 import kotlin.LazyThreadSafetyMode.NONE
 
+/**
+ * @param findClassOnClasspath Resolves the annotation classes of a `module-info` anywhere on the classpath, lazily: the
+ *  classpath index is built from the roots computed here, so the lookup fails if it runs while the roots are computed.
+ */
 class ClasspathRootsResolver(
-    private val psiManager: PsiManager,
-    private val messageCollector: MessageCollector?,
+    private val configuration: CompilerConfiguration,
     private val additionalModules: List<String>,
     private val contentRootToVirtualFile: (JvmContentRootBase) -> VirtualFile?,
     private val javaModuleFinder: CliJavaModuleFinder,
     private val requireStdlibModule: Boolean,
     private val outputDirectory: VirtualFile?,
-    private val javaFileManager: KotlinCliJavaFileManager,
+    private val findClassOnClasspath: ClassIdToJavaClass,
     private val jdkRelease: Int?,
     hasKotlinSources: Boolean,
 ) {
     val javaModuleGraph = JavaModuleGraph(javaModuleFinder)
 
-    private val searchScope = GlobalSearchScope.allScope(psiManager.project)
-
     // Only report Java module-related errors if there's at least one Kotlin source file in the module. Otherwise the compiler would only
     // report those errors and not the more important "no source files" error which is handled later, after the roots have been computed.
     private val reportErrors = hasKotlinSources
+
+    private var computingRoots = false
+
+    private val findClassOnClasspathAfterRoots: ClassIdToJavaClass = { classId ->
+        check(!computingRoots) { "The classpath cannot be searched for $classId while its roots are computed" }
+        findClassOnClasspath(classId)
+    }
 
     data class RootsAndModules(val roots: List<JavaRoot>, val modules: List<JavaModule>)
 
@@ -87,7 +98,12 @@ class ClasspathRootsResolver(
             }
         }
 
-        return computeRoots(javaSourceRoots, jvmClasspathRoots, jvmModulePathRoots)
+        computingRoots = true
+        try {
+            return computeRoots(javaSourceRoots, jvmClasspathRoots, jvmModulePathRoots)
+        } finally {
+            computingRoots = false
+        }
     }
 
     private fun computeRoots(
@@ -108,7 +124,7 @@ class ClasspathRootsResolver(
                 result += JavaRoot(root, JavaRoot.RootType.SOURCE, packagePrefix?.let { prefix ->
                     if (isValidJavaFqName(prefix)) FqName(prefix)
                     else null.also {
-                        report(STRONG_WARNING, "Invalid package prefix name is ignored: $prefix")
+                        reportWarning("Invalid package prefix name is ignored: $prefix")
                     }
                 })
             }
@@ -134,13 +150,15 @@ class ClasspathRootsResolver(
             addModularRoots(modules, result)
         } else {
             //TODO: see also `addJvmSdkRoots` usages, some refactoring is required with moving such logic into one place
-            result += JavaRoot(javaModuleFinder.nonModuleRoot.file, JavaRoot.RootType.BINARY_SIG)
+            javaModuleFinder.nonModuleRoot?.let { nonModuleRoot ->
+                result += JavaRoot(nonModuleRoot.file, JavaRoot.RootType.BINARY_SIG, id = nonModuleRoot.id)
+            }
         }
 
         return RootsAndModules(result, modules)
     }
 
-    private fun findSourceModuleInfo(root: VirtualFile): Pair<VirtualFile, PsiJavaModule>? {
+    private fun findSourceModuleInfo(root: VirtualFile): Pair<VirtualFile, JavaModuleInfo>? {
         val moduleInfoFile =
             when {
                 root.isDirectory -> root.findChild(PsiJavaModule.MODULE_INFO_FILE)
@@ -148,32 +166,51 @@ class ClasspathRootsResolver(
                 else -> null
             } ?: return null
 
-        val psiFile = psiManager.findFile(moduleInfoFile) ?: return null
-        val psiJavaModule = psiFile.children.singleOrNull { it is PsiJavaModule } as? PsiJavaModule ?: return null
+        val reader = configuration.javaModuleInfoSourceReader ?: run {
+            // Not gated by `reportErrors`: this is a misconfiguration of the compiler, and silently treating a modular source root as
+            // unnamed would change the accessibility results.
+            report(
+                CliDiagnostics.CLASSPATH_RESOLUTION_ERROR,
+                "Cannot read '${PsiJavaModule.MODULE_INFO_FILE}': no reader is configured. " +
+                        "Set it with 'CompilerConfiguration.putJavaModuleInfoSourceReader' or 'configureJavaModulesContentRoots'",
+                moduleInfoFile
+            )
+            return null
+        }
+        // Read as UTF-8, javac's default and what java-direct uses for all Java sources.
+        val text = try {
+            String(moduleInfoFile.contentsToByteArray(), Charsets.UTF_8)
+        } catch (_: IOException) {
+            return null
+        }
+        val moduleInfo = reader.read(text, findClassOnClasspathAfterRoots) ?: return null
 
-        return moduleInfoFile to psiJavaModule
+        return moduleInfoFile to moduleInfo
     }
 
     private fun modularSourceRoot(root: VirtualFile, hasOutputDirectoryInClasspath: Boolean): JavaModule.Explicit? {
-        val (moduleInfoFile, psiJavaModule) = findSourceModuleInfo(root) ?: return null
+        val [moduleInfoFile, moduleInfo] = findSourceModuleInfo(root) ?: return null
         val sourceRoot = JavaModule.Root(root, isBinary = false)
         val roots =
             if (hasOutputDirectoryInClasspath)
                 listOf(sourceRoot, JavaModule.Root(outputDirectory!!, isBinary = true))
             else listOf(sourceRoot)
-        return JavaModule.Explicit(JavaModuleInfo.create(psiJavaModule), roots, moduleInfoFile)
+        return JavaModule.Explicit(moduleInfo, roots, moduleInfoFile)
     }
 
     private fun modularBinaryRoot(root: VirtualFile): JavaModule? {
         val isJar = root.fileSystem.protocol == StandardFileSystems.JAR_PROTOCOL
         val manifest = lazy(NONE) { readManifestAttributes(root) }
 
-        val moduleInfoFile =
-            root.findChild(PsiJavaModule.MODULE_INFO_CLS_FILE)
-                ?: if (isJar) tryLoadVersionSpecificModuleInfo(root, manifest) else null
+        val moduleInfoFile = ModuleInfoClassSelection.select(
+            rootModuleInfo = root.findChild(PsiJavaModule.MODULE_INFO_CLS_FILE),
+            isJar = isJar,
+            isMultiRelease = { ModuleInfoClassSelection.isMultiReleaseJar(manifest.value) },
+            versionedModuleInfos = { findVersionSpecificModuleInfos(root) },
+        )
 
         if (moduleInfoFile != null) {
-            val moduleInfo = JavaModuleInfo.read(moduleInfoFile, javaFileManager, searchScope) ?: return null
+            val moduleInfo = readJavaModuleInfo(moduleInfoFile, findClassOnClasspathAfterRoots) ?: return null
             return JavaModule.Explicit(moduleInfo, listOf(JavaModule.Root(root, isBinary = true)), moduleInfoFile)
         }
 
@@ -189,7 +226,7 @@ class ClasspathRootsResolver(
             val originalFile = VfsUtilCore.virtualToIoFile(root)
             val moduleName = LightJavaModule.moduleName(originalFile.nameWithoutExtension)
             if (moduleName.isEmpty()) {
-                report(ERROR, "Cannot infer automatic module name for the file", VfsUtilCore.getVirtualFileForJar(root) ?: root)
+                reportError("Cannot infer automatic module name for the file", VfsUtilCore.getVirtualFileForJar(root) ?: root)
                 return null
             }
             return JavaModule.Automatic(moduleName, moduleRoot)
@@ -198,28 +235,19 @@ class ClasspathRootsResolver(
         return null
     }
 
-    private fun tryLoadVersionSpecificModuleInfo(root: VirtualFile, manifest: Lazy<Attributes?>): VirtualFile? {
-        val versionsDir = root.findChild("META-INF")?.findChild("versions") ?: return null
-
-        val isMultiReleaseJar = manifest.value?.getValue(IS_MULTI_RELEASE)?.equals("true", ignoreCase = true)
-        if (isMultiReleaseJar != true) return null
-
-        val versions = versionsDir.children.filter {
-            val version = it.name.toIntOrNull()
-            version != null && version >= 9
-        }.sortedBy { it.name.toInt() }
-        for (version in versions) {
-            val file = version.findChild(PsiJavaModule.MODULE_INFO_CLS_FILE)
-            if (file != null) return file
-        }
-        return null
+    /** The `module-info.class` files under `META-INF/versions/<n>/`, keyed by `<n>` (see [ModuleInfoClassSelection.select]). */
+    private fun findVersionSpecificModuleInfos(root: VirtualFile): Map<String, VirtualFile> {
+        val versionsDir = root.findChild("META-INF")?.findChild("versions") ?: return emptyMap()
+        return versionsDir.children.mapNotNull { versionDir ->
+            versionDir.findChild(PsiJavaModule.MODULE_INFO_CLS_FILE)?.let { versionDir.name to it }
+        }.toMap()
     }
 
     private fun readManifestAttributes(jarRoot: VirtualFile): Attributes? {
         val manifestFile = jarRoot.findChild("META-INF")?.findChild("MANIFEST.MF")
         return try {
             manifestFile?.inputStream?.let(::Manifest)?.mainAttributes
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             null
         }
     }
@@ -230,7 +258,7 @@ class ClasspathRootsResolver(
         val sourceModules = modules.filterIsInstance<JavaModule.Explicit>().filter(JavaModule::isSourceModule)
         if (sourceModules.size > 1) {
             for (module in sourceModules) {
-                report(ERROR, "Too many source module declarations found", module.moduleInfoFile)
+                reportError("Too many source module declarations found", module.moduleInfoFile)
             }
             return
         }
@@ -246,8 +274,8 @@ class ClasspathRootsResolver(
                 val thisFile = module.getRootFile()
                 val existingFile = existing.getRootFile()
                 val atExistingPath = if (existingFile == null) "" else " at: ${existingFile.path}"
-                report(
-                    STRONG_WARNING, "The root is ignored because a module with the same name '${module.name}' " +
+                reportWarning(
+                    "The root is ignored because a module with the same name '${module.name}' " +
                             "has been found earlier on the module path$atExistingPath", thisFile
                 )
             }
@@ -258,7 +286,7 @@ class ClasspathRootsResolver(
         val sourceModule = sourceModules.singleOrNull()
         val addAllModulePathToRoots = "ALL-MODULE-PATH" in additionalModules
         if (addAllModulePathToRoots && sourceModule != null) {
-            report(ERROR, "-Xadd-modules=ALL-MODULE-PATH can only be used when compiling the unnamed module")
+            reportError("-Xadd-modules=ALL-MODULE-PATH can only be used when compiling the unnamed module")
             return
         }
 
@@ -269,7 +297,14 @@ class ClasspathRootsResolver(
         }
 
         val allDependencies = javaModuleGraph.getAllDependencies(rootModules)
-        if (allDependencies.any { moduleName -> javaModuleFinder.findModule(moduleName) is JavaModule.Automatic }) {
+        // Compatibility, see KT-66622: the implicitly added stdlib used to come together with the automatic module
+        // `kotlin.script.runtime`, which (as any automatic module) made all observable automatic modules part of the graph.
+        // The script runtime is not added implicitly anymore, so this behavior is emulated for the implicitly added stdlib.
+        // TODO(KT-66622): remove this compatibility code after the real fix
+        val implicitAutomaticModulesCompatibility = KOTLIN_STDLIB_MODULE_NAME in additionalModules
+        if (implicitAutomaticModulesCompatibility ||
+            allDependencies.any { moduleName -> javaModuleFinder.findModule(moduleName) is JavaModule.Automatic }
+        ) {
             // According to java.lang.module javadoc, if at least one automatic module is added to the module graph,
             // all observable automatic modules should be added.
             // There are no automatic modules in the JDK, so we select all automatic modules out of user modules
@@ -280,20 +315,19 @@ class ClasspathRootsResolver(
             }
         }
 
-        report(LOGGING, "Loading modules: $allDependencies")
+        log("Loading modules: $allDependencies")
 
         for (moduleName in allDependencies) {
             val module = javaModuleFinder.findModule(moduleName)
             if (module == null) {
-                report(ERROR, "Module $moduleName cannot be found in the module graph")
+                reportError("Module $moduleName cannot be found in the module graph")
             } else {
                 result.addAll(module.getJavaModuleRoots())
             }
         }
 
         if (requireStdlibModule && sourceModule != null && !javaModuleGraph.reads(sourceModule.name, KOTLIN_STDLIB_MODULE_NAME)) {
-            report(
-                ERROR,
+            reportError(
                 "The Kotlin standard library is not found in the module graph. " +
                         "Please ensure you have the 'requires $KOTLIN_STDLIB_MODULE_NAME' clause in your module definition",
                 sourceModule.moduleInfoFile
@@ -301,19 +335,25 @@ class ClasspathRootsResolver(
         }
     }
 
-    private fun report(severity: CompilerMessageSeverity, message: String, file: VirtualFile? = null) {
-        if (messageCollector == null) {
-            throw IllegalStateException("${if (file != null) file.path + ":" else ""}$severity: $message (no MessageCollector configured)")
-        }
-        if (severity == ERROR && !reportErrors) return
-        messageCollector.report(
-            severity, message,
-            if (file == null) null else CompilerMessageLocation.create(MessageUtil.virtualFileToPath(file))
-        )
+    private fun reportError(message: String, file: VirtualFile? = null) {
+        if (!reportErrors) return
+        report(CliDiagnostics.CLASSPATH_RESOLUTION_ERROR, message, file)
+    }
+
+    private fun reportWarning(message: String, file: VirtualFile? = null) {
+        report(CliDiagnostics.CLASSPATH_RESOLUTION_WARNING, message, file)
+    }
+
+    private fun report(factory: KtSourcelessDiagnosticFactory, message: String, file: VirtualFile? = null) {
+        val location = file?.let { CompilerMessageLocation.create(MessageUtil.virtualFileToPath(it)) }
+        configuration.report(factory, message, location)
+    }
+
+    private fun log(message: String) {
+        configuration.reportLog(message)
     }
 
     private companion object {
         const val AUTOMATIC_MODULE_NAME = "Automatic-Module-Name"
-        const val IS_MULTI_RELEASE = "Multi-Release"
     }
 }

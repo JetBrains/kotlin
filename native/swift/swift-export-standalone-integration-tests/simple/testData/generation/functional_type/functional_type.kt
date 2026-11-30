@@ -26,18 +26,14 @@ fun consume_block_with_string_id(block: (String) -> String): String = TODO()
 fun consume_block_with_uint_id(block: (UInt) -> UInt): UInt = TODO()
 fun consume_block_with_byte_id(block: (Byte) -> Byte): Byte = TODO()
 fun produce_block_with_byte_byte(): (Byte, Byte, Byte)-> Byte = TODO()
-// todo: crashes konan backend: Internal compiler error: doesn't correspond to any C type: kotlin.Unit
-// at convertBlockPtrToKotlinFunction<(Unit)->Byte>(block)
-// fun consume_block_with_Unit_id(block: (Unit) -> Byte): Byte = TODO()
+fun consume_block_with_Unit_id(block: (Unit) -> Byte): Byte = TODO()
 
 // MODULE: never_type
 // EXPORT_TO_SWIFT
 // FILE: never_type.kt
 
-// todo: support(currently code gen tries to dereference Nothing)
-// fun consume_block_with_never(block: (Nothing) -> Nothing): Nothing = TODO()
-// todo: support(as with functions - we can drop optional nothings from C representation)
-// fun consume_block_with_opt_never(block: (Int, Nothing?) -> Int): Nothing = TODO()
+fun consume_block_with_never(block: (Nothing) -> Nothing): Nothing = TODO()
+fun consume_block_with_opt_never(block: (Int, Nothing?) -> Int): Nothing = TODO()
 
 // MODULE: optional_closure
 // EXPORT_TO_SWIFT
@@ -48,21 +44,22 @@ fun produce_opt_closure(arg: Unit): (()->String)? = TODO()
 fun consume_producing_opt_closure(arg: (()->(()->Unit)?)?): Unit = TODO()
 fun consume_consuming_opt_closure(arg: (((()->String)?)->Unit)?): Unit = TODO()
 
+interface MyInterface {
+    fun foo(arg: (() -> Unit)?)
+}
+
 // MODULE: functional_types
 // EXPORT_TO_SWIFT
 // FILE: functional_types.kt
 
-// more complex types are not supported
-// todo: current generation has some assumptions about variable names created before the bridge. Sould be reworked.
-// fun consume_block_consuming_block(block: (()->Unit) -> Unit): Unit = TODO()
+fun consume_block_consuming_block(block: (()->Unit) -> Unit): Unit = TODO()
 
 // MODULE: collections(data)
 // EXPORT_TO_SWIFT
 // FILE: collections.kt
 
 fun consume_block_with_listRef_id(block: (List<Foo>) -> List<Foo>): List<Foo> = TODO()
-// todo: KT-75183 problem with settranslation, not with closures
-// fun consume_block_with_setRef_id(block: (Set<Foo>) -> Set<Foo>): Set<Foo> = TODO()
+fun consume_block_with_setRef_id(block: (Set<Foo>) -> Set<Foo>): Set<Foo> = TODO()
 fun consume_block_with_dictRef_id(block: (Map<String, Foo>) -> Map<String, Foo>): Map<String, Foo> = TODO()
 
 fun consume_block_with_list_id(block: (List<Int>) -> List<Int>): List<Int> = TODO()
@@ -115,3 +112,27 @@ class Bar
 inline fun foo(inlined: () -> Unit): Unit = TODO()
 
 inline fun bar(inlined: () -> Unit, noinline notInlined: () -> Unit): Unit = TODO()
+
+// MODULE: unit_param
+// EXPORT_TO_SWIFT
+// FILE: unit_param.kt
+
+fun foo(): (Unit) -> Unit = TODO()
+
+fun fooIn(block: (Unit) -> Unit): Unit = TODO()
+
+fun bar(): (String, Unit) -> Unit = TODO()
+
+fun barIn(block: (String, Unit) -> Unit): Unit = TODO()
+
+fun baz(): ((String, Unit) -> Unit) -> Unit = TODO()
+
+
+// MODULE: KT_85458
+// EXPORT_TO_SWIFT
+// FILE: KT_85458.kt
+
+typealias OnCancellationConstructor = () ->
+    () -> Unit
+
+val onCancellationConstructor: OnCancellationConstructor? = null

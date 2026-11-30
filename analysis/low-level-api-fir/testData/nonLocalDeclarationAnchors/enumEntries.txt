@@ -1,5 +1,5 @@
-/* anchor --> */enum class Base {
-    /* anchor --> */Entry {
+/* anchor (KtFile) --> *//* anchor (KtClass) --> */enum class Base {
+    /* anchor (KtEnumEntry) --> */Entry {
         init {
 
         }
@@ -21,3 +21,4 @@
         }
     }/* <-- */
 }/* <-- */
+/* <-- */

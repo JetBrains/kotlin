@@ -18,68 +18,16 @@ import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.js.common.makeValidES5Identifier
+import org.jetbrains.kotlin.js.util.NameTable
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import java.util.*
 import kotlin.math.abs
 
-abstract class NameScope {
-    abstract fun isReserved(name: String): Boolean
-
-    object EmptyScope : NameScope() {
-        override fun isReserved(name: String): Boolean = false
-    }
+fun NameTable<IrDeclaration>.dump(): String = dump { declaration ->
+    val decl: FqName? = (declaration as IrDeclarationWithName).fqNameWhenAvailable
+    (decl ?: declaration).toString()
 }
-
-class NameTable<T>(
-    val parent: NameScope = EmptyScope,
-    val reserved: MutableSet<String> = hashSetOf(),
-) : NameScope() {
-    val names = mutableMapOf<T, String>()
-
-    private val suggestedNameLastIdx = mutableMapOf<String, Int>()
-
-    override fun isReserved(name: String): Boolean {
-        return parent.isReserved(name) || name in reserved
-    }
-
-    fun declareStableName(declaration: T, name: String) {
-        names[declaration] = name
-        reserved.add(name)
-    }
-
-    fun declareFreshName(declaration: T, suggestedName: String): String {
-        val freshName = findFreshName(makeValidES5Identifier(suggestedName))
-        declareStableName(declaration, freshName)
-        return freshName
-    }
-
-    private fun findFreshName(suggestedName: String): String {
-        if (!isReserved(suggestedName))
-            return suggestedName
-
-        var i = suggestedNameLastIdx[suggestedName] ?: 0
-
-        fun freshName() =
-            suggestedName + "_" + i
-
-        while (isReserved(freshName())) {
-            i++
-        }
-
-        suggestedNameLastIdx[suggestedName] = i
-
-        return freshName()
-    }
-}
-
-fun NameTable<IrDeclaration>.dump(): String =
-    "Names: \n" + names.toList().joinToString("\n") { (declaration, name) ->
-        val decl: FqName? = (declaration as IrDeclarationWithName).fqNameWhenAvailable
-        val declRef = decl ?: declaration
-        "---  $declRef => $name"
-    }
-
 
 private const val RESERVED_MEMBER_NAME_SUFFIX = "_k$"
 
@@ -93,11 +41,11 @@ fun Int.toJsIdentifier(): String {
     }
 }
 
-private fun List<IrType>.joinTypes(context: JsIrBackendContext): String {
+private fun List<IrType>.joinTypes(): String {
     if (isEmpty()) {
         return ""
     }
-    return joinToString("$", "$") { superType -> superType.asString(context) }
+    return joinToString("$", "$") { superType -> superType.asString() }
 }
 
 private fun IrFunction.findOriginallyContainingModule(): IrModuleFragment? {
@@ -137,7 +85,7 @@ fun calculateJsFunctionSignature(
     declaration.typeParameters.ifNotEmpty {
         nameBuilder.append("_\$t")
         forEach { typeParam ->
-            nameBuilder.append("_").append(typeParam.name.asString()).append(typeParam.superTypes.joinTypes(context))
+            nameBuilder.append("_").append(typeParam.name.asString()).append(typeParam.superTypes.joinTypes())
         }
     }
 
@@ -154,8 +102,8 @@ fun calculateJsFunctionSignature(
                 nameBuilder.append("_")
             }
         }
-        nameBuilder.append(parameter.type.asString(context))
-        nameBuilder.append(parameter.type.superTypes().joinTypes(context))
+        nameBuilder.append(parameter.type.asString())
+        nameBuilder.append(parameter.type.superTypes().joinTypes())
         if (parameter.origin == JsLoweredDeclarationOrigin.JS_SHADOWED_DEFAULT_PARAMETER) {
             nameBuilder.append("?")
         }
@@ -164,7 +112,7 @@ fun calculateJsFunctionSignature(
         // Return type is only used in signature for inline class and Unit types because
         // they are binary incompatible with supertypes.
         if (context.inlineClassesUtils.isTypeInlined(it) || it.isUnit()) {
-            nameBuilder.append("_ret$${it.asString(context)}")
+            nameBuilder.append("_ret$${it.asString()}")
         }
     }
 

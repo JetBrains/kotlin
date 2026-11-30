@@ -2,8 +2,10 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
-    id("project-tests-convention")
+    id("test-inputs-check")
 }
 
 description = "Implementation of SwiftIR backed by Analysis API"
@@ -32,7 +34,10 @@ dependencies {
 }
 
 projectTests {
-    nativeTestTask("test") {
+    nativeTestTask(
+        "test",
+        allowUnsafe = true, // KT-85212
+    ) {
         dependsOn(":kotlin-native:distInvalidateStaleCaches")
     }
 }
@@ -41,8 +46,6 @@ sourceSets {
     "main" { projectDefault() }
     "test" { projectDefault() }
 }
-
-testsJar()
 
 publish()
 

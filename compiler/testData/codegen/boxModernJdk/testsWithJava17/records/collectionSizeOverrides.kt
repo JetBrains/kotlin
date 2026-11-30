@@ -1,7 +1,3 @@
-// API_VERSION: 1.5
-// LANGUAGE: +JvmRecordSupport
-// ENABLE_JVM_PREVIEW
-
 @JvmRecord
 data class MyRec(override val size: Int) : Collection<String> {
     override fun contains(element: String): Boolean {

@@ -44,7 +44,7 @@ KtBlockExpression(34,193): '{'
   null
 
 KtBinaryExpression(40,49): 'list += 1'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -82,7 +82,7 @@ KtBinaryExpression(40,49): 'list += 1'
       }
 
 KtNameReferenceExpression(40,44): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -99,7 +99,7 @@ KtNameReferenceExpression(40,44): 'list'
       typeArgumentsMapping = {}
 
 KtOperationReferenceExpression(45,47): '+='
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -143,7 +143,7 @@ KtProperty(54,81): 'val implicitIndex = list[0]'
   null
 
 KtArrayAccessExpression(74,81): 'list[0]'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -179,7 +179,7 @@ KtArrayAccessExpression(74,81): 'list[0]'
       }
 
 KtNameReferenceExpression(74,78): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -205,7 +205,7 @@ KtProperty(86,129): 'val explicitIndex = list.get(implicitIndex)'
   null
 
 KtDotQualifiedExpression(106,129): 'list.get(implicitIndex)'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -241,7 +241,7 @@ KtDotQualifiedExpression(106,129): 'list.get(implicitIndex)'
       }
 
 KtNameReferenceExpression(106,110): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -258,7 +258,7 @@ KtNameReferenceExpression(106,110): 'list'
       typeArgumentsMapping = {}
 
 KtCallExpression(111,129): 'get(implicitIndex)'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -294,7 +294,7 @@ KtCallExpression(111,129): 'get(implicitIndex)'
       }
 
 KtNameReferenceExpression(111,114): 'get'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -336,7 +336,7 @@ KtValueArgument(115,128): 'implicitIndex'
   null
 
 KtNameReferenceExpression(115,128): 'implicitIndex'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -353,7 +353,7 @@ KtNameReferenceExpression(115,128): 'implicitIndex'
       typeArgumentsMapping = {}
 
 KtBinaryExpression(134,172): '(@Suppress("SOME_ERROR") list[1]) += 2'
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundAssignOperation:
         kind = PLUS_ASSIGN
@@ -383,7 +383,7 @@ KtBinaryExpression(134,172): '(@Suppress("SOME_ERROR") list[1]) += 2'
             callableId = kotlin/Int.plus
           typeArgumentsMapping = {}
           valueArgumentMapping = {
-            list[1] -> (KaVariableSignature:
+            2 -> (KaVariableSignature:
               name = other
               receiverType = null
               returnType = kotlin.Int
@@ -460,10 +460,10 @@ KtBinaryExpression(134,172): '(@Suppress("SOME_ERROR") list[1]) += 2'
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           1 -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
@@ -475,7 +475,7 @@ KtAnnotatedExpression(135,166): '@Suppress("SOME_ERROR") list[1]'
   null
 
 KtAnnotationEntry(135,158): '@Suppress("SOME_ERROR")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaAnnotationCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -508,7 +508,7 @@ KtAnnotationEntry(135,158): '@Suppress("SOME_ERROR")'
       }
 
 KtConstructorCalleeExpression(136,144): 'Suppress'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaAnnotationCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -547,7 +547,37 @@ KtUserType(136,144): 'Suppress'
   null
 
 KtNameReferenceExpression(136,144): 'Suppress'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaAnnotationCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.Suppress
+        symbol = <constructor>(vararg names: kotlin.String): kotlin.Suppress
+        valueParameters = [
+          KaVariableSignature:
+            name = names
+            receiverType = null
+            returnType = kotlin.String
+            symbol = vararg names: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        "SOME_ERROR" -> (KaVariableSignature:
+          name = names
+          receiverType = null
+          returnType = kotlin.String
+          symbol = vararg names: kotlin.String
+          contextParameters = []
+          callableId = null)
+      }
 
 KtValueArgumentList(144,158): '("SOME_ERROR")'
   null
@@ -562,7 +592,7 @@ KtLiteralStringTemplateEntry(146,156): 'SOME_ERROR'
   null
 
 KtArrayAccessExpression(159,166): 'list[1]'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -598,7 +628,7 @@ KtArrayAccessExpression(159,166): 'list[1]'
       }
 
 KtNameReferenceExpression(159,163): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -621,7 +651,7 @@ KtConstantExpression(164,165): '1'
   null
 
 KtOperationReferenceExpression(168,170): '+='
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundAssignOperation:
         kind = PLUS_ASSIGN
@@ -651,7 +681,7 @@ KtOperationReferenceExpression(168,170): '+='
             callableId = kotlin/Int.plus
           typeArgumentsMapping = {}
           valueArgumentMapping = {
-            list[1] -> (KaVariableSignature:
+            2 -> (KaVariableSignature:
               name = other
               receiverType = null
               returnType = kotlin.Int
@@ -728,10 +758,10 @@ KtOperationReferenceExpression(168,170): '+='
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           1 -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
@@ -740,7 +770,7 @@ KtConstantExpression(171,172): '2'
   null
 
 KtBinaryExpression(177,191): '(list[2]) += 3'
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundAssignOperation:
         kind = PLUS_ASSIGN
@@ -770,7 +800,7 @@ KtBinaryExpression(177,191): '(list[2]) += 3'
             callableId = kotlin/Int.plus
           typeArgumentsMapping = {}
           valueArgumentMapping = {
-            list[2] -> (KaVariableSignature:
+            3 -> (KaVariableSignature:
               name = other
               receiverType = null
               returnType = kotlin.Int
@@ -847,10 +877,10 @@ KtBinaryExpression(177,191): '(list[2]) += 3'
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           2 -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
@@ -859,7 +889,7 @@ KtParenthesizedExpression(177,186): '(list[2])'
   null
 
 KtArrayAccessExpression(178,185): 'list[2]'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -895,7 +925,7 @@ KtArrayAccessExpression(178,185): 'list[2]'
       }
 
 KtNameReferenceExpression(178,182): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -918,7 +948,7 @@ KtConstantExpression(183,184): '2'
   null
 
 KtOperationReferenceExpression(187,189): '+='
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundAssignOperation:
         kind = PLUS_ASSIGN
@@ -948,7 +978,7 @@ KtOperationReferenceExpression(187,189): '+='
             callableId = kotlin/Int.plus
           typeArgumentsMapping = {}
           valueArgumentMapping = {
-            list[2] -> (KaVariableSignature:
+            3 -> (KaVariableSignature:
               name = other
               receiverType = null
               returnType = kotlin.Int
@@ -1025,10 +1055,10 @@ KtOperationReferenceExpression(187,189): '+='
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           2 -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
@@ -1085,7 +1115,7 @@ KtBlockExpression(235,279): '{'
   null
 
 KtCallExpression(241,261): 'foo(--list[i], list)'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1132,7 +1162,7 @@ KtCallExpression(241,261): 'foo(--list[i], list)'
       }
 
 KtNameReferenceExpression(241,244): 'foo'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1185,7 +1215,7 @@ KtValueArgument(245,254): '--list[i]'
   null
 
 KtPrefixExpression(245,254): '--list[i]'
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = DEC
@@ -1276,16 +1306,16 @@ KtPrefixExpression(245,254): '--list[i]'
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           i -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
 
 KtOperationReferenceExpression(245,247): '--'
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = DEC
@@ -1376,16 +1406,16 @@ KtOperationReferenceExpression(245,247): '--'
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           i -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
 
 KtArrayAccessExpression(247,254): 'list[i]'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1421,7 +1451,7 @@ KtArrayAccessExpression(247,254): 'list[i]'
       }
 
 KtNameReferenceExpression(247,251): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1441,7 +1471,7 @@ KtContainerNode(251,254): '[i]'
   null
 
 KtNameReferenceExpression(252,253): 'i'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1461,7 +1491,7 @@ KtValueArgument(256,260): 'list'
   null
 
 KtNameReferenceExpression(256,260): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -1478,7 +1508,7 @@ KtNameReferenceExpression(256,260): 'list'
       typeArgumentsMapping = {}
 
 KtPrefixExpression(266,277): '++(list[2])'
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -1569,16 +1599,16 @@ KtPrefixExpression(266,277): '++(list[2])'
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           2 -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
 
 KtOperationReferenceExpression(266,268): '++'
-  KaSuccessCallInfo:
+  KaCompoundArrayAccessCallResolutionAttempt:
     call = KaCompoundArrayAccessCall:
       compoundOperation = KaCompoundUnaryOperation:
         kind = INC
@@ -1669,10 +1699,10 @@ KtOperationReferenceExpression(266,268): '++'
         typeArgumentsMapping = {}
         valueArgumentMapping = {
           2 -> (KaVariableSignature:
-            name = element
+            name = index
             receiverType = null
             returnType = kotlin.Int
-            symbol = element: E
+            symbol = index: kotlin.Int
             contextParameters = []
             callableId = null)
         }
@@ -1681,7 +1711,7 @@ KtParenthesizedExpression(268,277): '(list[2])'
   null
 
 KtArrayAccessExpression(269,276): 'list[2]'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1717,7 +1747,7 @@ KtArrayAccessExpression(269,276): 'list[2]'
       }
 
 KtNameReferenceExpression(269,273): 'list'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null

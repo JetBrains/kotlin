@@ -1,5 +1,7 @@
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("java-test-fixtures")
 }
@@ -9,54 +11,47 @@ dependencies {
     testFixturesApi(project(":kotlin-scripting-compiler"))
     testFixturesApi(project(":core:descriptors"))
     testFixturesApi(project(":core:descriptors.jvm"))
-    testFixturesApi(project(":core:deserialization"))
     testFixturesApi(project(":compiler:util"))
-    testFixturesApi(project(":compiler:tests-mutes"))
     testFixturesApi(project(":compiler:backend"))
     testFixturesApi(project(":compiler:ir.tree"))
     testFixturesApi(project(":compiler:fir:tree"))
     testFixturesApi(project(":compiler:fir:raw-fir:psi2fir"))
     testFixturesApi(project(":compiler:fir:raw-fir:light-tree2fir"))
+    testFixturesApi(project(":compiler:fir:raw-fir:mp-parsing2fir"))
     testFixturesApi(project(":compiler:fir:fir2ir"))
     testFixturesApi(project(":compiler:fir:fir2ir:jvm-backend"))
     testFixturesApi(project(":compiler:fir:fir-serialization"))
     testFixturesApi(project(":compiler:fir:fir-deserialization"))
     testFixturesApi(project(":compiler:fir:cones"))
     testFixturesApi(project(":compiler:fir:resolve"))
-    testFixturesApi(project(":compiler:fir:providers"))
-    testFixturesApi(project(":compiler:fir:semantics"))
-    testFixturesApi(project(":compiler:fir:checkers"))
+    testFixturesApi(project(":compiler:fir:semantics.api"))
+    testFixturesApi(project(":compiler:fir:checkers:checkers.common"))
     testFixturesApi(project(":compiler:fir:checkers:checkers.jvm"))
     testFixturesApi(project(":compiler:fir:checkers:checkers.js"))
     testFixturesApi(project(":compiler:fir:checkers:checkers.native"))
     testFixturesApi(project(":compiler:fir:checkers:checkers.wasm"))
     testFixturesApi(project(":compiler:fir:fir-jvm"))
-    testFixturesApi(project(":compiler:fir:fir-js"))
     testFixturesApi(project(":compiler:fir:entrypoint"))
-    testFixturesApi(project(":compiler:frontend"))
-    testFixturesApi(project(":compiler:frontend.java"))
     testFixturesApi(project(":compiler:util"))
     testFixturesApi(project(":compiler:cli"))
     testFixturesApi(project(":compiler:cli-jvm"))
-    testFixturesImplementation(project(":compiler:cli-jvm:javac-integration"))
     testFixturesApi(project(":compiler:cli-js"))
     testFixturesApi(project(":compiler:cli-metadata"))
-    testFixturesApi(project(":analysis:light-classes-base"))
-    testFixturesApi(project(":compiler:serialization"))
     testFixturesApi(project(":kotlin-preloader"))
     testFixturesApi(project(":daemon-common"))
-    testFixturesApi(project(":js:js.frontend"))
     testFixturesApi(project(":native:frontend.native"))
+
+    testFixturesImplementation(project(":compiler:config.jvm"))
     testFixturesImplementation(project(":native:native.config"))
+    testFixturesImplementation(project(":kotlin-util-klib-metadata"))
+
     testFixturesApi(testFixtures(project(":generators:test-generator")))
     testFixturesApi(testFixtures(project(":compiler:tests-compiler-utils")))
     testFixturesApi(kotlinTest())
     testFixturesApi(project(":kotlin-scripting-compiler-impl"))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
-    testFixturesApi(libs.junit4) // for ComparisonFailure
+    testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils.common")))
     testFixturesApi(commonDependency("com.android.tools:r8"))
-    testFixturesApi(project(":analysis:analysis-internal-utils"))
-    testFixturesApi(project(":compiler:tests-mutes:mutes-junit4"))
     testFixturesCompileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     testFixturesCompileOnly(toolsJarApi())
     testFixturesCompileOnly(intellijCore())
@@ -88,7 +83,7 @@ dependencies {
 
 tasks.processTestFixturesResources.configure {
     into("legacy") {
-        from(project(":compiler").layout.projectDirectory.dir("testData")) {
+        from(project(":compiler").isolated.projectDirectory.dir("testData")) {
             include("/diagnostics/helpers/types/checkTypeWithExact.kt")
         }
     }
@@ -104,4 +99,3 @@ sourceSets {
     "testFixtures" { projectDefault() }
 }
 
-testsJar {}

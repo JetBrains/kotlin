@@ -1,2 +1,8 @@
 KtNameReferenceExpression(122,128): 'Server'
-  null
+  isImplicitReferenceToCompanion: true
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Server.Companion
+    ]

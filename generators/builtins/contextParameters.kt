@@ -36,7 +36,7 @@ class GenerateContextFunctions(out: PrintWriter) : BuiltInsSourceGenerator(out) 
 /**
  * Runs the specified [block] with the given $values in context scope.
  *
- * As opposed to [with], [context] only makes the $values available for
+ * As opposed to [with][kotlin.with], [context] only makes the $values available for
  * context parameter resolution, but not as implicit $receivers.
  *
  * @sample samples.misc.ContextParameters.useContext
@@ -46,6 +46,7 @@ class GenerateContextFunctions(out: PrintWriter) : BuiltInsSourceGenerator(out) 
 public inline fun <$types, $resultType> context($parameters, block: context($types) () -> $resultType): $resultType {
     kotlin.contracts.contract {
         callsInPlace(block, kotlin.contracts.InvocationKind.EXACTLY_ONCE)
+        returnsResultOf(block)
     }
     return block($arguments)
 }

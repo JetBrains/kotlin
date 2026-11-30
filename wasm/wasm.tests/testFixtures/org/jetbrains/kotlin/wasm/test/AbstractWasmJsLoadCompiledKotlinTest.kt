@@ -15,40 +15,35 @@ import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureKlibArtifactsHandlersStep
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.FIR_PARSER
-import org.jetbrains.kotlin.test.frontend.fir.Fir2IrResultsConverter
-import org.jetbrains.kotlin.test.frontend.fir.FirFrontendFacade
+import org.jetbrains.kotlin.test.directives.TestDumpDirectives.DUMP_CLASSIFIER
 import org.jetbrains.kotlin.test.model.FrontendKinds
-import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerWithTargetBackendTest
-import org.jetbrains.kotlin.wasm.test.converters.FirWasmKlibSerializerFacade
+import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerWasmTest
 
-abstract class AbstractWasmJsLoadCompiledKotlinTest :
-    AbstractKotlinCompilerWithTargetBackendTest(TargetBackend.WASM_JS)
-{
+abstract class AbstractWasmJsLoadCompiledKotlinTest : AbstractKotlinCompilerWasmTest(TargetBackend.WASM_JS) {
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
         commonConfigurationForWasmFirstStageTest(
             targetFrontend = FrontendKinds.FIR,
             targetPlatform = WasmPlatforms.wasmJs,
             wasmTarget = WasmTarget.JS,
-            frontendFacade = ::FirFrontendFacade,
-            frontendToBackendConverter = ::Fir2IrResultsConverter,
-            backendFacade = ::FirWasmKlibSerializerFacade,
             additionalSourceProvider = null,
             customIgnoreDirective = null,
             additionalIgnoreDirectives = null,
         )
+        setupStepsForWasmFirstStageUpToSerialization(includeDumpFirHandlers = false)
         commonConfigurationForWasmSecondStageTest(
             pathToTestDir = "compiler/testData/codegen/box/",
             testGroupOutputDirPrefix = "codegen/loadCompiledWasm/",
         )
-        builder.defaultDirectives {
+        defaultDirectives {
             FIR_PARSER with FirParser.LightTree
+            DUMP_CLASSIFIER with "klib"
         }
 
         configureKlibArtifactsHandlersStep {
             useHandlers(::KlibWasmJsLoadedMetadataDumpHandler)
         }
 
-        useAfterAnalysisCheckers(
+        useFailureSuppressors(
             { testServices -> FirMetadataLoadingTestSuppressor(testServices, CodegenTestDirectives.IGNORE_FIR_METADATA_LOADING_K2) }
         )
 

@@ -15,15 +15,17 @@ fun buildKlibPackageFragment(
     fqName: FqName,
     isEmpty: Boolean,
     stringTable: SerializableStringTable,
+    fileAnnotations: List<ProtoBuf.Annotation> = emptyList(),
 ): ProtoBuf.PackageFragment {
 
-    val (stringTableProto, nameTableProto) = stringTable.buildProto()
+    val [stringTableProto, nameTableProto] = stringTable.buildProto()
 
     return ProtoBuf.PackageFragment.newBuilder()
         .setPackage(packageProto)
         .addAllClass_(classesProto.map { it.first })
         .setStrings(stringTableProto)
         .setQualifiedNames(nameTableProto)
+        .addAllFileAnnotation(fileAnnotations)
         .also { packageFragment ->
             classesProto.forEach {
                 packageFragment.addExtension(KlibMetadataProtoBuf.className, it.second )

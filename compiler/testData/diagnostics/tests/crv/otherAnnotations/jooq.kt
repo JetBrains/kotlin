@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 // FILE: org/jooq/CheckReturnValue.java
@@ -32,8 +32,8 @@ class KotlinUsage {
 }
 
 fun usage() {
-    Usage().method()
-    KotlinUsage().method()
+    Usage().<!RETURN_VALUE_NOT_USED!>method<!>()
+    KotlinUsage().<!RETURN_VALUE_NOT_USED!>method<!>()
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, flexibleType, functionDeclaration, javaFunction, javaType, stringLiteral */

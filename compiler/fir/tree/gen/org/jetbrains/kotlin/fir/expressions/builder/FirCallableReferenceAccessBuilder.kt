@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.builder.FirBuilderDsl
 import org.jetbrains.kotlin.fir.builder.toMutableOrEmpty
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.FirArgumentList
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirCallableReferenceAccessImpl
@@ -27,16 +28,17 @@ import org.jetbrains.kotlin.fir.types.FirTypeProjection
 @FirBuilderDsl
 class FirCallableReferenceAccessBuilder : FirQualifiedAccessExpressionBuilder, FirAnnotationContainerBuilder, FirExpressionBuilder {
     override var coneTypeOrNull: ConeKotlinType? = null
-    override val annotations: MutableList<FirAnnotation> = mutableListOf()
-    override val contextArguments: MutableList<FirExpression> = mutableListOf()
-    override val typeArguments: MutableList<FirTypeProjection> = mutableListOf()
+    override val annotations: MutableList<FirAnnotation> = []
+    override val contextArguments: MutableList<FirExpression> = []
+    override val typeArguments: MutableList<FirTypeProjection> = []
     override var explicitReceiver: FirExpression? = null
     override var dispatchReceiver: FirExpression? = null
     override var extensionReceiver: FirExpression? = null
     override var source: KtSourceElement? = null
-    override val nonFatalDiagnostics: MutableList<ConeDiagnostic> = mutableListOf()
+    override val nonFatalDiagnostics: MutableList<ConeDiagnostic> = []
     lateinit var calleeReference: FirNamedReference
-    var hasQuestionMarkAtLHS: Boolean = false
+    var hasQuestionMarkAtLhs: Boolean = false
+    var errorArgumentList: FirArgumentList? = null
 
     override fun build(): FirCallableReferenceAccess {
         return FirCallableReferenceAccessImpl(
@@ -50,7 +52,8 @@ class FirCallableReferenceAccessBuilder : FirQualifiedAccessExpressionBuilder, F
             source,
             nonFatalDiagnostics.toMutableOrEmpty(),
             calleeReference,
-            hasQuestionMarkAtLHS,
+            hasQuestionMarkAtLhs,
+            errorArgumentList,
         )
     }
 

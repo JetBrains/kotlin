@@ -1,5 +1,4 @@
-// FIR_IDENTICAL
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // OPT_IN: kotlin.contracts.ExperimentalContracts
 // LANGUAGE: +AllowContractsOnPropertyAccessors, +ContextParameters
 // Issue: KT-79506

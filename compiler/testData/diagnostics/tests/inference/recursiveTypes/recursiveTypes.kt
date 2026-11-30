@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER -UNUSED_EXPRESSION
 
 interface RecursiveGeneric<T : RecursiveGeneric<T, U>, U>
@@ -10,8 +10,8 @@ class C : RecursiveGeneric<C, Unit>
 fun <K> select(x: K, y: K): K = x
 
 fun foo(a: A, b: B, c: C) {
-    <!DEBUG_INFO_EXPRESSION_TYPE("RecursiveGeneric<*, kotlin.Int>")!>select(a, b)<!>
-    <!DEBUG_INFO_EXPRESSION_TYPE("RecursiveGeneric<*, out kotlin.Any>")!>select(a, c)<!>
+    select(a, b)
+    select(a, c)
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, interfaceDeclaration, nullableType, outProjection,

@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION") // Tests the deprecated legacy Swift Export DSL on purpose.
+
 package org.jetbrains.kotlin.gradle.native
 
 import org.gradle.kotlin.dsl.kotlin
@@ -11,6 +13,7 @@ import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.gradle.uklibs.include
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.condition.OS
 @DisplayName("Tests for running Swift Export XCTests")
 @SwiftExportGradlePluginTests
 @OptIn(ExperimentalSwiftExportDsl::class)
+@MustRunOnChangesInGradle
 class SwiftExportXCIT : KGPBaseTest() {
 
     @DisplayName("run XCTests for testing Swift Export")
@@ -47,7 +51,7 @@ class SwiftExportXCIT : KGPBaseTest() {
                                 moduleName.set("Shared")
                                 flattenPackage.set("com.github.jetbrains.example")
 
-                                export(project(":subproject")) {
+                                export(dependencies.project(mapOf("path" to ":subproject"))) {
                                     moduleName.set("Subproject")
                                     flattenPackage.set("com.github.jetbrains.library")
                                 }

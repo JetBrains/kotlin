@@ -1,8 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +SuspendFunctionAsSupertype
-// SKIP_TXT
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 
 class C: suspend () -> Unit {
     override suspend fun invoke() {

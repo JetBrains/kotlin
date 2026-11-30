@@ -5,12 +5,18 @@
 
 package org.jetbrains.kotlin.backend.konan.objcexport
 
-import org.jetbrains.kotlin.backend.konan.*
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
+import org.jetbrains.kotlin.backend.konan.NativeSecondStageCompilationConfig
+import org.jetbrains.kotlin.backend.konan.getExportedDependencies
+import org.jetbrains.kotlin.backend.konan.getIncludedLibraryDescriptors
+import org.jetbrains.kotlin.cli.CliDiagnostics
+import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.descriptors.ModuleDescriptor
-import org.jetbrains.kotlin.konan.config.bundleId
-import org.jetbrains.kotlin.konan.target.*
+import org.jetbrains.kotlin.konan.target.AppleConfigurables
+import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.platformName
+import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.name.Name
 
 internal enum class BundleType {
@@ -24,8 +30,9 @@ internal enum class BundleType {
  * https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Introduction/Introduction.html
  */
 internal class InfoPListBuilder(
-        private val config: KonanConfig,
-        private val bundleType: BundleType = BundleType.FRAMEWORK
+        private val config: NativeSecondStageCompilationConfig,
+        private val klibModuleDescriptors: Map<KotlinLibrary, ModuleDescriptor>,
+        private val bundleType: BundleType = BundleType.FRAMEWORK,
 ) {
     private val configuration = config.configuration
 
@@ -161,22 +168,12 @@ internal class InfoPListBuilder(
         mainPackageGuesser: MainPackageGuesser,
         moduleDescriptor: ModuleDescriptor,
     ): String {
-        val deprecatedBundleIdOption = configuration.bundleId
-        val bundleIdOption = configuration[BinaryOptions.bundleId]
-        if (deprecatedBundleIdOption != null && bundleIdOption != null && deprecatedBundleIdOption != bundleIdOption) {
-            configuration.report(
-                    CompilerMessageSeverity.ERROR,
-                    "Both the deprecated -Xbundle-id=<id> and the new -Xbinary=bundleId=<id> options supplied with different values: " +
-                            "'$deprecatedBundleIdOption' and '$bundleIdOption'. " +
-                            "Please use only one of the options or make sure they have the same value."
-            )
-        }
-        deprecatedBundleIdOption?.let { return it } ?: bundleIdOption?.let { return it }
+        configuration[BinaryOptions.bundleId]?.let { return it }
 
         val mainPackage = mainPackageGuesser.guess(
                 moduleDescriptor,
-                moduleDescriptor.getIncludedLibraryDescriptors(config),
-                moduleDescriptor.getExportedDependencies(config),
+                klibModuleDescriptors.getIncludedLibraryDescriptors(config),
+                klibModuleDescriptors.getExportedDependencies(config),
         )
         // Bundle ID must contain only alphanumerics, `-` and `.`: https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleidentifier#Discussion
         // Replace any other character with `-`.
@@ -184,7 +181,7 @@ internal class InfoPListBuilder(
 
         if (mainPackage.isRoot) {
             configuration.report(
-                    CompilerMessageSeverity.STRONG_WARNING,
+                    CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING,
                     "Cannot infer a bundle ID from packages of source files and exported dependencies, " +
                             "use the bundle name instead: $bundleName. " +
                             "Please specify the bundle ID explicitly using the -Xbinary=bundleId=<id> compiler flag."

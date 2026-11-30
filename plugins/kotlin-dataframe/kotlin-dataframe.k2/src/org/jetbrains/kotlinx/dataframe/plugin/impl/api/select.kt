@@ -1,6 +1,7 @@
 package org.jetbrains.kotlinx.dataframe.plugin.impl.api
 
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
@@ -13,6 +14,7 @@ import org.jetbrains.kotlinx.dataframe.api.select
 import org.jetbrains.kotlinx.dataframe.columns.*
 import org.jetbrains.kotlinx.dataframe.impl.columns.ColumnsList
 import org.jetbrains.kotlinx.dataframe.plugin.extensions.ColumnType
+import org.jetbrains.kotlinx.dataframe.plugin.extensions.KotlinTypeFacade
 import org.jetbrains.kotlinx.dataframe.plugin.impl.*
 import org.jetbrains.kotlinx.dataframe.plugin.impl.data.ColumnWithPathApproximation
 import org.jetbrains.kotlinx.dataframe.plugin.utils.Names
@@ -34,9 +36,24 @@ internal class SelectString : AbstractInterpreter<PluginDataFrameSchema>() {
     val Arguments.columns: List<String> by arg(defaultValue = Present(emptyList()))
 
     override fun Arguments.interpret(): PluginDataFrameSchema {
-        val df = receiver.insertImpliedColumns(columns)
-        return df.asDataFrame().select { columns.toColumnSet() }.toPluginDataFrameSchema()
+        return receiver.select(columns)
     }
+}
+
+internal class DataFrameGetColumns : AbstractInterpreter<PluginDataFrameSchema>() {
+    val Arguments.receiver: PluginDataFrameSchema by dataFrame()
+    val Arguments.first: String by arg()
+    val Arguments.other: List<String> by arg(defaultValue = Present(emptyList()))
+
+    override fun Arguments.interpret(): PluginDataFrameSchema {
+        val columns = listOf(first) + other
+        return receiver.select(columns)
+    }
+}
+
+context(_: Arguments)
+private fun PluginDataFrameSchema.select(columns: List<String>): PluginDataFrameSchema {
+    return insertImpliedColumns(columns).modify { select { columns.toColumnSet() } }
 }
 
 internal class Expr0 : AbstractInterpreter<ColumnsResolver>() {
@@ -65,6 +82,10 @@ internal class And0 : AbstractInterpreter<ColumnsResolver>() {
 
             override fun resolve(df: PluginDataFrameSchema): List<ColumnWithPathApproximation> {
                 return receiver.resolve(df) + other.resolve(df)
+            }
+
+            override fun toString(): String {
+                return "$receiver and $other"
             }
         }
     }
@@ -227,10 +248,10 @@ fun SimpleCol.isColOf(type: ConeKotlinType, session: FirSession): Boolean {
     val columnType = when (this) {
         is SimpleDataColumn -> this.type.coneType
         is SimpleColumnGroup -> Names.DATA_ROW_CLASS_ID.constructClassLikeType(
-            typeArguments = arrayOf(session.builtinTypes.anyType.coneType)
+            typeArguments = arrayOf(StandardTypes.Any)
         )
         is SimpleFrameColumn -> Names.DF_CLASS_ID.constructClassLikeType(
-            typeArguments = arrayOf(session.builtinTypes.anyType.coneType)
+            typeArguments = arrayOf(StandardTypes.Any)
         )
     }
     return columnType.isSubtypeOf(type, session)
@@ -476,9 +497,18 @@ internal class ColumnRange : AbstractInterpreter<ColumnsResolver>() {
 internal class Cols0 : AbstractInterpreter<ColumnsResolver>() {
     val Arguments.receiver by ignore()
     val Arguments.firstCol: SingleColumnApproximation by arg()
-    val Arguments.otherCols: List<Interpreter.Success<*>> by arg()
+    val Arguments.otherCols: List<Interpreter.Success<*>> by arg(defaultValue = Present(emptyList()))
     override fun Arguments.interpret(): ColumnsResolver {
-        return columnsResolver { cols(firstCol, *otherCols.map { it.value as SingleColumnApproximation }.toTypedArray()) }
+        return object : ColumnsResolver, ColumnsList<Any?> {
+            override fun resolve(df: PluginDataFrameSchema): List<ColumnWithPathApproximation> {
+                return columns.flatMap { it.resolve(df) }
+            }
+
+            override val columns: List<SingleColumnApproximation> = buildList {
+                add(firstCol)
+                addAll(otherCols.map { it.value as SingleColumnApproximation })
+            }
+        }
     }
 }
 
@@ -694,12 +724,12 @@ internal class ValueCols2 : AbstractInterpreter<ColumnsResolver>() {
     }
 }
 
-internal class Named0 : AbstractInterpreter<ColumnsResolver>() {
+internal class Named0 : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: SingleColumnApproximation by arg()
     val Arguments.newName: String by arg()
 
-    override fun Arguments.interpret(): ColumnsResolver {
-        return columnsResolver { receiver named newName }
+    override fun Arguments.interpret(): SingleColumnApproximation {
+        return receiver.rename(newName)
     }
 }
 
@@ -712,32 +742,36 @@ internal class NestedSelect : AbstractInterpreter<ColumnsResolver>() {
     }
 }
 
-internal class StringInvokeUntyped : AbstractInterpreter<ColumnsResolver>() {
+// "myCol"()
+internal class StringInvokeUntyped : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: String by arg()
 
-    override fun Arguments.interpret(): ColumnsResolver {
-        return stringApiColumnResolver(path = pathOf(receiver), session.builtinTypes.nullableAnyType.coneType)
+    override fun Arguments.interpret(): SingleColumnApproximation {
+        return stringApiColumnResolver(path = pathOf(receiver), StandardTypes.NullableAny)
     }
 }
 
-internal class StringInvokeTyped : AbstractInterpreter<ColumnsResolver>() {
+// "myCol"<Int>()
+internal class StringInvokeTyped : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: String by arg()
     val Arguments.typeArg0 by type()
 
-    override fun Arguments.interpret(): ColumnsResolver {
+    override fun Arguments.interpret(): SingleColumnApproximation {
         return stringApiColumnResolver(path = pathOf(receiver), typeArg0.coneType)
     }
 }
 
-internal class ColumnPathInvokeTyped : AbstractInterpreter<ColumnsResolver>() {
+// "group"["myCol"]<Int>()
+internal class ColumnPathInvokeTyped : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: ColumnPathApproximation by arg()
     val Arguments.typeArg0 by type()
 
-    override fun Arguments.interpret(): ColumnsResolver {
+    override fun Arguments.interpret(): SingleColumnApproximation {
         return stringApiColumnResolver(receiver.path, typeArg0.coneType)
     }
 }
 
+// "group"["myCol"]
 internal class StringGetColumn : AbstractInterpreter<ColumnPathApproximation>() {
     val Arguments.receiver: String by arg()
     val Arguments.column: String by arg()
@@ -747,6 +781,7 @@ internal class StringGetColumn : AbstractInterpreter<ColumnPathApproximation>() 
     }
 }
 
+// "group"["anotherGroup"]["myCol"]
 internal class ColumnPathGetColumn : AbstractInterpreter<ColumnPathApproximation>() {
     val Arguments.receiver: ColumnPathApproximation by arg()
     val Arguments.column: String by arg()
@@ -756,7 +791,7 @@ internal class ColumnPathGetColumn : AbstractInterpreter<ColumnPathApproximation
     }
 }
 
-fun Arguments.stringApiColumnResolver(path: ColumnPath, type: ConeKotlinType): SingleColumnApproximation {
+fun KotlinTypeFacade.stringApiColumnResolver(path: ColumnPath, type: ConeKotlinType): SingleColumnApproximation {
     return object : ColumnsResolverAdapter(), SingleColumnApproximation {
         // we want to help users gradually introduce typed information to their dataframe
         // if they refer to a column by String API once, let's apply logic similar to smart cast and
@@ -786,9 +821,14 @@ fun Arguments.stringApiColumnResolver(path: ColumnPath, type: ConeKotlinType): S
             return resolve(context.df.cast<ConeTypesAdapter>().toPluginDataFrameSchema())
                 .map { ColumnWithPath(it.column.asDataColumn(), it.path) }
         }
+
+        override fun toString(): String {
+            return "StringApiReference($path: $type)"
+        }
     }
 }
 
+// col<Int>(0) [named "newName"]
 class ColByIndex : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver by ignore()
     val Arguments.index: Int by arg()
@@ -799,12 +839,13 @@ class ColByIndex : AbstractInterpreter<SingleColumnApproximation>() {
     }
 }
 
+// col(0) [named "newName"]
 class ColByIndexUntyped : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver by ignore()
     val Arguments.index: Int by arg()
 
     override fun Arguments.interpret(): SingleColumnApproximation {
-        return columnByIndexResolver(name = null, session.builtinTypes.nullableAnyType.coneType, index)
+        return columnByIndexResolver(name = null, StandardTypes.NullableAny, index)
     }
 }
 
@@ -846,6 +887,7 @@ internal class Named1 : AbstractInterpreter<ColumnsResolver>() {
     }
 }
 
+// col<Int>("name")
 internal class ColByString : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver by ignore()
     val Arguments.name: String by arg()
@@ -856,24 +898,27 @@ internal class ColByString : AbstractInterpreter<SingleColumnApproximation>() {
     }
 }
 
+// col("name")
 internal class ColByStringUntyped : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver by ignore()
     val Arguments.name: String by arg()
 
     override fun Arguments.interpret(): SingleColumnApproximation {
-        return stringApiColumnResolver(pathOf(name), session.builtinTypes.nullableAnyType.coneType)
+        return stringApiColumnResolver(pathOf(name), StandardTypes.NullableAny)
     }
 }
 
+// "group".col("name")
 internal class StringNestedColUntyped : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: String by arg()
     val Arguments.name: String by arg()
 
     override fun Arguments.interpret(): SingleColumnApproximation {
-        return stringApiColumnResolver(pathOf(receiver, name), session.builtinTypes.nullableAnyType.coneType)
+        return stringApiColumnResolver(pathOf(receiver, name), StandardTypes.NullableAny)
     }
 }
 
+// "group".col<Int>("name")
 internal class StringNestedCol : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: String by arg()
     val Arguments.name: String by arg()
@@ -884,15 +929,17 @@ internal class StringNestedCol : AbstractInterpreter<SingleColumnApproximation>(
     }
 }
 
+// pathOf("group").col("name")
 internal class ColumnPathColUntyped : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: ColumnPathApproximation by arg()
     val Arguments.name: String by arg()
 
     override fun Arguments.interpret(): SingleColumnApproximation {
-        return stringApiColumnResolver(receiver.path + name, session.builtinTypes.nullableAnyType.coneType)
+        return stringApiColumnResolver(receiver.path + name, StandardTypes.NullableAny)
     }
 }
 
+// pathOf("group").col<Int>("name")
 internal class ColumnPathCol : AbstractInterpreter<SingleColumnApproximation>() {
     val Arguments.receiver: ColumnPathApproximation by arg()
     val Arguments.name: String by arg()
@@ -903,6 +950,7 @@ internal class ColumnPathCol : AbstractInterpreter<SingleColumnApproximation>() 
     }
 }
 
+// "group".select { ... }
 internal class StringSelect : AbstractInterpreter<ColumnsResolver>() {
     val Arguments.receiver: String by arg()
     val Arguments.selector: ColumnsResolver by arg()
@@ -914,6 +962,7 @@ internal class StringSelect : AbstractInterpreter<ColumnsResolver>() {
     }
 }
 
+// pathOf("group").select { ... }
 internal class ColumnPathSelect : AbstractInterpreter<ColumnsResolver>() {
     val Arguments.receiver: ColumnPathApproximation by arg()
     val Arguments.selector: ColumnsResolver by arg()
@@ -925,6 +974,7 @@ internal class ColumnPathSelect : AbstractInterpreter<ColumnsResolver>() {
     }
 }
 
+// pathOf("group")
 internal class PathOf : AbstractInterpreter<ColumnPathApproximation>() {
     val Arguments.receiver by ignore()
     val Arguments.columnNames: List<String> by arg()
@@ -943,11 +993,45 @@ class ColumnPathApproximation(
 
 fun Arguments.ColumnPathApproximation(
     path: List<String>,
-    type: ConeKotlinType = session.builtinTypes.nullableAnyType.coneType,
+    type: ConeKotlinType = StandardTypes.NullableAny,
 ): ColumnPathApproximation {
     val columnPath = ColumnPath(path)
     return ColumnPathApproximation(
         columnPath,
         stringApiColumnResolver(columnPath, type)
     )
+}
+
+class MapColumn : AbstractInterpreter<ResolvedDataColumn>() {
+    val Arguments.receiver: ResolvedDataColumn by arg()
+    val Arguments.transform by type()
+
+    override fun Arguments.interpret(): ResolvedDataColumn {
+        return receiver.changeType(transform)
+    }
+}
+
+class MapColumnKType : AbstractInterpreter<ResolvedDataColumn>() {
+    val Arguments.receiver: ResolvedDataColumn by arg()
+    val Arguments.type by ignore()
+    val Arguments.transform by type()
+
+    override fun Arguments.interpret(): ResolvedDataColumn {
+        return receiver.changeType(transform)
+    }
+}
+
+class AnyColCast : AbstractInterpreter<ResolvedDataColumn>() {
+    val Arguments.receiver: ResolvedDataColumn by arg()
+    val Arguments.typeArg0 by type()
+    override fun Arguments.interpret(): ResolvedDataColumn {
+        return receiver.changeType(typeArg0)
+    }
+}
+
+context(_: KotlinTypeFacade)
+fun ResolvedDataColumn.changeType(newType: ColumnType): ResolvedDataColumn {
+    val before = col.column
+    val mapped = col.copy(column = simpleColumnOf(before.name, newType.coneType))
+    return ResolvedDataColumn(mapped)
 }

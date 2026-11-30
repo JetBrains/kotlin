@@ -1,0 +1,19 @@
+// ISSUE: KT-72356
+// IGNORE_BACKEND_MULTI_MODULE: JS_IR
+// ^^^ These tests create modules that break FIR dump
+// FILE: A.kt
+annotation class A(val x: String = "12" + "3")
+
+annotation class Something
+
+// FILE: B.kt
+open class B { @A fun foo() {} }
+
+// FILE: D.kt
+class D {                          @Something fun bar() {} }
+
+class E : B()
+
+fun box(): String {
+    return "OK"
+}

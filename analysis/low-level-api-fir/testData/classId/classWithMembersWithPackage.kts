@@ -1,4 +1,4 @@
-// IGNORE_CONSISTENCY_CHECK: KTIJ-26902
+// IGNORE_TREE_ACCESS: KT-89820
 package one.two
 
 /* ClassId: one/two/TopLevelObject */object TopLevelObject

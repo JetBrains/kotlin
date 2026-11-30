@@ -38,7 +38,7 @@ fun box() {
     foo()
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:34 box
 // test.kt:5 foo
 // test.kt:6 foo
@@ -133,7 +133,7 @@ fun box() {
 // test.kt:30 mightThrow2
 // test.kt:30 mightThrow2
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:34 box
 // test.kt:6 foo
 // test.kt:26 mightThrow
@@ -151,7 +151,6 @@ fun box() {
 // test.kt:14 foo
 // test.kt:30 mightThrow2
 // test.kt:30 mightThrow2
-// test.kt:15 foo
 // test.kt:16 foo
 // test.kt:13 foo
 // test.kt:20 foo
@@ -161,17 +160,15 @@ fun box() {
 // test.kt:26 mightThrow
 // test.kt:26 mightThrow
 // test.kt:7 foo
-// test.kt:7 foo
 // test.kt:14 foo
 // test.kt:30 mightThrow2
 // test.kt:30 mightThrow2
-// test.kt:15 foo
 // test.kt:16 foo
 // test.kt:13 foo
 // test.kt:20 foo
 // test.kt:39 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:34 $box (4)
 // test.kt:6 $foo (8)
 // test.kt:26 $mightThrow (8)
@@ -193,6 +190,7 @@ fun box() {
 // test.kt:10 $foo (8)
 // test.kt:14 $foo (8)
 // test.kt:30 $mightThrow2 (8, 22, 16)
+// test.kt:15 $foo (13)
 // test.kt:16 $foo (8)
 // test.kt:18 $foo (8)
 // test.kt:20 $foo (1)
@@ -200,10 +198,12 @@ fun box() {
 // test.kt:38 $box (4)
 // test.kt:6 $foo (8)
 // test.kt:26 $mightThrow (8, 22, 16)
+// test.kt:7 $foo (13)
 // test.kt:8 $foo (8)
 // test.kt:10 $foo (8)
 // test.kt:14 $foo (8)
 // test.kt:30 $mightThrow2 (8, 22, 16)
+// test.kt:15 $foo (13)
 // test.kt:16 $foo (8)
 // test.kt:18 $foo (8)
 // test.kt:20 $foo (1)

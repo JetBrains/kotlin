@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 interface I {
@@ -12,8 +12,8 @@ class Y(val i: I): I by i {
 }
 
 fun test(x: X, y: Y) {
-    x.foo()
-    y.foo()
+    x.<!RETURN_VALUE_NOT_USED!>foo<!>()
+    y.<!RETURN_VALUE_NOT_USED!>foo<!>()
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, inheritanceDelegation, interfaceDeclaration, override,

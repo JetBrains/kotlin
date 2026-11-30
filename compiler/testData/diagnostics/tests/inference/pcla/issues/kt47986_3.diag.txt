@@ -1,4 +1,5 @@
-/kt47986_3.kt:10:13: warning: type parameter for a type argument K can't be inferred into declared upper bounds. Please provide any use-site type information. It will become an error in future releases.
-    val x = buildFoo {
-            ^^^^^^^^
+/kt47986_3.kt:10:13: error: Cannot infer type for type parameter 'K' (of 'fun <K> buildFoo'). Specify it explicitly.
 
+/kt47986_3.kt:11:9: error: Cannot infer type for type parameter 'K' (of 'fun <K : N, N> Foo<K>.bar'). Specify it explicitly.
+
+/kt47986_3.kt:11:9: error: Cannot infer type for type parameter 'N' (of 'fun <K : N, N> Foo<K>.bar'). Specify it explicitly.

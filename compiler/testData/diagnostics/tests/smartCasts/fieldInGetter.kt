@@ -1,7 +1,7 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 val x: Int? = 0
     get() {
-        if (field != null) return <!DEBUG_INFO_SMARTCAST!>field<!>.hashCode()
+        if (field != null) return field.hashCode()
         return null
     }
 

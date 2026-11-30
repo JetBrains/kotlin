@@ -5,28 +5,28 @@
 
 package org.jetbrains.kotlin.fir.lightTree.fir.modifier
 
-import com.intellij.lang.LighterASTNode
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.Visibility
-import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.syntax.SyntaxId
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.types.Variance
 
-open class ModifierList(var modifiers: Long = ModifierFlag.NONE.value) {
-    val annotations: MutableList<LighterASTNode> = mutableListOf()
-    var contextLists: MutableList<LighterASTNode> = mutableListOf()
+open class ModifierList<Node : Any>(var modifiers: Long = ModifierFlag.NONE.value) {
+    val annotations: MutableList<Node> = mutableListOf()
+    var contextLists: MutableList<Node> = mutableListOf()
 
-    fun addModifier(modifier: LighterASTNode, isInClass: Boolean = false) {
-        when (val tokenType = modifier.tokenType) {
-            KtTokens.CONST_KEYWORD -> {
+    fun addModifier(tokenType: SyntaxId, isInClass: Boolean = false) {
+        when (tokenType) {
+            KotlinSyntaxTokenIds.CONST_MODIFIER -> {
                 // Specific case because CONST may exist both on parameter and property
                 setFlag(ModifierFlag.PROPERTY_CONST)
                 setFlag(ModifierFlag.PARAMETER_CONST)
             }
-            KtTokens.INLINE_KEYWORD -> {
+            KotlinSyntaxTokenIds.INLINE_MODIFIER -> {
                 setFlag(if (isInClass) ModifierFlag.CLASS_INLINE else ModifierFlag.FUNCTION_INLINE)
             }
-            KtTokens.VALUE_KEYWORD -> {
+            KotlinSyntaxTokenIds.VALUE_MODIFIER -> {
                 setFlag(ModifierFlag.CLASS_VALUE)
             }
             else -> {
@@ -44,6 +44,8 @@ open class ModifierList(var modifiers: Long = ModifierFlag.NONE.value) {
     fun isInlineClass(): Boolean = hasFlag(ModifierFlag.CLASS_INLINE)
 
     fun isValueClass(): Boolean = hasFlag(ModifierFlag.CLASS_VALUE)
+
+    fun isErrorClass(): Boolean = hasFlag(ModifierFlag.CLASS_ERROR)
 
     fun isInner(): Boolean = hasFlag(ModifierFlag.CLASS_INNER)
 
@@ -76,6 +78,8 @@ open class ModifierList(var modifiers: Long = ModifierFlag.NONE.value) {
     fun hasExternal(): Boolean = hasFlag(ModifierFlag.FUNCTION_EXTERNAL)
 
     fun hasSuspend(): Boolean = hasFlag(ModifierFlag.FUNCTION_SUSPEND)
+
+    fun hasCompanion(): Boolean = hasFlag(ModifierFlag.CLASS_COMPANION)
 
     fun isConst(): Boolean = hasFlag(ModifierFlag.PROPERTY_CONST)
 

@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.FirModuleData
 import org.jetbrains.kotlin.fir.builder.FirAnnotationContainerBuilder
 import org.jetbrains.kotlin.fir.builder.FirBuilderDsl
-import org.jetbrains.kotlin.fir.builder.toMutableOrEmpty
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirEnumEntryImpl
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
@@ -31,13 +30,13 @@ class FirEnumEntryBuilder : FirAnnotationContainerBuilder {
     lateinit var moduleData: FirModuleData
     lateinit var origin: FirDeclarationOrigin
     var attributes: FirDeclarationAttributes = FirDeclarationAttributes()
-    lateinit var status: FirDeclarationStatus
     var isLocal: Boolean by kotlin.properties.Delegates.notNull<Boolean>()
+    lateinit var status: FirCallableDeclarationStatus
     lateinit var returnTypeRef: FirTypeRef
     var deprecationsProvider: DeprecationsProvider = UnresolvedDeprecationProvider
     lateinit var name: Name
     var initializer: FirExpression? = null
-    override val annotations: MutableList<FirAnnotation> = mutableListOf()
+    override val annotations: MutableList<FirAnnotation> = []
     lateinit var symbol: FirEnumEntrySymbol
 
     override fun build(): FirEnumEntry {
@@ -47,13 +46,13 @@ class FirEnumEntryBuilder : FirAnnotationContainerBuilder {
             moduleData,
             origin,
             attributes,
-            status,
             isLocal,
+            status,
             returnTypeRef,
             deprecationsProvider,
             name,
             initializer,
-            annotations.toMutableOrEmpty(),
+            annotations,
             symbol,
         )
     }
@@ -66,25 +65,4 @@ inline fun buildEnumEntry(init: FirEnumEntryBuilder.() -> Unit): FirEnumEntry {
         callsInPlace(init, InvocationKind.EXACTLY_ONCE)
     }
     return FirEnumEntryBuilder().apply(init).build()
-}
-
-@OptIn(ExperimentalContracts::class)
-inline fun buildEnumEntryCopy(original: FirEnumEntry, init: FirEnumEntryBuilder.() -> Unit): FirEnumEntry {
-    contract {
-        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
-    }
-    val copyBuilder = FirEnumEntryBuilder()
-    copyBuilder.source = original.source
-    copyBuilder.resolvePhase = original.resolvePhase
-    copyBuilder.moduleData = original.moduleData
-    copyBuilder.origin = original.origin
-    copyBuilder.attributes = original.attributes.copy()
-    copyBuilder.status = original.status
-    copyBuilder.isLocal = original.isLocal
-    copyBuilder.returnTypeRef = original.returnTypeRef
-    copyBuilder.deprecationsProvider = original.deprecationsProvider
-    copyBuilder.name = original.name
-    copyBuilder.initializer = original.initializer
-    copyBuilder.annotations.addAll(original.annotations)
-    return copyBuilder.apply(init).build()
 }

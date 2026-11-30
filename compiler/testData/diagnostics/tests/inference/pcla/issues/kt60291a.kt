@@ -1,12 +1,12 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-60291
 // CHECK_TYPE_WITH_EXACT
 // WITH_STDLIB
 
 fun test() {
     val buildee = selectBuildee(
-        build <!BUILDER_INFERENCE_MULTI_LAMBDA_RESTRICTION!>{ setTypeVariable(TargetType()) }<!>,
-        build <!BUILDER_INFERENCE_MULTI_LAMBDA_RESTRICTION!>{}<!>
+        build { setTypeVariable(TargetType()) },
+        build {}
     )
     // exact type equality check — turns unexpected compile-time behavior into red code
     // considered to be non-user-reproducible code for the purposes of these tests

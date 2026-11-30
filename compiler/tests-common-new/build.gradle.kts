@@ -1,6 +1,9 @@
+import org.jetbrains.kotlin.testFederation.testFederation
+
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
-    id("project-tests-convention")
     id("test-inputs-check")
     id("share-foreign-java-nullability-annotations")
     id("java-test-fixtures")
@@ -11,16 +14,27 @@ dependencies {
     testFixturesApi(project(":compiler:fir:fir-serialization"))
     testFixturesApi(project(":compiler:fir:fir2ir:jvm-backend"))
     testFixturesApi(project(":compiler:cli"))
-    testFixturesImplementation(project(":compiler:cli-jvm:javac-integration"))
+    testFixturesApi(project(":compiler:ir.backend.native"))
+
+    testFixturesImplementation(project(":core:language.targets.jvm"))
+    testFixturesImplementation(project(":compiler:config.jvm"))
+    testFixturesImplementation(project(":compiler:frontend.common-psi"))
     testFixturesImplementation(project(":compiler:ir.tree"))
     testFixturesImplementation(project(":compiler:ir.serialization.native"))
     testFixturesImplementation(project(":compiler:backend.jvm.entrypoint"))
     testFixturesImplementation(project(":compiler:backend.jvm.lower"))
     testFixturesImplementation(project(":kotlin-util-klib-abi"))
+    testFixturesImplementation(project(":kotlin-util-klib-metadata"))
+    testFixturesImplementation(project(":wasm:wasm.frontend"))
+    testFixturesImplementation(project(":kotlin-tooling-core"))
+    testFixturesImplementation(project(":compiler:ir.backend.native"))
+    testFixturesImplementation(project(":compiler:fir:fir2ir"))
+    testFixturesImplementation(project(":core:error.handling"))
     testFixturesImplementation(intellijCore())
     testFixturesImplementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
 
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
+    testFixturesImplementation(libs.javaDiffUtils)
 
     testFixturesApi(platform(libs.junit.bom))
     testFixturesApi(libs.junit.jupiter.api)
@@ -31,7 +45,6 @@ dependencies {
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
     testFixturesApi(testFixtures(project(":compiler:tests-compiler-utils")))
     testFixturesApi(project(":libraries:tools:abi-comparator"))
-    testFixturesApi(project(":compiler:tests-mutes:mutes-junit5"))
 
     /*
      * Actually those dependencies are needed only at runtime, but they
@@ -43,10 +56,11 @@ dependencies {
     testFixturesApi(commonDependency("org.jetbrains.intellij.deps.jna:jna"))
     testFixturesApi(jpsModel()) { isTransitive = false }
     testFixturesApi(jpsModelImpl()) { isTransitive = false }
-    testFixturesApi(libs.junit4)
 
-    testFixturesApi(toolsJarApi())
+    testFixturesCompileOnly(toolsJarApi())
     testRuntimeOnly(toolsJar())
+
+    testImplementation(project(":compiler:config.jvm"))
 
     thirdPartyAnnotationsClasspath(commonDependency("jakarta.annotation", "jakarta.annotation-api"))
     thirdPartyAnnotationsClasspath(commonDependency("io.vertx", "vertx-codegen"))
@@ -57,13 +71,14 @@ optInToUnsafeDuringIrConstructionAPI()
 optInToK1Deprecation()
 
 tasks.processTestFixturesResources.configure {
-    from(project(":compiler").layout.projectDirectory.dir("testData")) {
+    from(project(":compiler").isolated.projectDirectory.dir("testData")) {
         include("/diagnostics/helpers/**")
         include("/codegen/helpers/**")
         include("/ir/interpreter/helpers/**")
+        include("/klib/klib-compatibility/helpers/**")
     }
     into("stdlib") {
-        from(project(":kotlin-stdlib").layout.projectDirectory.dir("src/kotlin")) {
+        from(project(":kotlin-stdlib").isolated.projectDirectory.dir("src/kotlin")) {
             into("src/kotlin")
             include("ranges/Progressions.kt")
             include("ranges/ProgressionIterators.kt")
@@ -76,16 +91,16 @@ tasks.processTestFixturesResources.configure {
             include("internal/Annotations.kt")
             include("experimental/inferenceMarker.kt")
         }
-        from(project(":kotlin-stdlib").layout.projectDirectory.dir("unsigned/src/kotlin")) {
+        from(project(":kotlin-stdlib").isolated.projectDirectory.dir("unsigned/src/kotlin")) {
             into("unsigned/src/kotlin")
         }
-        from(project(":kotlin-stdlib").layout.projectDirectory.dir("jvm/src/kotlin")) {
+        from(project(":kotlin-stdlib").isolated.projectDirectory.dir("jvm/src/kotlin")) {
             into("jvm/src/kotlin")
             include("util/UnsignedJVM.kt")
             include("collections/TypeAliases.kt")
             include("reflect/**")
         }
-        from(project(":kotlin-stdlib").layout.projectDirectory.dir("jvm/runtime/kotlin")) {
+        from(project(":kotlin-stdlib").isolated.projectDirectory.dir("jvm/runtime/kotlin")) {
             into("jvm/runtime/kotlin")
             include("TypeAliases.kt")
             include("text/TypeAliases.kt")
@@ -101,37 +116,30 @@ sourceSets {
 }
 
 projectTests {
-    testData(project(":compiler").isolated, "testData/diagnostics")
-    testData(project(":compiler").isolated, "testData/codegen")
-    testData(project(":compiler").isolated, "testData/debug")
-    testData(project(":compiler").isolated, "testData/ir")
-    testData(project(":compiler").isolated, "testData/klib")
+    testData(project(":compiler").isolated, "testData/diagnostics/metadataDiagnosticTests")
 
     withJvmStdlibAndReflect()
     withStdlibCommon()
-    withScriptRuntime()
     withTestJar()
     withAnnotations()
     withScriptingPlugin()
     withJsRuntime()
-
-    withMockJdkRuntime()
-    withMockJDKModifiedRuntime()
-    withMockJdkAnnotationsJar()
-    withThirdPartyAnnotations()
-    withThirdPartyJava8Annotations()
-    withThirdPartyJava9Annotations()
-    withThirdPartyJsr305()
+    withStdlibWeb()
 
     testTask(
-        jUnitMode = JUnitMode.JUnit5,
         defineJDKEnvVariables = listOf(
             JdkMajorVersion.JDK_1_8,
             JdkMajorVersion.JDK_11_0, // e.g. org.jetbrains.kotlin.test.runners.ForeignAnnotationsCompiledJavaTestGenerated.Java11Tests
             JdkMajorVersion.JDK_17_0,
             JdkMajorVersion.JDK_21_0, // e.g. org.jetbrains.kotlin.test.runners.codegen.FirLightTreeBlackBoxModernJdkCodegenTestGenerated.TestsWithJava21
         )
-    )
+    ) {
+        testFederation {
+            smokeTests {
+                includeAutoSamples(percentage = 3)
+            }
+        }
+    }
 
     testGenerator("org.jetbrains.kotlin.test.TestGeneratorForTestCommonNewKt", generateTestsInBuildDirectory = true)
 }

@@ -6,12 +6,15 @@
 package kotlin.wasm.internal
 
 import kotlin.internal.UsedFromCompilerGeneratedCode
+import kotlin.internal.staticInitializationFailure
 import kotlin.reflect.KClass
 
+@UsedFromCompilerGeneratedCode
 internal fun THROW_CCE(): Nothing {
     throw ClassCastException()
 }
 
+@UsedFromCompilerGeneratedCode
 internal fun THROW_CCE_WITH_INFO(obj: Any?, klass: KClass<*>, isNullable: Boolean): Nothing {
     @Suppress("UNSUPPORTED_REFLECTION_API")
     val targetType = klass.qualifiedName ?: klass.simpleName ?: "<unknown>"
@@ -24,7 +27,8 @@ internal fun THROW_CCE_WITH_INFO(obj: Any?, klass: KClass<*>, isNullable: Boolea
 
     val message = if (obj != null) {
         @Suppress("UNSUPPORTED_REFLECTION_API")
-        val valueType = (obj::class).let { it.qualifiedName ?: it.simpleName } ?: "<unknown>"
+        val valueType = (obj::class).let { it.qualifiedName ?: it.simpleName }
+            ?: getQualifiedName(wasmGetObjectRtti(obj))
         if (klass == Nothing::class && isNullable) {
             "Expected null (Nothing?), got an instance of $valueType"
         } else {
@@ -37,26 +41,41 @@ internal fun THROW_CCE_WITH_INFO(obj: Any?, klass: KClass<*>, isNullable: Boolea
     throw ClassCastException(message)
 }
 
+@UsedFromCompilerGeneratedCode
 internal fun THROW_NPE(): Nothing {
     throw NullPointerException()
 }
 
+@UsedFromCompilerGeneratedCode
 internal fun THROW_ISE(): Nothing {
     throw IllegalStateException()
 }
 
+@UsedFromCompilerGeneratedCode
 internal fun THROW_IAE(message: String): Nothing {
     throw IllegalArgumentException(message)
 }
 
+@UsedFromCompilerGeneratedCode
 internal fun throwNoBranchMatchedException(): Nothing {
     throw NoWhenBranchMatchedException()
 }
 
+@UsedFromCompilerGeneratedCode
 internal fun throwKotlinNothingValueException(): Nothing {
     throw KotlinNothingValueException()
 }
 
+@UsedFromCompilerGeneratedCode
 internal fun rangeCheck(index: Int, size: Int) {
   if (index < 0 || index >= size) throw IndexOutOfBoundsException()
+}
+
+@UsedFromCompilerGeneratedCode
+internal fun staticInitializationFailureWithClassName(klass: KClass<*>?): Nothing {
+    var className: String? = null
+    if (klass != null) {
+        className = klass.qualifiedName ?: klass.simpleName
+    }
+    staticInitializationFailure(null, className)
 }

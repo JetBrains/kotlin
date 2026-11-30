@@ -15,7 +15,6 @@ import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.commonizer.SharedCommonizerTarget
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.PreparedKotlinToolingDiagnosticsCollector
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.ide.Idea222Api
 import org.jetbrains.kotlin.gradle.plugin.ide.ideaImportDependsOn
@@ -28,11 +27,9 @@ import org.jetbrains.kotlin.gradle.plugin.sources.internal
 import org.jetbrains.kotlin.gradle.tasks.dependsOn
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.tasks.withType
-import org.jetbrains.kotlin.gradle.utils.contains
-import org.jetbrains.kotlin.gradle.utils.currentBuild
 import org.jetbrains.kotlin.gradle.utils.filesProvider
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
-import org.jetbrains.kotlin.utils.addToStdlib.applyIf
+import org.jetbrains.kotlin.gradle.utils.resolveInside
 import java.io.File
 import java.io.Serializable
 import java.util.concurrent.Callable
@@ -116,7 +113,8 @@ internal abstract class CInteropMetadataDependencyTransformationTask @Inject con
     objectFactory: ObjectFactory,
 ) : DefaultTask(), UsesKotlinToolingDiagnostics {
 
-    private val parameters = GranularMetadataTransformation.Params(project, sourceSet, transformProjectDependenciesWithSourceSetMetadataOutputs = false)
+    @get:Nested
+    internal val parameters = GranularMetadataTransformation.Params(project, sourceSet, transformProjectDependenciesWithSourceSetMetadataOutputs = false)
 
     sealed class Cleaning : Serializable {
         abstract fun cleanOutputDirectory(outputDirectory: File)
@@ -133,7 +131,11 @@ internal abstract class CInteropMetadataDependencyTransformationTask @Inject con
     }
 
     @get:Nested
-    internal val inputs = MetadataDependencyTransformationTaskInputs(project, sourceSet, keepProjectDependencies = false)
+    internal val inputs = MetadataDependencyTransformationTaskInputs(
+        project,
+        sourceSet,
+        keepProjectDependencies = false
+    )
 
     @get:OutputFile
     protected val outputLibrariesFileIndex: RegularFileProperty = objectFactory
@@ -161,7 +163,7 @@ internal abstract class CInteropMetadataDependencyTransformationTask @Inject con
         val transformedLibraries = chooseVisibleSourceSets.flatMap { resolution ->
             materializeMetadata(resolution).map { (sourceSetName, cinteropFile) ->
                 TransformedMetadataLibraryRecord(
-                    moduleId = resolution.dependency.id.toString(),
+                    moduleId = KmpModuleIdentifier.from(resolution.dependency),
                     file = cinteropFile.toString(),
                     sourceSetName = sourceSetName
                 )
@@ -183,7 +185,7 @@ internal abstract class CInteropMetadataDependencyTransformationTask @Inject con
                 val sourceSetContent = artifactContent.findSourceSet(visibleSourceSetName) ?: return emptyList()
                 sourceSetContent.cinteropMetadataBinaries
                     .onEach { cInteropMetadataBinary -> cInteropMetadataBinary.copyIntoDirectory(outputDirectory) }
-                    .map { cInteropMetadataBinary -> visibleSourceSetName to outputDirectory.resolve(cInteropMetadataBinary.relativeFile) }
+                    .map { cInteropMetadataBinary -> visibleSourceSetName to outputDirectory.resolveInside(cInteropMetadataBinary.relativeFile) }
             }
         }
     }

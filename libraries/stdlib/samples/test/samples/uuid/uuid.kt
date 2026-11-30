@@ -280,7 +280,7 @@ class Uuids {
         val timestamp = Instant.fromEpochMilliseconds(1757440583000L)
 
         // Generate 5 uuids for the same timestamp, and them explicitly sort them to ensure monotonicity
-        val uuids = sequence<Uuid> { Uuid.generateV7NonMonotonicAt(timestamp) }.take(5).sorted().toList()
+        val uuids = List(5) { Uuid.generateV7NonMonotonicAt(timestamp) }.sorted()
 
         for (idx in 1..<uuids.size) {
             assertTrue(uuids[idx - 1] < uuids[idx])
@@ -297,20 +297,6 @@ class Uuids {
         assertTrue(uuid1 > uuid3)
 
         val sortedUuids = listOf(uuid1, uuid2, uuid3).sorted()
-
-        assertPrints(sortedUuids[0], "49d6d991-aa92-4da0-917e-527c69621cb7")
-        assertPrints(sortedUuids[1], "49d6d991-c780-4eb5-8585-5169c25af912")
-        assertPrints(sortedUuids[2], "c0bac692-7208-4448-a8fe-3e3eb128db2a")
-    }
-
-    @Suppress("DEPRECATION")
-    @Sample
-    fun lexicalOrder() {
-        val uuid1 = Uuid.parse("49d6d991-c780-4eb5-8585-5169c25af912")
-        val uuid2 = Uuid.parse("c0bac692-7208-4448-a8fe-3e3eb128db2a")
-        val uuid3 = Uuid.parse("49d6d991-aa92-4da0-917e-527c69621cb7")
-
-        val sortedUuids = listOf(uuid1, uuid2, uuid3).sortedWith(Uuid.LEXICAL_ORDER)
 
         assertPrints(sortedUuids[0], "49d6d991-aa92-4da0-917e-527c69621cb7")
         assertPrints(sortedUuids[1], "49d6d991-c780-4eb5-8585-5169c25af912")

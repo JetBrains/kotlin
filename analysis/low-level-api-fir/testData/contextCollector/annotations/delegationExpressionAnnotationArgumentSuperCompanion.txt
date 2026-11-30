@@ -28,6 +28,7 @@ Tower Data Context:
         Scope: FirNestedClassifierScopeImpl
             Classifiers:
                 FirRegularClassSymbol public final companion object Companion : R|kotlin/Any|
+        Static scope owner symbol: FirRegularClassSymbol public final class TopLevelClass : R|pack/SuperClass|, R|pack/MyInterface|
     Element 10
         Scope: FirLocalScope
             Properties:
@@ -36,7 +37,7 @@ Tower Data Context:
 FILE: [ResolvedTo(IMPORTS)] delegationExpressionAnnotationArgumentSuperCompanion.kt
     public abstract [ResolvedTo(STATUS)] interface MyInterface : R|kotlin/Any| {
     }
-    @R|kotlin/annotation/Retention|[Types](LAZY_EXPRESSION) @R|kotlin/annotation/Target|[Types](Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.EXPRESSION|) public final [ResolvedTo(STATUS)] annotation class Anno : R|kotlin/Annotation| {
+    @R|kotlin/annotation/Retention|[Types](LAZY_EXPRESSION) @R|kotlin/annotation/Target|[Types](AnnotationTarget#.EXPRESSION#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.EXPRESSION|))] public final [ResolvedTo(STATUS)] annotation class Anno : R|kotlin/Annotation| {
         public [ResolvedTo(STATUS)] constructor([ResolvedTo(STATUS)] value: R|kotlin/Int|): R|pack/Anno| {
             LAZY_super<R|kotlin/Any|>
         }
@@ -71,16 +72,16 @@ FILE: [ResolvedTo(IMPORTS)] delegationExpressionAnnotationArgumentSuperCompanion
         public final [ResolvedTo(BODY_RESOLVE)] val i: R|pack/MyInterface| = R|<local>/i|
             public [ResolvedTo(BODY_RESOLVE)] get(): R|pack/MyInterface|
 
-        public final [ResolvedTo(BODY_RESOLVE)] val CONST: R|kotlin/String| = String(str)
-            public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/String|
+        public final [ResolvedTo(STATUS)] val CONST: <implicit> = LAZY_EXPRESSION
+            public [ResolvedTo(STATUS)] get(): <implicit>
 
-        public final companion [ResolvedTo(ANNOTATION_ARGUMENTS)] object Companion : R|kotlin/Any| {
-            private [ResolvedTo(BODY_RESOLVE)] constructor(): R|pack/TopLevelClass.Companion| {
-                super<R|kotlin/Any|>()
+        public final companion [ResolvedTo(STATUS)] object Companion : R|kotlin/Any| {
+            private [ResolvedTo(STATUS)] constructor(): R|pack/TopLevelClass.Companion| {
+                LAZY_super<R|kotlin/Any|>
             }
 
-            public final const [ResolvedTo(BODY_RESOLVE)] val STR: R|kotlin/String| = String(str)
-                public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/String|
+            public final const [ResolvedTo(STATUS)] val STR: <implicit> = LAZY_EXPRESSION
+                public [ResolvedTo(STATUS)] get(): <implicit>
 
         }
 

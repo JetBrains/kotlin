@@ -1,15 +1,27 @@
 <caret_1>:
   KDocName(256,259): 'age'
-    null
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var age: kotlin.Int
+      ]
 
 <caret_2>:
   KDocName(277,281): 'name'
-    null
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var name: kotlin.String!
+      ]
 
 <caret_3>:
   KDocName(299,305): 'getAge'
-    null
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        dependency/JavaBase.getAge(<dispatch receiver>: dependency.JavaBase): kotlin.Int
+      ]
 
 <caret_4>:
   KDocName(323,330): 'getName'
-    null
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        dependency/JavaBase.getName(<dispatch receiver>: dependency.JavaBase): kotlin.String!
+      ]

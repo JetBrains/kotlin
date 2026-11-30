@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlinx.dataframe.plugin.impl.api
 
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.plugin.createConeType
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -68,7 +69,7 @@ abstract class ByDelimiters : AbstractInterpreter<SplitWithTransformApproximatio
         return SplitWithTransformApproximation(
             receiver.df,
             receiver.columns,
-            targetType = session.builtinTypes.stringType.coneType.wrap(),
+            targetType = StandardTypes.String.wrap(),
             default = null
         )
     }
@@ -88,7 +89,7 @@ class ByRegex : AbstractInterpreter<SplitWithTransformApproximation>() {
         return SplitWithTransformApproximation(
             receiver.df,
             receiver.columns,
-            targetType = session.builtinTypes.stringType.coneType.wrap(),
+            targetType = StandardTypes.String.wrap(),
             default = null
         )
     }
@@ -102,7 +103,7 @@ abstract class AbstractMatch : AbstractInterpreter<SplitWithTransformApproximati
         return SplitWithTransformApproximation(
             receiver.df,
             receiver.columns,
-            targetType = session.builtinTypes.stringType.coneType.wrap(),
+            targetType = StandardTypes.String.wrap(),
             default = null
         )
     }
@@ -159,8 +160,8 @@ class SplitInplace : AbstractSchemaModificationInterpreter() {
 
     override fun Arguments.interpret(): PluginDataFrameSchema {
         return receiver.df
-            .convert(receiver.columns) {
-                createListType(typeArg2.coneType).wrap()
+            .convertAsColumn(receiver.columns) {
+                simpleColumnOf("", createListType(typeArg2.coneType))
             }
     }
 }
@@ -171,8 +172,8 @@ class SplitWithTransformInplace : AbstractSchemaModificationInterpreter() {
 
     override fun Arguments.interpret(): PluginDataFrameSchema {
         return receiver.df
-            .convert(receiver.columns) {
-                createListType(typeArg2.coneType).wrap()
+            .convertAsColumn(receiver.columns) {
+                simpleColumnOf("", createListType(typeArg2.coneType))
             }
     }
 }
@@ -191,9 +192,9 @@ class SplitWithTransformIntoRows : AbstractSchemaModificationInterpreter() {
     val Arguments.dropEmpty: Boolean by arg(defaultValue = Present(true))
 
     override fun Arguments.interpret(): PluginDataFrameSchema {
-        return receiver.df.convert(receiver.columns) {
+        return receiver.df.convertAsColumn(receiver.columns) {
             val targetProjection = arrayOf(receiver.targetType.coneType.toTypeProjection(Variance.INVARIANT))
-            StandardClassIds.List.createConeType(session, targetProjection).wrap()
+            simpleColumnOf("", StandardClassIds.List.createConeType(session, targetProjection))
         }.explodeImpl(dropEmpty, receiver.columns)
     }
 }
@@ -256,14 +257,14 @@ class SplitAnyFrameIntoColumns : AbstractSchemaModificationInterpreter() {
 
     override fun Arguments.interpret(): PluginDataFrameSchema {
         val schemaArgument = typeArg1.coneType.typeArguments.getOrNull(0) ?: return PluginDataFrameSchema.EMPTY
-        val columns = pluginDataFrameSchema(schemaArgument)
+        val columns = schemaArgument.pluginDataFrameSchema()
             .columns()
             .map { implode(it) }
 
-        return receiver.df.asDataFrame()
-            .convert { receiver.columns.single() }
-            .asColumn { SimpleColumnGroup(it.name(), columns).asDataColumn() }
-            .toPluginDataFrameSchema()
+        return receiver.df.modify {
+            convert { receiver.columns.single() }
+                .asColumn { SimpleColumnGroup(it.name(), columns).asDataColumn() }
+        }
     }
 }
 

@@ -1,23 +1,59 @@
 <caret_1>:
-  KtNameReferenceExpression(115,124): 'something'
-    null
+  KtNameReferenceExpression(79,88): 'something'
+    isImplicitReferenceToCompanion: false
+    contextSensitiveResolutionStatus: NotAvailable
+    lookupLocally: false
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var something: kotlin.Int
+      ]
 
 <caret_2>:
-  KtNameReferenceExpression(140,149): 'something'
-    null
+  KtNameReferenceExpression(104,113): 'something'
+    isImplicitReferenceToCompanion: false
+    contextSensitiveResolutionStatus: NotAvailable
+    lookupLocally: false
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var something: kotlin.Int
+      ]
 
 <caret_3>:
-  KtNameReferenceExpression(168,177): 'something'
-    null
+  KtNameReferenceExpression(132,141): 'something'
+    isImplicitReferenceToCompanion: false
+    contextSensitiveResolutionStatus: NotAvailable
+    lookupLocally: false
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var something: kotlin.Int
+      ]
 
 <caret_4>:
-  KtNameReferenceExpression(197,206): 'something'
-    null
+  KtNameReferenceExpression(161,170): 'something'
+    isImplicitReferenceToCompanion: false
+    contextSensitiveResolutionStatus: NotAvailable
+    lookupLocally: false
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var something: kotlin.Int
+      ]
 
 <caret_5>:
-  KtNameReferenceExpression(225,234): 'something'
-    null
+  KtNameReferenceExpression(189,198): 'something'
+    isImplicitReferenceToCompanion: false
+    contextSensitiveResolutionStatus: NotAvailable
+    lookupLocally: false
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var something: kotlin.Int
+      ]
 
 <caret_6>:
-  KtNameReferenceExpression(240,249): 'something'
-    null
+  KtNameReferenceExpression(204,213): 'something'
+    isImplicitReferenceToCompanion: false
+    contextSensitiveResolutionStatus: NotAvailable
+    lookupLocally: false
+    KaSimpleSymbolResolutionSuccess:
+      symbols = [
+        var something: kotlin.Int
+      ]

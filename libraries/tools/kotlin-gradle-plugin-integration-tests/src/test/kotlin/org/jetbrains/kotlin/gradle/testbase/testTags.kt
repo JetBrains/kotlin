@@ -44,6 +44,59 @@ annotation class JvmGradlePluginTests
 annotation class JsGradlePluginTests
 
 /**
+ * Add it to tests covering Kotlin Gradle Plugin/JS platform that require to run browser.
+ *
+ * You could add tag onto test suite once, but then all tests
+ * in test suite should be for the related tag.
+ * Preferably add tag for each test.
+ */
+@Target(AnnotationTarget.CLASS, AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+@Tag("JsBrowserKGP")
+annotation class JsBrowserGradlePluginTests
+
+/**
+ * Add it to tests covering Kotlin Gradle Plugin/Wasm platform that are not specific to a single Wasm target.
+ * Tests specific to a single Wasm target should be tagged with [WasmJsGradlePluginTests] or [WasmWasiGradlePluginTests].
+ *
+ * Tests annotated with [WasmJsGradlePluginTests] or [WasmWasiGradlePluginTests] are also tagged with "WasmKGP".
+ *
+ * You could add tag onto test suite once, but then all tests
+ * in test suite should be for the related tag.
+ * Preferably add tag for each test.
+ */
+@Target(AnnotationTarget.CLASS, AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+@Tag("WasmKGP")
+annotation class WasmGradlePluginTests
+
+/**
+ * Add it to tests covering Kotlin Gradle Plugin/Wasm platform with the `wasmJs` target.
+ *
+ * You could add tag onto test suite once, but then all tests
+ * in test suite should be for the related tag.
+ * Preferably add tag for each test.
+ */
+@Target(AnnotationTarget.CLASS, AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+@Tag("WasmKGP")
+@Tag("WasmJsKGP")
+annotation class WasmJsGradlePluginTests
+
+/**
+ * Add it to tests covering Kotlin Gradle Plugin/Wasm platform with the `wasmWasi` target.
+ *
+ * You could add tag onto test suite once, but then all tests
+ * in test suite should be for the related tag.
+ * Preferably add tag for each test.
+ */
+@Target(AnnotationTarget.CLASS, AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+@Tag("WasmKGP")
+@Tag("WasmWasiKGP")
+annotation class WasmWasiGradlePluginTests
+
+/**
  * Add it to tests covering Kotlin Gradle Plugin/Native platform.
  *
  * You could add tag onto test suite once, but then all tests
@@ -54,6 +107,18 @@ annotation class JsGradlePluginTests
 @Retention(AnnotationRetention.RUNTIME)
 @Tag("NativeKGP")
 annotation class NativeGradlePluginTests
+
+/**
+ * Add it to tests covering SwiftPM import feature.
+ *
+ * You could add tag onto test suite once, but then all tests
+ * in test suite should be for the related tag.
+ * Preferably add tag for each test.
+ */
+@Target(AnnotationTarget.CLASS, AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+@Tag("SwiftPMImportKGP")
+annotation class SwiftPMImportGradlePluginTests
 
 /**
  * Add it to tests covering Swift Export Kotlin Gradle Plugin/Native platform.
@@ -104,4 +169,3 @@ annotation class AndroidGradlePluginTests
 @Retention(AnnotationRetention.RUNTIME)
 @Tag("OtherKGP")
 annotation class OtherGradlePluginTests
-

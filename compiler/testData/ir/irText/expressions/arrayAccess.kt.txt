@@ -64,3 +64,4 @@ fun test1(a: IntArray) {
     tmp_18.get(index = tmp_19)
   } /*~> Unit */
 }
+

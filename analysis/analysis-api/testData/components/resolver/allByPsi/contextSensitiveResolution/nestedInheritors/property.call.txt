@@ -44,7 +44,7 @@ KtSuperTypeList(165,174): 'MyClass()'
   null
 
 KtSuperTypeCallEntry(165,174): 'MyClass()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -62,7 +62,7 @@ KtSuperTypeCallEntry(165,174): 'MyClass()'
       valueArgumentMapping = {}
 
 KtConstructorCalleeExpression(165,172): 'MyClass'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -86,7 +86,22 @@ KtUserType(165,172): 'MyClass'
   null
 
 KtNameReferenceExpression(165,172): 'MyClass'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass
+        symbol = <constructor>(): MyClass
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtValueArgumentList(172,174): '()'
   null
@@ -164,76 +179,82 @@ KtBlockExpression(366,534): '{'
   null
 
 KtCallExpression(372,532): 'receiveMyClass('
-  KaCallResolutionSuccess:
-    call = KaSimpleFunctionCall:
-      contextArgumentMapping = {}
-      contextArguments = []
-      dispatchReceiver = null
-      extensionReceiver = null
-      signature = KaFunctionSignature:
-        receiverType = null
-        returnType = kotlin.Unit
-        symbol = /receiveMyClass(m: MyClass): kotlin.Unit
-        valueParameters = [
-          KaVariableSignature:
+  KaSimpleCallResolutionError:
+    candidateCalls = [
+      KaSimpleFunctionCall:
+        contextArgumentMapping = {}
+        contextArguments = []
+        dispatchReceiver = null
+        extensionReceiver = null
+        signature = KaFunctionSignature:
+          receiverType = null
+          returnType = kotlin.Unit
+          symbol = /receiveMyClass(m: MyClass): kotlin.Unit
+          valueParameters = [
+            KaVariableSignature:
+              name = m
+              receiverType = null
+              returnType = MyClass
+              symbol = m: MyClass
+              contextParameters = []
+              callableId = null
+          ]
+          contextParameters = []
+          callableId = /receiveMyClass
+        typeArgumentsMapping = {}
+        valueArgumentMapping = {
+          if (i == 0) NestedInheritor
+                  else if (i == 1) myClassProp
+                  else if (i == 2) stringProp
+                  else ClassMemberAlias -> (KaVariableSignature:
             name = m
             receiverType = null
             returnType = MyClass
             symbol = m: MyClass
             contextParameters = []
-            callableId = null
-        ]
-        contextParameters = []
-        callableId = /receiveMyClass
-      typeArgumentsMapping = {}
-      valueArgumentMapping = {
-        if (i == 0) NestedInheritor
-                else if (i == 1) myClassProp
-                else if (i == 2) stringProp
-                else ClassMemberAlias -> (KaVariableSignature:
-          name = m
-          receiverType = null
-          returnType = MyClass
-          symbol = m: MyClass
-          contextParameters = []
-          callableId = null)
-      }
+            callableId = null)
+        }
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'stringProp' of type 'String' does not conform to type 'MyClass.NestedInheritor'.>
 
 KtNameReferenceExpression(372,386): 'receiveMyClass'
-  KaSuccessCallInfo:
-    call = KaSimpleFunctionCall:
-      contextArgumentMapping = {}
-      contextArguments = []
-      dispatchReceiver = null
-      extensionReceiver = null
-      signature = KaFunctionSignature:
-        receiverType = null
-        returnType = kotlin.Unit
-        symbol = /receiveMyClass(m: MyClass): kotlin.Unit
-        valueParameters = [
-          KaVariableSignature:
+  KaSimpleCallResolutionError:
+    candidateCalls = [
+      KaSimpleFunctionCall:
+        contextArgumentMapping = {}
+        contextArguments = []
+        dispatchReceiver = null
+        extensionReceiver = null
+        signature = KaFunctionSignature:
+          receiverType = null
+          returnType = kotlin.Unit
+          symbol = /receiveMyClass(m: MyClass): kotlin.Unit
+          valueParameters = [
+            KaVariableSignature:
+              name = m
+              receiverType = null
+              returnType = MyClass
+              symbol = m: MyClass
+              contextParameters = []
+              callableId = null
+          ]
+          contextParameters = []
+          callableId = /receiveMyClass
+        typeArgumentsMapping = {}
+        valueArgumentMapping = {
+          if (i == 0) NestedInheritor
+                  else if (i == 1) myClassProp
+                  else if (i == 2) stringProp
+                  else ClassMemberAlias -> (KaVariableSignature:
             name = m
             receiverType = null
             returnType = MyClass
             symbol = m: MyClass
             contextParameters = []
-            callableId = null
-        ]
-        contextParameters = []
-        callableId = /receiveMyClass
-      typeArgumentsMapping = {}
-      valueArgumentMapping = {
-        if (i == 0) NestedInheritor
-                else if (i == 1) myClassProp
-                else if (i == 2) stringProp
-                else ClassMemberAlias -> (KaVariableSignature:
-          name = m
-          receiverType = null
-          returnType = MyClass
-          symbol = m: MyClass
-          contextParameters = []
-          callableId = null)
-      }
+            callableId = null)
+        }
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'stringProp' of type 'String' does not conform to type 'MyClass.NestedInheritor'.>
 
 KtValueArgumentList(386,532): '('
   null
@@ -248,7 +269,7 @@ KtContainerNode(400,406): 'i == 0'
   null
 
 KtBinaryExpression(400,406): 'i == 0'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -284,7 +305,7 @@ KtBinaryExpression(400,406): 'i == 0'
       }
 
 KtNameReferenceExpression(400,401): 'i'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -301,7 +322,7 @@ KtNameReferenceExpression(400,401): 'i'
       typeArgumentsMapping = {}
 
 KtOperationReferenceExpression(402,404): '=='
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -355,7 +376,7 @@ KtContainerNode(441,447): 'i == 1'
   null
 
 KtBinaryExpression(441,447): 'i == 1'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -391,7 +412,7 @@ KtBinaryExpression(441,447): 'i == 1'
       }
 
 KtNameReferenceExpression(441,442): 'i'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -408,7 +429,7 @@ KtNameReferenceExpression(441,442): 'i'
       typeArgumentsMapping = {}
 
 KtOperationReferenceExpression(443,445): '=='
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -450,7 +471,7 @@ KtContainerNodeForControlStructureBody(449,460): 'myClassProp'
   null
 
 KtNameReferenceExpression(449,460): 'myClassProp'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -479,7 +500,7 @@ KtContainerNode(478,484): 'i == 2'
   null
 
 KtBinaryExpression(478,484): 'i == 2'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -515,7 +536,7 @@ KtBinaryExpression(478,484): 'i == 2'
       }
 
 KtNameReferenceExpression(478,479): 'i'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -532,7 +553,7 @@ KtNameReferenceExpression(478,479): 'i'
       typeArgumentsMapping = {}
 
 KtOperationReferenceExpression(480,482): '=='
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -574,7 +595,7 @@ KtContainerNodeForControlStructureBody(486,496): 'stringProp'
   null
 
 KtNameReferenceExpression(486,496): 'stringProp'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -597,7 +618,7 @@ KtContainerNodeForControlStructureBody(510,526): 'ClassMemberAlias'
   null
 
 KtNameReferenceExpression(510,526): 'ClassMemberAlias'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null

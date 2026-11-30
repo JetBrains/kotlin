@@ -27,7 +27,7 @@ class FirDefaultPropertyBackingField(
     returnTypeRef: FirTypeRef,
     isVar: Boolean,
     propertySymbol: FirPropertySymbol,
-    status: FirDeclarationStatus,
+    status: FirCallableDeclarationStatus,
     resolvePhase: FirResolvePhase = FirResolvePhase.RAW_FIR,
 ) : FirBackingFieldImpl(
     source = source,
@@ -36,7 +36,6 @@ class FirDefaultPropertyBackingField(
     origin = origin,
     attributes = FirDeclarationAttributes(),
     returnTypeRef = returnTypeRef,
-    deprecationsProvider = UnresolvedDeprecationProvider,
     name = BACKING_FIELD,
     isVar = isVar,
     isVal = !isVar,

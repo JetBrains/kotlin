@@ -6,22 +6,22 @@
 package org.jetbrains.kotlin.test.frontend.fir
 
 import com.intellij.openapi.util.io.FileUtil
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.cli.hasMessageCollectorErrors
+import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
 import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.FrontendFilesForPluginsGenerationPipelinePhase
 import org.jetbrains.kotlin.cli.pipeline.FrontendPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
-import org.jetbrains.kotlin.config.messageCollector
-import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.pipeline.SingleModuleFrontendOutput
 import org.jetbrains.kotlin.test.cli.CliDirectives.CHECK_COMPILER_OUTPUT
-import org.jetbrains.kotlin.test.frontend.fir.FirFrontendFacade.Companion.shouldRunFirFrontendFacade
 import org.jetbrains.kotlin.test.model.FrontendFacade
 import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
+import org.jetbrains.kotlin.test.testInfraError
 
 abstract class FirCliFacade<Phase, OutputPipelineArtifact>(
     testServices: TestServices,
@@ -41,12 +41,11 @@ abstract class FirCliFacade<Phase, OutputPipelineArtifact>(
         val configuration = testServices.compilerConfigurationProvider.getCompilerConfiguration(module)
         val input = ConfigurationPipelineArtifact(
             configuration = configuration,
-            diagnosticCollector = DiagnosticsCollectorImpl(),
             rootDisposable = testServices.compilerConfigurationProvider.testRootDisposable,
         )
 
         var output = phase.executePhase(input)
-            ?: return processErrorFromCliPhase(configuration.messageCollector, testServices)
+            ?: return processErrorFromCliPhase(configuration, testServices)
 
         output = FrontendFilesForPluginsGenerationPipelinePhase<OutputPipelineArtifact>().executePhase(output)
 
@@ -60,10 +59,29 @@ abstract class FirCliFacade<Phase, OutputPipelineArtifact>(
         firOutputs: List<SingleModuleFrontendOutput>,
     ): List<FirOutputPartForDependsOnModule> {
         val modulesFromTheSameStructure = module.transitiveDependsOnDependencies(includeSelf = true, reverseOrder = true)
-            .associateBy { "<${it.name}>"}
+            .associateBy { "<${it.name}>" }
         return firOutputs.map {
             val correspondingModule = modulesFromTheSameStructure.getValue(it.session.moduleData.name.asString())
             it.toTestOutputPart(correspondingModule, testServices)
+        }
+    }
+
+    companion object {
+        fun shouldRunFirFrontendFacade(
+            module: TestModule,
+            testServices: TestServices,
+        ): Boolean {
+            val shouldRunAnalysis = testServices.defaultsProvider.frontendKind == FrontendKinds.FIR
+
+            if (!shouldRunAnalysis) {
+                return false
+            }
+
+            return if (module.languageVersionSettings.supportsFeature(MultiPlatformProjects)) {
+                module.isLeafModuleInMppGraph(testServices)
+            } else {
+                true
+            }
         }
     }
 }
@@ -97,12 +115,13 @@ fun SingleModuleFrontendOutput.toTestOutputPart(
     )
 }
 
-fun processErrorFromCliPhase(messageCollector: MessageCollector, testServices: TestServices): Nothing? {
-    if (messageCollector.hasErrors()) {
+fun processErrorFromCliPhase(configuration: CompilerConfiguration, testServices: TestServices): Nothing? {
+    CheckDiagnosticCollector.reportToMessageCollector(configuration)
+    if (configuration.hasMessageCollectorErrors()) {
         if (CHECK_COMPILER_OUTPUT in testServices.moduleStructure.allDirectives) {
             // errors from message collector would be checked separately
             return null
         }
-    }
-    error("CLI phase returned null and there are no errors in the message collector ")
+    } else testInfraError("CLI phase returned null and there are no errors in the message collector")
+    error("CLI phase returned null. See errors in the message collector")
 }

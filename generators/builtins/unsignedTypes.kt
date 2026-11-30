@@ -39,6 +39,7 @@ class UnsignedTypeGenerator(val type: UnsignedType, out: PrintWriter) : BuiltIns
             Divides this value by the other value, flooring the result to an integer that is closer to negative infinity.
             
             For unsigned types, the results of flooring division and truncating division are the same.
+            @sample samples.misc.Builtins.floorDivUnsigned
             """.trimIndent()
         "rem" -> {
             """
@@ -54,20 +55,18 @@ class UnsignedTypeGenerator(val type: UnsignedType, out: PrintWriter) : BuiltIns
                 The result is always less than the divisor.
                 
                 For unsigned types, the remainders of flooring division and truncating division are the same.
+                @sample samples.misc.Builtins.modUnsigned
                 """.trimIndent()
         }
         else -> BasePrimitivesGenerator.binaryOperatorDoc(operator, operand1.asSigned, operand2.asSigned)
     }
 
     override fun generateBody() {
-
         out.println("import kotlin.experimental.*")
-        out.println("import kotlin.jvm.*")
         out.println()
 
         out.println("@SinceKotlin(\"1.5\")")
-        out.println("@JvmInline")
-        out.println("public value class $className @kotlin.internal.IntrinsicConstEvaluation @PublishedApi internal constructor(@PublishedApi internal val data: $storageType) : Comparable<$className> {")
+        out.println("public inline value class $className @kotlin.internal.IntrinsicConstEvaluation @PublishedApi internal constructor(@PublishedApi internal val data: $storageType) : Comparable<$className> {")
         out.println()
         out.println("""    public companion object {
         /**
@@ -257,7 +256,7 @@ class UnsignedTypeGenerator(val type: UnsignedType, out: PrintWriter) : BuiltIns
     }
 
     private fun generateBitwiseOperators() {
-        for ((name, doc) in BasePrimitivesGenerator.bitwiseOperators) {
+        for ([name, doc] in BasePrimitivesGenerator.bitwiseOperators) {
             out.println("    /** $doc */")
             out.println("    @kotlin.internal.InlineOnly")
             out.println("    @kotlin.internal.IntrinsicConstEvaluation")
@@ -473,13 +472,11 @@ class UnsignedArrayGenerator(val type: UnsignedType, out: PrintWriter) : BuiltIn
     private val storageElementType = type.asSigned.capitalized
     private val storageArrayType = storageElementType + "Array"
     override fun generateBody() {
-        out.println("import kotlin.jvm.*")
         out.println()
 
         out.println("@SinceKotlin(\"1.3\")")
         out.println("@ExperimentalUnsignedTypes")
-        out.println("@JvmInline")
-        out.println("public value class $arrayType")
+        out.println("public inline value class $arrayType")
         out.println("@PublishedApi")
         out.println("internal constructor(@PublishedApi internal val storage: $storageArrayType) : Collection<$elementType> {")
         out.println(
@@ -525,7 +522,17 @@ class UnsignedArrayGenerator(val type: UnsignedType, out: PrintWriter) : BuiltIn
         return (elements as Collection<*>).all { it is $elementType && storage.contains(it.to$storageElementType()) }
     }
 
-    override fun isEmpty(): Boolean = this.storage.size == 0"""
+    override fun isEmpty(): Boolean = this.storage.size == 0
+
+    companion {
+        /**
+         * Returns an array containing the specified elements.
+         */
+        @SinceKotlin("2.5")
+        @ExperimentalCollectionLiteralsApi
+        @kotlin.internal.InlineOnly
+        public inline operator fun of(vararg elements: $elementType): $arrayType = elements
+    }"""
         )
 
         out.println("}")
@@ -546,6 +553,9 @@ public inline fun $arrayType(size: Int, init: (Int) -> $elementType): $arrayType
     return $arrayType($storageArrayType(size) { index -> init(index).to$storageElementType() })
 }
 
+/**
+ * Returns an array containing the specified elements.
+ */
 @SinceKotlin("1.3")
 @ExperimentalUnsignedTypes
 @kotlin.internal.InlineOnly
@@ -572,7 +582,10 @@ class UnsignedRangeGenerator(val type: UnsignedType, out: PrintWriter) : BuiltIn
 import kotlin.internal.*
 
 /**
- * A range of values of type `$elementType`.
+ * An iterable range of values of type `$elementType`.
+ * 
+ * The range `${elementType}Range` is a special case of increasing [${elementType}Progression] with the step equal to 1.
+ * When being iterated, the range `${elementType}Range` produces all values from [start] to [endInclusive].
  */
 @SinceKotlin("1.5")
 public class ${elementType}Range(start: $elementType, endInclusive: $elementType) : ${elementType}Progression(start, endInclusive, 1), ClosedRange<${elementType}>, OpenEndRange<${elementType}> {
@@ -591,17 +604,18 @@ public class ${elementType}Range(start: $elementType, endInclusive: $elementType
 
     /** 
      * Checks if the range is empty.
-     
+     *
      * The range is empty if its start value is greater than the end value.
      */
     override fun isEmpty(): Boolean = first > last
-
-    override fun equals(other: Any?): Boolean =
-        other is ${elementType}Range && (isEmpty() && other.isEmpty() ||
-                first == other.first && last == other.last)
-
-    override fun hashCode(): Int =
-        if (isEmpty()) -1 else (31 * ${hashCodeConversion("first")}.toInt() + ${hashCodeConversion("last")}.toInt())
+    
+    /**
+     * Checks if this range is equal to the specified [other] value.
+     *
+     * The [other] value is considered equal to `this` if [other] is [${elementType}Progression] 
+     * and they are both [empty][isEmpty] or have the same first element [first], last element [last], and [step].
+     */
+    override fun equals(other: Any?): Boolean = super.equals(other)
 
     override fun toString(): String = "${'$'}first..${'$'}last"
 
@@ -612,7 +626,13 @@ public class ${elementType}Range(start: $elementType, endInclusive: $elementType
 }
 
 /**
- * A progression of values of type `$elementType`.
+ * An iterable progression of values of type `$elementType`.
+ * 
+ * A progression is defined by its first element [first], last element [last], and [step].
+ * It produces elements starting from the first element and incrementing by the step until the last element is reached.
+ * If the [step] is positive, the progression is increasing; if negative, the progression is decreasing.
+ * 
+ * A progression doesn't store all its elements in memory. Instead, it calculates elements on-the-fly as they are requested.
  */
 @SinceKotlin("1.5")
 @Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD")
@@ -646,12 +666,18 @@ internal constructor(
 
     /** 
      * Checks if the progression is empty.
-     
+     *
      * Progression with a positive step is empty if its first element is greater than the last element.
      * Progression with a negative step is empty if its first element is less than the last element.
      */
     public open fun isEmpty(): Boolean = if (step > 0) first > last else first < last
 
+    /**
+     * Checks if the progression is equal to the specified [other].
+     *
+     * `${elementType}Progression` is considered equal to another `${elementType}Progression` if they are both [empty][isEmpty] 
+     * or have the same first element [first], last element [last], and [step].
+     */
     override fun equals(other: Any?): Boolean =
         other is ${elementType}Progression && (isEmpty() && other.isEmpty() ||
                 first == other.first && last == other.last && step == other.step)
@@ -664,7 +690,7 @@ internal constructor(
     public companion object {
         /**
          * Creates ${elementType}Progression within the specified bounds of a closed range.
-
+         *
          * The progression starts with the [rangeStart] value and goes toward the [rangeEnd] value not excluding it, with the specified [step].
          * In order to go backwards the [step] must be negative.
          *

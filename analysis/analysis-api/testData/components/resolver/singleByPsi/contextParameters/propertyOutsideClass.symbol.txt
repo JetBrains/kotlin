@@ -1,2 +1,8 @@
 KtNameReferenceExpression(245,259): 'propertyMember'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val propertyMember: kotlin.String
+    ]

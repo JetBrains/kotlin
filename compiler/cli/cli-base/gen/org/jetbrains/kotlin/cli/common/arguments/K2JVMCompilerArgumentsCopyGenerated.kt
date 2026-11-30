@@ -11,7 +11,7 @@ fun copyK2JVMCompilerArguments(from: K2JVMCompilerArguments, to: K2JVMCompilerAr
     copyCommonCompilerArguments(from, to)
 
     to.abiStability = from.abiStability
-    to.additionalJavaModules = from.additionalJavaModules?.copyOf()
+    to.additionalJavaModules = from.additionalJavaModules.copyOf()
     to.allowNoSourceFiles = from.allowNoSourceFiles
     to.allowUnstableDependencies = from.allowUnstableDependencies
     to.annotationsInMetadata = from.annotationsInMetadata
@@ -21,36 +21,33 @@ fun copyK2JVMCompilerArguments(from: K2JVMCompilerArguments, to: K2JVMCompilerAr
     to.classpath = from.classpath
     to.defaultScriptExtension = from.defaultScriptExtension
     to.destination = from.destination
+    to.directJavaActualization = from.directJavaActualization
     to.disableStandardScript = from.disableStandardScript
-    to.doNotClearBindingContext = from.doNotClearBindingContext
     to.emitJvmTypeAnnotations = from.emitJvmTypeAnnotations
     to.enableDebugMode = from.enableDebugMode
     to.enableJvmPreview = from.enableJvmPreview
-    to.enhanceTypeParameterTypesToDefNotNull = from.enhanceTypeParameterTypesToDefNotNull
     to.enhancedCoroutinesDebugging = from.enhancedCoroutinesDebugging
     to.expression = from.expression
-    to.friendPaths = from.friendPaths?.copyOf()
-    to.ignoredAnnotationsForBridges = from.ignoredAnnotationsForBridges?.copyOf()
+    to.friendPaths = from.friendPaths.copyOf()
+    to.ignoredAnnotationsForBridges = from.ignoredAnnotationsForBridges.copyOf()
     to.includeRuntime = from.includeRuntime
     to.indyAllowAnnotatedLambdas = from.indyAllowAnnotatedLambdas
     to.inheritMultifileParts = from.inheritMultifileParts
+    to.javaDirect = from.javaDirect
     to.javaModulePath = from.javaModulePath
     to.javaPackagePrefix = from.javaPackagePrefix
     to.javaParameters = from.javaParameters
-    to.javaSourceRoots = from.javaSourceRoots?.copyOf()
+    to.javaSourceRoots = from.javaSourceRoots.copyOf()
     to.jdkHome = from.jdkHome
     to.jdkRelease = from.jdkRelease
     to.jspecifyAnnotations = from.jspecifyAnnotations
-    to.jsr305 = from.jsr305?.copyOf()
+    to.jsr305 = from.jsr305.copyOf()
     @Suppress("DEPRECATION")
     to.jvmDefault = from.jvmDefault
     to.jvmDefaultStable = from.jvmDefaultStable
     to.jvmExposeBoxed = from.jvmExposeBoxed
     to.jvmTarget = from.jvmTarget
-    to.klibLibraries = from.klibLibraries
     to.lambdas = from.lambdas
-    @Suppress("DEPRECATION")
-    to.linkViaSignatures = from.linkViaSignatures
     to.moduleName = from.moduleName
     to.noCallAssertions = from.noCallAssertions
     to.noJdk = from.noJdk
@@ -63,27 +60,25 @@ fun copyK2JVMCompilerArguments(from: K2JVMCompilerArguments, to: K2JVMCompilerAr
     to.noSourceDebugExtension = from.noSourceDebugExtension
     to.noStdlib = from.noStdlib
     to.noUnifiedNullChecks = from.noUnifiedNullChecks
-    to.nullabilityAnnotations = from.nullabilityAnnotations?.copyOf()
+    to.nullabilityAnnotations = from.nullabilityAnnotations.copyOf()
     to.outputBuiltinsMetadata = from.outputBuiltinsMetadata
     to.profileCompilerCommand = from.profileCompilerCommand
     to.samConversions = from.samConversions
     to.sanitizeParentheses = from.sanitizeParentheses
-    to.scriptResolverEnvironment = from.scriptResolverEnvironment?.copyOf()
-    to.scriptTemplates = from.scriptTemplates?.copyOf()
-    to.serializeIr = from.serializeIr
+    to.scriptResolverEnvironment = from.scriptResolverEnvironment.copyOf()
+    to.scriptTemplates = from.scriptTemplates.copyOf()
     to.strictMetadataVersionSemantics = from.strictMetadataVersionSemantics
     to.stringConcat = from.stringConcat
     to.supportCompatqualCheckerFrameworkAnnotations = from.supportCompatqualCheckerFrameworkAnnotations
-    to.suppressDeprecatedJvmTargetWarning = from.suppressDeprecatedJvmTargetWarning
     to.suppressMissingBuiltinsError = from.suppressMissingBuiltinsError
-    to.typeEnhancementImprovementsInStrictMode = from.typeEnhancementImprovementsInStrictMode
     to.useFastJarFileSystem = from.useFastJarFileSystem
     to.useInlineScopesNumbers = from.useInlineScopesNumbers
+    to.useMetadataOnIncrementalClasspath = from.useMetadataOnIncrementalClasspath
     to.useOldClassFilesReading = from.useOldClassFilesReading
     to.useOldInlineClassesManglingScheme = from.useOldInlineClassesManglingScheme
     to.useTypeTable = from.useTypeTable
+    to.valhallaValueClasses = from.valhallaValueClasses
     to.validateBytecode = from.validateBytecode
-    to.valueClasses = from.valueClasses
     to.whenExpressionsGeneration = from.whenExpressionsGeneration
 
     return to

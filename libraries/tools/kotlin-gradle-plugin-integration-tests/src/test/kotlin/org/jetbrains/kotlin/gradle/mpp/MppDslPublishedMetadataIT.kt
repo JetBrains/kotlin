@@ -7,10 +7,12 @@ package org.jetbrains.kotlin.gradle.mpp
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import kotlin.io.path.appendText
 import kotlin.test.assertTrue
 
 @MppGradlePluginTests
+@MustRunOnChangesInGradle
 class MppDslPublishedMetadataIT : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions
@@ -27,8 +29,8 @@ class MppDslPublishedMetadataIT : KGPBaseTest() {
             localRepoDir = localRepoDir,
             buildOptions = defaultBuildOptions.disableKlibsCrossCompilation()
         ) {
-            val publishedVariants = MPPNativeTargets.supported
-            val nonPublishedVariants = MPPNativeTargets.unsupported
+            val publishedVariants = MPPNativeTargets.supported.map { it.lowercase() }
+            val nonPublishedVariants = MPPNativeTargets.unsupported.map { it.lowercase() }
 
             build("publish") {
 
@@ -45,7 +47,7 @@ class MppDslPublishedMetadataIT : KGPBaseTest() {
                 val moduleMetadata = localRepoDir.resolve("com/example/sample-lib/1.0/sample-lib-1.0.module")
                 assertFileContains(moduleMetadata, """"name": "linux64ApiElements-published"""")
                 assertFileContains(moduleMetadata, """"name": "mingw64ApiElements-published"""")
-                assertFileContains(moduleMetadata, """"name": "macos64ApiElements-published"""")
+                assertFileContains(moduleMetadata, """"name": "macosArm64ApiElements-published"""")
             }
         }
     }
@@ -59,7 +61,7 @@ class MppDslPublishedMetadataIT : KGPBaseTest() {
             gradleVersion = gradleVersion,
             localRepoDir = localRepoDir,
         ) {
-            val publishedVariants = MPPNativeTargets.supported + MPPNativeTargets.unsupported
+            val publishedVariants = (MPPNativeTargets.supported + MPPNativeTargets.unsupported).map { it.lowercase() }
 
             build("publish") {
 
@@ -72,7 +74,7 @@ class MppDslPublishedMetadataIT : KGPBaseTest() {
                 val moduleMetadata = localRepoDir.resolve("com/example/sample-lib/1.0/sample-lib-1.0.module")
                 assertFileContains(moduleMetadata, """"name": "linux64ApiElements-published"""")
                 assertFileContains(moduleMetadata, """"name": "mingw64ApiElements-published"""")
-                assertFileContains(moduleMetadata, """"name": "macos64ApiElements-published"""")
+                assertFileContains(moduleMetadata, """"name": "macosArm64ApiElements-published"""")
             }
         }
     }
@@ -149,7 +151,7 @@ class MppDslPublishedMetadataIT : KGPBaseTest() {
             build(
                 "clean",
                 "publish",
-                "-Pkotlin.internal.suppressGradlePluginErrors=KotlinTargetAlreadyDeclaredError",
+                buildOptions = buildOptions.suppressingGradlePluginErrors("KotlinTargetAlreadyDeclaredError"),
             ) {
                 assertFileContains(
                     localRepoDir.resolve("com/exampleapp/sample-app-nodejs/1.0/sample-app-nodejs-1.0.pom"),
@@ -188,7 +190,7 @@ class MppDslPublishedMetadataIT : KGPBaseTest() {
             build(
                 "publish",
                 "-Pkotlin.mpp.keepMppDependenciesIntactInPoms=true",
-                "-Pkotlin.internal.suppressGradlePluginErrors=KotlinTargetAlreadyDeclaredError",
+                buildOptions = buildOptions.suppressingGradlePluginErrors("KotlinTargetAlreadyDeclaredError"),
             ) {
                 assertFileContains(
                     localRepoDir.resolve("com/exampleapp/sample-app-nodejs/1.0/sample-app-nodejs-1.0.pom"),

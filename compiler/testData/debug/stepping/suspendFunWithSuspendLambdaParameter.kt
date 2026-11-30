@@ -17,7 +17,7 @@ suspend fun box() {
 // That means that we never step into the lambda as that is only
 // called via code in the kotlin package.
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:9 box
 // test.kt:10 box
 // test.kt:6 foo
@@ -42,23 +42,30 @@ suspend fun box() {
 
 // EXPECTATIONS JS_IR
 // test.kt:10 doResume
-// test.kt:10 box$slambda
+// test.kt:10 box$slambda_0
 // test.kt:10 doResume
 // test.kt:6 foo
 // test.kt:6 foo
 // test.kt:11 doResume
 // test.kt:13 doResume
 
-// EXPECTATIONS WASM
+// EXPECTATIONS JS_IR_ES6
+// test.kt:10 box
+// test.kt:6 foo
+// test.kt:11 $
+// test.kt:13 box
+
+// EXPECTATIONS WASM_JS
 // test.kt:13 $box (1)
 // coroutineHelpers.kt:9 $EmptyContinuation.<get-context> (37)
 // test.kt:13 $box (1)
-// test.kt:10 $$boxCOROUTINE$.doResume (4)
+// test.kt:10 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:6 $foo (14, 11, 14)
+// test.kt:10 $box$slambda.invoke (8)
 // test.kt:11 $box$slambda.invoke (8, 12)
 // test.kt:6 $foo (4)
 // test.kt:10 $$boxCOROUTINE$.doResume (4)
 // test.kt:13 $$boxCOROUTINE$.doResume (1)
-// test.kt:10 $$boxCOROUTINE$.doResume (4)
+// test.kt:10 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:13 $$boxCOROUTINE$.doResume (0)
 // test.kt:13 $box (1)

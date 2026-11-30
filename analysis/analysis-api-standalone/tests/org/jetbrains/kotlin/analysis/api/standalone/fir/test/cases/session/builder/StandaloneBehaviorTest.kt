@@ -1,43 +1,61 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.standalone.fir.test.cases.session.builder
 
+import com.intellij.openapi.components.serviceOrNull
+import com.intellij.openapi.project.Project
+import com.intellij.psi.JavaPsiFacade
+import com.intellij.psi.PsiPackage
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
+import org.jetbrains.kotlin.analysis.api.expressions.returnType
+import org.jetbrains.kotlin.analysis.api.fir.utils.KaFirCacheCleaner
 import org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProvider
 import org.jetbrains.kotlin.analysis.api.platform.packages.createPackageProvider
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
+import org.jetbrains.kotlin.analysis.api.session.analysisScope
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.session.useSiteSession
 import org.jetbrains.kotlin.analysis.api.standalone.buildStandaloneAnalysisAPISession
 import org.jetbrains.kotlin.analysis.api.standalone.fir.test.AbstractStandaloneTest
+import org.jetbrains.kotlin.analysis.api.symbols.findPackage
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
+import org.jetbrains.kotlin.analysis.api.types.builtinTypes
+import org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtLibraryModule
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSdkModule
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSourceModule
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.platform.TargetPlatform
 import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtTypeAlias
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
 import org.junit.jupiter.api.Test
+import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.Paths
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertTrue
+import java.util.zip.ZipFile
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
+import kotlin.test.*
 
 class StandaloneBehaviorTest : AbstractStandaloneTest() {
-    override val suiteName: String
-        get() = "behavior"
+    override val suiteName: Path
+        get() = Paths.get("behavior")
 
     @Test
     fun testStubbedAnnotationArguments() {
@@ -83,6 +101,75 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
         }
 
         error("Annotation argument wasn't found")
+    }
+
+    @Test
+    fun testJavaFileWithoutPackageDoesNotLeakPackageInfoIntoRootPackage() {
+        checkRootPackageIsNotAnnotated("javaFileWithoutPackage")
+    }
+
+    @Test
+    fun testJavaFileWithMismatchedPackageDoesNotLeakPackageInfoIntoRootPackage() {
+        checkRootPackageIsNotAnnotated("javaFileWithMismatchedPackage")
+    }
+
+    private fun checkRootPackageIsNotAnnotated(testDataDirectory: String) {
+        val sourceRoot = testDataPath(testDataDirectory)
+        lateinit var project: Project
+        buildStandaloneAnalysisAPISession(disposable) {
+            project = this.project
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(sourceRoot)
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "source"
+                    }
+                )
+            }
+        }
+
+        val javaPsiFacade = JavaPsiFacade.getInstance(project)
+
+        val myPkg = javaPsiFacade.findPackage("my.pkg") ?: error("Package 'my.pkg' must be found")
+        assertEquals(listOf("java.lang.Deprecated"), myPkg.annotationQualifiedNames())
+
+        val rootPackage = javaPsiFacade.findPackage("") ?: error("The root package must be found")
+        assertEquals(emptyList(), rootPackage.annotationQualifiedNames())
+
+        val rootPackageDirectories = rootPackage.directories.map { Paths.get(it.virtualFile.path).toRealPath() }
+        assertEquals(listOf(sourceRoot.toRealPath()), rootPackageDirectories)
+    }
+
+    private fun PsiPackage.annotationQualifiedNames(): List<String?> =
+        annotationList?.annotations.orEmpty().map { it.qualifiedName }
+
+    @Test
+    fun testCacheCleanerWithoutEnableCacheCleaner() {
+        val project = buildProjectForCacheCleanerTest(enableCacheCleaner = false)
+        assertNull(project.serviceOrNull<KaFirCacheCleaner>(), "The cache cleaner must not be registered without `enableCacheCleaner()`")
+    }
+
+    @Test
+    fun testCacheCleanerWithEnableCacheCleaner() {
+        val project = buildProjectForCacheCleanerTest(enableCacheCleaner = true)
+        assertNotNull(project.serviceOrNull<KaFirCacheCleaner>(), "The cache cleaner must be registered with `enableCacheCleaner()`")
+    }
+
+    private fun buildProjectForCacheCleanerTest(enableCacheCleaner: Boolean): Project {
+        lateinit var project: Project
+        buildStandaloneAnalysisAPISession(disposable) {
+            project = this.project
+            if (enableCacheCleaner) {
+                enableCacheCleaner()
+            }
+
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+            }
+        }
+        return project
     }
 
     @Test
@@ -147,7 +234,7 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
 
                 val stdlibModule = addModule(
                     buildKtLibraryModule {
-                        addBinaryRoot(StandardLibrariesPathProviderForKotlinProject.runtimeJarForTests().toPath())
+                        addBinaryRoot(ForTestCompileRuntime.runtimeJarForTests().toPath())
                         platform = sharedPlatform
                         libraryName = "stdlib"
                     }
@@ -169,8 +256,8 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
         testPackageProvider(sourceModule) {
             checkPackageExistence("foo", isKotlinOnly = true, isPlatform = false)
             checkPackageExistence("bar", isKotlinOnly = false, isPlatform = false)
-            checkPackageExistence("kotlin", isKotlinOnly = false, isPlatform = true)
-            checkPackageExistence("kotlin.collections", isKotlinOnly = false, isPlatform = true)
+            checkPackageExistence("kotlin", isKotlinOnly = true, isPlatform = true)
+            checkPackageExistence("kotlin.collections", isKotlinOnly = true, isPlatform = true)
             checkPackageExistence("kotlin.jvm.functions", isKotlinOnly = false, isPlatform = true)
             checkPackageExistence("java.lang", isKotlinOnly = false, isPlatform = true)
             checkPackageExistence("java.io", isKotlinOnly = false, isPlatform = true)
@@ -192,7 +279,7 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
             buildKtModuleProvider {
                 val stdlibModule = addModule(
                     buildKtLibraryModule {
-                        addBinaryRoot(StandardLibrariesPathProviderForKotlinProject.defaultJsStdlib().toPath())
+                        addBinaryRoot(ForTestCompileRuntime.stdlibJsForTests().toPath())
                         platform = sharedPlatform
                         libraryName = "stdlib"
                     }
@@ -225,6 +312,81 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
         }
     }
 
+    @Test
+    fun testUnpackedKlibDependency() {
+        val klibFile = ForTestCompileRuntime.stdlibJsForTests()
+        val tempKlibFolder = Files.createTempDirectory(klibFile.name)
+
+        try {
+            ZipFile(klibFile).use { zipFile ->
+                for (zipEntry in zipFile.entries()) {
+                    val targetPath = tempKlibFolder.resolve(zipEntry.name)
+                    if (zipEntry.isDirectory) {
+                        Files.createDirectories(targetPath)
+                    } else {
+                        Files.createDirectories(targetPath.parent)
+                        zipFile.getInputStream(zipEntry).use { input ->
+                            Files.copy(input, targetPath)
+                        }
+                    }
+                }
+            }
+
+            val sharedPlatform = JsPlatforms.defaultJsPlatform
+
+            lateinit var sourceModule: KaSourceModule
+            val standaloneSession = buildStandaloneAnalysisAPISession(disposable) {
+                buildKtModuleProvider {
+                    val stdlibModule = addModule(
+                        buildKtLibraryModule {
+                            addBinaryRoot(tempKlibFolder)
+                            platform = sharedPlatform
+                            libraryName = "stdlib"
+                        }
+                    )
+
+                    platform = sharedPlatform
+                    sourceModule = addModule(
+                        buildKtSourceModule {
+                            addSourceRoot(testDataPath("packageProvider"))
+                            addRegularDependency(stdlibModule)
+                            platform = sharedPlatform
+                            moduleName = "source"
+                        }
+                    )
+                }
+            }
+
+            testPackageProvider(sourceModule) {
+                checkPackageExistence("foo", isKotlinOnly = true, isPlatform = false)
+                checkPackageExistence("bar", isKotlinOnly = false, isPlatform = false)
+                checkPackageExistence("kotlin", isKotlinOnly = true, isPlatform = false)
+                checkPackageExistence("kotlin.collections", isKotlinOnly = true, isPlatform = false)
+                checkPackageExistence("kotlin.jvm.functions", isKotlinOnly = false, isPlatform = false)
+                checkPackageExistence("java.lang", isKotlinOnly = false, isPlatform = false)
+                checkPackageExistence("java.io", isKotlinOnly = false, isPlatform = false)
+
+                checkSubpackages("foo", emptyList())
+                checkSubpackages("bar", emptyList())
+                checkSubpackages("kotlin", listOf("collections", "jvm", "js"))
+            }
+
+            val ktFile = standaloneSession.modulesWithFiles.getValue(sourceModule).single() as KtFile
+            val testFunction = ktFile.declarations.filterIsInstance<KtNamedFunction>().single()
+            analyze(ktFile) {
+                @OptIn(KaExperimentalApi::class)
+                val listOfStringsType = typeCreator.classType(StandardClassIds.List) {
+                    invariantTypeArgument(builtinTypes.string)
+                }
+
+                assertEquals(listOfStringsType, testFunction.returnType)
+            }
+        } finally {
+            @OptIn(ExperimentalPathApi::class)
+            tempKlibFolder.deleteRecursively()
+        }
+    }
+
     private class PackageProviderTestContext(
         private val session: KaSession,
         private val packageProvider: KotlinPackageProvider,
@@ -244,7 +406,7 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
                 packageProvider.doesPackageExist(packageFqName, targetPlatform)
             }
             check(isKotlinOnly || isPlatform, "Package '$packageFqName' must be visible through 'KaSession.findPackage()'") {
-                with(session) { findPackage(packageFqName) != null }
+                findPackage(packageFqName, session = session) != null
             }
             check(isKotlinOnly, "Kotlin-only package '$packageFqName' must exist") {
                 packageProvider.doesKotlinOnlyPackageExist(packageFqName)
@@ -263,7 +425,6 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
                 assertEquals(emptySet(), actualSubpackages, "Subpackages of '$packageFqName' must be empty")
             } else {
                 for (expectedSubpackage in expectedInside) {
-                    val expectedSubpackage = expectedSubpackage
                     val isInside = expectedSubpackage in actualSubpackages
                     assertTrue(isInside, "Subpackage '$name.$expectedSubpackage' must exist")
                 }

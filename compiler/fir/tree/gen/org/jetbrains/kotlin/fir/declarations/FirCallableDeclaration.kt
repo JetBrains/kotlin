@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.serialization.deserialization.descriptors.Deserializ
  * This includes all function-like declarations (see [FirFunction] and all variable-like declarations (see [FirVariable]).
  *
  * Notable properties:
- * - [symbol] — the symbol which serves as a pointer to this càllable declaration.
+ * - [symbol] — the symbol which serves as a pointer to this callable declaration.
  * - [typeParameters] — type parameter references declared for this callable declaration, if any.
  * In certain situations, references to type parameters of its outer classes may also be present in the list. 
  * - [dispatchReceiverType] — dispatch receiver type for non-static member callables, or null for top-level or static callables.
@@ -47,8 +47,8 @@ sealed class FirCallableDeclaration : FirMemberDeclaration() {
     abstract override val origin: FirDeclarationOrigin
     abstract override val attributes: FirDeclarationAttributes
     abstract override val typeParameters: List<FirTypeParameterRef>
-    abstract override val status: FirDeclarationStatus
     abstract override val isLocal: Boolean
+    abstract override val status: FirCallableDeclarationStatus
     abstract val returnTypeRef: FirTypeRef
     abstract val receiverParameter: FirReceiverParameter?
     abstract val deprecationsProvider: DeprecationsProvider
@@ -66,7 +66,7 @@ sealed class FirCallableDeclaration : FirMemberDeclaration() {
 
     abstract override fun replaceAnnotations(newAnnotations: List<FirAnnotation>)
 
-    abstract override fun replaceStatus(newStatus: FirDeclarationStatus)
+    abstract fun replaceStatus(newStatus: FirCallableDeclarationStatus)
 
     abstract fun replaceReturnTypeRef(newReturnTypeRef: FirTypeRef)
 

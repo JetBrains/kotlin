@@ -94,7 +94,12 @@ class StubIrTextEmitter(
         }
 
         val suppress = mutableListOf("UNUSED_VARIABLE", "UNUSED_EXPRESSION").apply {
-            add("DEPRECATION") // CVariable.Type and CEnum companion deprecations.
+            // Generated stubs reference @kotlin.internal.LowPriorityInOverloadResolution
+            // on the String-accepting twin of functions with const char* parameters.
+            add("INVISIBLE_REFERENCE")
+            add("INVISIBLE_MEMBER")
+            add("DEPRECATION") // CEnum deprecation.
+            add("DEPRECATION_ERROR") // CVariable.Type companion deprecations.
             if (context.configuration.library.language == Language.OBJECTIVE_C) {
                 add("CONFLICTING_OVERLOADS")
                 add("RETURN_TYPE_MISMATCH_ON_INHERITANCE")
@@ -145,7 +150,12 @@ class StubIrTextEmitter(
             stubLines.forEach(out)
             nativeBridges.kotlinLines.forEach(out)
             if (context.platform == KotlinPlatform.JVM)
-                out("private val loadLibrary = loadKonanLibrary(\"${context.libName}\")")
+                when(context.libName) {
+                    // libllvmstubs.{so|dylib} is LLVM-version-specific, so it's different among compiler versions,
+                    // It must be loaded from konan home specified by compiler configuration, not by system property, etc
+                    "llvmstubs" -> out("""fun loadLLVMStubs(konanHome: String?) = loadKonanLibrary("llvmstubs", konanHome)""")
+                    else -> out("private val loadLibrary = loadKonanLibrary(\"${context.libName}\")")
+                }
         }
     }
     private val printer = object : StubIrVisitor<StubContainer?, Unit> {
@@ -483,6 +493,15 @@ class StubIrTextEmitter(
                 else -> "($protocolGetter, $binaryName)"
             }
         }
+        AnnotationStub.ObjC.Unavailable -> "@ObjCUnavailable"
+        is AnnotationStub.ObjC.ObjCName -> {
+            val args = listOfNotNull(
+                    annotationStub.name.takeIf { it.isNotEmpty() }?.let { "name = ${it.quoteAsKotlinLiteral()}" },
+                    annotationStub.swiftName.takeIf { it.isNotEmpty() }?.let { "swiftName = ${it.quoteAsKotlinLiteral()}" },
+                    annotationStub.exact.takeIf { it }?.let { "exact = true" }
+            )
+            "@kotlin.native.ObjCName(${args.joinToString(", ")})"
+        }
         AnnotationStub.CCall.CString ->
             "@CCall.CString"
         AnnotationStub.CCall.WCString ->
@@ -507,6 +526,8 @@ class StubIrTextEmitter(
                     "DeprecationLevel.${annotationStub.level.name})"
         is AnnotationStub.ExperimentalForeignApi ->
             "@${KotlinTypes.experimentalForeignApi.topLevelName}"
+        is AnnotationStub.LowPriorityInOverloadResolution ->
+            "@kotlin.internal.LowPriorityInOverloadResolution"
         is AnnotationStub.CEnumEntryAlias,
         is AnnotationStub.CEnumVarTypeSize,
         is AnnotationStub.CStruct.MemberAt,

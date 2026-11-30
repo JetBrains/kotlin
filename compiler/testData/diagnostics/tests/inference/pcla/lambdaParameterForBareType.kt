@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-64840 (K2/PCLA difference)
 class Controller<T> {
     fun yield(t: T): Boolean = true

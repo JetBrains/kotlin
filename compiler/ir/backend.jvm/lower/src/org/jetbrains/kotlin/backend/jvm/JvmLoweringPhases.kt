@@ -15,21 +15,21 @@ import org.jetbrains.kotlin.backend.jvm.lower.*
 import org.jetbrains.kotlin.config.phaser.AnyNamedPhase
 
 private val jvmModulePhases1 = createModulePhases(
+    ::JvmUpgradeCallableReferences,
     ::ExternalPackageParentPatcherLowering,
     ::FragmentSharedVariablesLowering,
-    ::JvmK1IrValidationBeforeLoweringPhase,
     ::ProcessOptionalAnnotations,
-    ::JvmExpectDeclarationRemover,
-    ::ConstEvaluationLowering,
-    ::SerializeIrPhase,
+    ::ExpectDeclarationsRemoveLowering,
     ::FileClassLowering,
     ::JvmStaticInObjectLowering,
     ::RepeatedAnnotationLowering,
 )
 
 private val jvmFilePhases = createFilePhases(
+    ::ConstEvaluationLowering,
     ::TypeAliasAnnotationMethodsLowering,
-    ::ProvisionalFunctionExpressionLowering,
+
+    ::PatchLambdaOffsetsLowering,
 
     ::JvmVersionOverloadsLowering,
     ::JvmOverloadsAnnotationLowering,
@@ -43,9 +43,8 @@ private val jvmFilePhases = createFilePhases(
     ::JvmLateinitLowering,
     ::JvmInventNamesForLocalClasses,
 
-    ::JvmInlineCallableReferenceToLambdaPhase,
+    ::PrepareCallableReferencesForInlining,
     ::DirectInvokeLowering,
-    ::JvmUpgradeCallableReferences,
     ::FunctionReferenceLowering,
 
     ::SuspendLambdaLowering,
@@ -67,8 +66,8 @@ private val jvmFilePhases = createFilePhases(
     ::ForLoopsLowering,
     ::CollectionStubMethodLowering,
     ::JvmSingleAbstractMethodLowering,
-    ::JvmMultiFieldValueClassLowering,
     ::JvmInlineClassLowering,
+    ::JvmTailrecCheckerLowering,
     ::JvmTailrecLowering,
 
     ::MappedEnumWhenLowering,
@@ -93,6 +92,7 @@ private val jvmFilePhases = createFilePhases(
     ::JvmDefaultParameterInjector,
     ::JvmDefaultParameterCleaner,
 
+    ::JvmInterfacePrivateFieldsLowering,
     ::InterfaceLowering,
     ::InheritedDefaultMethodsOnClassesLowering,
     ::GenerateJvmDefaultCompatibilityBridges,

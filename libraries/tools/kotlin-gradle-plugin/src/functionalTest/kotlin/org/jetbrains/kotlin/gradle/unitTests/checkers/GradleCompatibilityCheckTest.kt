@@ -22,7 +22,7 @@ class GradleCompatibilityCheckTest {
         gradle.registerMinimalVariantImplementationFactoriesForTests()
     }
 
-    private val unsupportedGradleVersion = FixedAndroidGradlePluginVersionProvider("7.5.1")
+    private val unsupportedGradleVersion = FixedAndroidGradlePluginVersionProvider("8.13")
     private val supportedGradleVersion = FixedAndroidGradlePluginVersionProvider(
         GradleCompatibilityCheck.minSupportedGradleVersionString
     )
@@ -35,6 +35,12 @@ class GradleCompatibilityCheckTest {
 
         assertTrue(error is InvalidUserCodeException)
         genericProject.checkDiagnostics("checkers/gradleCompatibilityCheck/versionTooLow")
+    }
+
+    @Test
+    fun testVersionAboveDeprecatedRange() {
+        genericProject.runGradleCompatibilityCheck(supportedGradleVersion)
+        genericProject.assertNoDiagnostics()
     }
 
     @Test

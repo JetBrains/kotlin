@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +RangeUntilOperator
+// RUN_PIPELINE_TILL: CODEGEN
+
 
 class A {
     operator fun rangeUntil(other: A): Iterable<A> = TODO()

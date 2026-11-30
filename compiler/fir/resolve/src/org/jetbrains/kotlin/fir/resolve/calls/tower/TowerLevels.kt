@@ -7,10 +7,10 @@ package org.jetbrains.kotlin.fir.resolve.calls.tower
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.fakeElement
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.hasAnnotationWithClassId
+import org.jetbrains.kotlin.fir.declarations.utils.isCompanionExtension
 import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
@@ -111,7 +111,7 @@ class DispatchReceiverMemberScopeTowerLevel(
                 // with two exceptions:
                 // - When the smart-casted type is always null, we want to return it and report UNSAFE_CALL.
                 // - When the original type can be null, in this case the smart-case either makes it not-null or the call is red anyway.
-                if (existing == null || dispatchReceiverValue.type.isNullableNothing || receiverTypeWithoutSmartCast.canBeNull(session)) {
+                if (existing == null || dispatchReceiverValue.type.isNullableNothing || receiverTypeWithoutSmartCast.isUnsafeAsDispatchReceiver()) {
                     map[memberFromSmartcast] = MemberFromSmartcastScope(
                         MemberWithBaseScope(memberFromSmartcast, scope),
                         DispatchReceiverToUse.SmartcastWithoutUnwrapping
@@ -259,7 +259,7 @@ class DispatchReceiverMemberScopeTowerLevel(
         candidatesWithSmartcast: Map<T, MemberFromSmartcastScope<T>>,
     ) {
         for (scopeWithSmartcast in candidatesWithSmartcast.values) {
-            val (candidate, scope) = scopeWithSmartcast.memberWithBaseScope
+            (val candidate = member, val scope = baseScope) = scopeWithSmartcast.memberWithBaseScope
 
             if (candidate.hasConsistentExtensionReceiver(givenExtensionReceiver)) {
                 val dispatchReceiverToUse = scopeWithSmartcast.dispatchReceiverToUse
@@ -290,7 +290,7 @@ class DispatchReceiverMemberScopeTowerLevel(
         }
     }
 
-    private fun getOriginalReceiverExpressionIfStableSmartCast() =
+    private fun getOriginalReceiverExpressionIfStableSmartCast(): FirExpression? =
         (dispatchReceiverValue.receiverExpression as? FirSmartCastExpression)
             ?.takeIf { it.isStable }
             ?.originalExpression
@@ -353,9 +353,13 @@ internal class ScopeBasedTowerLevel(
     private val givenExtensionReceiver: FirExpression?,
     private val withHideMembersOnly: Boolean,
     private val constructorFilter: ConstructorFilter,
+    private val companionExtensionPolicy: CompanionExtensionPolicy,
     private val dispatchReceiverForStatics: ExpressionReceiverValue?
 ) : TowerLevel(), SessionHolder {
     override val session: FirSession get() = bodyResolveComponents.session
+
+    internal var hasFoundCompanionExtensions: Boolean = false
+        private set
 
     private val scope = if (LanguageFeature.MultiPlatformProjects.isEnabled()) {
         FirActualizingScope(givenScope, session)
@@ -425,6 +429,12 @@ internal class ScopeBasedTowerLevel(
         callInfo: CallInfo,
         processor: TowerLevelProcessor
     ) {
+        val isCompanionExtension = candidate.isCompanionExtension
+        if (isCompanionExtension) hasFoundCompanionExtensions = true
+        if (isCompanionExtension != companionExtensionPolicy.acceptsCompanionExtension) {
+            return
+        }
+
         candidate.lazyResolveToPhase(FirResolvePhase.TYPES)
         if (withHideMembersOnly && !candidate.hasAnnotationWithClassId(HidesMembers, session)) {
             return
@@ -438,6 +448,7 @@ internal class ScopeBasedTowerLevel(
         if (dispatchReceiverValue == null && shouldSkipCandidateWithInconsistentExtensionReceiver(candidate)) {
             return
         }
+
         val unwrappedCandidate = candidate.fir.importedFromObjectOrStaticData?.original?.symbol ?: candidate
         processor.consumeCandidate(
             unwrappedCandidate,

@@ -8,11 +8,9 @@ package org.jetbrains.kotlin.plugin.sandbox.fir
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.extra.explicitVisibility
+import org.jetbrains.kotlin.fir.analysis.checkers.visibility
 import org.jetbrains.kotlin.fir.copyWithNewDefaults
-import org.jetbrains.kotlin.fir.declarations.FirClass
-import org.jetbrains.kotlin.fir.declarations.FirDeclaration
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationStatus
+import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
@@ -20,9 +18,9 @@ import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirStatusTransformerExtension
 import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
-import org.jetbrains.kotlin.fir.references.FirNamedReference
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.fir.types.classLikeLookupTagIfAny
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.name.ClassId
@@ -42,14 +40,29 @@ class AllPublicVisibilityTransformer(session: FirSession) : FirStatusTransformer
         private val PREDICATE = DeclarationPredicate.create { annotatedOrUnder(AllPublicClassId.asSingleFqName()) }
     }
 
-    override fun transformStatus(status: FirDeclarationStatus, declaration: FirDeclaration): FirDeclarationStatus {
+    private fun transformStatusImpl(status: FirDeclarationStatus, declaration: FirDeclaration): FirDeclarationStatus {
         val owners = session.predicateBasedProvider.getOwnersOfDeclaration(declaration) ?: emptyList()
         val visibility = findVisibility(declaration, owners) ?: return status
 
-        return when (declaration.source?.explicitVisibility) {
+        val explicitVisibility = declaration.source?.let { with(session.syntaxComponent) { it.extractModifierList() } }?.visibility
+        return when (explicitVisibility) {
             null -> status.copyWithNewDefaults(visibility = visibility, defaultVisibility = visibility)
             else -> status.copyWithNewDefaults(defaultVisibility = visibility)
         }
+    }
+
+    override fun transformCallableStatus(
+        status: FirCallableDeclarationStatus,
+        declaration: FirCallableDeclaration,
+    ): FirCallableDeclarationStatus {
+        return transformStatusImpl(status, declaration) as FirCallableDeclarationStatus
+    }
+
+    override fun transformClassLikeStatus(
+        status: FirClassLikeDeclarationStatus,
+        declaration: FirClassLikeDeclaration,
+    ): FirClassLikeDeclarationStatus {
+        return transformStatusImpl(status, declaration) as FirClassLikeDeclarationStatus
     }
 
     private fun findVisibility(declaration: FirDeclaration, owners: List<FirBasedSymbol<*>>): Visibility? {

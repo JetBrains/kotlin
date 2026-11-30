@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_VARIABLE
 // FILE: A.java
 public class A {
@@ -27,7 +27,7 @@ open class C: A() {
     fun foo() = ""
 
     init {
-        val a: String = <!DEBUG_INFO_LEAKING_THIS!>foo<!>()
+        val a: String = foo()
         val b: String = bar
     }
 }

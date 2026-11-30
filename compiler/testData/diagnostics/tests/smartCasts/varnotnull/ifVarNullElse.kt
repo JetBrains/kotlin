@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 public fun fooNotNull(s: String) {
     System.out.println("Length of $s is ${s.length}")
 }
@@ -8,7 +8,7 @@ public fun foo() {
     if (s == null) {
         // Coming soon
     } else {
-        fooNotNull(<!DEBUG_INFO_SMARTCAST!>s<!>)
+        fooNotNull(s)
     }
 }
 

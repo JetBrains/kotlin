@@ -1,7 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +FunctionalTypeWithExtensionAsSupertype
-// SKIP_TXT
 class A : Double.() -> Unit {
     override fun invoke(p1: Double) {}
 }

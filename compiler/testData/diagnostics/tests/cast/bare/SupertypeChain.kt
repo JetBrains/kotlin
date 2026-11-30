@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// SKIP_TXT
+// RUN_PIPELINE_TILL: CODEGEN
 abstract class Parent<K>
 abstract class DefaultParent<K, X> : Parent<K>()
 abstract class TableDerived<K : A> : DefaultParent<K, Int>() {

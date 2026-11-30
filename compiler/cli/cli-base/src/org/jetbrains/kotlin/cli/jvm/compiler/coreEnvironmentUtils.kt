@@ -5,37 +5,38 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler
 
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.psi.PsiManager
+import org.jetbrains.kotlin.K1Deprecation
+import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_ERROR
+import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_WARNING
 import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
 import org.jetbrains.kotlin.cli.common.config.kotlinSourceRoots
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.cli.report
+import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.CompilerConfigurationKey
+import org.jetbrains.kotlin.config.JVMConfigurationKeys
+import org.jetbrains.kotlin.config.dontSortSourceFiles
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
-import org.jetbrains.kotlin.extensions.PreprocessedFileCreator
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.modules.Module
 import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.resolve.multiplatform.hmppModuleName
-import org.jetbrains.kotlin.resolve.multiplatform.isCommonSource
+import org.jetbrains.kotlin.psi.KtImplementationDetail
+import org.jetbrains.kotlin.psi.hmppModuleName
+import org.jetbrains.kotlin.psi.isCommonSource
 import java.io.File
-
-fun CompilerConfiguration.report(severity: CompilerMessageSeverity, message: String, location: CompilerMessageLocation? = null) {
-    messageCollector.report(severity, message, location)
-}
 
 class SourceFileWithModule<T>(val sourceFiles: Iterable<T>, val isCommon: Boolean, val moduleName: String?)
 
+@OptIn(K1Deprecation::class)
 fun List<KotlinSourceRoot>.forAllFiles(
     configuration: CompilerConfiguration,
     project: Project,
-    reportLocation: CompilerMessageLocation? = null,
     body: (VirtualFile, Boolean, moduleName: String?) -> Unit
 ) {
     if (isEmpty()) return
@@ -43,13 +44,11 @@ fun List<KotlinSourceRoot>.forAllFiles(
     val localFileSystem = VirtualFileManager.getInstance()
         .getFileSystem(StandardFileSystems.FILE_PROTOCOL)
 
-    val virtualFileCreator = PreprocessedFileCreator(project)
-
     var pluginsConfigured = false
     fun ensurePluginsConfigured() {
         if (!pluginsConfigured) {
-            for (extension in CompilerConfigurationExtension.getInstances(project)) {
-                extension.updateFileRegistry()
+            for (extension in configuration.getCompilerExtensions(CompilerConfigurationExtension)) {
+                extension.updateFileRegistry(project)
             }
             pluginsConfigured = true
         }
@@ -57,17 +56,17 @@ fun List<KotlinSourceRoot>.forAllFiles(
 
     allSourceFilesSequence(
         configuration,
-        reportLocation,
         findVirtualFile = { localFileSystem.findFileByPath(it.normalize().path) },
         filter = { virtualFile, isExplicit ->
             if (virtualFile.extension != KotlinFileType.EXTENSION)
                 ensurePluginsConfigured()
             val isKotlin = virtualFile.extension == KotlinFileType.EXTENSION || virtualFile.fileType == KotlinFileType.INSTANCE
-            if (isExplicit && !isKotlin)
-                configuration.report(CompilerMessageSeverity.ERROR, "Source entry is not a Kotlin file: ${virtualFile.path}", reportLocation)
+            if (isExplicit && !isKotlin) {
+                configuration.report(ROOTS_RESOLUTION_ERROR, "Source entry is not a Kotlin file: ${virtualFile.path}")
+            }
             isKotlin
         },
-        convertToSourceFiles = { listOf(virtualFileCreator.create(it)) }
+        convertToSourceFiles = { listOf(it) }
     ).forEach { filesInfo ->
         filesInfo.sourceFiles.forEach {
             body(it, filesInfo.isCommon, filesInfo.moduleName)
@@ -81,27 +80,18 @@ fun interface ValidSourceFilesFilter<VirtualFile> {
 
 fun <VirtualFile, Source> List<KotlinSourceRoot>.allSourceFilesSequence(
     configuration: CompilerConfiguration,
-    reportLocation: CompilerMessageLocation? = null,
     findVirtualFile: (File) -> VirtualFile?,
     filter: ValidSourceFilesFilter<VirtualFile>,
     convertToSourceFiles: (VirtualFile) -> Iterable<Source>,
 ) : Sequence<SourceFileWithModule<Source>> = sequence {
-
     val processedFiles = hashSetOf<VirtualFile>()
 
-    for ((sourceRootPath, isCommon, hmppModuleName) in this@allSourceFilesSequence) {
+    for ((val sourceRootPath = path, val isCommon, val hmppModuleName) in this@allSourceFilesSequence) {
         val sourceRoot = File(sourceRootPath)
         val vFile = findVirtualFile(sourceRoot)
         if (vFile == null) {
             val message = "Source file or directory not found: $sourceRootPath"
-
-            val buildFilePath = configuration.get(JVMConfigurationKeys.MODULE_XML_FILE)
-            if (buildFilePath != null && Logger.isInitialized()) {
-                Logger.getInstance(KotlinCoreEnvironment::class.java)
-                    .warn("$message\n\nbuild file path: $buildFilePath\ncontent:\n${buildFilePath.readText()}")
-            }
-
-            configuration.report(CompilerMessageSeverity.ERROR, message, reportLocation)
+            configuration.report(ROOTS_RESOLUTION_ERROR, message, location = null)
             continue
         }
 
@@ -123,12 +113,12 @@ fun createSourceFilesFromSourceRoots(
     configuration: CompilerConfiguration,
     project: Project,
     sourceRoots: List<KotlinSourceRoot>,
-    reportLocation: CompilerMessageLocation? = null
 ): MutableList<KtFile> {
     val psiManager = PsiManager.getInstance(project)
     val result = mutableListOf<KtFile>()
-    sourceRoots.forAllFiles(configuration, project, reportLocation) { virtualFile, isCommon, moduleName ->
+    sourceRoots.forAllFiles(configuration, project) { virtualFile, isCommon, moduleName ->
         psiManager.findFile(virtualFile)?.let {
+            @OptIn(KtImplementationDetail::class)
             if (it is KtFile) {
                 it.isCommonSource = isCommon
                 if (moduleName != null) {
@@ -138,11 +128,11 @@ fun createSourceFilesFromSourceRoots(
             }
         }
     }
+    if (!configuration.dontSortSourceFiles) {
+        result.sortBy { it.virtualFile.path }
+    }
     return result
 }
-
-val KotlinCoreEnvironment.messageCollector: MessageCollector
-    get() = configuration.getNotNull(CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY)
 
 fun CompilerConfiguration.createConfigurationForModule(module: Module, buildFile: File?): CompilerConfiguration {
     return copy().apply {
@@ -162,13 +152,12 @@ fun CompilerConfiguration.applyModuleProperties(module: Module, buildFile: File?
     put(JVMConfigurationKeys.OUTPUT_DIRECTORY, File(module.getOutputDirectory()))
 }
 
-fun getSourceRootsCheckingForDuplicates(configuration: CompilerConfiguration, messageCollector: MessageCollector?): List<KotlinSourceRoot> {
+fun getSourceRootsCheckingForDuplicates(configuration: CompilerConfiguration): List<KotlinSourceRoot> {
     val uniqueSourceRoots = hashSetOf<String>()
     val result = mutableListOf<KotlinSourceRoot>()
-
     for (root in configuration.kotlinSourceRoots) {
         if (!uniqueSourceRoots.add(root.path)) {
-            messageCollector?.report(CompilerMessageSeverity.STRONG_WARNING, "Duplicate source root: ${root.path}")
+            configuration.report(ROOTS_RESOLUTION_WARNING, "Duplicate source root: ${root.path}")
         }
         result.add(root)
     }
@@ -176,4 +165,9 @@ fun getSourceRootsCheckingForDuplicates(configuration: CompilerConfiguration, me
     return result
 }
 
-
+fun List<KtFile>.countLinesOfCode(): Int {
+    return sumOf { sourceFile ->
+        val text = sourceFile.text
+        StringUtil.getLineBreakCount(text) + (if (StringUtil.endsWithLineBreak(text)) 0 else 1)
+    }
+}

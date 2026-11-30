@@ -16,16 +16,22 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
-import com.intellij.lang.java.lexer.JavaLexer
+import com.intellij.java.syntax.JavaSyntaxDefinition
+import com.intellij.java.syntax.element.JavaSyntaxTokenType
+import com.intellij.java.syntax.parser.JavaKeywords
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.platform.syntax.SyntaxElementType
+import com.intellij.platform.syntax.syntaxElementTypeSetOf
 import com.intellij.pom.java.LanguageLevel
-import com.intellij.psi.PsiKeyword
 import com.intellij.psi.PsiPackage
-import com.intellij.psi.impl.source.tree.ElementType
-import com.intellij.psi.tree.IElementType
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.VirtualFileBasedApi
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.utils.SmartList
 
 class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
     init {
@@ -34,75 +40,99 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
         }
     }
 
-    private val classIdsInRoots = ArrayList<List<ClassId>>(roots.size)
+    private var nextRootIndex = 0
+    private val classes: MutableMap<ClassId, BinaryClassFileHandle> = Object2ObjectOpenHashMap()
+    private val classesByPackage: MutableMap<FqName, MutableList<ClassId>> = Object2ObjectOpenHashMap()
+    private val allPackages: MutableSet<FqName> = ObjectOpenHashSet()
 
-    fun findJavaSourceClass(classId: ClassId): VirtualFile? =
-        roots.indices
-            .find { index -> classId in getClassIdsForRootAt(index) }
-            ?.let { index -> roots[index].file }
+    @VirtualFileBasedApi
+    fun findJavaSourceClass(classId: ClassId): VirtualFile? = findJavaSourceClassFile(classId)?.virtualFile
+
+    fun findJavaSourceClassFile(classId: ClassId): BinaryClassFileHandle? {
+        if (classId.isNestedClass) return null
+        classes[classId]?.let { return it }
+        while (nextRootIndex < roots.size) {
+            indexNextRoot()
+            classes[classId]?.let { return it }
+        }
+        return null
+    }
 
     fun hasPackage(packageFqName: FqName): Boolean {
-        for (i in roots.indices) {
-            if (getClassIdsForRootAt(i).any { it.packageFqName.startsWith(packageFqName) }) return true
+        if (packageFqName.isRoot) return false
+        if (packageFqName in allPackages) return true
+        while (nextRootIndex < roots.size) {
+            indexNextRoot()
+            if (packageFqName in allPackages) return true
         }
         return false
     }
 
-    fun findJavaSourceClasses(packageFqName: FqName): List<ClassId> =
-        roots.indices.flatMap(this::getClassIdsForRootAt).filter { root -> root.packageFqName == packageFqName }
-
-    private fun getClassIdsForRootAt(index: Int): List<ClassId> {
-        for (i in classIdsInRoots.size..index) {
-            classIdsInRoots.add(JavaSourceClassIdReader(roots[i].file).readClassIds())
+    fun findJavaSourceClasses(packageFqName: FqName): List<ClassId> {
+        while (nextRootIndex < roots.size) {
+            indexNextRoot()
         }
-        return classIdsInRoots[index]
+        return classesByPackage[packageFqName] ?: emptyList()
+    }
+
+    private fun indexNextRoot() {
+        val root = roots[nextRootIndex++]
+        for (classId in JavaSourceClassIdReader(root.file).readClassIds()) {
+            classes.putIfAbsent(classId, VfsClassFileHandle(root.file, root))
+            classesByPackage.getOrPut(classId.packageFqName) { SmartList() }.add(classId)
+            var pkg = classId.packageFqName
+            while (!pkg.isRoot && allPackages.add(pkg)) {
+                pkg = pkg.parent()
+            }
+        }
     }
 
     /**
      * Given a .java file, [readClassIds] uses lexer to determine which classes are declared in that file
      */
+    @Suppress("UnstableApiUsage")
     private class JavaSourceClassIdReader(file: VirtualFile) {
         private val isPackageInfo = (file.nameWithoutExtension == PsiPackage.PACKAGE_INFO_CLASS)
-        private val lexer = JavaLexer(LanguageLevel.HIGHEST).apply {
+        private val lexer = JavaSyntaxDefinition.createLexer(LanguageLevel.HIGHEST).apply {
             start(String(file.contentsToByteArray()))
         }
         private var braceBalance = 0
         private var parenthesisBalance = 0
 
-        private fun at(type: IElementType): Boolean = lexer.tokenType == type
+        private fun at(type: SyntaxElementType): Boolean = lexer.getTokenType() == type
 
-        private fun end(): Boolean = lexer.tokenType == null
+        private fun end(): Boolean = lexer.getTokenType() == null
 
         private fun advance() {
             when {
-                at(ElementType.LBRACE) -> braceBalance++
-                at(ElementType.RBRACE) -> braceBalance--
-                at(ElementType.LPARENTH) -> parenthesisBalance++
-                at(ElementType.RPARENTH) -> parenthesisBalance--
+                at(JavaSyntaxTokenType.LBRACE) -> braceBalance++
+                at(JavaSyntaxTokenType.RBRACE) -> braceBalance--
+                at(JavaSyntaxTokenType.LPARENTH) -> parenthesisBalance++
+                at(JavaSyntaxTokenType.RPARENTH) -> parenthesisBalance--
             }
             lexer.advance()
         }
 
-        private fun tokenText(): String = lexer.tokenText
+        private fun tokenText(): String = lexer.getTokenText()
 
         private fun atClass(): Boolean =
-            braceBalance == 0 && parenthesisBalance == 0 && (lexer.tokenType in CLASS_KEYWORDS || atRecord())
+            braceBalance == 0 && parenthesisBalance == 0 && (lexer.getTokenType() in CLASS_KEYWORDS || atRecord())
 
         private fun atRecord(): Boolean {
             // Note that the soft keyword "record" is lexed as IDENTIFIER instead of RECORD_KEYWORD.
             // This is kind of a sloppy way to parse a soft keyword, but we only do it at the top level, where it seems to work fine.
-            return at(ElementType.IDENTIFIER) && tokenText() == PsiKeyword.RECORD
+            return at(JavaSyntaxTokenType.IDENTIFIER) && tokenText() == JavaKeywords.RECORD
         }
 
         fun readClassIds(): List<ClassId> {
             var packageFqName = FqName.ROOT
-            while (!end() && !at(ElementType.PACKAGE_KEYWORD) && !atClass()) {
+            while (!end() && !at(JavaSyntaxTokenType.PACKAGE_KEYWORD) && !atClass()) {
                 advance()
             }
-            if (at(ElementType.PACKAGE_KEYWORD)) {
+            if (at(JavaSyntaxTokenType.PACKAGE_KEYWORD)) {
                 val packageName = StringBuilder()
-                while (!end() && !at(ElementType.SEMICOLON)) {
-                    if (at(ElementType.IDENTIFIER) || at(ElementType.DOT)) {
+                while (!end() && !at(JavaSyntaxTokenType.SEMICOLON)) {
+                    if (at(JavaSyntaxTokenType.IDENTIFIER) || at(JavaSyntaxTokenType.DOT)) {
                         packageName.append(tokenText())
                     }
                     advance()
@@ -118,7 +148,7 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
                 }
                 if (end()) break
                 advance()
-                while (!end() && !at(ElementType.IDENTIFIER)) {
+                while (!end() && !at(JavaSyntaxTokenType.IDENTIFIER)) {
                     advance()
                 }
                 if (end()) break
@@ -133,7 +163,9 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
         }
 
         companion object {
-            private val CLASS_KEYWORDS = setOf(ElementType.CLASS_KEYWORD, ElementType.INTERFACE_KEYWORD, ElementType.ENUM_KEYWORD)
+            private val CLASS_KEYWORDS = syntaxElementTypeSetOf(
+                JavaSyntaxTokenType.CLASS_KEYWORD, JavaSyntaxTokenType.INTERFACE_KEYWORD, JavaSyntaxTokenType.ENUM_KEYWORD
+            )
         }
     }
 

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 const val myPi = kotlin.math.PI
 
 annotation class Anno(val d: Double)

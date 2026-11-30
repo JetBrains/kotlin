@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.kapt.base
 
+import com.sun.tools.javac.tree.JCTree
 import com.sun.tools.javac.util.List as JavacList
 
 inline fun <T, R> mapJList(values: Iterable<T>?, f: (T) -> R?): JavacList<R> {
@@ -12,23 +13,13 @@ inline fun <T, R> mapJList(values: Iterable<T>?, f: (T) -> R?): JavacList<R> {
 
     var result = JavacList.nil<R>()
     for (item in values) {
-        f(item)?.let { result = result.append(it) }
+        f(item)?.let { result = result.prepend(it) }
     }
-    return result
-}
-
-inline fun <T, R> mapJListIndexed(values: Iterable<T>?, f: (Int, T) -> R?): JavacList<R> {
-    if (values == null) return JavacList.nil()
-
-    var result = JavacList.nil<R>()
-    values.forEachIndexed { index, item ->
-        f(index, item)?.let { result = result.append(it) }
-    }
-    return result
+    return result.reverse()
 }
 
 inline fun <T> mapPairedValuesJList(valuePairs: List<Any>?, f: (String, Any) -> T?): JavacList<T> {
-    if (valuePairs == null || valuePairs.isEmpty()) return JavacList.nil()
+    if (valuePairs.isNullOrEmpty()) return JavacList.nil()
 
     val size = valuePairs.size
     var result = JavacList.nil<T>()
@@ -56,5 +47,3 @@ fun pairedListToMap(valuePairs: List<Any>?): Map<String, Any?> {
 operator fun <T : Any> JavacList<T>.plus(other: JavacList<T>): JavacList<T> {
     return this.appendList(other)
 }
-
-fun <T : Any> Iterable<T>.toJavacList(): JavacList<T> = JavacList.from(this)

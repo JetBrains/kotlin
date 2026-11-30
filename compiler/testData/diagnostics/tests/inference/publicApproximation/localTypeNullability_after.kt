@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-53982
-// FIR_IDENTICAL
 // LANGUAGE: +KeepNullabilityWhenApproximatingLocalType
 
 interface I

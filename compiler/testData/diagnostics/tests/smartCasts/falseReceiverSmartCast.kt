@@ -1,8 +1,8 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 open class SuperFoo {
     public fun bar(): String {
         if (this is Foo) {
-            <!DEBUG_INFO_IMPLICIT_RECEIVER_SMARTCAST!>superFoo<!>()
+            superFoo()
             return baz()
         }
         return baz()

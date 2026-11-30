@@ -257,7 +257,7 @@ KtBlockExpression(389,627): '{'
   null
 
 KtCallExpression(395,440): 'unnamed/*explicit regular*/(regular = "str2")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
@@ -312,7 +312,7 @@ KtCallExpression(395,440): 'unnamed/*explicit regular*/(regular = "str2")'
       }
 
 KtNameReferenceExpression(395,402): 'unnamed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
@@ -385,7 +385,7 @@ KtLiteralStringTemplateEntry(434,438): 'str2'
   null
 
 KtCallExpression(445,488): 'named/*explicit regular*/(regular = "str2")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
@@ -440,7 +440,7 @@ KtCallExpression(445,488): 'named/*explicit regular*/(regular = "str2")'
       }
 
 KtNameReferenceExpression(445,450): 'named'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
@@ -513,7 +513,7 @@ KtLiteralStringTemplateEntry(482,486): 'str2'
   null
 
 KtCallExpression(494,558): 'unnamed/*all explicit*/(explicit = Explicit(), regular = "str3")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -577,7 +577,7 @@ KtCallExpression(494,558): 'unnamed/*all explicit*/(explicit = Explicit(), regul
       }
 
 KtNameReferenceExpression(494,501): 'unnamed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -653,7 +653,7 @@ KtNameReferenceExpression(518,526): 'explicit'
   null
 
 KtCallExpression(529,539): 'Explicit()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -670,7 +670,7 @@ KtCallExpression(529,539): 'Explicit()'
       valueArgumentMapping = {}
 
 KtNameReferenceExpression(529,537): 'Explicit'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -705,7 +705,7 @@ KtLiteralStringTemplateEntry(552,556): 'str3'
   null
 
 KtCallExpression(563,625): 'named/*all explicit*/(explicit = Explicit(), regular = "str3")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -769,7 +769,7 @@ KtCallExpression(563,625): 'named/*all explicit*/(explicit = Explicit(), regular
       }
 
 KtNameReferenceExpression(563,568): 'named'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -845,7 +845,7 @@ KtNameReferenceExpression(585,593): 'explicit'
   null
 
 KtCallExpression(596,606): 'Explicit()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -862,7 +862,7 @@ KtCallExpression(596,606): 'Explicit()'
       valueArgumentMapping = {}
 
 KtNameReferenceExpression(596,604): 'Explicit'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -915,7 +915,7 @@ KtBlockExpression(658,933): '{'
   null
 
 KtCallExpression(664,794): 'with(Explicit()) {'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -968,7 +968,7 @@ KtCallExpression(664,794): 'with(Explicit()) {'
       }
 
 KtNameReferenceExpression(664,668): 'with'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1027,7 +1027,7 @@ KtValueArgument(669,679): 'Explicit()'
   null
 
 KtCallExpression(669,679): 'Explicit()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1044,7 +1044,7 @@ KtCallExpression(669,679): 'Explicit()'
       valueArgumentMapping = {}
 
 KtNameReferenceExpression(669,677): 'Explicit'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1076,17 +1076,20 @@ KtBlockExpression(691,788): 'unnamed/*explicit regular*/(regular = "str2")'
   null
 
 KtCallExpression(691,736): 'unnamed/*explicit regular*/(regular = "str2")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1096,20 +1099,26 @@ KtCallExpression(691,736): 'unnamed/*explicit regular*/(regular = "str2")'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1119,11 +1128,14 @@ KtCallExpression(691,736): 'unnamed/*explicit regular*/(regular = "str2")'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Explicit
+            typeParameters: []
             visibility: PUBLIC
           type = Explicit
       ]
@@ -1171,17 +1183,20 @@ KtCallExpression(691,736): 'unnamed/*explicit regular*/(regular = "str2")'
       }
 
 KtNameReferenceExpression(691,698): 'unnamed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1191,20 +1206,26 @@ KtNameReferenceExpression(691,698): 'unnamed'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1214,11 +1235,14 @@ KtNameReferenceExpression(691,698): 'unnamed'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Explicit
+            typeParameters: []
             visibility: PUBLIC
           type = Explicit
       ]
@@ -1284,17 +1308,20 @@ KtLiteralStringTemplateEntry(730,734): 'str2'
   null
 
 KtCallExpression(745,788): 'named/*explicit regular*/(regular = "str2")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1304,20 +1331,26 @@ KtCallExpression(745,788): 'named/*explicit regular*/(regular = "str2")'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1327,11 +1360,14 @@ KtCallExpression(745,788): 'named/*explicit regular*/(regular = "str2")'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Explicit
+            typeParameters: []
             visibility: PUBLIC
           type = Explicit
       ]
@@ -1379,17 +1415,20 @@ KtCallExpression(745,788): 'named/*explicit regular*/(regular = "str2")'
       }
 
 KtNameReferenceExpression(745,750): 'named'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1399,20 +1438,26 @@ KtNameReferenceExpression(745,750): 'named'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtFunctionLiteral
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1422,11 +1467,14 @@ KtNameReferenceExpression(745,750): 'named'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaAnonymousFunctionSymbol(<local>/<no name provided>)
+            psi: KtFunctionLiteral
+            realPsi: KtFunctionLiteral
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Explicit
+            typeParameters: []
             visibility: PUBLIC
           type = Explicit
       ]
@@ -1492,7 +1540,7 @@ KtLiteralStringTemplateEntry(782,786): 'str2'
   null
 
 KtCallExpression(800,864): 'unnamed/*all explicit*/(explicit = Explicit(), regular = "str3")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -1506,11 +1554,14 @@ KtCallExpression(800,864): 'unnamed/*all explicit*/(explicit = Explicit(), regul
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1520,11 +1571,14 @@ KtCallExpression(800,864): 'unnamed/*all explicit*/(explicit = Explicit(), regul
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaExplicitReceiverValue:
@@ -1576,7 +1630,7 @@ KtCallExpression(800,864): 'unnamed/*all explicit*/(explicit = Explicit(), regul
       }
 
 KtNameReferenceExpression(800,807): 'unnamed'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -1590,11 +1644,14 @@ KtNameReferenceExpression(800,807): 'unnamed'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1604,11 +1661,14 @@ KtNameReferenceExpression(800,807): 'unnamed'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaExplicitReceiverValue:
@@ -1672,7 +1732,7 @@ KtNameReferenceExpression(824,832): 'explicit'
   null
 
 KtCallExpression(835,845): 'Explicit()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1689,7 +1749,7 @@ KtCallExpression(835,845): 'Explicit()'
       valueArgumentMapping = {}
 
 KtNameReferenceExpression(835,843): 'Explicit'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1724,7 +1784,7 @@ KtLiteralStringTemplateEntry(858,862): 'str3'
   null
 
 KtCallExpression(869,931): 'named/*all explicit*/(explicit = Explicit(), regular = "str3")'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -1738,11 +1798,14 @@ KtCallExpression(869,931): 'named/*all explicit*/(explicit = Explicit(), regular
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1752,11 +1815,14 @@ KtCallExpression(869,931): 'named/*all explicit*/(explicit = Explicit(), regular
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaExplicitReceiverValue:
@@ -1808,7 +1874,7 @@ KtCallExpression(869,931): 'named/*all explicit*/(explicit = Explicit(), regular
       }
 
 KtNameReferenceExpression(869,874): 'named'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {
         Explicit() -> (KaVariableSignature:
@@ -1822,11 +1888,14 @@ KtNameReferenceExpression(869,874): 'named'
       contextArguments = [
         KaImplicitReceiverValue:
           symbol = KaReceiverParameterSymbol:
+            anchorPsi: KtTypeReference
             annotations: []
             callableId: null
-            compilerVisibility: Public
+            contextParameters: []
             contextReceivers: []
             isActual: false
+            isCompanion: false
+            isDelegated: false
             isExpect: false
             isExtension: false
             isExternal: false
@@ -1836,11 +1905,14 @@ KtNameReferenceExpression(869,874): 'named'
             name: <receiver>
             origin: SOURCE
             owningCallableSymbol: KaNamedFunctionSymbol(/receiverUsage)
+            psi: KtTypeReference
+            realPsi: KtTypeReference
             receiverParameter: null
             returnType: KaUsualClassType:
               annotations: []
               typeArguments: []
               type: Implicit
+            typeParameters: []
             visibility: PUBLIC
           type = Implicit,
         KaExplicitReceiverValue:
@@ -1904,7 +1976,7 @@ KtNameReferenceExpression(891,899): 'explicit'
   null
 
 KtCallExpression(902,912): 'Explicit()'
-  KaCallResolutionSuccess:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1921,7 +1993,7 @@ KtCallExpression(902,912): 'Explicit()'
       valueArgumentMapping = {}
 
 KtNameReferenceExpression(902,910): 'Explicit'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []

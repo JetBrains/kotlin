@@ -1,27 +1,31 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.codeInsight.PsiEquivalenceUtil
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiMember
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirPsiSymbolPointer
+import org.jetbrains.kotlin.analysis.api.fir.utils.inferReturnTypeByPsi
 import org.jetbrains.kotlin.analysis.api.fir.utils.withSymbolAttachment
 import org.jetbrains.kotlin.analysis.api.fir.visibilityByModifiers
-import org.jetbrains.kotlin.analysis.api.getModule
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBasePsiSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaLibrarySourceModule
+import org.jetbrains.kotlin.analysis.api.projectStructure.kaModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.builtinTypes
+import org.jetbrains.kotlin.analysis.api.types.defaultType
+import org.jetbrains.kotlin.analysis.api.types.typeCreation.typeCreator
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbolOfType
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.descriptors.Visibilities
@@ -42,6 +46,7 @@ import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
+import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 import kotlin.contracts.ExperimentalContracts
@@ -85,7 +90,7 @@ internal val FirBasedSymbol<*>.backingPsiIfApplicable: PsiElement?
     }
 
 internal interface KaFirKtBasedSymbol<out P : KtElement, out S : FirBasedSymbol<*>> : KaFirPsiSymbol<P, S> {
-    override val origin: KaSymbolOrigin get() = withValidityAssertion { psiOrSymbolOrigin() }
+    override val origin: KaSymbolOrigin get() = entryPointImplementation { psiOrSymbolOrigin() }
 }
 
 internal fun KaFirPsiSymbol<*, *>.psiOrSymbolHashCode(): Int = backingPsi?.hashCode() ?: symbolHashCode()
@@ -103,7 +108,7 @@ internal fun KaFirPsiSymbol<*, *>.psiOrSymbolEquals(other: Any?): Boolean {
         backingPsi is PsiMember || otherBackingPsi is PsiMember -> {
             return backingPsi != null &&
                     otherBackingPsi != null &&
-                    PsiEquivalenceUtil.areElementsEquivalent(backingPsi, otherBackingPsi)
+                    backingPsi.manager.areElementsEquivalent(backingPsi, otherBackingPsi)
         }
 
         backingPsi !== otherBackingPsi -> return false
@@ -112,7 +117,7 @@ internal fun KaFirPsiSymbol<*, *>.psiOrSymbolEquals(other: Any?): Boolean {
     if (backingPsi !is KtElement) {
         errorWithAttachment("Unexpected backingPsi class: ${backingPsi?.let { it::class.simpleName }}") {
             withPsiEntry("backingPsi", backingPsi)
-            withSymbolAttachment("this", analysisSession, this@psiOrSymbolEquals)
+            withSymbolAttachment("this", this@psiOrSymbolEquals)
         }
     }
 
@@ -124,49 +129,90 @@ internal fun KaFirPsiSymbol<*, *>.psiOrSymbolEquals(other: Any?): Boolean {
 }
 
 /**
- * Note: This function is supposed only for simple cases there annotations can be declared only
- * directly on the underlying [KtAnnotated], so cases like property accessors or
- * generated constructor property are not supported.
+ * Provides [KaAnnotationList] for the given symbol.
+ *
+ * [anchorPsi] is used for the PSI-based optimization, set to [backingPsi] by default.
+ * In rare cases, a custom [anchorPsi] could be provided when annotations are not placed directly on the [backingPsi].
+ * E.g., some anonymous declarations with [KtAnnotated] backing PSI could have no annotation entries or not be a subject of
+ * some [KtAnnotatedExpression]. Instead, the corresponding annotations are placed on some parent PSI expression instead.
+ * Then, this PSI parent should be provided as [anchorPsi].
+ * See [KaFirAnonymousObjectSymbol.annotations] and [KaFirAnonymousFunctionSymbol.annotations] as examples.
  */
-internal fun KaFirKtBasedSymbol<KtAnnotated, *>.psiOrSymbolAnnotationList(): KaAnnotationList {
-    if (backingPsi?.annotationEntries?.isEmpty() == true) {
-        return KaBaseEmptyAnnotationList(token)
+context(analysisSession: KaFirSession)
+internal fun KaFirKtBasedSymbol<*, *>.psiOrSymbolAnnotationList(anchorPsi: KtElement? = backingPsi): KaAnnotationList {
+    if (anchorPsi?.hasAnnotations == false) {
+        return KaFirEmptyAnnotationList(this.token)
     }
 
-    return KaFirAnnotationListForDeclaration.create(firSymbol, builder)
+    return KaFirAnnotationListForDeclaration.create(firSymbol)
 }
 
+/**
+ * Returns whether [this] has any annotation entries.
+ * If [this] is [KtAnnotated] with non-empty annotation entries, immediately returns `true`.
+ *
+ * Otherwise, recursively unwraps [KtLabeledExpression] and [KtParenthesizedExpression] parents
+ * until the first [KtAnnotatedExpression] with some annotation entries.
+ * If such a [KtAnnotatedExpression] parent is found, returns `true`.
+ * Otherwise, if there is no [KtAnnotatedExpression] parent with annotations or there is some other parent on the path, returns `false`.
+ *
+ * Note that stopping on [KtAnnotatedExpression] and not just [KtAnnotated] is vital.
+ * If the recursion handled [KtAnnotated] instead, it could just accidentally take
+ * annotations from the enclosing declaration.
+ */
+private val KtElement.hasAnnotations: Boolean
+    get() {
+        (this as? KtAnnotated)?.annotationEntries?.ifNotEmpty {
+            return true
+        }
+
+        return when (val parent = parent) {
+            /**
+             * Some malformed annotations might have no entries.
+             * In such cases, a deeper search is needed.
+             */
+            is KtAnnotatedExpression -> parent.annotationEntries.isNotEmpty() || parent.hasAnnotations
+            is KtLabeledExpression -> parent.hasAnnotations
+            is KtParenthesizedExpression -> parent.hasAnnotations
+            else -> false
+        }
+    }
+
+context(analysisSession: KaFirSession)
 internal fun KaFirKtBasedSymbol<KtCallableDeclaration, FirCallableSymbol<*>>.createContextReceivers(): List<KaContextReceiver> {
     val psi = backingPsi
     if (psi != null && psi.modifierList?.contextParameterList == null) return emptyList()
 
-    return firSymbol.createContextReceivers(builder)
+    return firSymbol.createContextReceivers()
 }
 
 /**
  * We cannot optimize super types by psi if at least one compiler plugin may generate additional types
  */
-private fun KaFirSession.hasCompilerPluginForSupertypes(declaration: KtClassOrObject): Boolean {
-    val declarationSiteModule = getModule(declaration)
-    val declarationSiteSession = resolutionFacade.getSessionFor(declarationSiteModule)
+context(analysisSession: KaFirSession)
+private fun hasCompilerPluginForSupertypes(declaration: KtClassOrObject): Boolean {
+    val declarationSiteModule = declaration.kaModule
+    val declarationSiteSession = analysisSession.resolutionFacade.getSessionFor(declarationSiteModule)
     return declarationSiteSession.extensionService.supertypeGenerators.isNotEmpty()
 }
 
 /**
  * We cannot optimize some declaration creations if at least one compiler plugin may generate additional declarations
  */
-internal fun KaFirSession.hasDeclarationGeneratorCompilerPlugin(declaration: KtClassOrObject): Boolean {
-    val declarationSiteModule = getModule(declaration)
-    val declarationSiteSession = resolutionFacade.getSessionFor(declarationSiteModule)
+context(analysisSession: KaFirSession)
+internal fun hasDeclarationGeneratorCompilerPlugin(declaration: KtClassOrObject): Boolean {
+    val declarationSiteModule = declaration.kaModule
+    val declarationSiteSession = analysisSession.resolutionFacade.getSessionFor(declarationSiteModule)
     return declarationSiteSession.extensionService.declarationGenerators.isNotEmpty()
 }
 
 /**
  * We cannot optimize the status by psi if at least one compiler plugin may transform it
  */
-internal fun KaFirSession.hasDeclarationStatusCompilerPlugin(declaration: KtDeclaration): Boolean {
-    val declarationSiteModule = getModule(declaration)
-    val declarationSiteSession = resolutionFacade.getSessionFor(declarationSiteModule)
+context(analysisSession: KaFirSession)
+internal fun hasDeclarationStatusCompilerPlugin(declaration: KtDeclaration): Boolean {
+    val declarationSiteModule = declaration.kaModule
+    val declarationSiteSession = analysisSession.resolutionFacade.getSessionFor(declarationSiteModule)
     return declarationSiteSession.extensionService.statusTransformerExtensions.isNotEmpty()
 }
 
@@ -180,7 +226,7 @@ context(symbol: KaFirSymbol<*>)
 internal inline fun <T> KtDeclaration.ifNoStatusCompilerPluginPresent(action: () -> T): T? {
     contract { callsInPlace(action, InvocationKind.AT_MOST_ONCE) }
 
-    return if (symbol.analysisSession.hasDeclarationStatusCompilerPlugin(this)) {
+    return if (hasDeclarationStatusCompilerPlugin(this, analysisSession = symbol.analysisSession)) {
         null
     } else {
         action()
@@ -227,6 +273,7 @@ internal fun KtCallableDeclaration.psiBasedDefaultKaModality(
     }
 }
 
+context(analysisSession: KaFirSession)
 internal fun KaFirKtBasedSymbol<KtClassOrObject, FirClassSymbol<*>>.createSuperTypes(): List<KaType> {
     /**
      * There is no so much profit to analyze PSI from libraries, but it requires additional logic
@@ -235,28 +282,26 @@ internal fun KaFirKtBasedSymbol<KtClassOrObject, FirClassSymbol<*>>.createSuperT
      */
     val backingPsi = ifSource { backingPsi }
 
-    if (backingPsi?.superTypeListEntries?.isNotEmpty() != false || analysisSession.hasCompilerPluginForSupertypes(backingPsi)) {
-        return firSymbol.superTypesList(builder)
+    if (backingPsi?.superTypeListEntries?.isNotEmpty() != false || hasCompilerPluginForSupertypes(backingPsi, analysisSession = analysisSession)) {
+        return firSymbol.superTypesList()
     }
 
     val specialSuperType = when {
         backingPsi !is KtClass || this !is KaNamedClassSymbol -> null
-        backingPsi.isAnnotation() -> analysisSession.builtinTypes.annotationType
-        backingPsi.isEnum() -> with(analysisSession) {
-            val enumFirSymbol = firSession.builtinTypes.enumType.toRegularClassSymbol(firSession)
-                ?: return firSymbol.superTypesList(builder) // something goes wrong here
+        backingPsi.isAnnotation() -> builtinTypes.annotationType
+        backingPsi.isEnum() -> {
+            val enumFirSymbol = analysisSession.firSession.builtinTypes.enumType.toRegularClassSymbol(analysisSession.firSession)
+                ?: return firSymbol.superTypesList() // something goes wrong here
 
-            val enumKaSymbol = builder.classifierBuilder.buildNamedClassSymbol(enumFirSymbol)
-            buildClassType(enumKaSymbol) {
-                argument(defaultType)
+            val enumKaSymbol = firSymbolBuilder.classifierBuilder.buildNamedClassSymbol(enumFirSymbol)
+            typeCreator.classType(enumKaSymbol) {
+                invariantTypeArgument(defaultType)
             }
         }
 
         backingPsi.isData() && JvmStandardClassIds.Annotations.JvmRecord in annotations -> {
-            val jvmRecordSymbol = analysisSession.findClass(JvmStandardClassIds.Java.Record) as? KaNamedClassSymbol
-            with(analysisSession) {
-                jvmRecordSymbol?.defaultType
-            }
+            val jvmRecordSymbol = findClass(JvmStandardClassIds.Java.Record)
+            jvmRecordSymbol?.defaultType
         }
 
         else -> when (classId) {
@@ -265,12 +310,12 @@ internal fun KaFirKtBasedSymbol<KtClassOrObject, FirClassSymbol<*>>.createSuperT
         }
     }
 
-    return listOf(specialSuperType ?: analysisSession.builtinTypes.any)
+    return listOf(specialSuperType ?: builtinTypes.any)
 }
 
 /**
  * Currently, the compiled file can represent both library and non-library origin depending on the `preferBinary`
- * parameter from [org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirSessionCache.getSession].
+ * parameter from [org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.cache.LLFirSessionCache.getSession].
  *
  * So, depending on it, we may represent one decompiled file as [KaSymbolOrigin.SOURCE] and as [KaSymbolOrigin.LIBRARY]
  * at the same time.
@@ -292,14 +337,14 @@ internal val KtElement.cameFromKotlinLibrary: Boolean get() = containingKtFile.i
 @OptIn(ExperimentalContracts::class)
 internal inline fun <R> KaFirPsiSymbol<*, *>.ifSource(action: () -> R): R? {
     contract {
-        callsInPlace(action, kotlin.contracts.InvocationKind.AT_MOST_ONCE)
+        callsInPlace(action, InvocationKind.AT_MOST_ONCE)
     }
 
     return if ((backingPsi as? KtElement)?.cameFromKotlinLibrary != false) null else action()
 }
 
 /**
- * Potentially, we may use [KaFirKtBasedSymbol.backingPsi] to create [org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBasePsiSymbolPointer] for library elements as well,
+ * Potentially, we may use [KaFirKtBasedSymbol.backingPsi] to create [org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirPsiSymbolPointer] for library elements as well,
  * but it triggers AST tree calculation.
  *
  * Another potential issue: the library PSI may represent both [KaSymbolOrigin.SOURCE] and as [KaSymbolOrigin.LIBRARY],
@@ -308,16 +353,14 @@ internal inline fun <R> KaFirPsiSymbol<*, *>.ifSource(action: () -> R): R? {
 internal inline fun <reified S : KaSymbol> KaFirKtBasedSymbol<*, *>.psiBasedSymbolPointerOfTypeIfSource(): KaSymbolPointer<S>? {
     return ifSource {
         backingPsi?.let {
-            KaBasePsiSymbolPointer(it, S::class, this as S)
+            KaFirPsiSymbolPointer(it, S::class, this as S)
         }
     }
 }
 
-internal inline fun <reified S : FirBasedSymbol<*>> lazyFirSymbol(
-    declaration: KtDeclaration,
-    session: KaFirSession,
-): Lazy<S> = lazyPub {
-    declaration.resolveToFirSymbolOfType<S>(session.resolutionFacade)
+context(analysisSession: KaFirSession)
+internal inline fun <reified S : FirBasedSymbol<*>> lazyFirSymbol(declaration: KtDeclaration): Lazy<S> = lazyPub {
+    declaration.resolveToFirSymbolOfType<S>(analysisSession.resolutionFacade)
 }
 
 /**
@@ -331,19 +374,19 @@ internal inline fun <reified S : FirBasedSymbol<*>> lazyFirSymbol(
 @OptIn(ExperimentalContracts::class)
 internal inline fun <R> KaFirPsiSymbol<*, *>.ifNotLibrarySource(action: () -> R): R? {
     contract {
-        callsInPlace(action, kotlin.contracts.InvocationKind.AT_MOST_ONCE)
+        callsInPlace(action, InvocationKind.AT_MOST_ONCE)
     }
 
     return if (analysisSession.useSiteModule is KaLibrarySourceModule) null else action()
 }
 
+context(analysisSession: KaFirSession)
 internal fun KaFirKtBasedSymbol<KtCallableDeclaration, *>.createKaValueParameters(): List<KaValueParameterSymbol>? =
     ifNotLibrarySource {
-        with(analysisSession) {
-            backingPsi?.valueParameters?.map { it.symbol as KaValueParameterSymbol }
-        }
+        backingPsi?.valueParameters?.map { it.symbol as KaValueParameterSymbol }
     }
 
+context(analysisSession: KaFirSession)
 internal fun KaFirKtBasedSymbol<KtCallableDeclaration, *>.createKaContextParameters(): List<KaContextParameterSymbol>? =
     ifNotLibrarySource {
         val psi = backingPsi as? KtTypeParameterListOwnerStub<*> ?: return null // no psi
@@ -352,37 +395,41 @@ internal fun KaFirKtBasedSymbol<KtCallableDeclaration, *>.createKaContextParamet
             ?.takeIf { it.isNotEmpty() }
             ?: return emptyList() // no context receivers/parameters
 
-        with(analysisSession) {
-            lists.flatMap { list ->
-                val contextParameters = list.contextParameters
-                if (contextParameters.isNotEmpty()) {
-                    contextParameters.map { it.symbol as KaContextParameterSymbol }
-                } else {
-                    list.contextReceivers().map { it.symbol }
-                }
+        lists.flatMap { list ->
+            val contextParameters = list.contextParameters
+            if (contextParameters.isNotEmpty()) {
+                contextParameters.map { it.symbol as KaContextParameterSymbol }
+            } else {
+                list.contextReceivers().map { it.symbol }
             }
         }
     }
 
+context(analysisSession: KaFirSession)
 internal fun KaFirKtBasedSymbol<KtTypeParameterListOwner, *>.createKaTypeParameters(): List<KaTypeParameterSymbol>? =
     ifNotLibrarySource {
-        with(analysisSession) {
-            backingPsi?.typeParameters?.map { it.symbol }
+        val backingPsi = backingPsi ?: return@ifNotLibrarySource null
+        val typeParameters = backingPsi.typeParameters.map { it.symbol }
+
+        val danglingTypeConstraintSubjects = backingPsi.danglingTypeConstraintSubjects()
+        if (danglingTypeConstraintSubjects.isEmpty()) {
+            typeParameters
+        } else {
+            typeParameters + danglingTypeConstraintSubjects.map { KaFirDanglingTypeParameterSymbol(it, analysisSession) }
         }
     }
 
-internal fun KaFirKtBasedSymbol<KtDeclarationWithBody, FirCallableSymbol<*>>.createReturnType(): KaType {
-    val backingPsi = backingPsi
-    if (backingPsi?.hasBlockBody() == true && !backingPsi.hasDeclaredReturnType()) {
-        return analysisSession.builtinTypes.unit
-    }
-
-    return firSymbol.returnType(builder)
-}
+/**
+ * Returns the return type of the declaration, inferred from its PSI if possible.
+ */
+context(analysisSession: KaFirSession)
+internal fun KaFirKtBasedSymbol<KtDeclaration, FirCallableSymbol<*>>.createReturnType(): KaType =
+    backingPsi?.inferReturnTypeByPsi(analysisSession = analysisSession) ?: firSymbol.returnType()
 
 /**
  * Callable from libraries don't have the override flag as it is not preserved in the metadata
  */
+context(analysisSession: KaFirSession)
 internal val KaFirKtBasedSymbol<KtCallableDeclaration, FirCallableSymbol<*>>.isOverrideWithWorkaround: Boolean
     get() {
         require(this is KaCallableSymbol)
@@ -394,13 +441,11 @@ internal val KaFirKtBasedSymbol<KtCallableDeclaration, FirCallableSymbol<*>>.isO
             val hasModifier = declaration.hasModifier(KtTokens.OVERRIDE_KEYWORD)
             when {
                 hasModifier -> true
-                !analysisSession.hasDeclarationStatusCompilerPlugin(declaration) -> false
+                !hasDeclarationStatusCompilerPlugin(declaration, analysisSession = analysisSession) -> false
                 else -> null
             }
         } ?: firSymbol.isOverride // Resolved status is needed as compiler plugins might add the modifier
 
-        return isOverride || origin == KaSymbolOrigin.LIBRARY && with(analysisSession) {
-            // A workaround for the case when the library declaration is analyzed as sources
-            directlyOverriddenSymbols.any()
-        }
+        // A workaround for the case when the library declaration is analyzed as sources
+        return isOverride || origin == KaSymbolOrigin.LIBRARY && directlyOverriddenSymbols.any()
     }

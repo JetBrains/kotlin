@@ -1,6 +1,7 @@
-// WASM_FAILS_IN_MULTI_MODULE_MODE
 // MODULE: lib
 // FILE: a.kt
+
+
 
 fun a() = "a"
 
@@ -16,35 +17,35 @@ fun box() {
     b()
 }
 
-// EXPECTATIONS JVM_IR
-// test.kt:15 box
-// a.kt:5 a
-// test.kt:15 box
+// EXPECTATIONS JVM
 // test.kt:16 box
-// b.kt:9 b
+// a.kt:6 a
 // test.kt:16 box
 // test.kt:17 box
+// b.kt:10 b
+// test.kt:17 box
+// test.kt:18 box
 
 // EXPECTATIONS NATIVE
-// test.kt:15 box
-// a.kt:5 a
-// test.kt:15 box
 // test.kt:16 box
-// b.kt:9 b
-// test.kt:17 box
-
-// EXPECTATIONS JS_IR
-// test.kt:15 box
-// a.kt:5 a
+// a.kt:6 a
 // test.kt:16 box
-// b.kt:9 b
 // test.kt:17 box
+// b.kt:10 b
+// test.kt:18 box
 
-// EXPECTATIONS WASM
-// test.kt:15 $box (4)
-// a.kt:5 $a (10, 13)
-// test.kt:15 $box (4)
+// EXPECTATIONS JS_IR JS_IR_ES6
+// test.kt:16 box
+// a.kt:6 a
+// test.kt:17 box
+// b.kt:10 b
+// test.kt:18 box
+
+// EXPECTATIONS WASM_JS
 // test.kt:16 $box (4)
-// b.kt:9 $b (10, 13)
+// a.kt:6 $a (10, 13)
 // test.kt:16 $box (4)
-// test.kt:17 $box (1)
+// test.kt:17 $box (4)
+// b.kt:10 $b (10, 13)
+// test.kt:17 $box (4)
+// test.kt:18 $box (1)

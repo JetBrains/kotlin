@@ -7,39 +7,28 @@ package org.jetbrains.kotlin.fir.resolve.inference
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.fakeElement
-import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.SessionHolder
+import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.expressions.FirExpression
-import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
-import org.jetbrains.kotlin.fir.isEnabled
-import org.jetbrains.kotlin.fir.languageVersionSettings
-import org.jetbrains.kotlin.fir.lookupTracker
-import org.jetbrains.kotlin.fir.recordTypeResolveAsLookup
 import org.jetbrains.kotlin.fir.references.builder.buildErrorNamedReference
-import org.jetbrains.kotlin.fir.resolve.CollectionLiteralResolverForStdlibType
-import org.jetbrains.kotlin.fir.resolve.CollectionLiteralResolverThroughCompanion
+import org.jetbrains.kotlin.fir.resolve.*
 import org.jetbrains.kotlin.fir.resolve.calls.*
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.*
 import org.jetbrains.kotlin.fir.resolve.calls.stages.ArgumentCheckingProcessor
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.lastStatement
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedReferenceError
-import org.jetbrains.kotlin.fir.resolve.getClassRepresentativeForCollectionLiteralResolution
 import org.jetbrains.kotlin.fir.resolve.inference.model.ConeLambdaArgumentConstraintPositionWithCoercionToUnit
-import org.jetbrains.kotlin.fir.resolve.isImplicitUnitForEmptyLambda
-import org.jetbrains.kotlin.fir.resolve.lambdaWithExplicitEmptyReturns
-import org.jetbrains.kotlin.fir.resolve.runContextSensitiveResolutionForPropertyAccess
 import org.jetbrains.kotlin.fir.resolve.substitution.asCone
-import org.jetbrains.kotlin.fir.resolve.runResolutionForDanglingCollectionLiteral
-import org.jetbrains.kotlin.fir.resolvedTypeFromPrototype
+import org.jetbrains.kotlin.fir.resolve.transformers.ReturnTypeCalculator
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.resolve.calls.components.PostponedArgumentsAnalyzerContext
 import org.jetbrains.kotlin.resolve.calls.inference.ConstraintSystemBuilder
 import org.jetbrains.kotlin.resolve.calls.inference.addSubtypeConstraintIfCompatible
+import org.jetbrains.kotlin.resolve.calls.inference.isSubtypeConstraintCompatible
 import org.jetbrains.kotlin.resolve.calls.inference.model.ConstraintStorage
 import org.jetbrains.kotlin.resolve.calls.inference.model.UnstableSystemMergeMode
-import org.jetbrains.kotlin.types.model.freshTypeConstructor
+import org.jetbrains.kotlin.types.model.isTypeVariable
 import org.jetbrains.kotlin.types.model.safeSubstitute
+import org.jetbrains.kotlin.types.model.typeConstructor
 
 data class ReturnArgumentsAnalysisResult(
     val returnArguments: Collection<ConeResolutionAtom>,
@@ -71,7 +60,7 @@ class PostponedArgumentsAnalyzer(
 
     fun analyze(
         c: PostponedArgumentsAnalyzerContext,
-        argument: ConePostponedResolvedAtom,
+        argument: ConeFunctionLikeAtom,
         candidate: Candidate,
         withPCLASession: Boolean,
     ) {
@@ -87,11 +76,24 @@ class PostponedArgumentsAnalyzer(
                 )
 
             is ConeResolvedCallableReferenceAtom -> processCallableReference(argument, candidate)
-            is ConeSimpleNameForContextSensitiveResolution ->
-                processSimpleNameForContextSensitiveResolution(argument, candidate)
-            is ConeCollectionLiteralAtom ->
-                processCollectionLiteral(argument, candidate)
         }
+    }
+
+    fun analyze(atom: ConeContextSensitiveAlternativeForQualifierAtom, candidate: Candidate) {
+        processSimpleNameForContextSensitiveResolutionIdeAlternative(atom, candidate)
+    }
+
+    fun analyze(state: StateForAtomWithExpectedTypeAsStaticReceiver<*>, candidate: Candidate) {
+        when (state.atom) {
+            is ConeCollectionLiteralAtom -> processCollectionLiteral(state.narrowedTo(), candidate)
+            is ConeSimpleNameForContextSensitiveResolution -> processSimpleNameForContextSensitiveResolution(state.narrowedTo(), candidate)
+        }
+    }
+
+    private fun <A : ConeAtomWithExpectedTypeAsStaticReceiver> StateForAtomWithExpectedTypeAsStaticReceiver<*>.narrowedTo():
+            StateForAtomWithExpectedTypeAsStaticReceiver<A> {
+        @Suppress("UNCHECKED_CAST")
+        return this as StateForAtomWithExpectedTypeAsStaticReceiver<A>
     }
 
     private fun processCallableReference(atom: ConeResolvedCallableReferenceAtom, candidate: Candidate) {
@@ -157,112 +159,57 @@ class PostponedArgumentsAnalyzer(
     }
 
     private fun processSimpleNameForContextSensitiveResolution(
-        atom: ConeSimpleNameForContextSensitiveResolution,
+        state: StateForAtomWithExpectedTypeAsStaticReceiver<ConeSimpleNameForContextSensitiveResolution>,
         topLevelCandidate: Candidate,
     ) {
+        state.atom.analyzed = true
+
+        runContextSensitiveResolutionForAtom(
+            state,
+            context = resolutionContext,
+            outerCandidateContext = OuterCandidateContextForAtomWithExpectedTypeAsStaticReceiver(topLevelCandidate),
+        )
+    }
+
+    private fun processSimpleNameForContextSensitiveResolutionIdeAlternative(
+        atom: ConeContextSensitiveAlternativeForQualifierAtom,
+        topLevelCandidate: Candidate,
+    ): Unit = context(session.typeContext) {
+        check(!atom.analyzed)
+
+        if (atom.expectedType.typeConstructor().isTypeVariable()) {
+            atom.markDiscarded()
+            return
+        }
+
         atom.analyzed = true
 
         val substitutor = topLevelCandidate.csBuilder.buildCurrentSubstitutor(emptyMap()).asCone()
         val substitutedExpectedType = substitutor.safeSubstitute(topLevelCandidate.csBuilder, atom.expectedType).asCone()
 
-        if (!runContextSensitiveResolutionAndApplyResultsIfSuccessful(atom, topLevelCandidate, substitutedExpectedType)) {
-            ArgumentCheckingProcessor.resolveArgumentExpression(
-                topLevelCandidate,
-                atom.fallbackSubAtom,
-                substitutedExpectedType,
-                CheckerSinkImpl(topLevelCandidate),
-                context = resolutionContext,
-                isReceiver = false,
-                isDispatch = false,
-            )
-        }
-    }
+        @OptIn(FirIdeOnly::class) // ConeContextSensitiveAlternativeForQualifierAtom can only be created in IDE mode
+        val resolvedShortNameExpression =
+            resolutionContext.bodyResolveContext.withReturnTypeCalculator(ReturnTypeCalculator.AlreadyComputedOrError) {
+                resolutionContext.bodyResolveComponents.runContextSensitiveResolutionForSimpleName(
+                    atom.alternative,
+                    atom.alternative.calleeReference.name,
+                    substitutedExpectedType,
+                )
+            }
 
-    /**
-     * @return true if results were successfully applied
-     */
-    private fun runContextSensitiveResolutionAndApplyResultsIfSuccessful(
-        atom: ConeSimpleNameForContextSensitiveResolution,
-        topLevelCandidate: Candidate,
-        substitutedExpectedType: ConeKotlinType,
-    ): Boolean {
-        val originalExpression = atom.expression
-
-        val newExpression =
-            resolutionContext.bodyResolveComponents.runContextSensitiveResolutionForPropertyAccess(
-                originalExpression,
-                substitutedExpectedType
-            ) ?: return false
-
-        atom.containingCallCandidate.setUpdatedArgumentFromContextSensitiveResolution(originalExpression, newExpression)
-
-        ArgumentCheckingProcessor.resolveArgumentExpression(
-            topLevelCandidate,
-            ConeResolutionAtom.createRawAtom(newExpression),
-            substitutedExpectedType,
-            CheckerSinkImpl(topLevelCandidate),
-            context = resolutionContext,
-            isReceiver = false,
-            isDispatch = false,
-        )
-
-        return true
+        atom.originalExpression.appendCSRAlternativeDiagnosticIfNeeded(resolvedShortNameExpression)
+        atom.originalExpression.replaceContextSensitiveAlternative(null)
     }
 
     private fun processCollectionLiteral(
-        atom: ConeCollectionLiteralAtom,
+        state: StateForAtomWithExpectedTypeAsStaticReceiver<ConeCollectionLiteralAtom>,
         topLevelCandidate: Candidate,
     ) {
-        atom.analyzed = true
+        state.atom.analyzed = true
 
-        val substitutor = topLevelCandidate.csBuilder.buildCurrentSubstitutor(emptyMap()).asCone()
-        val substitutedExpectedType = atom.expectedType?.let {
-            substitutor.safeSubstitute(topLevelCandidate.csBuilder, it).asCone()
-        }
+        val outerCallsContext = OuterCandidateContextForAtomWithExpectedTypeAsStaticReceiver(topLevelCandidate)
 
-        runCollectionLiteralResolution(atom, topLevelCandidate, substitutedExpectedType)
-    }
-
-    private fun runCollectionLiteralResolution(
-        atom: ConeCollectionLiteralAtom,
-        topLevelCandidate: Candidate,
-        substitutedExpectedType: ConeKotlinType?,
-    ) {
-        val originalExpression = atom.expression
-
-        val classForResolution = context(resolutionContext) {
-            substitutedExpectedType?.getClassRepresentativeForCollectionLiteralResolution()
-        }
-
-        val newExpression: FirFunctionCall? = sequenceOf(
-            ::CollectionLiteralResolverThroughCompanion,
-            ::CollectionLiteralResolverForStdlibType,
-        ).firstNotNullOfOrNull { resolver ->
-            resolver(resolutionContext).resolveCollectionLiteral(
-                atom,
-                topLevelCandidate,
-                classForResolution,
-            )
-        }
-
-        if (newExpression == null) {
-            // There may be callable references/lambdas inside collection literal. We need to resolve them somehow.
-            // When fallback is implemented, this part likely will become obsolete.
-            resolutionContext.runResolutionForDanglingCollectionLiteral(originalExpression)
-            return
-        }
-
-        atom.containingCallCandidate.setUpdatedCollectionLiteral(originalExpression, newExpression)
-
-        ArgumentCheckingProcessor.resolveArgumentExpression(
-            topLevelCandidate,
-            ConeResolutionAtom.createRawAtom(newExpression),
-            substitutedExpectedType,
-            CheckerSinkImpl(topLevelCandidate),
-            context = resolutionContext,
-            isReceiver = false,
-            isDispatch = false,
-        )
+        runCollectionLiteralResolution(state, context = resolutionContext, outerCandidateContext = outerCallsContext)
     }
 
     fun analyzeLambda(
@@ -285,7 +232,7 @@ class PostponedArgumentsAnalyzer(
             )
         }
 
-        val unitType = components.session.builtinTypes.unitType.coneType
+        val unitType = StandardTypes.Unit
         val currentSubstitutor = c.buildCurrentSubstitutor(inferenceSession.semiFixedVariables)
 
         fun substitute(type: ConeKotlinType) = currentSubstitutor.safeSubstitute(c, type).asCone()
@@ -295,11 +242,14 @@ class PostponedArgumentsAnalyzer(
         val parameters = lambda.parameterTypes.map(::substitute)
         val lambdaReturnType = lambda.returnType
 
+        val forEagerLambdaAnalysis = forOverloadByLambdaReturnType && LanguageFeature.EagerLambdaAnalysis.isEnabled()
         val expectedTypeForReturnArguments = when {
+            // Do not use the expected type from the first candidate in the case of ELA
+            forEagerLambdaAnalysis -> null
             c.canBeProper(lambdaReturnType) -> substitute(lambdaReturnType)
 
             // For Unit-coercion
-            !lambdaReturnType.isMarkedNullable && c.hasUpperOrEqualUnitConstraint(lambdaReturnType) -> unitType
+            lambdaReturnType.willEventuallyBecomeUnit(c) -> unitType
 
             // Supplying the expected type for lambda effectively makes it being resolved in the FULL completion mode.
             // For non-PCLA lambdas using expected types with non-fixed type variables would lead to illegal state: calls inside return
@@ -334,19 +284,24 @@ class PostponedArgumentsAnalyzer(
             lambda,
             candidate,
             results,
+            forEagerLambdaAnalysis,
             ::substitute
         )
         return results
     }
+
+    private fun ConeKotlinType.willEventuallyBecomeUnit(c: PostponedArgumentsAnalyzerContext): Boolean =
+        !isMarkedNullable && c.hasUpperOrEqualUnitConstraint(this)
 
     fun applyResultsOfAnalyzedLambdaToCandidateSystem(
         c: PostponedArgumentsAnalyzerContext,
         lambda: ConeResolvedLambdaAtom,
         candidate: Candidate,
         results: ReturnArgumentsAnalysisResult,
-        substituteAlreadyFixedVariables: (ConeKotlinType) -> ConeKotlinType = c.createSubstituteFunctorForLambdaAnalysis(),
+        forEagerLambdaAnalysis: Boolean,
+        substituteAlreadyFixedVariables: (ConeKotlinType) -> ConeKotlinType,
     ) {
-        val (returnAtoms, additionalConstraintStorage) = results
+        (val returnAtoms = returnArguments, val additionalConstraintStorage = additionalConstraints) = results
         val returnArguments = returnAtoms.map { it.expression }
 
         if (additionalConstraintStorage != null) {
@@ -366,7 +321,8 @@ class PostponedArgumentsAnalyzer(
             )
         }
         val isLastExpressionCoercedToUnit =
-            returnTypeRef.coneType.isUnitOrFlexibleUnit || lambda.anonymousFunction.lambdaWithExplicitEmptyReturns(returnArguments)
+            returnTypeRef.coneType.isUnitOrFlexibleUnit || returnTypeRef.coneType.willEventuallyBecomeUnit(c)
+                    || lambda.anonymousFunction.lambdaWithExplicitEmptyReturns(returnArguments)
 
         for (atom in returnAtoms) {
             val expression = atom.expression
@@ -394,8 +350,20 @@ class PostponedArgumentsAnalyzer(
                     // See KT-63602 for details.
                     builder.addSubtypeConstraintIfCompatible(
                         expression.resolvedType, returnTypeRef.coneType,
-                        ConeLambdaArgumentConstraintPositionWithCoercionToUnit(lambda.anonymousFunction, expression)
+                        ConeLambdaArgumentConstraintPositionWithCoercionToUnit(lambda.expression, expression)
                     )
+                }
+
+                if (forEagerLambdaAnalysis) {
+                    check(expression.hasResolvedType || atom is ConeResolutionAtomWithPostponedChild) {
+                        "The only known case lambda return expression is not resolved is when it's a postponed atom, thus it's not Unit"
+                    }
+
+                    if (!expression.hasResolvedType ||
+                        !builder.isSubtypeConstraintCompatible(expression.resolvedType, StandardTypes.Unit)
+                    ) {
+                        candidate.usesCoercionToUnitInLambda = true
+                    }
                 }
                 continue
             }
@@ -404,14 +372,15 @@ class PostponedArgumentsAnalyzer(
             // Nested lambdas need to be resolved even when we have a contradiction.
             if (!builder.hasContradiction || atom is ConeResolutionAtomWithPostponedChild) {
                 ArgumentCheckingProcessor.resolveArgumentExpression(
-                    candidate,
+                    candidate.csBuilder,
                     atom,
+                    lambda.containingCallCandidate ?: candidate,
                     substituteAlreadyFixedVariables(lambda.returnType),
                     checkerSink,
                     context = resolutionContext,
                     isReceiver = false,
                     isDispatch = false,
-                    anonymousFunctionIfReturnExpression = lambda.anonymousFunction,
+                    anonymousFunctionIfReturnExpression = lambda.expression,
                 )
             }
         }
@@ -437,12 +406,11 @@ class PostponedArgumentsAnalyzer(
         if (with(c) { lambdaReturnType.isError() } || builder.hasContradiction) return
 
         val position = ConeLambdaArgumentConstraintPositionWithCoercionToUnit(
-            lambda.anonymousFunction,
+            lambda.expression,
             anonymousFunctionReturnExpression = null,
         )
-        val unitType = components.session.builtinTypes.unitType.coneType
         if (!builder.addSubtypeConstraintIfCompatible(
-                unitType,
+                StandardTypes.Unit,
                 lambdaReturnType,
                 position
             )
@@ -455,7 +423,7 @@ class PostponedArgumentsAnalyzer(
                     // TODO: Consider replacement with ArgumentTypeMismatch once KT-67961 is fixed
                     // Currently, ArgumentTypeMismatch only allows expressions and we don't have it here
                     UnitReturnTypeLambdaContradictsExpectedType(
-                        lambda.anonymousFunction,
+                        lambda.expression,
                         wholeLambdaExpectedType,
                         lambda.sourceForFunctionExpression,
                     )
@@ -464,18 +432,12 @@ class PostponedArgumentsAnalyzer(
                 // Fallback situation, probably quite rare or even impossible, though it's hard to proof that.
                 // But we're still forcing some constraint error, not to leave the candidate falsely successful.
                 builder.addSubtypeConstraint(
-                    unitType,
+                    StandardTypes.Unit,
                     lambdaReturnType,
                     position,
                 )
             }
         }
-    }
-
-    private fun PostponedArgumentsAnalyzerContext.createSubstituteFunctorForLambdaAnalysis(): (ConeKotlinType) -> ConeKotlinType {
-        val stubsForPostponedVariables = bindingStubsForPostponedVariables()
-        val currentSubstitutor = buildCurrentSubstitutor(stubsForPostponedVariables.mapKeys { it.key.freshTypeConstructor(this) })
-        return { currentSubstitutor.safeSubstitute(this, it).asCone() }
     }
 }
 
@@ -488,8 +450,8 @@ fun ConeLambdaWithTypeVariableAsExpectedTypeAtom.transformToResolvedLambda(
     val fixedExpectedType = csBuilder.buildCurrentSubstitutor().asCone()
         .substituteOrSelf(expectedType ?: this.expectedType)
     val resolvedAtom = ArgumentCheckingProcessor.createResolvedLambdaAtomDuringCompletion(
-        candidateOfOuterCall, csBuilder, ConeResolutionAtomWithPostponedChild(expression), fixedExpectedType,
-        context, returnTypeVariable = returnTypeVariable,
+        csBuilder, containingCallCandidate, ConeResolutionAtomWithPostponedChild(expression),
+        fixedExpectedType, context, returnTypeVariable,
         anonymousFunctionIfReturnExpression = anonymousFunctionIfReturnExpression,
     )
 

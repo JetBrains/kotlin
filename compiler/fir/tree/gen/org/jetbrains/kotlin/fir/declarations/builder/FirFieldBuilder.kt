@@ -34,15 +34,15 @@ open class FirFieldBuilder : FirVariableBuilder, FirAnnotationContainerBuilder {
     override lateinit var moduleData: FirModuleData
     override lateinit var origin: FirDeclarationOrigin
     override var attributes: FirDeclarationAttributes = FirDeclarationAttributes()
-    override lateinit var status: FirDeclarationStatus
     override var isLocal: Boolean by kotlin.properties.Delegates.notNull<Boolean>()
+    override lateinit var status: FirCallableDeclarationStatus
     override lateinit var returnTypeRef: FirTypeRef
     override var deprecationsProvider: DeprecationsProvider = UnresolvedDeprecationProvider
     override var dispatchReceiverType: ConeSimpleKotlinType? = null
     override lateinit var name: Name
     override var initializer: FirExpression? = null
     override var isVar: Boolean by kotlin.properties.Delegates.notNull<Boolean>()
-    override val annotations: MutableList<FirAnnotation> = mutableListOf()
+    override val annotations: MutableList<FirAnnotation> = []
     open lateinit var symbol: FirFieldSymbol
 
     @OptIn(FirImplementationDetail::class)
@@ -53,8 +53,8 @@ open class FirFieldBuilder : FirVariableBuilder, FirAnnotationContainerBuilder {
             moduleData,
             origin,
             attributes,
-            status,
             isLocal,
+            status,
             returnTypeRef,
             deprecationsProvider,
             dispatchReceiverType,
@@ -82,7 +82,7 @@ open class FirFieldBuilder : FirVariableBuilder, FirAnnotationContainerBuilder {
         }
 
     @Deprecated("Modification of 'contextParameters' has no impact for FirFieldBuilder", level = DeprecationLevel.HIDDEN)
-    override val contextParameters: MutableList<FirValueParameter> = mutableListOf()
+    override val contextParameters: MutableList<FirValueParameter> = []
 
     @Deprecated("Modification of 'delegate' has no impact for FirFieldBuilder", level = DeprecationLevel.HIDDEN)
     override var delegate: FirExpression?
@@ -132,8 +132,8 @@ inline fun buildFieldCopy(original: FirField, init: FirFieldBuilder.() -> Unit):
     copyBuilder.moduleData = original.moduleData
     copyBuilder.origin = original.origin
     copyBuilder.attributes = original.attributes.copy()
-    copyBuilder.status = original.status
     copyBuilder.isLocal = original.isLocal
+    copyBuilder.status = original.status
     copyBuilder.returnTypeRef = original.returnTypeRef
     copyBuilder.deprecationsProvider = original.deprecationsProvider
     copyBuilder.dispatchReceiverType = original.dispatchReceiverType

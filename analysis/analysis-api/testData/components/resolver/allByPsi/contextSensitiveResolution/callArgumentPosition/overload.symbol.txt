@@ -23,22 +23,37 @@ KtSuperTypeList(143,152): 'MyClass()'
   null
 
 KtSuperTypeCallEntry(143,152): 'MyClass()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): MyClass
     ]
 
 KtConstructorCalleeExpression(143,150): 'MyClass'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): MyClass
+    ]
 
 KtTypeReference(143,150): 'MyClass'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
 
 KtUserType(143,150): 'MyClass'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
 
 KtNameReferenceExpression(143,150): 'MyClass'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
 
 KtValueArgumentList(150,152): '()'
   null
@@ -65,16 +80,34 @@ KtParameter(206,217): 'arg: MyEnum'
   null
 
 KtTypeReference(211,217): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtUserType(211,217): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(211,217): 'MyEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(223,226): 'arg'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      arg: MyEnum
+    ]
 
 KtNamedFunction(227,259): 'fun overload(arg: MyClass) = arg'
   null
@@ -86,16 +119,34 @@ KtParameter(240,252): 'arg: MyClass'
   null
 
 KtTypeReference(245,252): 'MyClass'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
 
 KtUserType(245,252): 'MyClass'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
 
 KtNameReferenceExpression(245,252): 'MyClass'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
 
 KtNameReferenceExpression(256,259): 'arg'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      arg: MyClass
+    ]
 
 KtNamedFunction(260,374): 'fun test() {'
   null
@@ -107,15 +158,19 @@ KtBlockExpression(271,374): '{'
   null
 
 KtCallExpression(277,297): 'overload(EnumValue1)'
-  KaSymbolResolutionError:
-    candidateSymbols = [
-      /overload(arg: MyClass): MyClass,
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
       /overload(arg: MyEnum): MyEnum
     ]
-    diagnostic = ERROR<OTHER_ERROR: Ambiguity: overload, [/overload, /overload]>
 
 KtNameReferenceExpression(277,285): 'overload'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /overload(arg: MyEnum): MyEnum
+    ]
 
 KtValueArgumentList(285,297): '(EnumValue1)'
   null
@@ -124,30 +179,52 @@ KtValueArgument(286,296): 'EnumValue1'
   null
 
 KtNameReferenceExpression(286,296): 'EnumValue1'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum.EnumValue1
+    ]
 
 KtProperty(303,340): 'var v1: MyEnum = overload(EnumValue1)'
   null
 
 KtTypeReference(311,317): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtUserType(311,317): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(311,317): 'MyEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtCallExpression(320,340): 'overload(EnumValue1)'
-  KaSymbolResolutionError:
-    candidateSymbols = [
-      /overload(arg: MyClass): MyClass,
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
       /overload(arg: MyEnum): MyEnum
     ]
-    diagnostic = ERROR<OTHER_ERROR: Ambiguity: overload, [/overload, /overload]>
 
 KtNameReferenceExpression(320,328): 'overload'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /overload(arg: MyEnum): MyEnum
+    ]
 
 KtValueArgumentList(328,340): '(EnumValue1)'
   null
@@ -156,18 +233,28 @@ KtValueArgument(329,339): 'EnumValue1'
   null
 
 KtNameReferenceExpression(329,339): 'EnumValue1'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum.EnumValue1
+    ]
 
 KtCallExpression(346,371): 'overload(InheritorObject)'
-  KaSymbolResolutionError:
-    candidateSymbols = [
-      /overload(arg: MyClass): MyClass,
-      /overload(arg: MyEnum): MyEnum
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /overload(arg: MyClass): MyClass
     ]
-    diagnostic = ERROR<OTHER_ERROR: Ambiguity: overload, [/overload, /overload]>
 
 KtNameReferenceExpression(346,354): 'overload'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /overload(arg: MyClass): MyClass
+    ]
 
 KtValueArgumentList(354,371): '(InheritorObject)'
   null
@@ -176,7 +263,13 @@ KtValueArgument(355,370): 'InheritorObject'
   null
 
 KtNameReferenceExpression(355,370): 'InheritorObject'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorObject
+    ]
 
 KtNamedFunction(375,429): 'fun overload2(arg: MyEnum) { println("Enum version") }'
   null
@@ -188,25 +281,43 @@ KtParameter(389,400): 'arg: MyEnum'
   null
 
 KtTypeReference(394,400): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtUserType(394,400): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(394,400): 'MyEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtBlockExpression(402,429): '{ println("Enum version") }'
   null
 
 KtCallExpression(404,427): 'println("Enum version")'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/io/println(message: kotlin.Any?): kotlin.Unit
     ]
 
 KtNameReferenceExpression(404,411): 'println'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/io/println(message: kotlin.Any?): kotlin.Unit
+    ]
 
 KtValueArgumentList(411,427): '("Enum version")'
   null
@@ -230,13 +341,19 @@ KtBlockExpression(446,486): '{ println("Without arguments version") }'
   null
 
 KtCallExpression(448,484): 'println("Without arguments version")'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/io/println(message: kotlin.Any?): kotlin.Unit
     ]
 
 KtNameReferenceExpression(448,455): 'println'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/io/println(message: kotlin.Any?): kotlin.Unit
+    ]
 
 KtValueArgumentList(455,484): '("Without arguments version")'
   null
@@ -260,13 +377,19 @@ KtBlockExpression(500,529): '{'
   null
 
 KtCallExpression(506,527): 'overload2(EnumValue1)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /overload2(arg: MyEnum): kotlin.Unit
     ]
 
 KtNameReferenceExpression(506,515): 'overload2'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /overload2(arg: MyEnum): kotlin.Unit
+    ]
 
 KtValueArgumentList(515,527): '(EnumValue1)'
   null
@@ -275,7 +398,13 @@ KtValueArgument(516,526): 'EnumValue1'
   null
 
 KtNameReferenceExpression(516,526): 'EnumValue1'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum.EnumValue1
+    ]
 
 KtNamedFunction(530,584): 'fun overload3(arg: MyEnum) { println("Enum version") }'
   null
@@ -287,25 +416,43 @@ KtParameter(544,555): 'arg: MyEnum'
   null
 
 KtTypeReference(549,555): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtUserType(549,555): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(549,555): 'MyEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtBlockExpression(557,584): '{ println("Enum version") }'
   null
 
 KtCallExpression(559,582): 'println("Enum version")'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/io/println(message: kotlin.Any?): kotlin.Unit
     ]
 
 KtNameReferenceExpression(559,566): 'println'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/io/println(message: kotlin.Any?): kotlin.Unit
+    ]
 
 KtValueArgumentList(566,582): '("Enum version")'
   null
@@ -329,25 +476,49 @@ KtParameter(599,610): 'arg: MyEnum'
   null
 
 KtTypeReference(604,610): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtUserType(604,610): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(604,610): 'MyEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtParameter(612,626): 's: String = ""'
   null
 
 KtTypeReference(615,621): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(615,621): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(615,621): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtStringTemplateExpression(624,626): '""'
   null
@@ -356,13 +527,19 @@ KtBlockExpression(628,659): '{ println("With 2 arguments") }'
   null
 
 KtCallExpression(630,657): 'println("With 2 arguments")'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/io/println(message: kotlin.Any?): kotlin.Unit
     ]
 
 KtNameReferenceExpression(630,637): 'println'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/io/println(message: kotlin.Any?): kotlin.Unit
+    ]
 
 KtValueArgumentList(637,657): '("With 2 arguments")'
   null
@@ -386,13 +563,19 @@ KtBlockExpression(673,702): '{'
   null
 
 KtCallExpression(679,700): 'overload3(EnumValue1)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /overload3(arg: MyEnum): kotlin.Unit
     ]
 
 KtNameReferenceExpression(679,688): 'overload3'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /overload3(arg: MyEnum): kotlin.Unit
+    ]
 
 KtValueArgumentList(688,700): '(EnumValue1)'
   null
@@ -401,4 +584,10 @@ KtValueArgument(689,699): 'EnumValue1'
   null
 
 KtNameReferenceExpression(689,699): 'EnumValue1'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum.EnumValue1
+    ]

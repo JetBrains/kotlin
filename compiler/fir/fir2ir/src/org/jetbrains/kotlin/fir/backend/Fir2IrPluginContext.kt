@@ -7,13 +7,8 @@ package org.jetbrains.kotlin.fir.backend
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
-import org.jetbrains.kotlin.backend.common.extensions.FirIncompatiblePluginAPI
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
-import org.jetbrains.kotlin.backend.common.linkage.IrDeserializer
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.config.LanguageVersionSettings
-import org.jetbrains.kotlin.descriptors.ModuleDescriptor
-import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.backend.utils.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
 import org.jetbrains.kotlin.fir.languageVersionSettings
@@ -30,51 +25,25 @@ import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
-import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationWithName
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.symbols.*
-import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.ReferenceSymbolTable
-import org.jetbrains.kotlin.ir.util.TypeTranslator
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.platform.TargetPlatform
-import org.jetbrains.kotlin.resolve.BindingContext
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
 class Fir2IrPluginContext(
     private val c: Fir2IrComponents,
     override val irBuiltIns: IrBuiltIns,
-    @property:ObsoleteDescriptorBasedAPI override val moduleDescriptor: ModuleDescriptor,
     @property:ObsoleteDescriptorBasedAPI override val symbolTable: ReferenceSymbolTable,
-    @property:Deprecated(
-        "Consider using diagnosticReporter instead. See https://youtrack.jetbrains.com/issue/KT-78277 for more details",
-        level = DeprecationLevel.WARNING
-    )
-    override val messageCollector: MessageCollector,
-    diagnosticReporter: DiagnosticReporter,
+    override val diagnosticReporter: IrDiagnosticReporter,
 ) : IrPluginContext {
-    companion object {
-        private const val ERROR_MESSAGE = "This API is not supported for K2"
-    }
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @ObsoleteDescriptorBasedAPI
-    @FirIncompatiblePluginAPI
-    override val bindingContext: BindingContext
-        get() = error(ERROR_MESSAGE)
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @ObsoleteDescriptorBasedAPI
-    @FirIncompatiblePluginAPI
-    override val typeTranslator: TypeTranslator
-        get() = error(ERROR_MESSAGE)
-
     override val afterK2: Boolean = true
 
     override val languageVersionSettings: LanguageVersionSettings
@@ -226,47 +195,4 @@ class Fir2IrPluginContext(
 
     private val IrFile.fileSource: KtSourceElement?
         get() = (metadata as? FirMetadataSource.File)?.fir?.source
-
-    override val diagnosticReporter: IrDiagnosticReporter =
-        KtDiagnosticReporterWithImplicitIrBasedContext(diagnosticReporter, languageVersionSettings)
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @FirIncompatiblePluginAPI
-    override fun referenceClass(fqName: FqName): IrClassSymbol {
-        error(ERROR_MESSAGE)
-    }
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @FirIncompatiblePluginAPI
-    override fun referenceTypeAlias(fqName: FqName): IrTypeAliasSymbol {
-        error(ERROR_MESSAGE)
-    }
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @FirIncompatiblePluginAPI
-    override fun referenceConstructors(classFqn: FqName): Collection<IrConstructorSymbol> {
-        error(ERROR_MESSAGE)
-    }
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @FirIncompatiblePluginAPI
-    override fun referenceFunctions(fqName: FqName): Collection<IrSimpleFunctionSymbol> {
-        error(ERROR_MESSAGE)
-    }
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @FirIncompatiblePluginAPI
-    override fun referenceProperties(fqName: FqName): Collection<IrPropertySymbol> {
-        error(ERROR_MESSAGE)
-    }
-
-    @Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @FirIncompatiblePluginAPI
-    override fun referenceTopLevel(
-        signature: IdSignature,
-        kind: IrDeserializer.TopLevelSymbolKind,
-        moduleDescriptor: ModuleDescriptor
-    ): IrSymbol {
-        error(ERROR_MESSAGE)
-    }
 }

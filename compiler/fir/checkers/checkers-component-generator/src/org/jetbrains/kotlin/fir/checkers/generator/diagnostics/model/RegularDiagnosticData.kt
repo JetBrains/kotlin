@@ -14,7 +14,7 @@ sealed class DiagnosticData {
     abstract val name: String
     abstract val psiType: KType
     abstract val parameters: List<DiagnosticParameter>
-    abstract val positioningStrategy: PositioningStrategy
+    abstract val positioningStrategyKind: PositioningStrategyKind
 }
 
 data class RegularDiagnosticData(
@@ -23,7 +23,7 @@ data class RegularDiagnosticData(
     override val name: String,
     override val psiType: KType,
     override val parameters: List<DiagnosticParameter>,
-    override val positioningStrategy: PositioningStrategy,
+    override val positioningStrategyKind: PositioningStrategyKind,
     val isSuppressible: Boolean,
 ) : DiagnosticData()
 
@@ -33,7 +33,7 @@ data class DeprecationDiagnosticData(
     override val name: String,
     override val psiType: KType,
     override val parameters: List<DiagnosticParameter>,
-    override val positioningStrategy: PositioningStrategy,
+    override val positioningStrategyKind: PositioningStrategyKind,
 ) : DiagnosticData()
 
 data class DiagnosticParameter(
@@ -41,7 +41,7 @@ data class DiagnosticParameter(
     val type: KType
 )
 
-enum class PositioningStrategy {
+enum class PositioningStrategyKind {
     DEFAULT,
     SYNTAX_ERROR,
     VAL_OR_VAR_NODE,
@@ -53,6 +53,7 @@ enum class PositioningStrategy {
     VISIBILITY_MODIFIER,
     MODALITY_MODIFIER,
     OPERATOR,
+    REFERENCE_OR_OPERATOR,
     PARAMETER_DEFAULT_VALUE,
     PARAMETERS_WITH_DEFAULT_VALUE,
     PARAMETER_VARARG_MODIFIER,
@@ -66,6 +67,7 @@ enum class PositioningStrategy {
     VARIANCE_MODIFIER,
     LATEINIT_MODIFIER,
     INLINE_OR_VALUE_MODIFIER,
+    VALUE_MODIFIER,
     INNER_MODIFIER,
     SUSPEND_MODIFIER,
     SELECTOR_BY_QUALIFIED,
@@ -80,7 +82,6 @@ enum class PositioningStrategy {
     USELESS_ELVIS,
     USELESS_ELVIS_LEFT,
     NAME_OF_NAMED_ARGUMENT,
-    VALUE_ARGUMENTS,
     VALUE_ARGUMENTS_LIST,
     SUPERTYPES_LIST,
     RETURN_WITH_LABEL,
@@ -131,12 +132,13 @@ enum class PositioningStrategy {
     CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS,
     PROPERTY_DELEGATE_BY_KEYWORD,
     OUTERMOST_PARENTHESES_IN_ASSIGNMENT_LHS,
+    DESTRUCTURING_DECLARATION_ENTRIES,
     DEPRECATION,
     ;
 
-    val expressionToCreate get() = "SourceElementPositioningStrategies.$name"
+    val expressionToCreate get() = "PositioningStrategyKinds.$name"
 
     companion object {
-        const val importToAdd = "org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies"
+        const val importToAdd = "org.jetbrains.kotlin.diagnostics.PositioningStrategyKinds"
     }
 }

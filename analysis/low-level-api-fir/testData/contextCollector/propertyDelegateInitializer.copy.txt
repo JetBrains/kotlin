@@ -12,13 +12,16 @@ Tower Data Context:
     Element 5
         Scope: FirExplicitSimpleImportingScope
     Element 6
+        Static scope owner symbol: FirRegularClassSymbol public final class Foo : R|kotlin/Any|
+    Element 7
         Implicit receiver:
             FirRegularClassSymbol public final class Foo : R|kotlin/Any|
                 Type: test.Foo
-    Element 7
+    Element 8
         Scope: FirLocalScope
             Properties:
                 FirValueParameterSymbol constructorParam: R|test/MyInterface|
+Expression Stability: STABLE_VALUE
 
 FILE: [ResolvedTo(IMPORTS)] propertyDelegateInitializer.kt
     public final? [ResolvedTo(RAW_FIR)] interface MyInterface : R|kotlin/Any| {
@@ -33,7 +36,7 @@ FILE: [ResolvedTo(IMPORTS)] propertyDelegateInitializer.kt
         public? final? [ResolvedTo(RAW_FIR)] val regularProperty: MyInterface
             public? [ResolvedTo(RAW_FIR)] get(): MyInterface
 
-        public final [ResolvedTo(BODY_RESOLVE)] val property: R|test/MyInterface|by R|<local>/constructorParam|
+        public final [ResolvedTo(BODY_RESOLVE)] val property: R|test/MyInterface| by R|<local>/constructorParam|
             public [ResolvedTo(BODY_RESOLVE)] get(): R|test/MyInterface| {
                 ^ this@R|test/Foo|.D|test/Foo.property|.R|test/MyInterface.getValue|(this@R|test/Foo|, ::R|test/Foo.property|)
             }

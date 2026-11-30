@@ -176,6 +176,8 @@ public abstract class Random {
      *
      * Generates a `Double` random value uniformly distributed between 0 (inclusive) and [until] (exclusive).
      *
+     * [until] must be a fininte number otherwise the behavior is unspecified.
+     *
      * @throws IllegalArgumentException if [until] is negative or zero.
      *
      * @sample samples.random.Randoms.nextDoubleFromUntil
@@ -187,7 +189,7 @@ public abstract class Random {
      *
      * Generates a `Double` random value uniformly distributed between the specified [from] (inclusive) and [until] (exclusive) bounds.
      *
-     * [from] and [until] must be finite otherwise the behavior is unspecified.
+     * [from] and [until] must be finite numbers otherwise the behavior is unspecified.
      *
      * @throws IllegalArgumentException if [from] is greater than or equal to [until].
      *
@@ -267,13 +269,11 @@ public abstract class Random {
     /**
      * The default random number generator.
      *
-     * On JVM this generator is thread-safe, its methods can be invoked from multiple threads.
+     * This generator is thread-safe, its methods can be invoked from multiple threads.
      *
      * @sample samples.random.Randoms.defaultRandom
      */
     public companion object Default : Random(), Serializable {
-        private val defaultRandom: Random = defaultPlatformRandom()
-
         private object Serialized : Serializable {
             private const val serialVersionUID = 0L
 
@@ -317,7 +317,7 @@ public abstract class Random {
  * *Note:* Future versions of Kotlin may change the algorithm of this seeded number generator so that it will return
  * a sequence of values different from the current one for a given seed.
  *
- * On JVM the returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
+ * The returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
  *
  * @sample samples.random.Randoms.seededRandom
  */
@@ -332,7 +332,7 @@ public fun Random(seed: Int): Random = XorWowRandom(seed, seed.shr(31))
  * *Note:* Future versions of Kotlin may change the algorithm of this seeded number generator so that it will return
  * a sequence of values different from the current one for a given seed.
  *
- * On JVM the returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
+ * The returned generator is NOT thread-safe. Do not invoke it from multiple threads without proper synchronization.
  *
  * @sample samples.random.Randoms.seededRandom
  */
@@ -372,8 +372,12 @@ public fun Random.nextLong(range: LongRange): Long = when {
     else -> nextLong()
 }
 
-
-internal expect fun defaultPlatformRandom(): Random
+/**
+ * An expectation for a platform-provided implementation of [Random.Default]. Actual value can be annotated with
+ * [kotlin.native.concurrent.ThreadLocal], meaning that this value should always be read explicitly and should never be cached in
+ * properties, global variables and whatnot.
+ */
+internal expect val defaultRandom: Random
 internal expect fun doubleFromParts(hi26: Int, low27: Int): Double
 
 internal fun fastLog2(value: Int): Int = 31 - value.countLeadingZeroBits()

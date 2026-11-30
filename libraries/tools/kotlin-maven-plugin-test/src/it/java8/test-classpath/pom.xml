@@ -8,6 +8,10 @@
     <artifactId>test-classpath</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+    <properties>
+        <kotlin.compiler.jdkHome>${kotlinCompilerJdk}</kotlin.compiler.jdkHome>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>junit</groupId>
@@ -63,6 +67,18 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <argLine>
+                        --add-opens jdk.charsets/sun.nio.cs.ext=ALL-UNNAMED
+                        --add-opens java.base/sun.net.dns=ALL-UNNAMED
+                        --add-opens java.base/com.sun.crypto.provider=ALL-UNNAMED
+                        --add-opens java.base/sun.nio=ALL-UNNAMED
+                    </argLine>
+                </configuration>
             </plugin>
         </plugins>
     </build>

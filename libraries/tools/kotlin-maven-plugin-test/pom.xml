@@ -5,7 +5,7 @@
     <parent>
         <artifactId>kotlin-project</artifactId>
         <groupId>org.jetbrains.kotlin</groupId>
-        <version>2.4.255-SNAPSHOT</version>
+        <version>2.5.255-SNAPSHOT</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <modelVersion>4.0.0</modelVersion>
@@ -13,6 +13,9 @@
     <artifactId>kotlin-maven-plugin-test</artifactId>
 
     <properties>
+        <!-- By default use the current java home as the default JDK for the tests. It gets changed by profile if needed. -->
+        <kotlinTestBuildJdk>${java.home}</kotlinTestBuildJdk>
+
         <jdk8Home>${env.JDK_1_8}</jdk8Home>
         <jdk11Home>${env.JDK_11_0}</jdk11Home>
         <jdk17Home>${env.JDK_17_0}</jdk17Home>
@@ -35,15 +38,22 @@
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-stdlib</artifactId>
-            <version>${project.version}</version>
-            <scope>provided</scope>
+            <version>${kotlin.bootstrap.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-reflect</artifactId>
+            <version>${kotlin.bootstrap.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-maven-plugin</artifactId>
             <version>${project.version}</version>
-            <scope>provided</scope>
+            <scope>test</scope>
         </dependency>
 
         <dependency>
@@ -83,12 +93,6 @@
             <version>4.0.29</version>
         </dependency>
 
-        <!-- TODO: KT-83110 Remove dependency to intellij platform from kotlin-maven-plugin-test -->
-        <dependency>
-            <groupId>com.jetbrains.intellij.platform</groupId>
-            <artifactId>util</artifactId>
-            <version>251.27812.49</version>
-        </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-settings</artifactId>
@@ -115,13 +119,17 @@
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>
+                <version>${kotlin.bootstrap.version}</version>
                 <extensions>true</extensions>
                 <executions>
                     <execution>
                         <id>default-compile</id>
                         <phase>compile</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
                         <configuration>
-                            <jdkHome>${jdk17Home}</jdkHome>
+                            <jdkHome>${kotlinTestBuildJdk}</jdkHome>
                             <sourceDirs>
                                 <sourceDir>src/main/kotlin</sourceDir>
                                 <sourceDir>src/main/java</sourceDir>
@@ -131,8 +139,11 @@
                     <execution>
                         <id>default-test-compile</id>
                         <phase>test-compile</phase>
+                        <goals>
+                            <goal>test-compile</goal>
+                        </goals>
                         <configuration>
-                            <jdkHome>${jdk17Home}</jdkHome>
+                            <jdkHome>${kotlinTestBuildJdk}</jdkHome>
                             <sourceDirs>
                                 <sourceDir>src/test/kotlin</sourceDir>
                                 <sourceDir>src/test/java</sourceDir>
@@ -161,67 +172,57 @@
                     </nonFilteredFileExtensions>
                 </configuration>
             </plugin>
+            <plugin>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.5.4</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <jvm>${kotlinTestBuildJdk}/bin/java</jvm>
+                    <forkCount>4</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <systemPropertyVariables>
+                        <!-- Properties required for integration tests run -->
+                        <!-- Path to maven repo with kotlin artifacts (i.e. kotlin-maven-plugin)
+                        Can be provisioned with ./gradlew install publish -->
+                        <kotlin.build.repo>${settings.localRepository}</kotlin.build.repo>
+                        <kotlin.version>${project.version}</kotlin.version>
+                        <!-- Required to isolate forks from forkCount so every fork has a writable repo -->
+                        <kotlin.it.localRepo>${project.basedir}/local-repo-${surefire.forkNumber}</kotlin.it.localRepo>
+                        <!-- Required to isolate forks: MAVEN_USER_HOME see https://maven.apache.org/tools/wrapper/  -->
+                        <kotlin.it.mavenUserHome>${project.basedir}/maven-user-home-${surefire.forkNumber}</kotlin.it.mavenUserHome>
+                        <!-- Required to isolate forks: TMP_DIR for mvnw.cmd on Windows -->
+                        <kotlin.it.mavenTempDir>${project.basedir}/maven-temp-${surefire.forkNumber}</kotlin.it.mavenTempDir>
+                        <kotlin.it.testDirs>${project.basedir}/src/it</kotlin.it.testDirs>
+
+                        <!-- JDK configuration must follow this rule jdk\d+Home -->
+                        <jdk8Home>${jdk8Home}</jdk8Home>
+                        <jdk11Home>${jdk11Home}</jdk11Home>
+                        <jdk17Home>${jdk17Home}</jdk17Home>
+                        <jdk21Home>${jdk21Home}</jdk21Home>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
-    <repositories>
-        <!-- TODO: KT-83110 Remove dependency to intellij platform from kotlin-maven-plugin-test -->
-        <repository>
-            <id>intellij-repo</id>
-            <name>JetBrains IntelliJ IDEA Repo</name>
-            <url>https://www.jetbrains.com/intellij-repository/releases</url>
-        </repository>
-        <repository>
-            <id>intellij-dependencies</id>
-            <name>JetBrains IntelliJ IDEA Dependencies</name>
-            <url>https://packages.jetbrains.team/maven/p/ij/intellij-dependencies</url>
-        </repository>
-    </repositories>
-
     <profiles>
-        <!--
-        moved the integration test into a profile so we can disable this
-        for example this integration test doesn't work if offline
-        -->
         <profile>
-            <id>integrationTest</id>
+            <id>autoConfigureKotlinTestBuildJdkFromEnv</id>
             <activation>
-                <activeByDefault>true</activeByDefault>
+                <property>
+                    <name>env.JDK_17_0</name>
+                </property>
             </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <artifactId>maven-failsafe-plugin</artifactId>
-                        <version>3.5.4</version>
-                        <executions>
-                            <execution>
-                                <goals>
-                                    <goal>integration-test</goal>
-                                    <goal>verify</goal>
-                                </goals>
-                                <configuration>
-                                    <jvm>${jdk17Home}/bin/java</jvm>
-                                    <systemPropertyVariables>
-                                        <maven.home>${maven.home}</maven.home>
-                                        <kotlin.version>${project.version}</kotlin.version>
-                                        <kotlin.maven.local.repo.for.tests>${project.basedir}/local-repo</kotlin.maven.local.repo.for.tests>
-                                        <kotlin.it.testDirs>${project.basedir}/src/it</kotlin.it.testDirs>
-                                        <!-- ./libraries/tools/kotlin-maven-plugin-test/pom.xml -->
-                                        <kotlin.build.repo>${settings.localRepository}</kotlin.build.repo>
-                                        <kotlin.it.verify-common.bsh>${project.basedir}/verify-common.bsh</kotlin.it.verify-common.bsh>
-
-                                        <!-- JDK configuration must follow this rule jdk\d+Home -->
-                                        <jdk8Home>${jdk8Home}</jdk8Home>
-                                        <jdk11Home>${jdk11Home}</jdk11Home>
-                                        <jdk17Home>${jdk17Home}</jdk17Home>
-                                        <jdk21Home>${jdk21Home}</jdk21Home>
-                                    </systemPropertyVariables>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
+            <properties>
+                <kotlinTestBuildJdk>${env.JDK_17_0}</kotlinTestBuildJdk>
+            </properties>
         </profile>
 
         <!-- allows the integration test to be disabled (for example if you are offline) -->

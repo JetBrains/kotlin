@@ -1,5 +1,5 @@
 // IGNORE_FIR_DIAGNOSTICS
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 // MODULE: m1-common
 // FILE: common.kt
@@ -13,7 +13,7 @@ public expect abstract class AbstractMutableMap<K, V> : MutableMap<K, V> {
 
 import java.util.AbstractMap
 
-public actual abstract class AbstractMutableMap<K, V>() : MutableMap<K, V>, AbstractMap<K, V>()
+public actual abstract class <!EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE!>AbstractMutableMap<!><K, V>() : MutableMap<K, V>, AbstractMap<K, V>()
 
 /* GENERATED_FIR_TAGS: actual, classDeclaration, expect, nullableType, override, primaryConstructor, propertyDeclaration,
 typeParameter */

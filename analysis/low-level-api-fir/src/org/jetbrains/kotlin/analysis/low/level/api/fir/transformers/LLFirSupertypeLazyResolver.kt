@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -15,12 +15,12 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.withFirDesignationEnt
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.checkAnalysisReadiness
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.checkCanceled
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.checkTypeRefIsResolved
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
 import org.jetbrains.kotlin.fir.FirElementWithResolveState
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.java.declarations.FirJavaClass
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.toSymbol
@@ -92,6 +92,7 @@ private class LLFirSuperTypeTargetResolver(
                     resolveToSupertypePhase(resolveTarget)
                 }
 
+                checkCanceled()
                 LLFirSupertypeLazyResolver.checkIsResolved(outerClass)
             }
         }
@@ -106,24 +107,19 @@ private class LLFirSuperTypeTargetResolver(
     }
 
     override fun doResolveWithoutLock(target: FirElementWithResolveState): Boolean {
-        val isVisited = !visitedElements.add(target)
-        if (isVisited) return true
-
         when (target) {
             is FirRegularClass -> performResolve(
                 declaration = target,
-                superTypeRefsForTransformation = {
-                    // We should create a copy of the original collection
-                    // to avoid [ConcurrentModificationException] during another thread publication
-                    ArrayList(target.superTypeRefs)
-                },
+                superTypeRefsForTransformation = { target.superTypeRefs },
                 resolver = {
                     supertypeResolver.withClass(target) {
                         supertypeResolver.resolveSpecificClassLikeSupertypes(target, it, resolveRecursively = false)
                     }
                 },
                 superTypeUpdater = { superTypeRefs ->
-                    val expandedTypeRefs = superTypeRefs.map { supertypeComputationSession.expandTypealiasInPlace(it, target.llFirSession) }
+                    val expandedTypeRefs = superTypeRefs.map {
+                        supertypeComputationSession.expandTypealiasInPlace(it, target.llFirSession, isClassSupertype = true)
+                    }
                     target.replaceSuperTypeRefs(expandedTypeRefs)
                     resolveTargetSession.platformSupertypeUpdater?.updateSupertypesIfNeeded(target, resolveTargetScopeSession)
                 },
@@ -133,7 +129,11 @@ private class LLFirSuperTypeTargetResolver(
                 superTypeRefsForTransformation = { target.expandedTypeRef },
                 resolver = { supertypeResolver.resolveTypeAliasSupertype(target, it, resolveRecursively = false) },
                 superTypeUpdater = { superTypeRefs ->
-                    val expandedTypeRef = supertypeComputationSession.expandTypealiasInPlace(superTypeRefs.single(), target.llFirSession)
+                    val expandedTypeRef = supertypeComputationSession.expandTypealiasInPlace(
+                        superTypeRefs.single(),
+                        target.llFirSession,
+                        isClassSupertype = false,
+                    )
                     target.replaceExpandedTypeRef(expandedTypeRef)
                 },
             )
@@ -159,6 +159,10 @@ private class LLFirSuperTypeTargetResolver(
         // To avoid redundant work, because a publication won't be executed
         if (checkAnalysisReadiness(declaration, containingDeclarations, resolverPhase)) return
 
+        // After the readiness check to properly log information,
+        // but the check itself is still required since performResolve might lead to SOE due to the outer class resolution
+        if (declaration in visitedElements) return
+
         declaration.lazyResolveToPhase(resolverPhase.previous)
 
         var superTypeRefs: S? = null
@@ -168,6 +172,10 @@ private class LLFirSuperTypeTargetResolver(
 
         // "null" means that some other thread is already resolved [declaration] to [resolverPhase]
         if (superTypeRefs == null) return
+
+        // The declaration is marked as visited as soon as the real resolution has started.
+        // Not early to not mark already resolved declarations as visited since they have to be processed separately
+        visitedElements += declaration
 
         // 1. Resolve declaration super type refs
         @Suppress("UNCHECKED_CAST")
@@ -180,7 +188,7 @@ private class LLFirSuperTypeTargetResolver(
         }
 
         // 3. Find loops
-        val loopedSuperTypeRefs = supertypeComputationSession.findLoopFor(declaration)
+        val loopedSuperTypeRefs = supertypeComputationSession.findLoopFor(declaration, supertypeResolver)
 
         // 4. Get error type refs or already resolved
         val resultedTypeRefs = loopedSuperTypeRefs ?: resolvedSuperTypeRefs
@@ -228,6 +236,18 @@ private class LLFirSuperTypeTargetResolver(
             // For example, a `Function1` could point to a type alias.
             type.typeArguments.forEach { it.type?.let(::crawlSupertype) }
         }
+
+        if (type is ConeUnionType) {
+            // A type alias may expand to a union type, whose components may point to further type aliases
+            crawlSupertype(type.primaryType)
+            type.richErrorTypes.forEach(::crawlSupertype)
+        }
+
+        if (type is ConeErrorType) {
+            // An error type may wrap a malformed union type, e.g., with a non-error component in the wrong position,
+            // whose components may point to type aliases which were resolved on demand
+            type.delegatedType?.let(::crawlSupertype)
+        }
     }
 
     private fun crawlSupertype(symbol: FirClassifierSymbol<*>) {
@@ -235,47 +255,52 @@ private class LLFirSuperTypeTargetResolver(
         if (classLikeDeclaration !is FirClassLikeDeclaration) return
         if (classLikeDeclaration in visitedElements) return
 
-        if (classLikeDeclaration.resolvePhase >= resolverPhase) {
-            visitedElements += classLikeDeclaration
-            if (classLikeDeclaration is FirJavaClass) {
-                // We do not have phases guarantees for Java classes, so we should process them with an assumption
-                // that there are some unresolved supertypes from the declaration site point of view
-                supertypeComputationSession.withDeclarationSession(classLikeDeclaration) {
-                    crawlSupertypeFromResolvedDeclaration(classLikeDeclaration)
-                }
-            } else {
-                crawlSupertypeFromResolvedDeclaration(classLikeDeclaration)
-            }
-
-            return
-        }
+        // The hierarchy could be deep, so we need to check for cancellation periodically
+        checkCanceled()
 
         val resolveTarget = classLikeDeclaration.asResolveTarget()
         if (resolveTarget != null) {
             resolveToSupertypePhase(resolveTarget)
         }
+
+        /**
+         * [resolveToSupertypePhase] doesn't guarantee that the declaration is checked since at that moment it might
+         * be already resolved, so the explicit traversal is required.
+         * [visitedElements] guarantees that the declaration is present in the set only if it wasn't resolved yet
+         */
+        val crawlIsRequired = visitedElements.add(classLikeDeclaration)
+        if (crawlIsRequired && classLikeDeclaration.resolvePhase >= resolverPhase) {
+            crawlSupertypeFromResolvedDeclaration(classLikeDeclaration)
+        }
     }
 
+    /**
+     * We should process [classLikeDeclaration] with an assumption that there are some unresolved supertypes from
+     * the declaration site point of view since the phase provide guarantees only for Kotlin classes that are entry points to the hierarchy.
+     * In other words, classes for which [lazyResolveToPhase] with [FirResolvePhase.SUPER_TYPES] was called
+     */
     private fun crawlSupertypeFromResolvedDeclaration(classLikeDeclaration: FirClassLikeDeclaration) {
-        val parentClass = classLikeDeclaration.outerClass()
-        if (parentClass != null) {
-            crawlSupertype(parentClass.defaultType())
-        }
-
-        val superTypeRefs = when (classLikeDeclaration) {
-            is FirTypeAlias -> listOf(classLikeDeclaration.expandedTypeRef)
-            is FirClass -> classLikeDeclaration.superTypeRefs
-        }
-
-        for (typeRef in superTypeRefs) {
-            val coneType = typeRef.coneTypeOrNull ?: errorWithFirSpecificEntries(
-                "The declaration super type must be resolved, but the actual type reference is not resolved",
-                fir = classLikeDeclaration,
-            ) {
-                withFirEntry("typeRef", typeRef)
+        supertypeComputationSession.withDeclarationSession(classLikeDeclaration) {
+            val parentClass = classLikeDeclaration.outerClass()
+            if (parentClass != null) {
+                crawlSupertype(parentClass.defaultType())
             }
 
-            crawlSupertype(coneType)
+            val superTypeRefs = when (classLikeDeclaration) {
+                is FirTypeAlias -> listOf(classLikeDeclaration.expandedTypeRef)
+                is FirClass -> classLikeDeclaration.superTypeRefs
+            }
+
+            for (typeRef in superTypeRefs) {
+                val coneType = typeRef.coneTypeOrNull ?: errorWithFirSpecificEntries(
+                    "The declaration super type must be resolved, but the actual type reference is not resolved",
+                    fir = classLikeDeclaration,
+                ) {
+                    withFirEntry("typeRef", typeRef)
+                }
+
+                crawlSupertype(coneType)
+            }
         }
     }
 
@@ -298,10 +323,10 @@ private open class LLFirSupertypeComputationSession(
     inline fun withDeclarationSession(declaration: FirClassLikeDeclaration, action: () -> Unit) {
         val newSession = declaration.llFirSession.takeUnless { it == useSiteSessions.lastOrNull() }
         try {
-            newSession?.let { useSiteSessions = useSiteSessions.add(it) }
+            newSession?.let { useSiteSessions = useSiteSessions.adding(it) }
             action()
         } finally {
-            newSession?.let { useSiteSessions = useSiteSessions.removeAt(useSiteSessions.lastIndex) }
+            newSession?.let { useSiteSessions = useSiteSessions.removingAt(useSiteSessions.lastIndex) }
         }
     }
 
@@ -316,15 +341,16 @@ private open class LLFirSupertypeComputationSession(
 
     /**
      * Map from [FirClassLikeDeclaration] to [List<FirResolvedTypeRef>>],
-     * where the list contains at least one [FirErrorTypeRef] for looped references
+     * where the list contains at least one [FirErrorTypeRef] for looped references or updated [FirResolvedTypeRef] in case of
+     * typealiases to union types.
      */
-    private val updatedTypesForDeclarationsWithLoop: MutableMap<FirClassLikeDeclaration, List<FirResolvedTypeRef>> = hashMapOf()
+    private val updatedTypesForDeclarations: MutableMap<FirClassLikeDeclaration, List<FirResolvedTypeRef>> = hashMapOf()
 
     /**
      * @param declaration declaration to be checked for loops
      * @return list of resolved super type refs if at least one of them is [FirErrorTypeRef] due to cycle hierarchy
      */
-    fun findLoopFor(declaration: FirClassLikeDeclaration): List<FirResolvedTypeRef>? {
+    fun findLoopFor(declaration: FirClassLikeDeclaration, supertypeResolver: FirSupertypeResolverVisitor): List<FirResolvedTypeRef>? {
         breakLoopFor(
             declaration = declaration,
             // Only loops from the declaration site point of view should be processed
@@ -334,11 +360,12 @@ private open class LLFirSupertypeComputationSession(
             pathOrderedSet = pathOrderedSet,
             // LL resolver only works for non-local declarations
             localClassesNavigationInfo = null,
+            supertypeResolver,
         )
 
         visited.clear()
         looped.clear()
-        return updatedTypesForDeclarationsWithLoop[declaration]
+        return updatedTypesForDeclarations[declaration]
     }
 
     /**
@@ -368,10 +395,10 @@ private open class LLFirSupertypeComputationSession(
      * interface NonLoopedInterface : C
      * ```
      */
-    override fun reportLoopErrorRefs(classLikeDeclaration: FirClassLikeDeclaration, supertypeRefs: List<FirResolvedTypeRef>) {
-        updatedTypesForDeclarationsWithLoop.merge(classLikeDeclaration, supertypeRefs) { oldRefs, newRefs ->
+    override fun updateSuperType(classLikeDeclaration: FirClassLikeDeclaration, supertypeRefs: List<FirResolvedTypeRef>) {
+        updatedTypesForDeclarations.merge(classLikeDeclaration, supertypeRefs) { oldRefs, newRefs ->
             buildList(oldRefs.size) {
-                for ((old, new) in oldRefs.zip(newRefs)) {
+                for ([old, new] in oldRefs.zip(newRefs)) {
                     if (old is FirErrorTypeRef) {
                         add(old)
                     } else {

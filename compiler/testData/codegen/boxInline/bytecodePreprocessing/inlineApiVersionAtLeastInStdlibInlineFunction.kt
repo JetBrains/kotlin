@@ -1,6 +1,7 @@
 // TARGET_BACKEND: JVM
+// ALLOW_KOTLIN_PACKAGE
 
-// Wrong function resolution after package renaming
+// The test uses 'kotlin' package, which is being renamed in Android tests
 // IGNORE_BACKEND: ANDROID
 
 // WITH_STDLIB

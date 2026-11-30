@@ -19,9 +19,10 @@ class SirStructBuilder {
     var origin: SirOrigin = SirOrigin.Unknown
     var visibility: SirVisibility = SirVisibility.PUBLIC
     var documentation: String? = null
-    val attributes: MutableList<SirAttribute> = mutableListOf()
+    val attributes: MutableList<SirAttribute> = []
     lateinit var name: String
-    val declarations: MutableList<SirDeclaration> = mutableListOf()
+    val declarations: MutableList<SirDeclaration> = []
+    val protocols: MutableList<SirProtocol> = []
 
     fun build(): SirStruct {
         return SirStructImpl(
@@ -31,6 +32,7 @@ class SirStructBuilder {
             attributes,
             name,
             declarations,
+            protocols,
         )
     }
 
@@ -42,19 +44,4 @@ inline fun buildStruct(init: SirStructBuilder.() -> Unit): SirStruct {
         callsInPlace(init, InvocationKind.EXACTLY_ONCE)
     }
     return SirStructBuilder().apply(init).build()
-}
-
-@OptIn(ExperimentalContracts::class)
-inline fun buildStructCopy(original: SirStruct, init: SirStructBuilder.() -> Unit): SirStruct {
-    contract {
-        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
-    }
-    val copyBuilder = SirStructBuilder()
-    copyBuilder.origin = original.origin
-    copyBuilder.visibility = original.visibility
-    copyBuilder.documentation = original.documentation
-    copyBuilder.attributes.addAll(original.attributes)
-    copyBuilder.name = original.name
-    copyBuilder.declarations.addAll(original.declarations)
-    return copyBuilder.apply(init).build()
 }

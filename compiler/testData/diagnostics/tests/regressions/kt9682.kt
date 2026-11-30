@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // KT-9682 Overload Resolution Ambiguity after casting to Interface
 
 open class Foo {
@@ -25,7 +25,7 @@ interface IFoo2 {
 
 fun test2(foo: Foo) {
     foo as IFoo2
-    foo.<!OVERLOAD_RESOLUTION_AMBIGUITY!>bar<!>() // should be ambiguity
+    foo.bar() // should be ambiguity
 }
 
 /* GENERATED_FIR_TAGS: asExpression, classDeclaration, functionDeclaration, interfaceDeclaration, intersectionType,

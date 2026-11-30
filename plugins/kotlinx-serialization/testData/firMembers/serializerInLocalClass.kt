@@ -1,4 +1,5 @@
-// TARGET_BACKEND: JVM_IR
+// RUN_PIPELINE_TILL: CODEGEN
+// TARGET_BACKEND: JVM
 // WITH_STDLIB
 
 import kotlinx.serialization.*
@@ -18,3 +19,6 @@ fun box(): String {
     }
     return "OK"
 }
+
+/* GENERATED_FIR_TAGS: classDeclaration, data, equalityExpression, functionDeclaration, ifExpression, localClass,
+localProperty, primaryConstructor, propertyDeclaration, stringLiteral */

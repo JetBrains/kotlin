@@ -7,19 +7,19 @@
 @file:Suppress("DEPRECATION", "DEPRECATION_ERROR") // Char.toInt()
 package kotlin.native.internal
 
-import kotlin.experimental.ExperimentalNativeApi
-import kotlin.internal.getProgressionLastElement
-import kotlin.reflect.KClass
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.NativePtr
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlinx.cinterop.*
-import kotlinx.cinterop.NativePtr
+import kotlin.experimental.ExperimentalNativeApi
 import kotlin.internal.UsedFromCompilerGeneratedCode
+import kotlin.internal.staticInitializationFailure
 import kotlin.native.internal.escapeAnalysis.Escapes
 import kotlin.native.internal.ref.ExternalRCRef
 import kotlin.native.internal.ref.dereferenceExternalRCRef
 import kotlin.native.internal.ref.disposeExternalRCRef
 import kotlin.native.internal.ref.releaseExternalRCRef
+import kotlin.reflect.KClass
 
 @ExportForCppRuntime
 @UsedFromCompilerGeneratedCode
@@ -28,6 +28,7 @@ internal fun ThrowNullPointerException(): Nothing {
 }
 
 @ExportForCppRuntime
+@UsedFromCompilerGeneratedCode
 internal fun ThrowIndexOutOfBoundsException(): Nothing {
     throw IndexOutOfBoundsException()
 }
@@ -64,6 +65,7 @@ internal fun ThrowInvalidReceiverTypeException(klass: KClass<*>): Nothing {
 }
 
 @ExportForCppRuntime
+@UsedFromCompilerGeneratedCode
 internal fun ThrowArithmeticException() : Nothing {
     throw ArithmeticException()
 }
@@ -84,21 +86,25 @@ internal fun ThrowNoWhenBranchMatchedException(): Nothing {
 }
 
 @ExportForCppRuntime
+@UsedFromCompilerGeneratedCode
 internal fun ThrowIllegalArgumentException() : Nothing {
     throw IllegalArgumentException()
 }
 
 @ExportForCppRuntime
+@UsedFromCompilerGeneratedCode
 internal fun ThrowIllegalArgumentExceptionWithMessage(message: String) : Nothing {
     throw IllegalArgumentException(message)
 }
 
 @ExportForCppRuntime
+@UsedFromCompilerGeneratedCode
 internal fun ThrowIllegalStateException() : Nothing {
     throw IllegalStateException()
 }
 
 @ExportForCppRuntime
+@UsedFromCompilerGeneratedCode
 internal fun ThrowIllegalStateExceptionWithMessage(message:String) : Nothing {
     throw IllegalStateException(message)
 }
@@ -114,20 +120,10 @@ internal fun ThrowCharacterCodingException(): Nothing {
     throw CharacterCodingException()
 }
 
-internal class FileFailedToInitializeException(message: String?, cause: Throwable?) : Error(message, cause)
-
 @ExportForCppRuntime
-@OptIn(ExperimentalStdlibApi::class)
-internal fun ThrowFileFailedToInitializeException(reason: Throwable?) {
-    if (reason is Error) {
-        throw reason
-    } else {
-        // https://youtrack.jetbrains.com/issue/KT-57134
-        // TODO: align exact exception hierarchy with jvm
-        // in jvm it's NoClassDefFound if reason is null, i.e. this is already failed class
-        // and ExceptionInInitializerError if it's non-null
-        throw FileFailedToInitializeException("There was an error during file or class initialization", reason)
-    }
+internal fun StaticInitializationFailure(reason: Throwable?, typeInfo: NativePtr): Nothing {
+    val klass = if (typeInfo.isNull()) null else KClassImpl<Any>(typeInfo)
+    staticInitializationFailure(reason, klass?.qualifiedName ?: klass?.simpleName)
 }
 
 @ExportForCppRuntime

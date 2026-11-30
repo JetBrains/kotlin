@@ -1,4 +1,5 @@
 KaBackingFieldSymbol:
+  anchorPsi: KtProperty
   annotations: [
     FieldAnnotation()
       psi: KtAnnotationEntry
@@ -6,9 +7,11 @@ KaBackingFieldSymbol:
       psi: KtAnnotationEntry
   ]
   callableId: null
-  compilerVisibility: Private
+  contextParameters: []
   contextReceivers: []
   isActual: false
+  isCompanion: false
+  isDelegated: false
   isExpect: false
   isExtension: false
   isExternal: false
@@ -19,14 +22,17 @@ KaBackingFieldSymbol:
   name: field
   origin: PROPERTY_BACKING_FIELD
   owningProperty: KaKotlinPropertySymbol(/x)
+  psi: null
+  realPsi: null
   receiverParameter: null
   returnType: KaUsualClassType:
     annotations: []
     typeArguments: []
     type: kotlin/Int
+  typeParameters: []
   visibility: PRIVATE
   getContainingFileSymbol: KaFileSymbol(accessorField.kt)
   getContainingJvmClassName: AccessorFieldKt
   getContainingModule: KaSourceModule "Sources of main"
-  deprecationStatus: DeprecationInfo(deprecationLevel=WARNING, propagatesToOverrides=false, message=null)
+  deprecation: null
   importableFqName: null

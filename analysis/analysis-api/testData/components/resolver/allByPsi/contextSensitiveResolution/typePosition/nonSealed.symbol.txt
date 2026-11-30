@@ -26,28 +26,55 @@ KtParameter(115,128): 'val x: String'
   null
 
 KtTypeReference(122,128): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(122,128): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(122,128): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtSuperTypeList(131,140): 'NonSealed'
   null
 
 KtSuperTypeEntry(131,140): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtTypeReference(131,140): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtUserType(131,140): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtNameReferenceExpression(131,140): 'NonSealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtClass(145,182): 'class Right(val y: String): NonSealed'
   null
@@ -62,40 +89,79 @@ KtParameter(157,170): 'val y: String'
   null
 
 KtTypeReference(164,170): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(164,170): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(164,170): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtSuperTypeList(173,182): 'NonSealed'
   null
 
 KtSuperTypeEntry(173,182): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtTypeReference(173,182): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtUserType(173,182): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtNameReferenceExpression(173,182): 'NonSealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtNamedFunction(186,264): 'fun NonSealed.getOrElse() = when (this) {'
   null
 
 KtTypeReference(190,199): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtUserType(190,199): 'NonSealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtNameReferenceExpression(190,199): 'NonSealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /NonSealed
+    ]
 
 KtParameterList(209,211): '()'
   null
@@ -104,10 +170,71 @@ KtWhenExpression(214,264): 'when (this) {'
   null
 
 KtThisExpression(220,224): 'this'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      KaReceiverParameterSymbol:
+        anchorPsi: KtTypeReference
+        annotations: []
+        callableId: null
+        contextParameters: []
+        contextReceivers: []
+        isActual: false
+        isCompanion: false
+        isDelegated: false
+        isExpect: false
+        isExtension: false
+        isExternal: false
+        isVal: true
+        location: LOCAL
+        modality: FINAL
+        name: <receiver>
+        origin: SOURCE
+        owningCallableSymbol: KaNamedFunctionSymbol(/getOrElse)
+        psi: KtTypeReference
+        realPsi: KtTypeReference
+        receiverParameter: null
+        returnType: KaUsualClassType:
+          annotations: []
+          typeArguments: []
+          type: NonSealed
+        typeParameters: []
+        visibility: PUBLIC
+    ]
 
 KtNameReferenceExpression(220,224): 'this'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      KaReceiverParameterSymbol:
+        anchorPsi: KtTypeReference
+        annotations: []
+        callableId: null
+        contextParameters: []
+        contextReceivers: []
+        isActual: false
+        isCompanion: false
+        isDelegated: false
+        isExpect: false
+        isExtension: false
+        isExternal: false
+        isVal: true
+        location: LOCAL
+        modality: FINAL
+        name: <receiver>
+        origin: SOURCE
+        owningCallableSymbol: KaNamedFunctionSymbol(/getOrElse)
+        psi: KtTypeReference
+        realPsi: KtTypeReference
+        receiverParameter: null
+        returnType: KaUsualClassType:
+          annotations: []
+          typeArguments: []
+          type: NonSealed
+        typeParameters: []
+        visibility: PUBLIC
+    ]
 
 KtWhenEntry(232,244): 'is Left -> x'
   null
@@ -116,16 +243,30 @@ KtWhenConditionIsPattern(232,239): 'is Left'
   null
 
 KtTypeReference(235,239): 'Left'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Left'.>
 
 KtUserType(235,239): 'Left'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Left'.>
 
 KtNameReferenceExpression(235,239): 'Left'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Left'.>
 
 KtNameReferenceExpression(243,244): 'x'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'x'.>
 
 KtWhenEntry(249,262): 'is Right -> y'
   null
@@ -134,13 +275,27 @@ KtWhenConditionIsPattern(249,257): 'is Right'
   null
 
 KtTypeReference(252,257): 'Right'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Right'.>
 
 KtUserType(252,257): 'Right'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Right'.>
 
 KtNameReferenceExpression(252,257): 'Right'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Right'.>
 
 KtNameReferenceExpression(261,262): 'y'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'y'.>

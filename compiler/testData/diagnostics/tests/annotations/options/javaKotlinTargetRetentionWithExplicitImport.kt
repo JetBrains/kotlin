@@ -1,8 +1,8 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 import java.lang.annotation.Target
 import java.lang.annotation.ElementType.PACKAGE
 
-<!DEPRECATED_JAVA_ANNOTATION!>@Target(PACKAGE)<!>
+<!ANNOTATION_TARGETS_ONLY_IN_JAVA, DEPRECATED_JAVA_ANNOTATION!>@Target(PACKAGE)<!>
 annotation class my
 
 /* GENERATED_FIR_TAGS: annotationDeclaration, javaProperty */

@@ -8,11 +8,11 @@ package org.jetbrains.kotlin.diagnostics.rendering
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.NO_ISSUE_SPECIFIED
 
-fun String.toDeprecationWarningMessage(deprecatingFeature: LanguageFeature): String {
+fun String.toDeprecationWarningMessage(deprecatingFeature: LanguageFeature, assumeEndsWithPeriod: Boolean = false): String {
     return buildString {
         append(this@toDeprecationWarningMessage)
         when {
-            endsWith(".") -> append(" ")
+            endsWith(".") || assumeEndsWithPeriod -> append(" ")
             lastOrNull()?.isWhitespace() == true -> {}
             else -> append(". ")
         }
@@ -26,9 +26,8 @@ fun StringBuilder.appendDeprecationWarningSuffix(deprecatingFeature: LanguageFea
     append(".")
 
     deprecatingFeature.issue.takeUnless { it == NO_ISSUE_SPECIFIED }?.let {
-        append(" See https://youtrack.jetbrains.com/issue/")
+        append(" See: https://youtrack.jetbrains.com/issue/")
         append(it)
-        append(".")
     }
 }
 

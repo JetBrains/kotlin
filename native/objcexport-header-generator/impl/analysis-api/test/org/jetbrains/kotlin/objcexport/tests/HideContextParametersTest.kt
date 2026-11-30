@@ -1,16 +1,16 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.objcexport.tests
 
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.export.test.InlineSourceCodeAnalysis
 import org.jetbrains.kotlin.export.test.getClassOrFail
 import org.jetbrains.kotlin.export.test.getFunctionOrFail
 import org.jetbrains.kotlin.objcexport.analysisApiUtils.isVisibleInObjC
-import org.jetbrains.kotlin.test.util.JUnit4Assertions.assertFalse
+import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 class HideContextParametersTest(
@@ -27,7 +27,7 @@ class HideContextParametersTest(
             """.trimMargin()
         )
         analyze(file) {
-            assertFalse(isVisibleInObjC(file.getFunctionOrFail("foo", this)))
+            assertFalse(isVisibleInObjC(getFunctionOrFail(file, "foo")))
         }
     }
 
@@ -47,7 +47,7 @@ class HideContextParametersTest(
         analyze(file) {
             assertFalse(
                 isVisibleInObjC(
-                    file.getClassOrFail("Foo", this).getFunctionOrFail("bar", this)
+                    getFunctionOrFail(getClassOrFail(file, "Foo"), "bar")
                 )
             )
         }

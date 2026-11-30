@@ -8,10 +8,8 @@ package org.jetbrains.kotlin.gradle.plugin.diagnostics.checkers
 import org.gradle.api.Project
 import org.jetbrains.kotlin.cli.common.toBooleanLenient
 import org.jetbrains.kotlin.gradle.internal.properties.PropertiesBuildService
-import org.jetbrains.kotlin.gradle.plugin.KotlinJsCompilerType
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_DEPRECATED_TEST_PROPERTY
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_ISOLATED_PROJECT_SUPPORT
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ENABLE_PLATFORM_INTEGER_COMMONIZATION
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ENABLE_OPTIMISTIC_NUMBER_COMMONIZATION
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_PUBLISH_JVM_ENVIRONMENT_ATTRIBUTE
@@ -45,8 +43,10 @@ internal object GradleDeprecatedPropertyChecker : KotlinGradleProjectChecker {
         DeprecatedProperty("kotlin.build.report.dir"),
         DeprecatedProperty("kotlin.native.ignoreIncorrectDependencies"),
         DeprecatedProperty("kotlin.wasm.stability.nowarn"),
-        DeprecatedProperty(KotlinJsCompilerType.jsCompilerProperty),
-        DeprecatedProperty("${KotlinJsCompilerType.jsCompilerProperty}.nowarn"),
+        @Suppress("DEPRECATION")
+        DeprecatedProperty(org.jetbrains.kotlin.gradle.plugin.KotlinJsCompilerType.jsCompilerProperty),
+        @Suppress("DEPRECATION")
+        DeprecatedProperty("${org.jetbrains.kotlin.gradle.plugin.KotlinJsCompilerType.jsCompilerProperty}.nowarn"),
         DeprecatedProperty("kotlin.mpp.androidGradlePluginCompatibility.nowarn"), // Since 2.1.0
         DeprecatedProperty(
             "kotlin.experimental.swift-export.enabled",
@@ -89,15 +89,10 @@ internal object GradleDeprecatedPropertyChecker : KotlinGradleProjectChecker {
             }
         ), // since 2.3.0
         DeprecatedProperty(
-            propertyName = KOTLIN_KMP_ISOLATED_PROJECT_SUPPORT,
-            details = "Since Kotlin 2.2, the KMP Isolated Projects support is enabled by default. This property will be removed in 2.4 release." +
+            propertyName = "kotlin.kmp.isolated-projects.support",
+            details = "Since Kotlin 2.2, KMP Isolated Projects support is enabled by default. This property no longer has any effect." +
                     " Leave your questions here https://youtrack.jetbrains.com/issue/KT-79257",
         ), // Since 2.3.20
-        // TODO: KT-82960 Remove deprecated enableKotlinToolingMetadataArtifact in 2.4.0
-        DeprecatedProperty(
-            propertyName = "kotlin.mpp.enableKotlinToolingMetadataArtifact",
-            details = "The flag is deprecated and scheduled to be removed in 2.4.0: https://kotl.in/KT-79924",
-        ), // since 2.3.20
         DeprecatedProperty(
             propertyName = KOTLIN_PUBLISH_JVM_ENVIRONMENT_ATTRIBUTE,
             details = "The flag is deprecated and scheduled to be removed in 2.4.0: https://kotl.in/KT-83678",
@@ -106,6 +101,25 @@ internal object GradleDeprecatedPropertyChecker : KotlinGradleProjectChecker {
                 it.toString().toBooleanLenient() == false
             }
         ), // since 2.3.20
+        DeprecatedProperty(
+            propertyName = "kotlin.mpp.androidSourceSetLayoutVersion",
+            details = "Android Source Set Layout V2 is enabled by default and can't be changed. Leave your questions here https://youtrack.jetbrains.com/issue/KT-82265"
+        ),
+        DeprecatedProperty(
+            propertyName = "kotlin.native.suppressExperimentalArtifactsDslWarning",
+            details = "The kotlinArtifacts DSL has been removed. See https://kotl.in/kotlin-native-artifacts-gradle-dsl for migration details."
+        ),
+        DeprecatedProperty(
+            propertyName = "kotlin.compiler.runViaBuildToolsApi",
+            details = """
+                Kotlin Gradle plugin has run JVM compilations using the Build Tools API by default since Kotlin 2.3.20. Since Kotlin 2.5.0, the legacy mode has been removed and this property no longer has any effect. Please create an issue if something is not working correctly when the Build Tools API is active: https://kotl.in/issue
+            """.trimIndent()
+        ), // since 2.4.0, no effect since 2.5.0
+        DeprecatedProperty(
+            propertyName = "kotlin.pluginLoadedInMultipleProjects.ignore",
+            details = "This property should not be used in normal circumstances. If your build doesn't work without it, please consider " +
+                    "filing an issue and providing details: https://kotl.in/issue.",
+        ), // since 2.5.0
     )
 
     private val errorDeprecatedProperties: List<DeprecatedProperty> = listOf(
@@ -127,8 +141,7 @@ internal object GradleDeprecatedPropertyChecker : KotlinGradleProjectChecker {
         warningDeprecatedProperties.filter {
             propertiesBuildService.shouldReportProperty(project, it)
         }.forEach {
-            collector.reportOncePerGradleBuild(
-                project,
+            collector.reportOncePerGradleBuild(diagnosticsContext,
                 KotlinToolingDiagnostics.DeprecatedWarningGradleProperties(
                     it.propertyName,
                     it.details,
@@ -140,8 +153,7 @@ internal object GradleDeprecatedPropertyChecker : KotlinGradleProjectChecker {
         errorDeprecatedProperties.filter {
             propertiesBuildService.shouldReportProperty(project, it)
         }.forEach {
-            collector.reportOncePerGradleBuild(
-                project,
+            collector.reportOncePerGradleBuild(diagnosticsContext,
                 KotlinToolingDiagnostics.DeprecatedErrorGradleProperties(
                     it.propertyName,
                     it.details,

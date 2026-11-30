@@ -1,17 +1,9 @@
-group = 'com.example'
-version = '1.0'
-
-buildscript {
-    repositories {
-        mavenLocal()
-        mavenCentral()
-    }
-    dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-    }
+plugins {
+    id("org.jetbrains.kotlin.multiplatform")
 }
 
-apply plugin: 'kotlin-multiplatform'
+group = 'com.example'
+version = '1.0'
 
 repositories {
     mavenLocal()
@@ -20,7 +12,6 @@ repositories {
 
 kotlin {
     jvm("jvmWithoutJava")
-    macosX64("macos64")
     macosArm64()
     linuxX64("linux64")
     mingwX64("mingw64")
@@ -55,7 +46,7 @@ kotlin {
         nativeMain {
             dependsOn commonMain
         }
-        configure([macos64Main, macosArm64Main, linux64Main, mingw64Main]) {
+        configure([macosArm64Main, linux64Main, mingw64Main]) {
             dependsOn nativeMain
         }
     }

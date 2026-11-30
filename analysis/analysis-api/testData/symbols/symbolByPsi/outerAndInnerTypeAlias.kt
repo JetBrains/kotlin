@@ -1,4 +1,3 @@
-// DO_NOT_CHECK_NON_PSI_SYMBOL_RESTORE
 class X<T>
 
 typealias TopLevelAlias = X<Int>

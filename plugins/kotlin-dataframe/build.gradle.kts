@@ -1,10 +1,12 @@
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("java-test-fixtures")
-    id("project-tests-convention")
+    id("test-inputs-check")
 }
 
-val dataframeRuntimeClasspath by configurations.creating
+val dataframeRuntimeClasspath = configurations.create("dataframeRuntimeClasspath")
 
 dependencies {
     embedded(project(":kotlin-dataframe-compiler-plugin.common")) { isTransitive = false }
@@ -16,15 +18,15 @@ dependencies {
     testFixturesApi(platform(libs.junit.bom))
     testFixturesApi(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
-    testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
-    testFixturesApi(testFixtures(project(":compiler:fir:analysis-tests")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesApi(testFixtures(project(":js:js.tests")))
-    testFixturesApi(project(":compiler:fir:plugin-utils"))
+    testFixturesApi(project(":compiler:fir:plugin.api"))
     testFixturesApi(testFixtures(project(":analysis:analysis-api-fir")))
-    testFixturesApi(testFixtures(project(":analysis:analysis-api-impl-base")))
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
+
+    testFixturesImplementation(testFixtures(project(":compiler:tests-common-new")))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
 
     dataframeRuntimeClasspath(libs.dataframe.core.dev)
@@ -33,35 +35,21 @@ dependencies {
 
 sourceSets {
     "main" { projectDefault() }
+    "test" { projectDefault() }
     "testFixtures" { projectDefault() }
 }
 
 projectTests {
     testData(isolated, "testData")
     withJvmStdlibAndReflect()
-    withScriptRuntime()
     withTestJar()
     withMockJdkAnnotationsJar()
 
-    testTask(jUnitMode = JUnitMode.JUnit5) {
-        val classpathProvider = objects.newInstance<DataFramePluginClasspathProvider>()
-        classpathProvider.classpath.from(dataframeRuntimeClasspath)
-        jvmArgumentProviders.add(classpathProvider)
+    testTask(defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_17_0, JdkMajorVersion.JDK_1_8)) {
+        addClasspathProperty(dataframeRuntimeClasspath, "kotlin.dataframe.plugin.test.classpath")
     }
 
     testGenerator("org.jetbrains.kotlin.fir.dataframe.TestGeneratorKt", generateTestsInBuildDirectory = true)
-}
-
-abstract class DataFramePluginClasspathProvider : CommandLineArgumentProvider {
-    @get:InputFiles
-    @get:Classpath
-    abstract val classpath: ConfigurableFileCollection
-
-    override fun asArguments(): Iterable<String> {
-        return listOf(
-            "-Dkotlin.dataframe.plugin.test.classpath=${classpath.asPath}"
-        )
-    }
 }
 
 publish {
@@ -70,6 +58,5 @@ publish {
 runtimeJar()
 sourcesJar()
 javadocJar()
-testsJar()
 
 optInToExperimentalCompilerApi()

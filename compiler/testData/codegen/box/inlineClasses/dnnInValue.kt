@@ -1,6 +1,5 @@
 // WITH_STDLIB
 // WORKS_WHEN_VALUE_CLASS
-// LANGUAGE: +ValueClasses
 // ISSUE: KT-62906 (related)
 
 // MODULE: lib

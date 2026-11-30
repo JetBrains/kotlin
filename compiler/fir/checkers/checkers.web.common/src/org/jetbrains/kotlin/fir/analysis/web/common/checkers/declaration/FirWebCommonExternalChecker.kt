@@ -5,16 +5,22 @@
 
 package org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration
 
-import org.jetbrains.kotlin.*
+import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.descriptors.*
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.*
+import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
+import org.jetbrains.kotlin.fir.analysis.checkers.collectSupertypesWithDelegates
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.isTopLevel
 import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
@@ -22,15 +28,16 @@ import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirSingleExpressionBlock
-import org.jetbrains.kotlin.fir.isEnabled
+import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.references.toResolvedPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
-import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.isMarkedOrFlexiblyNullable
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 
 abstract class FirWebCommonExternalChecker(
     private val allowCompanionInInterface: Boolean
@@ -87,23 +94,20 @@ abstract class FirWebCommonExternalChecker(
 
         val container = context.containingDeclarations.lastOrNull()
 
-        if (
-            declaration is FirClass &&
-            !declaration.classKind.isInterface && (!allowCompanionInInterface || !declaration.status.isCompanion) &&
-            container is FirClassSymbol<*> && container.classKind.isInterface
-        ) {
-            reporter.reportOn(declaration.source, FirWebCommonErrors.NESTED_CLASS_IN_EXTERNAL_INTERFACE)
-        }
-
-        if (
-            allowCompanionInInterface &&
-            declaration is FirClass &&
-            declaration.status.isCompanion &&
+        if (declaration is FirClass &&
             container is FirClassSymbol<*> &&
-            container.isInterface &&
-            declaration.nameOrSpecialName != DEFAULT_NAME_FOR_COMPANION_OBJECT
+            container.isInterface
         ) {
-            reporter.reportOn(declaration.source, FirWebCommonErrors.NAMED_COMPANION_IN_EXTERNAL_INTERFACE)
+            if (declaration.status.isCompanion) {
+                if (!allowCompanionInInterface) {
+                    // KT-87862 K/Wasm: introduce a separate diagnostic ID for companion object inside external interface
+                    reporter.reportOn(declaration.source, FirWebCommonErrors.COMPANION_OBJECT_IN_EXTERNAL_INTERFACE)
+                } else if (declaration.nameOrSpecialName != DEFAULT_NAME_FOR_COMPANION_OBJECT) {
+                    reporter.reportOn(declaration.source, FirWebCommonErrors.NAMED_COMPANION_IN_EXTERNAL_INTERFACE)
+                }
+            } else if (!declaration.isInterface) {
+                reporter.reportOn(declaration.source, FirWebCommonErrors.NESTED_CLASS_IN_EXTERNAL_INTERFACE)
+            }
         }
 
 
@@ -128,7 +132,7 @@ abstract class FirWebCommonExternalChecker(
         declaration.checkDelegation()
         declaration.checkAnonymousInitializer()
 
-        if (!LanguageFeature.JsExternalPropertyParameters.isEnabled()) {
+        if (LanguageFeature.JsExternalPropertyParameters.isDisabled()) {
             declaration.checkConstructorPropertyParam()
         }
 
@@ -190,7 +194,7 @@ abstract class FirWebCommonExternalChecker(
                 }
             }
 
-            for ((superType, delegate) in collectSupertypesWithDelegates()) {
+            for ([superType, delegate] in collectSupertypesWithDelegates()) {
                 when {
                     delegate != null -> {
                         reporter.reportOn(superType.source, FirWebCommonErrors.EXTERNAL_DELEGATION)
@@ -227,11 +231,12 @@ abstract class FirWebCommonExternalChecker(
         reporter.reportOn(source, FirWebCommonErrors.EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER)
     }
 
+    context(context: CheckerContext)
     private fun FirDeclaration.isDirectlyExternal(session: FirSession): Boolean {
         // source kind is checked, otherwise this function
         // may return true for a primary constructor of an external class
         if (this is FirDefaultPropertyAccessor || this.source?.kind !is KtRealSourceElementKind) return false
-        return hasModifier(KtTokens.EXTERNAL_KEYWORD) || hasExternalLikeAnnotations(this, session)
+        return hasModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER) || hasExternalLikeAnnotations(this, session)
     }
 
     private fun FirDeclaration.isPrivateMemberOfExternalClass(session: FirSession): Boolean {
@@ -251,7 +256,8 @@ abstract class FirWebCommonExternalChecker(
                 && this !is FirPropertyAccessor
     }
 
-    private fun FirCallableDeclaration.isNullableProperty() = this is FirProperty && returnTypeRef.coneType.isMarkedOrFlexiblyNullable
+    private fun FirCallableDeclaration.isNullableProperty(): Boolean =
+        this is FirProperty && returnTypeRef.coneType.isMarkedOrFlexiblyNullable
 
     private fun FirDeclaration.hasValidExternalBody(): Boolean {
         val body = when (this) {

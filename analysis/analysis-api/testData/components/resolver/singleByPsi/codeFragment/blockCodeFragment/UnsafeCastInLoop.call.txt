@@ -1,5 +1,5 @@
-KtNameReferenceExpression(218,221): 'inc'
-  KaErrorCallInfo:
+KtNameReferenceExpression(216,219): 'inc'
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaSimpleFunctionCall:
         contextArgumentMapping = {}
@@ -19,4 +19,4 @@ KtNameReferenceExpression(218,221): 'inc'
         typeArgumentsMapping = {}
         valueArgumentMapping = {}
     ]
-    diagnostic = ERROR<UNSAFE_CALL: Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.>
+    diagnostic = ERROR<UNSAFE_CALL: Unsafe call on receiver of nullable type 'Int?'. Consider using a safe call '?.' or non-null asserted call '!!.'.>

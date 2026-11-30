@@ -8,6 +8,7 @@ package androidx.compose.compiler.test
 
 import androidx.compose.runtime.*
 import androidx.compose.runtime.mock.*
+import org.jetbrains.kotlin.testFederation.MustRunAlways
 import kotlin.test.Test
 
 // This class is on top of the file to avoid handling order when loading generated classes
@@ -18,6 +19,7 @@ private interface FunctionRefInterface {
     }
 }
 
+@MustRunAlways
 class FunctionReferenceTests {
     @Test
     fun functionReference() = compositionTest {
@@ -101,6 +103,29 @@ class FunctionReferenceTests {
         }
     }
 
+    // This is a regression test against a bug that prevented bound references from recomposing when
+    // their arguments changed in certain cases. For more details, see
+    // https://issuetracker.google.com/issues/586486228.
+    @Test
+    fun dispatchReceiverArgumentChange() = compositionTest {
+        val sample = FunctionRefClass()
+        val state = mutableStateOf(0)
+        compose {
+            InvokeWithState(state, sample::TextDefault)
+        }
+
+        validate {
+            Text("TextDefault 0")
+        }
+
+        state.value = 1
+        advance()
+
+        validate {
+            Text("TextDefault 1")
+        }
+    }
+
     @Test
     fun extensionReceiver() = compositionTest {
         val sample = FunctionRefClass()
@@ -118,6 +143,29 @@ class FunctionReferenceTests {
                 Text("TextDefault 1")
                 Text("TextDefault 2")
             }
+        }
+    }
+
+    // This is a regression test against a bug that prevented bound references from recomposing when
+    // their arguments changed in certain cases. For more details, see
+    // https://issuetracker.google.com/issues/586486228.
+    @Test
+    fun extensionReceiverArgumentChange() = compositionTest {
+        val sample = FunctionRefClass()
+        val state = mutableStateOf(0)
+        compose {
+            InvokeWithState(state, sample::TextDefaultExt)
+        }
+
+        validate {
+            Text("TextDefault 0")
+        }
+
+        state.value = 1
+        advance()
+
+        validate {
+            Text("TextDefault 1")
         }
     }
 
@@ -230,7 +278,39 @@ class FunctionReferenceTests {
             }
         }
     }
+
+    @Test
+    fun functionReferenceWithContext() = compositionTest {
+        val context = TextContext("Context")
+        compose {
+            with(context) {
+                val ref: @Composable (Int) -> Unit = ::TextWithContext
+                ref(10)
+            }
+        }
+
+        validate {
+            Text("Context 10")
+        }
+    }
+
+    @Test
+    fun extensionFunctionReferenceWithContext() = compositionTest {
+        val context = TextContext("Context")
+        compose {
+            with(context) {
+                val ref: @Composable String.(Int) -> Unit =
+                    String::TextExtensionWithContext
+                "Ext".ref(30)
+            }
+        }
+
+        validate {
+            Text("Context Ext 30")
+        }
+    }
 }
+
 
 @Composable
 private fun SimpleText() {
@@ -259,6 +339,11 @@ private fun LinearCount(count: Int, content: @Composable (Int) -> Unit) {
             content(it)
         }
     }
+}
+
+@Composable
+private fun InvokeWithState(state: State<Int>, content: @Composable (Int) -> Unit) {
+    content(state.value)
 }
 
 @Composable
@@ -324,4 +409,25 @@ private class FunctionRefClass {
 @Composable
 private fun FunctionRefClass.TextDefaultExt(int: Int = 0) {
     Text("TextDefault $int")
+}
+
+
+private class TextContext(val prefix: String)
+
+context(ctx: TextContext)
+@Composable
+private fun TextWithContext(int: Int) {
+    Text("${ctx.prefix} $int")
+}
+
+@Composable
+private fun TextContext.TextExtWithContext(int: Int) {
+    Text("$prefix $int")
+}
+
+
+context(ctx: TextContext)
+@Composable
+private fun String.TextExtensionWithContext(int: Int) {
+    Text("${ctx.prefix} $this $int")
 }

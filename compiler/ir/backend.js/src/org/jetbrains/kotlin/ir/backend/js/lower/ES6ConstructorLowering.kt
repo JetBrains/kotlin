@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.backend.js.JsIrBackendContext
 import org.jetbrains.kotlin.ir.backend.js.constructorFactory
 import org.jetbrains.kotlin.ir.backend.js.ir.JsIrBuilder
+import org.jetbrains.kotlin.ir.backend.js.ir.excludeFromJsExport
 import org.jetbrains.kotlin.ir.backend.js.ir.isExported
 import org.jetbrains.kotlin.ir.backend.js.originalConstructor
 import org.jetbrains.kotlin.ir.backend.js.utils.Namer
@@ -34,11 +35,10 @@ import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.addToStdlib.runUnless
 import org.jetbrains.kotlin.utils.memoryOptimizedFilterNot
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
-import org.jetbrains.kotlin.utils.memoryOptimizedPlus
 import org.jetbrains.kotlin.utils.newHashMapWithExpectedSize
 
 val ES6_CONSTRUCTOR_REPLACEMENT by IrDeclarationOriginImpl.Regular
-val ES6_SYNTHETIC_EXPORT_CONSTRUCTOR by IrDeclarationOriginImpl.Regular
+val ES6_SYNTHETIC_INTEROP_CONSTRUCTOR by IrDeclarationOriginImpl.Regular
 val ES6_PRIMARY_CONSTRUCTOR_REPLACEMENT by IrDeclarationOriginImpl.Regular
 val ES6_INIT_FUNCTION by IrDeclarationOriginImpl.Regular
 val ES6_DELEGATING_CONSTRUCTOR_REPLACEMENT by IrStatementOriginImpl
@@ -159,11 +159,15 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
 
         if (declaration.isSyntheticPrimaryConstructor) return null // keep existing element
         val factoryFunction = declaration.generateCreateFunction()
-        return listOfNotNull(factoryFunction, declaration.generateExportedConstructorIfNeeded(factoryFunction))
+        return listOfNotNull(factoryFunction, declaration.generateInteropPrimaryConstructor(factoryFunction))
     }
 
-    private fun IrConstructor.generateExportedConstructorIfNeeded(factoryFunction: IrSimpleFunction): IrConstructor? {
-        return runIf(isExported(context) && isPrimary) {
+    /**
+     * Generates a ES6 constructor from a Kotlin primary constructor. Used by JS code in the interop scenarios,
+     * such as passing `::class.js` reference to a JS external function.
+     */
+    private fun IrConstructor.generateInteropPrimaryConstructor(factoryFunction: IrSimpleFunction): IrConstructor? {
+        return runIf(isPrimary) {
             apply {
                 parameters = parameters.memoryOptimizedFilterNot { it.isBoxParameter }
                 body = (body as? IrBlockBody)?.let {
@@ -173,10 +177,10 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
                                 JsIrBuilder.buildCall(context.symbols.jsNewTarget),
                                 parameters.map { parameter -> JsIrBuilder.buildGetValue(parameter.symbol) } + context.getVoid(),
                             )
-                        statements.add(JsIrBuilder.buildReturn(symbol, selfReplacedConstructorCall, returnType))
+                        statements.add(JsIrBuilder.buildReturn(symbol, selfReplacedConstructorCall, context.irBuiltIns.nothingType))
                     }
                 }
-                origin = ES6_SYNTHETIC_EXPORT_CONSTRUCTOR
+                origin = ES6_SYNTHETIC_INTEROP_CONSTRUCTOR
             }
         }
     }
@@ -222,6 +226,8 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
         val constructorName = "new_${irClass.constructorPostfix}"
 
         return context.irFactory.buildFun {
+            startOffset = constructor.startOffset
+            endOffset = constructor.endOffset
             name = Name.identifier(constructorName)
             visibility = constructor.visibility
             modality = Modality.FINAL
@@ -242,7 +248,7 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
             factory.annotations = annotations
 
             if (irClass.isExported(context) && constructor.isPrimary) {
-                factory.excludeFromExport()
+                factory.excludeFromJsExport(context)
             }
 
             factory.body = context.irFactory.createBlockBody(UNDEFINED_OFFSET, UNDEFINED_OFFSET) {
@@ -252,9 +258,10 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
                 statements.addAll(bodyCopy.statements)
 
                 if (self != null) {
-                    statements.add(JsIrBuilder.buildReturn(factory.symbol, JsIrBuilder.buildGetValue(self), irClass.defaultType))
+                    statements.add(JsIrBuilder.buildReturn(factory.symbol, JsIrBuilder.buildGetValue(self), context.irBuiltIns.nothingType))
                 }
             }
+            factory.originalFqName = constructor.fqNameWhenAvailable
 
             constructorFactory = factory
         }
@@ -300,7 +307,7 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
                         JsIrBuilder.buildReturn(
                             constructorReplacement.symbol,
                             JsIrBuilder.buildGetValue(selfParameterSymbol),
-                            irClass.defaultType
+                            context.irBuiltIns.nothingType
                         )
                     )
                 } else {
@@ -376,11 +383,5 @@ class ES6ConstructorLowering(val context: JsIrBackendContext) : DeclarationTrans
 
     private fun getCurrentConstructorReference(currentFactoryFunction: IrSimpleFunction): IrExpression {
         return JsIrBuilder.buildGetValue(currentFactoryFunction.dispatchReceiverParameter!!.symbol)
-    }
-
-    private fun IrDeclaration.excludeFromExport() {
-        val jsExportIgnoreClass = context.symbols.jsExportIgnoreAnnotationSymbol.owner
-        val jsExportIgnoreCtor = jsExportIgnoreClass.primaryConstructor ?: return
-        annotations = annotations memoryOptimizedPlus JsIrBuilder.buildAnnotation(jsExportIgnoreCtor.symbol)
     }
 }

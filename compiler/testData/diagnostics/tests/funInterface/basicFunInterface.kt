@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +FunctionalInterfaceConversion
+// RUN_PIPELINE_TILL: CODEGEN
 
 fun interface Foo {
     fun invoke()

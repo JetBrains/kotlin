@@ -42,13 +42,13 @@ class FirPluginPrototypeExtensionRegistrar : FirExtensionRegistrar() {
         +::ExternalClassGenerator
         +::AdditionalMembersGenerator
         +::MemberFunctionWithAnnotatedParametersGenerator
+        +::SamInterfaceFunctionGenerator
         +::CompanionGenerator
         +::MembersOfSerializerGenerator
         +::DataFrameLikeTypeMembersGenerator
 
         +::NestedClassGeneratorWithSupertypesDependantOnAnnotationArgument
         +::NestedClassGeneratorWithLocalClassesSupport
-        +::NestedClassSupertypesDependantOnAnnotationArgumentAdder
         +::SupertypesDependantOnAnnotationArgumentComponent
 
         // Test generators for https://github.com/JetBrains/kotlin/pull/5466

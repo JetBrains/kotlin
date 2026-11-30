@@ -1,30 +1,24 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.psi.PsiElement
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.hasAnnotation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirReceiverParameterSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaBaseReceiverParameterSymbolPointer
-import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
-import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
-import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
@@ -54,44 +48,32 @@ internal class KaFirReceiverParameterSymbol private constructor(
             }
         }
 
-    override val token: KaLifetimeToken
-        get() = analysisSession.token
-
-    override val psi: PsiElement?
-        get() = withValidityAssertion {
-            backingPsi ?: firSymbol.fir.typeRef.psi
-        }
-
     override val backingPsi: KtTypeReference? = owningBackingPsi?.receiverTypeReference
 
     override val lazyFirSymbol: Lazy<FirReceiverParameterSymbol>
         get() = throw UnsupportedOperationException()
 
     override val returnType: KaType
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             analysisSession.firSymbolBuilder.typeBuilder.buildKtType(firSymbol.resolvedType)
         }
 
     override val owningCallableSymbol: KaCallableSymbol
-        get() = withValidityAssertion { owningKaSymbol }
+        get() = entryPointImplementation { owningKaSymbol }
 
     override val origin: KaSymbolOrigin
-        get() = withValidityAssertion { owningKaSymbol.origin }
+        get() = entryPointImplementation { owningKaSymbol.origin }
 
-    @KaExperimentalApi
-    override val compilerVisibility: Visibility
-        get() = withValidityAssertion { FirResolvedDeclarationStatusImpl.DEFAULT_STATUS_FOR_STATUSLESS_DECLARATIONS.visibility }
-
-    override fun createPointer(): KaSymbolPointer<KaReceiverParameterSymbol> = withValidityAssertion {
-        KaBaseReceiverParameterSymbolPointer(owningKaSymbol.createPointer(), this)
+    override fun createPointer(): KaSymbolPointer<KaReceiverParameterSymbol> = entryPointImplementation {
+        KaFirReceiverParameterSymbolPointer(owningKaSymbol.createPointer(), this)
     }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi?.hasAnnotation(AnnotationUseSiteTarget.RECEIVER) == false)
-                KaBaseEmptyAnnotationList(token)
+                KaFirEmptyAnnotationList(this.token)
             else
-                KaFirAnnotationListForDeclaration.create(firSymbol = firSymbol, builder = analysisSession.firSymbolBuilder)
+                KaFirAnnotationListForDeclaration.create(firSymbol = firSymbol)
         }
 
     override fun equals(other: Any?): Boolean = psiOrSymbolEquals(other)
@@ -99,9 +81,9 @@ internal class KaFirReceiverParameterSymbol private constructor(
     override fun hashCode(): Int = psiOrSymbolHashCode()
 
     companion object {
+        context(analysisSession: KaFirSession)
         fun create(
             owningBackingPsi: KtCallableDeclaration?,
-            analysisSession: KaFirSession,
             owningKaSymbol: KaCallableSymbol,
         ): KaFirReceiverParameterSymbol? {
             if (owningBackingPsi != null && owningBackingPsi.receiverTypeReference == null) return null

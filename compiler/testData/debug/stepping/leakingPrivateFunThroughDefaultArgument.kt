@@ -12,7 +12,7 @@ fun box(): String {
     return bar()
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:12 box
 // test.kt:7 box
 // test.kt:4 foo
@@ -32,12 +32,11 @@ fun box(): String {
 // test.kt:12 box
 // test.kt:13 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:12 box
-// test.kt:1 access$foo$tTestKt
 // test.kt:4 foo
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:12 $box (11)
 // test.kt:7 $box (17)
 // test.kt:4 $foo (20, 24)

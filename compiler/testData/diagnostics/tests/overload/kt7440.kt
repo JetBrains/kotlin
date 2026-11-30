@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_EXPRESSION -UNUSED_PARAMETER
 // KT-7440 Cannot complete type inference if two extension functions for interface hierarchy
 

@@ -10,10 +10,13 @@ import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions.ConfigurationCacheValue
+import org.jetbrains.kotlin.gradle.targets.native.toolchain.NativeVersionValueSource
 import org.jetbrains.kotlin.gradle.utils.NativeCompilerDownloader
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.target.presetName
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
@@ -43,10 +46,12 @@ import kotlin.test.assertTrue
     """,
     ReplaceWith("KotlinNativeCompilerDownloadIT")
 )
+@MustRunOnChangesInGradle
 class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
 
     private val platformName: String = HostManager.platformName()
     private val currentCompilerVersion = NativeCompilerDownloader.DEFAULT_KONAN_VERSION
+    private val prebuiltDistributionDirName = "kotlin-native-prebuilt-$platformName-$currentCompilerVersion"
 
     private val generateRegexTemplate = "Generate (?:and precompile )?platform libraries for "
     private val generateRegex = generateRegexTemplate.toRegex()
@@ -65,7 +70,10 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
 
     // KT-71497: Generation of native distribution is not Configuration Cache friendly
     private fun BuildOptions.disableConfigurationCacheForNativeDistGeneration() =
-        copy(configurationCache = ConfigurationCacheValue.DISABLED)
+        copy(
+            configurationCache = ConfigurationCacheValue.DISABLED,
+            isolatedProjects = BuildOptions.IsolatedProjectsMode.DISABLED,
+        )
 
     @AfterEach
     fun afterEach() {
@@ -74,6 +82,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         Paths.get("$userHomeDir/.konan").toFile().deleteRecursively()
     }
 
+    @TestMetadata("native-with-maven-dependencies")
     @OptIn(EnvironmentalVariablesOverride::class)
     @DisplayName("K/N Gradle project build (on Linux or Mac) with a dependency from a Maven")
     @GradleTest
@@ -94,6 +103,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-platform-libraries")
     @DisplayName("Downloading K/N with custom konanDataDir property")
     @GradleTest
     fun testLibrariesGenerationInCustomKonanDir(gradleVersion: GradleVersion) {
@@ -108,11 +118,12 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
 
                 // checking that konan was downloaded and native dependencies were not downloaded into ~/.konan dir
                 assertDirectoryExists(workingDir.resolve(".konan/dependencies"))
-                assertDirectoryExists(workingDir.resolve(".konan/kotlin-native-prebuilt-$platformName-$currentCompilerVersion"))
+                assertDirectoryExists(workingDir.resolve(".konan/$prebuiltDistributionDirName"))
             }
         }
     }
 
+    @TestMetadata("native-platform-libraries")
     @DisplayName("K/N distribution without platform libraries generation")
     @GradleTest
     fun testNoGenerationByDefault(gradleVersion: GradleVersion) {
@@ -124,6 +135,32 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-platform-libraries")
+    @DisplayName("Toolchain leaves a distribution installed by the legacy downloader alone (KT-86251)")
+    @GradleTest
+    fun testToolchainDoesNotReinstallOverLegacyInstallation(gradleVersion: GradleVersion) {
+        platformLibrariesProject("linuxX64", gradleVersion = gradleVersion) {
+            // the legacy downloader has to leave behind the marker the toolchain looks for
+            build("tasks") {
+                assertOutputContains("Unpack Kotlin/Native compiler to ")
+
+                val distributionDir = buildOptions.konanDataDir!!.resolve(prebuiltDistributionDirName)
+                assertFileExists(distributionDir.resolve(NativeVersionValueSource.MARKER_FILE))
+            }
+
+            // the toolchain has to leave that installation alone. Unpacking on top of it happens in place, so
+            // anything reading the distribution at the same time sees half-written files.
+            build(
+                "downloadKotlinNativeDistribution",
+                buildOptions = buildOptions.copy(freeArgs = listOf("-Pkotlin.native.toolchain.enabled=true")),
+            ) {
+                assertTasksExecuted(":downloadKotlinNativeDistribution")
+                assertOutputDoesNotContain("Moving Kotlin/Native bundle from")
+            }
+        }
+    }
+
+    @TestMetadata("native-platform-libraries")
     @DisplayName("K/N distribution with platform libraries generation")
     @GradleTest
     fun testLibrariesGeneration(gradleVersion: GradleVersion) {
@@ -131,6 +168,11 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
             "native-platform-libraries",
             gradleVersion = gradleVersion,
             buildOptions = defaultBuildOptions.disableConfigurationCacheForNativeDistGeneration()
+                .suppressDeprecationWarningsSinceGradleVersion(
+                    TestVersions.Gradle.G_9_8,
+                    gradleVersion,
+                    "KT-90282"
+                )
         ) {
             includeOtherProjectAsSubmodule("native-platform-libraries", "", "subproject", true)
 
@@ -153,6 +195,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-platform-libraries")
     @DisplayName("Link with args via gradle properties")
     @GradleTest
     fun testLinkerArgsViaGradleProperties(gradleVersion: GradleVersion) {
@@ -191,6 +234,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-platform-libraries")
     @OsCondition(supportedOn = [OS.LINUX], enabledOnCI = [OS.LINUX])
     @DisplayName("Assembling project generates no platform libraries for unsupported host")
     @GradleTest
@@ -202,6 +246,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-platform-libraries")
     @DisplayName("Build K/N project with prebuild type")
     @GradleTest
     fun testCanUsePrebuiltDistribution(gradleVersion: GradleVersion) {
@@ -219,6 +264,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-platform-libraries")
     @DisplayName("Build K/N project with compiler reinstallation")
     @GradleTest
     fun testCompilerReinstallation(gradleVersion: GradleVersion) {
@@ -226,6 +272,11 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
             "linuxX64",
             gradleVersion = gradleVersion,
             buildOptions = defaultBuildOptions.disableConfigurationCacheForNativeDistGeneration()
+                .suppressDeprecationWarningsSinceGradleVersion(
+                    TestVersions.Gradle.G_9_8,
+                    gradleVersion,
+                    "KT-90282"
+                )
         ) {
             // Install the compiler at the first time. Don't build to reduce execution time.
             buildWithLightDist("tasks") {
@@ -244,6 +295,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-download-maven")
     @DisplayName("Download prebuilt Native bundle with maven")
     @GradleTest
     fun shouldDownloadPrebuiltNativeBundleWithMaven(gradleVersion: GradleVersion) {
@@ -263,6 +315,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-simple-project")
     @DisplayName("Test downloadKotlinNativeDistribution task")
     @GradleTest
     fun downloadPrebuiltNativeBundleWithTask(gradleVersion: GradleVersion, @TempDir localBuildCacheDir: Path) {
@@ -305,35 +358,29 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-download-maven")
     @DisplayName("Download light Native bundle with maven")
     @RequiredXCodeVersion(minSupportedMajor = 26, minSupportedMinor = 0)
     @GradleTest
     fun shouldDownloadLightNativeBundleWithMaven(gradleVersion: GradleVersion) {
-        // FIXME: We have to use CURRENT for cinterop generation when testing the light bundle (KT-71419). Always use CURRENT after KTI-1928 is done
-        val kotlinNativeVersion = if (HostManager.hostIsMac) {
-            defaultBuildOptions.nativeOptions.version
-        } else {
-            TestVersions.Kotlin.STABLE_RELEASE
-        }
         nativeProject(
             "native-download-maven",
             gradleVersion = gradleVersion,
             buildOptions = defaultBuildOptions.disableConfigurationCacheForNativeDistGeneration()
+                .suppressDeprecationWarningsSinceGradleVersion(
+                    TestVersions.Gradle.G_9_8,
+                    gradleVersion,
+                    "KT-90282"
+                )
         ) {
-            val nativeOptions = buildOptions.nativeOptions.copy(
-                distributionType = "light",
-                version = kotlinNativeVersion,
-            )
-            build(
-                "assemble",
-                buildOptions = buildOptions.copy(nativeOptions = nativeOptions),
-            ) {
+            buildWithLightDist("assemble") {
                 assertOutputContains("Unpack Kotlin/Native compiler to ")
                 assertOutputContains(generateRegex)
             }
         }
     }
 
+    @TestMetadata("native-download-maven")
     @DisplayName("Download from maven should fail if there is no such build in the default repos")
     @GradleTest
     fun shouldFailDownloadWithNoBuildInDefaultRepos(gradleVersion: GradleVersion) {
@@ -351,6 +398,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("jvm-and-js-hmpp")
     @DisplayName("The plugin shouldn't download the K/N compiler if there are no corresponding targets in the project.")
     @GradleTest
     fun shouldNotDownloadKonanWithoutCorrespondingTargets(gradleVersion: GradleVersion) {
@@ -361,6 +409,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-libraries")
     @DisplayName("The plugin shouldn't download the K/N compiler if there is konan home property override and no konan.data.dir property override.")
     @GradleTest
     fun testNativeCompilerDownloadingWithDifferentKNHomeOptions(gradleVersion: GradleVersion) {
@@ -389,6 +438,7 @@ class NativeDownloadAndPlatformLibsIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-libraries")
     @DisplayName("Checks downloading K/N compiler with different version options")
     @GradleTest
     fun testNativeCompilerDownloadingWithDifferentVersionOptions(gradleVersion: GradleVersion) {

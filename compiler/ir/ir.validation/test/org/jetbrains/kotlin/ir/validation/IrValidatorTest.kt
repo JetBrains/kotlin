@@ -5,56 +5,62 @@
 
 package org.jetbrains.kotlin.ir.validation
 
-import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
 import org.jetbrains.kotlin.backend.common.ir.createExtensionReceiver
 import org.jetbrains.kotlin.builtins.DefaultBuiltIns
-import org.jetbrains.kotlin.builtins.PrimitiveType
-import org.jetbrains.kotlin.builtins.UnsignedType
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.ERROR
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.WARNING
-import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl.Message
+import org.jetbrains.kotlin.config.ApiVersion
 import org.jetbrains.kotlin.config.IrVerificationMode
-import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.impl.ModuleDescriptorImpl
-import org.jetbrains.kotlin.ir.IrBuiltIns
-import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.IrStatement
-import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
+import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithoutSource
+import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
+import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
+import org.jetbrains.kotlin.ir.*
 import org.jetbrains.kotlin.ir.builders.declarations.*
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.declarations.impl.*
+import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
+import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
+import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
+import org.jetbrains.kotlin.ir.declarations.impl.IrVariableImpl
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
+import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
+import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrStatementContainer
 import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
 import org.jetbrains.kotlin.ir.expressions.impl.*
-import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
-import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
-import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.*
-import org.jetbrains.kotlin.ir.types.*
+import org.jetbrains.kotlin.ir.types.IrDynamicType
+import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.SimpleTypeNullability
+import org.jetbrains.kotlin.ir.types.createType
 import org.jetbrains.kotlin.ir.types.impl.IrDynamicTypeImpl
 import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
+import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.ir.validation.checkers.declaration.IrAnnotationUsageChecker
+import org.jetbrains.kotlin.ir.validation.checkers.expression.IrLegacyCallableReferenceChecker
 import org.jetbrains.kotlin.ir.validation.checkers.expression.IrTypeOperatorRedundancyChecker
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.storage.LockBasedStorageManager
+import org.jetbrains.kotlin.syntax.NoParseTreeKind
 import org.jetbrains.kotlin.types.Variance
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import kotlin.reflect.KProperty
 
 class IrValidatorTest {
 
-    private lateinit var messageCollector: MessageCollectorImpl
+    private lateinit var diagnosticReporter: BaseDiagnosticsCollector
+    private lateinit var irDiagnosticReporter: IrDiagnosticReporter
     private lateinit var module: IrModuleFragment
     private val defaultValidationConfig = IrValidatorConfig(checkTreeConsistency = true, checkUnboundSymbols = true)
         .withAllChecks()
@@ -62,7 +68,12 @@ class IrValidatorTest {
 
     @BeforeEach
     fun setUp() {
-        messageCollector = MessageCollectorImpl()
+        diagnosticReporter = DiagnosticsCollectorImpl()
+        irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
+            diagnosticReporter,
+            LanguageVersionSettingsImpl(LanguageVersion.LATEST_STABLE, ApiVersion.LATEST_STABLE),
+            NoParseTreeKind, // The IR in this test has no source elements, so it isn't linked to a parse tree
+        )
 
         val moduleDescriptor = ModuleDescriptorImpl(
             Name.special("<testModule>"),
@@ -104,6 +115,7 @@ class IrValidatorTest {
         body.statements.add(functionCall)
         function2.body = body
         val file = createIrFile()
+        file.addChild(function1)
         file.addChild(function2)
         return file
     }
@@ -114,7 +126,7 @@ class IrValidatorTest {
         maxOffset: Int = 75,
     ): IrFile {
         val fileEntry = NaiveSourceBasedFileEntryImpl(name, lineStartOffsets = intArrayOf(0, 10, 25), maxOffset = maxOffset)
-        return IrFileImpl(fileEntry, IrFileSymbolImpl(), packageFqName).also(module::addFile)
+        return IrFileImpl(fileEntry, IrFileSymbolImpl(), packageFqName, module).also(module::addFile)
     }
 
     private fun createTrueConst() = IrConstImpl.boolean(UNDEFINED_OFFSET, UNDEFINED_OFFSET, TestIrBuiltins.booleanType, true)
@@ -163,10 +175,9 @@ class IrValidatorTest {
     }
 
     private inline fun runValidationAndAssert(mode: IrVerificationMode, block: () -> Unit) {
+        block()
         if (mode == IrVerificationMode.ERROR) {
-            assertThrows<IrValidationException>(executable = block)
-        } else {
-            block()
+            assert(irDiagnosticReporter.hasErrors)
         }
     }
 
@@ -182,13 +193,21 @@ class IrValidatorTest {
                     tree,
                     TestIrBuiltins,
                     config,
-                    messageCollector,
+                    irDiagnosticReporter,
                     mode,
                     phaseName = "IrValidatorTest",
                 )
             }
         } finally {
-            assertEquals(expectedMessages, messageCollector.messages)
+            assertEquals(
+                expectedMessages,
+                diagnosticReporter.diagnostics.map {
+                    Message(
+                        it.severity.toCompilerMessageSeverity(),
+                        it.renderMessage(),
+                        (it as KtDiagnosticWithoutSource).location
+                    )
+                })
         }
     }
 
@@ -212,7 +231,7 @@ class IrValidatorTest {
                     $$"""
                     [IR VALIDATION] IrValidatorTest: Duplicate IR node: STRING_CONCATENATION type=kotlin.Any
                     STRING_CONCATENATION type=kotlin.Any
-                      inside CALL 'public final fun foo ($receiver: kotlin.String, p0: kotlin.Any): kotlin.Any declared in <no parent>' type=kotlin.Any origin=null
+                      inside CALL 'public final fun foo ($receiver: kotlin.String, p0: kotlin.Any): kotlin.Any declared in org.sample' type=kotlin.Any origin=null
                         inside BLOCK_BODY
                           inside FUN name:bar visibility:public modality:FINAL <> () returnType:kotlin.Any
                             inside FILE fqName:org.sample fileName:test.kt
@@ -246,21 +265,6 @@ class IrValidatorTest {
     }
 
     @Test
-    fun `sanity check for IrValidatorTest, whether IrVerificationException is really thrown if IrVerificationMode is ERROR`() {
-        val exception = assertThrows<AssertionError> {
-            testValidation(
-                IrVerificationMode.ERROR,
-                buildValidIrTree(),
-                emptyList(),
-            )
-        }
-        assertEquals(
-            "Expected org.jetbrains.kotlin.ir.validation.IrValidationException to be thrown, but nothing was thrown.",
-            exception.message
-        )
-    }
-
-    @Test
     fun `sanity check for IrValidatorTest, whether message is really verified, when IrValidationException is really thrown if IrVerificationMode is ERROR`() {
         val exception = assertThrows<AssertionError> {
             testValidation(
@@ -281,7 +285,7 @@ class IrValidatorTest {
             $$"""
             expected: <[error: IT'S THE INTENTIONALLY WRONG MESSAGE TO VERIFY THE ASSERTION ERROR WOULD HAPPEN]> but was: <[error: [IR VALIDATION] IrValidatorTest: Duplicate IR node: STRING_CONCATENATION type=kotlin.Any
             STRING_CONCATENATION type=kotlin.Any
-              inside CALL 'public final fun foo ($receiver: kotlin.String, p0: kotlin.Any): kotlin.Any declared in <no parent>' type=kotlin.Any origin=null
+              inside CALL 'public final fun foo ($receiver: kotlin.String, p0: kotlin.Any): kotlin.Any declared in org.sample' type=kotlin.Any origin=null
                 inside BLOCK_BODY
                   inside FUN name:bar visibility:public modality:FINAL <> () returnType:kotlin.Any
                     inside FILE fqName:org.sample fileName:test.kt]>
@@ -301,7 +305,7 @@ class IrValidatorTest {
                     $$"""
                     [IR VALIDATION] IrValidatorTest: Duplicate IR node: STRING_CONCATENATION type=kotlin.Any
                     STRING_CONCATENATION type=kotlin.Any
-                      inside CALL 'public final fun foo ($receiver: kotlin.String, p0: kotlin.Any): kotlin.Any declared in <no parent>' type=kotlin.Any origin=null
+                      inside CALL 'public final fun foo ($receiver: kotlin.String, p0: kotlin.Any): kotlin.Any declared in org.sample' type=kotlin.Any origin=null
                         inside BLOCK_BODY
                           inside FUN name:bar visibility:public modality:FINAL <> () returnType:kotlin.Any
                             inside FILE fqName:org.sample fileName:test.kt
@@ -662,6 +666,8 @@ class IrValidatorTest {
         val file = createIrFile()
         val klass = IrFactoryImpl.buildClass {
             name = Name.identifier("MyClass")
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         val publicField = IrFactoryImpl.buildField {
             name = Name.identifier("publicField")
@@ -700,7 +706,7 @@ class IrValidatorTest {
                     """
                     [IR VALIDATION] IrValidatorTest: Kotlin fields are expected to always be private
                     FIELD name:publicField type:kotlin.Any visibility:public
-                      inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[]
+                      inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[kotlin.Any]
                         inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 0, 0, null),
@@ -711,7 +717,7 @@ class IrValidatorTest {
                     [IR VALIDATION] IrValidatorTest: Kotlin fields are expected to always be private
                     FIELD name:lateinitField type:kotlin.Any visibility:public
                       inside PROPERTY name:lateinitProperty visibility:public modality:FINAL [lateinit,val]
-                        inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[]
+                        inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[kotlin.Any]
                           inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 0, 0, null),
@@ -848,6 +854,7 @@ class IrValidatorTest {
         val memberField = buildClass {
             name = Name.identifier("MyClass")
         }.let { clazz ->
+            clazz.superTypes = listOf(TestIrBuiltins.anyType)
             file.addChild(clazz)
             clazz.addField("memberField").also { it.visibility = DescriptorVisibilities.PRIVATE}
         }
@@ -910,6 +917,8 @@ class IrValidatorTest {
         val file = createIrFile()
         val klass = IrFactoryImpl.buildClass {
             name = Name.identifier("MyClass")
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         file.addChild(klass)
         val tp = klass.addTypeParameter {
@@ -951,6 +960,8 @@ class IrValidatorTest {
         val file = createIrFile()
         val outerClass = IrFactoryImpl.buildClass {
             name = Name.identifier("Outer")
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         val outerTP = outerClass.addTypeParameter {
             name = Name.identifier("T")
@@ -968,10 +979,14 @@ class IrValidatorTest {
         val innerClass = IrFactoryImpl.buildClass {
             isInner = true
             name = Name.identifier("Inner")
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         outerClass.addChild(innerClass)
         val nestedClass = IrFactoryImpl.buildClass {
             name = Name.identifier("Nested")
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         outerClass.addChild(nestedClass)
 
@@ -1012,9 +1027,9 @@ class IrValidatorTest {
                     WARNING,
                     """
                     [IR VALIDATION] IrValidatorTest: The following element references a type parameter 'TYPE_PARAMETER name:T index:0 variance: superTypes:[] reified:false' that is not available in the current scope.
-                    FUN name:nestedClassMethod visibility:public modality:FINAL <> () returnType:org.sample.Outer<T of org.sample.Outer>
-                      inside CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[]
-                        inside CLASS CLASS name:Outer modality:FINAL visibility:public superTypes:[]
+                    FUN name:nestedClassMethod visibility:public modality:FINAL <> () returnType:org.sample.Outer<T of org.sample.Outer> [companion]
+                      inside CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]
+                        inside CLASS CLASS name:Outer modality:FINAL visibility:public superTypes:[kotlin.Any]
                           inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 0, 0, null),
@@ -1024,11 +1039,11 @@ class IrValidatorTest {
                     """
                     [IR VALIDATION] IrValidatorTest: The following element references a type parameter 'TYPE_PARAMETER name:T index:0 variance: superTypes:[] reified:false' that is not available in the current scope.
                     GET_VAR '<this>: org.sample.Outer<T of org.sample.Outer> declared in org.sample.Outer' type=org.sample.Outer<T of org.sample.Outer> origin=null
-                      inside RETURN type=kotlin.Nothing from='public final fun nestedClassMethod (): org.sample.Outer<T of org.sample.Outer> declared in org.sample.Outer.Nested'
+                      inside RETURN type=kotlin.Nothing from='public final fun nestedClassMethod (): org.sample.Outer<T of org.sample.Outer> [companion] declared in org.sample.Outer.Nested'
                         inside BLOCK_BODY
-                          inside FUN name:nestedClassMethod visibility:public modality:FINAL <> () returnType:org.sample.Outer<T of org.sample.Outer>
-                            inside CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[]
-                              inside CLASS CLASS name:Outer modality:FINAL visibility:public superTypes:[]
+                          inside FUN name:nestedClassMethod visibility:public modality:FINAL <> () returnType:org.sample.Outer<T of org.sample.Outer> [companion]
+                            inside CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]
+                              inside CLASS CLASS name:Outer modality:FINAL visibility:public superTypes:[kotlin.Any]
                                 inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 2, 3, null),
@@ -1038,11 +1053,11 @@ class IrValidatorTest {
                     """
                     [IR VALIDATION] IrValidatorTest: The following expression references a value that is not available in the current scope.
                     GET_VAR '<this>: org.sample.Outer<T of org.sample.Outer> declared in org.sample.Outer' type=org.sample.Outer<T of org.sample.Outer> origin=null
-                      inside RETURN type=kotlin.Nothing from='public final fun nestedClassMethod (): org.sample.Outer<T of org.sample.Outer> declared in org.sample.Outer.Nested'
+                      inside RETURN type=kotlin.Nothing from='public final fun nestedClassMethod (): org.sample.Outer<T of org.sample.Outer> [companion] declared in org.sample.Outer.Nested'
                         inside BLOCK_BODY
-                          inside FUN name:nestedClassMethod visibility:public modality:FINAL <> () returnType:org.sample.Outer<T of org.sample.Outer>
-                            inside CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[]
-                              inside CLASS CLASS name:Outer modality:FINAL visibility:public superTypes:[]
+                          inside FUN name:nestedClassMethod visibility:public modality:FINAL <> () returnType:org.sample.Outer<T of org.sample.Outer> [companion]
+                            inside CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]
+                              inside CLASS CLASS name:Outer modality:FINAL visibility:public superTypes:[kotlin.Any]
                                 inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 2, 3, null),
@@ -1302,7 +1317,7 @@ class IrValidatorTest {
         )
     }
 
-    @OptIn(DelicateIrParameterIndexSetter::class, DeprecatedForRemovalCompilerApi::class)
+    @OptIn(DelicateIrParameterIndexSetter::class)
     @Test
     fun `functions with incorrect parameter index are reported`() {
         val file = createIrFile()
@@ -1317,7 +1332,6 @@ class IrValidatorTest {
         function.addTypeParameter {
             name = Name.identifier("T")
         }
-        function.parameters[0].indexInOldValueParameters = 1
         function.parameters[0].indexInParameters = 1
         function.typeParameters[0].index = 1
         file.addChild(function)
@@ -1328,16 +1342,7 @@ class IrValidatorTest {
                 Message(
                     WARNING,
                     """
-                    [IR VALIDATION] IrValidatorTest: Inconsistent index (old API) of value parameter 1 != 0
-                    FUN name:foo visibility:public modality:FINAL <T> (x:kotlin.Any) returnType:kotlin.Any
-                      inside FILE fqName:org.sample fileName:test.kt
-                    """.trimIndent(),
-                    CompilerMessageLocation.create("test.kt", 0, 0, null)
-                ),
-                Message(
-                    WARNING,
-                    """
-                    [IR VALIDATION] IrValidatorTest: Inconsistent index (new API) of value parameter 1 != 0
+                    [IR VALIDATION] IrValidatorTest: Inconsistent index of parameter 1 != 0
                     FUN name:foo visibility:public modality:FINAL <T> (x:kotlin.Any) returnType:kotlin.Any
                       inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
@@ -1846,6 +1851,8 @@ class IrValidatorTest {
         val file = createIrFile("test.kt")
         val klass = IrFactoryImpl.buildClass {
             name = Name.identifier("MyClass")
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         val subclass = IrFactoryImpl.buildClass {
             name = Name.identifier("MySubclass")
@@ -1889,6 +1896,25 @@ class IrValidatorTest {
         }
         subclass.declarations.add(publicFunctionOverride)
 
+        val publicFunction2 = IrFactoryImpl.buildFun {
+            name = Name.identifier("baz")
+            returnType = TestIrBuiltins.unitType
+            visibility = DescriptorVisibilities.PUBLIC
+        }.apply {
+            parent = klass
+        }
+        klass.declarations.add(publicFunction2)
+
+        val publicFunctionOverrideByPrivate = IrFactoryImpl.buildFun {
+            name = Name.identifier("baz")
+            returnType = TestIrBuiltins.unitType
+            visibility = DescriptorVisibilities.PRIVATE
+        }.apply {
+            parent = subclass
+            overriddenSymbols = listOf(publicFunction2.symbol)
+        }
+        subclass.declarations.add(publicFunctionOverrideByPrivate)
+
         val privateProperty = IrFactoryImpl.buildProperty {
             name = Name.identifier("p1")
             visibility = DescriptorVisibilities.PRIVATE
@@ -1930,8 +1956,18 @@ class IrValidatorTest {
                 Message(
                     WARNING,
                     """
-                    [IR VALIDATION] IrValidatorTest: Overrides private declaration FUN name:foo visibility:private modality:FINAL <> () returnType:kotlin.Unit
-                    FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit
+                    [IR VALIDATION] IrValidatorTest: Overrides private declaration FUN name:foo visibility:private modality:FINAL <> () returnType:kotlin.Unit [companion]
+                    FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit [companion]
+                      inside CLASS CLASS name:MySubclass modality:FINAL visibility:public superTypes:[org.sample.MyClass]
+                        inside FILE fqName:org.sample fileName:test.kt
+                    """.trimIndent(),
+                    CompilerMessageLocation.create("test.kt", 0, 0, null),
+                ),
+                Message(
+                    WARNING,
+                    """
+                    [IR VALIDATION] IrValidatorTest: Private declaration has non-empty overriddenSymbols
+                    FUN name:baz visibility:private modality:FINAL <> () returnType:kotlin.Unit [companion]
                       inside CLASS CLASS name:MySubclass modality:FINAL visibility:public superTypes:[org.sample.MyClass]
                         inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
@@ -2074,6 +2110,8 @@ class IrValidatorTest {
         val myObject = IrFactoryImpl.buildClass {
             name = Name.identifier("MyObject")
             kind = ClassKind.OBJECT
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
 
         val incorrectGetObjectValue = IrGetObjectValueImpl(
@@ -2102,7 +2140,7 @@ class IrValidatorTest {
                     WARNING,
                     """
                     [IR VALIDATION] IrValidatorTest: unexpected type: expected org.sample.MyObject, got kotlin.Int
-                    GET_OBJECT 'CLASS OBJECT name:MyObject modality:FINAL visibility:public superTypes:[]' type=kotlin.Int
+                    GET_OBJECT 'CLASS OBJECT name:MyObject modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Int
                       inside BLOCK_BODY
                         inside FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit
                           inside FILE fqName:org.sample fileName:test.kt
@@ -2332,6 +2370,8 @@ class IrValidatorTest {
         val myClass = IrFactoryImpl.buildClass {
             name = Name.identifier("MyClass")
             kind = ClassKind.CLASS
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         val constructor = IrFactoryImpl.buildConstructor {
             isPrimary = true
@@ -2393,6 +2433,8 @@ class IrValidatorTest {
         val myClass = IrFactoryImpl.buildClass {
             name = Name.identifier("MyClass")
             kind = ClassKind.CLASS
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
         }
         val function = IrFactoryImpl.buildFun {
             name = Name.identifier("foo")
@@ -2429,7 +2471,7 @@ class IrValidatorTest {
                     WARNING,
                     """
                     [IR VALIDATION] IrValidatorTest: unexpected type: expected kotlin.Unit, got kotlin.Int
-                    INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[]' type=kotlin.Int
+                    INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Int
                       inside BLOCK_BODY
                         inside FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit
                           inside FILE fqName:org.sample fileName:test.kt
@@ -2548,8 +2590,10 @@ class IrValidatorTest {
         val file = createIrFile("test.kt")
         val klass = IrFactoryImpl.buildClass {
             name = Name.identifier("MyClass")
+        }.apply {
+            superTypes = listOf(TestIrBuiltins.anyType)
+            createThisReceiverParameter()
         }
-        klass.createThisReceiverParameter()
         file.addChild(klass)
         val ctorWithDispatchParameter = klass.addConstructor()
         ctorWithDispatchParameter.addValueParameter {
@@ -2574,7 +2618,7 @@ class IrValidatorTest {
                     """
                     [IR VALIDATION] IrValidatorTest: Constructors of non-inner classes can't have dispatch receiver parameters
                     CONSTRUCTOR visibility:public <> (<this>:org.sample.MyClass) returnType:org.sample.MyClass
-                      inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[]
+                      inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[kotlin.Any]
                         inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 0, 0, null),
@@ -2584,7 +2628,7 @@ class IrValidatorTest {
                     """
                     [IR VALIDATION] IrValidatorTest: Constructors can't have extension receiver parameters
                     CONSTRUCTOR visibility:public <> (<this>:org.sample.MyClass) returnType:org.sample.MyClass
-                      inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[]
+                      inside CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[kotlin.Any]
                         inside FILE fqName:org.sample fileName:test.kt
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 0, 0, null),
@@ -3266,265 +3310,227 @@ class IrValidatorTest {
             ),
         )
     }
-}
 
-private object TestIrBuiltins : IrBuiltIns() {
-    override val symbolFinder by lazy { missingBuiltIn() }
+    @Test
+    fun `class without superTypes`() {
+        val file = createIrFile("test.kt")
 
-    private val builtinsPackage = IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(), FqName("kotlin"))
+        val klass = IrFactoryImpl.buildClass {
+            name = Name.identifier("MyClass")
+        }
 
-    override val languageVersionSettings: LanguageVersionSettings
-        get() = LanguageVersionSettingsImpl.DEFAULT
+        file.addChild(klass)
+        testValidation(
+            IrVerificationMode.WARNING,
+            file,
+            listOf(
+                Message(
+                    WARNING,
+                    """
+                    [IR VALIDATION] IrValidatorTest: IrClass must have at least one supertype
+                    CLASS CLASS name:MyClass modality:FINAL visibility:public superTypes:[]
+                      inside FILE fqName:org.sample fileName:test.kt
+                    """.trimIndent(),
+                    CompilerMessageLocation.create("test.kt", 0, 0, null),
+                )
+            ),
+        )
+    }
 
-    override val irFactory: IrFactory
-        get() = IrFactoryImpl
+    @Test
+    fun `legacy callable reference nodes are reported`() {
+        val file = createIrFile()
+        val function = IrFactoryImpl.buildFun {
+            name = Name.identifier("foo")
+            returnType = TestIrBuiltins.unitType
+        }
+        val property = IrFactoryImpl.buildProperty {
+            name = Name.identifier("p")
+        }
 
-    override val anyClass: IrClassSymbol by builtinClass("Any")
-    override val anyType: IrType by builtinType(anyClass)
-    override val anyNType: IrType by builtinType(anyClass, nullable = true)
-    override val booleanClass: IrClassSymbol by builtinClass("Boolean")
-    override val booleanType: IrType by builtinType(booleanClass)
-    override val charClass: IrClassSymbol by builtinClass("Char")
-    override val charType: IrType by builtinType(charClass)
-    override val numberClass: IrClassSymbol by builtinClass("Number")
-    override val numberType: IrType by builtinType(numberClass)
-    override val byteClass: IrClassSymbol by builtinClass("Byte")
-    override val byteType: IrType by builtinType(byteClass)
-    override val shortClass: IrClassSymbol by builtinClass("Short")
-    override val shortType: IrType by builtinType(shortClass)
-    override val intClass: IrClassSymbol by builtinClass("Int")
-    override val intType: IrType by builtinType(intClass)
-    override val longClass: IrClassSymbol by builtinClass("Long")
-    override val longType: IrType by builtinType(longClass)
-    override val floatClass: IrClassSymbol by builtinClass("Float")
-    override val floatType: IrType by builtinType(floatClass)
-    override val doubleClass: IrClassSymbol by builtinClass("Double")
-    override val doubleType: IrType by builtinType(doubleClass)
-    override val nothingClass: IrClassSymbol by builtinClass("Nothing")
-    override val nothingType: IrType by builtinType(nothingClass)
-    override val nothingNType: IrType by builtinType(nothingClass)
-    override val unitClass: IrClassSymbol by builtinClass("Unit")
-    override val unitType: IrType by builtinType(unitClass)
-    override val stringClass: IrClassSymbol by builtinClass("String")
-    override val stringType: IrType by builtinType(stringClass)
-    override val charSequenceClass: IrClassSymbol by builtinClass("CharSequence")
-    override val collectionClass: IrClassSymbol by builtinClass("Collection")
-    override val arrayClass: IrClassSymbol by builtinClass("Array")
-    override val setClass: IrClassSymbol by builtinClass("Set")
-    override val listClass: IrClassSymbol by builtinClass("List")
-    override val mapClass: IrClassSymbol by builtinClass("Map")
-    override val mapEntryClass: IrClassSymbol by builtinClass("Entry")
-    override val iterableClass: IrClassSymbol by builtinClass("Iterable")
-    override val iteratorClass: IrClassSymbol by builtinClass("Iterator")
-    override val listIteratorClass: IrClassSymbol by builtinClass("ListIterator")
-    override val mutableCollectionClass: IrClassSymbol by builtinClass("MutableCollection")
-    override val mutableSetClass: IrClassSymbol by builtinClass("MutableSet")
-    override val mutableListClass: IrClassSymbol by builtinClass("MutableList")
-    override val mutableMapClass: IrClassSymbol by builtinClass("MutableMap")
-    override val mutableMapEntryClass: IrClassSymbol by builtinClass("Entry")
-    override val mutableIterableClass: IrClassSymbol by builtinClass("MutableIterable")
-    override val mutableIteratorClass: IrClassSymbol by builtinClass("MutableIterator")
-    override val mutableListIteratorClass: IrClassSymbol by builtinClass("MutableListIterator")
-    override val comparableClass: IrClassSymbol by builtinClass("Comparable")
-    override val throwableClass: IrClassSymbol by builtinClass("Throwable")
-    override val throwableType: IrType by builtinType(throwableClass)
-    override val kCallableClass: IrClassSymbol by builtinClass("KCallable")
-    override val kPropertyClass: IrClassSymbol by builtinClass("KProperty")
-    override val kClassClass: IrClassSymbol by builtinClass("KClass")
-    override val kTypeClass: IrClassSymbol by builtinClass("KType")
-    override val kProperty0Class: IrClassSymbol by builtinClass("KProperty0")
-    override val kProperty1Class: IrClassSymbol by builtinClass("KProperty1")
-    override val kProperty2Class: IrClassSymbol by builtinClass("KProperty2")
-    override val kMutableProperty0Class: IrClassSymbol by builtinClass("KMutableProperty0")
-    override val kMutableProperty1Class: IrClassSymbol by builtinClass("KMutableProperty1")
-    override val kMutableProperty2Class: IrClassSymbol by builtinClass("KMutableProperty2")
-    override val functionClass: IrClassSymbol by builtinClass("Function")
-    override val kFunctionClass: IrClassSymbol by builtinClass("KFunction")
-    override val annotationClass: IrClassSymbol by builtinClass("Annotation")
-    override val annotationType: IrType by builtinType(annotationClass)
-    override val ubyteClass: IrClassSymbol by builtinClass("UByte")
-    override val ubyteType: IrType by builtinType(ubyteClass)
-    override val ushortClass: IrClassSymbol by builtinClass("UShort")
-    override val ushortType: IrType by builtinType(ushortClass)
-    override val uintClass: IrClassSymbol by builtinClass("UInt")
-    override val uintType: IrType by builtinType(uintClass)
-    override val ulongClass: IrClassSymbol by builtinClass("ULong")
-    override val ulongType: IrType by builtinType(ulongClass)
+        val legacyFunctionReference = IrFunctionReferenceImpl(
+            UNDEFINED_OFFSET, UNDEFINED_OFFSET, TestIrBuiltins.anyType, function.symbol,
+            typeArgumentsCount = 0,
+        )
+        val legacyPropertyReference = IrPropertyReferenceImplWithShape(
+            startOffset = UNDEFINED_OFFSET,
+            endOffset = UNDEFINED_OFFSET,
+            type = TestIrBuiltins.anyType,
+            symbol = property.symbol,
+            hasDispatchReceiver = false,
+            hasExtensionReceiver = false,
+            typeArgumentsCount = 0,
+            field = null,
+            getter = null,
+            setter = null,
+        )
+        val delegate = IrVariableImpl(
+            UNDEFINED_OFFSET, UNDEFINED_OFFSET, IrDeclarationOrigin.DEFINED, IrVariableSymbolImpl(),
+            Name.identifier($$"d$delegate"), TestIrBuiltins.anyType, isVar = false, isConst = false, isLateinit = false,
+        ).apply { parent = function }
+        val localDelegatedPropertyGetter = IrFactoryImpl.buildFun {
+            name = Name.special("<get-d>")
+            returnType = TestIrBuiltins.anyType
+        }.apply { parent = function }
+        val localDelegatedProperty = IrFactoryImpl.createLocalDelegatedProperty(
+            UNDEFINED_OFFSET, UNDEFINED_OFFSET, IrDeclarationOrigin.DEFINED, Name.identifier("d"),
+            IrLocalDelegatedPropertySymbolImpl(), TestIrBuiltins.anyType, isVar = false,
+        ).apply {
+            parent = function
+            this.delegate = delegate
+            getter = localDelegatedPropertyGetter
+        }
+        val legacyLocalDelegatedPropertyReference = IrLocalDelegatedPropertyReferenceImpl(
+            UNDEFINED_OFFSET, UNDEFINED_OFFSET, TestIrBuiltins.anyType, localDelegatedProperty.symbol,
+            delegate = delegate.symbol, getter = localDelegatedPropertyGetter.symbol, setter = null,
+        )
 
-    override val primitiveTypeToIrType: Map<PrimitiveType, IrType> = mapOf(
-        PrimitiveType.BOOLEAN to booleanType,
-        PrimitiveType.CHAR to charType,
-        PrimitiveType.BYTE to byteType,
-        PrimitiveType.SHORT to shortType,
-        PrimitiveType.INT to intType,
-        PrimitiveType.LONG to longType,
-        PrimitiveType.FLOAT to floatType,
-        PrimitiveType.DOUBLE to doubleType
+        val body = IrFactoryImpl.createBlockBody(UNDEFINED_OFFSET, UNDEFINED_OFFSET)
+        body.statements.add(localDelegatedProperty)
+        body.statements.add(legacyFunctionReference)
+        body.statements.add(legacyPropertyReference)
+        body.statements.add(legacyLocalDelegatedPropertyReference)
+        function.body = body
+        file.addChild(function)
+        file.addChild(property)
+
+        testValidation(
+            IrVerificationMode.ERROR,
+            file,
+            listOf(
+                Message(
+                    ERROR,
+                    """
+                    [IR VALIDATION] IrValidatorTest: Legacy callable reference node 'IrFunctionReference' cannot be used on the first stage of KLIB-based compilation. Generate 'IrRichFunctionReference' instead. To temporarily suppress this check, pass '-Xdisable-ir-checkers=IrLegacyCallableReferenceChecker'.
+                    FUNCTION_REFERENCE 'public final fun foo (): kotlin.Unit declared in org.sample' type=kotlin.Any origin=null reflectionTarget=<same>
+                      inside BLOCK_BODY
+                        inside FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit
+                          inside FILE fqName:org.sample fileName:test.kt
+                    """.trimIndent(),
+                    CompilerMessageLocation.create("test.kt", 0, 0, null),
+                ),
+                Message(
+                    ERROR,
+                    """
+                    [IR VALIDATION] IrValidatorTest: Legacy callable reference node 'IrPropertyReference' cannot be used on the first stage of KLIB-based compilation. Generate 'IrRichPropertyReference' instead. To temporarily suppress this check, pass '-Xdisable-ir-checkers=IrLegacyCallableReferenceChecker'.
+                    PROPERTY_REFERENCE 'public final p [val] declared in org.sample' field=null getter=null setter=null type=kotlin.Any origin=null
+                      inside BLOCK_BODY
+                        inside FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit
+                          inside FILE fqName:org.sample fileName:test.kt
+                    """.trimIndent(),
+                    CompilerMessageLocation.create("test.kt", 0, 0, null),
+                ),
+                Message(
+                    ERROR,
+                    $$"""
+                    [IR VALIDATION] IrValidatorTest: Legacy callable reference node 'IrLocalDelegatedPropertyReference' cannot be used on the first stage of KLIB-based compilation. Generate 'IrRichPropertyReference' instead. To temporarily suppress this check, pass '-Xdisable-ir-checkers=IrLegacyCallableReferenceChecker'.
+                    LOCAL_DELEGATED_PROPERTY_REFERENCE 'val d: kotlin.Any by (...)' delegate='val d$delegate: kotlin.Any [val] declared in org.sample.foo' getter='public final fun <get-d> (): kotlin.Any declared in org.sample.foo' setter=null type=kotlin.Any origin=null
+                      inside BLOCK_BODY
+                        inside FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit
+                          inside FILE fqName:org.sample fileName:test.kt
+                    """.trimIndent(),
+                    CompilerMessageLocation.create("test.kt", 0, 0, null),
+                ),
+            ),
+            config = IrValidatorConfig().withCheckers(IrLegacyCallableReferenceChecker),
+        )
+    }
+
+    private fun IrFile.addClass(name: String, kind: ClassKind = ClassKind.ANNOTATION_CLASS): IrClass {
+        val klass = IrFactoryImpl.buildClass {
+            this.name = Name.identifier(name)
+            this.kind = kind
+        }.apply {
+            createThisReceiverParameter()
+        }
+        addChild(klass)
+        return klass
+    }
+
+    private fun IrClass.addPrimaryConstructor(vararg parameterTypes: IrType): IrConstructor = addConstructor {
+        isPrimary = true
+    }.apply {
+        parameterTypes.forEachIndexed { index, type -> addValueParameter("p$index", type) }
+    }
+
+    private fun IrConstructor.annotationCall(vararg arguments: IrExpression?): IrAnnotation =
+        IrAnnotationImpl(
+            startOffset = UNDEFINED_OFFSET,
+            endOffset = UNDEFINED_OFFSET,
+            type = constructedClass.defaultType,
+            symbol = symbol,
+            typeArgumentsCount = 0,
+            constructorTypeArgumentsCount = 0,
+        ).apply { arguments.forEachIndexed { index, argument -> this.arguments[index] = argument } }
+
+    private fun IrConstructor.plainConstructorCall(): IrConstructorCall =
+        IrConstructorCallImpl(
+            startOffset = UNDEFINED_OFFSET,
+            endOffset = UNDEFINED_OFFSET,
+            type = constructedClass.defaultType,
+            symbol = symbol,
+            typeArgumentsCount = 0,
+            constructorTypeArgumentsCount = 0,
+        )
+
+    private fun buildFunctionAnnotatedWith(file: IrFile, annotation: IrAnnotation): IrSimpleFunction {
+        val function = IrFactoryImpl.buildFun {
+            name = Name.identifier("foo")
+            returnType = TestIrBuiltins.unitType
+        }
+        function.annotations = listOf(annotation)
+        file.addChild(function)
+        return function
+    }
+
+    private fun annotationUsageCheckerMessage(annotation: String, declaration: String, constructorCall: String) = Message(
+        ERROR,
+        """
+        [IR VALIDATION] IrValidatorTest: Annotation must be represented by IrAnnotation, not by a plain IrConstructorCall: $constructorCall
+        $annotation
+          inside $declaration
+            inside FILE fqName:org.sample fileName:test.kt
+        """.trimIndent(),
+        CompilerMessageLocation.create("test.kt", 0, 0, null),
     )
 
-    override val primitiveIrTypes: List<IrType>
-        get() = missingBuiltIn()
-    override val primitiveIrTypesWithComparisons: List<IrType>
-        get() = missingBuiltIn()
-    override val primitiveFloatingPointIrTypes: List<IrType>
-        get() = missingBuiltIn()
-
-    override val byteIterator: IrClassSymbol by builtinClass("ByteIterator")
-    override val charIterator: IrClassSymbol by builtinClass("CharIterator")
-    override val shortIterator: IrClassSymbol by builtinClass("ShortIterator")
-    override val intIterator: IrClassSymbol by builtinClass("IntIterator")
-    override val longIterator: IrClassSymbol by builtinClass("LongIterator")
-    override val floatIterator: IrClassSymbol by builtinClass("FloatIterator")
-    override val doubleIterator: IrClassSymbol by builtinClass("DoubleIterator")
-    override val booleanIterator: IrClassSymbol by builtinClass("BooleanIterator")
-    override val byteArray: IrClassSymbol by builtinClass("ByteArray")
-    override val charArray: IrClassSymbol by builtinClass("CharArray")
-    override val shortArray: IrClassSymbol by builtinClass("ShortArray")
-    override val intArray: IrClassSymbol by builtinClass("IntArray")
-    override val longArray: IrClassSymbol by builtinClass("LongArray")
-    override val floatArray: IrClassSymbol by builtinClass("FloatArray")
-    override val doubleArray: IrClassSymbol by builtinClass("DoubleArray")
-    override val booleanArray: IrClassSymbol by builtinClass("BooleanArray")
-    override val ubyteArray: IrClassSymbol by builtinClass("UByteArray")
-    override val ushortArray: IrClassSymbol by builtinClass("UShortArray")
-    override val uintArray: IrClassSymbol by builtinClass("UIntArray")
-    override val ulongArray: IrClassSymbol by builtinClass("ULongArray")
-    val booleanArrayType: IrType by builtinType(booleanArray)
-    val array: IrClassSymbol by builtinClass("Array")
-    val arrayOfStringType: IrType by builtinType(array, listOf(stringType))
-
-    override val primitiveArraysToPrimitiveTypes: Map<IrClassSymbol, PrimitiveType>
-        get() = missingBuiltIn()
-    override val primitiveTypesToPrimitiveArrays: Map<PrimitiveType, IrClassSymbol>
-        get() = missingBuiltIn()
-    override val primitiveArrayElementTypes: Map<IrClassSymbol, IrType?>
-        get() = mapOf(
-            booleanArray to booleanType,
-            charArray to charType,
-            byteArray to byteType,
-            shortArray to shortType,
-            intArray to intType,
-            longArray to longType,
-            floatArray to floatType,
-            doubleArray to doubleType,
+    @Test
+    fun `nested annotations represented by IrAnnotation are not reported`() {
+        val file = createIrFile()
+        val innerConstructor = file.addClass("Inner").addPrimaryConstructor()
+        val innerType = innerConstructor.constructedClass.defaultType
+        val outerConstructor = file.addClass("Outer").addPrimaryConstructor(innerType, TestIrBuiltins.anyType).apply {
+            parameters[0].defaultValue = IrFactoryImpl.createExpressionBody(UNDEFINED_OFFSET, UNDEFINED_OFFSET, innerConstructor.annotationCall())
+        }
+        val vararg = IrVarargImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, TestIrBuiltins.anyType, innerType, listOf(innerConstructor.annotationCall()))
+        buildFunctionAnnotatedWith(file, outerConstructor.annotationCall(innerConstructor.annotationCall(), vararg))
+        testValidation(
+            IrVerificationMode.WARNING,
+            file,
+            emptyList(),
+            config = IrValidatorConfig().withCheckers(IrAnnotationUsageChecker),
         )
-    override val primitiveArrayForType: Map<IrType?, IrClassSymbol>
-        get() = missingBuiltIn()
-    override val unsignedTypesToUnsignedArrays: Map<UnsignedType, IrClassSymbol>
-        get() = missingBuiltIn()
-    override val unsignedArraysElementTypes: Map<IrClassSymbol, IrType?>
-        get() = mapOf(
-            ubyteArray to ubyteType,
-            ushortArray to ushortType,
-            uintArray to uintType,
-            ulongArray to ulongType,
+    }
+
+    @Test
+    fun `nested annotations represented by plain IrConstructorCall are reported`() {
+        val file = createIrFile()
+        val innerConstructor = file.addClass("Inner").addPrimaryConstructor()
+        val innerType = innerConstructor.constructedClass.defaultType
+        val outerConstructor = file.addClass("Outer").addPrimaryConstructor(innerType, TestIrBuiltins.anyType)
+        val vararg = IrVarargImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, TestIrBuiltins.anyType, innerType, listOf(innerConstructor.plainConstructorCall()))
+        buildFunctionAnnotatedWith(file, outerConstructor.annotationCall(innerConstructor.plainConstructorCall(), vararg))
+        val annotation = "CONSTRUCTOR_CALL 'public constructor <init> (p0: org.sample.Inner, p1: kotlin.Any) [primary] declared in org.sample.Outer' type=org.sample.Outer origin=null"
+        val declaration = "FUN name:foo visibility:public modality:FINAL <> () returnType:kotlin.Unit"
+        val constructorCall = "CONSTRUCTOR_CALL 'public constructor <init> () [primary] declared in org.sample.Inner' type=org.sample.Inner origin=null"
+        testValidation(
+            IrVerificationMode.ERROR,
+            file,
+            listOf(
+                annotationUsageCheckerMessage(annotation, declaration, constructorCall),
+                annotationUsageCheckerMessage(annotation, declaration, constructorCall),
+            ),
+            config = IrValidatorConfig().withCheckers(IrAnnotationUsageChecker),
         )
-    override val lessFunByOperandType: Map<IrClassifierSymbol, IrSimpleFunctionSymbol>
-        get() = missingBuiltIn()
-    override val lessOrEqualFunByOperandType: Map<IrClassifierSymbol, IrSimpleFunctionSymbol>
-        get() = missingBuiltIn()
-    override val greaterOrEqualFunByOperandType: Map<IrClassifierSymbol, IrSimpleFunctionSymbol>
-        get() = missingBuiltIn()
-    override val greaterFunByOperandType: Map<IrClassifierSymbol, IrSimpleFunctionSymbol>
-        get() = missingBuiltIn()
-    override val ieee754equalsFunByOperandType: Map<IrClassifierSymbol, IrSimpleFunctionSymbol>
-        get() = missingBuiltIn()
-    override val booleanNotSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val eqeqeqSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val eqeqSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val throwCceSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val throwIseSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val andandSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val ororSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val noWhenBranchMatchedExceptionSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val illegalArgumentExceptionSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val checkNotNullSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val dataClassArrayMemberHashCodeSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val dataClassArrayMemberToStringSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-
-    override val enumClass: IrClassSymbol by builtinClass("Enum")
-
-    override val intPlusSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val intTimesSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val intXorSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val intAndSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val arrayOf: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val arrayOfNulls: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val linkageErrorSymbol: IrSimpleFunctionSymbol
-        get() = missingBuiltIn()
-    override val deprecatedSymbol: IrClassSymbol
-        get() = missingBuiltIn()
-    override val deprecationLevelSymbol: IrClassSymbol
-        get() = missingBuiltIn()
-
-    override fun functionN(arity: Int): IrClass {
-        missingBuiltIn()
     }
-
-    override fun kFunctionN(arity: Int): IrClass {
-        missingBuiltIn()
-    }
-
-    override fun suspendFunctionN(arity: Int): IrClass {
-        missingBuiltIn()
-    }
-
-    override fun kSuspendFunctionN(arity: Int): IrClass {
-        missingBuiltIn()
-    }
-
-    override fun getKPropertyClass(mutable: Boolean, n: Int): IrClassSymbol {
-        missingBuiltIn()
-    }
-
-    override val operatorsPackageFragment: IrExternalPackageFragment
-        get() = missingBuiltIn()
-    override val kotlinInternalPackageFragment: IrExternalPackageFragment
-        get() = missingBuiltIn()
-
-    private fun builtinClass(name: String) = object {
-        val klass = irFactory.buildClass {
-            this.name = Name.identifier(name)
-        }.apply {
-            parent = builtinsPackage
-        }
-
-        operator fun getValue(thisRef: TestIrBuiltins, property: KProperty<*>): IrClassSymbol {
-            return klass.symbol
-        }
-    }
-
-    private fun builtinType(klass: IrClassSymbol, nullable: Boolean = false) = object {
-        val type = IrSimpleTypeImpl(klass, SimpleTypeNullability.fromHasQuestionMark(nullable), emptyList(), emptyList())
-        operator fun getValue(thisRef: TestIrBuiltins, property: KProperty<*>): IrType {
-            return type
-        }
-    }
-
-    private fun builtinType(klass: IrClassSymbol, arguments: List<IrTypeArgument>, nullable: Boolean = false) = object {
-        val type = IrSimpleTypeImpl(klass, SimpleTypeNullability.fromHasQuestionMark(nullable), arguments, emptyList())
-        operator fun getValue(thisRef: TestIrBuiltins, property: KProperty<*>): IrType {
-            return type
-        }
-    }
-
-    private fun missingBuiltIn(): Nothing = fail("Missing built-in")
 }

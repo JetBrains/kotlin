@@ -9,14 +9,10 @@ fun box() {
     }
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:7 box
 // test.kt:4 eval
-// EXPECTATIONS ClassicFrontend JVM_IR
-// test.kt:8 invoke
-// EXPECTATIONS FIR JVM_IR
 // test.kt:8 box$lambda$0
-// EXPECTATIONS JVM_IR
 // test.kt:4 eval
 // test.kt:7 box
 // test.kt:10 box
@@ -30,14 +26,14 @@ fun box() {
 // test.kt:4 eval
 // test.kt:10 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:7 box
 // test.kt:4 eval
 // test.kt:8 box$lambda
 // test.kt:10 box
 
-// EXPECTATIONS WASM
-// test.kt:7 $box (4)
+// EXPECTATIONS WASM_JS
+// test.kt:7 $box (9, 4)
 // test.kt:4 $eval (27)
 // test.kt:8 $box$lambda.invoke (8, 12)
 // test.kt:4 $eval (30)

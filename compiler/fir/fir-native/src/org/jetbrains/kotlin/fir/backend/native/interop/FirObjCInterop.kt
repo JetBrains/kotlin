@@ -18,10 +18,15 @@ import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
 import org.jetbrains.kotlin.fir.types.FirTypeRef
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.NativeStandardInteropNames
 import org.jetbrains.kotlin.native.interop.ObjCMethodInfo
 
+private val cCallClassId = ClassId(FqName("kotlinx.cinterop.internal"), Name.identifier("CCall"))
+private val cCallDirectClassId = ClassId(FqName("kotlinx.cinterop.internal"), Name.identifier("CCall.Direct"))
+private val cGlobalAccessClassId = ClassId(FqName("kotlinx.cinterop.internal"), Name.identifier("CGlobalAccess"))
 
 fun FirFunctionSymbol<*>.getObjCMethodInfoFromOverriddenFunctions(session: FirSession, scopeSession: ScopeSession): ObjCMethodInfo? {
     decodeObjCMethodAnnotation(session)?.let {
@@ -30,7 +35,7 @@ fun FirFunctionSymbol<*>.getObjCMethodInfoFromOverriddenFunctions(session: FirSe
     // recursively find ObjCMethod annotation in getDirectOverriddenFunctions() (same as `overriddenDescriptors` in K1)
     return when (val symbol = this) {
         is FirNamedFunctionSymbol -> {
-            val firClassSymbol = containingClassLookupTag()?.toSymbol(session) as FirClassSymbol<*>?
+            val firClassSymbol = getContainingClassSymbol() as? FirClassSymbol<*>
             firClassSymbol?.let {
                 val unsubstitutedScope = it.unsubstitutedScope(session, scopeSession, withForcedTypeCalculator = false, memberRequiredPhase = null)
 
@@ -86,25 +91,27 @@ private fun FirAnnotation.constStringArgument(argumentName: String): String =
 private fun FirAnnotation.constBooleanArgumentOrNull(argumentName: String): Boolean? =
         constArgument(argumentName) as Boolean?
 
-private fun FirAnnotation.constArgument(argumentName: String) =
+private fun FirAnnotation.constArgument(argumentName: String): Any? =
         (argumentMapping.mapping[Name.identifier(argumentName)] as? FirLiteralExpression)?.value
 
-internal fun FirFunction.hasObjCFactoryAnnotation(session: FirSession) = this.annotations.hasAnnotation(NativeStandardInteropNames.objCFactoryClassId, session)
+internal fun FirFunction.hasObjCFactoryAnnotation(session: FirSession): Boolean =
+    this.annotations.hasAnnotation(NativeStandardInteropNames.objCFactoryClassId, session)
 
-internal fun FirFunction.hasObjCMethodAnnotation(session: FirSession) = this.annotations.hasAnnotation(NativeStandardInteropNames.objCMethodClassId, session)
+internal fun FirFunction.hasObjCMethodAnnotation(session: FirSession): Boolean =
+    this.annotations.hasAnnotation(NativeStandardInteropNames.objCMethodClassId, session)
 
 /**
  * Almost mimics FunctionDescriptor.isObjCClassMethod(), apart from `it.isObjCClass()`
  * changed to `it.symbol.isObjCClass(session)` for simplicity.
  * The containing symbol is resolved using the declaration-site session.
  */
-internal fun FirFunction.isObjCClassMethod(session: FirSession) =
+internal fun FirFunction.isObjCClassMethod(session: FirSession): Boolean =
         getContainingClass().let { it is FirClass && it.symbol.isObjCClass(session) }
 
 /**
  * mimics ConstructorDescriptor.isObjCConstructor()
  */
-internal fun FirConstructorSymbol.isObjCConstructor(session: FirSession) =
+fun FirConstructorSymbol.isObjCConstructor(session: FirSession): Boolean =
     this.resolvedAnnotationsWithClassIds.hasAnnotation(NativeStandardInteropNames.objCConstructorClassId, session)
 
 /**
@@ -144,4 +151,31 @@ fun FirClassSymbol<*>.isKotlinObjCClass(session: FirSession): Boolean = isObjCCl
 fun FirTypeRef.isObjCObjectType(session: FirSession): Boolean {
     val symbol = firClassLike(session)?.symbol
     return symbol is FirClassSymbol && symbol.isObjCClass(session)
+}
+
+fun FirFunctionSymbol<*>.isCFunctionOrGlobalAccessor(session: FirSession): Boolean {
+    return hasAnnotation(cCallClassId, session) ||
+            hasAnnotation(cCallDirectClassId, session) ||
+            hasAnnotation(cGlobalAccessClassId, session)
+}
+
+fun FirFunctionSymbol<*>.isObjCMethod(session: FirSession): Boolean {
+    if (this is FirConstructorSymbol && isObjCConstructor(session)) {
+        val initMethod = getObjCInitMethod(session)
+        return initMethod != null && initMethod.decodeObjCMethodAnnotation(session) != null
+    }
+
+    if (this is FirNamedFunctionSymbol) {
+        // Check for @ObjCFactory
+        if (hasAnnotation(NativeStandardInteropNames.objCFactoryClassId, session)) {
+            return true
+        }
+
+        // Check for external ObjC method
+        if (decodeObjCMethodAnnotation(session) != null) {
+            return true
+        }
+    }
+
+    return false
 }

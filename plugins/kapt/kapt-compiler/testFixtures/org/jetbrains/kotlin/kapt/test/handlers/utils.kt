@@ -12,14 +12,16 @@ import org.jetbrains.kotlin.kotlinp.jvm.JvmKotlinp
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.test.Assertions
+import org.jetbrains.kotlin.test.TestInfrastructureInternals
+import org.jetbrains.kotlin.test.directives.toClassifiedDumpFile
 import org.jetbrains.kotlin.test.model.TestModule
-import org.jetbrains.kotlin.test.utils.withExtension
 import kotlin.metadata.*
 import kotlin.metadata.jvm.KotlinClassMetadata
 
+@OptIn(TestInfrastructureInternals::class)
 fun Assertions.checkTxtAccordingToBackend(module: TestModule, actual: String, fileSuffix: String = "") {
     val testDataFile = module.files.first().originalFile
-    val expectedFile = testDataFile.withExtension("$fileSuffix.txt")
+    val expectedFile = testDataFile.toClassifiedDumpFile("$fileSuffix.txt", module.directives)
     assertEqualsToFile(expectedFile, actual)
 }
 
@@ -32,7 +34,8 @@ internal fun renderMetadata(pretty: Pretty, tree: JCAnnotation): String {
     val args = tree.args.filterIsInstance<JCAssign>().associate { (it.lhs as JCIdent).name.toString() to it.rhs }
     val metadata = Metadata(
         kind = args[JvmAnnotationNames.KIND_FIELD_NAME].intValue() ?: 1,
-        metadataVersion = args[JvmAnnotationNames.METADATA_VERSION_FIELD_NAME].arrayValue()?.map { it.intValue()!! }?.toIntArray() ?: intArrayOf(),
+        metadataVersion =
+            args[JvmAnnotationNames.METADATA_VERSION_FIELD_NAME].arrayValue()?.map { it.intValue()!! }?.toIntArray() ?: intArrayOf(),
         data1 = args[JvmAnnotationNames.METADATA_DATA_FIELD_NAME].arrayValue()?.map { it.stringValue()!! }?.toTypedArray() ?: arrayOf(),
         data2 = args[JvmAnnotationNames.METADATA_STRINGS_FIELD_NAME].arrayValue()?.map { it.stringValue()!! }?.toTypedArray() ?: arrayOf(),
         extraInt = args[JvmAnnotationNames.METADATA_EXTRA_INT_FIELD_NAME].intValue() ?: 0,

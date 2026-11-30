@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.lower.*
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.createJvmIrBuilder
-import org.jetbrains.kotlin.backend.jvm.ir.isInPublicInlineScope
 import org.jetbrains.kotlin.backend.jvm.ir.javaClassReference
 import org.jetbrains.kotlin.backend.jvm.isPublicAbi
 import org.jetbrains.kotlin.backend.jvm.unboxInlineClass
@@ -34,7 +33,7 @@ internal class JvmAnnotationImplementationLowering(context: JvmBackendContext) :
 )
 
 class JvmAnnotationImplementationTransformer(private val jvmContext: JvmBackendContext, file: IrFile) :
-    AnnotationImplementationTransformer(jvmContext, jvmContext.symbolTable, file) {
+    AnnotationImplementationTransformer(jvmContext, file) {
     private val publicAnnotationImplementationClasses = mutableSetOf<IrClassSymbol>()
 
     // FIXME: Copied from JvmSingleAbstractMethodLowering
@@ -53,10 +52,9 @@ class JvmAnnotationImplementationTransformer(private val jvmContext: JvmBackendC
     override fun chooseConstructor(implClass: IrClass, expression: IrConstructorCall) =
         implClass.constructors.single()
 
-    override fun visitConstructorCall(expression: IrConstructorCall): IrExpression {
-        val constructedClass = expression.type.classOrNull
-        if (constructedClass?.owner?.isAnnotationClass == true && inInlineFunctionScope) {
-            publicAnnotationImplementationClasses += constructedClass
+    override fun visitAnnotation(expression: IrAnnotation): IrExpression {
+        if (inInlineFunctionScope) {
+            publicAnnotationImplementationClasses += expression.classSymbol
         }
         return super.visitConstructorCall(expression)
     }

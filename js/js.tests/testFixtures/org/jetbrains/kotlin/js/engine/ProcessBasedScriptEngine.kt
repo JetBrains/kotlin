@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.js.engine
 
 import com.intellij.openapi.util.text.StringUtil
-import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import java.util.concurrent.atomic.AtomicInteger
 
 private val LINE_SEPARATOR = System.getProperty("line.separator")!!
@@ -17,7 +16,7 @@ private val counter = AtomicInteger(0)
 
 abstract class ProcessBasedScriptEngine(
     private val executablePath: String,
-    private val replPath: String,
+    private val replString: String,
     private val doTrace: Boolean
 ) : ScriptEngine {
     private var process: Process? = null
@@ -81,7 +80,7 @@ abstract class ProcessBasedScriptEngine(
     }
 
     override fun release() {
-        process?.destroy()
+        eval("!exit")
         process = null
         if (doTrace)
             println("Release repl.js #${counter.decrementAndGet()} in thread ${Thread.currentThread().id}")
@@ -96,7 +95,7 @@ abstract class ProcessBasedScriptEngine(
 
         if (doTrace)
             println("Started repl.js #${counter.getAndIncrement()} in thread ${Thread.currentThread().id}")
-        val builder = ProcessBuilder(executablePath, replPath)
+        val builder = ProcessBuilder(executablePath, "-e", replString)
         return builder.start().also {
             process = it
         }

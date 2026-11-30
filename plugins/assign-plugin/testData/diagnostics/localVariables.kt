@@ -1,3 +1,4 @@
+// RUN_PIPELINE_TILL: FRONTEND
 // DIAGNOSTICS: -ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE
 
 annotation class ValueContainer
@@ -15,7 +16,7 @@ data class StringProperty(var v: String) {
 
 fun `should not work with local val for different type`() {
     val property = StringProperty("OK")
-    <!VAL_REASSIGNMENT!>property<!> = <!TYPE_MISMATCH!>"Fail"<!>
+    <!VAL_REASSIGNMENT!>property<!> <!ASSIGNMENT_TYPE_MISMATCH!>=<!> "Fail"
 }
 
 fun `should not work with local val for same type`() {
@@ -25,7 +26,7 @@ fun `should not work with local val for same type`() {
 
 fun `should not work with local var for different type`() {
     var property = StringProperty("OK")
-    property = <!TYPE_MISMATCH!>"Fail"<!>
+    property <!ASSIGNMENT_TYPE_MISMATCH!>=<!> "Fail"
 }
 
 fun `should work with local var for same type`() {
@@ -35,10 +36,13 @@ fun `should work with local var for same type`() {
 
 fun `should not work with method parameters`() {
     fun m1(property: StringProperty): Unit {
-        <!VAL_REASSIGNMENT!>property<!> = <!TYPE_MISMATCH!>"Fail"<!>
+        <!VAL_REASSIGNMENT!>property<!> <!ASSIGNMENT_TYPE_MISMATCH!>=<!> "Fail"
     }
 
     fun m2(property: StringProperty): Unit {
         <!VAL_REASSIGNMENT!>property<!> = StringProperty("Fail")
     }
 }
+
+/* GENERATED_FIR_TAGS: annotationDeclaration, assignment, classDeclaration, data, functionDeclaration, localFunction,
+localProperty, primaryConstructor, propertyDeclaration, stringLiteral, thisExpression */

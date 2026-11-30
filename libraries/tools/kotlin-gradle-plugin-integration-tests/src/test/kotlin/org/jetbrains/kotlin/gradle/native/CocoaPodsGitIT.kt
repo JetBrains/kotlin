@@ -21,10 +21,12 @@ import org.jetbrains.kotlin.gradle.plugin.cocoapods.KotlinCocoapodsPlugin.Compan
 import org.jetbrains.kotlin.gradle.plugin.cocoapods.KotlinCocoapodsPlugin.Companion.POD_SETUP_BUILD_TASK_NAME
 import org.jetbrains.kotlin.gradle.plugin.cocoapods.KotlinCocoapodsPlugin.Companion.POD_SPEC_TASK_NAME
 import org.jetbrains.kotlin.gradle.testbase.*
+
 import org.jetbrains.kotlin.gradle.util.assertProcessRunResult
 import org.jetbrains.kotlin.gradle.util.capitalize
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.runProcess
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.DisplayName
@@ -39,6 +41,7 @@ import kotlin.test.assertTrue
 @DisplayName("Git connected K/N tests with cocoapods")
 @NativeGradlePluginTests
 @OptIn(EnvironmentalVariablesOverride::class)
+@MustRunOnChangesInGradle
 class CocoaPodsGitIT : KGPBaseTest() {
 
     override val defaultBuildOptions = super.defaultBuildOptions.copy(
@@ -212,7 +215,7 @@ class CocoaPodsGitIT : KGPBaseTest() {
             val anotherPodName = "SSZipArchive"
             val anotherPodRepo = "https://github.com/ZipArchive/ZipArchive"
             buildGradleKts.addPod(anotherPodName, produceGitBlock(anotherPodRepo, tagName = "2.5.5"))
-            buildGradleKts.addCocoapodsBlock("ios.deploymentTarget = \"16.0\"")
+            buildGradleKts.addCocoapodsBlock("ios.deploymentTarget = \"17.6\"")
             testImport(repos = listOf(defaultPodRepo, anotherPodRepo)) {
 
                 assertTasksExecuted(
@@ -251,7 +254,7 @@ class CocoaPodsGitIT : KGPBaseTest() {
 
             testImport()
 
-            buildGradleKts.addCocoapodsBlock("osx.deploymentTarget = \"10.15\"")
+            buildGradleKts.addCocoapodsBlock("osx.deploymentTarget = \"12.1\"")
             testImport()
 
             val tasks = listOf(
@@ -261,7 +264,7 @@ class CocoaPodsGitIT : KGPBaseTest() {
                 defaultBuildTaskName,
                 defaultCinteropTaskName
             )
-            val anotherTarget = "MacosX64"
+            val anotherTarget = "MacosArm64"
             val anotherAppleTarget = "macos"
             val anotherFamily = "macos"
             buildGradleKts.addKotlinBlock(anotherTarget.replaceFirstChar { it.lowercase(Locale.getDefault()) } + "()")
@@ -297,10 +300,10 @@ class CocoaPodsGitIT : KGPBaseTest() {
                 assertTasksExecuted(defaultBuildTaskName)
             }
 
-            val anotherTarget = "MacosX64"
+            val anotherTarget = "MacosArm64"
             val anotherAppleTarget = "macos"
             val anotherTargetDefaultPodTaskName = podBuildFullTaskName(appleTarget = anotherAppleTarget)
-            buildGradleKts.addCocoapodsBlock("osx.deploymentTarget = \"10.15\"")
+            buildGradleKts.addCocoapodsBlock("osx.deploymentTarget = \"12.1\"")
             buildGradleKts.addKotlinBlock(anotherTarget.replaceFirstChar { it.lowercase(Locale.getDefault()) } + "()")
 
             testImport {
@@ -343,7 +346,7 @@ class CocoaPodsGitIT : KGPBaseTest() {
                     workingDir = projectPath.toFile(),
                     environmentVariables = environmentVariables.environmentalVariables
                 )
-                assertProcessRunResult(processRunResult) {
+                processRunResult.assertProcessRunResult {
                     assertTrue(isSuccessful)
                     assertTrue(output.contains("dynamically linked shared library"))
                 }
@@ -365,7 +368,7 @@ class CocoaPodsGitIT : KGPBaseTest() {
                     workingDir = projectPath.toFile(),
                     environmentVariables = environmentVariables.environmentalVariables
                 )
-                assertProcessRunResult(processRunResult) {
+                processRunResult.assertProcessRunResult {
                     assertTrue(isSuccessful)
                     assertTrue(output.contains("current ar archive"))
                 }
@@ -468,7 +471,9 @@ class CocoaPodsGitIT : KGPBaseTest() {
             val privateSpecGit = projectPath.resolve(privateSpecGitRepo)
             val privateSpecGitUri = privateSpecGit.toUri().toString()
 
-            buildGradleKts.addSpecRepo(privateSpecGitUri)
+            // Same URL as `pod repo add` below, but without putting the temp path into the build script
+            val privateSpecGitReference = pathReference("privateSpecGit", privateSpecGit)
+            buildGradleKts.addCocoapodsBlock("url(\"file://\" + $privateSpecGitReference)".wrapIntoBlock("specRepos"))
 
             fun podInstallSynthetic(version: String) {
                 buildGradleKts.addPod(customPodLibraryName, "version = \"$version\"")

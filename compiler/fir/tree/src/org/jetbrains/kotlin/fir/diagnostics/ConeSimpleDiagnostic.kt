@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir.diagnostics
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -81,11 +82,6 @@ class ConeRecursiveTypeParameterDuringErasureError(val typeParameterName: Name) 
         get() = "self-recursive type parameter $typeParameterName"
 }
 
-object ConeDestructuringDeclarationsOnTopLevel : ConeDiagnostic {
-    override val reason: String
-        get() = "Destructuring declarations are only allowed for local variables/values"
-}
-
 object ConeDanglingModifierOnTopLevel : ConeDiagnostic {
     override val reason: String
         get() = "Top level declaration expected"
@@ -94,6 +90,11 @@ object ConeDanglingModifierOnTopLevel : ConeDiagnostic {
 class ConeAmbiguousFunctionTypeKinds(val kinds: List<FunctionTypeKind>) : ConeDiagnostic {
     override val reason: String
         get() = "There are multiple function kinds for functional type ref"
+}
+
+class ConeFunctionWithTooLargeArity(val arity: Int, val kind: FunctionTypeKind) : ConeDiagnostic {
+    override val reason: String
+        get() = "Functional type ref has too large arity: $arity, max supported arity: ${kind.maxArity}"
 }
 
 object ConeUnsupportedClassLiteralsWithEmptyLhs : ConeDiagnostic {
@@ -120,8 +121,17 @@ object ConeContextParameterWithDefaultValue : ConeDiagnostic {
     override val reason: String get() = "Context parameters cannot have default values"
 }
 
-object ConeUnsupportedCollectionLiteralType : ConeDiagnostic {
-    override val reason: String get() = "Unsupported collection literal type"
+class ConeCollectionLiteralAmbiguity(val candidatesWithOf: List<FirRegularClassSymbol>) : ConeDiagnostic {
+    override val reason: String get() = "Ambiguous collection literal"
+}
+
+object ConeCannotResolveEqualityBoundType : ConeDiagnostic {
+    override val reason: String get() = "Cannot resolve argument of 'EqualityBound'"
+}
+
+object ConeSmartcastToTypeVariable : ConeDiagnostic {
+    override val reason: String
+        get() = "Type variable survived until DFA"
 }
 
 enum class DiagnosticKind {
@@ -173,6 +183,11 @@ enum class DiagnosticKind {
     EnumEntryAsType,
 
     UnderscoreWithoutRenamingInDestructuring,
+
+    NullableErrorComponentInUnionType,
+    NullableNestedUnionType,
+    NonErrorComponentInNestedUnionType,
+    NonErrorComponentWrongPositionInUnionType,
 
     Other,
 }

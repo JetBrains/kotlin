@@ -9,12 +9,12 @@ import org.jetbrains.kotlin.backend.common.*
 import org.jetbrains.kotlin.backend.common.descriptors.synthesizedString
 import org.jetbrains.kotlin.backend.common.ir.ValueRemapper
 import org.jetbrains.kotlin.backend.common.lower.canHaveDefaultValue
-import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.declarations.copyAttributes
+import org.jetbrains.kotlin.ir.defaultArgumentsDispatchFunction
+import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.*
 import org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
-import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
 import org.jetbrains.kotlin.utils.memoryOptimizedPlus
 import org.jetbrains.kotlin.backend.common.lower.canHaveDefaultValue as canHaveDefaultValueImpl
@@ -261,19 +260,17 @@ open class DefaultParameterInjector<TContext : CommonBackendContext>(
         val stubFunction = symbol.owner
         stubFunction.typeParameters.forEach { log { "$stubFunction[${it.index}] : $it" } }
 
-        val declaration = expression.symbol.owner
         val currentDeclaration = declarationStack.last()
         return context.createIrBuilder(
             currentDeclaration.symbol, startOffset = expression.startOffset, endOffset = expression.endOffset
         ).irBlock {
             val newCall = builder(symbol).apply {
-                val offset = if (needsTypeArgumentOffset(declaration)) declaration.parentAsClass.typeParameters.size else 0
                 for (i in typeArguments.indices) {
-                    typeArguments[i] = expression.typeArguments[i + offset]
+                    typeArguments[i] = expression.typeArguments[i]
                 }
-                val parameter2arguments = argumentsForCall(expression, stubFunction)
+                val parameter2arguments = argumentsForCall(this@irBlock, expression, stubFunction)
 
-                for ((parameter, argument) in parameter2arguments) {
+                for ([parameter, argument] in parameter2arguments) {
                     log { "call::params@$${parameter.indexInParameters}/${parameter.name}: ${ir2string(argument)}" }
                     if (argument != null) {
                         arguments[parameter.indexInParameters] = argument
@@ -284,9 +281,6 @@ open class DefaultParameterInjector<TContext : CommonBackendContext>(
             +irCastIfNeeded(newCall, expression.type)
         }.unwrapBlock()
     }
-
-    private fun needsTypeArgumentOffset(declaration: IrFunction) =
-        isStatic(declaration) && declaration.parentAsClass.isMultiFieldValueClass && declaration is IrSimpleFunction
 
     override fun visitDelegatingConstructorCall(expression: IrDelegatingConstructorCall): IrExpression {
         expression.transformChildrenVoid()
@@ -329,13 +323,11 @@ open class DefaultParameterInjector<TContext : CommonBackendContext>(
 
     override fun visitCall(expression: IrCall): IrExpression {
         expression.transformChildrenVoid()
-        val declaration = expression.symbol.owner
-        val typeParametersToRemove = if (needsTypeArgumentOffset(declaration)) declaration.parentAsClass.typeParameters.size else 0
         with(expression) {
             return visitFunctionAccessExpression(expression) {
                 IrCallImpl(
                     startOffset, endOffset, (it as IrSimpleFunctionSymbol).owner.returnType, it,
-                    typeArgumentsCount = typeArguments.size - typeParametersToRemove,
+                    typeArgumentsCount = typeArguments.size,
                     origin = IrStatementOrigin.DEFAULT_DISPATCH_CALL,
                     superQualifierSymbol = superQualifierSymbol
                 )
@@ -366,7 +358,7 @@ open class DefaultParameterInjector<TContext : CommonBackendContext>(
         return stubFunction.symbol
     }
 
-    protected open fun IrBlockBuilder.argumentsForCall(expression: IrFunctionAccessExpression, stubFunction: IrFunction): Map<IrValueParameter, IrExpression?> {
+    protected open fun argumentsForCall(builder: IrBlockBuilder, expression: IrFunctionAccessExpression, stubFunction: IrFunction): Map<IrValueParameter, IrExpression?> {
         val startOffset = expression.startOffset
         val endOffset = expression.endOffset
         val declaration = expression.symbol.owner
@@ -433,8 +425,6 @@ open class DefaultParameterInjector<TContext : CommonBackendContext>(
         function.visibility // Just use whatever visibility the original declaration has
 
     protected open fun useConstructorMarker(function: IrFunction) = function is IrConstructor
-
-    protected open fun isStatic(function: IrFunction): Boolean = false
 
     private fun log(msg: () -> String) = context.log { "DEFAULT-INJECTOR: ${msg()}" }
 
@@ -514,9 +504,6 @@ open class MaskedDefaultArgumentFunctionFactory(context: CommonBackendContext, c
                 IrDeclarationOrigin.METHOD_HANDLER_IN_DEFAULT_FUNCTION
             )
         }
-        context.remapMultiFieldValueClassStructure(
-            original, this, parametersMappingOrNull = original.parameters.zip(parameters).toMap()
-        )
     }
 }
 

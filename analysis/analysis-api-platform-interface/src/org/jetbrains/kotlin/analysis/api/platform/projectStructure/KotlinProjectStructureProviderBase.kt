@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.platform.projectStructure
 
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.registry.Registry
 import com.intellij.psi.PsiDirectory
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -35,15 +36,30 @@ public abstract class KotlinProjectStructureProviderBase : KotlinProjectStructur
 
         if (file is KtFile && file.isDangling) {
             val contextModule = computeContextModule(file)
-            val resolutionMode = file.danglingFileResolutionMode ?: computeDefaultDanglingFileResolutionMode(file)
+            val resolutionMode = computeDanglingFileResolutionMode(file)
             return KaDanglingFileModuleImpl(listOf(file), contextModule, resolutionMode)
         }
 
         return null
     }
 
-    @OptIn(KaExperimentalApi::class)
+    @OptIn(KaExperimentalApi::class, KaImplementationDetail::class)
+    private fun computeDanglingFileResolutionMode(file: KtFile): KaDanglingFileResolutionMode {
+        val copyOrigin = file.copyOrigin
+        if (copyOrigin is KtFile && copyOrigin.isTransparentCopyOrigin) {
+            // 'IGNORE_SELF' takes declarations of the copy origin from the context module, which doesn't contain a transparent copy origin
+            return KaDanglingFileResolutionMode.PREFER_SELF
+        }
+
+        return file.danglingFileResolutionMode ?: computeDefaultDanglingFileResolutionMode(file)
+    }
+
+    @OptIn(KaExperimentalApi::class, KaImplementationDetail::class)
     private fun computeDefaultDanglingFileResolutionMode(file: KtFile): KaDanglingFileResolutionMode {
+        if (autoDanglingResolutionMode) {
+            return KaDanglingFileResolutionModeProvider.calculateMode(file)
+        }
+
         if (!file.isPhysical && !file.viewProvider.isEventSystemEnabled && file.copyOrigin != null) {
             return KaDanglingFileResolutionMode.IGNORE_SELF
         }
@@ -51,12 +67,9 @@ public abstract class KotlinProjectStructureProviderBase : KotlinProjectStructur
         return KaDanglingFileResolutionMode.PREFER_SELF
     }
 
-    @OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
+    @OptIn(KaExperimentalApi::class)
     private fun computeContextModule(file: KtFile): KaModule {
         val originalFile = file.copyOrigin
-
-        @Suppress("DEPRECATION")
-        originalFile?.virtualFile?.analysisContextModule?.let { return it }
 
         file.contextModule?.let { return it }
 
@@ -82,11 +95,10 @@ public abstract class KotlinProjectStructureProviderBase : KotlinProjectStructur
     }
 }
 
-@KaPlatformInterface
-@OptIn(KaExperimentalApi::class)
-@Deprecated("Use 'explicitModule' instead.")
-public var KtCodeFragment.forcedSpecialModule: KaDanglingFileModule?
-    get() = explicitModule as? KaDanglingFileModule
-    set(value) {
-        explicitModule = value
-    }
+/**
+ * Whether [KaDanglingFileResolutionMode] for dangling files should be automatically calculated by [KaDanglingFileResolutionModeProvider]
+ * in cases when [KtFile.danglingFileResolutionMode] is not set.
+ */
+private val autoDanglingResolutionMode by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    Registry.`is`("kotlin.analysis.autoDanglingResolutionMode", true)
+}

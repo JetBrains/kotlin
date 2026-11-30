@@ -25,9 +25,6 @@ class TestInitValInClass {
 }
 
 class TestInitValInInitBlock {
-  val x: Int
-    get
-
   init {
     <this>.#x = 0
   }
@@ -37,6 +34,9 @@ class TestInitValInInitBlock {
     /* <init>() */
 
   }
+
+  val x: Int
+    get
 
 }
 

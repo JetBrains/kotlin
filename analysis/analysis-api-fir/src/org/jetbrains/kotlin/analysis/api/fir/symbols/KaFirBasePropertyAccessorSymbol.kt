@@ -1,22 +1,28 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.fir.*
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.hasAnnotation
+import org.jetbrains.kotlin.analysis.api.fir.kaSymbolModalityByModifiers
+import org.jetbrains.kotlin.analysis.api.fir.visibilityByModifiers
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.builtinTypes
 import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
-import org.jetbrains.kotlin.fir.declarations.utils.*
+import org.jetbrains.kotlin.fir.declarations.utils.hasBody
+import org.jetbrains.kotlin.fir.declarations.utils.isExpect
+import org.jetbrains.kotlin.fir.declarations.utils.isInline
+import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -63,25 +69,22 @@ internal sealed interface KaFirBasePropertyAccessorSymbol : KaFirKtBasedSymbol<K
     override val analysisSession: KaFirSession
         get() = owningKaProperty.analysisSession
 
-    override val psi: PsiElement?
-        get() = withValidityAssertion { backingPsi ?: findPsi() }
-
     override val origin: KaSymbolOrigin
         get() = owningKaProperty.origin
 
     val isExpectImpl: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.hasModifier(KtTokens.EXPECT_KEYWORD) == true ||
                     owningKaProperty.backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect
         }
 
     val isInlineImpl: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.hasModifier(KtTokens.INLINE_KEYWORD) == true || owningKaProperty.backingPsi?.hasModifier(KtTokens.INLINE_KEYWORD) ?: firSymbol.isInline
         }
 
     val hasBodyImpl: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             owningKaProperty.ifSource {
                 if (backingPsi?.hasBody() == true) {
                     return true
@@ -93,7 +96,7 @@ internal sealed interface KaFirBasePropertyAccessorSymbol : KaFirKtBasedSymbol<K
         }
 
     val isDefaultImpl: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             owningKaProperty.ifSource {
                 when (val property = owningKaProperty.backingPsi) {
                     // unsure -> compute by fir
@@ -108,29 +111,29 @@ internal sealed interface KaFirBasePropertyAccessorSymbol : KaFirKtBasedSymbol<K
         }
 
     val modalityImpl: KaSymbolModality
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.kaSymbolModalityByModifiers ?: owningKaProperty.modalityByPsi ?: firSymbol.kaSymbolModality
         }
 
     val compilerVisibilityImpl: Visibility
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.visibilityByModifiers ?: owningKaProperty.compilerVisibilityByPsi ?: firSymbol.visibility
         }
 
     val returnTypeImpl: KaType
-        get() = withValidityAssertion { createReturnType() }
+        get() = entryPointImplementation { createReturnType() }
 
     val receiverParameterImpl: KaReceiverParameterSymbol?
-        get() = withValidityAssertion { owningKaProperty.receiverParameter }
+        get() = entryPointImplementation { owningKaProperty.receiverParameter }
 
     val callableIdImpl: CallableId?
-        get() = withValidityAssertion { null }
+        get() = entryPointImplementation { null }
 
     val hasStableParameterNamesImpl: Boolean
-        get() = withValidityAssertion { true }
+        get() = entryPointImplementation { true }
 
     val isExternalImpl: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.hasExternalModifier() == true || owningKaProperty.isExternal
         }
 
@@ -138,13 +141,13 @@ internal sealed interface KaFirBasePropertyAccessorSymbol : KaFirKtBasedSymbol<K
         get() = if (isGetter) AnnotationUseSiteTarget.PROPERTY_GETTER else AnnotationUseSiteTarget.PROPERTY_SETTER
 
     val annotationsImpl: KaAnnotationList
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi?.annotationEntries.isNullOrEmpty() &&
                 owningKaProperty.backingPsi?.hasAnnotation(annotationUseSiteTarget) == false
             ) {
-                KaBaseEmptyAnnotationList(token)
+                KaFirEmptyAnnotationList(this.token)
             } else {
-                KaFirAnnotationListForDeclaration.create(firSymbol, builder)
+                KaFirAnnotationListForDeclaration.create(firSymbol)
             }
         }
 
@@ -152,32 +155,34 @@ internal sealed interface KaFirBasePropertyAccessorSymbol : KaFirKtBasedSymbol<K
 }
 
 internal interface KaFirBasePropertyGetterSymbol : KaFirBasePropertyAccessorSymbol {
+    override val returnTypeImpl: KaType
+        get() = entryPointImplementation { owningKaProperty.returnTypeByPsi ?: createReturnType() }
+
     override val isOverrideImpl: Boolean
-        get() = withValidityAssertion { owningKaProperty.isOverride }
+        get() = entryPointImplementation { owningKaProperty.isOverride }
 }
 
 internal interface KaFirBasePropertySetterSymbol : KaFirBasePropertyAccessorSymbol {
     override val returnTypeImpl: KaType
-        get() = withValidityAssertion { analysisSession.builtinTypes.unit }
+        get() = entryPointImplementation { builtinTypes.unit }
 
     override val isOverrideImpl: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             // The existence of the `override` keyword doesn't guarantee that the setter overrides something
             // as its base version may have `val`
-            owningKaProperty.isOverride && with(analysisSession) {
-                val originalSymbol = owningKaProperty.fakeOverrideOriginal
-                    .takeIf { it.origin != owningKaProperty.origin } as? KaPropertySymbol
+            if (!owningKaProperty.isOverride) return@entryPointImplementation false
 
-                originalSymbol?.isVal?.not() ?: owningKaProperty.directlyOverriddenSymbols.any {
-                    it is KaPropertySymbol && !it.isVal
-                }
+            val originalSymbol = owningKaProperty.fakeOverrideOriginal
+                .takeIf { it.origin != owningKaProperty.origin } as? KaPropertySymbol
+
+            originalSymbol?.isVal?.not() ?: owningKaProperty.directlyOverriddenSymbols.any {
+                it is KaPropertySymbol && !it.isVal
             }
         }
 
     val parameterImpl: KaValueParameterSymbol
-        get() = withValidityAssertion {
-            with(analysisSession) {
-                backingPsi?.valueParameters?.firstOrNull()?.symbol as? KaValueParameterSymbol
-            } ?: firSymbol.createKtValueParameters(builder).single()
+        get() = entryPointImplementation {
+            backingPsi?.valueParameters?.firstOrNull()?.symbol as? KaValueParameterSymbol
+                ?: firSymbol.createKtValueParameters().single()
         }
 }

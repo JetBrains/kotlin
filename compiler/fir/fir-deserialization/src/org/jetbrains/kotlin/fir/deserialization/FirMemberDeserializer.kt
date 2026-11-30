@@ -12,10 +12,7 @@ import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.*
-import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyBackingField
-import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
-import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusWithLazyEffectiveVisibility
+import org.jetbrains.kotlin.fir.declarations.impl.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.deserialization.AnnotationDeserializer.CallableKind
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
@@ -28,8 +25,6 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
-import org.jetbrains.kotlin.fir.types.impl.ConeTypeParameterTypeImpl
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitUnitTypeRef
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.*
@@ -38,6 +33,7 @@ import org.jetbrains.kotlin.protobuf.MessageLite
 import org.jetbrains.kotlin.serialization.deserialization.ProtoEnumFlags
 import org.jetbrains.kotlin.serialization.deserialization.descriptors.DeserializedContainerSource
 import org.jetbrains.kotlin.serialization.deserialization.getName
+import org.jetbrains.kotlin.utils.addToStdlib.runUnless
 
 class FirDeserializationContext(
     val nameResolver: NameResolver,
@@ -49,6 +45,7 @@ class FirDeserializationContext(
     val typeDeserializer: FirTypeDeserializer,
     val annotationDeserializer: AnnotationDeserializer,
     val constDeserializer: FirConstDeserializer,
+    val kdocDeserializer: FirKDocDeserializer,
     val containerSource: DeserializedContainerSource?,
     val outerClassSymbol: FirRegularClassSymbol?,
     val outerTypeParameters: List<FirTypeParameterSymbol>
@@ -81,6 +78,7 @@ class FirDeserializationContext(
         ),
         annotationDeserializer,
         constDeserializer,
+        kdocDeserializer,
         containerSource,
         outerClassSymbol,
         if (capturesTypeParameters) allTypeParameters else emptyList()
@@ -99,6 +97,7 @@ class FirDeserializationContext(
             annotationDeserializer: AnnotationDeserializer,
             flexibleTypeFactory: FirTypeDeserializer.FlexibleTypeFactory,
             constDeserializer: FirConstDeserializer,
+            kdocDeserializer: FirKDocDeserializer,
             containerSource: DeserializedContainerSource?
         ): FirDeserializationContext = createRootContext(
             nameResolver,
@@ -108,6 +107,7 @@ class FirDeserializationContext(
             annotationDeserializer,
             flexibleTypeFactory,
             constDeserializer,
+            kdocDeserializer,
             fqName,
             relativeClassName = null,
             typeParameterProtos = emptyList(),
@@ -125,6 +125,7 @@ class FirDeserializationContext(
             annotationDeserializer: AnnotationDeserializer,
             flexibleTypeFactory: FirTypeDeserializer.FlexibleTypeFactory,
             constDeserializer: FirConstDeserializer,
+            kdocDeserializer: FirKDocDeserializer,
             containerSource: DeserializedContainerSource?,
             outerClassSymbol: FirRegularClassSymbol,
             outerClassEffectiveVisibility: EffectiveVisibility,
@@ -136,6 +137,7 @@ class FirDeserializationContext(
             annotationDeserializer,
             flexibleTypeFactory,
             constDeserializer,
+            kdocDeserializer,
             classId.packageFqName,
             classId.relativeClassName,
             classProto.typeParameterList,
@@ -153,6 +155,7 @@ class FirDeserializationContext(
             annotationDeserializer: AnnotationDeserializer,
             flexibleTypeFactory: FirTypeDeserializer.FlexibleTypeFactory,
             constDeserializer: FirConstDeserializer,
+            kdocDeserializer: FirKDocDeserializer,
             packageFqName: FqName,
             relativeClassName: FqName?,
             typeParameterProtos: List<ProtoBuf.TypeParameter>,
@@ -179,6 +182,7 @@ class FirDeserializationContext(
                 ),
                 annotationDeserializer,
                 constDeserializer,
+                kdocDeserializer,
                 containerSource,
                 outerClassSymbol,
                 emptyList()
@@ -222,7 +226,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
             this.scopeProvider = scopeProvider
             this.name = classId.shortClassName
             val visibility = ProtoEnumFlags.visibility(Flags.VISIBILITY.get(flags))
-            status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(
+            status = FirResolvedClassLikeDeclarationStatusWithLazyEffectiveVisibility(
                 visibility,
                 Modality.FINAL,
                 visibility.toLazyEffectiveVisibility(owner = null),
@@ -237,6 +241,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
             resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
             typeParameters += local.typeDeserializer.ownTypeParameters.map { it.fir }
             deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(c.session, fromJava = false, versionRequirements)
+            applyKDoc(c.kdocDeserializer.loadTypeAliasKDoc(proto))
         }.apply {
             this.versionRequirements = versionRequirements
             sourceElement = c.containerSource
@@ -257,6 +262,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         val visibility = ProtoEnumFlags.visibility(Flags.VISIBILITY.get(getterFlags))
         val accessorModality = ProtoEnumFlags.modality(Flags.MODALITY.get(getterFlags))
         val effectiveVisibility = visibility.toLazyEffectiveVisibility(classSymbol)
+        val isStatic = Flags.IS_STATIC_PROPERTY.get(proto.flags) || proto.hasCompanionExtensionReceiver()
         return if (Flags.IS_NOT_DEFAULT.get(getterFlags)) {
             buildPropertyAccessor {
                 moduleData = c.moduleData
@@ -264,12 +270,13 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 this.returnTypeRef = returnTypeRef
                 resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
                 isGetter = true
-                status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(visibility, accessorModality, effectiveVisibility).apply {
+                status = FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(visibility, accessorModality, effectiveVisibility).apply {
                     isInline = Flags.IS_INLINE_ACCESSOR.get(getterFlags)
                     isExternal = Flags.IS_EXTERNAL_ACCESSOR.get(getterFlags)
+                    this.isStatic = isStatic
                 }
                 this.symbol = FirPropertyAccessorSymbol()
-                dispatchReceiverType = c.dispatchReceiver
+                dispatchReceiverType = runUnless(isStatic) { c.dispatchReceiver }
                 this.propertySymbol = propertySymbol
             }.apply {
                 this.versionRequirements = VersionRequirement.create(proto, c)
@@ -281,7 +288,9 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 FirDeclarationOrigin.Library,
                 returnTypeRef,
                 propertySymbol,
-                status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(visibility, propertyModality, effectiveVisibility),
+                status = FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(visibility, propertyModality, effectiveVisibility).apply {
+                    this.isStatic = isStatic
+                },
                 resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES,
             )
         }.apply {
@@ -291,6 +300,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 )
             )
             containingClassForStaticMemberAttr = c.dispatchReceiver?.lookupTag
+            attributes.applyKDoc(c.kdocDeserializer.loadPropertyGetterKDoc(proto))
         }
     }
 
@@ -308,6 +318,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         val visibility = ProtoEnumFlags.visibility(Flags.VISIBILITY.get(setterFlags))
         val accessorModality = ProtoEnumFlags.modality(Flags.MODALITY.get(setterFlags))
         val effectiveVisibility = visibility.toLazyEffectiveVisibility(classSymbol)
+        val isStatic = Flags.IS_STATIC_PROPERTY.get(proto.flags) || proto.hasCompanionExtensionReceiver()
         return if (Flags.IS_NOT_DEFAULT.get(setterFlags)) {
             buildPropertyAccessor {
                 moduleData = c.moduleData
@@ -315,12 +326,13 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 this.returnTypeRef = FirImplicitUnitTypeRef(source)
                 resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
                 isGetter = false
-                status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(visibility, accessorModality, effectiveVisibility).apply {
+                status = FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(visibility, accessorModality, effectiveVisibility).apply {
                     isInline = Flags.IS_INLINE_ACCESSOR.get(setterFlags)
                     isExternal = Flags.IS_EXTERNAL_ACCESSOR.get(setterFlags)
+                    this.isStatic = isStatic
                 }
                 this.symbol = FirPropertyAccessorSymbol()
-                dispatchReceiverType = c.dispatchReceiver
+                dispatchReceiverType = runUnless(isStatic) { c.dispatchReceiver }
                 local.memberDeserializer.addValueParametersTo(
                     listOf(proto.setterValueParameter),
                     symbol,
@@ -342,7 +354,9 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 FirDeclarationOrigin.Library,
                 returnTypeRef,
                 propertySymbol,
-                status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(visibility, propertyModality, effectiveVisibility),
+                status = FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(visibility, propertyModality, effectiveVisibility).apply {
+                    this.isStatic = isStatic
+                },
                 resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES,
             )
         }.apply {
@@ -352,13 +366,15 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 )
             )
             containingClassForStaticMemberAttr = c.dispatchReceiver?.lookupTag
+            attributes.applyKDoc(c.kdocDeserializer.loadPropertySetterKDoc(proto))
         }
     }
 
     fun loadProperty(
         proto: ProtoBuf.Property,
         classProto: ProtoBuf.Class? = null,
-        classSymbol: FirClassSymbol<*>? = null
+        classSymbol: FirClassSymbol<*>? = null,
+        deserializationOrigin: FirDeclarationOrigin = FirDeclarationOrigin.Library,
     ): FirProperty {
         val flags = if (proto.hasFlags()) proto.flags else loadOldFlags(proto.oldFlags)
         val callableName = c.nameResolver.getName(proto.name)
@@ -395,15 +411,15 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         val isFromAnnotation = classProto != null && Flags.CLASS_KIND.get(classProto.flags) == ProtoBuf.Class.Kind.ANNOTATION_CLASS
         return buildProperty {
             moduleData = c.moduleData
-            origin = FirDeclarationOrigin.Library
+            origin = deserializationOrigin
             this.returnTypeRef = returnTypeRef
-            receiverParameter = proto.receiverType(c.typeTable)?.toTypeRef(local)?.let { receiverType ->
+            receiverParameter = proto.receiverOrCompanionExtensionReceiverType(c.typeTable)?.toTypeRef(local)?.let { receiverType ->
                 buildReceiverParameter {
                     typeRef = receiverType
                     annotations += receiverAnnotations
                     this.symbol = FirReceiverParameterSymbol()
                     this.moduleData = c.moduleData
-                    this.origin = FirDeclarationOrigin.Library
+                    this.origin = deserializationOrigin
                     containingDeclarationSymbol = symbol
                 }
             }
@@ -411,9 +427,11 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
             name = callableName
             this.isVar = isVar
             this.symbol = symbol
-            dispatchReceiverType = c.dispatchReceiver
+            val isStatic = Flags.IS_STATIC_PROPERTY.get(flags) || proto.hasCompanionExtensionReceiver()
+            dispatchReceiverType = runUnless(isStatic) { c.dispatchReceiver }
             val visibility = ProtoEnumFlags.visibility(Flags.VISIBILITY.get(flags))
-            status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(
+
+            status = FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(
                 visibility,
                 propertyModality,
                 visibility.toLazyEffectiveVisibility(classSymbol)
@@ -424,6 +442,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 isConst = Flags.IS_CONST.get(flags)
                 isLateInit = Flags.IS_LATEINIT.get(flags)
                 isExternal = Flags.IS_EXTERNAL_PROPERTY.get(flags)
+                this.isStatic = isStatic
                 returnValueStatus = ProtoEnumFlags.returnValueStatus(Flags.RETURN_VALUE_STATUS_PROPERTY.get(flags))
             }
             isLocal = false
@@ -508,6 +527,8 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 deserializationOrigin = FirDeclarationOrigin.Library,
                 destination = contextParameters,
             )
+
+            applyKDoc(c.kdocDeserializer.loadPropertyKDoc(proto))
         }.apply {
             when (val initializer = initializer) {
                 /**
@@ -540,6 +561,10 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
 
             if (isFromAnnotation) {
                 isDeserializedPropertyFromAnnotation = true
+            }
+
+            if (isStatic && classSymbol != null) {
+                containingClassForStaticMemberAttr = classSymbol.toLookupTag()
             }
 
             replaceDeprecationsProvider(getDeprecationsProvider(c.session))
@@ -641,11 +666,12 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         val local = c.childContext(proto.typeParameterList, containingDeclarationSymbol = symbol)
 
         val versionRequirements = VersionRequirement.create(proto, c)
+        val isStatic = Flags.IS_STATIC_FUNCTION.get(flags) || proto.hasCompanionExtensionReceiver()
         val namedFunction = buildNamedFunction {
             moduleData = c.moduleData
             origin = deserializationOrigin
             returnTypeRef = proto.returnType(local.typeTable).toTypeRef(local)
-            receiverParameter = proto.receiverType(local.typeTable)?.toTypeRef(local)?.let { receiverType ->
+            receiverParameter = proto.receiverOrCompanionExtensionReceiverType(local.typeTable)?.toTypeRef(local)?.let { receiverType ->
                 buildReceiverParameter {
                     typeRef = receiverType
                     annotations += receiverAnnotations
@@ -658,7 +684,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
 
             name = callableName
             val visibility = ProtoEnumFlags.visibility(Flags.VISIBILITY.get(flags))
-            status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(
+            status = FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(
                 visibility,
                 ProtoEnumFlags.modality(Flags.MODALITY.get(flags)),
                 visibility.toLazyEffectiveVisibility(classSymbol)
@@ -672,12 +698,13 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 isTailRec = Flags.IS_TAILREC.get(flags)
                 isExternal = Flags.IS_EXTERNAL_FUNCTION.get(flags)
                 isSuspend = Flags.IS_SUSPEND.get(flags)
+                this.isStatic = isStatic
                 hasStableParameterNames = !Flags.IS_FUNCTION_WITH_NON_STABLE_PARAMETER_NAMES.get(flags)
                 returnValueStatus = ProtoEnumFlags.returnValueStatus(Flags.RETURN_VALUE_STATUS_FUNCTION.get(flags))
             }
             isLocal = false
             this.symbol = symbol
-            dispatchReceiverType = c.dispatchReceiver
+            dispatchReceiverType = runUnless(isStatic) { c.dispatchReceiver }
             resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
             typeParameters += local.typeDeserializer.ownTypeParameters.map { it.fir }
             local.memberDeserializer.addValueParametersTo(
@@ -705,7 +732,12 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 deserializationOrigin,
                 destination = contextParameters,
             )
+
+            applyKDoc(c.kdocDeserializer.loadFunctionKDoc(proto))
         }.apply {
+            if (isStatic && classSymbol != null) {
+                containingClassForStaticMemberAttr = classSymbol.toLookupTag()
+            }
             this.versionRequirements = versionRequirements
             setLazyPublishedVisibility(c.session)
             deserializeCompilerPluginMetadata(c, proto, ProtoBuf.Function::getCompilerPluginDataList)
@@ -737,7 +769,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         val delegatedSelfType = buildResolvedTypeRef {
             coneType = ConeClassLikeTypeImpl(
                 classBuilder.symbol.toLookupTag(),
-                typeParameters.map { ConeTypeParameterTypeImpl(it.symbol.toLookupTag(), false) }.toTypedArray(),
+                typeParameters.map { ConeTypeParameterType(it.symbol.toLookupTag(), false) }.toTypedArray(),
                 false
             )
         }
@@ -752,7 +784,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
             returnTypeRef = delegatedSelfType
             val visibility = ProtoEnumFlags.visibility(Flags.VISIBILITY.get(flags))
             val isInner = classBuilder.status.isInner
-            status = FirResolvedDeclarationStatusWithLazyEffectiveVisibility(
+            status = FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility(
                 visibility,
                 Modality.FINAL,
                 visibility.toLazyEffectiveVisibility(classBuilder.symbol)
@@ -763,7 +795,6 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                 hasStableParameterNames = !Flags.IS_CONSTRUCTOR_WITH_NON_STABLE_PARAMETER_NAMES.get(flags)
                 isActual = false
                 isOverride = false
-                this.isInner = isInner
                 returnValueStatus = ProtoEnumFlags.returnValueStatus(Flags.RETURN_VALUE_STATUS_CTOR.get(flags))
             }
             isLocal = false
@@ -794,6 +825,8 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
             deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(c.session, fromJava = false)
 
             classProto.contextReceiverTypes(c.typeTable).mapTo(contextParameters) { loadLegacyContextReceiver(it, FirDeclarationOrigin.Library, symbol) }
+
+            applyKDoc(c.kdocDeserializer.loadConstructorKDoc(proto))
         }.build().apply {
             containingClassForStaticMemberAttr = c.dispatchReceiver!!.lookupTag
             this.versionRequirements = VersionRequirement.create(proto, c)
@@ -874,6 +907,10 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                     index,
                 )
                 valueParameterKind = kind
+            }.also { parameter ->
+                proto.equalityBoundType(c.typeTable)?.let { type ->
+                    parameter.equalityBoundType = c.typeDeserializer.type(type)
+                }
             }
         }
     }

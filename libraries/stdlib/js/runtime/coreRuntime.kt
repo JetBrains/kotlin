@@ -5,6 +5,8 @@
 
 package kotlin.js
 
+import kotlin.internal.Effects
+import kotlin.internal.EffectsKind
 import kotlin.internal.UsedFromCompilerGeneratedCode
 import kotlin.js.internal.*
 
@@ -28,6 +30,23 @@ internal fun equals(obj1: dynamic, obj2: dynamic): Boolean {
     if (jsTypeOf(obj1) == "number" && jsTypeOf(obj2) == "number") {
         return obj1 === obj2 && (obj1 !== 0 || 1.asDynamic() / obj1 === 1.asDynamic() / obj2)
     }
+
+    if (isCallableReference(obj1) && isCallableReference(obj2)) {
+        if (obj1 === obj2) return true
+        if (obj1.`$id` != obj2.`$id`) return false
+        if (obj1.`$flags` != obj2.`$flags`) return false
+        if (obj1.`$arity` != obj2.`$arity`) return false
+
+        if (obj1.`$bound` == null && obj2.`$bound` == null) return true
+        if (obj1.`$bound` === obj2.`$bound`) return true
+        if (!isJsArray(obj1.`$bound`) || !isJsArray(obj2.`$bound`)) return false
+
+        val bound1 = obj1.`$bound`.unsafeCast<Array<dynamic>>()
+        val bound2 = obj2.`$bound`.unsafeCast<Array<dynamic>>()
+
+        return bound1.contentEqualsInternal(bound2)
+    }
+
     return obj1 === obj2
 }
 
@@ -49,7 +68,7 @@ internal fun hashCode(obj: dynamic): Int {
     @Suppress("UNUSED_VARIABLE")
     return when (val typeOf = jsTypeOf(obj)) {
         "object" -> if ("function" === jsTypeOf(obj.hashCode)) (obj.hashCode)() else getObjectHashCode(obj)
-        "function" -> getObjectHashCode(obj)
+        "function" -> if (isCallableReference(obj)) getCallableReferenceHashCode(obj) else getObjectHashCode(obj)
         "number" -> getNumberHashCode(obj)
         "boolean" -> getBooleanHashCode(obj.unsafeCast<Boolean>())
         "string" -> getStringHashCode(js("String")(obj))
@@ -64,24 +83,27 @@ internal fun getBooleanHashCode(value: Boolean): Int {
     return if (value) 1231 else 1237
 }
 
+@OptIn(JsIntrinsic::class)
 @UsedFromCompilerGeneratedCode
 internal fun getBigIntHashCode(value: BigInt): Int {
-    val shiftNumber = BigInt(32)
-
+    val shift32 = BigInt(32)
+    val shift64 = BigInt(64)
     // In Kotlin the 0xffffffff literal has the Long type, which is boxed, so we use a Double literal instead
     val mask = BigInt(4294967295.0)
+    val bigintZero = BigInt(0)
 
-    var bigNumber = value.abs()
     var hashCode = 0
-    val signum = if (value.isNegative) -1 else 1
+    var bigNumber = value
+    val endValue = if (jsLt(value, bigintZero)) BigInt(-1) else bigintZero
 
-    while (!bigNumber.isZero) {
-        val chunk = (bigNumber and mask).toNumber().unsafeCast<Int>()
-        hashCode = 31 * hashCode + chunk
-        bigNumber = bigNumber shr shiftNumber
+    while (!jsEqeqeq(bigNumber, endValue)) {
+        val low = (bigNumber and mask).toNumber().unsafeCast<Int>()
+        val high = ((bigNumber shr shift32) and mask).toNumber().unsafeCast<Int>()
+        hashCode = hashCode xor low xor high
+        bigNumber = bigNumber shr shift64
     }
 
-    return hashCode * signum
+    return hashCode
 }
 
 @Suppress("MUST_BE_INITIALIZED")
@@ -145,6 +167,20 @@ internal fun getStringHashCode(str: String): Int {
         val code: Int = str.asDynamic().charCodeAt(i)
         hash = hash * 31 + code
     }
+    return hash
+}
+
+private fun getCallableReferenceHashCode(obj: dynamic): Int {
+    var hash: Int = obj.`$flags`.unsafeCast<Int>()
+    hash = (31 * hash) + obj.`$id`.hashCode()
+    hash = (31 * hash) + (obj.`$arity` ?: -1).unsafeCast<Int>()
+
+    val bound = obj.`$bound`
+    if (bound != null && isJsArray(bound)) {
+        val boundArray = bound.unsafeCast<Array<dynamic>>()
+        hash = (31 * hash) + boundArray.contentHashCodeInternal()
+    }
+
     return hash
 }
 
@@ -230,6 +266,7 @@ internal fun <T> objectCreate(proto: T? = null): T =
 
 @Suppress("UNUSED_PARAMETER")
 @UsedFromCompilerGeneratedCode
+@Effects(EffectsKind.PURE)
 internal fun createThis(ctor: Ctor, box: dynamic): dynamic {
     val self = js("Object.create(ctor.prototype)")
     boxApply(self, box)

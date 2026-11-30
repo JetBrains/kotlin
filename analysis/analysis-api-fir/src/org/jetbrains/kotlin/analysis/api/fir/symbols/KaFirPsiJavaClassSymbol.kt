@@ -1,26 +1,22 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import com.intellij.psi.PsiClass
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
-import org.jetbrains.kotlin.analysis.api.impl.base.annotations.KaBaseEmptyAnnotationList
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.asKaSymbolModality
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.toKtClassKind
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
-import org.jetbrains.kotlin.analysis.utils.classId
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.classId
 import org.jetbrains.kotlin.asJava.classes.lazyPub
-import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
 import org.jetbrains.kotlin.fir.java.classKind
 import org.jetbrains.kotlin.fir.java.modality
@@ -35,11 +31,27 @@ import org.jetbrains.kotlin.name.Name
  * Implements [KaNamedClassSymbol] for a Java class. The underlying [firSymbol] is built lazily and only when needed. Many simple
  * properties are computed from the given [PsiClass] instead of [firSymbol]. This improves performance when "slow" properties don't need to
  * be accessed.
+ *
+ * **Note**: the class is designed only for [org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin.Java]
+ * and not for [org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin.Enhancement]
  */
-internal class KaFirPsiJavaClassSymbol(
+internal class KaFirPsiJavaClassSymbol private constructor(
     override val backingPsi: PsiClass,
     override val analysisSession: KaFirSession,
+    override val lazyFirSymbol: Lazy<FirRegularClassSymbol>,
 ) : KaFirNamedClassSymbolBase<PsiClass>() {
+    constructor(
+        backingPsi: PsiClass,
+        analysisSession: KaFirSession,
+        firSymbol: FirRegularClassSymbol? = null,
+    ) : this(
+        backingPsi = backingPsi,
+        analysisSession = analysisSession,
+        lazyFirSymbol = firSymbol?.let(::lazyOf) ?: lazyPub {
+            backingPsi.resolveToFirSymbol(analysisSession.resolutionFacade)
+        }
+    )
+
     /**
      * [javaClass] is used to defer some properties to the compiler's view of a Java class.
      */
@@ -47,22 +59,20 @@ internal class KaFirPsiJavaClassSymbol(
         JavaElementSourceFactory.getInstance(analysisSession.project).createPsiSource(backingPsi)
     )
 
-    override val psi: PsiElement get() = withValidityAssertion { backingPsi }
-
-    override val name: Name get() = withValidityAssertion { javaClass.name }
+    override val name: Name get() = entryPointImplementation { javaClass.name }
 
     override val classId: ClassId
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi.classId ?: error("${KaFirPsiJavaClassSymbol::class.simpleName} requires a non-local PSI class.")
         }
 
     override val origin: KaSymbolOrigin
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (javaClass.isFromSource) KaSymbolOrigin.JAVA_SOURCE else KaSymbolOrigin.JAVA_LIBRARY
         }
 
     override val location: KaSymbolLocation
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             when {
                 classId.outerClassId != null -> KaSymbolLocation.CLASS
                 else -> KaSymbolLocation.TOP_LEVEL
@@ -70,22 +80,22 @@ internal class KaFirPsiJavaClassSymbol(
         }
 
     override val classKind: KaClassKind
-        get() = withValidityAssertion { javaClass.classKind.toKtClassKind(isCompanionObject = false) }
+        get() = entryPointImplementation { javaClass.classKind.toKtClassKind(isCompanionObject = false) }
 
     override val modality: KaSymbolModality
-        get() = withValidityAssertion { javaClass.modality.asKaSymbolModality }
+        get() = entryPointImplementation { javaClass.modality.asKaSymbolModality }
 
-    override val compilerVisibility: Visibility
-        get() = withValidityAssertion { javaClass.visibility }
+    override val visibility: KaSymbolVisibility
+        get() = entryPointImplementation { javaClass.visibility.asKaSymbolVisibility }
 
     override val isInner: Boolean
-        get() = withValidityAssertion { classId.outerClassId != null && !javaClass.isStatic }
+        get() = entryPointImplementation { classId.outerClassId != null && !javaClass.isStatic }
 
     val outerClass: KaFirPsiJavaClassSymbol?
-        get() = withValidityAssertion { backingPsi.containingClass?.let { KaFirPsiJavaClassSymbol(it, analysisSession) } }
+        get() = entryPointImplementation { backingPsi.containingClass?.let { KaFirPsiJavaClassSymbol(it, analysisSession) } }
 
     override val typeParameters: List<KaTypeParameterSymbol>
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             // The parent Java class might contribute type parameters to the Java type parameter stack, but for this KtSymbol, parent type
             // parameters aren't relevant.
             backingPsi.typeParameters.mapIndexed { index, psiTypeParameter ->
@@ -101,36 +111,46 @@ internal class KaFirPsiJavaClassSymbol(
         }
 
     val annotationSimpleNames: List<String?>
-        get() = withValidityAssertion { backingPsi.annotations.map { it.nameReferenceElement?.referenceName } }
+        get() = entryPointImplementation {
+            val simpleNames = backingPsi.annotations.map { it.nameReferenceElement?.referenceName }
+            // Javadoc `@deprecated` tag is not part of the PSI annotation list, but `FirJavaClass` adds a synthetic
+            // `kotlin.Deprecated` annotation for it, so we must keep it in sync.
+            if (javaClass.isDeprecatedInJavaDoc && "Deprecated" !in simpleNames) {
+                simpleNames + "Deprecated"
+            } else {
+                simpleNames
+            }
+        }
 
     val hasAnnotations: Boolean
-        get() = withValidityAssertion { backingPsi.annotations.isNotEmpty() }
+        get() = entryPointImplementation {
+            // Javadoc `@deprecated` tag is not part of the PSI annotation list, but `FirJavaClass` adds a synthetic
+            // `kotlin.Deprecated` annotation for it, so we must keep it in sync.
+            backingPsi.annotations.isNotEmpty() || javaClass.isDeprecatedInJavaDoc
+        }
 
-    override val isData: Boolean get() = withValidityAssertion { false }
-    override val isInline: Boolean get() = withValidityAssertion { false }
-    override val isExternal: Boolean get() = withValidityAssertion { false }
-    override val isActual: Boolean get() = withValidityAssertion { false }
-    override val isExpect: Boolean get() = withValidityAssertion { false }
+    override val isData: Boolean get() = entryPointImplementation { false }
+    override val isInline: Boolean get() = entryPointImplementation { false }
+    override val isValue: Boolean get() = entryPointImplementation { false }
+    override val isExternal: Boolean get() = entryPointImplementation { false }
+    override val isActual: Boolean get() = entryPointImplementation { false }
+    override val isExpect: Boolean get() = entryPointImplementation { false }
 
-    override val companionObject: KaNamedClassSymbol? get() = withValidityAssertion { null }
+    override val companionObject: KaNamedClassSymbol? get() = entryPointImplementation { null }
 
-    override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
+    override val contextReceivers: List<KaContextReceiver> get() = entryPointImplementation { emptyList() }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Slow Operations (requiring access to the underlying FIR class symbol)
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    override val lazyFirSymbol: Lazy<FirRegularClassSymbol> = lazyPub {
-        backingPsi.resolveToFirSymbol(analysisSession.resolutionFacade)
-    }
-
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
-            if (hasAnnotations) KaFirAnnotationListForDeclaration.create(firSymbol, builder)
-            else KaBaseEmptyAnnotationList(token)
+        get() = entryPointImplementation {
+            if (hasAnnotations) KaFirAnnotationListForDeclaration.create(firSymbol)
+            else KaFirEmptyAnnotationList(this.token)
         }
 
     override val superTypes: List<KaType>
-        get() = withValidityAssertion {
-            firSymbol.superTypesList(builder)
+        get() = entryPointImplementation {
+            firSymbol.superTypesList()
         }
 }

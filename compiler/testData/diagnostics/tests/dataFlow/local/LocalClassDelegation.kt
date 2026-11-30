@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 interface D {
   fun foo() {}
 }
@@ -6,7 +6,7 @@ interface D {
 fun test(d: Any?) {
   if (d !is D) return
 
-  class Local : D by <!DEBUG_INFO_SMARTCAST!>d<!> {
+  class Local : D by d {
   }
 }
 

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 //FILE:a.kt
 //KT-1642 kotlin subpackages hide Java's toplevel packages
 package a.java

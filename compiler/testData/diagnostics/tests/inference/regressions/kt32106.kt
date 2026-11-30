@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 class Query<out T : Any> private constructor(
     private val result: T?,
     private val error: Throwable?,

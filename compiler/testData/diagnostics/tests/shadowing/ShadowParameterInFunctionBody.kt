@@ -1,7 +1,7 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: +UNUSED_PARAMETER
-fun f(<!UNUSED_PARAMETER!>p<!>: Int): Int {
-    val <!NAME_SHADOWING!>p<!> = 2
+fun f(p: Int): Int {
+    val p = 2
     return p
 }
 

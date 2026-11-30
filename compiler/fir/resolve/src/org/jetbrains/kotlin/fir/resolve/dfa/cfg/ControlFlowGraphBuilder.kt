@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -7,12 +7,13 @@ package org.jetbrains.kotlin.fir.resolve.dfa.cfg
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.contracts.description.*
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirImplementationDetail
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
-import org.jetbrains.kotlin.fir.declarations.utils.isReplSnippetDeclaration
+import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.declarations.utils.isCompanionBlockMember
+import org.jetbrains.kotlin.fir.declarations.utils.isCopiedDelegatedProperty
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.builder.buildUnitExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirSingleExpressionBlock
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.resolve.dfa.*
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.util.ListMultimap
@@ -65,6 +67,8 @@ class ControlFlowGraphBuilder private constructor(
     private val finallyBlocksInProgress: Stack<FinallyBlockEnterNode>,
     private val finallyBlocksInProgressSet: MutableSet<FirElement>,
 
+    private val collectionLiteralNodes: MutableMap<FirCollectionLiteral, MutableList<CFGNodeWithRevisableFunctionCall>>,
+
     private val exitFunctionCallArgumentsNodes: Stack<FunctionCallArgumentsExitNode?>,
     private val exitSafeCallNodes: Stack<ExitSafeCallNode>,
     private val exitElvisExpressionNodes: Stack<ElvisExitNode>,
@@ -92,6 +96,7 @@ class ControlFlowGraphBuilder private constructor(
         finallyEnterNodes = stackOf(),
         finallyBlocksInProgress = stackOf(),
         finallyBlocksInProgressSet = mutableSetOf(),
+        collectionLiteralNodes = mutableMapOf(),
         exitFunctionCallArgumentsNodes = stackOf(),
         exitSafeCallNodes = stackOf(),
         exitElvisExpressionNodes = stackOf(),
@@ -109,22 +114,22 @@ class ControlFlowGraphBuilder private constructor(
             graphs = graphs.createSnapshot(copier::get),
             lastNodes = lastNodes.createSnapshot(copier::get),
             exitTargetsForReturn = exitTargetsForReturn.mapValuesTo(mutableMapOf()) { copier[it.value] },
-            enterToLocalClassesMembers = enterToLocalClassesMembers.mapValuesTo(mutableMapOf()) { (_, value) ->
+            enterToLocalClassesMembers = enterToLocalClassesMembers.mapValuesTo(mutableMapOf()) { [_, value] ->
                 Pair(copier[value.first], value.second)
             },
             nonDirectJumps = listMultimapOf<CFGNode<*>, JumpNode>().also { newNonDirectJumps ->
-                for ((node, jumps) in nonDirectJumps) {
+                for ([node, jumps] in nonDirectJumps) {
                     newNonDirectJumps.putAll(copier[node], jumps.map(copier::get))
                 }
             },
             argumentListSplitNodes = argumentListSplitNodes.createSnapshot { it?.let(copier::get) },
-            postponedAnonymousFunctionNodes = postponedAnonymousFunctionNodes.mapValuesTo(mutableMapOf()) { (_, value) ->
+            postponedAnonymousFunctionNodes = postponedAnonymousFunctionNodes.mapValuesTo(mutableMapOf()) { [_, value] ->
                 Pair(copier[value.first], value.second?.let(copier::get))
             },
             anonymousFunctionCaptureNodes = anonymousFunctionCaptureNodes.mapValuesTo(mutableMapOf()) { copier[it.value] },
             postponedLambdaExits = postponedLambdaExits.createSnapshot { lambdas ->
                 val newExits = lambdas.exits.mapTo(mutableListOf()) { Pair(copier[it.first], it.second) }
-                PostponedLambdas(lambdas.lambdas, newExits)
+                PostponedLambdas(lambdas.lambdas.toMutableSet(), newExits)
             },
             loopConditionEnterNodes = loopConditionEnterNodes.mapValuesTo(mutableMapOf()) { copier[it.value] },
             loopExitNodes = loopExitNodes.mapValuesTo(mutableMapOf()) { copier[it.value] },
@@ -135,6 +140,9 @@ class ControlFlowGraphBuilder private constructor(
             finallyEnterNodes = finallyEnterNodes.createSnapshot(copier::get),
             finallyBlocksInProgress = finallyBlocksInProgress.createSnapshot(copier::get),
             finallyBlocksInProgressSet = finallyBlocksInProgressSet.toMutableSet(),
+            collectionLiteralNodes = collectionLiteralNodes.mapValuesTo(mutableMapOf()) { [_, value] ->
+                value.mapTo(mutableListOf(), copier::get)
+            },
             exitFunctionCallArgumentsNodes = exitFunctionCallArgumentsNodes.createSnapshot { it?.let(copier::get) },
             exitSafeCallNodes = exitSafeCallNodes.createSnapshot(copier::get),
             exitElvisExpressionNodes = exitElvisExpressionNodes.createSnapshot(copier::get),
@@ -235,7 +243,7 @@ class ControlFlowGraphBuilder private constructor(
         nodes: (E) -> Pair<EnterNode, ExitNode>,
     ): EnterNode where EnterNode : CFGNode<T>, EnterNode : GraphEnterNodeMarker, ExitNode : CFGNode<T>, ExitNode : GraphExitNodeMarker {
         val graph = ControlFlowGraph(fir as? FirDeclaration, name, kind).also { graphs.push(it) }
-        val (enterNode, exitNode) = nodes(fir)
+        val [enterNode, exitNode] = nodes(fir)
         graph.enterNode = enterNode
         graph.exitNode = exitNode
         lastNodes.push(enterNode)
@@ -289,7 +297,6 @@ class ControlFlowGraphBuilder private constructor(
     }
 
     fun exitFunction(function: FirFunction): Pair<FunctionExitNode, ControlFlowGraph> {
-        require(function !is FirAnonymousFunction)
         exitTargetsForReturn.remove(function.symbol)
         return exitGraph()
     }
@@ -384,21 +391,17 @@ class ControlFlowGraphBuilder private constructor(
         }
     }
 
-    fun exitAnonymousFunction(anonymousFunction: FirAnonymousFunction): Triple<FunctionExitNode, PostponedLambdaExitNode?, ControlFlowGraph> {
-        exitTargetsForReturn.remove(anonymousFunction.symbol)
-        val (exitNode, graph) = exitGraph<FunctionExitNode>()
-        val (splitNode, postponedExitNode) = postponedAnonymousFunctionNodes.remove(anonymousFunction.symbol)!!
-        val invocationKind = anonymousFunction.invocationKind
-        if (postponedExitNode == null) {
-            // Postponed exit node was needed so we could create lambda->call edges without having the subgraph ready. If it
-            // doesn't exist, then we probably can't do that anymore, and the lambda won't be called-in-place in the CFG.
-            // TODO: verify & enable this assertion?
-            // assert(invocationKind?.canBeVisited() != true) { "no exit node for calledInPlace($invocationKind) lambda" }
-            return Triple(exitNode, null, graph)
-        }
+    private fun exitPostponedLambda(symbol: FirAnonymousFunctionSymbol): PostponedLambdaExitNode {
+        val anonymousFunction = symbol.fir
+        val [splitNode, postponedExitNode] = postponedAnonymousFunctionNodes.remove(symbol)!!
+        require(postponedExitNode != null) { "postponed exit node for lambda was not found" }
+
+        val graph = anonymousFunction.controlFlowGraphReference?.controlFlowGraph
+        require(graph != null) { "control flow graph for anonymous function must be present" }
 
         // Lambdas not called in-place behave as if called never, but with extra invalidation of all smart casts
         // for all variables that they reassign. That second part is handled by `FirDataFlowAnalyzer`.
+        val invocationKind = anonymousFunction.invocationKind
         val isDefinitelyVisited = invocationKind?.isDefinitelyVisited() == true
         if (isDefinitelyVisited || splitNode.isDead) {
             // The edge that was added to enforce ordering of nodes needs to be marked as dead if this lambda is never
@@ -408,7 +411,7 @@ class ControlFlowGraphBuilder private constructor(
 
         if (invocationKind != null) {
             if (invocationKind.canBeVisited()) {
-                addEdge(exitNode, postponedExitNode, propagateDeadness = isDefinitelyVisited)
+                addEdge(graph.exitNode, postponedExitNode, propagateDeadness = isDefinitelyVisited)
                 if (invocationKind.canBeRevisited()) {
                     addBackEdge(postponedExitNode, splitNode)
                 }
@@ -424,11 +427,13 @@ class ControlFlowGraphBuilder private constructor(
             CFGNode.killEdge(captureNode, graph.enterNode, propagateDeadness = false)
         }
 
-        return Triple(exitNode, postponedExitNode, graph)
+        propagateDeadnessForward(postponedExitNode)
+
+        return postponedExitNode
     }
 
-    private fun splitDataFlowForPostponedLambdas(lambdas: Set<FirFunctionSymbol<*>> = emptySet()) {
-        postponedLambdaExits.push(PostponedLambdas(lambdas))
+    private fun splitDataFlowForPostponedLambdas(lambdas: Set<FirAnonymousFunctionSymbol> = emptySet()) {
+        postponedLambdaExits.push(PostponedLambdas(lambdas.toMutableSet()))
     }
 
     /**
@@ -437,32 +442,44 @@ class ControlFlowGraphBuilder private constructor(
      * statement for an outer lambda and data-flow information needs to be preserved.
      */
     private fun jumpDataFlowFromPostponedLambdas(symbol: FirFunctionSymbol<*>) {
-        val currentLevelExits = postponedLambdaExits.pop().exits
-        if (currentLevelExits.isEmpty()) return
+        val currentLevel = postponedLambdaExits.pop()
+        if (currentLevel.exits.isEmpty()) {
+            require(currentLevel.lambdas.isEmpty()) { "expected no lambdas for empty exits list" }
+            return
+        }
 
-        for ((lambdas, exits) in postponedLambdaExits.all()) {
-            if (symbol in lambdas) {
-                exits.addAll(currentLevelExits)
+        for (nextLevel in postponedLambdaExits.all()) {
+            if (symbol in nextLevel.lambdas) {
+                nextLevel.lambdas.addAll(currentLevel.lambdas)
+                nextLevel.exits.addAll(currentLevel.exits)
+                nextLevel.mergeNodes.addAll(currentLevel.mergeNodes)
                 break
             }
         }
     }
 
-    private fun unifyDataFlowFromPostponedLambdas(node: CFGNode<*>, callCompleted: Boolean) {
-        val currentLevelExits = postponedLambdaExits.pop().exits
-        if (currentLevelExits.isEmpty()) return
+    private fun unifyDataFlowFromPostponedLambdas(node: CFGNode<*>, callCompleted: Boolean): List<CFGNode<*>> {
+        val currentLevel = postponedLambdaExits.pop()
+        if (currentLevel.exits.isEmpty()) {
+            require(currentLevel.lambdas.isEmpty()) { "expected no lambdas for empty exits list" }
+            return emptyList()
+        }
 
-        val nextLevelExits = postponedLambdaExits.topOrNull()?.exits.takeIf { !callCompleted }
-        if (nextLevelExits != null) {
+        val nextLevel = postponedLambdaExits.topOrNull().takeIf { !callCompleted }
+        if (nextLevel != null) {
             // Call is incomplete, don't pass data flow from lambdas inside it to lambdas in the outer call.
-            for ((exit, kind) in currentLevelExits) {
+            for ([exit, kind] in currentLevel.exits) {
                 if (kind.usedInCfa) {
                     addEdge(exit, node, preferredKind = EdgeKind.CfgForward)
                 }
-                nextLevelExits.add(exit to EdgeKind.DfgForward)
+                nextLevel.exits.add(exit to EdgeKind.DfgForward)
             }
+            nextLevel.lambdas += currentLevel.lambdas
+            nextLevel.mergeNodes += currentLevel.mergeNodes
+            return emptyList()
         } else {
-            for ((exit, kind) in currentLevelExits) {
+            val lambdaExitNodes = currentLevel.lambdas.map { exitPostponedLambda(it) }
+            for ([exit, kind] in currentLevel.exits) {
                 // Do not add data flow edges from non-terminating lambdas; there is no "dead data flow only"
                 if (kind.usedInCfa || !exit.isDead) {
                     // Since `node` is a union node, it is dead iff any input is dead. For once, `propagateDeadness`
@@ -470,6 +487,7 @@ class ControlFlowGraphBuilder private constructor(
                     addEdge(exit, node, label = PostponedPath, preferredKind = kind)
                 }
             }
+            return lambdaExitNodes + currentLevel.mergeNodes
         }
     }
 
@@ -492,27 +510,38 @@ class ControlFlowGraphBuilder private constructor(
     // they may reassign variables and so the data we've gathered about them should be
     // invalidated. So what we do here is merge the data from the lambdas with the data
     // obtained without them: this can only erase statements that are not provably correct.
-    private fun mergeDataFlowFromPostponedLambdas(node: CFGNode<*>, callCompleted: Boolean) {
-        val currentLevelExits = postponedLambdaExits.pop().exits
-        if (currentLevelExits.isEmpty()) return
+    private fun mergeDataFlowFromPostponedLambdas(node: CFGNode<*>, callCompleted: Boolean): List<CFGNode<*>> {
+        val currentLevel = postponedLambdaExits.pop()
+        if (currentLevel.exits.isEmpty()) {
+            require(currentLevel.lambdas.isEmpty()) { "expected no lambdas for empty exits list" }
+            return emptyList()
+        }
 
-        val nextLevelExits = postponedLambdaExits.topOrNull()?.exits.takeIf { !callCompleted }
-        if (nextLevelExits != null) {
+        val nextLevel = postponedLambdaExits.topOrNull().takeIf { !callCompleted }
+        if (nextLevel != null) {
             node.updateDeadStatus()
-            nextLevelExits += createMergePostponedLambdaExitsNode(node.fir).also {
+            val mergeNode = createMergePostponedLambdaExitsNode(node.fir).also {
                 addEdge(node, it) // copy liveness (deadness?) from `node`
-                for ((exit, kind) in currentLevelExits) {
+                for ([exit, kind] in currentLevel.exits) {
                     if (kind.usedInCfa) {
                         addEdge(exit, node, preferredKind = EdgeKind.CfgForward, propagateDeadness = false)
                     }
                     addEdge(exit, it, preferredKind = EdgeKind.DfgForward, propagateDeadness = false)
                 }
-            } to EdgeKind.DfgForward
+            }
+
+            nextLevel.exits += mergeNode to EdgeKind.DfgForward
+            nextLevel.lambdas += currentLevel.lambdas
+            nextLevel.mergeNodes += currentLevel.mergeNodes
+            nextLevel.mergeNodes += mergeNode
+            return emptyList()
         } else {
-            for ((exit, kind) in currentLevelExits) {
+            val lambdaExitNodes = currentLevel.lambdas.map { exitPostponedLambda(it) }
+            for ([exit, kind] in currentLevel.exits) {
                 // `node` is a merge node for many inputs anyhow so someone will call `updateDeadStatus` on it.
                 addEdge(exit, node, label = PostponedPath, preferredKind = kind, propagateDeadness = false)
             }
+            return lambdaExitNodes + currentLevel.mergeNodes
         }
     }
 
@@ -579,7 +608,7 @@ class ControlFlowGraphBuilder private constructor(
     }
 
     private fun <E : FirDeclaration> addEdgeIfLocalClassMember(enterNode: CFGNode<E>) {
-        val (source, kind) = enterToLocalClassesMembers.remove(enterNode.fir.symbol) ?: return
+        val [source, kind] = enterToLocalClassesMembers.remove(enterNode.fir.symbol) ?: return
         addEdge(source, enterNode, preferredKind = kind)
     }
 
@@ -589,11 +618,11 @@ class ControlFlowGraphBuilder private constructor(
             return null to null
         }
 
-        val localClassEnterNode = when {
-            klass is FirAnonymousObject && klass.classKind != ClassKind.ENUM_ENTRY -> createAnonymousObjectEnterNode(klass)
+        val localClassEnterNode = when (klass) {
+            is FirAnonymousObject -> createAnonymousObjectEnterNode(klass)
             // Local classes are only initialized on first use, so they look pretty much like named functions:
             // control flow enters here and never leaves, and assignments invalidate smart casts.
-            klass is FirRegularClass && klass.isLocal && bodyBuildingMode -> createLocalClassExitNode(klass)
+            is FirRegularClass if klass.isLocal && bodyBuildingMode -> createLocalClassExitNode(klass)
             else -> null
         }?.also { addNewSimpleNode(it) }
 
@@ -622,30 +651,33 @@ class ControlFlowGraphBuilder private constructor(
                 it is FirControlFlowGraphOwner && it !is FirConstructor && it.isUsedInControlFlowGraphBuilderForClass
             }
             klass.declarations.forEachGraphOwner {
-                val isFirstMember = it == primaryConstructorOrFirstInPlace ||
-                        it is FirConstructor && (primaryConstructorOrFirstInPlace == null || it.delegatedConstructor?.isThis == true)
-                val kind = if (isFirstMember) EdgeKind.Forward else EdgeKind.DfgForward
-                enterToLocalClassesMembers[(it as FirDeclaration).symbol] = enterNode to kind
+                // It is already an error to create a static element nested within a local class.
+                // Ignore these declarations while linking the class enter node to avoid incorrect graphs.
+                if (!it.isUsedInControlFlowGraphBuilderForStatic) {
+                    val isFirstMember = it == primaryConstructorOrFirstInPlace ||
+                            it is FirConstructor && (primaryConstructorOrFirstInPlace == null || it.delegatedConstructor?.isThis == true)
+                    val kind = if (isFirstMember) EdgeKind.Forward else EdgeKind.DfgForward
+                    enterToLocalClassesMembers[(it as FirDeclaration).symbol] = enterNode to kind
+                }
             }
         }
         return localClassEnterNode to enterNode
     }
 
-    fun exitClass(): Pair<ClassExitNode?, ControlFlowGraph?> {
+    fun exitClass(): CfgExitClassResult? {
         assert(currentGraph.kind == ControlFlowGraph.Kind.Class)
         if (currentGraph.declaration == null) {
             graphs.pop()
-            return null to null
+            return null
         }
 
         // Members of a class can be visited in any order, so data flow between them is unordered,
         // and we have to recreate the control flow after the fact.
         val enterNode = lastNodes.pop() as ClassEnterNode
-        val exitNode = currentGraph.exitNode as ClassExitNode
         val klass = enterNode.fir
         if ((klass as FirControlFlowGraphOwner).controlFlowGraphReference != null) {
             graphs.pop()
-            return null to null
+            return null
         }
 
         val isLocalClass = klass.isLocal
@@ -653,6 +685,10 @@ class ControlFlowGraphBuilder private constructor(
         val secondaryConstructors = mutableMapOf<FirConstructor, ControlFlowGraph>()
         val calledInPlace = mutableListOf<ControlFlowGraph>()
         val calledLater = mutableListOf<ControlFlowGraph>()
+        val statics = mutableListOf<ControlFlowGraph>()
+
+        // Order is important here, so we have to use declarations directly.
+        // Generated declarations are assumed to be correct concerning control-flow behavior.
         klass.declarations.forEachGraphOwner {
             val graph = it.controlFlowGraphReference?.controlFlowGraph ?: return@forEachGraphOwner
             when (it) {
@@ -666,6 +702,10 @@ class ControlFlowGraphBuilder private constructor(
                     else -> secondaryConstructors[it] = graph
                 }
 
+                is FirProperty if it.isCompanionBlockMember -> statics.add(graph)
+                is FirClass if it.status.isCompanion -> statics.add(graph)
+                is FirEnumEntry -> statics.add(graph)
+
                 is FirPropertyAccessor, is FirFunction, is FirClass -> if (isLocalClass) {
                     calledLater.add(graph)
                 }
@@ -673,6 +713,22 @@ class ControlFlowGraphBuilder private constructor(
                 else -> calledInPlace.add(graph)
             }
         }
+
+        val memberGraph = createClassMemberGraph(primaryConstructor, secondaryConstructors, calledInPlace, calledLater)
+        val staticGraph = createClassStaticGraph(klass, statics)
+        return CfgExitClassResult(memberGraph, staticGraph)
+    }
+
+    private fun createClassMemberGraph(
+        primaryConstructor: FirConstructor?,
+        secondaryConstructors: Map<FirConstructor, ControlFlowGraph>,
+        calledInPlace: List<ControlFlowGraph>,
+        calledLater: List<ControlFlowGraph>,
+    ): ControlFlowGraph {
+        val enterNode = currentGraph.enterNode as ClassEnterNode
+        val exitNode = currentGraph.exitNode as ClassExitNode
+
+        val isLocalClass = enterNode.fir.isLocal
 
         // Link in-place initializers into a chain.
         val firstInPlaceEnter = calledInPlace.firstOrNull()?.enterNode
@@ -710,7 +766,7 @@ class ControlFlowGraphBuilder private constructor(
             delegatedLevel + 1
         }
 
-        for ((ctor, graph) in secondaryConstructors) {
+        for ([ctor, graph] in secondaryConstructors) {
             ctor.computeDelegationLevel()
             val delegatesTo = constructorDelegation[ctor]
             val delegatedNodeRange = secondaryConstructors[delegatesTo]?.let {
@@ -735,7 +791,7 @@ class ControlFlowGraphBuilder private constructor(
                 //   constructor() : this(x /* before constructor(x) */) { /* after constructor(x) */ }
                 //   constructor(x: ...) {}
                 // }
-                val (delegatedEnter, delegatedExit) = delegatedNodeRange
+                val [delegatedEnter, delegatedExit] = delegatedNodeRange
                 val delegatedConstructorCall = graph.nodes.single { it is DelegatedConstructorCallNode }
                 val followingNodes = delegatedConstructorCall.followingNodes.toList()
                 CFGNode.removeAllOutgoingEdges(delegatedConstructorCall)
@@ -757,7 +813,9 @@ class ControlFlowGraphBuilder private constructor(
             // Interfaces have no constructors, add an edge from enter to exit so that methods aren't marked as dead.
             addEdge(enterNode, exitNode, preferredKind = EdgeKind.CfgForward)
         } else {
-            // Fake edge to enforce ordering.
+            // When there are constructors present, there is no edge from the class graph enter to exit node.
+            // This causes the ControlFlowGraph.orderNodes() function to fail, as it does not follow non-local graph edges.
+            // This adds a fake edge to enforce proper ordering.
             addEdge(enterNode, exitNode, preferredKind = EdgeKind.DeadForward, propagateDeadness = false)
         }
 
@@ -770,13 +828,59 @@ class ControlFlowGraphBuilder private constructor(
         // Make sure constructor graphs are visited in an order such that delegated constructors go before delegating ones.
         enterNode.subGraphs = calledInPlace + secondaryConstructors.entries.sortedBy { it.key.computeDelegationLevel() }.map { it.value }
         exitNode.subGraphs = calledLater
-        return exitNode.takeIf { it.isUnion } to popGraph()
+        return popGraph()
+    }
+
+    private fun createClassStaticGraph(klass: FirClass, statics: List<ControlFlowGraph>): ControlFlowGraph? {
+        if (klass.classKind.isSingleton) return null
+
+        val name = when (klass) {
+            is FirAnonymousObject -> "anonymous object"
+            is FirRegularClass -> klass.name.asString()
+        }
+
+        val graph = ControlFlowGraph(klass, "<static of $name>", ControlFlowGraph.Kind.Static)
+        graphs.push(graph)
+        val enterNode = createStaticEnterNode(klass)
+        val exitNode = createStaticExitNode(klass)
+        graph.enterNode = enterNode
+        graph.exitNode = exitNode
+
+        val lastExitNode = statics.fold<_, CFGNode<*>>(enterNode) { lastNode, graph ->
+            addEdgeToSubGraph(lastNode, graph.enterNode)
+            graph.exitNode
+        }
+        addEdge(lastExitNode, exitNode, preferredKind = EdgeKind.CfgForward)
+
+        if (lastExitNode != enterNode) {
+            // When there are static elements present, there is no edge from the static graph enter to exit node.
+            // This causes the ControlFlowGraph.orderNodes() function to fail, as it does not follow non-local graph edges.
+            // This adds a fake edge to enforce proper ordering.
+            addEdge(enterNode, exitNode, preferredKind = EdgeKind.DeadForward, propagateDeadness = false)
+        }
+
+        enterNode.subGraphs = statics
+        exitNode.subGraphs = emptyList()
+        return popGraph()
+    }
+
+    fun enterEnumEntry(enumEntry: FirEnumEntry): EnumEntryEnterNode {
+        return enterGraph(enumEntry, enumEntry.name.asString(), ControlFlowGraph.Kind.EnumEntry) {
+            createEnumEntryEnterNode(it) to createEnumEntryExitNode(it)
+        }
+    }
+
+    fun exitEnumEntry(): Pair<EnumEntryExitNode, ControlFlowGraph> {
+        require(currentGraph.kind == ControlFlowGraph.Kind.EnumEntry)
+
+        val exitNode = currentGraph.exitNode as EnumEntryExitNode
+        addEdge(lastNodes.pop(), exitNode, preferredKind = EdgeKind.Forward)
+
+        return exitNode to popGraph()
     }
 
     fun exitAnonymousObjectExpression(anonymousObjectExpression: FirAnonymousObjectExpression): AnonymousObjectExpressionExitNode? {
         val klass = anonymousObjectExpression.anonymousObject
-        if (klass.classKind == ClassKind.ENUM_ENTRY) return null
-
         return createAnonymousObjectExpressionExitNode(anonymousObjectExpression).also {
             val exitNode = klass.controlFlowGraphReference?.controlFlowGraph?.exitNode
             if (exitNode != null && lastNode is AnonymousObjectEnterNode) {
@@ -856,26 +960,6 @@ class ControlFlowGraphBuilder private constructor(
         return exitGraph()
     }
 
-    fun enterReplSnippet(snippet: FirReplSnippet, buildGraph: Boolean): ReplSnippetEnterNode? {
-        if (!buildGraph) {
-            graphs.push(ControlFlowGraph(declaration = null, "<discarded snippet graph>", ControlFlowGraph.Kind.Script))
-            return null
-        }
-        return enterGraph(snippet, "REPL_SNIPPET_GRAPH", ControlFlowGraph.Kind.Script) {
-            createReplSnippetEnterNode(it) to createReplSnippetExitNode(it)
-        }
-    }
-
-    fun exitReplSnippet(): Pair<ReplSnippetExitNode?, ControlFlowGraph?> {
-        require(currentGraph.kind == ControlFlowGraph.Kind.Script)
-        if (currentGraph.declaration == null) {
-            graphs.pop() // Discard empty graph
-            return null to null
-        }
-        return exitGraph()
-    }
-
-
     // ----------------------------------- Value parameters (and it's defaults) -----------------------------------
 
     fun enterValueParameter(valueParameter: FirValueParameter): Pair<EnterValueParameterNode, EnterDefaultArgumentsNode>? {
@@ -892,7 +976,7 @@ class ControlFlowGraphBuilder private constructor(
     fun exitValueParameter(valueParameter: FirValueParameter): Triple<ExitDefaultArgumentsNode, ExitValueParameterNode, ControlFlowGraph>? {
         if (valueParameter.defaultValue == null || valueParameter.valueParameterKind != FirValueParameterKind.Regular) return null
 
-        val (exitNode, graph) = exitGraph<ExitDefaultArgumentsNode>()
+        val [exitNode, graph] = exitGraph<ExitDefaultArgumentsNode>()
         val outerExitNode = createExitValueParameterNode(valueParameter)
         addNewSimpleNode(outerExitNode)
         addEdge(exitNode, outerExitNode, propagateDeadness = false)
@@ -915,39 +999,22 @@ class ControlFlowGraphBuilder private constructor(
 
     // ----------------------------------- Property -----------------------------------
 
-    fun enterProperty(property: FirProperty): Pair<VariableDeclarationEnterNode?, PropertyInitializerEnterNode>? {
-        if (!property.memberShouldHaveGraph) return null
+    // The delegate of a REPL snippet property is resolved via its copy within the snippet's eval function,
+    // so it belongs to the eval graph like the initializers of the other snippet properties.
+    @OptIn(FirImplementationDetail::class)
+    private val FirProperty.shouldHavePropertyGraph: Boolean
+        get() = memberShouldHaveGraph && isCopiedDelegatedProperty != true
 
-        // REPL property declarations need to be treated as local variable declarations.
-        val variableEnter = runIf(property.isReplSnippetDeclaration == true) {
-            createVariableDeclarationEnterNode(property).also { addNewSimpleNode(it) }
-        }
-
-        val initializerEnter = enterGraph(property, "val ${property.name}", ControlFlowGraph.Kind.PropertyInitializer) {
+    fun enterProperty(property: FirProperty): PropertyInitializerEnterNode? {
+        if (!property.shouldHavePropertyGraph) return null
+        return enterGraph(property, "val ${property.name}", ControlFlowGraph.Kind.PropertyInitializer) {
             createPropertyInitializerEnterNode(it) to createPropertyInitializerExitNode(it)
-        }
-
-        when {
-            variableEnter != null -> addEdge(variableEnter, initializerEnter)
-            else -> addEdgeIfLocalClassMember(initializerEnter)
-        }
-
-        return variableEnter to initializerEnter
+        }.also { addEdgeIfLocalClassMember(it) }
     }
 
-    fun exitProperty(property: FirProperty): Triple<PropertyInitializerExitNode, VariableDeclarationExitNode?, ControlFlowGraph>? {
-        if (!property.memberShouldHaveGraph) return null
-        val (initializerExit, graph) = exitGraph<PropertyInitializerExitNode>()
-
-        // REPL property declarations need to be treated as local variable declarations.
-        if (property.isReplSnippetDeclaration == true) {
-            val variableExit = createVariableDeclarationExitNode(property)
-            addNewSimpleNode(variableExit)
-            addEdge(initializerExit, variableExit, propagateDeadness = false)
-            return Triple(initializerExit, variableExit, graph)
-        }
-
-        return Triple(initializerExit, null, graph)
+    fun exitProperty(property: FirProperty): Pair<PropertyInitializerExitNode, ControlFlowGraph>? {
+        if (!property.shouldHavePropertyGraph) return null
+        return exitGraph()
     }
 
     // ----------------------------------- Field -----------------------------------
@@ -970,15 +1037,17 @@ class ControlFlowGraphBuilder private constructor(
         splitDataFlowForPostponedLambdas()
     }
 
-    fun exitDelegateExpression(fir: FirExpression): DelegateExpressionExitNode {
-        return createDelegateExpressionExitNode(fir).also {
-            // `val x by y` is resolved as either `val x$delegate = y.provideDelegate()` or `val x$delegate = y.id()`,
-            // where `fun <T> T.id(): T`...except `id` doesn't exist, and what that means is that `y` is resolved in
-            // context-dependent mode, and we don't necessarily get an enclosing completed call to unify data flow in.
-            // This node serves as a substitute.
-            unifyDataFlowFromPostponedLambdas(it, callCompleted = true)
-            addNewSimpleNode(it)
-        }
+    fun exitDelegateExpression(fir: FirExpression): LambdaExitLayer<DelegateExpressionExitNode> {
+        val exitNode = createDelegateExpressionExitNode(fir)
+
+        // `val x by y` is resolved as either `val x$delegate = y.provideDelegate()` or `val x$delegate = y.id()`,
+        // where `fun <T> T.id(): T`...except `id` doesn't exist, and what that means is that `y` is resolved in
+        // context-dependent mode, and we don't necessarily get an enclosing completed call to unify data flow in.
+        // This node serves as a substitute.
+        val lambdaExitNodes = unifyDataFlowFromPostponedLambdas(exitNode, callCompleted = true)
+        addNewSimpleNode(exitNode)
+
+        return LambdaExitLayer(exitNode, lambdaExitNodes)
     }
 
     // ----------------------------------- Operator call -----------------------------------
@@ -1003,13 +1072,14 @@ class ControlFlowGraphBuilder private constructor(
     fun exitEqualityOperatorCall(
         equalityOperatorCall: FirEqualityOperatorCall,
         callCompleted: Boolean,
-    ): Pair<CFGNode<*>, EqualityOperatorCallNode> {
+    ): LambdaExitLayer<Pair<CFGNode<*>, EqualityOperatorCallNode>> {
         val lhsExitNode = equalityOperatorCallLhsExitNodes.pop()
-        val node = createEqualityOperatorCallNode(equalityOperatorCall).also {
-            unifyDataFlowFromPostponedLambdas(it, callCompleted)
-            addNewSimpleNode(it)
-        }
-        return lhsExitNode to node
+        val node = createEqualityOperatorCallNode(equalityOperatorCall)
+
+        val lambdaExitNodes = unifyDataFlowFromPostponedLambdas(node, callCompleted)
+        addNewSimpleNode(node)
+
+        return LambdaExitLayer(Pair(lhsExitNode, node), lambdaExitNodes)
     }
 
     // ----------------------------------- Jump -----------------------------------
@@ -1091,7 +1161,7 @@ class ControlFlowGraphBuilder private constructor(
     fun exitWhenExpression(
         whenExpression: FirWhenExpression,
         callCompleted: Boolean,
-    ): Pair<WhenExitNode, WhenSyntheticElseBranchNode?> {
+    ): LambdaExitLayer<Pair<WhenExitNode, WhenSyntheticElseBranchNode?>> {
         val whenExitNode = whenExitNodes.pop()
         // exit from last condition node still on stack
         // we should remove it
@@ -1103,10 +1173,10 @@ class ControlFlowGraphBuilder private constructor(
                 addEdge(this, whenExitNode)
             }
         } else null
-        mergeDataFlowFromPostponedLambdas(whenExitNode, callCompleted)
+        val lambdaExitNodes = mergeDataFlowFromPostponedLambdas(whenExitNode, callCompleted)
         whenExitNode.updateDeadStatus()
         lastNodes.push(whenExitNode)
-        return whenExitNode to syntheticElseBranchNode
+        return LambdaExitLayer(Pair(whenExitNode, syntheticElseBranchNode), lambdaExitNodes)
     }
 
     // ----------------------------------- While Loop -----------------------------------
@@ -1184,7 +1254,7 @@ class ControlFlowGraphBuilder private constructor(
     fun exitLeftBooleanOperatorExpressionArgument(
         booleanOperatorExpression: FirBooleanOperatorExpression,
     ): Pair<CFGNode<FirBooleanOperatorExpression>, CFGNode<FirBooleanOperatorExpression>> {
-        val (leftExitNode, rightEnterNode) = createBooleanOperatorExitLeftOperandNode(booleanOperatorExpression) to createBooleanOperatorEnterRightOperandNode(booleanOperatorExpression)
+        val [leftExitNode, rightEnterNode] = createBooleanOperatorExitLeftOperandNode(booleanOperatorExpression) to createBooleanOperatorEnterRightOperandNode(booleanOperatorExpression)
         addNewSimpleNode(leftExitNode)
         lastNodes.push(leftExitNode) // to create an exit edge later
         val rhsNeverExecuted =
@@ -1339,7 +1409,7 @@ class ControlFlowGraphBuilder private constructor(
         }
     }
 
-    fun exitTryExpression(callCompleted: Boolean): TryExpressionExitNode {
+    fun exitTryExpression(callCompleted: Boolean): LambdaExitLayer<TryExpressionExitNode> {
         var haveNothingReturnCall = false
         notCompletedFunctionCalls.pop().forEach { haveNothingReturnCall = completeFunctionCall(it) || haveNothingReturnCall }
         val node = tryExitNodes.pop()
@@ -1359,10 +1429,10 @@ class ControlFlowGraphBuilder private constructor(
                 addEdge(exitFinallyNode, node, isDead = true)
             }
         }
-        mergeDataFlowFromPostponedLambdas(node, callCompleted)
+        val lambdaExitNodes = mergeDataFlowFromPostponedLambdas(node, callCompleted)
         node.updateDeadStatus()
         lastNodes.push(node)
-        return node
+        return LambdaExitLayer(node, lambdaExitNodes)
     }
 
     // Called-in-place function graphs are effectively inlined, exceptions go to enclosing function.
@@ -1375,12 +1445,12 @@ class ControlFlowGraphBuilder private constructor(
      * @returns `true` if node actually returned Nothing
      */
     private fun completeFunctionCall(node: FunctionCallExitNode): Boolean {
-        if (!node.fir.hasNothingType) return false
+        if (node.firAsFunctionCallOrNull?.hasNothingType != true) return false
         val stub = StubNode(node.owner, node.level)
         val edges = node.followingNodes.map { it to node.edgeTo(it) }
         CFGNode.removeAllOutgoingEdges(node)
         CFGNode.addEdge(node, stub, EdgeKind.DeadForward, propagateDeadness = false)
-        for ((to, edge) in edges) {
+        for ([to, edge] in edges) {
             val kind = if (edge.kind.isBack) EdgeKind.DeadCfgBackward else EdgeKind.DeadForward
             CFGNode.addEdge(stub, to, kind, propagateDeadness = false, label = edge.label)
             to.updateDeadStatus()
@@ -1412,7 +1482,7 @@ class ControlFlowGraphBuilder private constructor(
         return createResolvedQualifierNode(resolvedQualifier).also(this::addNewSimpleNode)
     }
 
-    fun enterCall(lambdas: Set<FirFunctionSymbol<*>> = emptySet()) {
+    fun enterCall(lambdas: Set<FirAnonymousFunctionSymbol> = emptySet()) {
         splitDataFlowForPostponedLambdas(lambdas)
     }
 
@@ -1425,7 +1495,7 @@ class ControlFlowGraphBuilder private constructor(
             argumentListSplitNodes.push(splitNode)
         }
 
-        if (call is FirFunctionCall) {
+        if (call is FirFunctionCall || call is FirCollectionLiteral) {
             val enterNode = createFunctionCallArgumentsEnterNode(call)
             val exitNode = createFunctionCallArgumentsExitNode(call, explicitReceiverExitNode = enterNode)
 
@@ -1461,14 +1531,14 @@ class ControlFlowGraphBuilder private constructor(
         exitNode?.explicitReceiverExitNode = lastNode
     }
 
-    fun enterFunctionCall(functionCall: FirFunctionCall): FunctionCallEnterNode {
+    fun enterFunctionCall(functionCall: FirCall): FunctionCallEnterNode {
         return createFunctionCallEnterNode(functionCall).also { addNewSimpleNode(it) }
     }
 
-    fun exitFunctionCall(functionCall: FirFunctionCall, callCompleted: Boolean): FunctionCallExitNode {
-        val returnsNothing = functionCall.hasNothingType
+    fun exitFunctionCall(functionCall: FirCall, callCompleted: Boolean): LambdaExitLayer<FunctionCallExitNode> {
+        val returnsNothing = (functionCall as? FirFunctionCall)?.hasNothingType == true
         val node = createFunctionCallExitNode(functionCall)
-        unifyDataFlowFromPostponedLambdas(node, callCompleted)
+        val lambdaExitNodes = unifyDataFlowFromPostponedLambdas(node, callCompleted)
         if (returnsNothing) {
             addNonSuccessfullyTerminatingNode(node)
         } else {
@@ -1477,21 +1547,40 @@ class ControlFlowGraphBuilder private constructor(
         if (!returnsNothing && !callCompleted) {
             notCompletedFunctionCalls.topOrNull()?.add(node)
         }
-        return node
+        return LambdaExitLayer(node, lambdaExitNodes)
     }
 
-    fun exitDelegatedConstructorCall(call: FirDelegatedConstructorCall, callCompleted: Boolean): DelegatedConstructorCallNode {
+    fun exitAnnotationCall(): LambdaExitLayer<FakeExpressionTerminalNode> {
+        val node = currentGraph.exitNode as FakeExpressionTerminalNode
+        val lambdaExitNodes = unifyDataFlowFromPostponedLambdas(node, callCompleted = true)
+        return LambdaExitLayer(node, lambdaExitNodes)
+    }
+
+    @CfgInternals
+    fun updateCollectionLiteralNodes(
+        collectionLiteral: FirCollectionLiteral,
+        updatedFir: FirFunctionCall,
+    ) {
+        collectionLiteralNodes.remove(collectionLiteral)?.forEach {
+            it.setResolvedFunctionCall(updatedFir)
+        }
+    }
+
+    fun exitDelegatedConstructorCall(
+        call: FirDelegatedConstructorCall,
+        callCompleted: Boolean,
+    ): LambdaExitLayer<DelegatedConstructorCallNode> {
         val node = createDelegatedConstructorCallNode(call)
-        unifyDataFlowFromPostponedLambdas(node, callCompleted)
+        val lambdaExitNodes = unifyDataFlowFromPostponedLambdas(node, callCompleted)
         addNewSimpleNode(node)
-        return node
+        return LambdaExitLayer(node, lambdaExitNodes)
     }
 
-    fun exitStringConcatenationCall(call: FirStringConcatenationCall): StringConcatenationCallNode {
+    fun exitStringConcatenationCall(call: FirStringConcatenationCall): LambdaExitLayer<StringConcatenationCallNode> {
         val node = createStringConcatenationCallNode(call)
-        unifyDataFlowFromPostponedLambdas(node, callCompleted = true)
+        val lambdaExitNodes = unifyDataFlowFromPostponedLambdas(node, callCompleted = true)
         addNewSimpleNode(node)
-        return node
+        return LambdaExitLayer(node, lambdaExitNodes)
     }
 
     fun exitLiteralExpression(literalExpression: FirLiteralExpression): LiteralExpressionNode {
@@ -1532,24 +1621,27 @@ class ControlFlowGraphBuilder private constructor(
         return createThrowExceptionNode(throwExpression).also { addNonSuccessfullyTerminatingNode(it) }
     }
 
-    fun exitCheckNotNullCall(checkNotNullCall: FirCheckNotNullCall, callCompleted: Boolean): CheckNotNullCallNode {
+    fun exitCheckNotNullCall(
+        checkNotNullCall: FirCheckNotNullCall,
+        callCompleted: Boolean,
+    ): LambdaExitLayer<CheckNotNullCallNode> {
         val node = createCheckNotNullCallNode(checkNotNullCall)
-        unifyDataFlowFromPostponedLambdas(node, callCompleted)
+        val lambdaExitNodes = unifyDataFlowFromPostponedLambdas(node, callCompleted)
         if (checkNotNullCall.hasNothingType) {
             addNonSuccessfullyTerminatingNode(node)
         } else {
             addNewSimpleNode(node)
         }
-        return node
+        return LambdaExitLayer(node, lambdaExitNodes)
     }
 
     // ----------------------------------- Fake expressions -----------------------------------
 
-    fun enterFakeExpression(): FakeExpressionEnterNode {
+    fun enterFakeExpression(): FakeExpressionTerminalNode {
         // Things like annotations and `contract { ... }` use normal call resolution, but aren't real expressions
         // and are never evaluated. We'll push all nodes created in the process into a stub graph, then throw it away.
         return enterGraph(null, "<compile-time expression graph>", ControlFlowGraph.Kind.FakeCall) {
-            createFakeExpressionEnterNode() to createFakeExpressionEnterNode()
+            createFakeExpressionTerminalNode() to createFakeExpressionTerminalNode()
         }
     }
 
@@ -1610,19 +1702,21 @@ class ControlFlowGraphBuilder private constructor(
         return enterNode
     }
 
-    fun exitSafeCall(): ExitSafeCallNode {
+    fun exitSafeCall(): LambdaExitLayer<ExitSafeCallNode> {
         // There will be two paths towards this exit safe call node:
         // one from the node prior to the enclosing safe call, and
         // the other from the selector part in the enclosing safe call.
         // Note that *neither* points to the safe call directly.
         // So, when it comes to the real exit of the enclosing block/function,
         // the safe call bound to this exit safe call node should be retrieved.
-        return exitSafeCallNodes.pop().also {
-            addNewSimpleNode(it)
-            // Safe calls only have one user-specified branch, so if any lambdas were postponed, they still are.
-            mergeDataFlowFromPostponedLambdas(it, callCompleted = false)
-            it.updateDeadStatus()
-        }
+        val exitNode = exitSafeCallNodes.pop()
+        addNewSimpleNode(exitNode)
+
+        // Safe calls only have one user-specified branch, so if any lambdas were postponed, they still are.
+        val lambdaExitNodes = mergeDataFlowFromPostponedLambdas(exitNode, callCompleted = false)
+        exitNode.updateDeadStatus()
+
+        return LambdaExitLayer(exitNode, lambdaExitNodes)
     }
 
     // ----------------------------------- Elvis -----------------------------------
@@ -1657,7 +1751,7 @@ class ControlFlowGraphBuilder private constructor(
         return Triple(lhsExitNode, lhsIsNotNullNode, rhsEnterNode)
     }
 
-    fun exitElvis(lhsIsNotNull: Boolean, callCompleted: Boolean): ElvisExitNode {
+    fun exitElvis(lhsIsNotNull: Boolean, callCompleted: Boolean): LambdaExitLayer<ElvisExitNode> {
         val exitNode = exitElvisExpressionNodes.pop()
         val returnsNothing = callCompleted && exitNode.fir.hasNothingType
         if (returnsNothing) {
@@ -1665,11 +1759,11 @@ class ControlFlowGraphBuilder private constructor(
         } else {
             addNewSimpleNode(exitNode, isDead = lhsIsNotNull)
         }
-        mergeDataFlowFromPostponedLambdas(exitNode, callCompleted)
+        val lambdaExitNodes = mergeDataFlowFromPostponedLambdas(exitNode, callCompleted)
         if (!returnsNothing) {
             exitNode.updateDeadStatus()
         }
-        return exitNode
+        return LambdaExitLayer(exitNode, lambdaExitNodes)
     }
 
     // -------------------------------------------------------------------------------------------------------------------------
@@ -1736,47 +1830,32 @@ class ControlFlowGraphBuilder private constructor(
         }
     }
 
+    @CfgInternals
+    fun registerCollectionLiteralNode(node: CFGNodeWithRevisableFunctionCall) {
+        when (val fir = node.fir) {
+            is FirCollectionLiteral -> {
+                collectionLiteralNodes.getOrPut(fir) { mutableListOf() }.add(node)
+            }
+            else -> {}
+        }
+    }
+
     private data class PostponedLambdas(
-        val lambdas: Set<FirFunctionSymbol<*>>,
+        val lambdas: MutableSet<FirAnonymousFunctionSymbol>,
         val exits: MutableList<Pair<CFGNode<*>, EdgeKind>> = mutableListOf(),
+        val mergeNodes: MutableList<MergePostponedLambdaExitsNode> = mutableListOf(),
     )
 }
 
-private val FirControlFlowGraphOwner.memberShouldHaveGraph: Boolean
-    get() = when (this) {
-        is FirProperty -> initializer != null || delegate != null || hasExplicitBackingField
-        is FirField -> initializer != null
-        else -> true
-    }
+class LambdaExitLayer<out T>(
+    val value: T,
+    val lambdaExitNodes: List<CFGNode<*>>,
+)
 
-/**
- * @return true for [FirControlFlowGraphOwner] which, as a class member, should be part of the class
- */
-val FirControlFlowGraphOwner.isUsedInControlFlowGraphBuilderForClass: Boolean
-    get() = when (this) {
-        is FirProperty, is FirField -> memberShouldHaveGraph
-        is FirConstructor, is FirAnonymousInitializer -> true
-        is FirFunction, is FirClass -> false
-        else -> true
-    }
-
-/**
- * @return true for [FirControlFlowGraphOwner] which, as a file member, should be part of the file
- */
-val FirControlFlowGraphOwner.isUsedInControlFlowGraphBuilderForFile: Boolean
-    get() = when (this) {
-        is FirProperty -> memberShouldHaveGraph
-        else -> false
-    }
-
-/**
- * @return true for [FirControlFlowGraphOwner] which, as a script statement, should be part of the script
- */
-val FirControlFlowGraphOwner.isUsedInControlFlowGraphBuilderForScript: Boolean
-    get() = when (this) {
-        is FirProperty, is FirField, is FirAnonymousInitializer -> memberShouldHaveGraph
-        else -> false
-    }
+class CfgExitClassResult(
+    val memberGraph: ControlFlowGraph,
+    val staticGraph: ControlFlowGraph?,
+)
 
 @OptIn(UnresolvedExpressionTypeAccess::class)
 private val FirExpression.hasNothingType: Boolean

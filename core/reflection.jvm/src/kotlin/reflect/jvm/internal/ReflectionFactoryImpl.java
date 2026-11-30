@@ -7,6 +7,7 @@
 package kotlin.reflect.jvm.internal;
 
 import kotlin.Metadata;
+import kotlin.collections.CollectionsKt;
 import kotlin.jvm.internal.*;
 import kotlin.metadata.KmConstructor;
 import kotlin.metadata.KmFunction;
@@ -18,6 +19,8 @@ import kotlin.reflect.jvm.internal.types.TypeOfImplKt;
 import kotlin.text.MatchResult;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Constructor;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -73,19 +76,37 @@ public class ReflectionFactoryImpl extends ReflectionFactory {
         KDeclarationContainerImpl container = getOwner(f);
         String name = f.getName();
         String signature = f.getSignature();
+        Object boundReceiver = f.getBoundReceiver();
+        List<?> boundContextArguments = getBoundContextArguments(f);
         if (!SystemPropertiesKt.getUseK1Implementation()) {
             if (name.equals("<init>")) {
-                if (container instanceof KClassImpl && container.getJClass().getAnnotation(Metadata.class) != null) {
+                if (isJavaClass(container)) {
+                    Constructor<?> constructor = container.findJavaConstructor(signature);
+                    return new JavaKConstructor(container, constructor, boundReceiver);
+                }
+                else {
                     KmConstructor kmConstructor = container.findConstructorMetadata(signature);
-                    return new KotlinKConstructor(container, signature, f.getBoundReceiver(), kmConstructor);
+                    return new KotlinKConstructor(container, signature, boundReceiver, kmConstructor);
                 }
             }
             else if (container instanceof KPackageImpl) {
                 KmFunction kmFunction = container.findFunctionMetadata(name, signature);
-                return new KotlinKNamedFunction(container, signature, f.getBoundReceiver(), kmFunction);
+                return new KotlinKNamedFunction(container, signature, boundReceiver, boundContextArguments, kmFunction, KCallableOverriddenStorage.EMPTY);
+            }
+            else if (container instanceof KClassImpl<?> && !((KClassImpl<?>) container).isComplicatedBuiltinSubclass()) {
+                ReflectKFunction result = (ReflectKFunction) CollectionsKt.firstOrNull(
+                        ((KClassImpl<?>) container).getData().getValue().getMembersByName(name),
+                        it -> it instanceof ReflectKFunction && ((ReflectKFunction) it).getSignature().equals(signature)
+                );
+                if (result == null) {
+                    throw new KotlinReflectionInternalError(
+                            "Function '" + name + "' (JVM signature: " + signature + ") not resolved in " + container
+                    );
+                }
+                return (KFunction<?>) ReflectKCallableKt.bind(result, boundReceiver, boundContextArguments);
             }
         }
-        return new DescriptorKFunction(container, name, signature, f.getBoundReceiver());
+        return new DescriptorKFunction(container, name, signature, boundReceiver, boundContextArguments);
     }
 
     // Properties
@@ -93,78 +114,171 @@ public class ReflectionFactoryImpl extends ReflectionFactory {
     @Override
     public KProperty0 property0(PropertyReference0 p) {
         KDeclarationContainerImpl container = getOwner(p);
+        String name = p.getName();
         String signature = p.getSignature();
+        Object boundReceiver = p.getBoundReceiver();
+        List<?> boundContextArguments = getBoundContextArguments(p);
         if (!SystemPropertiesKt.getUseK1Implementation()) {
-            MatchResult result = KDeclarationContainerImpl.LOCAL_PROPERTY_SIGNATURE.matchEntire(signature);
-            if (result != null) {
-                List<String> values = result.getGroupValues();
-                return container.createLocalProperty(Integer.parseInt(values.get(1)), signature);
-            }
-            if (container instanceof KPackageImpl) {
-                KmProperty kmProperty = container.findPropertyMetadata(p.getName(), signature);
-                return new KotlinKProperty0(container, signature, p.getBoundReceiver(), kmProperty);
-            }
+            return new LazyKProperty0(name, () -> {
+                MatchResult result = KDeclarationContainerImpl.LOCAL_PROPERTY_SIGNATURE.matchEntire(signature);
+                if (result != null) {
+                    List<String> values = result.getGroupValues();
+                    return container.createLocalProperty(Integer.parseInt(values.get(1)), signature);
+                }
+                else if (container instanceof KPackageImpl) {
+                    KmProperty kmProperty = container.findPropertyMetadata(name, signature);
+                    return new KotlinKProperty0(container, signature, boundReceiver, boundContextArguments, kmProperty, KCallableOverriddenStorage.EMPTY);
+                }
+                else if (container instanceof KClassImpl && !((KClassImpl<?>) container).isComplicatedBuiltinSubclass()) {
+                    return findProperty((KClassImpl<?>) container, name, signature, boundReceiver, boundContextArguments);
+                }
+                return new DescriptorKProperty0(container, name, signature, boundReceiver, boundContextArguments);
+            });
         }
-        return new DescriptorKProperty0(container, p.getName(), signature, p.getBoundReceiver());
+        return new DescriptorKProperty0(container, name, signature, boundReceiver, boundContextArguments);
     }
 
     @Override
     public KMutableProperty0 mutableProperty0(MutablePropertyReference0 p) {
         KDeclarationContainerImpl container = getOwner(p);
+        String name = p.getName();
         String signature = p.getSignature();
+        Object boundReceiver = p.getBoundReceiver();
+        List<?> boundContextArguments = getBoundContextArguments(p);
         if (!SystemPropertiesKt.getUseK1Implementation()) {
-            MatchResult result = KDeclarationContainerImpl.LOCAL_PROPERTY_SIGNATURE.matchEntire(signature);
-            if (result != null) {
-                List<String> values = result.getGroupValues();
-                return (KMutableProperty0) container.createLocalProperty(Integer.parseInt(values.get(1)), signature);
-            }
-            if (container instanceof KPackageImpl) {
-                KmProperty kmProperty = container.findPropertyMetadata(p.getName(), signature);
-                return new KotlinKMutableProperty0(container, signature, p.getBoundReceiver(), kmProperty);
-            }
+            return new LazyKMutableProperty0(name, () -> {
+                MatchResult result = KDeclarationContainerImpl.LOCAL_PROPERTY_SIGNATURE.matchEntire(signature);
+                if (result != null) {
+                    List<String> values = result.getGroupValues();
+                    return container.createLocalProperty(Integer.parseInt(values.get(1)), signature);
+                }
+                else if (container instanceof KPackageImpl) {
+                    KmProperty kmProperty = container.findPropertyMetadata(name, signature);
+                    return new KotlinKMutableProperty0(
+                            container, signature, boundReceiver, boundContextArguments, kmProperty, KCallableOverriddenStorage.EMPTY
+                    );
+                }
+                else if (container instanceof KClassImpl && !((KClassImpl<?>) container).isComplicatedBuiltinSubclass()) {
+                    return findProperty((KClassImpl<?>) container, name, signature, boundReceiver, boundContextArguments);
+                }
+                return new DescriptorKMutableProperty0(container, name, signature, boundReceiver, boundContextArguments);
+            });
         }
-        return new DescriptorKMutableProperty0(container, p.getName(), signature, p.getBoundReceiver());
+        return new DescriptorKMutableProperty0(container, name, signature, boundReceiver, boundContextArguments);
     }
 
     @Override
     public KProperty1 property1(PropertyReference1 p) {
         KDeclarationContainerImpl container = getOwner(p);
+        String name = p.getName();
         String signature = p.getSignature();
+        Object boundReceiver = p.getBoundReceiver();
+        List<?> boundContextArguments = getBoundContextArguments(p);
         if (!SystemPropertiesKt.getUseK1Implementation()) {
-            if (container instanceof KPackageImpl) {
-                KmProperty kmProperty = container.findPropertyMetadata(p.getName(), signature);
-                return new KotlinKProperty1(container, signature, p.getBoundReceiver(), kmProperty);
-            }
+            return new LazyKProperty1(name, () -> {
+                if (container instanceof KPackageImpl) {
+                    KmProperty kmProperty = container.findPropertyMetadata(name, signature);
+                    return new KotlinKProperty1(container, signature, boundReceiver, boundContextArguments, kmProperty, KCallableOverriddenStorage.EMPTY);
+                }
+                else if (container instanceof KClassImpl && !((KClassImpl<?>) container).isComplicatedBuiltinSubclass()) {
+                    return findProperty((KClassImpl<?>) container, name, signature, boundReceiver, boundContextArguments);
+                }
+                return new DescriptorKProperty1(container, name, signature, boundReceiver, boundContextArguments);
+            });
         }
-        return new DescriptorKProperty1(container, p.getName(), signature, p.getBoundReceiver());
+        return new DescriptorKProperty1(container, name, signature, boundReceiver, boundContextArguments);
     }
 
     @Override
     public KMutableProperty1 mutableProperty1(MutablePropertyReference1 p) {
         KDeclarationContainerImpl container = getOwner(p);
+        String name = p.getName();
         String signature = p.getSignature();
+        Object boundReceiver = p.getBoundReceiver();
+        List<?> boundContextArguments = getBoundContextArguments(p);
         if (!SystemPropertiesKt.getUseK1Implementation()) {
-            if (container instanceof KPackageImpl) {
-                KmProperty kmProperty = container.findPropertyMetadata(p.getName(), signature);
-                return new KotlinKMutableProperty1(container, signature, p.getBoundReceiver(), kmProperty);
-            }
+            return new LazyKMutableProperty1(name, () -> {
+                if (container instanceof KPackageImpl) {
+                    KmProperty kmProperty = container.findPropertyMetadata(name, signature);
+                    return new KotlinKMutableProperty1(container, signature, boundReceiver, boundContextArguments, kmProperty, KCallableOverriddenStorage.EMPTY);
+                }
+                else if (container instanceof KClassImpl && !((KClassImpl<?>) container).isComplicatedBuiltinSubclass()) {
+                    return findProperty((KClassImpl<?>) container, name, signature, boundReceiver, boundContextArguments);
+                }
+                return new DescriptorKMutableProperty1(container, name, signature, boundReceiver, boundContextArguments);
+            });
         }
-        return new DescriptorKMutableProperty1(container, p.getName(), signature, p.getBoundReceiver());
+        return new DescriptorKMutableProperty1(container, name, signature, boundReceiver, boundContextArguments);
     }
 
     @Override
     public KProperty2 property2(PropertyReference2 p) {
-        return new DescriptorKProperty2(getOwner(p), p.getName(), p.getSignature());
+        KDeclarationContainerImpl container = getOwner(p);
+        String name = p.getName();
+        String signature = p.getSignature();
+        Object boundReceiver = p.getBoundReceiver();
+        if (!SystemPropertiesKt.getUseK1Implementation()) {
+            return new LazyKProperty2(name, () -> {
+                if (container instanceof KPackageImpl) {
+                    KmProperty kmProperty = container.findPropertyMetadata(name, signature);
+                    return new KotlinKProperty2(container, signature, boundReceiver, kmProperty, KCallableOverriddenStorage.EMPTY);
+                }
+                else if (container instanceof KClassImpl && !((KClassImpl<?>) container).isComplicatedBuiltinSubclass()) {
+                    return findProperty((KClassImpl<?>) container, name, signature, boundReceiver, Collections.emptyList());
+                }
+                return new DescriptorKProperty2(container, name, signature);
+            });
+        }
+        return new DescriptorKProperty2(container, name, signature);
     }
 
     @Override
     public KMutableProperty2 mutableProperty2(MutablePropertyReference2 p) {
-        return new DescriptorKMutableProperty2(getOwner(p), p.getName(), p.getSignature());
+        KDeclarationContainerImpl container = getOwner(p);
+        String name = p.getName();
+        String signature = p.getSignature();
+        Object boundReceiver = p.getBoundReceiver();
+        if (!SystemPropertiesKt.getUseK1Implementation()) {
+            return new LazyKMutableProperty2(name, () -> {
+                if (container instanceof KPackageImpl) {
+                    KmProperty kmProperty = container.findPropertyMetadata(name, signature);
+                    return new KotlinKMutableProperty2(container, signature, boundReceiver, kmProperty, KCallableOverriddenStorage.EMPTY);
+                }
+                else if (container instanceof KClassImpl && !((KClassImpl<?>) container).isComplicatedBuiltinSubclass()) {
+                    return findProperty((KClassImpl<?>) container, name, signature, boundReceiver, Collections.emptyList());
+                }
+                return new DescriptorKMutableProperty2(container, name, signature);
+            });
+        }
+        return new DescriptorKMutableProperty2(container, name, signature);
     }
 
     private static KDeclarationContainerImpl getOwner(CallableReference reference) {
         KDeclarationContainer owner = reference.getOwner();
         return owner instanceof KDeclarationContainerImpl ? ((KDeclarationContainerImpl) owner) : EmptyContainerForLocal.INSTANCE;
+    }
+
+    private static List<?> getBoundContextArguments(CallableReference reference) {
+        Object[] contextArguments = reference.getBoundContextArguments();
+        return contextArguments == null ? Collections.emptyList() : Arrays.asList(contextArguments);
+    }
+
+    private static boolean isJavaClass(KDeclarationContainerImpl container) {
+        return container.getJClass().getAnnotation(Metadata.class) == null &&
+               !ConvertFromJavaKt.isMappedBuiltin((KClass<?>) container);
+    }
+
+    private static ReflectKProperty<?> findProperty(KClassImpl<?> container, String name, String signature, Object boundReceiver, List<?> boundContextArguments) {
+        ReflectKProperty<?> result = (ReflectKProperty<?>) CollectionsKt.firstOrNull(
+                container.getData().getValue().getMembersByName(name),
+                it -> it instanceof ReflectKProperty<?> && ((ReflectKProperty<?>) it).getSignature().equals(signature)
+        );
+        if (result == null) {
+            throw new KotlinReflectionInternalError(
+                    "Property '" + name + "' (JVM signature: " + signature + ") not resolved in " + container
+            );
+        }
+        return (ReflectKProperty<?>) ReflectKCallableKt.bind(result, boundReceiver, boundContextArguments);
     }
 
     // typeOf
@@ -182,35 +296,30 @@ public class ReflectionFactoryImpl extends ReflectionFactory {
         if (klass instanceof ClassBasedDeclarationContainer) {
             return CachesKt.getOrCreateKType(((ClassBasedDeclarationContainer) klass).getJClass(), arguments, isMarkedNullable);
         }
-        return KClassifiers.createType(klass, arguments, isMarkedNullable, Collections.<Annotation>emptyList());
+        return KClassifiers.createTypeImpl(klass, arguments, isMarkedNullable, Collections.<Annotation>emptyList(), null, null);
     }
 
     @Override
     public KTypeParameter typeParameter(Object container, String name, KVariance variance, boolean isReified) {
-        List<KTypeParameter> typeParameters;
-        if (container instanceof KClass) {
-            typeParameters = ((KClass<?>) container).getTypeParameters();
+        if (container instanceof KClass || container instanceof KCallable) {
+            return new LazyTypeParameterReference(container, name, variance, isReified);
         }
-        else if (container instanceof KCallable) {
-            typeParameters = ((KCallable<?>) container).getTypeParameters();
-        }
-        else {
-            throw new IllegalArgumentException("Type parameter container must be a class or a callable: " + container);
-        }
-        for (KTypeParameter typeParameter : typeParameters) {
-            if (typeParameter.getName().equals(name)) return typeParameter;
-        }
-        throw new IllegalArgumentException("Type parameter " + name + " is not found in container: " + container);
+        throw new IllegalArgumentException("Type parameter container must be a class or a callable: " + container);
     }
 
     @Override
     public void setUpperBounds(KTypeParameter typeParameter, List<KType> bounds) {
-        // Do nothing. KTypeParameterImpl implementation will load upper bounds from the metadata.
+        if (typeParameter instanceof LazyTypeParameterReference) {
+            ((LazyTypeParameterReference) typeParameter).setUpperBounds(bounds);
+        } else {
+            // Do nothing. KTypeParameterImpl implementation will load upper bounds from the metadata.
+        }
     }
 
     // @Override // JPS
     public KType platformType(KType lowerBound, KType upperBound) {
-        return TypeOfImplKt.createPlatformKType(lowerBound, upperBound);
+        // TODO: KT-78951 typeOf creates a non-raw type for raw types from Java
+        return TypeOfImplKt.createPlatformKType(lowerBound, upperBound, false, null);
     }
 
     // @Override // JPS
@@ -228,5 +337,6 @@ public class ReflectionFactoryImpl extends ReflectionFactory {
     public static void clearCaches() {
         CachesKt.clearCaches();
         ModuleByClassLoaderKt.clearModuleByClassLoaderCache();
+        BuiltinsKt.clearBuiltinClassCaches();
     }
 }

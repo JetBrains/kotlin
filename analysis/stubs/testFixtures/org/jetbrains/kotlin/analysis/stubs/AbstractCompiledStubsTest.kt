@@ -5,69 +5,45 @@
 
 package org.jetbrains.kotlin.analysis.stubs
 
-import com.intellij.openapi.Disposable
+import org.jetbrains.kotlin.analysis.decompiler.psi.checkDecompiledText
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirBinaryTestConfigurator
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtLibraryBinaryDecompiledTestModuleFactory
+import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModuleFactory
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
-import org.jetbrains.kotlin.config.ApiVersion
-import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.platform.TargetPlatform
-import org.jetbrains.kotlin.platform.jvm.JvmPlatform
-import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
-import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives
+import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.test.services.TestServices
 
 /**
  * This test is supposed to validate the compiled stubs output.
  *
  * It takes a compiled file as a binary data and creates stubs for it.
  *
- * @see org.jetbrains.kotlin.analysis.decompiler.psi.AbstractDecompiledTextTest
+ * The decompiled text is dumped and validated by the very same run, see [checkDecompiledText].
  */
 abstract class AbstractCompiledStubsTest(defaultTargetPlatform: TargetPlatform) : AbstractStubsTest() {
     override val outputFileExtension: String get() = "compiled.stubs.txt"
     override val configurator: AnalysisApiTestConfigurator = CompiledStubsTestConfigurator(defaultTargetPlatform)
     override val stubsTestEngine: StubsTestEngine get() = CompiledStubsTestEngine
 
+    /**
+     * [checkDecompiledText] is embedded into the same class to avoid overhead on reading and decompiling the very same
+     * binaries once again. It needs nothing the stubs run has not prepared already, so it is performed right after the stubs.
+     *
+     * The order matters for readability of failures: the decompiled text is rendered from the compiled stub tree
+     * ([org.jetbrains.kotlin.analysis.decompiler.psi.file.KtDecompiledFile]), so a stub mismatch is the cause and the text mismatch is
+     * its consequence.
+     */
+    override fun doTestByMainModuleAndOptionalMainFile(mainFile: KtFile?, mainModule: KtTestModule, testServices: TestServices) {
+        super.doTestByMainModuleAndOptionalMainFile(mainFile, mainModule, testServices)
+        checkDecompiledText(mainModule.ktFiles, testServices)
+    }
+
     internal open class CompiledStubsTestConfigurator(
         override val defaultTargetPlatform: TargetPlatform,
     ) : AnalysisApiFirBinaryTestConfigurator() {
         override val testModuleFactory: KtTestModuleFactory
             get() = KtLibraryBinaryDecompiledTestModuleFactory
-
-        override val testPrefixes: List<String>
-            get() {
-                val simplePlatform = defaultTargetPlatform.singleOrNull()
-                val variantChain = if (simplePlatform is JvmPlatform) {
-                    // JVM is golden output
-                    emptyList()
-                } else {
-                    buildList {
-                        // All supported platforms except for the JVM might be compiled as .knm files,
-                        // so their output should be the same in most cases
-                        // knm is also a default for the Common platform
-                        add("knm")
-
-                        if (simplePlatform != null) {
-                            add(simplePlatform.platformName)
-                        }
-                    }
-                }
-
-                return variantChain
-            }
-
-        override fun configureTest(builder: TestConfigurationBuilder, disposable: Disposable) {
-            super.configureTest(builder, disposable)
-
-            // Drop together with the test data as soon as 1.9 is unsupported
-            builder.forTestsMatching("*/k1/*") {
-                defaultDirectives {
-                    LanguageSettingsDirectives.LANGUAGE_VERSION with LanguageVersion.KOTLIN_1_9
-                    LanguageSettingsDirectives.API_VERSION with ApiVersion.KOTLIN_1_9
-                    +LanguageSettingsDirectives.ALLOW_DANGEROUS_LANGUAGE_VERSION_TESTING
-                }
-            }
-        }
     }
 }

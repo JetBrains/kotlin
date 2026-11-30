@@ -17,7 +17,6 @@
 package org.jetbrains.kotlin.cli.jvm.compiler
 
 import com.intellij.core.CoreJavaFileManager
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.*
@@ -25,27 +24,34 @@ import com.intellij.psi.impl.file.PsiPackageImpl
 import com.intellij.psi.search.GlobalSearchScope
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
+import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
+import org.jetbrains.kotlin.cli.jvm.index.virtualFile
 import org.jetbrains.kotlin.load.java.JavaClassFinder
 import org.jetbrains.kotlin.load.java.structure.JavaClass
+import org.jetbrains.kotlin.load.java.structure.classId
 import org.jetbrains.kotlin.load.java.structure.impl.JavaClassImpl
-import org.jetbrains.kotlin.load.java.structure.impl.source.SingleFileRootPsiPackage
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassSignatureParser
-import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryJavaClass
-import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassifierResolutionContext
-import org.jetbrains.kotlin.load.java.structure.impl.classFiles.isNotTopLevelClass
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryJavaClasses
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.VirtualFileBasedApi
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.readBinaryJavaClass
 import org.jetbrains.kotlin.load.java.structure.impl.source.JavaElementSourceFactory
+import org.jetbrains.kotlin.load.java.structure.impl.source.SingleFileRootPsiPackage
 import org.jetbrains.kotlin.load.kotlin.PackagePartProvider
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.resolve.jvm.KotlinCliJavaFileManager
+import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleFinder
 import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.util.PhaseSideType
 import org.jetbrains.kotlin.util.tryMeasureSideTime
 import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.kotlin.utils.addIfNotNull
+
+private val RELEVANT_JAVA_FILE_EXTENSIONS = JavaFileExtensions(JavaFileExtension.CLASS, JavaFileExtension.SIG, JavaFileExtension.JAVA)
 
 // TODO: do not inherit from CoreJavaFileManager to avoid accidental usage of its methods which do not use caches/indices
 // Currently, the only relevant usage of this class as CoreJavaFileManager is at CoreJavaDirectoryService.getPackage,
@@ -56,17 +62,20 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     private lateinit var singleJavaFileRootsIndex: SingleJavaFileRootsIndex
     private lateinit var packagePartProviders: List<PackagePartProvider>
 
+    lateinit var javaModuleFinder: JavaModuleFinder
+        private set
+
     /**
-     * Caches the [VirtualFile]s found in [index] for the key [FqName].
+     * Caches the files found in [index] for the key [FqName].
      *
      * The value is a [SmartList] because we might need to cache multiple virtual files for multiple classes of the same [FqName]. See
-     * [JvmDependenciesIndex.findClasses] for further details about why multiple classes may be found.
+     * [JvmDependenciesIndex.findClassFiles] for further details about why multiple classes may be found.
      *
      * [KotlinCliJavaFileManagerImpl] takes the classes from the index and filters them by a provided scope. The scope is how each module is
      * able to find its own correct version of the globally ambiguous class. But since [topLevelClassesCache] is global as well and not tied
      * to a specific module or scope, we need to cache that global view.
      */
-    private val topLevelClassesCache: MutableMap<FqName, SmartList<VirtualFile>?> = Object2ObjectOpenHashMap()
+    private val topLevelClassesCache: MutableMap<FqName, SmartList<BinaryClassFileHandle>?> = Object2ObjectOpenHashMap()
 
     private val allScope = GlobalSearchScope.allScope(myPsiManager.project)
     private var usePsiClassFilesReading = false
@@ -76,23 +85,25 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
         packagePartProviders: List<PackagePartProvider>,
         singleJavaFileRootsIndex: SingleJavaFileRootsIndex,
         usePsiClassFilesReading: Boolean,
+        javaModuleFinder: JavaModuleFinder,
         perfManager: PerformanceManager?,
     ) {
         this.index = index
         this.packagePartProviders = packagePartProviders
         this.singleJavaFileRootsIndex = singleJavaFileRootsIndex
         this.usePsiClassFilesReading = usePsiClassFilesReading
+        this.javaModuleFinder = javaModuleFinder
         this.perfManager = perfManager
     }
 
     private fun findPsiClass(classId: ClassId, searchScope: GlobalSearchScope): PsiClass? {
         return perfManager.tryMeasureSideTime(PhaseSideType.FindJavaClass) {
-            findVirtualFileForTopLevelClass(classId, searchScope)?.findPsiClassInVirtualFile(classId.relativeClassName.asString())
+            val classFile = findFileForTopLevelClass(classId, searchScope)
+            (@OptIn(VirtualFileBasedApi::class) classFile?.virtualFile)?.findPsiClassInVirtualFile(classId.relativeClassName.asString())
         }
     }
 
-    private fun findVirtualFileForTopLevelClass(classId: ClassId, searchScope: GlobalSearchScope): VirtualFile? {
-        val relativeClassName = classId.relativeClassName.asString()
+    private fun findFileForTopLevelClass(classId: ClassId, searchScope: GlobalSearchScope): BinaryClassFileHandle? {
         val outerMostClassFqName = classId.packageFqName.child(classId.relativeClassName.pathSegments().first())
         return topLevelClassesCache.getOrPut(outerMostClassFqName) {
             // Search java sources first. For build tools, it makes sense to build new files passing all the
@@ -109,57 +120,51 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
             //
             // Otherwise B.kt will not see the newly added field in A.
             val outerMostClassId = ClassId.topLevel(outerMostClassFqName)
-            singleJavaFileRootsIndex.findJavaSourceClass(outerMostClassId)?.let { SmartList(it) }
+            singleJavaFileRootsIndex.findJavaSourceClassFile(outerMostClassId)?.let { SmartList(it) }
                 ?: SmartList(
-                    index.findClasses(outerMostClassId) { dir, type ->
-                        findVirtualFileGivenPackage(dir, relativeClassName, type)
-                    }
+                    index.findClassFiles(outerMostClassId, RELEVANT_JAVA_FILE_EXTENSIONS)
                 ).takeIf { it.isNotEmpty() }
-        }?.firstOrNull { it in searchScope }
+        }?.firstOrNull { (@OptIn(VirtualFileBasedApi::class) it.virtualFile) in searchScope }
     }
 
-    private val binaryCache: MutableMap<ClassId, JavaClass?> = Object2ObjectOpenHashMap()
+    private val binaryCache = BinaryJavaClasses()
     private val signatureParsingComponent = BinaryClassSignatureParser()
 
     fun findClass(classId: ClassId, searchScope: GlobalSearchScope) = findClass(JavaClassFinder.Request(classId), searchScope)
 
+    /** [findClass] over the whole classpath, for classpath setup, which selects nothing by scope. */
+    fun findClassOnClasspath(classId: ClassId): JavaClass? = findClass(JavaClassFinder.Request(classId), allScope)
+
     override fun findClass(request: JavaClassFinder.Request, searchScope: GlobalSearchScope): JavaClass? {
-        val (classId, classFileContentFromRequest, outerClassFromRequest) = request
-        val virtualFile = findVirtualFileForTopLevelClass(classId, searchScope) ?: return null
+        (val classId, val classFileContentFromRequest = previouslyFoundClassFileContent, val outerClassFromRequest = outerClass) = request
+        val classFile = findFileForTopLevelClass(classId, searchScope) ?: return null
+        val virtualFile = @OptIn(VirtualFileBasedApi::class) classFile.virtualFile
 
         if (!usePsiClassFilesReading && (virtualFile.extension == "class" || virtualFile.extension == "sig")) {
             // We return all class files' names in the directory in knownClassNamesInPackage method, so one may request an inner class
-            return binaryCache.getOrPut(classId) {
-                // Note that currently we implicitly suppose that searchScope for binary classes is constant and we do not use it
-                // as a key in cache
-                // This is a true assumption by now since there are two search scopes in compiler: one for sources and another one for binary
-                // When it become wrong because we introduce the modules into CLI, it's worth to consider
-                // having different KotlinCliJavaFileManagerImpl's for different modules
-
-                classId.outerClassId?.let { outerClassId ->
-                    val outerClass = outerClassFromRequest ?: findClass(outerClassId, searchScope)
-
-                    return@getOrPut if (outerClass is BinaryJavaClass)
-                        outerClass.findInnerClass(classId.shortClassName, classFileContentFromRequest)
-                    else
-                        outerClass?.findInnerClass(classId.shortClassName)
-                }
-
-                // Here, we assume the class is top-level
-                val classContent = classFileContentFromRequest ?: virtualFile.contentsToByteArray()
-                if (virtualFile.nameWithoutExtension.contains("$") && isNotTopLevelClass(classContent)) return@getOrPut null
-
-                val resolver = ClassifierResolutionContext { findClass(it, allScope) }
-
-                BinaryJavaClass(
-                    virtualFile, classId.asSingleFqName(), resolver, signatureParsingComponent,
-                    outerClass = null, classContent = classContent
-                )
-            }
+            // Note that currently we implicitly suppose that searchScope for binary classes is constant and we do not use it
+            // as a key in cache
+            // This is a true assumption by now since there are two search scopes in compiler: one for sources and another one for binary
+            // When it become wrong because we introduce the modules into CLI, it's worth to consider
+            // having different KotlinCliJavaFileManagerImpl's for different modules
+            // Cross-references from bytecode signatures resolve against `allScope`.
+            return readBinaryJavaClass(
+                classId = classId,
+                topLevelClassFile = classFile,
+                classFileContent = classFileContentFromRequest,
+                outerClassFromRequest = outerClassFromRequest,
+                binaryCache = binaryCache,
+                signatureParser = signatureParsingComponent,
+                findOuterClass = { outerClassId -> findClass(outerClassId, searchScope) },
+                resolveCrossReference = { findClass(it, allScope) },
+            )
         }
 
         return virtualFile.findPsiClassInVirtualFile(classId.relativeClassName.asString())
             ?.let { createJavaClassByPsiClass(it) }
+            // The file is matched by location, so its `package` statement may name another class id: `foo.A` in
+            // `<root>/A.java`. See the `javaSrcWrongPackage` CLI test, KT-11474.
+            ?.takeIf { it.classId == classId }
     }
 
     private fun createJavaClassByPsiClass(psiClass: PsiClass): JavaClassImpl {
@@ -210,21 +215,18 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
                 // Search java sources first. For build tools, it makes sense to build new files passing all the
                 // class files for the previous build on the class path.
                 result.addIfNotNull(
-                    singleJavaFileRootsIndex.findJavaSourceClass(classId)
+                    (@OptIn(VirtualFileBasedApi::class) singleJavaFileRootsIndex.findJavaSourceClass(classId))
                         ?.takeIf { it in scope }
                         ?.findPsiClassInVirtualFile(relativeClassName)
                 )
 
-                index.traverseDirectoriesInPackage(classId.packageFqName) { dir, rootType ->
-                    val psiClass =
-                        findVirtualFileGivenPackage(dir, relativeClassName, rootType)
-                            ?.takeIf { it in scope }
+                val topLevelClassId = if (classId.isNestedClass) classId.outermostClassId else classId
+                index.findClassFiles(topLevelClassId, RELEVANT_JAVA_FILE_EXTENSIONS).forEach { classFile ->
+                    result.addIfNotNull(
+                        (@OptIn(VirtualFileBasedApi::class) classFile.virtualFile)
+                            .takeIf { it in scope }
                             ?.findPsiClassInVirtualFile(relativeClassName)
-                    if (psiClass != null) {
-                        result.add(psiClass)
-                    }
-                    // traverse all
-                    true
+                    )
                 }
 
                 if (result.isNotEmpty()) {
@@ -236,19 +238,15 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
         }
 
     override fun findPackage(packageName: String): PsiPackage? {
-        var found = false
         val packageFqName = packageName.toSafeFqName() ?: return null
-        index.traverseDirectoriesInPackage(packageFqName) { _, _ ->
-            found = true
-            //abort on first found
-            false
-        }
+        var found = index.hasPackage(packageFqName)
         if (!found) {
             found = packagePartProviders.any { it.findPackageParts(packageName).isNotEmpty() }
         }
         if (!found && singleJavaFileRootsIndex.hasPackage(packageFqName)) {
             val packageInfoClassId = ClassId(packageFqName, SingleJavaFileRootsIndex.PACKAGE_INFO_CLASS_NAME)
-            val packageInfoVirtualFile = singleJavaFileRootsIndex.findJavaSourceClass(packageInfoClassId)
+            val packageInfoVirtualFile =
+                @OptIn(VirtualFileBasedApi::class) singleJavaFileRootsIndex.findJavaSourceClass(packageInfoClassId)
             val packageInfoPsiFile = packageInfoVirtualFile?.let { myPsiManager.findFile(it) } as? PsiJavaFile
             val annotationsList = packageInfoPsiFile?.packageStatement?.annotationList
             return SingleFileRootPsiPackage(myPsiManager, packageName, annotationsList)
@@ -263,27 +261,6 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
         }
     }
 
-    private fun findVirtualFileGivenPackage(
-        packageDir: VirtualFile,
-        classNameWithInnerClasses: String,
-        rootType: JavaRoot.RootType
-    ): VirtualFile? {
-        val topLevelClassName = classNameWithInnerClasses.substringBefore('.')
-
-        val vFile = when (rootType) {
-            JavaRoot.RootType.BINARY -> packageDir.findChild("$topLevelClassName.class")
-            JavaRoot.RootType.BINARY_SIG -> packageDir.findChild("$topLevelClassName.sig")
-            JavaRoot.RootType.SOURCE -> packageDir.findChild("$topLevelClassName.java")
-        } ?: return null
-
-        if (!vFile.isValid) {
-            LOG.error("Invalid child of valid parent: ${vFile.path}; ${packageDir.isValid} path=${packageDir.path}")
-            return null
-        }
-
-        return vFile
-    }
-
     private fun VirtualFile.findPsiClassInVirtualFile(classNameWithInnerClasses: String): PsiClass? {
         val file = myPsiManager.findFile(this) as? PsiClassOwner ?: return null
         return findClassInPsiFile(classNameWithInnerClasses, file)
@@ -291,15 +268,10 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
 
     override fun knownClassNamesInPackage(packageFqName: FqName): Set<String> {
         val result = ObjectOpenHashSet<String>()
-        index.traverseDirectoriesInPackage(packageFqName, continueSearch = { dir, _ ->
-            for (child in dir.children) {
-                if (child.extension == "class" || child.extension == "java" || child.extension == "sig") {
-                    result.add(child.nameWithoutExtension)
-                }
-            }
-
+        index.traverseFilesInPackage(packageFqName, RELEVANT_JAVA_FILE_EXTENSIONS) { file ->
+            result.add(file.nameWithoutExtension)
             true
-        })
+        }
 
         for (classId in singleJavaFileRootsIndex.findJavaSourceClasses(packageFqName)) {
             assert(!classId.isNestedClass) { "ClassId of a single .java source class should not be nested: $classId" }
@@ -310,15 +282,17 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     }
 
     override fun findModules(moduleName: String, scope: GlobalSearchScope): Collection<PsiJavaModule> {
-        // TODO
-        return emptySet()
+        // Module import declarations (`import module M;` in Java sources, JEP 511) are resolved by the platform via
+        // `JavaPsiFacade.findModules`, which delegates here.
+        val moduleInfoFile = javaModuleFinder.findModule(moduleName)?.moduleInfoFile ?: return emptySet()
+        if (moduleInfoFile !in scope) return emptySet()
+        val moduleDeclaration = (myPsiManager.findFile(moduleInfoFile) as? PsiJavaFile)?.moduleDeclaration ?: return emptySet()
+        return listOf(moduleDeclaration)
     }
 
     override fun getNonTrivialPackagePrefixes(): Collection<String> = emptyList()
 
     companion object {
-        private val LOG = Logger.getInstance(KotlinCliJavaFileManagerImpl::class.java)
-
         private fun findClassInPsiFile(classNameWithInnerClassesDotSeparated: String, file: PsiClassOwner): PsiClass? {
             for (topLevelClass in file.classes) {
                 val candidate = findClassByTopLevelClass(classNameWithInnerClassesDotSeparated, topLevelClass)

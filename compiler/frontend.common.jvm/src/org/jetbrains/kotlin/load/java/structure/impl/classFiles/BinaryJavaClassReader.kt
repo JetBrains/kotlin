@@ -1,0 +1,73 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.load.java.structure.impl.classFiles
+
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
+import org.jetbrains.kotlin.load.java.structure.JavaClass
+import org.jetbrains.kotlin.name.ClassId
+
+/**
+ * Loads the [BinaryJavaClass] for [classId] from a `.class`/`.sig` file, caching it in [binaryCache];
+ * a nested [classId] is loaded through its outer class.
+ *
+ * [resolveCrossReference] must cover the whole classpath, to resolve the references recorded in the bytecode:
+ * they are bound to the classpath the class was compiled against, which is wider than the search scope the
+ * class is requested from.
+ * Uses a fresh [ClassifierResolutionContext] per top-level class.
+ */
+fun readBinaryJavaClass(
+    classId: ClassId,
+    topLevelClassFile: BinaryClassFileHandle,
+    classFileContent: ByteArray?,
+    outerClassFromRequest: JavaClass?,
+    binaryCache: BinaryJavaClasses,
+    signatureParser: BinaryClassSignatureParser,
+    findOuterClass: (ClassId) -> JavaClass?,
+    resolveCrossReference: (ClassId) -> JavaClass?,
+): JavaClass? = binaryCache.getOrPut(topLevelClassFile, classId) {
+    val outerClassId = classId.outerClassId
+    if (outerClassId != null) {
+        val outerClass = outerClassFromRequest ?: findOuterClass(outerClassId)
+        return@getOrPut if (outerClass is BinaryJavaClass) {
+            outerClass.findInnerClass(classId.shortClassName, classFileContent)
+        } else {
+            outerClass?.findInnerClass(classId.shortClassName)
+        }
+    }
+
+    val classContent = classFileContent ?: topLevelClassFile.readBytes()
+    // A '$' in the file name may come from a nested class instead of a top-level class named with '$':
+    // such a class has no top-level id and is only reachable through its outer class.
+    if (topLevelClassFile.nameWithoutExtension.contains("$") && isNotTopLevelClass(classContent)) {
+        return@getOrPut null
+    }
+
+    val resolver = ClassifierResolutionContext(resolveCrossReference)
+
+    BinaryJavaClass(
+        topLevelClassFile,
+        classId.asSingleFqName(),
+        resolver,
+        signatureParser,
+        outerClass = null,
+        classContent = classContent,
+    )
+}
+
+/**
+ * The classes read from binary class files, indexed by the class file they were read from *and* by the
+ * [ClassId] inside it: a class file declares its top-level class together with every class nested in it,
+ * and the same [ClassId] may be declared by several classpath roots.
+ *
+ * Valid only as long as the index which produced the class file handles: it does not check the files for changes.
+ */
+class BinaryJavaClasses {
+    private val classesByFile: MutableMap<BinaryClassFileHandle, MutableMap<ClassId, JavaClass?>> = Object2ObjectOpenHashMap()
+
+    // A `null` is not remembered, so a class which was not found is looked for again on the next request.
+    internal fun getOrPut(classFile: BinaryClassFileHandle, classId: ClassId, read: () -> JavaClass?): JavaClass? =
+        classesByFile.getOrPut(classFile) { Object2ObjectOpenHashMap(2) }.getOrPut(classId, read)
+}

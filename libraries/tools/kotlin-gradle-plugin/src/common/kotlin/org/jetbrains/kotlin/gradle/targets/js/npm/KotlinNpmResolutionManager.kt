@@ -15,15 +15,17 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.Internal
-import org.gradle.internal.service.ServiceRegistry
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin.Companion.kotlinNpmResolutionManager
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolved.KotlinRootNpmResolution
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolver.KotlinCompilationNpmResolver
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolver.KotlinProjectNpmResolver
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolver.KotlinRootNpmResolver
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.withType
 import org.jetbrains.kotlin.gradle.utils.SingleActionPerProject
 
+@ObsoleteNpmDependencyModel
 internal interface UsesKotlinNpmResolutionManager : Task {
     @get:Internal
     val npmResolutionManager: Property<KotlinNpmResolutionManager>
@@ -54,6 +56,7 @@ internal interface UsesKotlinNpmResolutionManager : Task {
  * It provides [KotlinRootNpmResolution] into [KotlinNpmResolutionManager]
  * and since then it stores all information about resolution process in execution phase.
  */
+@ObsoleteNpmDependencyModel
 abstract class KotlinNpmResolutionManager : BuildService<KotlinNpmResolutionManager.Parameters> {
 
     interface Parameters : BuildServiceParameters {
@@ -95,7 +98,6 @@ abstract class KotlinNpmResolutionManager : BuildService<KotlinNpmResolutionMana
 
     internal fun installIfNeeded(
         args: List<String> = emptyList(),
-        services: ServiceRegistry,
         logger: Logger,
         nodeJsEnvironment: NodeJsEnvironment,
         packageManagerEnvironment: PackageManagerEnvironment,
@@ -111,7 +113,6 @@ abstract class KotlinNpmResolutionManager : BuildService<KotlinNpmResolutionMana
 
             return try {
                 nodeJsEnvironment.packageManager.resolveRootProject(
-                    services,
                     logger,
                     nodeJsEnvironment,
                     packageManagerEnvironment,
@@ -162,6 +163,7 @@ abstract class KotlinNpmResolutionManager : BuildService<KotlinNpmResolutionMana
         }
     }
 
+    @ObsoleteNpmDependencyModel
     companion object {
         private val serviceClass = KotlinNpmResolutionManager::class.java
         private val serviceName = serviceClass.name

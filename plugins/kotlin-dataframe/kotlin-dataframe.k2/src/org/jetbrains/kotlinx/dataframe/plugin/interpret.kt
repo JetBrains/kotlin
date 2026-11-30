@@ -7,6 +7,7 @@ package org.jetbrains.kotlinx.dataframe.plugin
 
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionHolder
+import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.toClassLikeSymbol
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.declaredProperties
@@ -14,7 +15,6 @@ import org.jetbrains.kotlin.fir.declarations.findArgumentByName
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.getAnnotationWithResolvedArgumentsByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
-import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.impl.FirResolvedArgumentList
 import org.jetbrains.kotlin.fir.references.*
@@ -23,11 +23,13 @@ import org.jetbrains.kotlin.fir.resolve.fqName
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
+import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.scopes.collectAllProperties
 import org.jetbrains.kotlin.fir.scopes.getProperties
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.symbols.lazyDeclarationResolver
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -35,8 +37,11 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlinx.dataframe.annotations.HasSchema
 import org.jetbrains.kotlinx.dataframe.columns.ColumnPath
-import org.jetbrains.kotlinx.dataframe.plugin.extensions.KotlinTypeFacade
+import org.jetbrains.kotlinx.dataframe.plugin.extensions.CallShapeData
 import org.jetbrains.kotlinx.dataframe.plugin.extensions.ColumnType
+import org.jetbrains.kotlinx.dataframe.plugin.extensions.KotlinTypeFacade
+import org.jetbrains.kotlinx.dataframe.plugin.extensions.approximateIntersections
+import org.jetbrains.kotlinx.dataframe.plugin.extensions.callShapeData
 import org.jetbrains.kotlinx.dataframe.plugin.impl.*
 import org.jetbrains.kotlinx.dataframe.plugin.impl.api.ColumnsResolver
 import org.jetbrains.kotlinx.dataframe.plugin.impl.api.GroupBy
@@ -53,7 +58,7 @@ fun <T> KotlinTypeFacade.interpret(
 ): Interpreter.Success<T>? {
     val refinedArguments: RefinedArguments = functionCall.collectArgumentExpressions()
 
-    val defaultArguments = processor.expectedArguments.filter { it.defaultValue is Present }.map { it.name }.toSet() + THIS_CALL
+    val defaultArguments = processor.expectedArguments().filter { it.defaultValue is Present }.map { it.name }.toSet() + THIS_CALL
     val actualValueArguments = refinedArguments.associateBy { it.name.identifier }.toSortedMap()
     val conflictingKeys = additionalArguments.keys intersect actualValueArguments.keys
     if (conflictingKeys.isNotEmpty()) {
@@ -62,7 +67,7 @@ fun <T> KotlinTypeFacade.interpret(
         }
         return null
     }
-    val expectedArgsMap = processor.expectedArguments
+    val expectedArgsMap = processor.expectedArguments()
         .associateBy { it.name }.toSortedMap().minus(additionalArguments.keys)
 
     val typeArguments = buildMap {
@@ -72,9 +77,8 @@ fun <T> KotlinTypeFacade.interpret(
             val value: Any = if (lens == Interpreter.Id) {
                 firTypeProjection.toConeTypeProjection()
             } else {
-                val type = firTypeProjection.toConeTypeProjection().type ?: session.builtinTypes.nullableAnyType.coneType
-                if (type is ConeIntersectionType) return@forEachIndexed
-                ColumnType(type)
+                val type = firTypeProjection.toConeTypeProjection().type ?: StandardTypes.NullableAny
+                ColumnType(type.approximateIntersections())
             }
             put(key, Interpreter.Success(value))
         }
@@ -100,8 +104,8 @@ fun <T> KotlinTypeFacade.interpret(
 
     val arguments = mutableMapOf<String, Interpreter.Success<Any?>>()
     arguments += additionalArguments
-    arguments += typeArguments
     arguments[THIS_CALL] = Interpreter.Success(functionCall)
+    arguments += typeArguments
     val interpretationResults = refinedArguments.refinedArguments.mapNotNull {
         val name = it.name.identifier
         val expectedArgument = expectedArgsMap[name] ?: error("$processor $name")
@@ -164,8 +168,21 @@ fun <T> KotlinTypeFacade.interpret(
                 }
                 // ok for ReducedGroupBy too
                 val resolvedType = it.expression.resolvedType.fullyExpandedType()
-                val keys = pluginDataFrameSchema(resolvedType.typeArguments[0])
-                val groups = pluginDataFrameSchema(resolvedType.typeArguments[1])
+
+                fun schemaArg(i: Int): PluginDataFrameSchema =
+                    resolvedType.typeArguments.getOrNull(i)
+                        ?.pluginDataFrameSchema()
+                        ?: PluginDataFrameSchema.EMPTY
+
+                val [keys, groups] = when (resolvedType.classId) {
+                    Names.GROUP_BY_CLASS_ID, Names.REDUCED_GROUP_BY_CLASS_ID ->
+                        schemaArg(0) to schemaArg(1)
+
+                    Names.GROUPED_CLASS_ID -> PluginDataFrameSchema.EMPTY to schemaArg(0)
+
+                    else -> PluginDataFrameSchema.EMPTY to PluginDataFrameSchema.EMPTY
+                }
+
                 Interpreter.Success(GroupBy(keys, groups))
             }
 
@@ -235,8 +252,11 @@ private fun KotlinTypeFacade.extractValue(
     is FirPropertyAccessExpression -> {
         (expression.calleeReference as? FirResolvedNamedReference)?.let {
             val symbol = it.resolvedSymbol
-            val firPropertySymbol = symbol as? FirPropertySymbol
-            val literalInitializer = firPropertySymbol?.resolvedInitializer
+            val firPropertySymbol = symbol as? FirLocalPropertySymbol
+            // TODO(KT-91732) fix contract violation
+            val literalInitializer = session.lazyDeclarationResolver.disableLazyResolveContractChecksInside {
+                firPropertySymbol?.resolvedInitializer
+            }
 
             if (symbol is FirEnumEntrySymbol) {
                 Interpreter.Success(
@@ -249,7 +269,8 @@ private fun KotlinTypeFacade.extractValue(
             } else if (literalInitializer != null) {
                 extractValue(literalInitializer, reporter)
             } else {
-                Interpreter.Success(columnWithPathApproximations(expression))
+                val columnPath = columnWithPathApproximations(expression)
+                columnPath?.let { Interpreter.Success(it) }
             }
         }
     }
@@ -307,32 +328,27 @@ interface InterpretationErrorReporter {
 }
 
 context(sessionHolder: SessionHolder)
-fun pluginDataFrameSchema(schemaTypeArg: ConeTypeProjection): PluginDataFrameSchema {
-    val schema = if (schemaTypeArg.isStarProjection) {
-        PluginDataFrameSchema.EMPTY
-    } else {
-        val coneClassLikeType = schemaTypeArg.type as? ConeClassLikeType ?: return PluginDataFrameSchema.EMPTY
-        pluginDataFrameSchema(coneClassLikeType)
-    }
-    return schema
+fun ConeTypeProjection.pluginDataFrameSchema(): PluginDataFrameSchema = when (val t = type) {
+    is ConeClassLikeType -> t.pluginDataFrameSchema()
+    else -> PluginDataFrameSchema.EMPTY
 }
 
 context(sessionHolder: SessionHolder)
-fun pluginDataFrameSchema(coneClassLikeType: ConeClassLikeType): PluginDataFrameSchema {
-    val symbol = coneClassLikeType.toSymbol() as? FirRegularClassSymbol ?: return PluginDataFrameSchema.EMPTY
-    val anyType = sessionHolder.session.builtinTypes.anyType.coneType
-    val declarationSymbols = if (symbol.isLocal && symbol.resolvedSuperTypes.firstOrNull() != anyType) {
-        val rootSchemaSymbol = symbol.resolvedSuperTypes.first().toSymbol() as? FirRegularClassSymbol
-        rootSchemaSymbol?.declaredMemberScope(sessionHolder.session, FirResolvePhase.DECLARATIONS)
+fun ConeClassLikeType.pluginDataFrameSchema(): PluginDataFrameSchema {
+    val symbol = toRegularClassSymbol() ?: return PluginDataFrameSchema.EMPTY
+    val callShapeData = symbol.callShapeData
+    val declarationSymbols = if (callShapeData is CallShapeData.RefinedType) {
+        val rootSchemaSymbol = callShapeData.schemaSymbol
+        rootSchemaSymbol.declaredMemberScope(sessionHolder.session, FirResolvePhase.DECLARATIONS)
     } else {
         symbol.unsubstitutedScope(sessionHolder.session, ScopeSession(), false, FirResolvePhase.DECLARATIONS)
     }.let { scope ->
-        val names = scope?.getCallableNames() ?: emptySet()
-        names.flatMap { scope?.getProperties(it) ?: emptyList() }
+        val names = scope.getCallableNames()
+        names.flatMap { scope.getProperties(it) }
     }
 
     val mapping = symbol.typeParameterSymbols
-        .mapIndexed { i, symbol -> symbol to coneClassLikeType.typeArguments[i] }
+        .mapIndexed { i, symbol -> symbol to typeArguments[i] }
         .toMap()
 
     val propertySymbols = declarationSymbols
@@ -363,33 +379,31 @@ private fun List<FirPropertySymbol>.sortPropertiesByOrderAnnotation(): List<FirP
 }
 
 context(session: FirSession)
-private fun KotlinTypeFacade.columnWithPathApproximations(propertyAccess: FirPropertyAccessExpression): ColumnsResolver {
+private fun KotlinTypeFacade.columnWithPathApproximations(propertyAccess: FirPropertyAccessExpression): ColumnsResolver? {
     return propertyAccess.resolvedType.let {
         val column = when (it.classId) {
             Names.DATA_COLUMN_CLASS_ID -> {
                 val type = when (val arg = it.typeArguments.single()) {
-                    is ConeStarProjection -> session.builtinTypes.nullableAnyType.coneType
-                    else -> arg as ConeClassLikeType
+                    is ConeStarProjection -> StandardTypes.NullableAny
+                    is ConeKotlinTypeProjection -> arg.type
                 }
                 simpleColumnOf(propertyAccess.columnName(), type)
             }
             Names.COLUM_GROUP_CLASS_ID -> {
                 val arg = it.typeArguments.single()
                 val name = propertyAccess.columnName()
-                SimpleColumnGroup(name, pluginDataFrameSchema(arg).columns())
+                SimpleColumnGroup(name, arg.pluginDataFrameSchema().columns())
             }
-            else -> return object : ColumnsResolver {
-                override fun resolve(df: PluginDataFrameSchema): List<ColumnWithPathApproximation> {
-                    return emptyList()
-                }
-            }
+            else -> null
         }
-        ResolvedDataColumn(
-            ColumnWithPathApproximation(
-                path = ColumnPath(path(propertyAccess)),
-                column
+        column?.let { column ->
+            ResolvedDataColumn(
+                ColumnWithPathApproximation(
+                    path = ColumnPath(path(propertyAccess)),
+                    column
+                )
             )
-        )
+        }
     }
 }
 
@@ -455,7 +469,7 @@ private fun isDataRow(it: FirPropertySymbol) =
 
 context(sessionHolder: SessionHolder)
 private fun shouldBeConvertedToFrameColumn(it: FirPropertySymbol) =
-    isDataFrame(it) ||
+    isDataFrame(it) && !it.resolvedReturnType.isMarkedNullable ||
             (it.resolvedReturnType.classId == Names.LIST &&
                     it.resolvedReturnType.typeArguments[0].type?.toRegularClassSymbol()
                         ?.hasAnnotation(Names.DATA_SCHEMA_CLASS_ID, sessionHolder.session) == true)
@@ -510,7 +524,7 @@ internal fun FirFunctionCall.collectArgumentExpressions(): RefinedArguments {
         refinedArgument += RefinedArgument(parameterName, it)
     }
 
-    (argumentList as FirResolvedArgumentList).mapping.forEach { (expression, parameter) ->
+    (argumentList as FirResolvedArgumentList).mapping.forEach { [expression, parameter] ->
         refinedArgument += RefinedArgument(parameter.name, expression)
     }
     return RefinedArguments(refinedArgument)
@@ -519,7 +533,7 @@ internal fun FirFunctionCall.collectArgumentExpressions(): RefinedArguments {
 context(sessionHolder: SessionHolder)
 internal fun ConeKotlinType.findSchemaArgument(isTest: Boolean): ObjectWithSchema? {
     return toSymbol()?.let {
-        val (typeRef: ConeKotlinType, symbol) = if (it is FirTypeAliasSymbol) {
+        val [typeRef: ConeKotlinType, symbol] = if (it is FirTypeAliasSymbol) {
             it.resolvedExpandedTypeRef.coneType to it.resolvedExpandedTypeRef.toClassLikeSymbol(sessionHolder.session)!!
         } else {
             this to it
@@ -546,7 +560,6 @@ context(sessionHolder: SessionHolder)
 internal fun ObjectWithSchema.getSchema(): PluginDataFrameSchema {
     val arg = schemaArg
     val schemaTypeArg = (annotatedType as ConeClassLikeType).typeArguments[arg]
-    val schema = pluginDataFrameSchema(schemaTypeArg)
+    val schema = schemaTypeArg.pluginDataFrameSchema()
     return schema
 }
-

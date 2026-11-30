@@ -1,26 +1,21 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
-import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.fir.findPsi
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.isExternalDeclaration
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirPrimaryConstructorSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirSecondaryConstructorSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirTypeAliasedConstructorMemberPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createOwnerPointer
 import org.jetbrains.kotlin.analysis.api.fir.visibilityByModifiers
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
-import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
-import org.jetbrains.kotlin.analysis.api.symbols.typeParameters
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.FirCallableSignature
 import org.jetbrains.kotlin.descriptors.Visibilities
@@ -47,7 +42,7 @@ internal class KaFirConstructorSymbol private constructor(
 ) : KaConstructorSymbol(), KaFirKtBasedSymbol<KtConstructor<*>, FirConstructorSymbol> {
     constructor(declaration: KtConstructor<*>, session: KaFirSession) : this(
         backingPsi = declaration,
-        lazyFirSymbol = lazyFirSymbol(declaration, session),
+        lazyFirSymbol = lazyFirSymbol(declaration, analysisSession = session),
         analysisSession = session,
     )
 
@@ -57,17 +52,15 @@ internal class KaFirConstructorSymbol private constructor(
         analysisSession = session,
     )
 
-    override val psi: PsiElement? get() = withValidityAssertion { backingPsi ?: findPsi() }
-
-    override val returnType: KaType get() = withValidityAssertion { firSymbol.returnType(builder) }
+    override val returnType: KaType get() = entryPointImplementation { firSymbol.returnType() }
 
     override val valueParameters: List<KaValueParameterSymbol>
-        get() = withValidityAssertion {
-            createKaValueParameters() ?: firSymbol.createKtValueParameters(builder)
+        get() = entryPointImplementation {
+            createKaValueParameters() ?: firSymbol.createKtValueParameters()
         }
 
     override val hasStableParameterNames: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi != null) {
                 true
             } else {
@@ -75,39 +68,41 @@ internal class KaFirConstructorSymbol private constructor(
             }
         }
 
-    override val compilerVisibility: Visibility
-        get() = withValidityAssertion {
-            val backingPsi = backingPsi
-            if (backingPsi != null) {
-                val visibility = backingPsi.visibilityByModifiers ?: backingPsi.ifNoStatusCompilerPluginPresent {
-                    val owner = backingPsi.getContainingClassOrObject()
-                    when {
-                        owner is KtObjectDeclaration || owner is KtEnumEntry || owner.hasModifier(ENUM_KEYWORD) -> Visibilities.Private
-                        owner.hasModifier(SEALED_KEYWORD) -> Visibilities.Protected
-                        else -> Visibilities.Public
-                    }
-                }
+    override val visibility: KaSymbolVisibility
+        get() = entryPointImplementation { computeCompilerVisibility().asKaSymbolVisibility }
 
-                visibility?.let { return it }
+    private fun computeCompilerVisibility(): Visibility {
+        val backingPsi = backingPsi
+        if (backingPsi != null) {
+            val visibility = backingPsi.visibilityByModifiers ?: backingPsi.ifNoStatusCompilerPluginPresent {
+                val owner = backingPsi.getContainingClassOrObject()
+                when {
+                    owner is KtObjectDeclaration || owner is KtEnumEntry || owner.hasModifier(ENUM_KEYWORD) -> Visibilities.Private
+                    owner.hasModifier(SEALED_KEYWORD) -> Visibilities.Protected
+                    else -> Visibilities.Public
+                }
             }
 
-            firSymbol.visibility
+            visibility?.let { return it }
         }
 
+        return firSymbol.visibility
+    }
+
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             psiOrSymbolAnnotationList()
         }
 
     override val containingClassId: ClassId?
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi?.getContainingClassOrObject()?.getClassId()
                 ?: firSymbol.typeAliasConstructorInfo?.typeAliasSymbol?.takeUnless { it.isLocal }?.classId
                 ?: firSymbol.getContainingClassSymbol()?.takeUnless { it.isLocal }?.classId
         }
 
     override val isPrimary: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             if (backingPsi != null) {
                 backingPsi is KtPrimaryConstructor
             } else {
@@ -116,41 +111,39 @@ internal class KaFirConstructorSymbol private constructor(
         }
 
     override val isActual: Boolean
-        get() = withValidityAssertion { backingPsi?.isActualDeclaration() ?: firSymbol.isActual }
+        get() = entryPointImplementation { backingPsi?.isActualDeclaration() ?: firSymbol.isActual }
 
     override val isExpect: Boolean
-        get() = withValidityAssertion { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
+        get() = entryPointImplementation { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
 
     override val isExternal: Boolean
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             // a constructor is external if its containing class is external (it can't be external by itself)
             backingPsi?.containingClassOrObject?.isExternalDeclaration ?: firSymbol.isEffectivelyExternal(analysisSession.firSession)
         }
 
     override val typeParameters: List<KaTypeParameterSymbol>
-        get() = withValidityAssertion {
-            with(analysisSession) {
-                backingPsi?.getContainingClassOrObject()?.symbol?.typeParameters ?: firSymbol.createKtTypeParameters(builder)
-            }
+        get() = entryPointImplementation {
+            backingPsi?.getContainingClassOrObject()?.symbol?.typeParameters ?: firSymbol.createKtTypeParameters()
         }
 
-    override fun createPointer(): KaSymbolPointer<KaConstructorSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaConstructorSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaConstructorSymbol>()?.let { return it }
 
         when {
             firSymbol.isTypeAliasedConstructor -> KaFirTypeAliasedConstructorMemberPointer(
-                ownerPointer = analysisSession.createOwnerPointer(this),
+                ownerPointer = createOwnerPointer(),
                 signature = FirCallableSignature.createSignature(firSymbol),
                 originalSymbol = this,
             )
 
             firSymbol.isPrimary -> KaFirPrimaryConstructorSymbolPointer(
-                ownerPointer = analysisSession.createOwnerPointer(this),
+                ownerPointer = createOwnerPointer(),
                 originalSymbol = this,
             )
 
             else -> KaFirSecondaryConstructorSymbolPointer(
-                ownerPointer = analysisSession.createOwnerPointer(this),
+                ownerPointer = createOwnerPointer(),
                 signature = FirCallableSignature.createSignature(firSymbol),
                 originalSymbol = this,
             )

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 interface Base {
@@ -45,13 +45,13 @@ class DerivedFromAnnotatedWithOverride : BaseWithAnnotation {
 fun usage() {
     Derived().foo()
     Derived().a
-    DerivedWithOverride().foo()
-    DerivedWithOverride().a
+    DerivedWithOverride().<!RETURN_VALUE_NOT_USED!>foo<!>()
+    DerivedWithOverride().<!RETURN_VALUE_NOT_USED!>a<!>
     DerivedWithOverride().baz()
-    DerivedFromAnnotated().foo()
-    DerivedFromAnnotated().a
-    DerivedFromAnnotatedWithOverride().foo()
-    DerivedFromAnnotatedWithOverride().a
+    DerivedFromAnnotated().<!RETURN_VALUE_NOT_USED!>foo<!>()
+    DerivedFromAnnotated().<!RETURN_VALUE_NOT_USED!>a<!>
+    DerivedFromAnnotatedWithOverride().<!RETURN_VALUE_NOT_USED!>foo<!>()
+    DerivedFromAnnotatedWithOverride().<!RETURN_VALUE_NOT_USED!>a<!>
     DerivedFromAnnotatedWithOverride().baz()
 }
 

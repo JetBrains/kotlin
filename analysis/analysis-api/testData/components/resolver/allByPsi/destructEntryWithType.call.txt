@@ -131,7 +131,24 @@ KtDestructuringDeclaration(148,249): 'val (left: @Anno(0 + constant) List<@Anno(
   null
 
 KtDestructuringDeclarationEntry(153,234): 'left: @Anno(0 + constant) List<@Anno(1 + constant) List<@Anno(2 + constant) Int>>'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = left: @Anno(0 + constant) List<@Anno(1 + constant) List<@Anno(2 + constant) Int>>
+        isSafeNavigation = false
+        type = util.MyPair
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.collections.List<kotlin.collections.List<kotlin.Int>>
+        symbol = util/MyPair.component1(<dispatch receiver>: util.MyPair): kotlin.collections.List<kotlin.collections.List<kotlin.Int>>
+        valueParameters = []
+        contextParameters = []
+        callableId = util/MyPair.component1
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtTypeReference(159,234): '@Anno(0 + constant) List<@Anno(1 + constant) List<@Anno(2 + constant) Int>>'
   null
@@ -140,7 +157,7 @@ KtDeclarationModifierList(159,178): '@Anno(0 + constant)'
   null
 
 KtAnnotationEntry(159,178): '@Anno(0 + constant)'
-  KaCallResolutionError:
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaAnnotationCall:
         contextArgumentMapping = {}
@@ -173,10 +190,10 @@ KtAnnotationEntry(159,178): '@Anno(0 + constant)'
             callableId = null)
         }
     ]
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '0 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtConstructorCalleeExpression(160,164): 'Anno'
-  KaErrorCallInfo:
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaAnnotationCall:
         contextArgumentMapping = {}
@@ -209,7 +226,7 @@ KtConstructorCalleeExpression(160,164): 'Anno'
             callableId = null)
         }
     ]
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '0 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtTypeReference(160,164): 'Anno'
   null
@@ -218,9 +235,40 @@ KtUserType(160,164): 'Anno'
   null
 
 KtNameReferenceExpression(160,164): 'Anno'
-  KaErrorCallInfo:
-    candidateCalls = []
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+  KaSimpleCallResolutionError:
+    candidateCalls = [
+      KaAnnotationCall:
+        contextArgumentMapping = {}
+        contextArguments = []
+        dispatchReceiver = null
+        extensionReceiver = null
+        signature = KaFunctionSignature:
+          receiverType = null
+          returnType = util.Anno
+          symbol = <constructor>(str: kotlin.String): util.Anno
+          valueParameters = [
+            KaVariableSignature:
+              name = str
+              receiverType = null
+              returnType = kotlin.String
+              symbol = str: kotlin.String
+              contextParameters = []
+              callableId = null
+          ]
+          contextParameters = []
+          callableId = null
+        typeArgumentsMapping = {}
+        valueArgumentMapping = {
+          0 + constant -> (KaVariableSignature:
+            name = str
+            receiverType = null
+            returnType = kotlin.String
+            symbol = str: kotlin.String
+            contextParameters = []
+            callableId = null)
+        }
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '0 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtValueArgumentList(164,178): '(0 + constant)'
   null
@@ -229,7 +277,7 @@ KtValueArgument(165,177): '0 + constant'
   null
 
 KtBinaryExpression(165,177): '0 + constant'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -268,7 +316,7 @@ KtConstantExpression(165,166): '0'
   null
 
 KtOperationReferenceExpression(167,168): '+'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -304,7 +352,7 @@ KtOperationReferenceExpression(167,168): '+'
       }
 
 KtNameReferenceExpression(169,177): 'constant'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -339,7 +387,7 @@ KtDeclarationModifierList(184,203): '@Anno(1 + constant)'
   null
 
 KtAnnotationEntry(184,203): '@Anno(1 + constant)'
-  KaCallResolutionError:
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaAnnotationCall:
         contextArgumentMapping = {}
@@ -372,10 +420,10 @@ KtAnnotationEntry(184,203): '@Anno(1 + constant)'
             callableId = null)
         }
     ]
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '1 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtConstructorCalleeExpression(185,189): 'Anno'
-  KaErrorCallInfo:
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaAnnotationCall:
         contextArgumentMapping = {}
@@ -408,7 +456,7 @@ KtConstructorCalleeExpression(185,189): 'Anno'
             callableId = null)
         }
     ]
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '1 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtTypeReference(185,189): 'Anno'
   null
@@ -417,9 +465,40 @@ KtUserType(185,189): 'Anno'
   null
 
 KtNameReferenceExpression(185,189): 'Anno'
-  KaErrorCallInfo:
-    candidateCalls = []
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+  KaSimpleCallResolutionError:
+    candidateCalls = [
+      KaAnnotationCall:
+        contextArgumentMapping = {}
+        contextArguments = []
+        dispatchReceiver = null
+        extensionReceiver = null
+        signature = KaFunctionSignature:
+          receiverType = null
+          returnType = util.Anno
+          symbol = <constructor>(str: kotlin.String): util.Anno
+          valueParameters = [
+            KaVariableSignature:
+              name = str
+              receiverType = null
+              returnType = kotlin.String
+              symbol = str: kotlin.String
+              contextParameters = []
+              callableId = null
+          ]
+          contextParameters = []
+          callableId = null
+        typeArgumentsMapping = {}
+        valueArgumentMapping = {
+          1 + constant -> (KaVariableSignature:
+            name = str
+            receiverType = null
+            returnType = kotlin.String
+            symbol = str: kotlin.String
+            contextParameters = []
+            callableId = null)
+        }
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '1 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtValueArgumentList(189,203): '(1 + constant)'
   null
@@ -428,7 +507,7 @@ KtValueArgument(190,202): '1 + constant'
   null
 
 KtBinaryExpression(190,202): '1 + constant'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -467,7 +546,7 @@ KtConstantExpression(190,191): '1'
   null
 
 KtOperationReferenceExpression(192,193): '+'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -503,7 +582,7 @@ KtOperationReferenceExpression(192,193): '+'
       }
 
 KtNameReferenceExpression(194,202): 'constant'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -538,7 +617,7 @@ KtDeclarationModifierList(209,228): '@Anno(2 + constant)'
   null
 
 KtAnnotationEntry(209,228): '@Anno(2 + constant)'
-  KaCallResolutionError:
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaAnnotationCall:
         contextArgumentMapping = {}
@@ -571,10 +650,10 @@ KtAnnotationEntry(209,228): '@Anno(2 + constant)'
             callableId = null)
         }
     ]
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '2 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtConstructorCalleeExpression(210,214): 'Anno'
-  KaErrorCallInfo:
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaAnnotationCall:
         contextArgumentMapping = {}
@@ -607,7 +686,7 @@ KtConstructorCalleeExpression(210,214): 'Anno'
             callableId = null)
         }
     ]
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '2 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtTypeReference(210,214): 'Anno'
   null
@@ -616,9 +695,40 @@ KtUserType(210,214): 'Anno'
   null
 
 KtNameReferenceExpression(210,214): 'Anno'
-  KaErrorCallInfo:
-    candidateCalls = []
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+  KaSimpleCallResolutionError:
+    candidateCalls = [
+      KaAnnotationCall:
+        contextArgumentMapping = {}
+        contextArguments = []
+        dispatchReceiver = null
+        extensionReceiver = null
+        signature = KaFunctionSignature:
+          receiverType = null
+          returnType = util.Anno
+          symbol = <constructor>(str: kotlin.String): util.Anno
+          valueParameters = [
+            KaVariableSignature:
+              name = str
+              receiverType = null
+              returnType = kotlin.String
+              symbol = str: kotlin.String
+              contextParameters = []
+              callableId = null
+          ]
+          contextParameters = []
+          callableId = null
+        typeArgumentsMapping = {}
+        valueArgumentMapping = {
+          2 + constant -> (KaVariableSignature:
+            name = str
+            receiverType = null
+            returnType = kotlin.String
+            symbol = str: kotlin.String
+            contextParameters = []
+            callableId = null)
+        }
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '2 + constant' of type 'Int' does not conform to value parameter 'str' of type 'String'.>
 
 KtValueArgumentList(214,228): '(2 + constant)'
   null
@@ -627,7 +737,7 @@ KtValueArgument(215,227): '2 + constant'
   null
 
 KtBinaryExpression(215,227): '2 + constant'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -666,7 +776,7 @@ KtConstantExpression(215,216): '2'
   null
 
 KtOperationReferenceExpression(217,218): '+'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -702,7 +812,7 @@ KtOperationReferenceExpression(217,218): '+'
       }
 
 KtNameReferenceExpression(219,227): 'constant'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -725,10 +835,27 @@ KtNameReferenceExpression(229,232): 'Int'
   null
 
 KtDestructuringDeclarationEntry(236,241): 'right'
-  null
+  KaSimpleCallResolutionSuccess:
+    call = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = right
+        isSafeNavigation = false
+        type = util.MyPair
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.Int
+        symbol = util/MyPair.component2(<dispatch receiver>: util.MyPair): kotlin.Int
+        valueParameters = []
+        contextParameters = []
+        callableId = util/MyPair.component2
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
 
 KtNameReferenceExpression(245,249): 'pair'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null

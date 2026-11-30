@@ -5,10 +5,7 @@
 
 package org.jetbrains.kotlin.cli.common.arguments
 
-import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants.ES_2015
-import org.jetbrains.kotlin.cli.common.arguments.K2JsArgumentConstants.MODULE_ES
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.config.AnalysisFlag
 import org.jetbrains.kotlin.config.AnalysisFlags.allowFullyQualifiedNameInKClass
 import org.jetbrains.kotlin.config.LanguageFeature
@@ -17,34 +14,50 @@ import org.jetbrains.kotlin.config.LanguageVersion
 class K2JSCompilerArgumentsConfigurator : CommonKlibBasedCompilerArgumentsConfigurator() {
     override fun configureAnalysisFlags(
         arguments: CommonCompilerArguments,
-        collector: MessageCollector,
+        reporter: Reporter,
         languageVersion: LanguageVersion,
     ): MutableMap<AnalysisFlag<*>, Any> = with(arguments) {
         require(this is K2JSCompilerArguments)
-        if (irPerFile && (moduleKind != MODULE_ES && target != ES_2015)) {
-            collector.report(
-                CompilerMessageSeverity.ERROR,
-                "Per-file compilation can't be used with any `moduleKind` except `es` (ECMAScript Modules)"
+        val enabledGranularityFlags = listOfNotNull(
+            "irPerFile".takeIf { irPerFile },
+            "irPerClass".takeIf { irPerClass },
+            "irPerModule".takeIf { irPerModule },
+        )
+        if (enabledGranularityFlags.size > 1) {
+            reporter.report(
+                CliDiagnostics.WEB_ARGUMENT_WARNING,
+                "Multiple JS output granularity flags are enabled (${enabledGranularityFlags.joinToString(", ")}); " +
+                        "only the first one in the order irPerFile, irPerClass, irPerModule takes effect"
             )
         }
 
-        super.configureAnalysisFlags(arguments, collector, languageVersion).apply {
+        super.configureAnalysisFlags(arguments, reporter, languageVersion).apply {
+            @Suppress("DEPRECATION")
             putAnalysisFlag(allowFullyQualifiedNameInKClass, wasm && wasmKClassFqn) //Only enabled WASM BE supports this flag
         }
     }
 
     override fun configureLanguageFeatures(
         arguments: CommonCompilerArguments,
-        collector: MessageCollector,
+        reporter: Reporter,
+        languageVersion: LanguageVersion,
     ): MutableMap<LanguageFeature, LanguageFeature.State> = with(arguments) {
         require(this is K2JSCompilerArguments)
-        val result = super.configureLanguageFeatures(arguments, collector)
+        val result = super.configureLanguageFeatures(arguments, reporter, languageVersion)
         result.configureJsLanguageFeatures(this)
-        // TODO: Should be removed (see KT-80182)
-        result[LanguageFeature.AllowAnyAsAnActualTypeForExpectInterface] = LanguageFeature.State.ENABLED
+        if (stdlibCompilation) {
+            result[LanguageFeature.AllowAnyAsAnActualTypeForExpectInterface] = LanguageFeature.State.ENABLED
+        }
+        @Suppress("DEPRECATION")
         if (wasm) {
             result[LanguageFeature.JsAllowImplementingFunctionInterface] = LanguageFeature.State.ENABLED
         }
         return result
+    }
+
+    override fun isSecondStage(arguments: CommonCompilerArguments): Boolean = with(arguments) {
+        require(this is K2JSCompilerArguments)
+
+        return includes != null
     }
 }

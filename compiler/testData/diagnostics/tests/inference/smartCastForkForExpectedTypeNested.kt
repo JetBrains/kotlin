@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// SKIP_TXT
+// RUN_PIPELINE_TILL: CODEGEN
 
 interface Slice<V>
 
@@ -17,7 +16,7 @@ fun <X> foo(s: Slice<X>): X? {
     }
 
     if (s === SL0) {
-        return <!TYPE_MISMATCH, TYPE_MISMATCH!>id(bar(<!DEBUG_INFO_SMARTCAST!>s<!>))<!>
+        return id(bar(s))
     }
 
     if (s === SL1 || s === SL2) {

@@ -2,7 +2,6 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("U30_0times_get")
 public fun U30_0times_get(): kotlin.native.internal.NativePtr {
@@ -102,4 +101,3 @@ public fun U31_UD83EDD37(): kotlin.native.internal.NativePtr {
     val _result = `1`.`🤷`()
     return _result.objcPtr()
 }
-

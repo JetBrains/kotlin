@@ -1,13 +1,16 @@
 // CHECK_TYPESCRIPT_DECLARATIONS
 // RUN_PLAIN_BOX_FUNCTION
 // SKIP_NODE_JS
-// LANGUAGE: +JsStaticInInterface +JsAllowExportingSuspendFunctions +JsExportInterfacesInImplementableWay
+// LANGUAGE: +JsStaticInInterface +JsExportInterfacesInImplementableWay
+// OPT_IN: kotlin.js.ExperimentalJsNoRuntime
 // INFER_MAIN_MODULE
 // WITH_STDLIB
 // MODULE: JS_TESTS
 // FILE: implementable-interfaces.kt
 
 package foo
+
+import kotlin.js.JsNoRuntime
 
 @JsExport
 fun interface FunIFace {
@@ -24,17 +27,17 @@ interface ExportedParent {
     @set:JsName("setGetterAndSetterWithJsName")
     var getterAndSetterWithJsName: String
 
-    fun withDefaultImplementation() = "KOTLIN IMPLEMENTATION: ${anotherParentMethod[0]}"
+    fun withDefaultImplementation() = "KOTLIN IMPLEMENTATION: ${anotherParentMethod()[0]}"
     fun anotherDefaultImplementation() = "FROM ExportedParent"
 
     var propertyWithDefaultSetter: String
-        get() = "KOTLIN IMPLEMENTATION ${anotherParentMethod[0]}"
+        get() = "KOTLIN IMPLEMENTATION ${anotherParentMethod()[0]}"
         set(value) {}
 
     @get:JsName("getDefaultGetterAndSetterWithJsName")
     @set:JsName("setDefaultGetterAndSetterWithJsName")
     var defaultGetterAndSetterWithJsName: String
-        get() = "KOTLIN IMPLEMENTATION ${anotherParentMethod[0]}"
+        get() = "KOTLIN IMPLEMENTATION ${anotherParentMethod()[0]}"
         set(value) {}
 }
 
@@ -57,14 +60,27 @@ interface IFoo<T : Comparable<T>> : ExportedParent {
 
     val propertyWithDefaultGetter: String
         get() = "KOTLIN IMPLEMENTATION ${propertyWithDefaultSetter}"
-}
 
+    fun getT(): T
+
+    @get:JsName("getTWithDefaultImpl")
+    @set:JsName("setTWithDefaultImpl")
+    var tWithDefaultImpl: T
+        get() = getT()
+        set(value) {}
+}
 
 @JsExport
 fun makeFunInterfaceWithSam(): FunIFace = FunIFace { x -> "SAM ${x}" }
 
 @JsExport
+fun makeNoRuntimeFunInterfaceWithSam(): NoRuntimeFunIface = NoRuntimeFunIface { arrayOf("SAM from Kotlin") }
+
+@JsExport
 fun callFunInterface(f: FunIFace, x: String): String = f.apply(x)
+
+@JsExport
+fun callNoRuntimeFunInterface(f: NoRuntimeFunIface): Array<String> = f.run()
 
 @JsExport
 fun callingExportedParentMethod(foo: IFoo<*>): String =
@@ -85,6 +101,25 @@ suspend fun justCallParentAsyncMethod(foo: IFoo<*>): String =
 @JsExport
 suspend fun justCallSuspendWithDefaultImplementation(foo: IFoo<*>): String =
     foo.suspendWithDefaultImplementation()
+
+@JsExport
+suspend fun callTypeScriptDefaultSuspend(value: TypeScriptDefaultSuspend): String =
+    value.suspendDefault()
+
+@JsExport
+interface TypeScriptDefaultSuspend {
+    fun marker(): String
+    suspend fun suspendDefault(): String = "DEFAULT ${marker()}"
+}
+
+@JsExport
+suspend fun callTsAbstractSuspend(value: TsSuspendDispatch): String =
+    value.abstractSuspend()
+
+@JsExport
+interface TsSuspendDispatch {
+    suspend fun abstractSuspend(): String
+}
 
 @JsExport
 fun callingWithDefaultsWithoutParameter(foo: IFoo<*>): String =
@@ -150,4 +185,200 @@ class KotlinFooImpl : IFoo<String> {
 
      override fun delegatingToSuperDefaultImplementation(): String =
          super.delegatingToSuperDefaultImplementation()
+
+    override fun getT(): String = "KOTLIN IMPLEMENTATION"
 }
+
+@JsExport
+@JsNoRuntime
+interface NoRuntimeIface {
+    val a: String
+}
+
+@JsExport
+@JsNoRuntime
+fun interface NoRuntimeFunIface {
+    fun run(): Array<String>
+}
+
+@JsExport
+@JsNoRuntime
+interface ChildOfNoRuntime : NoRuntimeIface {
+    fun child(): String
+}
+
+@JsExport
+@JsNoRuntime
+interface Listener {
+    val id: String
+    fun onStart(): String
+}
+
+@JsExport
+fun beginWork(listener: Listener): String =
+    "${listener.id}:${listener.onStart()}"
+
+// Implementation of @JsNoRuntime interfaces should be possible and must not introduce any brand properties
+@JsExport
+class KotlinNoRuntimeImpl(override val a: String) : NoRuntimeIface
+
+@JsExport
+class KotlinChildNoRuntimeImpl(override val a: String) : ChildOfNoRuntime {
+    override fun child(): String = "child-$a"
+}
+
+// "Sandwich" hierarchy: JsNoRuntime -> normal -> JsNoRuntime
+@JsExport
+@JsNoRuntime
+interface NoRuntimeBase {
+    fun base(): String
+}
+
+@JsExport
+interface MidNormal : NoRuntimeBase {
+    fun mid(): String
+}
+
+@JsExport
+interface WithSuspendOnly {
+    suspend fun mid(): String
+}
+
+
+@JsExport
+interface WithSuspendOnlyButIgnored {
+    @JsExport.Ignore
+    open suspend fun mid(): String
+}
+
+@JsExport
+interface ImplementableChildOfSuspendOnlyButIgnored : WithSuspendOnlyButIgnored {
+    override suspend fun mid(): String
+    suspend fun another(): Int
+}
+
+@JsExport
+interface NotImplementableChildOfSuspendOnlyButIgnored : WithSuspendOnlyButIgnored {
+    override suspend fun mid(): String
+    @JsExport.Ignore
+    suspend fun another(): Int
+}
+
+@JsExport
+@JsNoRuntime
+interface NoRuntimeLeaf : MidNormal {
+    fun leaf(): String
+}
+
+@JsExport
+@JsNoRuntime
+interface ShouldBeNotImplementableWithIgnoredProperty {
+    fun leaf(): String
+
+    @JsExport.Ignore
+    val ignored: Boolean
+}
+
+@JsExport
+@JsNoRuntime
+interface ShouldBeNotImplementableWithIgnoredFun {
+    fun leaf(): String
+
+    @JsExport.Ignore
+    fun ignoredFun(): String
+}
+
+@JsExport
+@JsNoRuntime
+interface ShouldBeNotImplementableWithIgnoredSuspend {
+    fun leaf(): String
+
+    @JsExport.Ignore
+    suspend fun ignoredSuspend(): String
+}
+
+@JsExport
+interface SuperOfSealed1 {
+    fun sos1()
+}
+
+@JsExport
+interface SuperOfSealed2 {
+    fun sos2()
+}
+
+@JsExport
+sealed interface Sealed : SuperOfSealed1, SuperOfSealed2 {
+    val value: String
+
+    data class A(override val value: String): Sealed {
+        override fun sos1() {}
+        override fun sos2() {}
+    }
+
+    interface B: Sealed, FunIFace
+}
+
+@JsExport
+interface InterfaceInheritingFromSealed : Sealed.B {
+    val value2: String
+}
+
+@JsExport
+class ClassInheritingFromSealed : Sealed.B {
+    override val value: String
+        get() = "ClassInheritingFromSealed"
+
+    override fun sos1() {}
+    override fun sos2() {}
+
+    override fun apply(x: String): String = x
+}
+
+@JsExport
+sealed interface SealedNonExportedImplementor {
+    val value: String
+}
+
+@JsExport
+data class SealedNonExportedImplementorA(override val value: String): SealedNonExportedImplementor
+
+@JsExport.Ignore
+interface SealedNonExportedImplementorB: SealedNonExportedImplementor
+
+@JsExport
+@JsNoRuntime
+sealed interface SealedNoRuntime {
+    val value: String
+}
+
+@JsExport
+data class SealedNoRuntimeA(override val value: String): SealedNoRuntime
+
+@JsExport
+interface SealedNoRuntimeB: SealedNoRuntime
+
+@JsExport
+interface InterfaceInheritingFromSealedNoRuntime : SealedNoRuntimeB {
+    val value2: String
+}
+
+@JsExport
+class ClassInheritingFromSealedNoRuntime : SealedNoRuntimeB {
+    override val value: String
+        get() = "ClassInheritingFromSealedNoRuntime"
+}
+
+@JsExport
+@JsNoRuntime
+sealed interface SealedNoRuntimeWithNonExportedImplementor {
+    val value: String
+}
+
+@JsExport
+data class SealedNoRuntimeWithNonExportedImplementorA(override val value: String): SealedNoRuntimeWithNonExportedImplementor
+
+@JsExport.Ignore
+interface SealedNoRuntimeWithNonExportedImplementorB: SealedNoRuntimeWithNonExportedImplementor
+
+

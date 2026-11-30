@@ -1,4 +1,3 @@
-// LANGUAGE: +VariableDeclarationInWhenSubject
 
 fun foo(): Any = 1
 

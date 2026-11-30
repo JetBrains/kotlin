@@ -14,9 +14,8 @@ repositories {
 kotlin {
     jvmToolchain(8)
     jvm {
-        withJava()
     }
-    js(IR) {
+    js {
         binaries.executable()
         browser {
         }

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-60447
 
 fun test() {
@@ -9,7 +9,7 @@ fun test() {
             fun targetTypeMemberFunction() {}
         }
         setTypeVariableProducerFunction { TargetType() }
-        setTypeVariableConsumerFunction { it.<!DEBUG_INFO_ELEMENT_WITH_ERROR_TYPE, DEBUG_INFO_UNRESOLVED_WITH_TARGET, UNRESOLVED_REFERENCE!>consumeConcreteType<!>(ConcreteType()) }
+        setTypeVariableConsumerFunction { it.consumeConcreteType(ConcreteType()) }
     }
     // local class equality check — turns unexpected compile-time behavior into red code
     // considered to be non-user-reproducible code for the purposes of these tests

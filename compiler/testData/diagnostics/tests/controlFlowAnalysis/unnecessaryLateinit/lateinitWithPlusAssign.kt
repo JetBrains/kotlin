@@ -1,5 +1,4 @@
-// FIR_IDENTICAL
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 class Foo {
     lateinit var bar: String
 

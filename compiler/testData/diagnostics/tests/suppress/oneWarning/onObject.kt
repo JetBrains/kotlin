@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 @Suppress("REDUNDANT_NULLABLE")
 object C {
     fun foo(): String?? = null <!USELESS_CAST!>as Nothing??<!>

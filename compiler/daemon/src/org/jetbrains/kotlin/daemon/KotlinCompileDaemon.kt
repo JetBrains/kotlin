@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.environment.setIdeaIoUseFallback
 import org.jetbrains.kotlin.cli.js.K2JSCompiler
+import org.jetbrains.kotlin.cli.js.KotlinWasmCompiler
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
 import org.jetbrains.kotlin.cli.jvm.compiler.setupIdeaStandaloneExecution
 import org.jetbrains.kotlin.cli.metadata.KotlinMetadataCompiler
@@ -21,7 +22,9 @@ import java.lang.management.ManagementFactory
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.jar.Manifest
-import java.util.logging.*
+import java.util.logging.Level
+import java.util.logging.LogManager
+import java.util.logging.Logger
 import kotlin.concurrent.schedule
 import kotlin.system.exitProcess
 
@@ -46,24 +49,6 @@ class LogStream(name: String) : OutputStream() {
 }
 
 abstract class KotlinCompileDaemonBase {
-    init {
-        val logTime: String = SimpleDateFormat("yyyy-MM-dd.HH-mm-ss-SSS").format(Date())
-        val (logPath: String, fileIsGiven: Boolean) =
-            CompilerSystemProperties.COMPILE_DAEMON_LOG_PATH_PROPERTY.value?.trimQuotes()?.let { Pair(it, File(it).isFile) } ?: Pair("%t", false)
-        val cfg: String =
-            "handlers = java.util.logging.FileHandler\n" +
-                    "java.util.logging.FileHandler.level     = ALL\n" +
-                    "java.util.logging.FileHandler.formatter = java.util.logging.SimpleFormatter\n" +
-                    "java.util.logging.FileHandler.encoding  = UTF-8\n" +
-                    "java.util.logging.FileHandler.limit     = ${if (fileIsGiven) 0 else (1 shl 20)}\n" + // if file is provided - disabled, else - 1Mb
-                    "java.util.logging.FileHandler.count     = ${if (fileIsGiven) 1 else 3}\n" +
-                    "java.util.logging.FileHandler.append    = $fileIsGiven\n" +
-                    "java.util.logging.FileHandler.pattern   = ${if (fileIsGiven) logPath else (logPath + File.separator + "$COMPILE_DAEMON_DEFAULT_FILES_PREFIX.$logTime.%u%g.log")}\n" +
-                    "java.util.logging.SimpleFormatter.format = %1\$tF %1\$tT.%1\$tL [%3\$s] %4\$s: %5\$s%n\n"
-
-        LogManager.getLogManager().readConfiguration(cfg.byteInputStream())
-    }
-
     val log by lazy { Logger.getLogger("daemon") }
 
     private fun loadVersionFromResource(): String? {
@@ -81,16 +66,64 @@ abstract class KotlinCompileDaemonBase {
     protected abstract fun getCompileServiceAndPort(
         compilerSelector: CompilerSelector,
         compilerId: CompilerId,
+        javaLanguageVersion: JavaLanguageVersion,
         daemonOptions: DaemonOptions,
         daemonJVMOptions: DaemonJVMOptions,
-        timer: Timer
+        timer: Timer,
     ) : Pair<CompileServiceImplBase, Int>
 
     protected open fun runCompileService(compileService: CompileServiceImplBase) : Any? = null
 
     protected open fun awaitServerRun(serverRun: Any?) {}
 
+    private fun setupLogging(options: DaemonLogOptions) {
+        val logTime: String = SimpleDateFormat("yyyy-MM-dd.HH-mm-ss-SSS").format(Date())
+        val [logPath: String, fileIsGiven: Boolean] =
+            CompilerSystemProperties.COMPILE_DAEMON_LOG_PATH_PROPERTY.value?.trimQuotes()?.let { Pair(it, File(it).isFile) } ?: Pair(
+                options.logsPath,
+                false
+            )
+        /*
+         * The character `\` requires to be escaped to `\\` to be correctly handled on Windows.
+         * Though, it could also be just replaced with `/` since Java correctly handles both.
+         */
+        val pattern =
+            (if (fileIsGiven) logPath else (logPath + File.separator + "$COMPILE_DAEMON_DEFAULT_FILES_PREFIX.$logTime.%u%g.log")).replace(
+                "\\",
+                "/"
+            )
+        val cfg: String =
+            "handlers = java.util.logging.FileHandler\n" +
+                    "java.util.logging.FileHandler.level     = ALL\n" +
+                    "java.util.logging.FileHandler.formatter = java.util.logging.SimpleFormatter\n" +
+                    "java.util.logging.FileHandler.encoding  = UTF-8\n" +
+                    "java.util.logging.FileHandler.limit     = ${if (fileIsGiven) 0 else options.logsFileSizeLimit}\n" + // if the file path for testing is provided - disabled, else - the value configured
+                    "java.util.logging.FileHandler.count     = ${if (fileIsGiven) 1 else options.logsFileCountLimit}\n" +
+                    "java.util.logging.FileHandler.append    = $fileIsGiven\n" +
+                    "java.util.logging.FileHandler.pattern   = $pattern\n" +
+                    "java.util.logging.SimpleFormatter.format = %1\$tF %1\$tT.%1\$tL [%3\$s] %4\$s: %5\$s%n\n"
+
+        LogManager.getLogManager().readConfiguration(cfg.byteInputStream())
+    }
+
+    private fun reportUnknownArgs(unknownArgs: Iterable<String>) {
+        if (unknownArgs.any()) {
+            val helpLine = "usage: <daemon> <compilerId options> <daemon options>"
+            log.info(helpLine)
+            println(helpLine)
+            throw IllegalArgumentException("Unknown arguments: " + unknownArgs.joinToString(" "))
+        }
+    }
+
     protected fun mainImpl(args: Array<String>) {
+        val compilerId = CompilerId()
+        val daemonOptions = DaemonOptions()
+        val javaLanguageVersion = JavaLanguageVersion.parse(CompilerSystemProperties.JAVA_VERSION.value)
+        DaemonLogOptions().run {
+            val unknownArgs = args.asIterable().filterExtractProps(compilerId, daemonOptions, this, prefix = COMPILE_DAEMON_CMDLINE_OPTIONS_PREFIX)
+            setupLogging(this)
+            reportUnknownArgs(unknownArgs)
+        }
         ensureServerHostnameIsSetUp()
 
         val jvmArguments = ManagementFactory.getRuntimeMXBean().inputArguments
@@ -102,8 +135,6 @@ abstract class KotlinCompileDaemonBase {
         setIdeaIoUseFallback()
         setupIdeaStandaloneExecution()
 
-        val compilerId = CompilerId()
-        val daemonOptions = DaemonOptions()
         val initialClientInfo = InitialClientInformation(CompilerSystemProperties.COMPILE_DAEMON_INITIATOR_MARKER_FILE.value?.let { File(it) })
         runSynchronized {
             var serverRun: Any?
@@ -114,37 +145,33 @@ abstract class KotlinCompileDaemonBase {
                     inheritAdditionalProperties = true
                 )
 
-                val filteredArgs = args.asIterable().filterExtractProps(compilerId, daemonOptions, prefix = COMPILE_DAEMON_CMDLINE_OPTIONS_PREFIX)
-
-                if (filteredArgs.any()) {
-                    val helpLine = "usage: <daemon> <compilerId options> <daemon options>"
-                    log.info(helpLine)
-                    println(helpLine)
-                    throw IllegalArgumentException("Unknown arguments: " + filteredArgs.joinToString(" "))
-                }
-
                 log.info("starting daemon")
 
-                // TODO: find minimal set of permissions and restore security management
-                // note: may be not needed anymore since (hopefully) server is now loopback-only
-                //            if (System.getSecurityManager() == null)
-                //                System.setSecurityManager (RMISecurityManager())
-                //
-                //            setDaemonPermissions(daemonOptions.port)
+                // The RMI endpoints are loopback-only, and every connection to them is authenticated with the secret
+                // published in the run file, see DaemonConnectionAuth.
 
                 val compilerSelector = object : CompilerSelector {
                     private val jvm by lazy { K2JVMCompiler() }
                     private val js by lazy { K2JSCompiler() }
+                    private val wasm by lazy { KotlinWasmCompiler() }
                     private val metadata by lazy { KotlinMetadataCompiler() }
                     override fun get(targetPlatform: CompileService.TargetPlatform): CLICompiler<*> = when (targetPlatform) {
                         CompileService.TargetPlatform.JVM -> jvm
                         CompileService.TargetPlatform.JS -> js
+                        CompileService.TargetPlatform.WASM -> wasm
                         CompileService.TargetPlatform.METADATA -> metadata
                     }
                 }
                 // timer with a daemon thread, meaning it should not prevent JVM to exit normally
                 val timer = Timer(true)
-                val (compilerService, port) = getCompileServiceAndPort(compilerSelector, compilerId, daemonOptions, daemonJVMOptions, timer)
+                val [compilerService, port] = getCompileServiceAndPort(
+                    compilerSelector,
+                    compilerId,
+                    javaLanguageVersion,
+                    daemonOptions,
+                    daemonJVMOptions,
+                    timer
+                )
                 compilerService.startDaemonElections()
                 compilerService.registerInitialClient(initialClientInfo)
                 compilerService.configurePeriodicActivities()
@@ -190,22 +217,24 @@ object KotlinCompileDaemon : KotlinCompileDaemonBase() {
     override fun getCompileServiceAndPort(
         compilerSelector: CompilerSelector,
         compilerId: CompilerId,
+        javaLanguageVersion: JavaLanguageVersion,
         daemonOptions: DaemonOptions,
         daemonJVMOptions: DaemonJVMOptions,
-        timer: Timer
+        timer: Timer,
     ) = run {
-        val (registry, port) = findPortAndCreateRegistry(COMPILE_DAEMON_FIND_PORT_ATTEMPTS, COMPILE_DAEMON_PORTS_RANGE_START, COMPILE_DAEMON_PORTS_RANGE_END)
+        val [registry, port] = findPortAndCreateRegistry(COMPILE_DAEMON_FIND_PORT_ATTEMPTS, COMPILE_DAEMON_PORTS_RANGE_START, COMPILE_DAEMON_PORTS_RANGE_END)
         val compilerService = CompileServiceImpl(registry = registry,
                                                  compiler = compilerSelector,
                                                  compilerId = compilerId,
                                                  daemonOptions = daemonOptions,
                                                  daemonJVMOptions = daemonJVMOptions,
+                                                 javaLanguageVersion = javaLanguageVersion,
                                                  port = port,
                                                  timer = timer,
                                                  onShutdown = {
                                                      if (daemonOptions.forceShutdownTimeoutMilliseconds != COMPILE_DAEMON_TIMEOUT_INFINITE_MS) {
-                                                         // running a watcher thread that ensures that if the daemon is not exited normally (may be due to RMI leftovers), it's forced to exit
-                                                         timer.schedule(daemonOptions.forceShutdownTimeoutMilliseconds) {
+                                                        // running a watcher thread that ensures that if the daemon is not exited normally (may be due to RMI leftovers), it's forced to exit
+                                                         val _ = timer.schedule(daemonOptions.forceShutdownTimeoutMilliseconds) {
                                                              cancel()
                                                              log.info("force JVM shutdown")
                                                              exitProcess(0)

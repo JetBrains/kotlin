@@ -4,10 +4,15 @@
  * Version of kotlin-gradle-plugin-idea module that should be resolved for compatibility tests
  * This version can be treated as 'minimal guaranteed backwards compatible version' of the module.
  */
+plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
+}
+
 val testedVersion = "1.8.20-dev-4242"
 
-val isSnapshotTest = properties.contains("kgp-idea.snapshot_test")
-val resolvedTestedVersion = if (isSnapshotTest) properties["defaultSnapshotVersion"].toString() else testedVersion
+val isSnapshotTest = hasProperty("kgp-idea.snapshot_test")
+val resolvedTestedVersion = if (isSnapshotTest) property("defaultSnapshotVersion").toString() else testedVersion
 
 //region Download and prepare classpath for specified tested version
 
@@ -16,14 +21,11 @@ repositories {
         mavenLocal()
         mavenCentral()
     }
-
-    maven(url = "https://redirector.kotlinlang.org/maven/bootstrap")
-    maven(url = "https://redirector.kotlinlang.org/maven/kotlin-ide-plugin-dependencies")
 }
 
 val classpathDestination = layout.buildDirectory.dir("classpath")
 
-val incomingClasspath by configurations.creating {
+val incomingClasspath = configurations.create("incomingClasspath") {
     isCanBeConsumed = false
     isCanBeResolved = true
     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
@@ -41,7 +43,7 @@ dependencies {
     }
 }
 
-val syncClasspath by tasks.register<Sync>("syncClasspath") {
+val syncClasspath = tasks.register<Sync>("syncClasspath") {
     if (isSnapshotTest) dependsOnKotlinGradlePluginInstall()
 
     from(incomingClasspath)
@@ -55,7 +57,7 @@ val syncClasspath by tasks.register<Sync>("syncClasspath") {
     }
 }
 
-val outgoingClasspath by configurations.creating {
+val outgoingClasspath = configurations.create("outgoingClasspath") {
     isCanBeConsumed = true
     isCanBeResolved = false
     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))

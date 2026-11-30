@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// NI_EXPECTED_FILE
+// RUN_PIPELINE_TILL: CODEGEN
 
 val test1 = { if (true) 1 else "" }
 

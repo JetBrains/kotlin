@@ -347,6 +347,14 @@ abstract class FirVisitorVoid : FirVisitor<Unit, Nothing?>() {
         visitElement(literalExpression)
     }
 
+    final override fun visitNumericClassConversion(numericClassConversion: FirNumericClassConversion, data: Nothing?) {
+        visitNumericClassConversion(numericClassConversion)
+    }
+
+    open fun visitNumericClassConversion(numericClassConversion: FirNumericClassConversion) {
+        visitElement(numericClassConversion)
+    }
+
     final override fun visitFunctionCall(functionCall: FirFunctionCall, data: Nothing?) {
         visitFunctionCall(functionCall)
     }
@@ -563,12 +571,44 @@ abstract class FirVisitorVoid : FirVisitor<Unit, Nothing?>() {
         visitElement(declarationStatus)
     }
 
+    final override fun visitCallableDeclarationStatus(callableDeclarationStatus: FirCallableDeclarationStatus, data: Nothing?) {
+        visitCallableDeclarationStatus(callableDeclarationStatus)
+    }
+
+    open fun visitCallableDeclarationStatus(callableDeclarationStatus: FirCallableDeclarationStatus) {
+        visitElement(callableDeclarationStatus)
+    }
+
+    final override fun visitClassLikeDeclarationStatus(classLikeDeclarationStatus: FirClassLikeDeclarationStatus, data: Nothing?) {
+        visitClassLikeDeclarationStatus(classLikeDeclarationStatus)
+    }
+
+    open fun visitClassLikeDeclarationStatus(classLikeDeclarationStatus: FirClassLikeDeclarationStatus) {
+        visitElement(classLikeDeclarationStatus)
+    }
+
     final override fun visitResolvedDeclarationStatus(resolvedDeclarationStatus: FirResolvedDeclarationStatus, data: Nothing?) {
         visitResolvedDeclarationStatus(resolvedDeclarationStatus)
     }
 
     open fun visitResolvedDeclarationStatus(resolvedDeclarationStatus: FirResolvedDeclarationStatus) {
         visitElement(resolvedDeclarationStatus)
+    }
+
+    final override fun visitResolvedCallableDeclarationStatus(resolvedCallableDeclarationStatus: FirResolvedCallableDeclarationStatus, data: Nothing?) {
+        visitResolvedCallableDeclarationStatus(resolvedCallableDeclarationStatus)
+    }
+
+    open fun visitResolvedCallableDeclarationStatus(resolvedCallableDeclarationStatus: FirResolvedCallableDeclarationStatus) {
+        visitElement(resolvedCallableDeclarationStatus)
+    }
+
+    final override fun visitResolvedClassLikeDeclarationStatus(resolvedClassLikeDeclarationStatus: FirResolvedClassLikeDeclarationStatus, data: Nothing?) {
+        visitResolvedClassLikeDeclarationStatus(resolvedClassLikeDeclarationStatus)
+    }
+
+    open fun visitResolvedClassLikeDeclarationStatus(resolvedClassLikeDeclarationStatus: FirResolvedClassLikeDeclarationStatus) {
+        visitElement(resolvedClassLikeDeclarationStatus)
     }
 
     final override fun visitImplicitInvokeCall(implicitInvokeCall: FirImplicitInvokeCall, data: Nothing?) {
@@ -867,6 +907,14 @@ abstract class FirVisitorVoid : FirVisitor<Unit, Nothing?>() {
         visitElement(callableReferenceAccess)
     }
 
+    final override fun visitQualifierWithContextSensitiveAlternative(qualifierWithContextSensitiveAlternative: FirQualifierWithContextSensitiveAlternative, data: Nothing?) {
+        visitQualifierWithContextSensitiveAlternative(qualifierWithContextSensitiveAlternative)
+    }
+
+    open fun visitQualifierWithContextSensitiveAlternative(qualifierWithContextSensitiveAlternative: FirQualifierWithContextSensitiveAlternative) {
+        visitElement(qualifierWithContextSensitiveAlternative)
+    }
+
     final override fun visitPropertyAccessExpression(propertyAccessExpression: FirPropertyAccessExpression, data: Nothing?) {
         visitPropertyAccessExpression(propertyAccessExpression)
     }
@@ -915,12 +963,12 @@ abstract class FirVisitorVoid : FirVisitor<Unit, Nothing?>() {
         visitElement(varargArgumentsExpression)
     }
 
-    final override fun visitSamConversionExpression(samConversionExpression: FirSamConversionExpression, data: Nothing?) {
-        visitSamConversionExpression(samConversionExpression)
+    final override fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression, data: Nothing?) {
+        visitFunctionTypeConversionExpression(functionTypeConversionExpression)
     }
 
-    open fun visitSamConversionExpression(samConversionExpression: FirSamConversionExpression) {
-        visitElement(samConversionExpression)
+    open fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression) {
+        visitElement(functionTypeConversionExpression)
     }
 
     final override fun visitResolvedQualifier(resolvedQualifier: FirResolvedQualifier, data: Nothing?) {
@@ -1193,6 +1241,14 @@ abstract class FirVisitorVoid : FirVisitor<Unit, Nothing?>() {
 
     open fun visitIntersectionTypeRef(intersectionTypeRef: FirIntersectionTypeRef) {
         visitElement(intersectionTypeRef)
+    }
+
+    final override fun visitUnionTypeRef(unionTypeRef: FirUnionTypeRef, data: Nothing?) {
+        visitUnionTypeRef(unionTypeRef)
+    }
+
+    open fun visitUnionTypeRef(unionTypeRef: FirUnionTypeRef) {
+        visitElement(unionTypeRef)
     }
 
     final override fun visitThisReceiverExpression(thisReceiverExpression: FirThisReceiverExpression, data: Nothing?) {

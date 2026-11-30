@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -8,13 +8,13 @@ package org.jetbrains.kotlin.ir.backend.js.transformers.irToJs
 import org.jetbrains.kotlin.backend.common.serialization.checkIsFunctionInterface
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.ir.backend.js.*
+import org.jetbrains.kotlin.ir.backend.js.ic.JsExecutableProducer
 import org.jetbrains.kotlin.ir.backend.js.jsexport.ExportModelToJsStatements
-import org.jetbrains.kotlin.ir.backend.js.jsexport.ExportedDeclaration
 import org.jetbrains.kotlin.ir.backend.js.jsexport.ExportedModule
 import org.jetbrains.kotlin.ir.backend.js.lower.JsCodeOutliningLowering
 import org.jetbrains.kotlin.ir.backend.js.lower.StaticMembersLowering
+import org.jetbrains.kotlin.ir.backend.js.lower.extractedFromContainer
 import org.jetbrains.kotlin.ir.backend.js.lower.isBuiltInClass
-import org.jetbrains.kotlin.ir.backend.js.tsexport.TypeScriptFragment
 import org.jetbrains.kotlin.ir.backend.js.tsexport.joinTypeScriptFragments
 import org.jetbrains.kotlin.ir.backend.js.tsexport.toTypeScriptFragment
 import org.jetbrains.kotlin.ir.backend.js.utils.*
@@ -30,15 +30,15 @@ import org.jetbrains.kotlin.js.backend.JsToStringGenerationVisitor
 import org.jetbrains.kotlin.js.backend.NoOpSourceLocationConsumer
 import org.jetbrains.kotlin.js.backend.SourceLocationConsumer
 import org.jetbrains.kotlin.js.backend.ast.JsCompositeBlock
+import org.jetbrains.kotlin.js.backend.ast.JsLocation
 import org.jetbrains.kotlin.js.backend.ast.JsSingleLineComment
+import org.jetbrains.kotlin.js.common.makeValidES5Identifier
 import org.jetbrains.kotlin.js.common.safeModuleName
-import org.jetbrains.kotlin.js.config.JSConfigurationKeys
-import org.jetbrains.kotlin.js.config.JsGenerationGranularity
-import org.jetbrains.kotlin.js.config.ModuleKind
-import org.jetbrains.kotlin.js.config.SourceMapSourceEmbedding
+import org.jetbrains.kotlin.js.config.*
 import org.jetbrains.kotlin.js.sourceMap.SourceFilePathResolver
 import org.jetbrains.kotlin.js.sourceMap.SourceMap3Builder
 import org.jetbrains.kotlin.js.sourceMap.SourceMapBuilderConsumer
+import org.jetbrains.kotlin.js.util.NameTable
 import org.jetbrains.kotlin.js.util.TextOutputImpl
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
@@ -47,11 +47,71 @@ import java.io.File
 import java.util.*
 import org.jetbrains.kotlin.ir.backend.js.jsexport.ExportModelGenerator as JsExportModelGenerator
 import org.jetbrains.kotlin.ir.backend.js.tsexport.ExportModelGenerator as TsExportModelGenerator
+import org.jetbrains.kotlin.ir.backend.js.tsexport.ExportedDeclaration as TsExportedDeclaration
+import org.jetbrains.kotlin.ir.backend.js.jsexport.ExportedDeclaration as JsExportedDeclaration
 
 val IrModuleFragment.safeName: String
     get() = name.asString().safeModuleName
 
+/**
+ * The nearest class up the `extractedFromContainer` chain that forms its own per-class artifact.
+ * Enum entry classes and SAM implementations are not slices themselves, so the walk continues
+ * past them to their owner.
+ */
+private fun IrDeclaration.findOwningSliceClass(): IrClass? {
+    var current: IrDeclarationParent? = extractedFromContainer ?: return null
+    while (current != null) {
+        if (current is IrClass && current.isPerClassSliceRoot) return current
+        current = (current as? IrDeclaration)?.extractedFromContainer
+    }
+    return null
+}
+
+/**
+ * A class emitted into its own per-class artifact: every class declared at the file level,
+ * including nested classes and lifted companions and named objects, except implementation
+ * details. Enum entry classes, SAM implementations, and anonymous objects lifted from a class
+ * stay with their owner instead, so their statics group with the owning class's slice.
+ */
+private val IrClass.isPerClassSliceRoot: Boolean
+    get() = origin != IrDeclarationOrigin.GENERATED_SAM_IMPLEMENTATION &&
+            correspondingEnumEntry == null &&
+            (extractedFromContainer == null || localClassName == null)
+
+// A class artifact must never reuse this postfix: its name would collide with the file-level exporter artifact
+// (`<file>.export`), and duplicate artifact names are silently overwritten on write.
+private val RESERVED_CLASS_ARTIFACT_POSTFIXES = setOf(EXPORTER_FILE_POSTFIX)
+
+private fun IrClass.perClassArtifactPostfix(usedPostfixes: MutableSet<String>): String {
+    // Lifted local classes and object expressions keep special names like `<no name provided>`, but carry
+    // `localClassName`, which is already sanitized and unique within the file.
+    val base = makeValidES5Identifier(localClassName ?: name.asStringStripSpecialMarkers())
+    var postfix = if (".$base" in RESERVED_CLASS_ARTIFACT_POSTFIXES) "_$base" else base
+    while (!usedPostfixes.add(postfix)) postfix += "_"
+    return ".$postfix"
+}
+
 private typealias JsIrModules = JsArtifactProducer.ArtifactModules<JsIrModule>
+
+class CompilerResult(
+    val outputs: Map<TranslationMode, CompilationOutputs>,
+    val rebuiltModules: Map<TranslationMode, List<String>> = emptyMap(),
+) : Map<TranslationMode, CompilationOutputs> by outputs {
+    constructor(outputs: Iterable<CompilationOutputs>) : this(outputs.associateBy { it.artifactConfiguration.translationMode })
+
+    companion object {
+        operator fun invoke(buildResults: Iterable<JsExecutableProducer.BuildResult>) : CompilerResult {
+            val outputs = mutableMapOf<TranslationMode, CompilationOutputs>()
+            val rebuiltModules = mutableMapOf<TranslationMode, List<String>>()
+            for ((compilationOut, buildModules) in buildResults) {
+                val translationMode = compilationOut.artifactConfiguration.translationMode
+                outputs[translationMode] = compilationOut
+                rebuiltModules[translationMode] = buildModules
+            }
+            return CompilerResult(outputs, rebuiltModules)
+        }
+    }
+}
 
 fun generateProxyIrModuleWith(
     safeName: String,
@@ -106,7 +166,13 @@ enum class TranslationMode(
     PER_MODULE_PROD_MINIMIZED_NAMES(production = true, granularity = JsGenerationGranularity.PER_MODULE, minimizedMemberNames = true),
     PER_FILE_DEV(production = false, granularity = JsGenerationGranularity.PER_FILE, minimizedMemberNames = false),
     PER_FILE_PROD(production = true, granularity = JsGenerationGranularity.PER_FILE, minimizedMemberNames = false),
-    PER_FILE_PROD_MINIMIZED_NAMES(production = true, granularity = JsGenerationGranularity.PER_FILE, minimizedMemberNames = true);
+    PER_FILE_PROD_MINIMIZED_NAMES(production = true, granularity = JsGenerationGranularity.PER_FILE, minimizedMemberNames = true),
+
+    PER_CLASS_DEV(production = false, granularity = JsGenerationGranularity.PER_CLASS, minimizedMemberNames = false),
+
+    PER_CLASS_PROD(production = true, granularity = JsGenerationGranularity.PER_CLASS, minimizedMemberNames = false),
+
+    PER_CLASS_PROD_MINIMIZED_NAMES(production = true, granularity = JsGenerationGranularity.PER_CLASS, minimizedMemberNames = true);
 
     companion object {
         fun fromFlags(
@@ -127,6 +193,12 @@ enum class TranslationMode(
                         else PER_FILE_PROD
                     } else PER_FILE_DEV
 
+                JsGenerationGranularity.PER_CLASS ->
+                    if (production) {
+                        if (minimizedMemberNames) PER_CLASS_PROD_MINIMIZED_NAMES
+                        else PER_CLASS_PROD
+                    } else PER_CLASS_DEV
+
                 JsGenerationGranularity.WHOLE_PROGRAM ->
                     if (production) {
                         if (minimizedMemberNames) FULL_PROD_MINIMIZED_NAMES
@@ -137,31 +209,9 @@ enum class TranslationMode(
     }
 }
 
-class JsCodeGenerator(
-    private val program: JsIrProgram,
-    private val granularity: JsGenerationGranularity,
-    private val mainModuleName: String,
-    private val moduleKind: ModuleKind,
-    private val sourceMapsInfo: SourceMapsInfo?
-) {
-    fun generateJsCode(relativeRequirePath: Boolean, outJsProgram: Boolean): CompilationOutputsBuilt {
-        return generateWrappedModuleBody(
-            granularity,
-            mainModuleName,
-            moduleKind,
-            program,
-            sourceMapsInfo,
-            relativeRequirePath,
-            outJsProgram
-        )
-    }
-}
-
 class IrModuleToJsTransformer(
     private val backendContext: JsIrBackendContext,
     moduleToName: Map<IrModuleFragment, String> = emptyMap(),
-    private val shouldReferMainFunction: Boolean = false,
-    private val removeUnusedAssociatedObjects: Boolean = true,
 ) {
     private val shouldGeneratePolyfills = backendContext.configuration.getBoolean(JSConfigurationKeys.GENERATE_POLYFILLS)
     private val generateRegionComments = backendContext.configuration.getBoolean(JSConfigurationKeys.GENERATE_REGION_COMMENTS)
@@ -174,21 +224,25 @@ class IrModuleToJsTransformer(
 
     private val moduleFragmentToNameMapper = ModuleFragmentToExternalName(moduleToName)
 
+    private val jsExportModelGenerator = JsExportModelGenerator(backendContext, generateNamespacesForPackages = !isEsModules)
+
+    private val tsExportModelGenerator =
+        runIf(shouldGenerateTypeScriptDefinitions) {
+            TsExportModelGenerator(backendContext, isEsModules = isEsModules)
+        }
+
     private class IrFileExports(
         val file: IrFile,
-        val exports: List<ExportedDeclaration>,
-        val tsDeclarations: TypeScriptFragment?,
+        val externalDeclarations: List<IrDeclaration>,
+        val declarationExports: Map<IrDeclaration, List<JsExportedDeclaration>>,
+        val tsDeclarationExports: Map<IrDeclaration, List<TsExportedDeclaration>>,
     )
 
     private class IrAndExportedDeclarations(val fragment: IrModuleFragment, val files: List<IrFileExports>)
 
     private fun associateIrAndExport(modules: Iterable<IrModuleFragment>): List<IrAndExportedDeclarations> {
-        val tsExportModelGenerator = runIf(shouldGenerateTypeScriptDefinitions) {
-            TsExportModelGenerator(backendContext, isEsModules = isEsModules)
-        }
-
         return modules.map { module ->
-            val files = generateExportWithExternals(module.files, tsExportModelGenerator)
+            val files = generateExportWithExternals(module.files)
             IrAndExportedDeclarations(module, files)
         }
     }
@@ -207,92 +261,98 @@ class IrModuleToJsTransformer(
         }
     }
 
-    fun generateModule(modules: Iterable<IrModuleFragment>, modes: Set<TranslationMode>, relativeRequirePath: Boolean): CompilerResult {
+    fun generateModule(
+        modules: Iterable<IrModuleFragment>,
+        artifactConfigurations: List<WebArtifactConfiguration>,
+        outJsProgram: Boolean,
+    ): CompilerResult {
         val exportData = associateIrAndExport(modules)
         doStaticMembersLowering(modules)
 
         val result = EnumMap<TranslationMode, CompilationOutputs>(TranslationMode::class.java)
 
-        modes.filter { !it.production }.forEach {
-            result[it] = makeJsCodeGeneratorFromIr(exportData, it).generateJsCode(relativeRequirePath, true)
+        artifactConfigurations.filter { !it.production }.forEach {
+            result[it.translationMode] = generateJsCode(exportData, it, outJsProgram)
         }
 
-        if (modes.any { it.production }) {
-            optimizeProgramByIr(modules, backendContext, moduleKind, removeUnusedAssociatedObjects)
+        if (artifactConfigurations.any { it.production }) {
+            optimizeProgramByIr(modules, backendContext, moduleKind)
         }
 
-        modes.filter { it.production }.forEach {
-            result[it] = makeJsCodeGeneratorFromIr(exportData, it).generateJsCode(relativeRequirePath, true)
+        artifactConfigurations.filter { it.production }.forEach {
+            result[it.translationMode] = generateJsCode(exportData, it, outJsProgram)
         }
 
         return CompilerResult(result)
     }
 
-    fun makeJsCodeGenerator(modules: Iterable<IrModuleFragment>, mode: TranslationMode): JsCodeGenerator {
-        val exportData = associateIrAndExport(modules)
-        doStaticMembersLowering(modules)
-
-        if (mode.production) {
-            optimizeProgramByIr(modules, backendContext, moduleKind, removeUnusedAssociatedObjects)
-        }
-
-        return makeJsCodeGeneratorFromIr(exportData, mode)
-    }
-
     fun makeIrFragmentsGenerators(
         dirtyFiles: Collection<IrFile>,
-        allModules: Collection<IrModuleFragment>
+        allModules: Collection<IrModuleFragment>,
+        granularity: JsGenerationGranularity,
     ): List<() -> JsIrProgramFragments> {
-        val exportData = generateExportWithExternals(
-            dirtyFiles,
-            runIf(shouldGenerateTypeScriptDefinitions) {
-                TsExportModelGenerator(
-                    backendContext,
-                    isEsModules = isEsModules
-                )
-            },
-        )
-        val mode = TranslationMode.fromFlags(production = false, backendContext.granularity, minimizedMemberNames = false)
+        val exportData = generateExportWithExternals(dirtyFiles)
+        val mode = TranslationMode.fromFlags(production = false, granularity, minimizedMemberNames = false)
 
         doStaticMembersLowering(allModules)
 
-        return exportData.map { { generateProgramFragment(it, mode) } }
+        return exportData.map { { it.generateProgramFragment(it.file.declarations, isPrimary = true, mode) } }
     }
 
-    private fun <E> generateExportWithExternals(rootFile: IrFile, generate: (IrPackageFragment) -> List<E>): List<E> {
+    private fun <E> generateExportWithExternals(rootFile: IrFile, generate: (IrPackageFragment) -> Map<IrDeclaration, List<E>>): Map<IrDeclaration, List<E>> {
         val exports = generate(rootFile)
-        val additionalExports = backendContext.externalPackageFragment[rootFile.symbol]?.let(generate) ?: emptyList()
+        val additionalExports = backendContext.externalPackageFragment[rootFile.symbol]?.let(generate) ?: emptyMap()
         return additionalExports + exports
     }
 
     private fun generateExportWithExternals(
         irFiles: Collection<IrFile>,
-        tsExportModelGenerator: TsExportModelGenerator?,
     ): List<IrFileExports> {
-        val jsExportModelGenerator = JsExportModelGenerator(backendContext, generateNamespacesForPackages = !isEsModules)
         return irFiles.map { irFile ->
-            val allExports = generateExportWithExternals(irFile, jsExportModelGenerator::generateExport)
-            val tsDeclarations = if (tsExportModelGenerator != null) {
-                generateExportWithExternals(
-                    irFile,
-                    tsExportModelGenerator::generateExport
-                ).ifNotEmpty { toTypeScriptFragment(moduleKind) }
-            } else {
-                null
-            }
-            IrFileExports(irFile, allExports, tsDeclarations)
+            val externalDeclarations = backendContext.externalPackageFragment[irFile.symbol]?.declarations.orEmpty().toList()
+            val declarationExports = generateExportWithExternals(irFile, jsExportModelGenerator::generateExports)
+            val tsDeclarationExports = tsExportModelGenerator?.let { ts ->
+                generateExportWithExternals(irFile, ts::generateExports)
+            } ?: emptyMap()
+            IrFileExports(irFile, externalDeclarations, declarationExports, tsDeclarationExports)
         }
     }
 
-    private fun makeJsCodeGeneratorFromIr(exportData: List<IrAndExportedDeclarations>, mode: TranslationMode): JsCodeGenerator {
-        if (mode.minimizedMemberNames) {
+    private fun generateJsCode(
+        exportData: List<IrAndExportedDeclarations>,
+        artifactConfiguration: WebArtifactConfiguration,
+        outJsProgram: Boolean,
+    ): CompilationOutputsBuilt {
+        if (artifactConfiguration.minimizedMemberNames) {
             backendContext.fieldDataCache.clear()
             backendContext.minimizedNameGenerator.clear()
         }
 
-        val program = JsIrProgram(ArtifactProducer(mode).generateArtifacts(exportData, mode.granularity))
+        val program = JsIrProgram(
+            ArtifactProducer(artifactConfiguration.translationMode)
+                .generateArtifacts(exportData, artifactConfiguration.granularity)
+        )
 
-        return JsCodeGenerator(program, mode.granularity, mainModuleName, moduleKind, sourceMapInfo)
+        return when (artifactConfiguration.granularity) {
+            JsGenerationGranularity.WHOLE_PROGRAM -> generateSingleWrappedModuleBody(
+                artifactConfiguration,
+                program.asFragments(),
+                sourceMapInfo,
+                generateCallToMain = true,
+                backendContext.configuration.useEs6ConstLet,
+                outJsProgram = outJsProgram,
+            )
+            JsGenerationGranularity.PER_FILE,
+            JsGenerationGranularity.PER_CLASS,
+            JsGenerationGranularity.PER_MODULE,
+                -> generateMultiWrappedModuleBody(
+                artifactConfiguration,
+                program,
+                sourceMapInfo,
+                outJsProgram,
+                backendContext.configuration.useEs6ConstLet,
+            )
+        }
     }
 
     private inner class ArtifactProducer(
@@ -307,7 +367,7 @@ class IrModuleToJsTransformer(
                 moduleName = module.fragment.safeName,
                 externalModuleName = moduleFragmentToNameMapper.getExternalNameFor(module.fragment),
                 fragments = module.files.flatMap {
-                    val fragments = generateProgramFragment(it, mode)
+                    val fragments = it.generateProgramFragment(it.file.declarations, isPrimary = true, mode)
                     listOfNotNull(fragments.mainFragment, fragments.exportFragment)
                 },
                 reexportedInModuleWithName = runIf(couldBeReexportedInMain) { mainModuleSafeName },
@@ -360,46 +420,150 @@ class IrModuleToJsTransformer(
                 )
             )
 
-            override fun IrFileExports.generateArtifact(module: IrAndExportedDeclarations) = takeIf { !file.couldBeSkipped() }
-                ?.let { generateProgramFragment(it, mode) }
-                ?.let {
-                    JsIrModules(
-                        toJsIrModule(module, it.mainFragment),
-                        it.exportFragment?.run { toJsIrModuleForExport(module, this) }
-                    )
+            override fun IrFileExports.generateArtifacts(module: IrAndExportedDeclarations): List<JsIrModules> {
+                if (file.couldBeSkipped()) return []
+
+                return when (mode.granularity) {
+                    PER_CLASS -> generatePerClassArtifacts(module)
+                    PER_FILE -> generatePerFileArtifacts(module)
+                    else -> error("Unexpected granularity to generate artifacts for: ${mode.granularity}")
                 }
+            }
+
+            private fun IrFileExports.generatePerClassArtifacts(module: IrAndExportedDeclarations): List<JsIrModules> {
+                // Declarations of each class slice: the class itself (nested classes, companions, and named
+                // objects included, each is a slice of its own) plus static members extracted from it by
+                // StaticMembersLowering
+                val classFragments = mutableMapOf<IrClass, MutableList<IrDeclaration>>()
+                val restDeclarations = mutableListOf<IrDeclaration>()
+                // DCE can remove a class from the file without clearing the parents of the removed declarations,
+                // so a static extracted from an eliminated class may still resolve to it: only group declarations
+                // under classes that are still present in the file.
+                val liveClasses = file.declarations.filterIsInstance<IrClass>().toSet()
+                for (declaration in file.declarations) {
+                    when {
+                        declaration is IrClass && declaration.isPerClassSliceRoot ->
+                            classFragments.getOrPut(declaration) { mutableListOf() } += declaration
+                        else -> {
+                            val ownerClass = declaration.findOwningSliceClass()
+                            if (ownerClass != null && ownerClass in liveClasses) {
+                                classFragments.getOrPut(ownerClass) { mutableListOf() } += declaration
+                            } else {
+                                restDeclarations += declaration
+                            }
+                        }
+                    }
+                }
+
+                val isSingleClassOnly = classFragments.size == 1 && restDeclarations.isEmpty()
+                val isRestOnlyWithoutClasses = classFragments.isEmpty()
+
+                // There is no need to introduce separate files for such cases, do not pollute the output
+                if (isSingleClassOnly || isRestOnlyWithoutClasses) {
+                    return generatePerFileArtifacts(module)
+                }
+
+                return buildList {
+                    val usedPostfixes = HashSet<String>()
+
+                    for ([klass, classDeclarations] in classFragments) {
+                        val fragments = generateProgramFragment(classDeclarations, isPrimary = false, mode)
+                        val postfix = klass.perClassArtifactPostfix(usedPostfixes)
+                        add(JsIrModules(
+                            file.toJsIrModuleForPerClassFile(
+                                module,
+                                fragments.mainFragment,
+                                postfix
+                            ),
+                            fragments.exportFragment?.run { file.toJsIrModuleForExport(module, this, postfix) }
+                        ))
+                    }
+
+                    val restFragments = generateProgramFragment(restDeclarations, isPrimary = true, mode)
+                    // The rest artifact is the primary one, so it is the only carrier of the polyfills, of the
+                    // external declarations' exports, of the test environment and of the main function: skip it
+                    // only when it has no declarations and carries none of those.
+                    val restArtifactIsNeeded = restDeclarations.isNotEmpty() ||
+                            restFragments.mainFragment.polyfills.statements.isNotEmpty() ||
+                            restFragments.mainFragment.testEnvironment != null ||
+                            restFragments.mainFragment.mainFunctionTag != null ||
+                            restFragments.exportFragment != null
+                    if (restArtifactIsNeeded) {
+                        add(JsIrModules(
+                            file.toJsIrModule(
+                                module,
+                                restFragments.mainFragment,
+                            ),
+                            restFragments.exportFragment?.run { file.toJsIrModuleForExport(module, this) }
+                        ))
+                    }
+                }
+            }
+
+            private fun IrFileExports.generatePerFileArtifacts(module: IrAndExportedDeclarations): List<JsIrModules> {
+                val fragments = generateProgramFragment(file.declarations, isPrimary = true, mode)
+                return [JsIrModules(
+                    file.toJsIrModule(module, fragments.mainFragment),
+                    fragments.exportFragment?.run { file.toJsIrModuleForExport(module, this) }
+                )]
+            }
         }
     }
 
-    private fun IrFileExports.toJsIrModule(module: IrAndExportedDeclarations, programFragment: JsIrProgramFragment): JsIrModule {
+    private fun IrFile.toJsIrModule(module: IrAndExportedDeclarations, programFragment: JsIrProgramFragment): JsIrModule {
         return JsIrModule(
-            moduleFragmentToNameMapper.getSafeNameFor(file),
-            moduleFragmentToNameMapper.getExternalNameFor(file),
+            moduleFragmentToNameMapper.getSafeNameFor(this),
+            moduleFragmentToNameMapper.getExternalNameFor(this),
             listOf(programFragment),
             importedWithEffectInModuleWithName = runIf(programFragment.hasEffect) { module.fragment.safeName }
         )
     }
 
-    private fun IrFileExports.toJsIrModuleForExport(module: IrAndExportedDeclarations, programFragment: JsIrProgramFragment): JsIrModule {
+    private fun IrFile.toJsIrModuleForExport(
+        module: IrAndExportedDeclarations,
+        programFragment: JsIrProgramFragment,
+        postfix: String = "",
+    ): JsIrModule {
         return JsIrModule(
-            moduleFragmentToNameMapper.getSafeNameExporterFor(file),
-            moduleFragmentToNameMapper.getExternalNameForExporterFile(file),
+            moduleFragmentToNameMapper.getSafeNameExporterFor(this, postfix),
+            moduleFragmentToNameMapper.getExternalNameForExporterFile(this, postfix),
             listOf(programFragment),
             module.fragment.safeName
         )
     }
 
-    private val generateFilePaths = backendContext.configuration.getBoolean(JSConfigurationKeys.GENERATE_COMMENTS_WITH_FILE_PATH)
+    private fun IrFile.toJsIrModuleForPerClassFile(
+        module: IrAndExportedDeclarations,
+        programFragment: JsIrProgramFragment,
+        postfix: String
+    ): JsIrModule {
+        return JsIrModule(
+            moduleFragmentToNameMapper.getSafeNameFor(this, postfix),
+            moduleFragmentToNameMapper.getExternalNameFor(this, postfix),
+            listOf(programFragment),
+            importedWithEffectInModuleWithName = runIf(programFragment.hasEffect) { module.fragment.safeName }
+        )
+    }
+
     private val pathPrefixMap = backendContext.configuration.getMap(JSConfigurationKeys.FILE_PATHS_PREFIX_MAP)
     private val optimizeGeneratedJs = backendContext.configuration.get(JSConfigurationKeys.OPTIMIZE_GENERATED_JS, true)
 
     private fun IrFileExports.generateProgramFragmentForExport(
+        declarations: List<IrDeclaration>,
         mode: TranslationMode,
         nameScope: NameTable<IrDeclaration>
     ): JsIrProgramFragment? {
+        val rawExports = declarations.flatMap { declarationExports[it] ?: emptyList() }
+        val exports = jsExportModelGenerator.wrapInNamespaces(file.packageFqName, rawExports)
+
+        val tsDeclarations = tsExportModelGenerator?.let { ts ->
+            val rawTsExports = declarations.flatMap { tsDeclarationExports[it] ?: emptyList() }
+            ts.wrapInNamespaces(file.packageFqName, rawTsExports)
+                .ifNotEmpty { toTypeScriptFragment(moduleKind) }
+        }
+
         if (exports.isEmpty()) return null
 
-        val globalNames = NameTable<String>(nameScope)
         val nameGenerator = JsNameLinkingNamer(backendContext, mode.minimizedMemberNames, isEsModules)
         val internalModuleName = ReservedJsNames.makeInternalModuleName().takeIf { !isEsModules }
         val staticContext = JsStaticContext(backendContext, nameGenerator, nameScope, mode)
@@ -407,29 +571,44 @@ class IrModuleToJsTransformer(
         return JsIrProgramFragment("", file.packageFqName.asString())
             .also {
                 it.dts = tsDeclarations
-                it.exports.statements += ExportModelToJsStatements(staticContext, backendContext.es6mode)
-                    .generateModuleExport(ExportedModule(mainModuleName, exports), internalModuleName, isEsModules)
+                if (exports.isNotEmpty()) {
+                    it.exports.statements += ExportModelToJsStatements(staticContext)
+                        .generateModuleExport(ExportedModule(mainModuleName, exports), internalModuleName, isEsModules)
+                }
                 it.computeAndSaveNameBindings(emptySet(), nameGenerator)
             }
     }
 
-    private fun generateProgramFragment(fileExports: IrFileExports, mode: TranslationMode): JsIrProgramFragments {
+    /**
+     * Builds a JS program fragment from [declarations] of this file.
+     *
+     * [isPrimary] tells whether the fragment is the file's primary artifact or an artifact
+     * holding only a part of the file. Polyfills are only added to the primary artifact, and
+     * only its export fragment re-exports the file's external declarations.
+     */
+    private fun IrFileExports.generateProgramFragment(
+        declarations: List<IrDeclaration>,
+        isPrimary: Boolean,
+        mode: TranslationMode
+    ): JsIrProgramFragments {
         val globalNameScope = NameTable<IrDeclaration>()
         val nameGenerator = JsNameLinkingNamer(backendContext, mode.minimizedMemberNames, isEsModules)
         val staticContext = JsStaticContext(backendContext, nameGenerator, globalNameScope, mode)
 
         val result = JsIrProgramFragment(
-            fileExports.file.getJsFileName() ?: fileExports.file.nameWithoutExtension,
-            fileExports.file.packageFqName.asString()
+            file.getJsFileName() ?: file.nameWithoutExtension,
+            file.packageFqName.asString()
         ).apply {
-            if (shouldGeneratePolyfills) {
-                polyfills.statements += backendContext.polyfills.getAllPolyfillsFor(fileExports.file)
+            if (shouldGeneratePolyfills && isPrimary) {
+                polyfills.statements += backendContext.polyfills.getAllPolyfillsFor(file)
             }
         }
 
         val statements = result.declarations.statements
-        val fileStatements = fileExports.file.accept(IrFileToJsTransformer(useBareParameterNames = true), staticContext).statements
-        val exportFragment = fileExports.generateProgramFragmentForExport(mode, globalNameScope)
+        val ctx = JsGenerationContext(file.fileEntry, null, null, staticContext, useBareParameterNames = true)
+        val fileStatements = declarations.map { it.accept(IrDeclarationToJsTransformer(), ctx) }
+        val exportDeclarations = if (isPrimary) externalDeclarations + declarations else declarations
+        val exportFragment = generateProgramFragmentForExport(exportDeclarations, mode, globalNameScope)
 
         if (fileStatements.isNotEmpty()) {
             var startComment = ""
@@ -438,11 +617,11 @@ class IrModuleToJsTransformer(
                 startComment = "region "
             }
 
-            if (generateRegionComments || generateFilePaths) {
-                val originalPath = fileExports.file.path
+            if (generateRegionComments) {
+                val originalPath = file.path
                 val path = pathPrefixMap.entries
-                    .find { (k, _) -> originalPath.startsWith(k) }
-                    ?.let { (k, v) -> v + originalPath.substring(k.length) }
+                    .find { [k, _] -> originalPath.startsWith(k) }
+                    ?.let { [k, v] -> v + originalPath.substring(k.length) }
                     ?: originalPath
 
                 startComment += "file: $path"
@@ -458,9 +637,9 @@ class IrModuleToJsTransformer(
             }
         }
 
-        staticContext.classModels.entries.forEach { (symbol, model) ->
+        staticContext.classModels.entries.forEach { [symbol, model] ->
             result.classes[nameGenerator.getNameForClass(symbol.owner)] =
-                JsIrIcClassModel(model.superClasses.memoryOptimizedMap { staticContext.getNameForClass(it.owner) }).also {
+                JsIrIcClassModel(model.dependsOnClasses.memoryOptimizedMap(staticContext::getNameForClass)).also {
                     it.preDeclarationBlock.statements += model.preDeclarationBlock.statements
                     it.postDeclarationBlock.statements += model.postDeclarationBlock.statements
                 }
@@ -470,27 +649,30 @@ class IrModuleToJsTransformer(
         result.eagerInitializers.statements += staticContext.eagerInitializerBlock.statements
         result.importedModules += nameGenerator.importedModules
 
-        val definitionSet = fileExports.file.declarations.toSet()
+        val definitionSet = declarations.toSet()
 
-        if (shouldReferMainFunction) {
-            JsMainFunctionDetector(backendContext).getMainFunctionOrNull(fileExports.file)
+        if (backendContext.callMain && isPrimary) {
+            JsMainFunctionDetector(backendContext).getMainFunctionOrNull(file)
                 ?.mainFunctionWrapper
                 ?.let { result.mainFunctionTag = definitionSet.computeTag(it) }
         }
 
-        backendContext.testFunsPerFile[fileExports.file]
-            ?.let { definitionSet.computeTag(it) }
-            ?.let {
-                val suiteFunctionTag = definitionSet.computeTag(backendContext.symbols.suiteFun!!.owner)
-                    ?: irError("Expect suite function tag exists") {
-                        withIrEntry("backendContext.suiteFun.owner", backendContext.symbols.suiteFun.owner)
-                    }
-                result.testEnvironment = JsIrProgramTestEnvironment(it, suiteFunctionTag)
-            }
+        if (isPrimary) {
+            backendContext.testFunsPerFile[file]
+                ?.let { definitionSet.computeTag(it) }
+                ?.let {
+                    val suiteFun = backendContext.symbols.suiteFun!!
+                    val suiteFunctionTag = definitionSet.computeTag(suiteFun.owner)
+                        ?: irError("Expect suite function tag exists") {
+                            withIrEntry("backendContext.suiteFun.owner", suiteFun.owner)
+                        }
+                    result.testEnvironment = JsIrProgramTestEnvironment(it, suiteFunctionTag)
+                }
+        }
 
         result.computeAndSaveNameBindings(definitionSet, nameGenerator)
         result.computeAndSaveImports(definitionSet, nameGenerator)
-        result.computeAndSaveDefinitions(definitionSet, fileExports)
+        result.computeAndSaveDefinitions(definitionSet)
 
         if (optimizeGeneratedJs) {
             optimizeFragmentByJsAst(result, staticContext)
@@ -522,7 +704,7 @@ class IrModuleToJsTransformer(
         definitions: Set<IrDeclaration>,
         nameGenerator: JsNameLinkingNamer
     ) {
-        nameGenerator.nameMap.entries.forEach { (declaration, name) ->
+        nameGenerator.nameMap.entries.forEach { [declaration, name] ->
             definitions.computeTag(declaration)?.let { tag ->
                 nameBindings[tag] = name
                 if (isBuiltInClass(declaration) || checkIsFunctionInterface(declaration.symbol.signature)) {
@@ -536,7 +718,7 @@ class IrModuleToJsTransformer(
         definitions: Set<IrDeclaration>,
         nameGenerator: JsNameLinkingNamer
     ) {
-        nameGenerator.imports.entries.forEach { (declaration, importExpression) ->
+        nameGenerator.imports.entries.forEach { [declaration, importExpression] ->
             val tag = definitions.computeTag(declaration)
                 ?: irError("No tag for imported declaration") {
                     withIrEntry("declaration", declaration)
@@ -548,9 +730,8 @@ class IrModuleToJsTransformer(
 
     private fun JsIrProgramFragment.computeAndSaveDefinitions(
         definitions: Set<IrDeclaration>,
-        fileExports: IrFileExports,
     ) {
-        fileExports.file.declarations.forEach {
+        definitions.forEach {
             definitions.computeTag(it)?.let { tag ->
                 this.definitions += tag
             }
@@ -568,98 +749,62 @@ class IrModuleToJsTransformer(
     private fun IrFile.couldBeSkipped(): Boolean = declarations.all { it.origin == JsCodeOutliningLowering.OUTLINED_JS_CODE_ORIGIN }
 }
 
-private fun generateWrappedModuleBody(
-    granularity: JsGenerationGranularity,
-    mainModuleName: String,
-    moduleKind: ModuleKind,
-    program: JsIrProgram,
-    sourceMapsInfo: SourceMapsInfo?,
-    relativeRequirePath: Boolean,
-    outJsProgram: Boolean
-): CompilationOutputsBuilt {
-    return when (granularity) {
-        JsGenerationGranularity.WHOLE_PROGRAM -> generateSingleWrappedModuleBody(
-            mainModuleName,
-            moduleKind,
-            program.asFragments(),
-            sourceMapsInfo,
-            generateCallToMain = true,
-            outJsProgram = outJsProgram
-        )
-        JsGenerationGranularity.PER_FILE,
-        JsGenerationGranularity.PER_MODULE -> generateMultiWrappedModuleBody(
-            mainModuleName,
-            moduleKind,
-            program,
-            sourceMapsInfo,
-            relativeRequirePath,
-            outJsProgram
-        )
-    }
-}
-
 private fun generateMultiWrappedModuleBody(
-    mainModuleName: String,
-    moduleKind: ModuleKind,
+    artifactConfiguration: WebArtifactConfiguration,
     program: JsIrProgram,
     sourceMapsInfo: SourceMapsInfo?,
-    relativeRequirePath: Boolean,
-    outJsProgram: Boolean
+    outJsProgram: Boolean,
+    useEs6ConstLet: Boolean,
 ): CompilationOutputsBuilt {
     // mutable container allows explicitly remove elements from itself,
     // so we are able to help GC to free heavy JsIrModule objects
     // TODO: It makes sense to invent something better, because this logic can be easily broken
-    val moduleToRef = program.asCrossModuleDependencies(moduleKind, relativeRequirePath).toMutableList()
+    val moduleToRef = program.asCrossModuleDependencies(artifactConfiguration.moduleKind, useEs6ConstLet).toMutableList()
 
-    val mainModule = moduleToRef.removeLast().let { (main, mainRef) ->
+    val mainModule = moduleToRef.removeLast().let { [main, mainRef] ->
         generateSingleWrappedModuleBody(
-            mainModuleName,
-            moduleKind,
+            artifactConfiguration,
             main.fragments,
             sourceMapsInfo,
             generateCallToMain = true,
+            useEs6ConstLet,
             mainRef,
             outJsProgram
         )
     }
 
-    mainModule.dependencies = buildList(moduleToRef.size) {
-        while (moduleToRef.isNotEmpty()) {
-            moduleToRef.removeFirst().let { (module, moduleRef) ->
-                val moduleName = module.externalModuleName
-                val moduleCompilationOutput = generateSingleWrappedModuleBody(
-                    moduleName,
-                    moduleKind,
-                    module.fragments,
-                    sourceMapsInfo,
-                    generateCallToMain = false,
-                    moduleRef,
-                    outJsProgram
-                )
-                add(moduleName to moduleCompilationOutput)
-            }
-        }
+    mainModule.dependencies = moduleToRef.map { [module, moduleRef] ->
+        generateSingleWrappedModuleBody(
+            artifactConfiguration.copy(moduleName = module.externalModuleName, outputName = module.externalModuleName),
+            module.fragments,
+            sourceMapsInfo,
+            generateCallToMain = false,
+            useEs6ConstLet,
+            moduleRef,
+            outJsProgram,
+        )
     }
 
     return mainModule
 }
 
 fun generateSingleWrappedModuleBody(
-    moduleName: String,
-    moduleKind: ModuleKind,
+    artifactConfiguration: WebArtifactConfiguration,
     fragments: List<JsIrProgramFragment>,
     sourceMapsInfo: SourceMapsInfo?,
     generateCallToMain: Boolean,
-    crossModuleReferences: CrossModuleReferences = CrossModuleReferences.Empty(moduleKind),
+    useEs6ConstLet: Boolean,
+    crossModuleReferences: CrossModuleReferences = CrossModuleReferences.Empty(artifactConfiguration.moduleKind, useEs6ConstLet),
     outJsProgram: Boolean = true
 ): CompilationOutputsBuilt {
     val program = Merger(
-        moduleName,
-        moduleKind,
+        artifactConfiguration.moduleName,
+        artifactConfiguration.moduleKind,
         fragments,
         crossModuleReferences,
         generateRegionComments = true,
         generateCallToMain,
+        useEs6ConstLet,
     ).merge()
 
     program.resolveTemporaryNames()
@@ -670,9 +815,11 @@ fun generateSingleWrappedModuleBody(
     val sourceMapBuilderConsumer: SourceLocationConsumer
     if (sourceMapsInfo != null) {
         val sourceMapPrefix = sourceMapsInfo.sourceMapPrefix
-        val outputDir = sourceMapsInfo.outputDir?.resolve(moduleName.substringBeforeLast("/", ""))
+        val outputDir = sourceMapsInfo.outputDir?.resolve(artifactConfiguration.moduleName.substringBeforeLast("/", ""))
 
-        sourceMapBuilder = SourceMap3Builder(null, jsCode::getColumn, sourceMapPrefix)
+        sourceMapBuilder = SourceMap3Builder(null, jsCode::getColumn, sourceMapPrefix).apply {
+            addIgnoredSource(JsLocation.IGNORED.file)
+        }
 
         val pathResolver = SourceFilePathResolver.create(sourceMapsInfo.sourceRoots, sourceMapPrefix, outputDir)
 
@@ -693,9 +840,13 @@ fun generateSingleWrappedModuleBody(
     program.accept(JsToStringGenerationVisitor(jsCode, sourceMapBuilderConsumer))
 
     return CompilationOutputsBuilt(
+        artifactConfiguration,
         jsCode.toString(),
         sourceMapBuilder?.build(),
         fragments.mapNotNull { it.dts }.ifNotEmpty { joinTypeScriptFragments() },
         program.takeIf { outJsProgram }
     )
 }
+
+val WebArtifactConfiguration.translationMode: TranslationMode
+    get() = TranslationMode.fromFlags(production, granularity, minimizedMemberNames)

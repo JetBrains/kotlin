@@ -1,9 +1,7 @@
 // PLATFORM_DEPENDANT_METADATA
 // ALLOW_AST_ACCESS
 // NO_CHECK_SOURCE_VS_BINARY
-// IGNORE_BACKEND_K1: JVM_IR, ANY
 // LANGUAGE: +MultiPlatformProjects
-// K1/K2 difference: KT-60820
 
 // MODULE: common
 // FILE: common.kt

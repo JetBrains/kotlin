@@ -2,6 +2,7 @@
 @java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
 @java.lang.annotation.Target(value = {})
 /**
+ * @kotlin/annotation/Target(allowedTargets = [kotlin/annotation/AnnotationTarget.PROPERTY])
  * public final annotation class Anno : kotlin/Annotation {
  *
  *   // signature: <init>()V
@@ -24,15 +25,14 @@ public abstract @interface Anno {
  *   public open fun inherited(): kotlin/Unit
  *
  *   // module name: main
+ *
+ *   // has method bodies in interface
+ *
+ *   // is compiled in compatibility mode
  * }
  */
 @kotlin.Metadata()
 public abstract interface Base {
-
-    /**
-     * Inherited doc comment.
-     */
-    public abstract void inherited();
 
     /**
      * synthetic class
@@ -43,9 +43,16 @@ public abstract interface Base {
         /**
          * Inherited doc comment.
          */
+        @java.lang.Deprecated()
         public static void inherited(@org.jetbrains.annotations.NotNull()
         Base $this) {
         }
+    }
+
+    /**
+     * Inherited doc comment.
+     */
+    public default void inherited() {
     }
 }
 
@@ -128,12 +135,12 @@ public enum EnumError {
  */
 @kotlin.Metadata()
 public final class Obj {
-    @org.jetbrains.annotations.NotNull()
-    public static final Obj INSTANCE = null;
 
     private Obj() {
         super();
     }
+    @org.jetbrains.annotations.NotNull()
+    public static final Obj INSTANCE = null;
 }
 
 ////////////////////
@@ -160,6 +167,7 @@ public final class Obj {
  *   // field: prop2:Ljava/lang/String;
  *   // getter: getProp2()Ljava/lang/String;
  *   // synthetic method for annotations: getProp2$annotations()V
+ *   @Anno
  *   public final val prop2: kotlin/String
  *     public final get
  *
@@ -178,18 +186,6 @@ public final class Obj {
  */
 @kotlin.Metadata()
 public final class Test {
-
-    /**
-     * prop.
-     */
-    @org.jetbrains.annotations.NotNull()
-    public final java.lang.String prop = "";
-
-    /**
-     * prop2.
-     */
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String prop2 = "";
 
     public Test() {
         super();
@@ -215,6 +211,12 @@ public final class Test {
     }
 
     /**
+     * prop.
+     */
+    @org.jetbrains.annotations.NotNull()
+    public final java.lang.String prop = "";
+
+    /**
      * prop2.
      */
     @org.jetbrains.annotations.NotNull()
@@ -229,6 +231,12 @@ public final class Test {
     @java.lang.Deprecated()
     public static void getProp2$annotations() {
     }
+
+    /**
+     * prop2.
+     */
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String prop2 = "";
 
     /**
      * get.
@@ -270,13 +278,13 @@ public final class Test {
  */
 @kotlin.Metadata()
 public final class Test2 {
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a = null;
 
     public Test2(@org.jetbrains.annotations.NotNull()
     java.lang.String a) {
         super();
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
@@ -306,13 +314,13 @@ public final class Test2 {
  */
 @kotlin.Metadata()
 public final class Test3 {
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String a = null;
 
     protected Test3(@org.jetbrains.annotations.NotNull()
     java.lang.String a) {
         super();
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String a = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
@@ -356,6 +364,10 @@ public final class Test4 {
  * public abstract interface TestComponent : kotlin/Any {
  *
  *   // module name: main
+ *
+ *   // has method bodies in interface
+ *
+ *   // is compiled in compatibility mode
  * }
  */
 @kotlin.Metadata()

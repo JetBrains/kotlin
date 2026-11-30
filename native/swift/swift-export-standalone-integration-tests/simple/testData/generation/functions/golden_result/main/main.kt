@@ -7,38 +7,39 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 import operators.invoke as operators_invoke
 
-@ExportedBridge("Foo_ext__TypesOfArguments__Swift_String__")
-public fun Foo_ext__TypesOfArguments__Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("Foo_ext__TypesOfArgumentsE__Swift_String__")
+public fun Foo_ext__TypesOfArgumentsE__Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Foo
     val __receiver = interpretObjCPointer<kotlin.String>(`receiver`)
     __self.run { __receiver.ext() }
+    return true
 }
 
-@ExportedBridge("Foo_extVal_get__TypesOfArguments__Swift_String__")
-public fun Foo_extVal_get__TypesOfArguments__Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("Foo_extVal_get__TypesOfArgumentsE__Swift_String__")
+public fun Foo_extVal_get__TypesOfArgumentsE__Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Foo
     val __receiver = interpretObjCPointer<kotlin.String>(`receiver`)
     val _result = __self.run { __receiver.extVal }
     return _result.objcPtr()
 }
 
-@ExportedBridge("Foo_extVar_get__TypesOfArguments__Swift_String__")
-public fun Foo_extVar_get__TypesOfArguments__Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("Foo_extVar_get__TypesOfArgumentsE__Swift_String__")
+public fun Foo_extVar_get__TypesOfArgumentsE__Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Foo
     val __receiver = interpretObjCPointer<kotlin.String>(`receiver`)
     val _result = __self.run { __receiver.extVar }
     return _result.objcPtr()
 }
 
-@ExportedBridge("Foo_extVar_set__TypesOfArguments__Swift_String_Swift_String__")
-public fun Foo_extVar_set__TypesOfArguments__Swift_String_Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("Foo_extVar_set__TypesOfArgumentsE__Swift_String_Swift_String__")
+public fun Foo_extVar_set__TypesOfArgumentsE__Swift_String_Swift_String__(self: kotlin.native.internal.NativePtr, `receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Foo
     val __receiver = interpretObjCPointer<kotlin.String>(`receiver`)
     val __v = interpretObjCPointer<kotlin.String>(v)
     __self.run { __receiver.extVar = __v }
+    return true
 }
 
 @ExportedBridge("__root___Foo_init_allocate")
@@ -48,61 +49,82 @@ public fun __root___Foo_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("__root___Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun __root___Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun __root___Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, Foo())
+    return true
 }
 
-@ExportedBridge("__root___bar_get__TypesOfArguments__Swift_Int32__")
-public fun __root___bar_get__TypesOfArguments__Swift_Int32__(`receiver`: Int): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___bar_get__TypesOfArgumentsE__Swift_Int32__")
+public fun __root___bar_get__TypesOfArgumentsE__Swift_Int32__(`receiver`: Int): kotlin.native.internal.NativePtr {
     val __receiver = `receiver`
     val _result = __receiver.bar
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___bar_get__TypesOfArguments__Swift_Optional_Swift_Int32___")
-public fun __root___bar_get__TypesOfArguments__Swift_Optional_Swift_Int32___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___bar_get__TypesOfArgumentsE__Swift_Optional_Swift_Int32___")
+public fun __root___bar_get__TypesOfArgumentsE__Swift_Optional_Swift_Int32___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else interpretObjCPointer<Int>(`receiver`)
     val _result = __receiver.bar
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___bar_get__TypesOfArguments__main_Foo__")
-public fun __root___bar_get__TypesOfArguments__main_Foo__(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___bar_get__TypesOfArgumentsE__main_Foo__")
+public fun __root___bar_get__TypesOfArgumentsE__main_Foo__(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __receiver = kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     val _result = __receiver.bar
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___bar_get__TypesOfArguments__Swift_Optional_main_Foo___")
-public fun __root___bar_get__TypesOfArguments__Swift_Optional_main_Foo___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___bar_get__TypesOfArgumentsE__Swift_Optional_main_Foo___")
+public fun __root___bar_get__TypesOfArgumentsE__Swift_Optional_main_Foo___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     val _result = __receiver.bar
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___foo__TypesOfArguments__Swift_Int32__")
-public fun __root___foo__TypesOfArguments__Swift_Int32__(`receiver`: Int): Unit {
+@ExportedBridge("__root___combine__TypesOfArgumentsE__main_Foo_main_Foo__")
+public fun __root___combine__TypesOfArgumentsE__main_Foo_main_Foo__(`receiver`: kotlin.native.internal.NativePtr, foo: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __receiver = kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
+    val __foo = kotlin.native.internal.ref.dereferenceExternalRCRef(foo) as Foo
+    val _result = __receiver.combine(__foo)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___combine__TypesOfArguments__main_Foo_main_Foo__")
+public fun __root___combine__TypesOfArguments__main_Foo_main_Foo__(foo: kotlin.native.internal.NativePtr, foo2: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __foo = kotlin.native.internal.ref.dereferenceExternalRCRef(foo) as Foo
+    val __foo2 = kotlin.native.internal.ref.dereferenceExternalRCRef(foo2) as Foo
+    val _result = combine(__foo, __foo2)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___foo__TypesOfArgumentsE__Swift_Int32__")
+public fun __root___foo__TypesOfArgumentsE__Swift_Int32__(`receiver`: Int): Boolean {
     val __receiver = `receiver`
     __receiver.foo()
+    return true
 }
 
-@ExportedBridge("__root___foo__TypesOfArguments__Swift_Optional_Swift_Int32___")
-public fun __root___foo__TypesOfArguments__Swift_Optional_Swift_Int32___(`receiver`: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("__root___foo__TypesOfArgumentsE__Swift_Optional_Swift_Int32___")
+public fun __root___foo__TypesOfArgumentsE__Swift_Optional_Swift_Int32___(`receiver`: kotlin.native.internal.NativePtr): Boolean {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else interpretObjCPointer<Int>(`receiver`)
     __receiver.foo()
+    return true
 }
 
-@ExportedBridge("__root___foo__TypesOfArguments__main_Foo__")
-public fun __root___foo__TypesOfArguments__main_Foo__(`receiver`: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("__root___foo__TypesOfArgumentsE__main_Foo__")
+public fun __root___foo__TypesOfArgumentsE__main_Foo__(`receiver`: kotlin.native.internal.NativePtr): Boolean {
     val __receiver = kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     __receiver.foo()
+    return true
 }
 
-@ExportedBridge("__root___foo__TypesOfArguments__Swift_Optional_main_Foo___")
-public fun __root___foo__TypesOfArguments__Swift_Optional_main_Foo___(`receiver`: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("__root___foo__TypesOfArgumentsE__Swift_Optional_main_Foo___")
+public fun __root___foo__TypesOfArgumentsE__Swift_Optional_main_Foo___(`receiver`: kotlin.native.internal.NativePtr): Boolean {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     __receiver.foo()
+    return true
 }
 
 @ExportedBridge("__root___foo")
@@ -111,60 +133,64 @@ public fun __root___foo(): Int {
     return _result
 }
 
-@ExportedBridge("__root___foo_get__TypesOfArguments__Swift_Int32__")
-public fun __root___foo_get__TypesOfArguments__Swift_Int32__(`receiver`: Int): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___foo_get__TypesOfArgumentsE__Swift_Int32__")
+public fun __root___foo_get__TypesOfArgumentsE__Swift_Int32__(`receiver`: Int): kotlin.native.internal.NativePtr {
     val __receiver = `receiver`
     val _result = __receiver.foo
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___foo_get__TypesOfArguments__Swift_Optional_Swift_Int32___")
-public fun __root___foo_get__TypesOfArguments__Swift_Optional_Swift_Int32___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___foo_get__TypesOfArgumentsE__Swift_Optional_Swift_Int32___")
+public fun __root___foo_get__TypesOfArgumentsE__Swift_Optional_Swift_Int32___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else interpretObjCPointer<Int>(`receiver`)
     val _result = __receiver.foo
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___foo_get__TypesOfArguments__main_Foo__")
-public fun __root___foo_get__TypesOfArguments__main_Foo__(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___foo_get__TypesOfArgumentsE__main_Foo__")
+public fun __root___foo_get__TypesOfArgumentsE__main_Foo__(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __receiver = kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     val _result = __receiver.foo
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___foo_get__TypesOfArguments__Swift_Optional_main_Foo___")
-public fun __root___foo_get__TypesOfArguments__Swift_Optional_main_Foo___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("__root___foo_get__TypesOfArgumentsE__Swift_Optional_main_Foo___")
+public fun __root___foo_get__TypesOfArgumentsE__Swift_Optional_main_Foo___(`receiver`: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     val _result = __receiver.foo
     return _result.objcPtr()
 }
 
-@ExportedBridge("__root___foo_set__TypesOfArguments__Swift_Int32_Swift_String__")
-public fun __root___foo_set__TypesOfArguments__Swift_Int32_Swift_String__(`receiver`: Int, v: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("__root___foo_set__TypesOfArgumentsE__Swift_Int32_Swift_String__")
+public fun __root___foo_set__TypesOfArgumentsE__Swift_Int32_Swift_String__(`receiver`: Int, v: kotlin.native.internal.NativePtr): Boolean {
     val __receiver = `receiver`
     val __v = interpretObjCPointer<kotlin.String>(v)
     __receiver.foo = __v
+    return true
 }
 
-@ExportedBridge("__root___foo_set__TypesOfArguments__Swift_Optional_Swift_Int32__Swift_String__")
-public fun __root___foo_set__TypesOfArguments__Swift_Optional_Swift_Int32__Swift_String__(`receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("__root___foo_set__TypesOfArgumentsE__Swift_Optional_Swift_Int32__Swift_String__")
+public fun __root___foo_set__TypesOfArgumentsE__Swift_Optional_Swift_Int32__Swift_String__(`receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Boolean {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else interpretObjCPointer<Int>(`receiver`)
     val __v = interpretObjCPointer<kotlin.String>(v)
     __receiver.foo = __v
+    return true
 }
 
-@ExportedBridge("__root___foo_set__TypesOfArguments__main_Foo_Swift_String__")
-public fun __root___foo_set__TypesOfArguments__main_Foo_Swift_String__(`receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("__root___foo_set__TypesOfArgumentsE__main_Foo_Swift_String__")
+public fun __root___foo_set__TypesOfArgumentsE__main_Foo_Swift_String__(`receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Boolean {
     val __receiver = kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     val __v = interpretObjCPointer<kotlin.String>(v)
     __receiver.foo = __v
+    return true
 }
 
-@ExportedBridge("__root___foo_set__TypesOfArguments__Swift_Optional_main_Foo__Swift_String__")
-public fun __root___foo_set__TypesOfArguments__Swift_Optional_main_Foo__Swift_String__(`receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Unit {
+@ExportedBridge("__root___foo_set__TypesOfArgumentsE__Swift_Optional_main_Foo__Swift_String__")
+public fun __root___foo_set__TypesOfArgumentsE__Swift_Optional_main_Foo__Swift_String__(`receiver`: kotlin.native.internal.NativePtr, v: kotlin.native.internal.NativePtr): Boolean {
     val __receiver = if (`receiver` == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as Foo
     val __v = interpretObjCPointer<kotlin.String>(v)
     __receiver.foo = __v
+    return true
 }
 
 @ExportedBridge("__root___return_any_should_append_runtime_import")
@@ -187,9 +213,10 @@ public fun inline_Bar_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("inline_Bar_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun inline_Bar_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun inline_Bar_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, inline.Bar())
+    return true
 }
 
 @ExportedBridge("inline_foo")
@@ -205,12 +232,13 @@ public fun namespace1_bar(): Int {
 }
 
 @ExportedBridge("namespace1_local_functions_foo")
-public fun namespace1_local_functions_foo(): Unit {
+public fun namespace1_local_functions_foo(): Boolean {
     namespace1.local_functions.foo()
+    return true
 }
 
 @ExportedBridge("namespace1_main_all_args__TypesOfArguments__Swift_Bool_Swift_Int8_Swift_Int16_Swift_Int32_Swift_Int64_Swift_UInt8_Swift_UInt16_Swift_UInt32_Swift_UInt64_Swift_Float_Swift_Double_Swift_Unicode_UTF16_CodeUnit__")
-public fun namespace1_main_all_args__TypesOfArguments__Swift_Bool_Swift_Int8_Swift_Int16_Swift_Int32_Swift_Int64_Swift_UInt8_Swift_UInt16_Swift_UInt32_Swift_UInt64_Swift_Float_Swift_Double_Swift_Unicode_UTF16_CodeUnit__(arg1: Boolean, arg2: Byte, arg3: Short, arg4: Int, arg5: Long, arg6: UByte, arg7: UShort, arg8: UInt, arg9: ULong, arg10: Float, arg11: Double, arg12: Char): Unit {
+public fun namespace1_main_all_args__TypesOfArguments__Swift_Bool_Swift_Int8_Swift_Int16_Swift_Int32_Swift_Int64_Swift_UInt8_Swift_UInt16_Swift_UInt32_Swift_UInt64_Swift_Float_Swift_Double_Swift_Unicode_UTF16_CodeUnit__(arg1: Boolean, arg2: Byte, arg3: Short, arg4: Int, arg5: Long, arg6: UByte, arg7: UShort, arg8: UInt, arg9: ULong, arg10: Float, arg11: Double, arg12: Char): Boolean {
     val __arg1 = arg1
     val __arg2 = arg2
     val __arg3 = arg3
@@ -224,6 +252,7 @@ public fun namespace1_main_all_args__TypesOfArguments__Swift_Bool_Swift_Int8_Swi
     val __arg11 = arg11
     val __arg12 = arg12
     namespace1.main.all_args(__arg1, __arg2, __arg3, __arg4, __arg5, __arg6, __arg7, __arg8, __arg9, __arg10, __arg11, __arg12)
+    return true
 }
 
 @ExportedBridge("namespace1_main_foobar__TypesOfArguments__Swift_Int32__")
@@ -241,21 +270,24 @@ public fun namespace2_foo__TypesOfArguments__Swift_Int32__(arg1: Int): Int {
 }
 
 @ExportedBridge("namespace3_bar_get")
-public fun namespace3_bar_get(): Unit {
+public fun namespace3_bar_get(): Boolean {
     namespace3.bar
+    return true
 }
 
 @ExportedBridge("namespace3_foo__TypesOfArguments__Swift_Void__")
-public fun namespace3_foo__TypesOfArguments__Swift_Void__(): Unit {
-    val __faux = Unit
+public fun namespace3_foo__TypesOfArguments__Swift_Void__(faux: Boolean): Boolean {
+    val __faux = run<Unit> { faux }
     namespace3.foo(__faux)
+    return true
 }
 
 @ExportedBridge("namespace3_foo__TypesOfArguments__Swift_Int32_Swift_Void__")
-public fun namespace3_foo__TypesOfArguments__Swift_Int32_Swift_Void__(arg1: Int): Unit {
+public fun namespace3_foo__TypesOfArguments__Swift_Int32_Swift_Void__(arg1: Int, faux: Boolean): Boolean {
     val __arg1 = arg1
-    val __faux = Unit
+    val __faux = run<Unit> { faux }
     namespace3.foo(__arg1, __faux)
+    return true
 }
 
 @ExportedBridge("operators_Foo_EmptyIterator_get")
@@ -318,18 +350,11 @@ public fun operators_Foo_div__TypesOfArguments__ExportedKotlinPackages_operators
 }
 
 @ExportedBridge("operators_Foo_divAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__")
-public fun operators_Foo_divAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Unit {
+public fun operators_Foo_divAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __other = kotlin.native.internal.ref.dereferenceExternalRCRef(other) as operators.Foo
     __self.divAssign(__other)
-}
-
-@ExportedBridge("operators_Foo_equals__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
-public fun operators_Foo_equals__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Boolean {
-    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
-    val __other = if (other == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(other) as kotlin.Any
-    val _result = __self.equals(__other)
-    return _result
+    return true
 }
 
 @ExportedBridge("operators_Foo_get__TypesOfArguments__Swift_Int32__")
@@ -337,13 +362,6 @@ public fun operators_Foo_get__TypesOfArguments__Swift_Int32__(self: kotlin.nativ
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __index = index
     val _result = __self.`get`(__index)
-    return _result
-}
-
-@ExportedBridge("operators_Foo_hashCode")
-public fun operators_Foo_hashCode(self: kotlin.native.internal.NativePtr): Int {
-    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
-    val _result = __self.hashCode()
     return _result
 }
 
@@ -361,10 +379,11 @@ public fun operators_Foo_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("operators_Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__")
-public fun operators_Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(__kt: kotlin.native.internal.NativePtr, value: Int): Unit {
+public fun operators_Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(__kt: kotlin.native.internal.NativePtr, value: Int): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __value = value
     kotlin.native.internal.initInstance(____kt, operators.Foo(__value))
+    return true
 }
 
 @ExportedBridge("operators_Foo_invoke")
@@ -390,10 +409,11 @@ public fun operators_Foo_minus__TypesOfArguments__ExportedKotlinPackages_operato
 }
 
 @ExportedBridge("operators_Foo_minusAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__")
-public fun operators_Foo_minusAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Unit {
+public fun operators_Foo_minusAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __other = kotlin.native.internal.ref.dereferenceExternalRCRef(other) as operators.Foo
     __self.minusAssign(__other)
+    return true
 }
 
 @ExportedBridge("operators_Foo_not")
@@ -412,10 +432,11 @@ public fun operators_Foo_plus__TypesOfArguments__ExportedKotlinPackages_operator
 }
 
 @ExportedBridge("operators_Foo_plusAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__")
-public fun operators_Foo_plusAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Unit {
+public fun operators_Foo_plusAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __other = kotlin.native.internal.ref.dereferenceExternalRCRef(other) as operators.Foo
     __self.plusAssign(__other)
+    return true
 }
 
 @ExportedBridge("operators_Foo_rangeTo__TypesOfArguments__ExportedKotlinPackages_operators_Foo__")
@@ -443,18 +464,20 @@ public fun operators_Foo_rem__TypesOfArguments__ExportedKotlinPackages_operators
 }
 
 @ExportedBridge("operators_Foo_remAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__")
-public fun operators_Foo_remAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Unit {
+public fun operators_Foo_remAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __other = kotlin.native.internal.ref.dereferenceExternalRCRef(other) as operators.Foo
     __self.remAssign(__other)
+    return true
 }
 
 @ExportedBridge("operators_Foo_set__TypesOfArguments__Swift_Int32_Swift_Int32__")
-public fun operators_Foo_set__TypesOfArguments__Swift_Int32_Swift_Int32__(self: kotlin.native.internal.NativePtr, index: Int, value: Int): Unit {
+public fun operators_Foo_set__TypesOfArguments__Swift_Int32_Swift_Int32__(self: kotlin.native.internal.NativePtr, index: Int, value: Int): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __index = index
     val __value = value
     __self.`set`(__index, __value)
+    return true
 }
 
 @ExportedBridge("operators_Foo_times__TypesOfArguments__ExportedKotlinPackages_operators_Foo__")
@@ -466,17 +489,11 @@ public fun operators_Foo_times__TypesOfArguments__ExportedKotlinPackages_operato
 }
 
 @ExportedBridge("operators_Foo_timesAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__")
-public fun operators_Foo_timesAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Unit {
+public fun operators_Foo_timesAssign__TypesOfArguments__ExportedKotlinPackages_operators_Foo__(self: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __other = kotlin.native.internal.ref.dereferenceExternalRCRef(other) as operators.Foo
     __self.timesAssign(__other)
-}
-
-@ExportedBridge("operators_Foo_toString")
-public fun operators_Foo_toString(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
-    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
-    val _result = __self.toString()
-    return _result.objcPtr()
+    return true
 }
 
 @ExportedBridge("operators_Foo_unaryMinus")
@@ -501,14 +518,15 @@ public fun operators_Foo_value_get(self: kotlin.native.internal.NativePtr): Int 
 }
 
 @ExportedBridge("operators_Foo_value_set__TypesOfArguments__Swift_Int32__")
-public fun operators_Foo_value_set__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, newValue: Int): Unit {
+public fun operators_Foo_value_set__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, newValue: Int): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as operators.Foo
     val __newValue = newValue
     __self.value = __newValue
+    return true
 }
 
-@ExportedBridge("operators_invoke__TypesOfArguments__ExportedKotlinPackages_operators_Foo_ExportedKotlinPackages_operators_Foo__")
-public fun operators_invoke__TypesOfArguments__ExportedKotlinPackages_operators_Foo_ExportedKotlinPackages_operators_Foo__(`receiver`: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+@ExportedBridge("operators_invoke__TypesOfArgumentsE__ExportedKotlinPackages_operators_Foo_ExportedKotlinPackages_operators_Foo__")
+public fun operators_invoke__TypesOfArgumentsE__ExportedKotlinPackages_operators_Foo_ExportedKotlinPackages_operators_Foo__(`receiver`: kotlin.native.internal.NativePtr, other: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
     val __receiver = kotlin.native.internal.ref.dereferenceExternalRCRef(`receiver`) as operators.Foo
     val __other = kotlin.native.internal.ref.dereferenceExternalRCRef(other) as operators.Foo
     val _result = __receiver.operators_invoke(__other)
@@ -522,9 +540,10 @@ public fun overload_Foo_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("overload_Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun overload_Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun overload_Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, overload.Foo())
+    return true
 }
 
 @ExportedBridge("overload_foo__TypesOfArguments__Swift_Int32__")
@@ -542,13 +561,15 @@ public fun overload_foo__TypesOfArguments__Swift_Double__(arg1: Double): Int {
 }
 
 @ExportedBridge("overload_foo__TypesOfArguments__ExportedKotlinPackages_overload_Foo__")
-public fun overload_foo__TypesOfArguments__ExportedKotlinPackages_overload_Foo__(arg1: kotlin.native.internal.NativePtr): Unit {
+public fun overload_foo__TypesOfArguments__ExportedKotlinPackages_overload_Foo__(arg1: kotlin.native.internal.NativePtr): Boolean {
     val __arg1 = kotlin.native.internal.ref.dereferenceExternalRCRef(arg1) as overload.Foo
     overload.foo(__arg1)
+    return true
 }
 
 @ExportedBridge("overload_foo__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_overload_Foo___")
-public fun overload_foo__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_overload_Foo___(arg1: kotlin.native.internal.NativePtr): Unit {
+public fun overload_foo__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_overload_Foo___(arg1: kotlin.native.internal.NativePtr): Boolean {
     val __arg1 = if (arg1 == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(arg1) as overload.Foo
     overload.foo(__arg1)
+    return true
 }

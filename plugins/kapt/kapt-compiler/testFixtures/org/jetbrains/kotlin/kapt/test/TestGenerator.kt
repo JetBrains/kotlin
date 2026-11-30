@@ -6,19 +6,32 @@
 package org.jetbrains.kotlin.kapt.test
 
 import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUnit5
-import org.jetbrains.kotlin.kapt.test.runners.AbstractIrKotlinKaptContextTest
-import org.jetbrains.kotlin.kapt.test.runners.AbstractKaptStubConverterTest
 
 fun main(args: Array<String>) {
+    val testsRoot = args[0]
     generateTestGroupSuiteWithJUnit5(args) {
-        testGroup("plugins/kapt/kapt-compiler/tests-gen", "plugins/kapt/kapt-compiler/testData") {
+        testGroup(testsRoot, "plugins/kapt/kapt-compiler/testData") {
             testClass<AbstractIrKotlinKaptContextTest> {
                 model("kotlinRunner")
             }
-            testClass<AbstractKaptStubConverterTest> {
+            testClass<AbstractKaptStubConverterJTreeTest>(
+                suiteTestClassName = "KaptStubConverterJTreeTestGenerated",
+            ) {
                 model("converter")
             }
-            testClass<AbstractFirKaptStubConverterTest> {
+            testClass<AbstractKaptStubConverterDirectTest>(
+                suiteTestClassName = "KaptStubConverterDirectTestGenerated",
+            ) {
+                model("converter")
+            }
+            testClass<AbstractKaptStubConverterDirectHeaderModeTest>(
+                suiteTestClassName = "KaptStubConverterDirectHeaderModeTestGenerated",
+            ) {
+                model("converter")
+            }
+            testClass<AbstractKaptStubConverterDirectWithCollectionLiteralsTest>(
+                suiteTestClassName = "KaptStubConverterDirectWithCollectionLiteralsTestGenerated",
+            ) {
                 model("converter")
             }
         }

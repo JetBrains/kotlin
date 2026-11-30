@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 @file:MustUseReturnValues
@@ -29,8 +29,8 @@ class Outer {
 }
 
 fun main() {
-    Outer().foo()
-    Outer().bar()
+    Outer().<!RETURN_VALUE_NOT_USED!>foo<!>()
+    Outer().<!RETURN_VALUE_NOT_USED!>bar<!>()
 }
 
 /* GENERATED_FIR_TAGS: annotationUseSiteTargetFile, classDeclaration, functionDeclaration, integerLiteral, localFunction */

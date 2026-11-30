@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 open class BaseMulti<out A, B>
 class SomeMultiDerived<out D>: BaseMulti<D, Any>()
 

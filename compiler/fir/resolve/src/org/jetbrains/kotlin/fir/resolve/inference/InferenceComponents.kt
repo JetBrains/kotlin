@@ -6,17 +6,13 @@
 package org.jetbrains.kotlin.fir.resolve.inference
 
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.FirSessionComponent
-import org.jetbrains.kotlin.fir.NoMutableState
-import org.jetbrains.kotlin.fir.SessionHolder
-import org.jetbrains.kotlin.fir.isEnabled
-import org.jetbrains.kotlin.fir.languageVersionSettings
+import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.types.ConeInferenceContext
 import org.jetbrains.kotlin.fir.types.typeApproximator
 import org.jetbrains.kotlin.fir.types.typeContext
 import org.jetbrains.kotlin.resolve.calls.inference.components.*
 import org.jetbrains.kotlin.resolve.calls.inference.model.NewConstraintSystemImpl
+import org.jetbrains.kotlin.types.model.CustomSubtypingCallback
 
 @NoMutableState
 class InferenceComponents(override val session: FirSession) : FirSessionComponent, SessionHolder {
@@ -42,18 +38,23 @@ class InferenceComponents(override val session: FirSession) : FirSessionComponen
     val resultTypeResolver: ResultTypeResolver =
         ResultTypeResolver(approximator, trivialConstraintTypeInferenceOracle, session.languageVersionSettings)
     val variableFixationFinder: VariableFixationFinder = run {
-        val variableReadinessCalculatorBuilder =
-            ::VariableReadinessCalculator.takeIf { LanguageFeature.LexicographicVariableReadinessCalculation.isEnabled() }
-                ?: ::LegacyVariableReadinessCalculator
 
-        VariableFixationFinder.Default(
-            session.languageVersionSettings,
-            variableReadinessCalculatorBuilder(
+        val readinessCalculator = when {
+            LanguageFeature.LexicographicVariableReadinessCalculation.isEnabled() ->
+                VariableReadinessCalculator(
+                    trivialConstraintTypeInferenceOracle,
+                    session.languageVersionSettings,
+                    approximator,
+                    session.inferenceLogger,
+                )
+            else -> LegacyVariableReadinessCalculator(
                 trivialConstraintTypeInferenceOracle,
                 session.languageVersionSettings,
                 session.inferenceLogger,
-            ),
-        )
+            )
+        }
+
+        VariableFixationFinder.Default(session.languageVersionSettings, readinessCalculator)
     }
     val postponedArgumentInputTypesResolver: PostponedArgumentInputTypesResolver =
         PostponedArgumentInputTypesResolver(
@@ -62,10 +63,11 @@ class InferenceComponents(override val session: FirSession) : FirSessionComponen
 
     val constraintSystemFactory: ConstraintSystemFactory = ConstraintSystemFactory()
 
-    fun createConstraintSystem(): NewConstraintSystemImpl {
+    fun createConstraintSystem(customSubtypingCallback: CustomSubtypingCallback? = null): NewConstraintSystemImpl {
         return NewConstraintSystemImpl(
             injector, typeContext,
             session.languageVersionSettings,
+            customSubtypingCallback,
         )
     }
 

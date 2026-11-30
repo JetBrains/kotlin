@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.fir.contracts.FirContractDescription
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirFunctionBuilder
 import org.jetbrains.kotlin.fir.declarations.builder.FirTypeParametersOwnerBuilder
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.java.enhancement.FirEmptyJavaAnnotationList
@@ -47,7 +47,7 @@ class FirJavaMethod @FirImplementationDetail constructor(
     override val typeParameters: MutableList<FirTypeParameter>,
     override val valueParameters: MutableList<FirValueParameter>,
     override val name: Name,
-    private val originalStatus: FirResolvedDeclarationStatusImpl,
+    private val originalStatus: FirResolvedCallableDeclarationStatusImpl,
     override val symbol: FirNamedFunctionSymbol,
     val annotationList: FirJavaAnnotationList,
     override val dispatchReceiverType: ConeSimpleKotlinType?,
@@ -80,9 +80,9 @@ class FirJavaMethod @FirImplementationDetail constructor(
     override val annotations: List<FirAnnotation> get() = annotationList
 
     // TODO: the lazy deprecationsProvider is a workaround for KT-55387, some non-lazy solution should probably be used instead
-    override val status: FirDeclarationStatus by lazy {
+    override val status: FirCallableDeclarationStatus by lazy {
         applyStatusTransformerExtensions(this, originalStatus) {
-            transformStatus(it, this@FirJavaMethod, containingClassSymbol, isLocal = false)
+            transformFunctionStatus(it, this@FirJavaMethod, containingClassSymbol, isLocal = false)
         }
     }
 
@@ -192,7 +192,7 @@ class FirJavaMethod @FirImplementationDetail constructor(
         error("Body cannot be replaced for FirJavaMethod")
     }
 
-    override fun replaceStatus(newStatus: FirDeclarationStatus) {
+    override fun replaceStatus(newStatus: FirCallableDeclarationStatus) {
         shouldNotBeCalled(::replaceStatus, ::status)
     }
 }
@@ -205,14 +205,14 @@ class FirJavaMethodBuilder : FirFunctionBuilder, FirTypeParametersOwnerBuilder, 
     override lateinit var returnTypeRef: FirTypeRef
     override val valueParameters: MutableList<FirValueParameter> = mutableListOf()
     override var body: FirBlock? = null
-    override lateinit var status: FirDeclarationStatus
+    override lateinit var status: FirCallableDeclarationStatus
     override var dispatchReceiverType: ConeSimpleKotlinType? = null
     lateinit var name: Name
     lateinit var symbol: FirNamedFunctionSymbol
     override val annotations: MutableList<FirAnnotation> get() = shouldNotBeCalled()
     override val typeParameters: MutableList<FirTypeParameter> = mutableListOf()
     override var resolvePhase: FirResolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
-    var isFromSource: Boolean by Delegates.notNull()
+    var javaOrigin: FirDeclarationOrigin.Java by Delegates.notNull()
     var annotationList: FirJavaAnnotationList = FirEmptyJavaAnnotationList
     lateinit var containingClassSymbol: FirClassSymbol<*>
 
@@ -230,11 +230,10 @@ class FirJavaMethodBuilder : FirFunctionBuilder, FirTypeParametersOwnerBuilder, 
             throw IllegalStateException()
         }
 
-    @Deprecated("Modification of 'origin' has no impact for FirJavaFunctionBuilder", level = DeprecationLevel.HIDDEN)
     override var origin: FirDeclarationOrigin
-        get() = throw IllegalStateException()
-        set(_) {
-            throw IllegalStateException()
+        get() = javaOrigin
+        set(value) {
+            javaOrigin = value as FirDeclarationOrigin.Java
         }
 
     @Deprecated("Modification of 'contextParameters' has no impact for FirJavaFunctionBuilder", level = DeprecationLevel.HIDDEN)
@@ -253,13 +252,13 @@ class FirJavaMethodBuilder : FirFunctionBuilder, FirTypeParametersOwnerBuilder, 
         return FirJavaMethod(
             source,
             moduleData,
-            origin = javaOrigin(isFromSource),
+            javaOrigin,
             attributes,
             returnTypeRef,
             typeParameters,
             valueParameters,
             name,
-            status as FirResolvedDeclarationStatusImpl,
+            status as FirResolvedCallableDeclarationStatusImpl,
             symbol,
             annotationList,
             dispatchReceiverType,
@@ -288,7 +287,7 @@ inline fun buildJavaMethodCopy(original: FirJavaMethod, init: FirJavaMethodBuild
     copyBuilder.dispatchReceiverType = original.dispatchReceiverType
     copyBuilder.name = original.name
     copyBuilder.symbol = original.symbol
-    copyBuilder.isFromSource = original.origin.fromSource
+    copyBuilder.javaOrigin = original.origin
     copyBuilder.typeParameters.addAll(original.typeParameters)
     copyBuilder.annotationList = original.annotationList
     copyBuilder.containingClassSymbol = original.containingClassSymbol

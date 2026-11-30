@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // MODULE: m1-common
 // FILE: common.kt
 expect class DefaultArgsInNestedClass {
@@ -12,7 +12,7 @@ class DefaultArgsInNestedClassImpl {
 }
 
 // Incompatible in K1 because of bug KT-31636
-actual typealias <!NO_ACTUAL_CLASS_MEMBER_FOR_EXPECTED_CLASS!>DefaultArgsInNestedClass<!> = DefaultArgsInNestedClassImpl
+actual typealias DefaultArgsInNestedClass = DefaultArgsInNestedClassImpl
 
 /* GENERATED_FIR_TAGS: actual, annotationDeclaration, classDeclaration, expect, nestedClass, primaryConstructor,
 propertyDeclaration, stringLiteral, typeAliasDeclaration */

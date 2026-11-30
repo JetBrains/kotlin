@@ -3,11 +3,14 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.components
 
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.KaContextParameterApi
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtDeclaration
@@ -15,13 +18,17 @@ import org.jetbrains.kotlin.psi.KtDeclarationWithReturnType
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFunction
 
+@Deprecated(
+    message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
+    level = DeprecationLevel.WARNING,
+)
 @KaSessionComponentImplementationDetail
 @SubclassOptInRequired(KaSessionComponentImplementationDetail::class)
-public interface KaExpressionTypeProvider : KaSessionComponent {
+public interface KaExpressionTypeProvider : KaLifetimeOwner {
     /**
      * The type of the given [KtExpression], or `null` if it does not have a type.
      *
-     * Particularly, the method returns:
+     * In particular:
      *
      * - A not-null type for valued expressions (e.g., a variable, a function call, a lambda expression).
      * - [Unit] for statements (e.g., assignments, loops).
@@ -38,6 +45,16 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      * The expected type represents the type that is expected for an expression at a specific location in the code. This is determined by
      * the context in which the expression appears, such as a variable type for its initializer, or a parameter type for a function call.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.expressionType' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.expressionType",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.expressions.expressionType",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KtExpression.expressionType: KaType?
 
     /**
@@ -45,7 +62,7 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      *
      * Note: For a `vararg foo: T` parameter, the resulting type is the full `Array<out T>` type (unlike
      * [KaValueParameterSymbol.returnType][org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol.returnType],
-     * which returns `T`).
+     * which is `T`).
      *
      * The reasoning behind this is that [KaCallableSymbol.returnType] sees the parameter from the declaration's semantic perspective,
      * representing the signature of the parameter, which contains just the element type. In this paradigm, `vararg` arrays are
@@ -55,6 +72,16 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      * from [KaExpressionTypeProvider][org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.returnType] represents a
      * use-site perspective, which has to desugar `vararg` parameters because they are consumed as array types.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.returnType' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.returnType",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.expressions.returnType",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KtDeclarationWithReturnType.returnType: KaType
 
     /**
@@ -63,7 +90,7 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      * Note: this property throws an exception if the declaration _can't_ have a return type
      * (i.e., it is not a [KtDeclarationWithReturnType]).
      */
-    @Deprecated("Use `KtDeclarationWithReturnType.returnType` overload instead")
+    @Deprecated("Use `KtDeclarationWithReturnType.returnType` overload instead", level = DeprecationLevel.HIDDEN)
     public val KtDeclaration.returnType: KaType
         get() = (this as KtDeclarationWithReturnType).returnType
 
@@ -79,6 +106,16 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      * Depending on the function's attributes, such as `suspend` or reflective access, a different functional type such as
      * `SuspendFunction`, `KFunction`, or `KSuspendFunction` will be constructed.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.functionType' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.functionType",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.expressions.functionType",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KtFunction.functionType: KaType
 
     /**
@@ -87,6 +124,16 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      *
      * See [expressionType] for a discussion about the expression type vs. the expected type.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.expectedType' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.expectedType",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.expressions.expectedType",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val PsiElement.expectedType: KaType?
 
     /**
@@ -115,6 +162,16 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      *   }
      * ```
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.isDefinitelyNull' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.isDefinitelyNull",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.expressions.isDefinitelyNull",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KtExpression.isDefinitelyNull: Boolean
 
     /**
@@ -122,13 +179,23 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
      *
      * @see isDefinitelyNull
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.isDefinitelyNotNull' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.isDefinitelyNotNull",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.expressions.isDefinitelyNotNull",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KtExpression.isDefinitelyNotNull: Boolean
 }
 
 /**
  * The type of the given [KtExpression], or `null` if it does not have a type.
  *
- * Particularly, the method returns:
+ * In particular:
  *
  * - A not-null type for valued expressions (e.g., a variable, a function call, a lambda expression).
  * - [Unit] for statements (e.g., assignments, loops).
@@ -145,7 +212,11 @@ public interface KaExpressionTypeProvider : KaSessionComponent {
  * The expected type represents the type that is expected for an expression at a specific location in the code. This is determined by
  * the context in which the expression appears, such as a variable type for its initializer, or a parameter type for a function call.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
+    replaceWith = ReplaceWith("this.expressionType", "org.jetbrains.kotlin.analysis.api.expressions.expressionType"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KtExpression.expressionType: KaType?
@@ -156,7 +227,7 @@ public val KtExpression.expressionType: KaType?
  *
  * Note: For a `vararg foo: T` parameter, the resulting type is the full `Array<out T>` type (unlike
  * [KaValueParameterSymbol.returnType][org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol.returnType],
- * which returns `T`).
+ * which is `T`).
  *
  * The reasoning behind this is that [KaCallableSymbol.returnType] sees the parameter from the declaration's semantic perspective,
  * representing the signature of the parameter, which contains just the element type. In this paradigm, `vararg` arrays are
@@ -166,8 +237,11 @@ public val KtExpression.expressionType: KaType?
  * from [KaExpressionTypeProvider][org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.returnType] represents a
  * use-site perspective, which has to desugar `vararg` parameters because they are consumed as array types.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaContextParameterApi
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
+    replaceWith = ReplaceWith("this.returnType", "org.jetbrains.kotlin.analysis.api.expressions.returnType"),
+    level = DeprecationLevel.ERROR,
+)
 context(session: KaSession)
 public val KtDeclarationWithReturnType.returnType: KaType
     get() = with(session) { returnType }
@@ -178,13 +252,11 @@ public val KtDeclarationWithReturnType.returnType: KaType
  * Note: this property throws an exception if the declaration _can't_ have a return type
  * (i.e., it is not a [KtDeclarationWithReturnType]).
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@Deprecated("Use `KtDeclarationWithReturnType.returnType` overload instead")
+@Deprecated("Use `KtDeclarationWithReturnType.returnType` overload instead", level = DeprecationLevel.HIDDEN)
 @KaContextParameterApi
 context(session: KaSession)
 public val KtDeclaration.returnType: KaType
-    @Suppress("DEPRECATION")
-    get() = with(session) { returnType }
+    get() = with(session) { (this@returnType as KtDeclarationWithReturnType).returnType }
 
 /**
  * The function type of the given [KtFunction].
@@ -198,7 +270,11 @@ public val KtDeclaration.returnType: KaType
  * Depending on the function's attributes, such as `suspend` or reflective access, a different functional type such as
  * `SuspendFunction`, `KFunction`, or `KSuspendFunction` will be constructed.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
+    replaceWith = ReplaceWith("this.functionType", "org.jetbrains.kotlin.analysis.api.expressions.functionType"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KtFunction.functionType: KaType
@@ -210,7 +286,11 @@ public val KtFunction.functionType: KaType
  *
  * See [expressionType] for a discussion about the expression type vs. the expected type.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
+    replaceWith = ReplaceWith("this.expectedType", "org.jetbrains.kotlin.analysis.api.expressions.expectedType"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val PsiElement.expectedType: KaType?
@@ -242,7 +322,11 @@ public val PsiElement.expectedType: KaType?
  *   }
  * ```
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
+    replaceWith = ReplaceWith("this.isDefinitelyNull", "org.jetbrains.kotlin.analysis.api.expressions.isDefinitelyNull"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KtExpression.isDefinitelyNull: Boolean
@@ -253,7 +337,11 @@ public val KtExpression.isDefinitelyNull: Boolean
  *
  * @see isDefinitelyNull
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
+    replaceWith = ReplaceWith("this.isDefinitelyNotNull", "org.jetbrains.kotlin.analysis.api.expressions.isDefinitelyNotNull"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KtExpression.isDefinitelyNotNull: Boolean

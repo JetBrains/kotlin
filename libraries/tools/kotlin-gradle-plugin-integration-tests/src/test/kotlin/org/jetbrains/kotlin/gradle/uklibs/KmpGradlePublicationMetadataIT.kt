@@ -7,15 +7,14 @@ package org.jetbrains.kotlin.gradle.uklibs
 
 import com.android.build.gradle.LibraryExtension
 import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testing.prettyPrinted
-import org.jetbrains.kotlin.gradle.uklibs.KmpGradlePublicationMetadataIT.*
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import kotlin.test.assertEquals
@@ -23,6 +22,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalSerializationApi::class, ExperimentalWasmDsl::class)
 @MppGradlePluginTests
 @DisplayName("Smoke test Gradle publication metadata")
+@MustRunOnChangesInGradle
 @OsCondition(enabledOnCI = [OS.LINUX]) // FIXME: KT-76778
 class KmpGradlePublicationMetadataIT : KGPBaseTest() {
 
@@ -30,30 +30,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         ignoreUnknownKeys = true
     }
 
-    @Serializable
-    data class GradleMetadata(
-        val variants: Set<Variant>,
-    )
-
-    @Serializable
-    data class Variant(
-        val name: String,
-        val attributes: Map<String, String>,
-        @SerialName("available-at")
-        val availableAt: ComponentPointer? = null,
-        val files: List<VariantFile> = emptyList(),
-    )
-
-    @Serializable
-    data class ComponentPointer(
-        val url: String,
-    )
-
-    @Serializable
-    data class VariantFile(
-        val name: String,
-        val url: String,
-    )
+    override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
     // FIXME: Test standard publication with Android - KT-76700
 
@@ -73,6 +50,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         )
     }
 
+    @Disabled("KT-91874: The Uklib prototype is going to be removed")
     @GradleTest
     fun `kmp publication with uklibs - with jvm target`(version: GradleVersion) {
         val producer = kmpProducer(
@@ -91,6 +69,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         )
     }
 
+    @Disabled("KT-91874: The Uklib prototype is going to be removed")
     @GradleTest
     fun `kmp publication with uklibs - with stub jvm target`(version: GradleVersion) {
         val producer = kmpProducer(
@@ -109,9 +88,11 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         )
     }
 
+    @Disabled("KT-91874: The Uklib prototype is going to be removed")
     @GradleAndroidTest
     @AndroidTestVersions(
-        minVersion = TestVersions.AGP.AGP_88
+        minVersion = TestVersions.AGP.AGP_88,
+        maxVersion = TestVersions.AGP.AGP_813,
     )
     fun `kmp publication with uklibs - with stub jvm target - with KMP android library target`(
         version: GradleVersion,
@@ -121,6 +102,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
             version,
             withJvm = false,
             androidVersion = androidVersion,
+            enableLegacyAgpDsl = false,
         ) {
             project.setUklibPublicationStrategy()
             project.plugins.apply("com.android.kotlin.multiplatform.library")
@@ -147,6 +129,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         )
     }
 
+    @Disabled("KT-91874: The Uklib prototype is going to be removed")
     @GradleAndroidTest
     fun `kmp publication with uklibs - with stub jvm target - with legacy android library target`(
         version: GradleVersion,
@@ -189,8 +172,16 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         version: GradleVersion,
         withJvm: Boolean,
         androidVersion: String? = null,
+        enableLegacyAgpDsl: Boolean = true,
         configuration: GradleProjectBuildScriptInjectionContext.() -> Unit = {},
-    ) = project("empty", version, buildOptions = defaultBuildOptions.copy(androidVersion = androidVersion)).apply {
+    ) = project(
+        "empty",
+        version,
+        buildOptions = defaultBuildOptions.copy(
+            androidVersion = androidVersion,
+            enableLegacyAgpDsl = enableLegacyAgpDsl,
+        ),
+    ).apply {
         if (androidVersion != null) {
             addAgpToBuildScriptCompilationClasspath(androidVersion)
         }
@@ -199,7 +190,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
             configuration()
             project.applyMultiplatform {
                 iosArm64()
-                @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+                // fixme: KT-89587 Clean up tests after iosX64 target deprecation
                 iosX64()
                 linuxArm64()
                 linuxX64()

@@ -347,6 +347,14 @@ abstract class FirTransformer<in D> : FirVisitor<FirElement, D>() {
         return transformLiteralExpression(literalExpression, data)
     }
 
+    open fun transformNumericClassConversion(numericClassConversion: FirNumericClassConversion, data: D): FirStatement {
+        return transformElement(numericClassConversion, data)
+    }
+
+    final override fun visitNumericClassConversion(numericClassConversion: FirNumericClassConversion, data: D): FirStatement {
+        return transformNumericClassConversion(numericClassConversion, data)
+    }
+
     open fun transformFunctionCall(functionCall: FirFunctionCall, data: D): FirStatement {
         return transformElement(functionCall, data)
     }
@@ -563,12 +571,44 @@ abstract class FirTransformer<in D> : FirVisitor<FirElement, D>() {
         return transformDeclarationStatus(declarationStatus, data)
     }
 
+    open fun transformCallableDeclarationStatus(callableDeclarationStatus: FirCallableDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformElement(callableDeclarationStatus, data)
+    }
+
+    final override fun visitCallableDeclarationStatus(callableDeclarationStatus: FirCallableDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformCallableDeclarationStatus(callableDeclarationStatus, data)
+    }
+
+    open fun transformClassLikeDeclarationStatus(classLikeDeclarationStatus: FirClassLikeDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformElement(classLikeDeclarationStatus, data)
+    }
+
+    final override fun visitClassLikeDeclarationStatus(classLikeDeclarationStatus: FirClassLikeDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformClassLikeDeclarationStatus(classLikeDeclarationStatus, data)
+    }
+
     open fun transformResolvedDeclarationStatus(resolvedDeclarationStatus: FirResolvedDeclarationStatus, data: D): FirDeclarationStatus {
         return transformElement(resolvedDeclarationStatus, data)
     }
 
     final override fun visitResolvedDeclarationStatus(resolvedDeclarationStatus: FirResolvedDeclarationStatus, data: D): FirDeclarationStatus {
         return transformResolvedDeclarationStatus(resolvedDeclarationStatus, data)
+    }
+
+    open fun transformResolvedCallableDeclarationStatus(resolvedCallableDeclarationStatus: FirResolvedCallableDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformElement(resolvedCallableDeclarationStatus, data)
+    }
+
+    final override fun visitResolvedCallableDeclarationStatus(resolvedCallableDeclarationStatus: FirResolvedCallableDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformResolvedCallableDeclarationStatus(resolvedCallableDeclarationStatus, data)
+    }
+
+    open fun transformResolvedClassLikeDeclarationStatus(resolvedClassLikeDeclarationStatus: FirResolvedClassLikeDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformElement(resolvedClassLikeDeclarationStatus, data)
+    }
+
+    final override fun visitResolvedClassLikeDeclarationStatus(resolvedClassLikeDeclarationStatus: FirResolvedClassLikeDeclarationStatus, data: D): FirDeclarationStatus {
+        return transformResolvedClassLikeDeclarationStatus(resolvedClassLikeDeclarationStatus, data)
     }
 
     open fun transformImplicitInvokeCall(implicitInvokeCall: FirImplicitInvokeCall, data: D): FirStatement {
@@ -867,6 +907,14 @@ abstract class FirTransformer<in D> : FirVisitor<FirElement, D>() {
         return transformCallableReferenceAccess(callableReferenceAccess, data)
     }
 
+    open fun transformQualifierWithContextSensitiveAlternative(qualifierWithContextSensitiveAlternative: FirQualifierWithContextSensitiveAlternative, data: D): FirQualifierWithContextSensitiveAlternative {
+        return transformElement(qualifierWithContextSensitiveAlternative, data)
+    }
+
+    final override fun visitQualifierWithContextSensitiveAlternative(qualifierWithContextSensitiveAlternative: FirQualifierWithContextSensitiveAlternative, data: D): FirQualifierWithContextSensitiveAlternative {
+        return transformQualifierWithContextSensitiveAlternative(qualifierWithContextSensitiveAlternative, data)
+    }
+
     open fun transformPropertyAccessExpression(propertyAccessExpression: FirPropertyAccessExpression, data: D): FirStatement {
         return transformElement(propertyAccessExpression, data)
     }
@@ -915,12 +963,12 @@ abstract class FirTransformer<in D> : FirVisitor<FirElement, D>() {
         return transformVarargArgumentsExpression(varargArgumentsExpression, data)
     }
 
-    open fun transformSamConversionExpression(samConversionExpression: FirSamConversionExpression, data: D): FirStatement {
-        return transformElement(samConversionExpression, data)
+    open fun transformFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression, data: D): FirStatement {
+        return transformElement(functionTypeConversionExpression, data)
     }
 
-    final override fun visitSamConversionExpression(samConversionExpression: FirSamConversionExpression, data: D): FirStatement {
-        return transformSamConversionExpression(samConversionExpression, data)
+    final override fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression, data: D): FirStatement {
+        return transformFunctionTypeConversionExpression(functionTypeConversionExpression, data)
     }
 
     open fun transformResolvedQualifier(resolvedQualifier: FirResolvedQualifier, data: D): FirStatement {
@@ -1193,6 +1241,14 @@ abstract class FirTransformer<in D> : FirVisitor<FirElement, D>() {
 
     final override fun visitIntersectionTypeRef(intersectionTypeRef: FirIntersectionTypeRef, data: D): FirTypeRef {
         return transformIntersectionTypeRef(intersectionTypeRef, data)
+    }
+
+    open fun transformUnionTypeRef(unionTypeRef: FirUnionTypeRef, data: D): FirTypeRef {
+        return transformElement(unionTypeRef, data)
+    }
+
+    final override fun visitUnionTypeRef(unionTypeRef: FirUnionTypeRef, data: D): FirTypeRef {
+        return transformUnionTypeRef(unionTypeRef, data)
     }
 
     open fun transformThisReceiverExpression(thisReceiverExpression: FirThisReceiverExpression, data: D): FirStatement {

@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.gradle.native
 
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
@@ -17,6 +19,7 @@ import kotlin.test.assertTrue
 @OsCondition(supportedOn = [OS.MAC], enabledOnCI = [OS.MAC])
 @DisplayName("K/N tests with synthetic cocoapods")
 @NativeGradlePluginTests
+@MustRunOnChangesInGradle
 class CocoaPodsSyntheticIT : KGPBaseTest() {
 
     override val defaultBuildOptions = super.defaultBuildOptions.copy(
@@ -37,6 +40,7 @@ class CocoaPodsSyntheticIT : KGPBaseTest() {
         ensureCocoapodsInstalled()
     }
 
+    @TestMetadata("native-cocoapods-single")
     @DisplayName("Synthetic project podfile generation")
     @GradleTest
     fun testSyntheticProjectPodfileGeneration(gradleVersion: GradleVersion) {
@@ -47,7 +51,7 @@ class CocoaPodsSyntheticIT : KGPBaseTest() {
         ) {
             buildGradleKts.addCocoapodsBlock(
                 """
-                ios.deploymentTarget = "15"
+                ios.deploymentTarget = "17.6"
                 pod("SSZipArchive")
                 pod("Base64", "~> 1.1.0")
                 pod("Alamofire") {
@@ -63,7 +67,7 @@ class CocoaPodsSyntheticIT : KGPBaseTest() {
                 val podfile = "build/cocoapods/synthetic/ios/Podfile"
                 assertFileInProjectContains(
                     podfile,
-                    "platform :ios, '15'",
+                    "platform :ios, '17.6'",
                     "pod 'SSZipArchive'",
                     "pod 'Base64', '~> 1.1.0'",
                     "pod 'Alamofire', :git => 'https://github.com/Alamofire/Alamofire.git', :tag => '5.6.1'",
@@ -75,6 +79,7 @@ class CocoaPodsSyntheticIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-cocoapods-template")
     @DisplayName("Synthetic project podfile postprocessing")
     @GradleTest
     fun testSyntheticProjectPodfilePostprocessing(gradleVersion: GradleVersion) {
@@ -98,6 +103,7 @@ class CocoaPodsSyntheticIT : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("native-cocoapods-template")
     @DisplayName("Reinstalling pod invalidates UTD")
     @GradleTest
     fun testPodInstallInvalidatesUTD(gradleVersion: GradleVersion) {

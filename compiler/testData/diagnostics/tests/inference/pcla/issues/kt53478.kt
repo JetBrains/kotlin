@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-53478
 
 class UncompilingClass<T : Any>(
@@ -12,7 +12,7 @@ fun handleInt(arg: Int) = Unit
 
 fun box() {
     val obj = UncompilingClass {
-        uncompilingFun = <!BUILDER_INFERENCE_STUB_PARAMETER_TYPE!>{ handleInt(it) }<!>
+        uncompilingFun = { handleInt(it) }
     }
 }
 

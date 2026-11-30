@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.resolve.calls.inference.components
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.resolve.calls.inference.model.VariableWithConstraints
+import org.jetbrains.kotlin.resolve.calls.model.ExpectedTypeAsStaticReceiverAtomMarker
+import org.jetbrains.kotlin.resolve.calls.model.FunctionLikeAtomMarker
 import org.jetbrains.kotlin.resolve.calls.model.PostponedResolvedAtomMarker
 import org.jetbrains.kotlin.types.model.KotlinTypeMarker
 import org.jetbrains.kotlin.types.model.TypeConstructorMarker
@@ -43,6 +45,7 @@ class TypeVariableDependencyInformationProvider(
 
     private val relatedToAllOutputTypes: MutableSet<TypeConstructorMarker> = hashSetOf()
     private val relatedToTopLevelType: MutableSet<TypeConstructorMarker> = hashSetOf()
+    private val relatedToAtomsWithExpectedTypeAsStaticReceiver: MutableSet<TypeConstructorMarker> = hashSetOf()
     private var relatedToOuterTypeVariables: MutableSet<TypeConstructorMarker>? = null
 
     init {
@@ -50,12 +53,15 @@ class TypeVariableDependencyInformationProvider(
         computePostponeArgumentsEdges()
         computeRelatedToAllOutputTypes()
         computeRelatedToTopLevelType()
+        computeRelatedToAtomsWithExpectedTypeAsStaticReceiver()
         computeRelatedToTopOuterTypeVariables()
     }
 
     fun isVariableRelatedToTopLevelType(variable: TypeConstructorMarker) =
         relatedToTopLevelType.contains(variable)
 
+    fun isRelatedToAtomWithExpectedTypeAsStaticReceiver(variable: TypeConstructorMarker) =
+        relatedToAtomsWithExpectedTypeAsStaticReceiver.contains(variable)
 
     fun isRelatedToOuterTypeVariable(variable: TypeConstructorMarker): Boolean =
         if (languageVersionSettings.supportsFeature(LanguageFeature.PCLAEnhancementsIn21))
@@ -101,7 +107,7 @@ class TypeVariableDependencyInformationProvider(
             val from = variableWithConstraints.typeVariable.freshTypeConstructor(typeSystemContext)
 
             for (constraint in variableWithConstraints.constraints) {
-                val constraintTypeConstructor = constraint.type.typeConstructor(typeSystemContext)
+                val constraintTypeConstructor = constraint.type.typeConstructor(c = typeSystemContext)
 
                 constraint.type.forAllMyTypeVariables {
                     if (isMyTypeVariable(it)) {
@@ -121,7 +127,7 @@ class TypeVariableDependencyInformationProvider(
         }
 
         for (argument in postponedKtPrimitives) {
-            if (argument.analyzed) continue
+            if (argument.analyzed || argument !is FunctionLikeAtomMarker) continue
 
             val typeVariablesInOutputType = SmartSet.create<TypeConstructorMarker>()
             (argument.outputType ?: continue).forAllMyTypeVariables { typeVariablesInOutputType.add(it) }
@@ -139,7 +145,7 @@ class TypeVariableDependencyInformationProvider(
 
     private fun computeRelatedToAllOutputTypes() {
         for (argument in postponedKtPrimitives) {
-            if (argument.analyzed) continue
+            if (argument.analyzed || argument !is FunctionLikeAtomMarker) continue
             (argument.outputType ?: continue).forAllMyTypeVariables {
                 addAllRelatedNodes(relatedToAllOutputTypes, it, includePostponedEdges = false)
             }
@@ -150,6 +156,17 @@ class TypeVariableDependencyInformationProvider(
         if (topLevelType == null) return
         topLevelType.forAllMyTypeVariables {
             addAllRelatedNodes(relatedToTopLevelType, it, includePostponedEdges = true)
+        }
+    }
+
+    private fun computeRelatedToAtomsWithExpectedTypeAsStaticReceiver() {
+        for (argument in postponedKtPrimitives) {
+            if (argument.analyzed || argument !is ExpectedTypeAsStaticReceiverAtomMarker) continue
+            val expectedType = argument.expectedType ?: continue
+            val expectedTypeConstructor = expectedType.typeConstructor(c = typeSystemContext)
+            if (isMyTypeVariable(expectedTypeConstructor)) {
+                addAllRelatedNodes(relatedToAtomsWithExpectedTypeAsStaticReceiver, expectedTypeConstructor, includePostponedEdges = true)
+            }
         }
     }
 

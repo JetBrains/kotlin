@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 
 fun Int?.swap(): Int = 1
@@ -18,7 +18,7 @@ fun test() {
             val tmp = x.swap()
             x = tmp
         }
-        x<!UNSAFE_CALL!>.<!>plus(1)
+        x.plus(1)
     }
 }
 

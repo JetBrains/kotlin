@@ -57,9 +57,7 @@ public abstract @interface Anno {
  */
 @kotlin.Metadata()
 public enum StrangeEnum {
-    /*public static final*/ InvalidFieldName /* = new StrangeEnum() */;
-    @org.jetbrains.annotations.NotNull()
-    private final java.lang.String size = null;
+    /*public static final*/ InvalidFieldName /* = new StrangeEnum(null) */;
 
     StrangeEnum(java.lang.String size) {
     }
@@ -68,6 +66,8 @@ public enum StrangeEnum {
     public final java.lang.String getSize() {
         return null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private final java.lang.String size = null;
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<StrangeEnum> getEntries() {
@@ -86,20 +86,20 @@ public enum StrangeEnum {
  *   // setter: setId(Ljava/lang/String;)V
  *   public final var id: kotlin/String
  *     public final get
- *     public final (* non-default *) set(<anonymous parameter 0>: kotlin/String)
+ *     public final (* non-default *) set(_: kotlin/String)
  *
  *   // module name: main
  * }
  */
 @kotlin.Metadata()
 public final class StrangeIdentifiersKt {
-    @org.jetbrains.annotations.NotNull()
-    private static java.lang.String id;
 
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String getId() {
         return null;
     }
+    @org.jetbrains.annotations.NotNull()
+    private static java.lang.String id;
 
     public static final void setId(@org.jetbrains.annotations.NotNull()
     java.lang.String p0) {
@@ -119,6 +119,7 @@ public final class StrangeIdentifiersKt {
  *   public final fun simpleFun(): kotlin/Unit
  *
  *   // signature: simpleFun2(Ljava/lang/String;Ljava/lang/String;)V
+ *   @Anno(name = "Woofwoof", size = StrangeEnum.60x60, A B = "S")
  *   public final fun simpleFun2(a: kotlin/String, b: kotlin/String): kotlin/Unit
  *
  *   // signature: strange!Fun()V
@@ -144,7 +145,6 @@ public final class StrangeIdentifiersKt {
  */
 @kotlin.Metadata()
 public final class Test {
-    public final java.lang.String simpleName = null;
 
     public Test() {
         super();
@@ -154,6 +154,7 @@ public final class Test {
     public final java.lang.String getSimpleName() {
         return null;
     }
+    public final java.lang.String simpleName = null;
 
     public final void simpleFun() {
     }

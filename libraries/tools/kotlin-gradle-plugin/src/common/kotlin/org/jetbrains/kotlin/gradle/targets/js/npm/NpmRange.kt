@@ -5,21 +5,19 @@
 
 package org.jetbrains.kotlin.gradle.targets.js.npm
 
-import org.jetbrains.kotlin.gradle.targets.js.npm.NpmRangeVisitor.Companion.GT
-import org.jetbrains.kotlin.gradle.targets.js.npm.NpmRangeVisitor.Companion.GTEQ
-import org.jetbrains.kotlin.gradle.targets.js.npm.NpmRangeVisitor.Companion.LT
-import org.jetbrains.kotlin.gradle.targets.js.npm.NpmRangeVisitor.Companion.LTEQ
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.utils.toSetOrEmpty
 
 /**
-[startVersion] or [endVersion] equaling null means Infinite on appropriate edge,
-In this case appropriate [startInclusive] or [endInclusive] do no matter
+ * [startVersion] or [endVersion] equaling null means Infinite on appropriate edge.
+ * In this case appropriate [startInclusive] or [endInclusive] does not matter.
  */
+@ObsoleteNpmDependencyModel
 data class NpmRange(
     val startVersion: SemVer? = null,
     val startInclusive: Boolean = false,
     val endVersion: SemVer? = null,
-    val endInclusive: Boolean = false
+    val endInclusive: Boolean = false,
 ) {
     override fun toString(): String {
         if (startVersion == endVersion && startInclusive && endInclusive) {
@@ -27,12 +25,12 @@ data class NpmRange(
         }
 
         val start = if (startVersion != null)
-            "${if (startInclusive) GTEQ else GT}$startVersion"
+            "${if (startInclusive) ">=" else ">"}$startVersion"
         else
             ""
 
         val end = if (endVersion != null)
-            "${if (endInclusive) LTEQ else LT}$endVersion"
+            "${if (endInclusive) "<=" else "<"}$endVersion"
         else
             ""
 
@@ -69,6 +67,7 @@ data class NpmRange(
     }
 }
 
+@ObsoleteNpmDependencyModel
 infix fun NpmRange.union(other: NpmRange): Set<NpmRange> {
     if (!hasIntersection(other)) return setOf(this, other)
 
@@ -84,6 +83,7 @@ infix fun NpmRange.union(other: NpmRange): Set<NpmRange> {
     ).toSetOrEmpty()
 }
 
+@ObsoleteNpmDependencyModel
 fun NpmRange.invert(): Set<NpmRange> {
     if (startVersion == null && endVersion == null) return emptySet()
 
@@ -109,12 +109,14 @@ fun NpmRange.invert(): Set<NpmRange> {
     return result
 }
 
+@ObsoleteNpmDependencyModel
 infix fun Set<NpmRange>.intersect(others: Set<NpmRange>): Set<NpmRange> = flatMapTo(mutableSetOf()) { current ->
     others.mapNotNull { other ->
         current intersect other
     }
 }
 
+@ObsoleteNpmDependencyModel
 infix fun NpmRange.intersect(other: NpmRange): NpmRange? {
     if (!hasIntersection(other)) return null
 
@@ -130,6 +132,7 @@ infix fun NpmRange.intersect(other: NpmRange): NpmRange? {
     )
 }
 
+@ObsoleteNpmDependencyModel
 infix fun NpmRange.hasIntersection(other: NpmRange): Boolean {
     val maxStart = maxStart(this, other)
     val minEnd = minEnd(this, other)
@@ -142,28 +145,32 @@ infix fun NpmRange.hasIntersection(other: NpmRange): Boolean {
             }
 }
 
+@ObsoleteNpmDependencyModel
 fun maxStart(a: NpmRange, b: NpmRange): SemVer? =
     when {
         a.startVersion == null -> b.startVersion
         b.startVersion == null -> a.startVersion
-        else -> max(a.startVersion, b.startVersion)
+        else -> maxOf(a.startVersion, b.startVersion)
     }
 
+@ObsoleteNpmDependencyModel
 fun minStart(a: NpmRange, b: NpmRange): SemVer? =
     when {
         a.startVersion == null || b.startVersion == null -> null
-        else -> min(a.startVersion, b.startVersion)
+        else -> minOf(a.startVersion, b.startVersion)
     }
 
+@ObsoleteNpmDependencyModel
 fun maxEnd(a: NpmRange, b: NpmRange): SemVer? =
     when {
         a.endVersion == null || b.endVersion == null -> null
-        else -> max(a.endVersion, b.endVersion)
+        else -> maxOf(a.endVersion, b.endVersion)
     }
 
+@ObsoleteNpmDependencyModel
 fun minEnd(a: NpmRange, b: NpmRange): SemVer? =
     when {
         a.endVersion == null -> b.endVersion
         b.endVersion == null -> a.endVersion
-        else -> min(a.endVersion, b.endVersion)
+        else -> minOf(a.endVersion, b.endVersion)
     }

@@ -1,5 +1,5 @@
 KtNameReferenceExpression(88,91): 'foo'
-  KaErrorCallInfo:
+  KaSimpleCallResolutionError:
     candidateCalls = [
       KaSimpleVariableAccessCall:
         contextArguments = []

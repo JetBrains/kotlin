@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -14,10 +14,17 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.utils.*
 
+/**
+ * Computes [ClassId]s for class-like declarations purely from the PSI structure, without semantic resolution.
+ */
 internal object ClassIdCalculator {
+    /**
+     * Returns the [ClassId] of the given [declaration] by walking its parents, or `null` if it has none — for example, a local declaration,
+     * an enum entry, or a declaration inside an object literal or code fragment.
+     */
     fun calculateClassId(declaration: KtClassLikeDeclaration): ClassId? {
         var ktFile: KtFile? = null
-        val containingClasses = mutableListOf<KtClassLikeDeclaration>()
+        val containingClassNames = mutableListOf<String>()
 
         for (element in declaration.parentsWithSelf) {
             when (element) {
@@ -26,11 +33,11 @@ internal object ClassIdCalculator {
                 is KtObjectLiteralExpression,
                 is KtCodeFragment,
                 is PsiErrorElement,
-                -> {
+                    -> {
                     return null
                 }
                 is KtClassLikeDeclaration -> {
-                    containingClasses += element
+                    containingClassNames += element.name ?: SpecialNames.NO_NAME_PROVIDED.asString()
                 }
                 is KtFile -> {
                     ktFile = element
@@ -47,40 +54,35 @@ internal object ClassIdCalculator {
         }
 
         if (ktFile == null) return null
-        val relativeClassName = FqName.fromSegments(
-            containingClasses.asReversed().map { containingClass ->
-                containingClass.name ?: SpecialNames.NO_NAME_PROVIDED.asString()
-            }
-        )
-
+        val relativeClassName = FqName.fromSegments(containingClassNames.asReversed())
         return ClassId(ktFile.packageFqName, relativeClassName, isLocal = false)
     }
 
     /**
-     * A best-effort way to get the class id of expression's type without resolve.
+     * Infers the [ClassId] of the given constant expression's type from PSI only, without semantic resolution.
      */
     fun inferConstantExpressionClassIdByPsi(expression: KtConstantExpression): ClassId? {
-        @Suppress("DEPRECATION") // KT-78356
-        val elementType =
-            expression.elementType
-
+        val elementType = expression.iElementType
+        val text = expression.text
         val convertedText: Any? = when (elementType) {
             KtNodeTypes.INTEGER_CONSTANT, KtNodeTypes.FLOAT_CONSTANT -> {
                 val isFloatingPoint = elementType == KtNodeTypes.FLOAT_CONSTANT
-                if (hasIllegallyPositionedUnderscore(expression.text, isFloatingPoint)) return null
-                parseNumericLiteral(expression.text, isFloatingPoint)
+                if (hasIllegallyPositionedUnderscore(text, isFloatingPoint)) return null
+                parseNumericLiteral(text, isFloatingPoint)
             }
 
-            KtNodeTypes.BOOLEAN_CONSTANT -> parseBooleanLiteral(expression.text)
+            KtNodeTypes.BOOLEAN_CONSTANT -> parseBooleanLiteral(text)
             else -> null
         }
 
         return when (elementType) {
             KtNodeTypes.INTEGER_CONSTANT -> when {
                 convertedText !is Long -> null
-                hasUnsignedLongNumericLiteralSuffix(expression.text) -> StandardClassIds.ULong
-                hasLongNumericLiteralSuffix(expression.text) -> StandardClassIds.Long
-                hasUnsignedNumericLiteralSuffix(expression.text) -> {
+                // The compiler rejects leading zeros, such as in `01`, and the lowercase long suffix
+                text.hasLeadingZeros || text.endsWith('l') -> null
+                hasUnsignedLongNumericLiteralSuffix(text) -> StandardClassIds.ULong
+                hasLongNumericLiteralSuffix(text) -> StandardClassIds.Long
+                hasUnsignedNumericLiteralSuffix(text) -> {
                     if (convertedText.toULong() > UInt.MAX_VALUE || convertedText.toULong() < UInt.MIN_VALUE) {
                         StandardClassIds.ULong
                     } else {
@@ -95,10 +97,17 @@ internal object ClassIdCalculator {
                 }
             }
 
-            KtNodeTypes.FLOAT_CONSTANT -> if (convertedText is Float) StandardClassIds.Float else StandardClassIds.Double
+            KtNodeTypes.FLOAT_CONSTANT -> when (convertedText) {
+                is Float -> StandardClassIds.Float
+                is Double -> StandardClassIds.Double
+                else -> null
+            }
             KtNodeTypes.CHARACTER_CONSTANT -> StandardClassIds.Char
             KtNodeTypes.BOOLEAN_CONSTANT -> StandardClassIds.Boolean
             else -> null
         }
     }
+
+    private val String.hasLeadingZeros: Boolean
+        get() = length > 1 && this[0] == '0' && (this[1].isDigit() || this[1] == '_')
 }

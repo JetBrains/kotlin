@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName")
-
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.Project
@@ -115,7 +113,7 @@ private fun Project.setupNativeTargetsWithCInterops(): List<KotlinNativeTarget> 
 }
 
 private fun Project.getWarningMessage(): String? {
-    val diagnostics = project.kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(this).filter {
+    val diagnostics = project.kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path).filter {
         it.id == KotlinToolingDiagnostics.DisabledCinteropsCommonizationInHmppProject.id
     }
 

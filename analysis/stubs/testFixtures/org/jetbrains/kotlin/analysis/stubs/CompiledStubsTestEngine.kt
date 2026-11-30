@@ -1,17 +1,17 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
+@file:OptIn(KtImplementationDetail::class)
 
 package org.jetbrains.kotlin.analysis.stubs
 
 import com.intellij.psi.stubs.StubTreeLoader
 import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtDecompiledFile
 import org.jetbrains.kotlin.analysis.decompiler.stub.file.ClsClassFinder
-import org.jetbrains.kotlin.analysis.stubs.CompiledStubsTestEngine.compute
-import org.jetbrains.kotlin.analysis.stubs.CompiledStubsTestEngine.validate
-import org.jetbrains.kotlin.analysis.utils.errors.requireIsInstance
+import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFileStubImpl
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.test.directives.model.suppressIf
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 import org.jetbrains.kotlin.test.services.moduleStructure
+import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
 
 object CompiledStubsTestEngine : StubsTestEngine() {
     override val additionalDirectives: List<DirectivesContainer>
@@ -27,7 +28,7 @@ object CompiledStubsTestEngine : StubsTestEngine() {
     private object Directives : SimpleDirectivesContainer() {
         /** @see validate */
         val INCONSISTENT_TREE by stringDirective(
-            "Temporary disables '${CompiledStubsTestEngine::validate.name}' until the issue is fixed. YT ticket must be provided"
+            "Temporary disables 'validate' until the issue is fixed. YT ticket must be provided"
         )
     }
 
@@ -56,6 +57,7 @@ object CompiledStubsTestEngine : StubsTestEngine() {
      *
      * @see Directives.INCONSISTENT_TREE
      */
+    context(testContext: AbstractAnalysisApiBasedTest)
     override fun validate(testServices: TestServices, file: KtFile, fileStub: KotlinFileStubImpl) {
         super.validate(testServices, file, fileStub)
 

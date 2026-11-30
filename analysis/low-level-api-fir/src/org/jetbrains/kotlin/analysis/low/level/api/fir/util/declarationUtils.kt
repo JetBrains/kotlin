@@ -1,18 +1,21 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.util
 
+import com.intellij.psi.PsiAnonymousClass
 import com.intellij.psi.PsiClass
+import com.intellij.psi.PsiClassOwner
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.impl.base.util.withPsiEntry
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
 import org.jetbrains.kotlin.analysis.api.projectStructure.copyOrigin
-import org.jetbrains.kotlin.analysis.api.utils.errors.withPsiEntry
+import org.jetbrains.kotlin.analysis.api.projectStructure.isTransparentCopyOrigin
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.containingDeclaration
@@ -20,19 +23,21 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLoc
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.isAutonomousElement
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.builder.LLFirFileBuilder
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirProvider
-import org.jetbrains.kotlin.analysis.utils.classId
 import org.jetbrains.kotlin.fir.FirElementWithResolveState
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.utils.getExplicitBackingField
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.resolve.providers.FirProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -60,21 +65,22 @@ internal fun KtDeclaration.findSourceNonLocalFirDeclaration(firFile: FirFile, pr
                     declaration.findFir(provider)
                 } else {
                     val containingClassOrObject = declaration.containingClassOrObject
-                    val declarations = if (containingClassOrObject != null) {
-                        val containerClassFir = containingClassOrObject.findFir(provider) as? FirRegularClass
-                        containerClassFir?.declarations
-                    } else {
-                        if (declaration.containingKtFile.isScript()) {
-                            // .kts will have a single [FirScript] as a declaration. We need to unwrap statements in it.
-                            val firScript = firFile.declarations.singleOrNull() as? FirScript
-                            if (declaration is KtScript) {
-                                return@findSourceNonLocalFirDeclarationByProvider firScript?.takeIf { it.psi == declaration }
-                            }
-
-                            firScript?.declarations
-                        } else {
-                            firFile.declarations
+                    val declarations = when {
+                        containingClassOrObject != null -> {
+                            val containerClassFir = containingClassOrObject.findFir(provider) as? FirRegularClass
+                            containerClassFir?.declarations
                         }
+
+                        declaration.containingKtFile.isScript() -> {
+                            // .kts will have a single [FirScript] as a declaration. We need to unwrap statements in it.
+                            val script = firFile.script
+                            when {
+                                declaration is KtScript -> return@findSourceNonLocalFirDeclarationByProvider script?.takeIf { it.psi == declaration }
+                                else -> script?.declarations
+                            }
+                        }
+
+                        else -> firFile.declarations
                     }
 
                     // It is possible that we will not be able to find the needed declaration here when the code is invalid
@@ -102,7 +108,10 @@ internal fun KtDeclaration.findSourceNonLocalFirDeclaration(firFile: FirFile, pr
 
 @KaImplementationDetail
 fun collectUseSiteContainers(element: PsiElement, resolutionFacade: LLResolutionFacade): List<FirDeclaration>? {
-    val containingDeclaration = element.getNonLocalContainingOrThisDeclaration { it.isAutonomousElement } ?: return null
+    val containingDeclaration = element.getNonLocalContainingOrThisDeclaration {
+        // Dangling modifier lists are skipped, so the containing declaration is used for them
+        it is KtDeclaration && it.isAutonomousElement
+    } ?: return null
     val containingFile = containingDeclaration.containingKtFile
     val firFile = resolutionFacade.getOrBuildFirFile(containingFile)
     return FirElementFinder.findPathToDeclarationWithTarget(firFile, containingDeclaration)
@@ -113,13 +122,21 @@ internal fun KtElement.findSourceByTraversingWholeTree(
     containerFirFile: FirFile?,
 ): FirDeclaration? {
     val firFile = containerFirFile ?: firFileBuilder.buildRawFirFileWithCaching(containingKtFile)
-    val originalDeclaration = (this as? KtDeclaration)?.originalDeclaration
-    val isDeclaration = this is KtDeclaration
     return FirElementFinder.findElementIn(
         firFile,
-        canGoInside = { it is FirRegularClass || it is FirScript || it is FirFunction || it is FirProperty },
+        canGoInside = {
+            when (it) {
+                is FirRegularClass,
+                is FirScript,
+                is FirFunction,
+                is FirProperty,
+                    -> true
+
+                else -> false
+            }
+        },
         predicate = { firDeclaration ->
-            firDeclaration.psi == this || isDeclaration && firDeclaration.psi == originalDeclaration
+            firDeclaration.psi == this
         }
     )
 }
@@ -149,6 +166,14 @@ private fun KtDeclaration.findSourceNonLocalFirDeclarationByProvider(
             } else {
                 firPropertyDeclaration.setter
             }
+        }
+
+        is KtBackingField -> {
+            val firProperty = property.findSourceNonLocalFirDeclarationByProvider(
+                firDeclarationProvider,
+            ) as? FirProperty ?: return null
+
+            firProperty.getExplicitBackingField()
         }
 
         is KtParameter -> {
@@ -194,15 +219,8 @@ private fun KtDeclaration.findSourceNonLocalFirDeclarationByProvider(
     return candidate?.takeIf { it.psi == this }
 }
 
-fun FirAnonymousInitializer.containingClassIdOrNull(): ClassId? =
+internal fun FirAnonymousInitializer.containingClassIdOrNull(): ClassId? =
     (containingDeclarationSymbol as? FirClassSymbol<*>)?.classId
-
-val ORIGINAL_DECLARATION_KEY = com.intellij.openapi.util.Key<KtDeclaration>("ORIGINAL_DECLARATION_KEY")
-var KtDeclaration.originalDeclaration by UserDataProperty(ORIGINAL_DECLARATION_KEY)
-
-private val ORIGINAL_KT_FILE_KEY = com.intellij.openapi.util.Key<KtFile>("ORIGINAL_KT_FILE_KEY")
-var KtFile.originalKtFile by UserDataProperty(ORIGINAL_KT_FILE_KEY)
-
 
 private fun KtClassLikeDeclaration.findFir(provider: FirProvider): FirClassLikeDeclaration? {
     return if (provider is LLFirProvider) {
@@ -220,7 +238,7 @@ val FirFile.codeFragment: FirCodeFragment
             ?: errorWithFirSpecificEntries("Code fragment not found in a FirFile", fir = this)
     }
 
-val FirDeclaration.isGeneratedDeclaration
+internal val FirDeclaration.isGeneratedDeclaration
     get() = realPsi == null
 
 internal inline fun FirScript.forEachDeclaration(action: (FirDeclaration) -> Unit) {
@@ -241,7 +259,8 @@ internal inline fun FirFile.forEachDeclaration(action: (FirDeclaration) -> Unit)
     declarations.forEach(action)
 }
 
-internal val FirDeclaration.isDeclarationContainer: Boolean get() = this is FirRegularClass || this is FirScript || this is FirFile
+internal val FirDeclaration.isDeclarationContainer: Boolean
+    get() = this is FirRegularClass || this is FirScript || this is FirFile
 
 internal inline fun FirDeclaration.forEachDeclaration(action: (FirDeclaration) -> Unit) {
     when (this) {
@@ -287,8 +306,9 @@ internal val FirElementWithResolveState.body: FirBlock?
  */
 internal val FirCallableSymbol<*>.isLocalForLazyResolutionPurposes: Boolean
     get() = when (fir.origin) {
-        // Destructuring declaration container should be treated as a non-local as it is a top-level script declaration
-        FirDeclarationOrigin.Synthetic.ScriptTopLevelDestructuringDeclarationContainer -> false
+        // A script destructuring declaration container should be treated as a non-local as it is a top-level script declaration.
+        // Containers outside of scripts are properties, so they are local only in local classes, as other members there
+        FirDeclarationOrigin.Synthetic.DestructuringDeclarationContainer if this is FirLocalPropertySymbol -> false
 
         // Script parameters should be treated as non-locals as they are visible from FirScript
         FirDeclarationOrigin.ScriptCustomization.Parameter, FirDeclarationOrigin.ScriptCustomization.ParameterFromBaseClass -> false
@@ -296,7 +316,7 @@ internal val FirCallableSymbol<*>.isLocalForLazyResolutionPurposes: Boolean
         else -> isLocal
     }
 
-val PsiElement.parentsWithSelfCodeFragmentAware: Sequence<PsiElement>
+internal val PsiElement.parentsWithSelfCodeFragmentAware: Sequence<PsiElement>
     get() = generateSequence(this) { element ->
         when (element) {
             is KtCodeFragment -> element.context
@@ -305,13 +325,37 @@ val PsiElement.parentsWithSelfCodeFragmentAware: Sequence<PsiElement>
         }
     }
 
-val PsiElement.parentsCodeFragmentAware: Sequence<PsiElement>
+internal val PsiElement.parentsCodeFragmentAware: Sequence<PsiElement>
     get() = parentsWithSelfCodeFragmentAware.drop(1)
 
+/**
+ * The file which a dangling file stands in for: the original of a file copy, otherwise the file of the [KtFile.analysisContext],
+ * or `null` if there is neither.
+ *
+ * A [transparent][isTransparentCopyOrigin] original is replaced with its own context file.
+ */
+internal val PsiFile.danglingFileContextFile: PsiFile?
+    get() {
+        val copyOrigin = copyOrigin
+        if (copyOrigin is KtFile && copyOrigin.isTransparentCopyOrigin) {
+            return copyOrigin.danglingFileContextFile
+        }
+
+        return copyOrigin ?: (this as? KtFile)?.analysisContext?.containingFile
+    }
+
+/**
+ * The file at the base of the [danglingFileContextFile] chain, skipping context files which are themselves dangling files, or `null` if
+ * there is no [danglingFileContextFile].
+ *
+ * For example, the context file of a copy of a dangling file is that dangling file, while the base context file is the file which the
+ * dangling file stands in for.
+ */
+internal val PsiFile.baseDanglingFileContextFile: PsiFile?
+    get() = generateSequence(danglingFileContextFile) { it.danglingFileContextFile }.lastOrNull()
+
 internal fun <T : PsiElement> T.unwrapCopy(containingFile: PsiFile = this.containingFile): T? {
-    val originalFile = containingFile.copyOrigin
-        ?: (containingFile as? KtFile)?.analysisContext?.containingFile
-        ?: return null
+    val originalFile = containingFile.danglingFileContextFile ?: return null
 
     return try {
         PsiTreeUtil.findSameElementInCopy(this, originalFile)
@@ -321,6 +365,7 @@ internal fun <T : PsiElement> T.unwrapCopy(containingFile: PsiFile = this.contai
     }
 }
 
+@KaImplementationDetail
 fun findStringPlusSymbol(session: FirSession): FirNamedFunctionSymbol? {
     val stringClassSymbol = session.builtinTypes.stringType.toRegularClassSymbol(session)
     return stringClassSymbol?.fir?.declarations?.singleOrNull {
@@ -338,3 +383,39 @@ internal fun PsiClass.classIdOrError(): ClassId =
             )
             withEntry("qualifiedName", qualifiedName)
         }
+
+@KaImplementationDetail
+val PsiClass.classId: ClassId?
+    get() {
+        val packageName = (containingFile as? PsiClassOwner)?.packageName ?: return null
+        if (qualifiedName == null) return null
+
+        val classesChain = generateSequence(this) { it.containingClass }
+        if (classesChain.any { it is PsiAnonymousClass }) return null
+
+        val classNames = classesChain.mapTo(mutableListOf()) { it.name }.asReversed()
+        if (classNames.any { it == null }) return null
+
+        return ClassId(FqName(packageName), FqName(classNames.joinToString(separator = ".")), isLocal = false)
+    }
+
+@KaImplementationDetail
+fun PsiClass.isLocalClass(): Boolean {
+    val qualifiedName = this.qualifiedName ?: return true
+    val classId = classId ?: return true
+
+    /*
+    For a local class:
+    qualifiedName: javax.swing.JSlider$1SmartHashtable.LabelUIResource
+    classId.asFqNameString(): javax.swing.JSlider.SmartHashtable.LabelUIResource
+
+    For a nested class with:
+    qualifiedName: pckg.A$B
+    classId.asFqNameString(): pckg.A.B
+
+    For a class with $ in name:
+    qualifiedName: pckg.With$InName
+    classId.asFqNameString(): pckg.With$InName
+     */
+    return classId.asFqNameString().replace('$', '.') != qualifiedName.replace('$', '.')
+}

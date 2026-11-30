@@ -21,16 +21,16 @@ import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.cli.pipeline.metadata.*
 import org.jetbrains.kotlin.commonizer.CommonizerLogLevel
 import org.jetbrains.kotlin.commonizer.CompiledDependency
-import org.jetbrains.kotlin.commonizer.cli.CliLoggerAdapter
+import org.jetbrains.kotlin.commonizer.cli.CliLogger
 import org.jetbrains.kotlin.commonizer.konan.DefaultModulesProvider
 import org.jetbrains.kotlin.commonizer.konan.NativeLibrary
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.config.phaser.CompilerPhase
 import org.jetbrains.kotlin.config.phaser.PhaseConfig
 import org.jetbrains.kotlin.config.phaser.invokeToplevel
-import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
 import org.jetbrains.kotlin.ir.backend.js.moduleName
 import org.jetbrains.kotlin.library.KotlinAbiVersion
+import org.jetbrains.kotlin.library.KotlinAbiVersion.Companion.FIRST_SUPPORTED_COMPILER_VERSION
 import org.jetbrains.kotlin.library.SerializedMetadata
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.name.Name
@@ -66,6 +66,7 @@ fun loadStdlibMetadata() = loadStdlibMetadata(KotlinTestUtils.newConfiguration()
 fun loadStdlibMetadata(configuration: CompilerConfiguration): NamedMetadata {
     val kotlinLoaderResult = KlibLoader {
         libraryPaths(stdlibPath())
+        minPermittedAbiVersion(KotlinAbiVersion.FIRST_SUPPORTED, FIRST_SUPPORTED_COMPILER_VERSION)
         maxPermittedAbiVersion(KotlinAbiVersion.CURRENT)
     }.load()
         .apply { reportLoadingProblemsIfAny(configuration, allAsErrors = true) }
@@ -73,7 +74,7 @@ fun loadStdlibMetadata(configuration: CompilerConfiguration): NamedMetadata {
         .eliminateLibrariesWithDuplicatedUniqueNames(configuration)
 
     val stdlib = kotlinLoaderResult.librariesStdlibFirst.firstOrNull() ?: error("No stdlib found")
-    val dummyLogger = CliLoggerAdapter(CommonizerLogLevel.Quiet, 2)
+    val dummyLogger = CliLogger(CommonizerLogLevel.Quiet, 2)
     val stdlibModuleProvider = DefaultModulesProvider.forDependencies(listOf(NativeLibrary(stdlib)), dummyLogger)
 
     return NamedMetadata(stdlib.moduleName, stdlibModuleProvider.loadModuleMetadata(stdlib.moduleName))
@@ -118,7 +119,7 @@ fun serializeModuleAndAllDependenciesToMetadata(
 
     for (dependency in module.dependencies) {
         if (dependency !in dependencyToMetadata) {
-            val (configuration, dependencyArtifact) = serializeModuleAndAllDependenciesToMetadata(
+            val [configuration, dependencyArtifact] = serializeModuleAndAllDependenciesToMetadata(
                 dependency, disposable, dependencyToMetadata, compiledDependenciesRoot,
             )
             configuration.metadataDestinationDirectory = File(compiledDependenciesRoot.path + File.pathSeparator + dependency.name)
@@ -159,6 +160,7 @@ fun serializeModuleToMetadata(
         specificFeatures = mapOf(
             LanguageFeature.MultiPlatformProjects to LanguageFeature.State.ENABLED
         ),
+        analysisFlags = mapOf(AnalysisFlags.allowKotlinPackage to true)
     )
 
     configuration.targetPlatform = targetPlatform
@@ -175,19 +177,15 @@ fun serializeModuleToMetadata(
         .map { KotlinSourceRoot(it.path, isCommon, hmppModuleName = null) }
         .toList()
 
-    val diagnosticCollector = DiagnosticsCollectorImpl()
     val performanceManager = createPerformanceManagerFor(JvmPlatforms.unspecifiedJvmPlatform)
 
     val phaseConfig = PhaseConfig()
     val context = PipelineContext(
-        configuration.messageCollector,
-        diagnosticCollector,
         performanceManager,
-        renderDiagnosticInternalName = true,
         kaptMode = false,
     )
 
-    val configurationArtifact = ConfigurationPipelineArtifact(configuration, diagnosticCollector, disposable)
+    val configurationArtifact = ConfigurationPipelineArtifact(configuration, disposable)
     val serializationPipeline = MetadataFrontendPipelinePhase thenMaybe firTransformationPhase then MetadataKlibInMemorySerializerPhase
     return configuration to serializationPipeline.invokeToplevel(phaseConfig, context, configurationArtifact)
 }

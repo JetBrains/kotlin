@@ -15,8 +15,11 @@ import org.jetbrains.kotlin.builtins.KotlinBuiltIns
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.symbols.*
+import org.jetbrains.kotlin.ir.util.IdSignature
+import org.jetbrains.kotlin.ir.util.IdSignatureComposer
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.resolve.descriptorUtil.getSuperClassNotAny
+import org.jetbrains.kotlin.resolve.descriptorUtil.module
 import java.io.PrintStream
 
 @OptIn(ObsoleteDescriptorBasedAPI::class)
@@ -44,7 +47,7 @@ internal fun ObjCExportedInterface.createCodeSpec(symbolTable: SymbolTable): Obj
         }
     })
 
-    val files = topLevel.map { (sourceFile, declarations) ->
+    val files = topLevel.map { [sourceFile, declarations] ->
         val binaryName = namer.getFileClassName(sourceFile).binaryName
         val methods = declarations.toObjCMethods()
         ObjCClassForKotlinFile(binaryName, sourceFile, methods)
@@ -120,18 +123,24 @@ internal fun ObjCExportedInterface.createCodeSpec(symbolTable: SymbolTable): Obj
                 methods += ObjCKotlinThrowableAsErrorMethod
             }
 
-            val categoryMethods = categoryMembers[descriptor].orEmpty().toObjCMethods()
-
             val superClassNotAny = descriptor.getSuperClassNotAny()
                     ?.let { getType(it) as ObjCClassForKotlinClass }
 
-            ObjCClassForKotlinClass(binaryName, irClassSymbol, methods, categoryMethods, superClassNotAny)
+            ObjCClassForKotlinClass(binaryName, irClassSymbol, methods, superClassNotAny)
         }
     }
 
     val types = generatedClasses.map { getType(it) }
 
-    return ObjCExportCodeSpec(files, types)
+    val categories = categoryMembers.flatMap { [descriptor, members] ->
+        val binaryName = namer.getClassOrProtocolName(descriptor).binaryName
+        members.groupBy { it.module }.values.mapNotNull { moduleMembers ->
+            val methods = moduleMembers.toObjCMethods()
+            if (methods.isEmpty()) null else ObjCCategoryForKotlinClass(binaryName, methods)
+        }
+    }
+
+    return ObjCExportCodeSpec(files, types, categories)
 }
 
 internal fun <S : IrFunctionSymbol> createObjCMethodSpecBaseMethod(
@@ -150,10 +159,12 @@ internal fun <S : IrFunctionSymbol> createObjCMethodSpecBaseMethod(
 
 internal class ObjCExportCodeSpec(
         val files: List<ObjCClassForKotlinFile>,
-        val types: List<ObjCTypeForKotlinType>
+        val types: List<ObjCTypeForKotlinType>,
+        val categories: List<ObjCCategoryForKotlinClass>,
 )
 
-internal fun ObjCExportCodeSpec.dumpSelectorToSignatureMapping(path: String) {
+@OptIn(ObsoleteDescriptorBasedAPI::class)
+internal fun ObjCExportCodeSpec.dumpSelectorToSignatureMapping(path: String, signaturer: IdSignatureComposer, mapper: ObjCExportMapper) {
     PrintStream(path).use { out ->
         out.println("# Classes mapping")
         for (type in types) {
@@ -172,31 +183,49 @@ internal fun ObjCExportCodeSpec.dumpSelectorToSignatureMapping(path: String) {
             is ObjCGetterForNSEnumType -> true
         }
 
-        fun ObjCMethodSpec.getMapping(objcClass: String): String? = when (this) {
+        fun ObjCMethodSpec.getMapping(objcClass: String, overrides: Map<IdSignature, IdSignature>): String? = when (this) {
             is ObjCClassMethodForKotlinEnumValuesOrEntries -> "$objcClass.$selector,${valuesFunctionSymbol.signature}"
             is ObjCFactoryMethodForKotlinArrayConstructor -> "$objcClass.${baseMethod.selector},${baseMethod.symbol.signature}"
             is ObjCGetterForKotlinEnumEntry -> "$objcClass.$selector,${irEnumEntrySymbol.signature}"
             is ObjCGetterForObjectInstance -> "$objcClass.$selector,${classSymbol.signature}"
             is ObjCInitMethodForKotlinConstructor -> "$objcClass.${baseMethod.selector},${baseMethod.symbol.signature}"
             is ObjCKotlinThrowableAsErrorMethod -> null
-            is ObjCMethodForKotlinMethod -> "$objcClass.${baseMethod.selector},${baseMethod.symbol.signature}"
+            is ObjCMethodForKotlinMethod -> {
+                val signature = baseMethod.symbol.signature
+                "$objcClass.${baseMethod.selector},${overrides[signature] ?: signature}"
+            }
             is ObjCGetterForNSEnumType -> null
         }
         out.println("\n# Instance methods mapping")
+        val categoriesByClass = categories.groupBy { it.classBinaryName }
         for (type in types) {
+            val overrides = buildMap {
+                for (method in type.irClassSymbol.descriptor.contributedMethods) {
+                    val signature = signaturer.composeSignature(method) ?: continue
+                    for (base in mapper.getBaseMethods(method.original)) {
+                        val baseSignature = signaturer.composeSignature(base) ?: continue
+                        put(baseSignature, signature)
+                    }
+                }
+            }
             for (mapping in type.methods.filter { it.isInstanceMethod() }) {
-                out.println(mapping.getMapping(type.binaryName) ?: continue)
+                out.println(mapping.getMapping(type.binaryName, overrides) ?: continue)
+            }
+            for (category in categoriesByClass[type.binaryName].orEmpty()) {
+                for (mapping in category.methods) {
+                    out.println(mapping.getMapping(category.classBinaryName, emptyMap()) ?: continue)
+                }
             }
         }
         out.println("\n# Class methods mapping")
         for (type in types) {
             for (mapping in type.methods.filterNot { it.isInstanceMethod() }) {
-                out.println(mapping.getMapping(type.binaryName) ?: continue)
+                out.println(mapping.getMapping(type.binaryName, emptyMap()) ?: continue)
             }
         }
         for (file in files) {
             for (mapping in file.methods) {
-                out.println(mapping.getMapping(file.binaryName) ?: continue)
+                out.println(mapping.getMapping(file.binaryName, emptyMap()) ?: continue)
             }
         }
     }
@@ -276,7 +305,6 @@ internal class ObjCClassForKotlinClass(
         binaryName: String,
         irClassSymbol: IrClassSymbol,
         methods: List<ObjCMethodSpec>,
-        val categoryMethods: List<ObjCMethodForKotlinMethod>,
         val superClassNotAny: ObjCClassForKotlinClass?
 ) : ObjCTypeForKotlinType(binaryName, irClassSymbol, methods) {
     override fun toString(): String =
@@ -300,4 +328,12 @@ internal class ObjCClassForKotlinFile(
 ) : ObjCTypeSpec(binaryName) {
     override fun toString(): String =
             "ObjC spec of class `$binaryName` for `${sourceFile.name}`"
+}
+
+internal class ObjCCategoryForKotlinClass(
+        val classBinaryName: String,
+        val methods: List<ObjCMethodForKotlinMethod>
+) {
+    override fun toString(): String =
+            "ObjC spec of a category on `$classBinaryName`"
 }

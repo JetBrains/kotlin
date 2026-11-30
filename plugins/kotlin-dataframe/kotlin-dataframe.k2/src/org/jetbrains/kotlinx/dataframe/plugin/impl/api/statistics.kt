@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlinx.dataframe.plugin.impl.api
 
-import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
@@ -20,6 +20,7 @@ import org.jetbrains.kotlinx.dataframe.plugin.utils.isSelfComparable
 import kotlin.reflect.KClass
 import kotlin.reflect.KType
 import kotlin.reflect.full.createType
+import kotlin.reflect.typeOf
 
 private object PrimitiveClassIds {
     const val INT = "kotlin/Int"
@@ -108,7 +109,7 @@ private fun Arguments.createColumnWithUpdatedType(
 internal const val skipNaN = true
 internal const val ddofDefault: Int = 1
 internal const val percentileArg: Double = 30.0
-internal val sum = Aggregators.sum(skipNaN)
+internal val sum = Aggregators.sum(skipNaN, typeOf<Number>())
 internal val mean = Aggregators.mean(skipNaN)
 internal val std = Aggregators.std(skipNaN, ddofDefault)
 internal val median = Aggregators.median(skipNaN)
@@ -120,7 +121,7 @@ internal val percentile = Aggregators.percentile(percentileArg, skipNaN)
 internal val Arguments.numericStatisticsDefaultColumns: ColumnsResolver
     get() = columnsResolver {
         cols {
-            (it.single() as ColumnType).coneType.isPrimitiveOrMixedNumber(session)
+            (it.single() as ColumnType).coneType.isPrimitiveOrMixedNumber()
         }
     }
 
@@ -128,12 +129,13 @@ internal val Arguments.numericStatisticsDefaultColumns: ColumnsResolver
 internal val Arguments.comparableStatisticsDefaultColumns: ColumnsResolver
     get() = columnsResolver {
         cols {
-            (it.single() as ColumnType).coneType.isSelfComparable(session)
+            (it.single() as ColumnType).coneType.isSelfComparable()
         }
     }
 
 /** Returns `true` if this column is of type `DataColumn<T>` where `T : Comparable<T & Any>` */
-internal fun SimpleDataColumn.isIntraComparable(session: FirSession): Boolean = type.coneType.isSelfComparable(session)
+context(sessionHolder: SessionHolder)
+internal fun SimpleDataColumn.isIntraComparable(): Boolean = type.coneType.isSelfComparable()
 
 /** Adds to the schema only numerical columns. */
 abstract class Aggregator0(val aggregator: Aggregator<*, *>) : AbstractSchemaModificationInterpreter() {

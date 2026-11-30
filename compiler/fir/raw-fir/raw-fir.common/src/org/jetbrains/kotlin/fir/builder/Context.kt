@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.builder
 
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.FirFunctionTarget
 import org.jetbrains.kotlin.fir.FirLabel
 import org.jetbrains.kotlin.fir.FirLoopTarget
@@ -24,8 +25,11 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.PrivateForInline
 import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.InvocationKind
+import kotlin.contracts.contract
 
-class Context<T> {
+open class Context<Node> {
     lateinit var packageFqName: FqName
     var className: FqName = FqName.ROOT
     var inLocalContext: Boolean = false
@@ -54,7 +58,7 @@ class Context<T> {
     var firLabelUserNode: Any? = null
     val firLoopTargets: MutableList<FirLoopTarget> = mutableListOf()
     val capturedTypeParameters: MutableList<StatusFirTypeParameterSymbolList> = mutableListOf()
-    val arraySetArgument: MutableMap<T, FirExpression> = mutableMapOf()
+    val arraySetArgument: MutableMap<Node, FirExpression> = mutableMapOf()
 
     val dispatchReceiverTypesStack: MutableList<ConeClassLikeType> = mutableListOf()
     var containerIsExpect: Boolean = false
@@ -63,6 +67,105 @@ class Context<T> {
 
     var containingScriptSymbol: FirScriptSymbol? = null
     var containingReplSymbol: FirReplSnippetSymbol? = null
+
+    /**
+     * The [containerSymbolCount] directly inside the innermost companion block, or `-1` outside of companion blocks.
+     *
+     * The block is identified by this count rather than by its container symbol, since there is no container symbol when a single
+     * declaration is built without its containing class.
+     */
+    var companionBlockContainerSymbolCount: Int = -1
+
+    /**
+     * @param isLocal if true [symbol] will be ignored
+     *
+     * @see Context.containerSymbol
+     * @see Context.pushContainerSymbol
+     * @see Context.popContainerSymbol
+     */
+    @OptIn(ExperimentalContracts::class)
+    inline fun <T> withContainerSymbol(
+        symbol: FirBasedSymbol<*>,
+        isLocal: Boolean = false,
+        block: () -> T,
+    ): T {
+        contract {
+            callsInPlace(block, InvocationKind.EXACTLY_ONCE)
+        }
+
+        if (!isLocal) {
+            pushContainerSymbol(symbol)
+        }
+
+        return try {
+            block()
+        } finally {
+            if (!isLocal) {
+                popContainerSymbol(symbol)
+            }
+        }
+    }
+
+    inline fun <R> withForcedLocalContext(forceKeepingTheBodyInHeaderMode: Boolean = false, block: () -> R): R {
+        val oldForceKeepingTheBodyInHeaderMode = this.forceKeepingTheBodyInHeaderMode
+        this.forceKeepingTheBodyInHeaderMode = oldForceKeepingTheBodyInHeaderMode || forceKeepingTheBodyInHeaderMode
+        val oldForcedLocalContext = inLocalContext
+        inLocalContext = true
+        val oldClassNameBeforeLocalContext = classNameBeforeLocalContext
+        if (!oldForcedLocalContext) {
+            classNameBeforeLocalContext = className
+        }
+        val oldClassName = className
+        className = FqName.ROOT
+        return try {
+            block()
+        } finally {
+            classNameBeforeLocalContext = oldClassNameBeforeLocalContext
+            inLocalContext = oldForcedLocalContext
+            className = oldClassName
+            this.forceKeepingTheBodyInHeaderMode = oldForceKeepingTheBodyInHeaderMode
+        }
+    }
+
+    /**** Class name utils ****/
+    inline fun <T> withChildClassName(
+        name: Name,
+        isExpect: Boolean,
+        forceLocalContext: Boolean = false,
+        l: () -> T,
+    ): T = when {
+        forceLocalContext -> withForcedLocalContext {
+            withChildClassNameRegardlessLocalContext(name, isExpect, l)
+        }
+        else -> {
+            withChildClassNameRegardlessLocalContext(name, isExpect, l)
+        }
+    }
+
+    inline fun <T> withChildClassNameRegardlessLocalContext(
+        name: Name,
+        isExpect: Boolean,
+        l: () -> T,
+    ): T {
+        className = className.child(name)
+        val previousIsExpect = containerIsExpect
+        containerIsExpect = previousIsExpect || isExpect
+        val dispatchReceiversNumber = dispatchReceiverTypesStack.size
+        return try {
+            l()
+        } finally {
+            require(dispatchReceiverTypesStack.size <= dispatchReceiversNumber + 1) {
+                "Wrong number of ${dispatchReceiverTypesStack.size}"
+            }
+
+            if (dispatchReceiverTypesStack.size > dispatchReceiversNumber) {
+                dispatchReceiverTypesStack.removeAt(dispatchReceiverTypesStack.lastIndex)
+            }
+
+            className = className.parent()
+            containerIsExpect = previousIsExpect
+        }
+    }
 
     fun pushFirTypeParameters(isInnerOrLocal: Boolean, parameters: List<FirTypeParameterRef>) {
         capturedTypeParameters.add(StatusFirTypeParameterSymbolList(isInnerOrLocal, parameters.map { it.symbol }))
@@ -86,6 +189,53 @@ class Context<T> {
             if (!element.isInnerOrLocal) {
                 break
             }
+        }
+    }
+
+    inline fun <T> withCapturedTypeParameters(
+        status: Boolean,
+        declarationSource: KtSourceElement? = null,
+        currentFirTypeParameters: List<FirTypeParameterRef>,
+        block: () -> T,
+    ): T {
+        addCapturedTypeParameters(status, declarationSource, currentFirTypeParameters)
+        return try {
+            block()
+        } finally {
+            popFirTypeParameters()
+        }
+    }
+
+    open fun addCapturedTypeParameters(
+        status: Boolean,
+        declarationSource: KtSourceElement?,
+        currentFirTypeParameters: List<FirTypeParameterRef>,
+    ) {
+        pushFirTypeParameters(status, currentFirTypeParameters)
+    }
+
+    inline fun <T> withCompanionBlock(block: () -> T): T {
+        val oldValue = companionBlockContainerSymbolCount
+        companionBlockContainerSymbolCount = containerSymbolCount
+        return try {
+            block()
+        } finally {
+            companionBlockContainerSymbolCount = oldValue
+        }
+    }
+
+    inline fun <T> withContainerScriptSymbol(
+        symbol: FirScriptSymbol,
+        block: () -> T,
+    ): T {
+        require(containingScriptSymbol == null) { "Nested scripts are not supported" }
+        containingScriptSymbol = symbol
+        pushContainerSymbol(symbol)
+        return try {
+            block()
+        } finally {
+            popContainerSymbol(symbol)
+            containingScriptSymbol = null
         }
     }
 
@@ -119,6 +269,7 @@ class Context<T> {
      */
     val containerSymbol: FirBasedSymbol<*> get() = _containerSymbolStack.last()
     val containerSymbolIfAny: FirBasedSymbol<*>? get() = _containerSymbolStack.lastOrNull()
+    val containerSymbolCount: Int get() = _containerSymbolStack.size
     private val _containerSymbolStack: MutableList<FirBasedSymbol<*>> = mutableListOf()
 
     /**

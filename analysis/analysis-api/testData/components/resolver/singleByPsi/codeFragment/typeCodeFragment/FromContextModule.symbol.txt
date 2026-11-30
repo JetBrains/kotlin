@@ -1,2 +1,8 @@
-KtNameReferenceExpression(135,138): 'Foo'
-  null
+KtNameReferenceExpression(133,136): 'Foo'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Foo
+    ]

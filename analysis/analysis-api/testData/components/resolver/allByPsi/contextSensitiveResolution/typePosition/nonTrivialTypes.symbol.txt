@@ -29,28 +29,55 @@ KtParameter(68,81): 'val x: String'
   null
 
 KtTypeReference(75,81): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(75,81): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(75,81): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtSuperTypeList(84,92): 'MySealed'
   null
 
 KtSuperTypeEntry(84,92): 'MySealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtTypeReference(84,92): 'MySealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtUserType(84,92): 'MySealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtNameReferenceExpression(84,92): 'MySealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtClass(97,133): 'class Right(val y: String): MySealed'
   null
@@ -65,28 +92,55 @@ KtParameter(109,122): 'val y: String'
   null
 
 KtTypeReference(116,122): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(116,122): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(116,122): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtSuperTypeList(125,133): 'MySealed'
   null
 
 KtSuperTypeEntry(125,133): 'MySealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtTypeReference(125,133): 'MySealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtUserType(125,133): 'MySealed'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtNameReferenceExpression(125,133): 'MySealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed
+    ]
 
 KtClass(137,163): 'interface MyGeneric<E1> {}'
   null
@@ -116,16 +170,31 @@ KtSuperTypeList(204,217): 'MyGeneric<E2>'
   null
 
 KtSuperTypeEntry(204,217): 'MyGeneric<E2>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGeneric
+    ]
 
 KtTypeReference(204,217): 'MyGeneric<E2>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGeneric
+    ]
 
 KtUserType(204,217): 'MyGeneric<E2>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGeneric
+    ]
 
 KtNameReferenceExpression(204,213): 'MyGeneric'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGeneric
+    ]
 
 KtTypeArgumentList(213,217): '<E2>'
   null
@@ -134,13 +203,25 @@ KtTypeProjection(214,216): 'E2'
   null
 
 KtTypeReference(214,216): 'E2'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      E2
+    ]
 
 KtUserType(214,216): 'E2'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      E2
+    ]
 
 KtNameReferenceExpression(214,216): 'E2'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      E2
+    ]
 
 KtClassBody(218,332): '{'
   null
@@ -158,28 +239,55 @@ KtParameter(235,248): 'val x: String'
   null
 
 KtTypeReference(242,248): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(242,248): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(242,248): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtSuperTypeList(251,274): 'MyGenericSealed<String>'
   null
 
 KtSuperTypeEntry(251,274): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtTypeReference(251,274): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtUserType(251,274): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtNameReferenceExpression(251,266): 'MyGenericSealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtTypeArgumentList(266,274): '<String>'
   null
@@ -188,13 +296,25 @@ KtTypeProjection(267,273): 'String'
   null
 
 KtTypeReference(267,273): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(267,273): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(267,273): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtClass(279,330): 'class Right(val y: String): MyGenericSealed<String>'
   null
@@ -209,28 +329,55 @@ KtParameter(291,304): 'val y: String'
   null
 
 KtTypeReference(298,304): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(298,304): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(298,304): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtSuperTypeList(307,330): 'MyGenericSealed<String>'
   null
 
 KtSuperTypeEntry(307,330): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtTypeReference(307,330): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtUserType(307,330): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtNameReferenceExpression(307,322): 'MyGenericSealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtTypeArgumentList(322,330): '<String>'
   null
@@ -239,13 +386,25 @@ KtTypeProjection(323,329): 'String'
   null
 
 KtTypeReference(323,329): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(323,329): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(323,329): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNamedFunction(334,906): 'fun main(mg: MyGeneric<Any>, cs: CharSequence) {'
   null
@@ -257,13 +416,25 @@ KtParameter(343,361): 'mg: MyGeneric<Any>'
   null
 
 KtTypeReference(347,361): 'MyGeneric<Any>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGeneric
+    ]
 
 KtUserType(347,361): 'MyGeneric<Any>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGeneric
+    ]
 
 KtNameReferenceExpression(347,356): 'MyGeneric'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGeneric
+    ]
 
 KtTypeArgumentList(356,361): '<Any>'
   null
@@ -272,25 +443,49 @@ KtTypeProjection(357,360): 'Any'
   null
 
 KtTypeReference(357,360): 'Any'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtUserType(357,360): 'Any'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtNameReferenceExpression(357,360): 'Any'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtParameter(363,379): 'cs: CharSequence'
   null
 
 KtTypeReference(367,379): 'CharSequence'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/CharSequence
+    ]
 
 KtUserType(367,379): 'CharSequence'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/CharSequence
+    ]
 
 KtNameReferenceExpression(367,379): 'CharSequence'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/CharSequence
+    ]
 
 KtBlockExpression(381,906): '{'
   null
@@ -302,19 +497,34 @@ KtProperty(393,418): 'val foo = JavaClass.foo()'
   null
 
 KtDotQualifiedExpression(403,418): 'JavaClass.foo()'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /JavaClass.foo(): MySealed!
+    ]
 
 KtNameReferenceExpression(403,412): 'JavaClass'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /JavaClass
+    ]
 
 KtCallExpression(413,418): 'foo()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /JavaClass.foo(): MySealed!
     ]
 
 KtNameReferenceExpression(413,416): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /JavaClass.foo(): MySealed!
+    ]
 
 KtValueArgumentList(416,418): '()'
   null
@@ -326,22 +536,49 @@ KtWhenConditionIsPattern(430,437): 'is Left'
   null
 
 KtTypeReference(433,437): 'Left'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed.Left
+    ]
 
 KtUserType(433,437): 'Left'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed.Left
+    ]
 
 KtNameReferenceExpression(433,437): 'Left'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed.Left
+    ]
 
 KtDotQualifiedExpression(441,446): 'foo.x'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val x: kotlin.String
+    ]
 
 KtNameReferenceExpression(441,444): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val foo: MySealed!
+    ]
 
 KtNameReferenceExpression(445,446): 'x'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val x: kotlin.String
+    ]
 
 KtWhenEntry(455,472): 'is Right -> foo.y'
   null
@@ -350,40 +587,88 @@ KtWhenConditionIsPattern(455,463): 'is Right'
   null
 
 KtTypeReference(458,463): 'Right'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed.Right
+    ]
 
 KtUserType(458,463): 'Right'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed.Right
+    ]
 
 KtNameReferenceExpression(458,463): 'Right'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MySealed.Right
+    ]
 
 KtDotQualifiedExpression(467,472): 'foo.y'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val y: kotlin.String
+    ]
 
 KtNameReferenceExpression(467,470): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val foo: MySealed!
+    ]
 
 KtNameReferenceExpression(471,472): 'y'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val y: kotlin.String
+    ]
 
 KtBinaryExpressionWithTypeRHS(583,612): 'mg as MyGenericSealed<String>'
   null
 
 KtNameReferenceExpression(583,585): 'mg'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      mg: MyGeneric<kotlin.Any>
+    ]
 
 KtOperationReferenceExpression(586,588): 'as'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
   null
 
 KtTypeReference(589,612): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtUserType(589,612): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtNameReferenceExpression(589,604): 'MyGenericSealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtTypeArgumentList(604,612): '<String>'
   null
@@ -392,19 +677,37 @@ KtTypeProjection(605,611): 'String'
   null
 
 KtTypeReference(605,611): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(605,611): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(605,611): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtWhenExpression(617,683): 'when (mg) {'
   null
 
 KtNameReferenceExpression(623,625): 'mg'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      mg: MyGeneric<kotlin.Any>
+    ]
 
 KtWhenEntry(637,652): 'is Left -> mg.x'
   null
@@ -413,22 +716,49 @@ KtWhenConditionIsPattern(637,644): 'is Left'
   null
 
 KtTypeReference(640,644): 'Left'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed.Left
+    ]
 
 KtUserType(640,644): 'Left'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed.Left
+    ]
 
 KtNameReferenceExpression(640,644): 'Left'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed.Left
+    ]
 
 KtDotQualifiedExpression(648,652): 'mg.x'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val x: kotlin.String
+    ]
 
 KtNameReferenceExpression(648,650): 'mg'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      mg: MyGeneric<kotlin.Any>
+    ]
 
 KtNameReferenceExpression(651,652): 'x'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val x: kotlin.String
+    ]
 
 KtWhenEntry(661,677): 'is Right -> mg.y'
   null
@@ -437,40 +767,88 @@ KtWhenConditionIsPattern(661,669): 'is Right'
   null
 
 KtTypeReference(664,669): 'Right'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed.Right
+    ]
 
 KtUserType(664,669): 'Right'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed.Right
+    ]
 
 KtNameReferenceExpression(664,669): 'Right'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed.Right
+    ]
 
 KtDotQualifiedExpression(673,677): 'mg.y'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val y: kotlin.String
+    ]
 
 KtNameReferenceExpression(673,675): 'mg'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      mg: MyGeneric<kotlin.Any>
+    ]
 
 KtNameReferenceExpression(676,677): 'y'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val y: kotlin.String
+    ]
 
 KtBinaryExpressionWithTypeRHS(804,833): 'cs as MyGenericSealed<String>'
   null
 
 KtNameReferenceExpression(804,806): 'cs'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      cs: kotlin.CharSequence
+    ]
 
 KtOperationReferenceExpression(807,809): 'as'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
   null
 
 KtTypeReference(810,833): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtUserType(810,833): 'MyGenericSealed<String>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtNameReferenceExpression(810,825): 'MyGenericSealed'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyGenericSealed
+    ]
 
 KtTypeArgumentList(825,833): '<String>'
   null
@@ -479,19 +857,37 @@ KtTypeProjection(826,832): 'String'
   null
 
 KtTypeReference(826,832): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(826,832): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(826,832): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtWhenExpression(838,904): 'when (cs) {'
   null
 
 KtNameReferenceExpression(844,846): 'cs'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      cs: kotlin.CharSequence
+    ]
 
 KtWhenEntry(858,873): 'is Left -> cs.x'
   null
@@ -500,22 +896,44 @@ KtWhenConditionIsPattern(858,865): 'is Left'
   null
 
 KtTypeReference(861,865): 'Left'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Left'.>
 
 KtUserType(861,865): 'Left'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Left'.>
 
 KtNameReferenceExpression(861,865): 'Left'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Left'.>
 
 KtDotQualifiedExpression(869,873): 'cs.x'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'x' on receiver of type 'MyGenericSealed<String> & CharSequence'.>
 
 KtNameReferenceExpression(869,871): 'cs'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      cs: kotlin.CharSequence
+    ]
 
 KtNameReferenceExpression(872,873): 'x'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'x' on receiver of type 'MyGenericSealed<String> & CharSequence'.>
 
 KtWhenEntry(882,898): 'is Right -> cs.y'
   null
@@ -524,19 +942,41 @@ KtWhenConditionIsPattern(882,890): 'is Right'
   null
 
 KtTypeReference(885,890): 'Right'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Right'.>
 
 KtUserType(885,890): 'Right'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Right'.>
 
 KtNameReferenceExpression(885,890): 'Right'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'Right'.>
 
 KtDotQualifiedExpression(894,898): 'cs.y'
-  null
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'y' on receiver of type 'MyGenericSealed<String> & CharSequence'.>
 
 KtNameReferenceExpression(894,896): 'cs'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      cs: kotlin.CharSequence
+    ]
 
 KtNameReferenceExpression(897,898): 'y'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'y' on receiver of type 'MyGenericSealed<String> & CharSequence'.>

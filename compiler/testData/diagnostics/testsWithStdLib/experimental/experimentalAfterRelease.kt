@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +OptInRelease
+// RUN_PIPELINE_TILL: CODEGEN
 
 @RequiresOptIn
 @Retention(AnnotationRetention.BINARY)

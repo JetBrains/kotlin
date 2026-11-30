@@ -1,8 +1,8 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: usage.kt
 package first
 
-import third.<!DEPRECATION!>JavaClass<!>.<!DEPRECATION!>NestedJavaClass<!>
+import <!DEPRECATION!>third.JavaClass.NestedJavaClass<!>
 
 // FILE: KotlinAnnotation.kt
 package second

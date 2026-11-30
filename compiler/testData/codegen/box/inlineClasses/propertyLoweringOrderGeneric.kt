@@ -1,7 +1,6 @@
 // WITH_STDLIB
 // WORKS_WHEN_VALUE_CLASS
-// LANGUAGE: +ValueClasses, +GenericInlineClassParameter
-// IGNORE_BACKEND_K2_MULTI_MODULE: ANY
+// IGNORE_BACKEND_MULTI_MODULE: ANY
 // ^^^ Cannot split to two modules due to cyclic import
 // FILE: 1.kt
 

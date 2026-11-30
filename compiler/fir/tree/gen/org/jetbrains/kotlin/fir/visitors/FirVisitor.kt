@@ -143,6 +143,9 @@ abstract class FirVisitor<out R, in D> {
     open fun visitLiteralExpression(literalExpression: FirLiteralExpression, data: D): R =
         visitElement(literalExpression, data)
 
+    open fun visitNumericClassConversion(numericClassConversion: FirNumericClassConversion, data: D): R =
+        visitElement(numericClassConversion, data)
+
     open fun visitFunctionCall(functionCall: FirFunctionCall, data: D): R =
         visitElement(functionCall, data)
 
@@ -224,8 +227,20 @@ abstract class FirVisitor<out R, in D> {
     open fun visitDeclarationStatus(declarationStatus: FirDeclarationStatus, data: D): R =
         visitElement(declarationStatus, data)
 
+    open fun visitCallableDeclarationStatus(callableDeclarationStatus: FirCallableDeclarationStatus, data: D): R =
+        visitElement(callableDeclarationStatus, data)
+
+    open fun visitClassLikeDeclarationStatus(classLikeDeclarationStatus: FirClassLikeDeclarationStatus, data: D): R =
+        visitElement(classLikeDeclarationStatus, data)
+
     open fun visitResolvedDeclarationStatus(resolvedDeclarationStatus: FirResolvedDeclarationStatus, data: D): R =
         visitElement(resolvedDeclarationStatus, data)
+
+    open fun visitResolvedCallableDeclarationStatus(resolvedCallableDeclarationStatus: FirResolvedCallableDeclarationStatus, data: D): R =
+        visitElement(resolvedCallableDeclarationStatus, data)
+
+    open fun visitResolvedClassLikeDeclarationStatus(resolvedClassLikeDeclarationStatus: FirResolvedClassLikeDeclarationStatus, data: D): R =
+        visitElement(resolvedClassLikeDeclarationStatus, data)
 
     open fun visitImplicitInvokeCall(implicitInvokeCall: FirImplicitInvokeCall, data: D): R =
         visitElement(implicitInvokeCall, data)
@@ -338,6 +353,9 @@ abstract class FirVisitor<out R, in D> {
     open fun visitCallableReferenceAccess(callableReferenceAccess: FirCallableReferenceAccess, data: D): R =
         visitElement(callableReferenceAccess, data)
 
+    open fun visitQualifierWithContextSensitiveAlternative(qualifierWithContextSensitiveAlternative: FirQualifierWithContextSensitiveAlternative, data: D): R =
+        visitElement(qualifierWithContextSensitiveAlternative, data)
+
     open fun visitPropertyAccessExpression(propertyAccessExpression: FirPropertyAccessExpression, data: D): R =
         visitElement(propertyAccessExpression, data)
 
@@ -356,8 +374,8 @@ abstract class FirVisitor<out R, in D> {
     open fun visitVarargArgumentsExpression(varargArgumentsExpression: FirVarargArgumentsExpression, data: D): R =
         visitElement(varargArgumentsExpression, data)
 
-    open fun visitSamConversionExpression(samConversionExpression: FirSamConversionExpression, data: D): R =
-        visitElement(samConversionExpression, data)
+    open fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression, data: D): R =
+        visitElement(functionTypeConversionExpression, data)
 
     open fun visitResolvedQualifier(resolvedQualifier: FirResolvedQualifier, data: D): R =
         visitElement(resolvedQualifier, data)
@@ -460,6 +478,9 @@ abstract class FirVisitor<out R, in D> {
 
     open fun visitIntersectionTypeRef(intersectionTypeRef: FirIntersectionTypeRef, data: D): R =
         visitElement(intersectionTypeRef, data)
+
+    open fun visitUnionTypeRef(unionTypeRef: FirUnionTypeRef, data: D): R =
+        visitElement(unionTypeRef, data)
 
     open fun visitThisReceiverExpression(thisReceiverExpression: FirThisReceiverExpression, data: D): R =
         visitElement(thisReceiverExpression, data)

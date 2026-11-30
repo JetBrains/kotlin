@@ -1,2 +1,11 @@
-KtProperty(114,135): 'val foo: Int by Bar()'
-  null
+KtPropertyDelegate(127,135): 'by Bar()'
+  KaCompoundSymbolResolutionError:
+    simpleAttempts = [
+      KaSimpleSymbolResolutionSuccess:
+        symbols = [
+          /provideDelegate(<extension receiver>: Bar, _this: kotlin.Any?, p: kotlin.Any?): NoDelegate
+        ],
+      KaSimpleSymbolResolutionError:
+        candidateSymbols = []
+        diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'getValue' on receiver of type 'NoDelegate'.>
+    ]

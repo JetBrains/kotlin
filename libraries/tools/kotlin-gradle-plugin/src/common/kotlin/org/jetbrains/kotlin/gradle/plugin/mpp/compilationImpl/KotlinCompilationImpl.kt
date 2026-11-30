@@ -13,6 +13,7 @@ import org.gradle.api.attributes.AttributeContainer
 import org.gradle.api.file.FileCollection
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.dsl.*
+import org.jetbrains.kotlin.gradle.npm.npmDependenciesCollector
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.HierarchyAttributeContainer
 import org.jetbrains.kotlin.gradle.plugin.mpp.InternalKotlinCompilation
@@ -148,7 +149,7 @@ internal class KotlinCompilationImpl(
         level = DeprecationLevel.WARNING
     )
     override fun dependencies(configure: KotlinDependencyHandler.() -> Unit) {
-        HasKotlinDependencies(project, configurations).dependencies(configure)
+        HasKotlinDependencies(project, configurations, defaultSourceSet.npmDependenciesCollector).dependencies(configure)
     }
 
     @Deprecated(
@@ -157,7 +158,7 @@ internal class KotlinCompilationImpl(
         level = DeprecationLevel.WARNING
     )
     override fun dependencies(configure: Action<KotlinDependencyHandler>) {
-        HasKotlinDependencies(project, configurations).dependencies(configure)
+        HasKotlinDependencies(project, configurations, defaultSourceSet.npmDependenciesCollector).dependencies(configure)
     }
 
     //endregion
@@ -170,24 +171,6 @@ internal class KotlinCompilationImpl(
 
     override val compileAllTaskName: String
         get() = params.compilationTaskNames.compileAllTaskName
-
-    @Suppress("deprecation_error")
-    @Deprecated(
-        "Accessing task instance directly is deprecated. Scheduled for removal in Kotlin 2.3.",
-        replaceWith = ReplaceWith("compileTaskProvider"),
-        level = DeprecationLevel.ERROR,
-    )
-    override val compileKotlinTask: KotlinCompile<KotlinCommonOptions>
-        get() = compileKotlinTaskProvider.get()
-
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated(
-        "Replaced with compileTaskProvider. Scheduled for removal in Kotlin 2.3.",
-        replaceWith = ReplaceWith("compileTaskProvider"),
-        level = DeprecationLevel.ERROR
-    )
-    override val compileKotlinTaskProvider: TaskProvider<out KotlinCompile<KotlinCommonOptions>>
-        get() = target.project.locateTask(compileKotlinTaskName) ?: throw GradleException("Couldn't locate  task $compileKotlinTaskName")
 
     override val compileTaskProvider: TaskProvider<out KotlinCompilationTask<*>>
         get() = target.project.locateTask(compileKotlinTaskName) ?: throw GradleException("Couldn't locate task $compileKotlinTaskName")

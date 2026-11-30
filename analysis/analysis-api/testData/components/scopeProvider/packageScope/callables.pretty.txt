@@ -21,3 +21,17 @@ internal fun internalDoBar()
 private val privateBar: kotlin.Int
 
 private fun privateDoBar()
+
+companion fun test.Bar.companionBar()
+
+companion val test.Bar.companionBar: kotlin.Int
+
+internal companion fun test.Bar.companionInternalBar()
+
+internal companion val test.Bar.companionInternalBar: kotlin.Int
+
+private companion fun test.Bar.companionPrivateBar()
+
+private companion val test.Bar.companionPrivateBar: kotlin.Int
+
+class Bar

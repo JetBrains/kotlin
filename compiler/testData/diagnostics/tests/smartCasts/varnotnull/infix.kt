@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // See KT-774
 fun box() : Int {
     var a : Int? = 1
@@ -7,7 +7,7 @@ fun box() : Int {
     if (a == null) {
         return 2
     } else {
-        return <!DEBUG_INFO_SMARTCAST!>a<!> + d
+        return a + d
     }
 }
 

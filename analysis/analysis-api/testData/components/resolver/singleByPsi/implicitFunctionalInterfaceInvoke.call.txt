@@ -1,5 +1,5 @@
 KtNameReferenceExpression(66,67): 'a'
-  KaSuccessCallInfo:
+  KaSimpleCallResolutionSuccess:
     call = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null

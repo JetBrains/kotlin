@@ -32,13 +32,25 @@ KtParameter(145,156): 'arg: MyEnum'
   null
 
 KtTypeReference(150,156): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtUserType(150,156): 'MyEnum'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(150,156): 'MyEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtBlockExpression(158,160): '{}'
   null
@@ -56,28 +68,54 @@ KtProperty(180,208): 'val arg1 = MyEnum.EnumValue1'
   null
 
 KtDotQualifiedExpression(191,208): 'MyEnum.EnumValue1'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum.EnumValue1
+    ]
 
 KtNameReferenceExpression(191,197): 'MyEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum
+    ]
 
 KtNameReferenceExpression(198,208): 'EnumValue1'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum.EnumValue1
+    ]
 
 KtProperty(213,234): 'val arg2 = EnumValue2'
   null
 
 KtNameReferenceExpression(224,234): 'EnumValue2'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'EnumValue2'.>
 
 KtCallExpression(240,263): 'receiveEnum(EnumValue2)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /receiveEnum(arg: MyEnum): kotlin.Unit
     ]
 
 KtNameReferenceExpression(240,251): 'receiveEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveEnum(arg: MyEnum): kotlin.Unit
+    ]
 
 KtValueArgumentList(251,263): '(EnumValue2)'
   null
@@ -86,16 +124,28 @@ KtValueArgument(252,262): 'EnumValue2'
   null
 
 KtNameReferenceExpression(252,262): 'EnumValue2'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyEnum.EnumValue2
+    ]
 
 KtCallExpression(268,285): 'receiveEnum(arg1)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /receiveEnum(arg: MyEnum): kotlin.Unit
     ]
 
 KtNameReferenceExpression(268,279): 'receiveEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveEnum(arg: MyEnum): kotlin.Unit
+    ]
 
 KtValueArgumentList(279,285): '(arg1)'
   null
@@ -104,16 +154,28 @@ KtValueArgument(280,284): 'arg1'
   null
 
 KtNameReferenceExpression(280,284): 'arg1'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val arg1: MyEnum
+    ]
 
 KtCallExpression(290,307): 'receiveEnum(arg2)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /receiveEnum(arg: MyEnum): kotlin.Unit
     ]
 
 KtNameReferenceExpression(290,301): 'receiveEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveEnum(arg: MyEnum): kotlin.Unit
+    ]
 
 KtValueArgumentList(301,307): '(arg2)'
   null
@@ -122,16 +184,30 @@ KtValueArgument(302,306): 'arg2'
   null
 
 KtNameReferenceExpression(302,306): 'arg2'
-  null
-
-KtCallExpression(312,329): 'receiveEnum(arg3)'
-  KaSymbolResolutionSuccess:
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
-      /receiveEnum(arg: MyEnum): kotlin.Unit
+      val arg2: ERROR CLASS: Unresolved name: EnumValue2
     ]
 
+KtCallExpression(312,329): 'receiveEnum(arg3)'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveEnum(arg: MyEnum): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveEnum>
+
 KtNameReferenceExpression(312,323): 'receiveEnum'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveEnum(arg: MyEnum): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveEnum>
 
 KtValueArgumentList(323,329): '(arg3)'
   null
@@ -140,4 +216,9 @@ KtValueArgument(324,328): 'arg3'
   null
 
 KtNameReferenceExpression(324,328): 'arg3'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'arg3'.>

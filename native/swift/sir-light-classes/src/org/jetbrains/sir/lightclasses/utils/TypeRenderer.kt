@@ -1,0 +1,52 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.sir.lightclasses.utils
+
+import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
+import org.jetbrains.kotlin.analysis.api.renderer.types.impl.KaTypeRendererForSource
+import org.jetbrains.kotlin.analysis.api.renderer.types.renderers.KaTypeParameterTypeRenderer
+import org.jetbrains.kotlin.analysis.api.renderer.types.renderers.KaTypeProjectionRenderer
+import org.jetbrains.kotlin.analysis.api.types.*
+import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
+import org.jetbrains.kotlin.sir.providers.utils.resolveUpperBound
+
+internal val KaTypeRendererForSource.UPPER_BOUNDS_WITH_QUALIFIED_NAMES: KaTypeRenderer
+    get() = WITH_QUALIFIED_NAMES.with {
+        typeParameterTypeRenderer = UpperBoundTypeParameterTypeRenderer
+        typeProjectionRenderer = UpperBoundTypeProjectionRenderer
+    }
+
+private object UpperBoundTypeParameterTypeRenderer : KaTypeParameterTypeRenderer {
+    override fun renderType(
+        analysisSession: KaSession,
+        type: KaTypeParameterType,
+        typeRenderer: KaTypeRenderer,
+        printer: PrettyPrinter
+    ) {
+        val type = context(analysisSession) {
+            type.resolveUpperBound() ?: builtinTypes.nullableAny
+        }
+        typeRenderer.renderType(analysisSession, type, printer)
+    }
+}
+
+private object UpperBoundTypeProjectionRenderer : KaTypeProjectionRenderer {
+    override fun renderTypeProjection(
+        analysisSession: KaSession,
+        projection: KaTypeProjection,
+        typeRenderer: KaTypeRenderer,
+        printer: PrettyPrinter,
+    ) {
+        when (projection) {
+            is KaStarTypeProjection -> printer.append('*')
+            is KaTypeArgumentWithVariance -> context(analysisSession) {
+                val type = projection.type.resolveUpperBound() ?: builtinTypes.nullableAny
+                typeRenderer.renderType(analysisSession, type, printer)
+            }
+        }
+    }
+}

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
 
 fun main() {
@@ -16,7 +16,7 @@ fun main() {
         return
     }
 
-    <!DEBUG_INFO_SMARTCAST!>networkParameters<!>.length // unsafe call
+    networkParameters.length // unsafe call
 }
 
 /* GENERATED_FIR_TAGS: equalityExpression, functionDeclaration, ifExpression, localProperty, nullableType,

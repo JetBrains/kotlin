@@ -1,24 +1,30 @@
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
 }
 
-val commonCompilerModules: Array<String> by rootProject.extra
+val commonCompilerModules: Array<String> = CompilerModules.commonCompilerModules
+val descriptorsCompilerModules: Array<String> = CompilerModules.descriptorsCompilerModules
 
-val excludedCompilerModules = listOf(
-    // Sic! Includes ":compiler:cli-base" as there are many non-CLI clients depending on compiler options
-    ":compiler:cli",
-    ":compiler:cli-jvm",
-    ":compiler:cli-js",
-    ":compiler:cli-metadata",
-    ":compiler:javac-wrapper",
-    ":compiler:incremental-compilation-impl"
+/**
+ * The list of modules that aren't a part of [commonCompilerModules] and doesn't have a dedicated artifact,
+ * but still somewhere between the PSI and the Analysis API implementations. Mostly related to PSI.
+ */
+val otherAnalysisApiModules = listOf(
+    ":analysis:decompiled:decompiler",
+    ":analysis:stubs",
 )
 
-val projects = commonCompilerModules.asList() - excludedCompilerModules + listOf(
+val projects = commonCompilerModules.asList() + descriptorsCompilerModules + otherAnalysisApiModules + listOf(
+    ":compiler:arguments.common",
+    ":compiler:cli-base",
+    ":kotlin-build-common",
     ":kotlin-compiler-runner-unshaded",
     ":kotlin-preloader",
     ":daemon-common",
-    ":kotlin-daemon-client"
+    ":kotlin-daemon-client",
+    ":compiler:build-tools:kotlin-build-tools-api",
 )
 
 publishJarsForIde(

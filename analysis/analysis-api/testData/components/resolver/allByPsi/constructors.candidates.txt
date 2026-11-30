@@ -238,7 +238,7 @@ KtConstructorDelegationCall(170,179): 'super(ci)'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'ci' of type 'Int' does not conform to value parameter 's' of type 'String'.>
     isInBestCandidates = false
 
 KtConstructorDelegationReferenceExpression(170,175): 'super'
@@ -300,7 +300,7 @@ KtConstructorDelegationReferenceExpression(170,175): 'super'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'ci' of type 'Int' does not conform to value parameter 's' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(175,179): '(ci)'
@@ -310,7 +310,7 @@ KtValueArgument(176,178): 'ci'
   NO_CANDIDATES
 
 KtNameReferenceExpression(176,178): 'ci'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -370,7 +370,7 @@ KtConstructorDelegationCall(210,219): 'super(cs)'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'cs' of type 'String' does not conform to value parameter 'i' of type 'Int'.>
     isInBestCandidates = false
 
   KaApplicableCallCandidate:
@@ -432,7 +432,7 @@ KtConstructorDelegationReferenceExpression(210,215): 'super'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'cs' of type 'String' does not conform to value parameter 'i' of type 'Int'.>
     isInBestCandidates = false
 
   KaApplicableCallCandidate:
@@ -476,7 +476,7 @@ KtValueArgument(216,218): 'cs'
   NO_CANDIDATES
 
 KtNameReferenceExpression(216,218): 'cs'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -503,7 +503,7 @@ KtBlockExpression(235,263): '{'
   NO_CANDIDATES
 
 KtDotQualifiedExpression(245,257): 'super.call()'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -551,7 +551,7 @@ KtCallExpression(251,257): 'call()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(251,255): 'call'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -645,11 +645,11 @@ KtSuperTypeCallEntry(294,307): 'BaseClass(42)'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '42' of type 'Int' does not conform to value parameter 's' of type 'String'.>
     isInBestCandidates = false
 
 KtConstructorCalleeExpression(294,303): 'BaseClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -683,7 +683,7 @@ KtConstructorCalleeExpression(294,303): 'BaseClass'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -707,7 +707,7 @@ KtConstructorCalleeExpression(294,303): 'BaseClass'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'Int', but 'String' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '42' of type 'Int' does not conform to value parameter 's' of type 'String'.>
     isInBestCandidates = false
 
 KtTypeReference(294,303): 'BaseClass'
@@ -717,7 +717,66 @@ KtUserType(294,303): 'BaseClass'
   NO_CANDIDATES
 
 KtNameReferenceExpression(294,303): 'BaseClass'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = r.BaseClass
+        symbol = <constructor>(i: kotlin.Int): r.BaseClass
+        valueParameters = [
+          KaVariableSignature:
+            name = i
+            receiverType = null
+            returnType = kotlin.Int
+            symbol = i: kotlin.Int
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {
+        42 -> (KaVariableSignature:
+          name = i
+          receiverType = null
+          returnType = kotlin.Int
+          symbol = i: kotlin.Int
+          contextParameters = []
+          callableId = null)
+      }
+    isInBestCandidates = true
+
+  KaInapplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = r.BaseClass
+        symbol = <constructor>(s: kotlin.String): r.BaseClass
+        valueParameters = [
+          KaVariableSignature:
+            name = s
+            receiverType = null
+            returnType = kotlin.String
+            symbol = s: kotlin.String
+            contextParameters = []
+            callableId = null
+        ]
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '42' of type 'Int' does not conform to value parameter 's' of type 'String'.>
+    isInBestCandidates = false
 
 KtValueArgumentList(303,307): '(42)'
   NO_CANDIDATES
@@ -792,7 +851,7 @@ KtConstructorDelegationCall(339,345): 'this()'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 's'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 's' of type 'String'.>
     isInBestCandidates = false
 
 KtConstructorDelegationReferenceExpression(339,343): 'this'
@@ -838,7 +897,7 @@ KtConstructorDelegationReferenceExpression(339,343): 'this'
         callableId = null
       typeArgumentsMapping = {}
       valueArgumentMapping = {}
-    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 's'.>
+    diagnostic = ERROR<NO_VALUE_FOR_PARAMETER: No value passed for parameter 's' of type 'String'.>
     isInBestCandidates = false
 
 KtValueArgumentList(343,345): '()'

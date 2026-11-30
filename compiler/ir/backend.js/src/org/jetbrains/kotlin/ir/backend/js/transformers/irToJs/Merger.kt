@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -20,6 +20,7 @@ class Merger(
     private val crossModuleReferences: CrossModuleReferences,
     private val generateRegionComments: Boolean,
     private val generateCallToMain: Boolean,
+    private val useEs6ConstLet: Boolean,
 ) {
 
     private val isEsModules = moduleKind == ModuleKind.ES
@@ -37,7 +38,7 @@ class Merger(
                 rename(f.declarations)
                 rename(f.exports)
 
-                f.imports.entries.forEach { (declaration, importStatement) ->
+                f.imports.entries.forEach { [declaration, importStatement] ->
                     val importName = nameMap[declaration]
 
                     if (importName == null && !isEsModules) {
@@ -50,8 +51,8 @@ class Merger(
                 val classModels = (mutableMapOf<JsName, JsIrIcClassModel>() + f.classes)
                     .also { f.classes.clear() }
 
-                classModels.entries.forEach { (name, model) ->
-                    f.classes[rename(name)] = JsIrIcClassModel(model.superClasses.map { rename(it) }).also {
+                classModels.entries.forEach { [name, model] ->
+                    f.classes[rename(name)] = JsIrIcClassModel(model.dependsOnClasses.map { rename(it) }).also {
                         it.preDeclarationBlock.statements += model.preDeclarationBlock.statements
                         it.postDeclarationBlock.statements += model.postDeclarationBlock.statements
                         rename(it.preDeclarationBlock)
@@ -64,9 +65,9 @@ class Merger(
             }
         }
 
-        for ((tag, crossModuleJsImport) in crossModuleReferences.jsImports) {
+        for ([tag, crossModuleJsImport] in crossModuleReferences.jsImports) {
             val importName = nameMap[tag] ?: error("Missing name for declaration '$tag'")
-            importStatements.putIfAbsent(tag, crossModuleJsImport.renameImportedSymbolInternalName(importName))
+            importStatements.putIfAbsent(tag, crossModuleJsImport.renameImportedSymbolInternalName(importName, useEs6ConstLet))
         }
 
         importStatementsWithEffect.addAll(crossModuleReferences.jsImportsWithEffect)
@@ -75,7 +76,7 @@ class Merger(
             val internalModuleName = ReservedJsNames.makeInternalModuleName()
 
             if (isEsModules) {
-                val exportedElements = crossModuleReferences.exports.entries.map { (tag, hash) ->
+                val exportedElements = crossModuleReferences.exports.entries.map { [tag, hash] ->
                     val internalName = nameMap[tag] ?: error("Missing name for declaration '$tag'")
                     JsExport.Element(internalName.makeRef(), JsName(hash, false))
                 }
@@ -88,7 +89,7 @@ class Merger(
                 ).makeStmt()
                 additionalExports += createExportBlock
 
-                crossModuleReferences.exports.entries.forEach { (tag, hash) ->
+                crossModuleReferences.exports.entries.forEach { [tag, hash] ->
                     val internalName = nameMap[tag] ?: error("Missing name for declaration '$tag'")
                     val crossModuleRef = ReservedJsNames.makeCrossModuleNameRef(ReservedJsNames.makeInternalModuleName())
                     additionalExports += jsAssignment(JsNameRef(hash, crossModuleRef), JsNameRef(internalName)).makeStmt()
@@ -107,7 +108,7 @@ class Merger(
             }
         }
 
-        this.nameBindings.entries.forEach { (tag, name) ->
+        this.nameBindings.entries.forEach { [tag, name] ->
             val existingName = nameMap.getOrPut(tag) { name }
             if (existingName !== name) {
                 result[name] = existingName
@@ -145,8 +146,8 @@ class Merger(
     private fun declareAndCallJsExporter(): List<JsStatement> {
         if (isEsModules) {
             val allExportRelatedStatements = fragments.flatMap { it.exports.statements }
-            val (allExportStatements, restStatements) = allExportRelatedStatements.partitionIsInstance<JsStatement, JsExport>()
-            val (currentModuleNamedExportStatements, restExportStatements) = allExportStatements.partition { it.subject is JsExport.Subject.Elements }
+            val [allExportStatements, restStatements] = allExportRelatedStatements.partitionIsInstance<JsStatement, JsExport>()
+            val [currentModuleNamedExportStatements, restExportStatements] = allExportStatements.partition { it.subject is JsExport.Subject.Elements }
             val exportedElements = currentModuleNamedExportStatements.takeIf { it.isNotEmpty() }
                 ?.asSequence()
                 ?.flatMap { (it.subject as JsExport.Subject.Elements).elements }
@@ -300,7 +301,7 @@ class Merger(
 
         DFS.dfs(
             classModelMap.keys,
-            { classModelMap[it]?.superClasses ?: emptyList() },
+            { classModelMap[it]?.dependsOnClasses ?: emptyList() },
             declarationHandler
         )
     }
@@ -335,7 +336,13 @@ class Merger(
         if (name == null) return this
 
         return when (this) {
-            is JsVars -> JsVars(JsVars.Variant.Var, JsVars.JsVar(name, vars.single().initExpression))
+            is JsVars -> JsVars(
+                // FIXME(KT-89654): We really should generate immutable variables, but currently `external var` is possible with `@file:JsModule`,
+                //   and mutating such a variable in non-ES module systems is possible and even result in an error, see
+                //   `js/js.translator/testData/box/jsModule/externalPackage.kt`
+                if (useEs6ConstLet) JsVars.Variant.Let else JsVars.Variant.Var,
+                JsVars.JsVar(name, vars.single().initExpression),
+            )
             is JsImport -> JsImport(
                 module,
                 when (target) {
@@ -367,13 +374,21 @@ fun List<JsIrModule>.merge(): JsIrModule {
     } else {
         val fragments = mutableListOf<JsIrProgramFragment>()
         var reexportedInModuleWithName: String? = null
+        var importedWithEffectInModuleWithName: String? = null
 
         for (module in this) {
             fragments.addAll(module.fragments)
             module.reexportedInModuleWithName?.let { reexportedInModuleWithName = it }
+            module.importedWithEffectInModuleWithName?.let { importedWithEffectInModuleWithName = it }
         }
 
-        JsIrModule(firstModule.moduleName, firstModule.externalModuleName, fragments, reexportedInModuleWithName)
+        JsIrModule(
+            firstModule.moduleName,
+            firstModule.externalModuleName,
+            fragments,
+            reexportedInModuleWithName,
+            importedWithEffectInModuleWithName
+        )
     }
 }
 

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 fun test1(ns: String?, vararg nullableStrs: String?) {
     nullableStrs.contains("x")
     nullableStrs.contains(ns)

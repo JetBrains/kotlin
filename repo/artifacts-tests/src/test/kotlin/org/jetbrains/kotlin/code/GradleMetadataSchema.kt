@@ -182,6 +182,7 @@ data class VariantAttributes(
     @SerialName("org.jetbrains.kotlin.klib.packaging") val orgJetbrainsKotlinKlibPackaging: String? = null,
     @SerialName("org.jetbrains.kotlin.js.compiler") val orgJetbrainsKotlinJsCompiler: String? = null,
     @SerialName("org.jetbrains.kotlin.wasm.target") val orgJetbrainsKotlinWasmTarget: String? = null,
+    @SerialName("org.jetbrains.kotlin.native.target") val orgJetbrainsKotlinNativeTarget: String? = null,
 ) : Comparable<VariantAttributes> {
     override fun compareTo(other: VariantAttributes): Int {
         return compareValuesBy(
@@ -197,7 +198,8 @@ data class VariantAttributes(
             { it.orgJetbrainsKotlinPlatformType },
             { it.orgJetbrainsKotlinKlibPackaging },
             { it.orgJetbrainsKotlinJsCompiler },
-            { it.orgJetbrainsKotlinWasmTarget }
+            { it.orgJetbrainsKotlinWasmTarget },
+            { it.orgJetbrainsKotlinNativeTarget },
         )
     }
 }
@@ -206,7 +208,7 @@ data class VariantAttributes(
 data class Dependency(
     val group: String,
     val module: String,
-    val version: Version,
+    val version: Version? = null,
     val attributes: DependencyAttributes? = null,
     val endorseStrictVersions: Boolean? = null,
     val excludes: MutableList<Exclude>? = null,
@@ -218,7 +220,7 @@ data class Dependency(
     }
 
     fun replaceKotlinVersion(oldVersion: String, newVersion: String) {
-        if (group == ORG_JETBRAINS_KOTLIN) {
+        if (group == ORG_JETBRAINS_KOTLIN && version != null) {
             version.requires = version.requires.replace(oldVersion, newVersion)
         }
     }

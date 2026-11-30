@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// SKIP_TXT
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 
 abstract class A {
     open public fun foo(x: Any): Any = x

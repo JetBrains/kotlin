@@ -4,6 +4,10 @@
 // KJS_WITH_FULL_RUNTIME
 // INFER_MAIN_MODULE
 // MODULE: JS_TESTS
+
+// DIAGNOSTICS: -WRONG_ANNOTATION_TARGET
+// ^ TODO(KT-49795): Remove this when we support export for type aliases
+
 // FILE: qualified.kt
 @file:JsQualifier("WebAssembly")
 package qualified
@@ -12,7 +16,6 @@ package qualified
 external interface CompileError
 // FILE: notQualified.kt
 
-@JsExport.Ignore
 package notQualified
 
 @JsExport.Ignore
@@ -125,4 +128,11 @@ class SomeService : Service<SomeService, SomeEvent>
 class SomeEvent : Event<SomeService>
 
 @JsExport
-class SomeServiceRequest : Service<SomeService, SomeEvent>
+class SomeServiceRequest : Service<SomeService, SomeEvent>, IntermediateImplicitExportInterface
+
+// This check is needed for the kotlinx.coroutines Flow export
+@Suppress("INVISIBLE_REFERENCE")
+@JsImplicitExport(true)
+interface IntermediateImplicitExportInterface {
+    fun withDefaultImpl() = "OK"
+}

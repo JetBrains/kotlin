@@ -1,6 +1,5 @@
 // WITH_STDLIB
 // WORKS_WHEN_VALUE_CLASS
-// LANGUAGE: +ValueClasses, +GenericInlineClassParameter
 
 class BoxT<T>(val boxed: T)
 class BoxAny(val boxed: Any?)

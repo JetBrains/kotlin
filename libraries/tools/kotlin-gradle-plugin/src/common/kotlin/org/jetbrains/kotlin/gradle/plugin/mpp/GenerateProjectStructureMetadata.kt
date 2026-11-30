@@ -13,12 +13,11 @@ import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFile
-import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.plugin.internal.KotlinProjectSharedDataProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.publishing.KotlinProjectCoordinatesData
 import java.io.File
@@ -50,6 +49,7 @@ abstract class GenerateProjectStructureMetadata : DefaultTask() {
      */
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:InputFiles
+    @get:NormalizeLineEndings
     internal val sourceSetDependenciesInputFiles: List<FileCollection>
         get() = coordinatesOfProjectDependencies
             .get()
@@ -65,8 +65,6 @@ abstract class GenerateProjectStructureMetadata : DefaultTask() {
     @get:OutputFile
     internal val sourceSetMetadataOutputsFile: Provider<RegularFile> =
         project.layout.buildDirectory.file("internal/kmp/$SOURCE_SET_METADATA")
-
-    private val kmpIsolatedProjectsSupport: Boolean = project.kotlinPropertiesProvider.kotlinKmpProjectIsolationEnabled
 
     /**
      * @param projectCoordinates Should contain resolved configuration with [KotlinProjectCoordinatesData] in artifacts
@@ -93,24 +91,20 @@ abstract class GenerateProjectStructureMetadata : DefaultTask() {
     fun generateMetadataXml() {
         resultFile.parentFile.mkdirs()
 
-        val actualProjectStructureMetadata = if (kmpIsolatedProjectsSupport) {
-            kotlinProjectStructureMetadata.copy(
-                sourceSetModuleDependencies = coordinatesOfProjectDependencies.get().mapValues { (_, resolvedProjectCoordinates) ->
-                    val directDependencies = resolvedProjectCoordinates.rootComponent.dependencies
-                    val result = mutableSetOf<ModuleDependencyIdentifier>()
-                    for (dependency in directDependencies) {
-                        if (dependency.isConstraint) continue
-                        if (dependency !is ResolvedDependencyResult) continue
+        val actualProjectStructureMetadata = kotlinProjectStructureMetadata.copy(
+            sourceSetModuleDependencies = coordinatesOfProjectDependencies.get().mapValues { (_, resolvedProjectCoordinates) ->
+                val directDependencies = resolvedProjectCoordinates.rootComponent.dependencies
+                val result = mutableSetOf<ModuleDependencyIdentifier>()
+                for (dependency in directDependencies) {
+                    if (dependency.isConstraint) continue
+                    if (dependency !is ResolvedDependencyResult) continue
 
-                        result.add(dependency.moduleDependencyIdentifier(resolvedProjectCoordinates))
-                    }
-
-                    result
+                    result.add(dependency.moduleDependencyIdentifier(resolvedProjectCoordinates))
                 }
-            )
-        } else {
-            kotlinProjectStructureMetadata
-        }
+
+                result
+            }
+        )
 
         val resultString = actualProjectStructureMetadata.toJson()
         resultFile.writeText(resultString)

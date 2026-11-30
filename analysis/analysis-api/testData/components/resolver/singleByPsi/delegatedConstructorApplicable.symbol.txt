@@ -1,2 +1,5 @@
 KtConstructorCalleeExpression(37,38): 'A'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(x: kotlin.Int): A
+    ]

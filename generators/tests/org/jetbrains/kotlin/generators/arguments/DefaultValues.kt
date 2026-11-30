@@ -55,7 +55,7 @@ open class DefaultValues(
         typeOf<KotlinVersionDsl?>(),
         typeOf<String?>(),
         possibleValues = LanguageVersion.entries
-            .filterNot { it.isUnsupported && !it.isJvmOnly }
+            .filterNot { it.isUnsupported }
             .map { "\"${it.description}\"" },
         fromKotlinOptionConverterProp = """
         if (this != null) ${typeOf<KotlinVersionDsl>()}.fromVersion(this) else null
@@ -108,7 +108,7 @@ open class DefaultValues(
         "\"es5\"",
         typeOf<String>(),
         typeOf<String>(),
-        possibleValues = listOf("\"es5\"", "\"es2015\"")
+        possibleValues = listOf("\"es5\"", "\"es2015\"", "\"es2020\"")
     )
 
     object JsModuleKinds : DefaultValues(

@@ -9,10 +9,10 @@ public final annotation class B : R|kotlin/Annotation| {
 }
 
 public final enum class E : R|kotlin/Enum<test/E>| {
-    public final val x: R|kotlin/String|
+    @PROPERTY:R|test/A|() public final val x: R|kotlin/String|
         public get(): R|kotlin/String|
 
-    public final val y: R|kotlin/Int|
+    @PROPERTY:R|test/B|() public final val y: R|kotlin/Int|
         public get(): R|kotlin/Int|
 
     private constructor(@R|test/A|() x: R|kotlin/String|, @R|test/B|() y: R|kotlin/Int|): R|test/E|
@@ -24,6 +24,6 @@ public final enum class E : R|kotlin/Enum<test/E>| {
     }
 
     public final static val entries: R|kotlin/enums/EnumEntries<test/E>|
-        public get(): R|kotlin/enums/EnumEntries<test/E>|
+        public static get(): R|kotlin/enums/EnumEntries<test/E>|
 
 }

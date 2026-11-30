@@ -1,13 +1,13 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun test(a: Any?) {
     when (a) {
         is String -> {
             val s = a
-            <!DEBUG_INFO_SMARTCAST!>s<!>.length
+            s.length
         }
         "" -> {
             val s = a
-            <!DEBUG_INFO_SMARTCAST!>s<!>.hashCode()
+            s.hashCode()
         }
     }
 }

@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 public inline fun test(predicate: (Char) -> Boolean) {
     !predicate('c')
 }

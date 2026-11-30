@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:OptIn(ExperimentalWasmDsl::class)
-
 package org.jetbrains.kotlin.gradle.targets.js.ir
 
 import org.gradle.api.Action
@@ -31,7 +29,8 @@ abstract class JsEnvironmentConfigurator<RunTask : Task>(protected val subTarget
             .withType<Executable>()
             .configureEach{ productionExecutable ->
                 val assembleTask = if (subTarget.target.wasmTargetType == KotlinWasmTargetType.WASI) {
-                    (productionExecutable as WasmBinary).optimizeTask
+                    @OptIn(ExperimentalWasmDsl::class)
+                    (productionExecutable as ExecutableWasmWasi).componentTask
                 } else {
                     productionExecutable.linkSyncTask
                 }

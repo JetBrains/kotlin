@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +WhenGuards
 // DIAGNOSTICS: -DUPLICATE_LABEL_IN_WHEN
 
@@ -9,9 +9,9 @@ object False : BooleanHolder(false)
 infix fun Any.sealed(a: Any?) {}
 
 fun WhenWithSealed(x: Any) {
-    val <!NAME_SHADOWING!>x<!> = 1 <!UNSUPPORTED_SEALED_WHEN!>sealed<!> when (x) {
-        is BooleanHolder <!UNSUPPORTED_FEATURE!>if x.value<!> -> 1
-        is BooleanHolder <!UNSUPPORTED_FEATURE!>if !x.value<!> -> 2
+    val x = 1 sealed when (x) {
+        is BooleanHolder if x.value -> 1
+        is BooleanHolder if !x.value -> 2
         else -> 3
     }
 }

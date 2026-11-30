@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 enum class E {
     FIRST,
 
@@ -7,7 +7,7 @@ enum class E {
     companion object {
         class FIRST
 
-        val SECOND = <!DEBUG_INFO_LEAKING_THIS!>this<!>
+        val SECOND = this
     }
 }
 

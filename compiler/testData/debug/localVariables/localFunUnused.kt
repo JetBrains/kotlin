@@ -10,7 +10,12 @@ fun box() {
     foo()
 }
 
-// EXPECTATIONS
+// EXPECTATIONS JVM
 // test.kt:10 box:
 // test.kt:7 foo:
 // test.kt:11 box:
+
+// EXPECTATIONS WASM_JS
+// test.kt:10 $box: (4)
+// test.kt:7 $foo: (1)
+// test.kt:11 $box: (1)

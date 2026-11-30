@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -108,11 +108,6 @@ internal fun isDoubleArray(a: dynamic): Boolean = jsInstanceOf(a, js("Float64Arr
 @UsedFromCompilerGeneratedCode
 internal fun jsIsFunction(a: dynamic): Boolean = jsTypeOf(a) === "function"
 
-// TODO: Remove after bootstrap update
-@BoxedLongApi
-@Deprecated("Moved to kotlin.js.internal.boxedLong package", level = DeprecationLevel.HIDDEN)
-internal fun isLongArray(a: dynamic): Boolean = kotlin.js.internal.boxedLong.isLongArray(a)
-
 internal fun jsGetPrototypeOf(jsClass: dynamic) = js("Object").getPrototypeOf(jsClass)
 
 internal fun jsIsType(obj: dynamic, jsClass: dynamic): Boolean {
@@ -162,3 +157,6 @@ internal fun isCharSequence(value: dynamic): Boolean =
 @UsedFromCompilerGeneratedCode
 internal fun isExternalObject(value: dynamic, ktExternalObject: dynamic) =
     jsEqeqeq(value, ktExternalObject) || (jsTypeOf(ktExternalObject) == "function" && jsInstanceOf(value, ktExternalObject))
+
+internal fun isCallableReference(value: dynamic): Boolean =
+    jsTypeOf(value) == "function" && value.`$flags` != null && value.`$arity` != null

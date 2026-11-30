@@ -1,7 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // OPT_IN: kotlin.contracts.ExperimentalContracts
-// LANGUAGE: +UseReturnsEffect
 // Issue: KT-26386
 
 fun myRun(block: () -> Unit) {

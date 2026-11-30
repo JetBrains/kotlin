@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 //KT-1703 Reference to label is unresolved
 
 fun test() {
     val ints = Array<Int?>(2, { null })
     ints.forEach lit@ {
         if (it == null) return@lit
-        use(<!DEBUG_INFO_SMARTCAST!>it<!> + 5)
+        use(it + 5)
     }
 }
 

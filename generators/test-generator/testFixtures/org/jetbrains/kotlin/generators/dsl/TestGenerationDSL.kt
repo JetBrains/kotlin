@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.generators.MethodGenerator
 import org.jetbrains.kotlin.generators.model.*
 import org.jetbrains.kotlin.generators.util.TestGeneratorUtil
 import org.jetbrains.kotlin.generators.util.extractTagsFromDirectory
-import org.jetbrains.kotlin.test.TargetBackend
 import java.io.File
 import java.util.regex.Pattern
 
@@ -21,26 +20,21 @@ fun TestGroupSuite.forEachTestClassParallel(f: (TestGroup.TestClass) -> Unit) {
         .forEach(f)
 }
 
-class TestGroupSuite(val mode: Mode) {
-    enum class Mode {
-        LegacyJUnit4, JUnit5
-    }
-
-    private val _testGroups = mutableListOf<TestGroup>()
+class TestGroupSuite(val defaultSkipTestAllFilesCheck: Boolean) {
     val testGroups: List<TestGroup>
-        get() = _testGroups
+        field = mutableListOf<TestGroup>()
 
     fun testGroup(
         testsRoot: String,
         testDataRoot: String,
         testRunnerMethodName: String = MethodGenerator.DEFAULT_RUN_TEST_METHOD_NAME,
-        init: TestGroup.() -> Unit
+        init: TestGroup.() -> Unit,
     ) {
-        _testGroups += TestGroup(
+        testGroups += TestGroup(
             testsRoot,
             testDataRoot,
             testRunnerMethodName,
-            mode,
+            defaultSkipTestAllFilesCheck,
         ).apply(init)
     }
 }
@@ -49,17 +43,15 @@ class TestGroup(
     private val testsRoot: String,
     val testDataRoot: String,
     val testRunnerMethodName: String,
-    val mode: TestGroupSuite.Mode,
-    val annotations: List<AnnotationModel> = emptyList(),
+    val defaultSkipTestAllFilesCheck: Boolean,
 ) {
-    private val _testClasses: MutableList<TestClass> = mutableListOf()
     val testClasses: List<TestClass>
-        get() = _testClasses
+        field: MutableList<TestClass> = mutableListOf()
 
-    inline fun <reified T> testClass(
+    inline fun <reified T : Any> testClass(
         suiteTestClassName: String = getDefaultSuiteTestClassName(T::class.java.simpleName),
         annotations: List<AnnotationModel> = emptyList(),
-        noinline init: TestClass.() -> Unit
+        noinline init: TestClass.() -> Unit,
     ) {
         val testKClass = T::class.java
         testClass(testKClass, testKClass.name, suiteTestClassName, annotations, init)
@@ -70,9 +62,9 @@ class TestGroup(
         baseTestClassName: String = testKClass.name,
         suiteTestClassName: String = getDefaultSuiteTestClassName(baseTestClassName.substringAfterLast('.')),
         annotations: List<AnnotationModel> = emptyList(),
-        init: TestClass.() -> Unit
+        init: TestClass.() -> Unit,
     ) {
-        _testClasses += TestClass(testKClass, baseTestClassName, suiteTestClassName, annotations).apply(init)
+        testClasses += TestClass(testKClass, baseTestClassName, suiteTestClassName, annotations).apply(init)
     }
 
     inner class TestClass(
@@ -99,7 +91,6 @@ class TestGroup(
             extension: String? = "kt",
             excludeParentDirs: Boolean = false,
             recursive: Boolean = true,
-            targetBackend: TargetBackend? = null,
             excludedPattern: String? = null,
         ) {
             model(
@@ -107,7 +98,6 @@ class TestGroup(
                 extension = extension,
                 recursive = recursive,
                 excludeParentDirs = excludeParentDirs,
-                targetBackend = targetBackend,
                 excludedPattern = excludedPattern,
                 testClassName = testDirectoryName.replaceFirstChar { it.uppercaseChar() } + testKClass.simpleName,
             )
@@ -131,25 +121,23 @@ class TestGroup(
             excludedPattern: String? = null,
             testMethod: String = "doTest",
             testClassName: String? = null,
-            targetBackend: TargetBackend? = null,
             excludeDirs: List<String> = listOf(),
             excludeDirsRecursively: List<String> = listOf(),
-            skipTestAllFilesCheck: Boolean = false,
+            skipTestAllFilesCheck: Boolean = defaultSkipTestAllFilesCheck,
+            smokeTest: Boolean = false,
+            smokeTestLimit: Int = 1,
         ) {
             val rootFile = File("$testDataRoot/$relativeRootPath")
             val compiledPattern = Pattern.compile(pattern)
             val compiledExcludedPattern = excludedPattern?.let { Pattern.compile(it) }
             val className = testClassName ?: TestGeneratorUtil.fileNameToJavaIdentifier(rootFile)
-            require(targetBackend != TargetBackend.ANY) { "TargetBackend.ANY is not allowed, please specify target backend explicitly" }
-            if (mode == TestGroupSuite.Mode.JUnit5) {
-                require(targetBackend == null) { "TargetBackend shouldn't be defined for JUnit5" }
-            }
+
             testModels.add(
                 SimpleTestClassModel(
-                    rootFile, recursive, excludeParentDirs,
-                    compiledPattern, compiledExcludedPattern, testMethod, className,
-                    targetBackend, excludeDirs, excludeDirsRecursively, testRunnerMethodName, annotations,
-                    extractTagsFromDirectory(rootFile), methodModels, skipTestAllFilesCheck
+                    File(testDataRoot), rootFile, recursive, excludeParentDirs, compiledPattern,
+                    compiledExcludedPattern, testMethod, className, excludeDirs,
+                    excludeDirsRecursively, testRunnerMethodName, annotations, extractTagsFromDirectory(rootFile), methodModels,
+                    skipTestAllFilesCheck, testKClass, isSmokeTest = smokeTest, smokeTestLimit = smokeTestLimit
                 )
             )
         }

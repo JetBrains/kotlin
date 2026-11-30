@@ -52,8 +52,7 @@ abstract class IrBasedDeclarationDescriptor<T : IrDeclaration>(val owner: T) : D
         }
     }
 
-    @OptIn(ObsoleteDescriptorBasedAPI::class)
-    protected fun IrType.toIrBasedKotlinType(): KotlinType = toIrBasedKotlinType(owner.module.builtIns)
+    protected fun IrType.toIrBasedKotlinType(): KotlinType = toIrBasedKotlinType(owner.moduleFragment.descriptor.builtIns)
 
     override fun getContainingDeclaration(): DeclarationDescriptor =
         getContainingDeclaration(owner)
@@ -374,7 +373,7 @@ abstract class IrBasedFunctionDescriptor<Function : IrFunction>(owner: Function)
         .toList()
 }
 
-// We make all IR-based function descriptors instances of DescriptorWithContainerSource, and use .parentClassId to
+// We make all IR-based function descriptors instances of DescriptorWithContainerSource, and use .outerClassId to
 // check whether declaration is deserialized. See IrInlineCodegen.descriptorIsDeserialized
 open class IrBasedSimpleFunctionDescriptor(owner: IrSimpleFunction) : SimpleFunctionDescriptor, DescriptorWithContainerSource,
     IrBasedFunctionDescriptor<IrSimpleFunction>(owner) {
@@ -587,7 +586,7 @@ open class IrBasedClassDescriptor(owner: IrClass) : ClassDescriptor, IrBasedDecl
 
     override fun isData() = owner.isData
 
-    override fun isInline() = owner.isSingleFieldValueClass
+    override fun isInline() = error("Should not be called, use K2")
 
     override fun isFun() = owner.isFun
 
@@ -1276,14 +1275,14 @@ private fun IrElement.toConstantValue(): ConstantValue<*> {
 
         is IrClassReference -> KClassValue((classType.classifierOrFail.owner as IrClass).toIrBasedDescriptor().classId!!, /*TODO*/0)
 
-        is IrConstructorCall -> AnnotationValue(this.toAnnotationDescriptor())
+        is IrAnnotation -> AnnotationValue(this.toAnnotationDescriptor())
 
         else -> error("$this is not expected: ${this.dump()}")
     }
 }
 
-private fun IrConstructorCall.toAnnotationDescriptor(): AnnotationDescriptor {
-    val annotationClass = symbol.owner.parentAsClass
+private fun IrAnnotation.toAnnotationDescriptor(): AnnotationDescriptor {
+    val annotationClass = classSymbol.owner
 
     @OptIn(ObsoleteDescriptorBasedAPI::class)
     if (annotationClass.symbol.descriptor == ErrorUtils.errorClass || type is IrErrorType) {
@@ -1298,14 +1297,15 @@ private fun IrConstructorCall.toAnnotationDescriptor(): AnnotationDescriptor {
     }
     return AnnotationDescriptorImpl(
         annotationClass.defaultType.toIrBasedKotlinType(),
-        symbol.owner.parameters.memoryOptimizedMap { it.name to arguments[it.indexInParameters] }
-            .filter { it.second != null }
-            .associate { it.first to it.second!!.toConstantValue() },
+        argumentMapping
+            .filter { it.value != null }
+            .map { it.key to it.value!!.toConstantValue() }
+            .toMap(),
         source
     )
 }
 
 private fun IrDeclaration.toAnnotations(): Annotations {
     val ownerAnnotations = (this as? IrAnnotationContainer)?.annotations ?: return Annotations.EMPTY
-    return Annotations.create(ownerAnnotations.memoryOptimizedMap(IrConstructorCall::toAnnotationDescriptor))
+    return Annotations.create(ownerAnnotations.memoryOptimizedMap(IrAnnotation::toAnnotationDescriptor))
 }

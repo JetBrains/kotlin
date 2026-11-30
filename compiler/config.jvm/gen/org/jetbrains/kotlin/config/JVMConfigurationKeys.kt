@@ -13,6 +13,7 @@ package org.jetbrains.kotlin.config
  */
 
 import java.io.File
+import org.jetbrains.kotlin.incremental.components.ICJvmCommonMetadataTracker
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCompilationComponents
 import org.jetbrains.kotlin.modules.Module
 
@@ -80,12 +81,6 @@ object JVMConfigurationKeys {
     val USE_FAST_JAR_FILE_SYSTEM = CompilerConfigurationKey.create<Boolean>("USE_FAST_JAR_FILE_SYSTEM")
 
     @JvmField
-    val USE_JAVAC = CompilerConfigurationKey.create<Boolean>("USE_JAVAC")
-
-    @JvmField
-    val COMPILE_JAVA = CompilerConfigurationKey.create<Boolean>("COMPILE_JAVA")
-
-    @JvmField
     val ADDITIONAL_JAVA_MODULES = CompilerConfigurationKey.create<List<String>>("ADDITIONAL_JAVA_MODULES")
 
     @JvmField
@@ -103,17 +98,9 @@ object JVMConfigurationKeys {
     @JvmField
     val LAMBDAS = CompilerConfigurationKey.create<JvmClosureGenerationScheme>("LAMBDAS")
 
-    // Paths to .klib libraries.
-    @JvmField
-    val KLIB_PATHS = CompilerConfigurationKey.create<List<String>>("KLIB_PATHS")
-
     // ABI stability of class files produced by JVM IR and/or FIR.
     @JvmField
     val ABI_STABILITY = CompilerConfigurationKey.create<JvmAbiStability>("ABI_STABILITY")
-
-    // When using K1, do not clear BindingContext between psi2ir and lowerings.
-    @JvmField
-    val DO_NOT_CLEAR_BINDING_CONTEXT = CompilerConfigurationKey.create<Boolean>("DO_NOT_CLEAR_BINDING_CONTEXT")
 
     @JvmField
     val NO_RESET_JAR_TIMESTAMPS = CompilerConfigurationKey.create<Boolean>("NO_RESET_JAR_TIMESTAMPS")
@@ -137,19 +124,12 @@ object JVMConfigurationKeys {
     @JvmField
     val NO_REFLECT = CompilerConfigurationKey.create<Boolean>("NO_REFLECT")
 
-    // Which functions to serialize as IR to class metadata.
+    // Don't automatically include the Kotlin/JVM stdlib and kotlin-reflect into the classpath.
     @JvmField
-    val SERIALIZE_IR = CompilerConfigurationKey.create<JvmSerializeIrMode>("SERIALIZE_IR")
+    val NO_STDLIB = CompilerConfigurationKey.create<Boolean>("NO_STDLIB")
 
     @JvmField
     val VALIDATE_BYTECODE = CompilerConfigurationKey.create<Boolean>("VALIDATE_BYTECODE")
-
-    // Link JVM IR symbols via signatures, instead of by descriptors on the K1 frontend.
-    @JvmField
-    val LINK_VIA_SIGNATURES = CompilerConfigurationKey.create<Boolean>("LINK_VIA_SIGNATURES")
-
-    @JvmField
-    val ENABLE_DEBUG_MODE = CompilerConfigurationKey.create<Boolean>("ENABLE_DEBUG_MODE")
 
     // Mark compiled generated code in coroutines.
     @JvmField
@@ -158,10 +138,6 @@ object JVMConfigurationKeys {
     // Do not generate Java 1.8+ targets for Kotlin annotation classes.
     @JvmField
     val NO_NEW_JAVA_ANNOTATION_TARGETS = CompilerConfigurationKey.create<Boolean>("NO_NEW_JAVA_ANNOTATION_TARGETS")
-
-    // Use inline scopes numbers for inline marker variables.
-    @JvmField
-    val USE_INLINE_SCOPES_NUMBERS = CompilerConfigurationKey.create<Boolean>("USE_INLINE_SCOPES_NUMBERS")
 
     // Enable internal mode which causes FIR2IR to skip function bodies, used in KAPT.
     @JvmField
@@ -178,6 +154,18 @@ object JVMConfigurationKeys {
     // Annotations fqNames that shall be skipped while copying the annotations from the target to the bridge functions.
     @JvmField
     val IGNORED_ANNOTATIONS_FOR_BRIDGES = CompilerConfigurationKey.create<List<String>>("IGNORED_ANNOTATIONS_FOR_BRIDGES")
+
+    // Tracks generated in-module common metadata for KMP JVM IC
+    @JvmField
+    val IC_COMMON_METADATA_TRACKER = CompilerConfigurationKey.create<ICJvmCommonMetadataTracker>("IC_COMMON_METADATA_TRACKER")
+
+    // Use fragment metadata found on the compilation classpath to perform incremental compilation
+    @JvmField
+    val USE_METADATA_ON_INCREMENTAL_CLASSPATH = CompilerConfigurationKey.create<Boolean>("USE_METADATA_ON_INCREMENTAL_CLASSPATH")
+
+    // Use java-direct as frontend Java facade
+    @JvmField
+    val USE_JAVA_DIRECT = CompilerConfigurationKey.create<Boolean>("USE_JAVA_DIRECT")
 
 }
 
@@ -258,16 +246,8 @@ var CompilerConfiguration.usePsiClassFilesReading: Boolean
     set(value) { put(JVMConfigurationKeys.USE_PSI_CLASS_FILES_READING, value) }
 
 var CompilerConfiguration.useFastJarFileSystem: Boolean
-    get() = getBoolean(JVMConfigurationKeys.USE_FAST_JAR_FILE_SYSTEM)
+    get() = get(JVMConfigurationKeys.USE_FAST_JAR_FILE_SYSTEM, true)
     set(value) { put(JVMConfigurationKeys.USE_FAST_JAR_FILE_SYSTEM, value) }
-
-var CompilerConfiguration.useJavac: Boolean
-    get() = getBoolean(JVMConfigurationKeys.USE_JAVAC)
-    set(value) { put(JVMConfigurationKeys.USE_JAVAC, value) }
-
-var CompilerConfiguration.compileJava: Boolean
-    get() = getBoolean(JVMConfigurationKeys.COMPILE_JAVA)
-    set(value) { put(JVMConfigurationKeys.COMPILE_JAVA, value) }
 
 var CompilerConfiguration.additionalJavaModules: List<String>
     get() = getList(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES)
@@ -293,17 +273,9 @@ var CompilerConfiguration.lambdas: JvmClosureGenerationScheme?
     get() = get(JVMConfigurationKeys.LAMBDAS)
     set(value) { put(JVMConfigurationKeys.LAMBDAS, requireNotNull(value) { "nullable values are not allowed" }) }
 
-var CompilerConfiguration.klibPaths: List<String>
-    get() = getList(JVMConfigurationKeys.KLIB_PATHS)
-    set(value) { put(JVMConfigurationKeys.KLIB_PATHS, value) }
-
 var CompilerConfiguration.abiStability: JvmAbiStability?
     get() = get(JVMConfigurationKeys.ABI_STABILITY)
     set(value) { put(JVMConfigurationKeys.ABI_STABILITY, requireNotNull(value) { "nullable values are not allowed" }) }
-
-var CompilerConfiguration.doNotClearBindingContext: Boolean
-    get() = getBoolean(JVMConfigurationKeys.DO_NOT_CLEAR_BINDING_CONTEXT)
-    set(value) { put(JVMConfigurationKeys.DO_NOT_CLEAR_BINDING_CONTEXT, value) }
 
 var CompilerConfiguration.noResetJarTimestamps: Boolean
     get() = getBoolean(JVMConfigurationKeys.NO_RESET_JAR_TIMESTAMPS)
@@ -329,21 +301,13 @@ var CompilerConfiguration.noReflect: Boolean
     get() = getBoolean(JVMConfigurationKeys.NO_REFLECT)
     set(value) { put(JVMConfigurationKeys.NO_REFLECT, value) }
 
-var CompilerConfiguration.serializeIr: JvmSerializeIrMode?
-    get() = get(JVMConfigurationKeys.SERIALIZE_IR)
-    set(value) { put(JVMConfigurationKeys.SERIALIZE_IR, requireNotNull(value) { "nullable values are not allowed" }) }
+var CompilerConfiguration.noStdlib: Boolean
+    get() = getBoolean(JVMConfigurationKeys.NO_STDLIB)
+    set(value) { put(JVMConfigurationKeys.NO_STDLIB, value) }
 
 var CompilerConfiguration.validateBytecode: Boolean
     get() = getBoolean(JVMConfigurationKeys.VALIDATE_BYTECODE)
     set(value) { put(JVMConfigurationKeys.VALIDATE_BYTECODE, value) }
-
-var CompilerConfiguration.linkViaSignatures: Boolean
-    get() = getBoolean(JVMConfigurationKeys.LINK_VIA_SIGNATURES)
-    set(value) { put(JVMConfigurationKeys.LINK_VIA_SIGNATURES, value) }
-
-var CompilerConfiguration.enableDebugMode: Boolean
-    get() = getBoolean(JVMConfigurationKeys.ENABLE_DEBUG_MODE)
-    set(value) { put(JVMConfigurationKeys.ENABLE_DEBUG_MODE, value) }
 
 var CompilerConfiguration.enhancedCoroutinesDebugging: Boolean
     get() = getBoolean(JVMConfigurationKeys.ENHANCED_COROUTINES_DEBUGGING)
@@ -352,10 +316,6 @@ var CompilerConfiguration.enhancedCoroutinesDebugging: Boolean
 var CompilerConfiguration.noNewJavaAnnotationTargets: Boolean
     get() = getBoolean(JVMConfigurationKeys.NO_NEW_JAVA_ANNOTATION_TARGETS)
     set(value) { put(JVMConfigurationKeys.NO_NEW_JAVA_ANNOTATION_TARGETS, value) }
-
-var CompilerConfiguration.useInlineScopesNumbers: Boolean
-    get() = getBoolean(JVMConfigurationKeys.USE_INLINE_SCOPES_NUMBERS)
-    set(value) { put(JVMConfigurationKeys.USE_INLINE_SCOPES_NUMBERS, value) }
 
 var CompilerConfiguration.skipBodies: Boolean
     get() = getBoolean(JVMConfigurationKeys.SKIP_BODIES)
@@ -372,4 +332,16 @@ var CompilerConfiguration.whenGenerationScheme: JvmWhenGenerationScheme?
 var CompilerConfiguration.ignoredAnnotationsForBridges: List<String>
     get() = getList(JVMConfigurationKeys.IGNORED_ANNOTATIONS_FOR_BRIDGES)
     set(value) { put(JVMConfigurationKeys.IGNORED_ANNOTATIONS_FOR_BRIDGES, value) }
+
+var CompilerConfiguration.icCommonMetadataTracker: ICJvmCommonMetadataTracker?
+    get() = get(JVMConfigurationKeys.IC_COMMON_METADATA_TRACKER)
+    set(value) { putIfNotNull(JVMConfigurationKeys.IC_COMMON_METADATA_TRACKER, value) }
+
+var CompilerConfiguration.useMetadataOnIncrementalClasspath: Boolean
+    get() = getBoolean(JVMConfigurationKeys.USE_METADATA_ON_INCREMENTAL_CLASSPATH)
+    set(value) { put(JVMConfigurationKeys.USE_METADATA_ON_INCREMENTAL_CLASSPATH, value) }
+
+var CompilerConfiguration.useJavaDirect: Boolean
+    get() = get(JVMConfigurationKeys.USE_JAVA_DIRECT, true)
+    set(value) { put(JVMConfigurationKeys.USE_JAVA_DIRECT, value) }
 

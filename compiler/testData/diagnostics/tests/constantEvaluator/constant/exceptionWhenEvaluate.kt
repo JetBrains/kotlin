@@ -1,7 +1,7 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 package test
 
 // val prop1: null
-<!DEBUG_INFO_CONSTANT_VALUE("null")!>val prop1 = "".get(0)<!>
+val prop1 = "".get(0)
 
 /* GENERATED_FIR_TAGS: integerLiteral, propertyDeclaration, stringLiteral */

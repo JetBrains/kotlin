@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +SamConversionForKotlinFunctions +SamConversionPerArgument
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: Runnable.java
 public interface Runnable {
     void run();

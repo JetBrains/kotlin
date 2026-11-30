@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // MODULE: m1-common
 // FILE: common.kt
 annotation class Ann
@@ -26,7 +26,7 @@ expect class AnnotationInside {
 @Ann
 actual class AnnotationMatching
 
-actual class <!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>AnnotationOnExpectOnly<!>
+<!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> class AnnotationOnExpectOnly
 
 @Ann
 actual class AnnotationOnActualOnly
@@ -35,7 +35,7 @@ actual class AnnotationInside {
     @Ann
     actual fun matches() {}
 
-    actual fun <!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>onlyOnExpect<!>() {}
+    <!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> fun onlyOnExpect() {}
 
     @Ann
     actual fun onlyOnActual() {}

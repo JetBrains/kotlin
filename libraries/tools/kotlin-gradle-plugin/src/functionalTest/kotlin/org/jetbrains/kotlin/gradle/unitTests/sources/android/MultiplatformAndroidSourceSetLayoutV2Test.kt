@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName", "DuplicatedCode")
+@file:Suppress("DuplicatedCode")
 
 package org.jetbrains.kotlin.gradle.unitTests.sources.android
 
@@ -15,7 +15,6 @@ import org.gradle.testfixtures.ProjectBuilder
 import org.jetbrains.kotlin.gradle.plugin.sources.android.*
 import org.jetbrains.kotlin.gradle.util.applyMultiplatformPlugin
 import org.jetbrains.kotlin.gradle.util.configureDefaults
-import org.jetbrains.kotlin.gradle.util.setMultiplatformAndroidSourceSetLayoutVersion
 import org.jetbrains.kotlin.gradle.utils.androidExtension
 import org.jetbrains.kotlin.gradle.utils.forAllAndroidVariants
 import kotlin.test.Test
@@ -28,7 +27,6 @@ class MultiplatformAndroidSourceSetLayoutV2Test {
 
     private val project = ProjectBuilder.builder().build()
         .run { this as ProjectInternal }
-        .also { project -> project.setMultiplatformAndroidSourceSetLayoutVersion(2) }
 
     private val kotlin = project.applyMultiplatformPlugin()
 
@@ -42,7 +40,7 @@ class MultiplatformAndroidSourceSetLayoutV2Test {
     }
 
     @Test
-    fun `test - main SourceSet - is called 'androidMain'`() {
+    fun `test - main SourceSet - is called androidMain`() {
         @Suppress("DEPRECATION")
         kotlin.androidTarget()
         assertEquals("androidMain", project.getKotlinSourceSetOrFail(android.sourceSets.main).name)
@@ -56,7 +54,7 @@ class MultiplatformAndroidSourceSetLayoutV2Test {
     }
 
     @Test
-    fun `test - unitTest SourceSet - is called 'androidUnitTest'`() {
+    fun `test - unitTest SourceSet - is called androidUnitTest`() {
         @Suppress("DEPRECATION")
         kotlin.androidTarget()
         assertEquals("androidUnitTest", project.getKotlinSourceSetOrFail(android.sourceSets.test).name)
@@ -70,7 +68,7 @@ class MultiplatformAndroidSourceSetLayoutV2Test {
     }
 
     @Test
-    fun `test - instrumentedTest SourceSet - is called 'androidInstrumentedTest'`() {
+    fun `test - instrumentedTest SourceSet - is called androidInstrumentedTest`() {
         @Suppress("DEPRECATION")
         kotlin.androidTarget()
         assertEquals("androidInstrumentedTest", project.getKotlinSourceSetOrFail(android.sourceSets.androidTest).name)

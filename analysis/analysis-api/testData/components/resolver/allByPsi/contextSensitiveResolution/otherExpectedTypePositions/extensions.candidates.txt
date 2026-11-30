@@ -74,7 +74,7 @@ KtCallExpression(168,177): 'MyClass()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(168,175): 'MyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -156,11 +156,11 @@ KtCallExpression(228,244): 'foo(MyClass.bar)'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'MyClass2', but 'MyClass' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'MyClass.bar' of type 'MyClass2' does not conform to value parameter 'a' of type 'MyClass'.>
     isInBestCandidates = true
 
 KtNameReferenceExpression(228,231): 'foo'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -191,7 +191,7 @@ KtNameReferenceExpression(228,231): 'foo'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'MyClass2', but 'MyClass' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'MyClass.bar' of type 'MyClass2' does not conform to value parameter 'a' of type 'MyClass'.>
     isInBestCandidates = true
 
 KtValueArgumentList(231,244): '(MyClass.bar)'
@@ -201,7 +201,7 @@ KtValueArgument(232,243): 'MyClass.bar'
   NO_CANDIDATES
 
 KtDotQualifiedExpression(232,243): 'MyClass.bar'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -219,12 +219,11 @@ KtDotQualifiedExpression(232,243): 'MyClass.bar'
         contextParameters = []
         callableId = /bar
       typeArgumentsMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    val MyClass2.Companion.bar: MyClass2>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'val MyClass2.Companion.bar: MyClass2' is inapplicable because of a receiver type mismatch. Actual receiver type is 'MyClass.Companion'.>
     isInBestCandidates = true
 
 KtNameReferenceExpression(232,239): 'MyClass'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -243,7 +242,7 @@ KtNameReferenceExpression(232,239): 'MyClass'
     isInBestCandidates = false
 
 KtNameReferenceExpression(240,243): 'bar'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -261,12 +260,11 @@ KtNameReferenceExpression(240,243): 'bar'
         contextParameters = []
         callableId = /bar
       typeArgumentsMapping = {}
-    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
-    val MyClass2.Companion.bar: MyClass2>
+    diagnostic = ERROR<UNRESOLVED_REFERENCE_WRONG_RECEIVER: Candidate 'val MyClass2.Companion.bar: MyClass2' is inapplicable because of a receiver type mismatch. Actual receiver type is 'MyClass.Companion'.>
     isInBestCandidates = true
 
 KtCallExpression(249,257): 'foo(bar)'
-  KaApplicableCallCandidate:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -297,10 +295,11 @@ KtCallExpression(249,257): 'foo(bar)'
           contextParameters = []
           callableId = null)
       }
+    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun foo(a: MyClass): Unit>
     isInBestCandidates = true
 
 KtNameReferenceExpression(249,252): 'foo'
-  KaApplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -331,6 +330,7 @@ KtNameReferenceExpression(249,252): 'foo'
           contextParameters = []
           callableId = null)
       }
+    diagnostic = ERROR<INAPPLICABLE_CANDIDATE: Inapplicable candidate(s): fun foo(a: MyClass): Unit>
     isInBestCandidates = true
 
 KtValueArgumentList(252,257): '(bar)'
@@ -406,7 +406,7 @@ KtCallExpression(347,357): 'MyClass2()'
     isInBestCandidates = true
 
 KtNameReferenceExpression(347,355): 'MyClass2'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -491,7 +491,7 @@ KtCallExpression(403,421): 'foo2(MyClass2.bar)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(403,407): 'foo2'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -531,7 +531,7 @@ KtValueArgument(408,420): 'MyClass2.bar'
   NO_CANDIDATES
 
 KtDotQualifiedExpression(408,420): 'MyClass2.bar'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -552,7 +552,7 @@ KtDotQualifiedExpression(408,420): 'MyClass2.bar'
     isInBestCandidates = true
 
 KtNameReferenceExpression(408,416): 'MyClass2'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -571,7 +571,7 @@ KtNameReferenceExpression(408,416): 'MyClass2'
     isInBestCandidates = false
 
 KtNameReferenceExpression(417,420): 'bar'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -626,7 +626,7 @@ KtCallExpression(426,435): 'foo2(bar)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(426,430): 'foo2'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -666,7 +666,7 @@ KtValueArgument(431,434): 'bar'
   NO_CANDIDATES
 
 KtNameReferenceExpression(431,434): 'bar'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null

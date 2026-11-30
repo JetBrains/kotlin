@@ -1,7 +1,9 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
+
+@file:OptIn(KtIdeApi::class, KtImplementationDetail::class)
 
 package org.jetbrains.kotlin.psi
 
@@ -9,85 +11,114 @@ import com.intellij.lang.ASTNode
 import com.intellij.navigation.ItemPresentation
 import com.intellij.navigation.ItemPresentationProviders
 import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiErrorElement
-import com.intellij.psi.PsiWhiteSpace
-import com.intellij.psi.impl.CheckUtil
-import com.intellij.psi.stubs.IStubElementType
+import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
-import com.intellij.psi.util.PsiTreeUtil
-import org.jetbrains.kotlin.KtStubBasedElementTypes
+import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.psiUtil.ClassIdCalculator
+import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.psi.psiUtil.isKtFile
 import org.jetbrains.kotlin.psi.stubs.KotlinClassOrObjectStub
 
+/**
+ * Represents a class, interface, object, or enum entry declaration.
+ *
+ * This is the common base for the concrete node types [KtClass] (classes and interfaces), [KtObjectDeclaration] (named and companion
+ * objects), and [KtEnumEntry]. It gives access to the shared structure of such declarations: the supertype list, the class body, the
+ * primary and secondary constructors, and the nested declarations.
+ *
+ * ### Example:
+ *
+ * ```kotlin
+ *    class Foo : Bar() {
+ *        fun baz() {}
+ *    }
+ * // ^__________________^
+ * // The entire class-or-object declaration
+ * ```
+ */
+@SubclassOptInRequired(KtImplementationDetail::class)
 abstract class KtClassOrObject :
     KtTypeParameterListOwnerStub<KotlinClassOrObjectStub<out KtClassOrObject>>, KtDeclarationContainer, KtNamedDeclaration,
     KtPureClassOrObject, KtClassLikeDeclaration {
+    @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
-    constructor(stub: KotlinClassOrObjectStub<out KtClassOrObject>, nodeType: IStubElementType<*, *>) : super(stub, nodeType)
 
+    @KtImplementationDetail
+    constructor(stub: KotlinClassOrObjectStub<out KtClassOrObject>, nodeType: IElementType) : super(stub, nodeType)
+
+    /**
+     * Returns the colon token separating the declaration from its supertype list, or `null` if there is no supertype list.
+     */
     fun getColon(): PsiElement? = findChildByType(KtTokens.COLON)
 
+    /**
+     * Returns the supertype list (the types after the `:`), or `null` if this declaration has no explicit supertypes.
+     */
     fun getSuperTypeList(): KtSuperTypeList? =
-        @Suppress("DEPRECATION") // KT-78356
-        getStubOrPsiChild(KtStubBasedElementTypes.SUPER_TYPE_LIST)
+        getStubOrPsiChild(KtNodeTypes.SUPER_TYPE_LIST, KtSuperTypeList::class.java)
 
     override fun getSuperTypeListEntries(): List<KtSuperTypeListEntry> = getSuperTypeList()?.entries.orEmpty()
 
-    fun addSuperTypeListEntry(superTypeListEntry: KtSuperTypeListEntry): KtSuperTypeListEntry {
-        getSuperTypeList()?.let {
-            val single = it.entries.singleOrNull()
-            if (single != null && single.typeReference?.typeElement == null) {
-                return single.replace(superTypeListEntry) as KtSuperTypeListEntry
-            }
-            return EditCommaSeparatedListHelper.addItem(it, superTypeListEntries, superTypeListEntry)
-        }
+    @Deprecated(
+        message = "Use addSuperType(superTypeListEntry) instead",
+        replaceWith = ReplaceWith("this.addSuperType(superTypeListEntry)", "org.jetbrains.kotlin.idea.base.psi.addSuperType"),
+        level = DeprecationLevel.HIDDEN,
+    )
+    fun addSuperTypeListEntry(superTypeListEntry: KtSuperTypeListEntry): KtSuperTypeListEntry =
+        KtPsiMutationService.getInstance().addSuperType(this, superTypeListEntry)
 
-        val psiFactory = KtPsiFactory(project)
-        val specifierListToAdd = psiFactory.createSuperTypeCallEntry("A()").replace(superTypeListEntry).parent
-        val colon = addBefore(psiFactory.createColon(), getBody())
-        return (addAfter(specifierListToAdd, colon) as KtSuperTypeList).entries.first()
-    }
-
+    @Deprecated(
+        message = "Use removeSuperType(superTypeListEntry) instead",
+        replaceWith = ReplaceWith("this.removeSuperType(superTypeListEntry)", "org.jetbrains.kotlin.idea.base.psi.removeSuperType"),
+        level = DeprecationLevel.HIDDEN,
+    )
     fun removeSuperTypeListEntry(superTypeListEntry: KtSuperTypeListEntry) {
-        val specifierList = getSuperTypeList() ?: return
-        assert(superTypeListEntry.parent === specifierList)
-
-        if (specifierList.entries.size > 1) {
-            EditCommaSeparatedListHelper.removeItem<KtElement>(superTypeListEntry)
-        } else {
-            deleteChildRange(getColon() ?: specifierList, specifierList)
-        }
+        KtPsiMutationService.getInstance().removeSuperType(this, superTypeListEntry)
     }
 
+    /**
+     * Returns the `init` blocks declared in this class or object body, in source order; empty if there are none.
+     */
     fun getAnonymousInitializers(): List<KtAnonymousInitializer> = getBody()?.anonymousInitializers.orEmpty()
 
     override fun getBody(): KtClassBody? =
-        @Suppress("DEPRECATION") // KT-78356
-        getStubOrPsiChild(KtStubBasedElementTypes.CLASS_BODY)
+        getStubOrPsiChild(KtNodeTypes.CLASS_BODY, KtClassBody::class.java)
 
-    inline fun <reified T : KtDeclaration> addDeclaration(declaration: T): T {
-        val body = getOrCreateBody()
-        val anchor = PsiTreeUtil.skipSiblingsBackward(body.rBrace ?: body.lastChild!!, PsiWhiteSpace::class.java)
-        return if (anchor?.nextSibling is PsiErrorElement) {
-            body.addBefore(declaration, anchor)
-        } else {
-            body.addAfter(declaration, anchor)
-        } as T
-    }
+    @Deprecated(
+        message = "Use addMemberDeclaration(declaration) instead",
+        replaceWith = ReplaceWith("this.addMemberDeclaration(declaration)", "org.jetbrains.kotlin.idea.base.psi.addMemberDeclaration"),
+        level = DeprecationLevel.HIDDEN,
+    )
+    inline fun <reified T : KtDeclaration> addDeclaration(declaration: T): T =
+        KtPsiMutationService.getInstance().addMemberDeclaration(this, declaration)
 
-    inline fun <reified T : KtDeclaration> addDeclarationAfter(declaration: T, anchor: PsiElement?): T {
-        val anchorBefore = anchor ?: declarations.lastOrNull() ?: return addDeclaration(declaration)
-        return getOrCreateBody().addAfter(declaration, anchorBefore) as T
-    }
+    @Deprecated(
+        message = "Use addMemberDeclarationAfter(declaration, anchor) instead",
+        replaceWith = ReplaceWith(
+            "this.addMemberDeclarationAfter(declaration, anchor)",
+            "org.jetbrains.kotlin.idea.base.psi.addMemberDeclarationAfter",
+        ),
+        level = DeprecationLevel.HIDDEN,
+    )
+    inline fun <reified T : KtDeclaration> addDeclarationAfter(declaration: T, anchor: PsiElement?): T =
+        KtPsiMutationService.getInstance().addMemberDeclarationAfter(this, declaration, anchor)
 
-    inline fun <reified T : KtDeclaration> addDeclarationBefore(declaration: T, anchor: PsiElement?): T {
-        val anchorAfter = anchor ?: declarations.firstOrNull() ?: return addDeclaration(declaration)
-        return getOrCreateBody().addBefore(declaration, anchorAfter) as T
-    }
+    @Deprecated(
+        message = "Use addMemberDeclarationBefore(declaration, anchor) instead",
+        replaceWith = ReplaceWith(
+            "this.addMemberDeclarationBefore(declaration, anchor)",
+            "org.jetbrains.kotlin.idea.base.psi.addMemberDeclarationBefore",
+        ),
+        level = DeprecationLevel.HIDDEN,
+    )
+    inline fun <reified T : KtDeclaration> addDeclarationBefore(declaration: T, anchor: PsiElement?): T =
+        KtPsiMutationService.getInstance().addMemberDeclarationBefore(this, declaration, anchor)
 
+    /**
+     * Returns `true` if this declaration is a top-level member of a file (not nested in another declaration or a local scope).
+     */
     fun isTopLevel(): Boolean = greenStub?.isTopLevel ?: isKtFile(parent)
 
     override fun getClassId(): ClassId? {
@@ -102,7 +133,15 @@ abstract class KtClassOrObject :
     private var isLocal: Boolean? = null
 
     override fun isLocal(): Boolean {
-        greenStub?.isLocal?.let { return it }
+        val stub = greenStub
+        if (stub != null) {
+            return when {
+                stub.classId != null -> false
+                // Enum entries have no class ID, but they are as local as their enum class
+                this is KtEnumEntry -> containingClassOrObject?.isLocal() ?: false
+                else -> true
+            }
+        }
 
         isLocal?.let { return it }
 
@@ -111,6 +150,9 @@ abstract class KtClassOrObject :
         }
     }
 
+    /**
+     * Returns `true` if this declaration has the `data` modifier.
+     */
     fun isData(): Boolean = hasModifier(KtTokens.DATA_KEYWORD)
 
     override fun getDeclarations(): List<KtDeclaration> = getBody()?.declarations.orEmpty()
@@ -118,11 +160,13 @@ abstract class KtClassOrObject :
     override fun getPresentation(): ItemPresentation? = ItemPresentationProviders.getItemPresentation(this)
 
     override fun getPrimaryConstructor(): KtPrimaryConstructor? =
-        @Suppress("DEPRECATION") // KT-78356
-        getStubOrPsiChild(KtStubBasedElementTypes.PRIMARY_CONSTRUCTOR)
+        getStubOrPsiChild(KtNodeTypes.PRIMARY_CONSTRUCTOR, KtPrimaryConstructor::class.java)
 
     override fun getPrimaryConstructorModifierList(): KtModifierList? = primaryConstructor?.modifierList
 
+    /**
+     * Returns the value parameter list of the primary constructor, or `null` if there is no explicit primary constructor.
+     */
     fun getPrimaryConstructorParameterList(): KtParameterList? = primaryConstructor?.valueParameterList
 
     override fun getPrimaryConstructorParameters(): List<KtParameter> = getPrimaryConstructorParameterList()?.parameters.orEmpty()
@@ -131,27 +175,44 @@ abstract class KtClassOrObject :
 
     override fun hasPrimaryConstructor(): Boolean = hasExplicitPrimaryConstructor() || !hasSecondaryConstructors()
 
+    /**
+     * Returns `true` if this declaration has at least one secondary constructor.
+     */
     fun hasSecondaryConstructors(): Boolean = !secondaryConstructors.isEmpty()
 
     override fun getSecondaryConstructors(): List<KtSecondaryConstructor> = getBody()?.secondaryConstructors.orEmpty()
 
+    /**
+     * Returns `true` if this declaration has the `annotation` modifier (that is, it declares an annotation class).
+     */
     fun isAnnotation(): Boolean = hasModifier(KtTokens.ANNOTATION_KEYWORD)
 
+    /**
+     * Returns the keyword that introduces this declaration (`class`, `interface`, or `object`), or `null` if it is absent in
+     * incomplete code.
+     */
     fun getDeclarationKeyword(): PsiElement? = findChildByType(classInterfaceObjectTokenSet)
+
+    /**
+     * The list of all companion blocks.
+     */
+    @KtExperimentalApi
+    val companionBlocks: List<KtCompanionBlock>
+        get() = body?.companionBlocks.orEmpty()
 
     private val classInterfaceObjectTokenSet = TokenSet.create(
         KtTokens.CLASS_KEYWORD, KtTokens.INTERFACE_KEYWORD, KtTokens.OBJECT_KEYWORD
     )
 
+    /**
+     * Deletes this class or object.
+     *
+     * When [KtPsiMutationService] is registered, as in the IntelliJ Kotlin plugin, the deletion may also adjust the surrounding code, e.g.,
+     * delete a semicolon that follows the declaration, or delete the whole file instead if the declaration is the only one in it. Without
+     * the service, it performs only the plain platform deletion.
+     */
     override fun delete() {
-        CheckUtil.checkWritable(this)
-
-        val file = containingKtFile
-        if (!isTopLevel() || file.declarations.size > 1) {
-            super.delete()
-        } else {
-            file.delete()
-        }
+        deleteWithMutationService(this) { it.deleteClassOrObject(this) }
     }
 
     override fun subtreeChanged() {
@@ -173,13 +234,15 @@ abstract class KtClassOrObject :
 }
 
 
-fun KtClassOrObject.getOrCreateBody(): KtClassBody {
-    getBody()?.let { return it }
+@Deprecated(
+    message = "Use getOrCreateClassBody() instead",
+    replaceWith = ReplaceWith("this.getOrCreateClassBody()", "org.jetbrains.kotlin.idea.base.psi.getOrCreateClassBody"),
+    level = DeprecationLevel.HIDDEN,
+)
+fun KtClassOrObject.getOrCreateBody(): KtClassBody = KtPsiMutationService.getInstance().getOrCreateClassBody(this)
 
-    val newBody = KtPsiFactory(project).createEmptyClassBody()
-    if (this is KtEnumEntry) return addAfter(newBody, initializerList ?: nameIdentifier) as KtClassBody
-    return add(newBody) as KtClassBody
-}
-
+/**
+ * All constructors of this class or object: the primary constructor (if present) followed by the secondary constructors, in source order.
+ */
 val KtClassOrObject.allConstructors
     get() = listOfNotNull(primaryConstructor) + secondaryConstructors

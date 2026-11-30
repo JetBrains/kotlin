@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 import java.io.Serializable
 
 class A<T> where T : Cloneable, T : Serializable

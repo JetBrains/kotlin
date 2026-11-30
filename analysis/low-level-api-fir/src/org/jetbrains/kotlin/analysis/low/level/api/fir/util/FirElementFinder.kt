@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -9,9 +9,10 @@ import com.intellij.util.containers.ContainerUtil
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.FirDesignation
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.patchDesignationPathIfNeeded
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirSession
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.FirElementFinder.Companion.collectDesignationPath
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.FirElementFinder.Companion.declarationTarget
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.builder.AbstractRawFirBuilder
-import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.name.ClassId
@@ -19,7 +20,7 @@ import org.jetbrains.kotlin.name.ClassIdBasedLocality
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.psi.*
-import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
+import org.jetbrains.kotlin.psi.psiUtil.containingClassId
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import org.jetbrains.kotlin.utils.ifEmpty
 
@@ -64,7 +65,7 @@ internal class FirElementFinder : FirSessionComponent {
             nonLocalDeclaration: KtDeclaration,
         ): FirDesignation? = collectDesignationPath(
             firFile = firFile,
-            containerClassId = nonLocalDeclaration.containingClassOrObject?.getClassId(),
+            containerClassId = @OptIn(KtExperimentalApi::class) nonLocalDeclaration.containingClassId,
             targetDeclarationName = FirFileStructureNode.mappingNameByPsi(nonLocalDeclaration),
             expectedDeclarationAcceptor = { it.psi == nonLocalDeclaration },
         )
@@ -120,12 +121,9 @@ internal class FirElementFinder : FirSessionComponent {
                 }
             }
 
-            val additionalPathPrefix = firFile.declarations
-                .singleOrNull()
-                .takeIf { it is FirScript }
-                ?.let(FirFileStructureNode::mappingName)
+            val nonClassPrefix = firFile.script?.let(FirFileStructureNode::mappingName)
 
-            val pathSegments = listOfNotNull(additionalPathPrefix) + containerClassId?.relativeClassName?.pathSegments().orEmpty()
+            val pathSegments = listOfNotNull(nonClassPrefix) + containerClassId?.relativeClassName?.pathSegments().orEmpty()
             val resultPath = ArrayList<FirDeclaration>(pathSegments.size + 1)
             resultPath += firFile
 
@@ -288,7 +286,7 @@ private sealed class FirFileStructureNode(val element: FirDeclaration) {
 
             // A corner case for scripts as they always present in [pathSegments] even if it is a target,
             // so it should be checked
-            if (pathIndex != 0 || structures.singleOrNull()?.element !is FirScript) {
+            if (pathIndex != 0 || structures.singleOrNull()?.element?.isScript != true) {
                 return null
             }
         }
@@ -379,8 +377,19 @@ private sealed class FirFileStructureNode(val element: FirDeclaration) {
             // Script initializers cannot be mapped as the last initializer can be transformed to a result property with an arbitrary name
             is KtClassInitializer -> SpecialNames.ANONYMOUS
             is KtCodeFragment -> SpecialNames.NO_NAME_PROVIDED
-            is KtClassOrObject, is KtTypeAlias, is KtNamedFunction, is KtProperty -> declaration.nameAsSafeName
+
+            // The container of a non-local destructuring declaration, both in scripts and outside of them
+            is KtDestructuringDeclaration -> SpecialNames.DESTRUCT
+
+            is KtClassOrObject,
+            is KtTypeAlias,
+            is KtNamedFunction,
+            is KtProperty,
+            is KtDestructuringDeclarationEntry,
+                -> declaration.nameAsSafeName
+
             is KtScript -> AbstractRawFirBuilder.firScriptName(declaration.containingKtFile.name)
+
             else -> null
         }
     }

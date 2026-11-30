@@ -1,20 +1,24 @@
 package org.jetbrains.kotlin.gradle
 
+import org.gradle.api.logging.LogLevel
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.build.report.metrics.BuildAttribute
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.testbase.BuildOptions.JsOptions
 import org.jetbrains.kotlin.gradle.util.checkedReplace
 import org.jetbrains.kotlin.gradle.util.replaceText
+import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.*
+import kotlin.test.assertEquals
 
 @JsGradlePluginTests
-abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilationMultiProjectIT() {
+class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilationMultiProjectIT() {
     override val defaultProjectName: String = "incrementalMultiproject"
 
     override val defaultBuildOptions: BuildOptions
@@ -24,9 +28,9 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
     override fun defaultProject(
         gradleVersion: GradleVersion,
         buildOptions: BuildOptions,
-        test: TestProject.() -> Unit
-    ): TestProject = project(defaultProjectName, gradleVersion) {
-        listOf("app", "lib").forEach {
+        test: TestProject.() -> Unit,
+    ): TestProject = super.defaultProject(gradleVersion, buildOptions) {
+        listOf("app", "lib", "another-lib").forEach {
             val subProject = subProject(it)
             subProject.javaSourcesDir().deleteRecursively()
             val buildGradleJs = subProject.projectPath.resolve("build-js.gradle")
@@ -36,12 +40,24 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
         test()
     }
 
-    override val additionalLibDependencies: String = """
+    override val additionalExternalLibDependencies: String = """
         kotlin {
             sourceSets {
                 jsMain {
                     dependencies {
                         implementation "org.jetbrains.kotlin:kotlin-test:${'$'}kotlin_version"
+                    }           
+                }
+            }
+        }
+    """.trimIndent()
+
+    override val additionalProjectLibDependencies: String = """
+        kotlin {
+            sourceSets {
+                jsMain {
+                    dependencies {
+                        implementation project(":another-lib")
                     }           
                 }
             }
@@ -56,28 +72,44 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
 
     @Disabled("compileKotlinJs's modification does not work")
     @GradleTest
-    override fun testFailureHandling_ToolError(gradleVersion: GradleVersion) {}
+    override fun testFailureHandling_ToolError(gradleVersion: GradleVersion) {
+    }
 
-    @Disabled("In JS IR all dependencies effectively api, not implementation")
-    @DisplayName("Add new dependency in lib project")
+    @TestMetadata("incrementalMultiproject")
+    @DisplayName("Add new dependency in lib project causes recompilation in JS")
     @GradleTest
-    override fun testAddDependencyInLib(gradleVersion: GradleVersion) {
+    override fun testAddExternalDependencyInLib(gradleVersion: GradleVersion) {
         defaultProject(gradleVersion) {
             build("assemble")
 
-            testAddDependencyInLib_modifyProject()
+            testAddExternalDependencyInLib_modifyProject()
 
             build("assemble") {
                 assertTasksExecuted(":lib:$compileKotlinTaskName")
                 assertTasksUpToDate(":app:$compileKotlinTaskName")
-                assertCompiledKotlinSources(
-                    subProject("lib").projectPath.resolve("src").allKotlinSources.relativizeTo(projectPath),
-                    output
-                )
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.DEP_CHANGE_ADDED_ENTRY)
             }
         }
     }
 
+    @TestMetadata("incrementalMultiproject")
+    @DisplayName("Add project dependency in lib subproject causes recompilation in JS")
+    @GradleTest
+    override fun testAddProjectDependencyInLib(gradleVersion: GradleVersion) {
+        defaultProject(gradleVersion) {
+            build("assemble")
+
+            testAddProjectDependencyInLib_modifyProject()
+
+            build("assemble") {
+                assertTasksExecuted(":lib:$compileKotlinTaskName")
+                assertTasksUpToDate(":app:$compileKotlinTaskName")
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.DEP_CHANGE_ADDED_ENTRY)
+            }
+        }
+    }
+
+    @TestMetadata("incrementalMultiproject")
     @DisplayName("ABI change in lib after lib clean")
     @GradleTest
     override fun testAbiChangeInLib_afterLibClean(gradleVersion: GradleVersion) {
@@ -87,7 +119,7 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
             build(":lib:clean")
             changeMethodSignatureInLib()
 
-            build("assemble") {
+            build("assemble", buildOptions = buildOptions.copy(logLevel = LogLevel.DEBUG)) {
                 assertCompiledKotlinSources(
                     subProject("lib")
                         .projectPath
@@ -105,6 +137,7 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
         }
     }
 
+    @TestMetadata("incrementalMultiproject")
     @DisplayName("Lib: change method body with non-ABI change")
     @GradleTest
     override fun testNonAbiChangeInLib_changeMethodBody(gradleVersion: GradleVersion) {
@@ -114,16 +147,16 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
             changeMethodBodyInLib()
 
             build("assemble") {
-                assertCompiledKotlinSources(
+                assertCompiledKotlinSourcesInBuildReport(
                     getExpectedKotlinSourcesForDefaultProject(
                         libSources = listOf("bar/A.kt")
-                    ),
-                    output
+                    )
                 )
             }
         }
     }
 
+    @TestMetadata("incrementalMultiproject")
     @DisplayName("Lib: after cleaning lib project")
     @GradleTest
     override fun testAbiChangeInLib_afterLibClean_withAbiSnapshot(gradleVersion: GradleVersion) {
@@ -133,7 +166,7 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
             build(":lib:clean")
             changeMethodSignatureInLib()
 
-            build("assemble") {
+            build("assemble", buildOptions = buildOptions.copy(logLevel = LogLevel.DEBUG)) {
                 // TODO: With ABI snapshot, app compilation should be incremental, currently it is not.
                 assertCompiledKotlinSources(
                     (subProject("lib")
@@ -151,6 +184,59 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
         }
     }
 
+    @TestMetadata("incrementalMultiproject")
+    @DisplayName("Remove project library from classpath")
+    @GradleTest
+    override fun testRemoveLibFromClasspath(gradleVersion: GradleVersion) {
+        defaultProject(gradleVersion) {
+            build("assemble")
+
+            val appBuildGradleContent = subProject("app").buildGradle.readText()
+            subProject("app").buildGradle.modify { it.checkedReplace("implementation project(':lib')", "") }
+            val aaKt = subProject("app").kotlinSourcesDir().resolve("foo/AA.kt")
+            aaKt.modify {
+                """
+                $it
+                
+                """.trimIndent()
+            }
+
+            buildAndFail("assemble")
+
+            subProject("app").buildGradle.writeText(appBuildGradleContent)
+            aaKt.modify {
+                """
+                $it
+                
+                """.trimIndent()
+            }
+
+            build("assemble") {
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.UNKNOWN_CHANGES_IN_GRADLE_INPUTS)
+            }
+        }
+    }
+
+    @TestMetadata("incrementalMultiproject")
+    @DisplayName("Remove external library from classpath")
+    @GradleTest
+    override fun testRemoveExternalDependencyFromClasspath(gradleVersion: GradleVersion) {
+        defaultProject(gradleVersion) {
+            testAddExternalDependencyInLib_modifyProject()
+
+            build("assemble")
+
+            testRemoveExternalDependencyInLib_modifyProject()
+
+            build("assemble") {
+                assertTasksExecuted(":lib:$compileKotlinTaskName")
+                assertTasksUpToDate(":app:$compileKotlinTaskName")
+                assertNonIncrementalCompilationInBuildReport(BuildAttribute.DEP_CHANGE_REMOVED_ENTRY)
+            }
+        }
+    }
+
+    @TestMetadata("incrementalMultiproject")
     @DisplayName("Lib project classes became final")
     @GradleTest
     override fun testLibClassBecameFinal(gradleVersion: GradleVersion) {
@@ -159,15 +245,17 @@ abstract class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilati
     }
 }
 
-class IncrementalCompilationK2JsMultiProject : IncrementalCompilationJsMultiProjectIT() {
-    override val defaultBuildOptions = super.defaultBuildOptions.copyEnsuringK2()
-}
-
 @JvmGradlePluginTests
-abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilationMultiProjectIT() {
-    override val additionalLibDependencies: String = """
+open class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilationMultiProjectIT() {
+    override val additionalExternalLibDependencies: String = """
         dependencies {
             implementation "org.jetbrains.kotlin:kotlin-test:${'$'}kotlin_version"
+        }
+    """.trimIndent()
+
+    override val additionalProjectLibDependencies: String = """
+        dependencies {
+            implementation project(":another-lib")
         }
     """.trimIndent()
 
@@ -179,18 +267,7 @@ abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilat
 
     override val defaultProjectName: String = "incrementalMultiproject"
 
-    @DisplayName("'inspectClassesForKotlinIC' task is added to execution plan")
-    open fun testInspectClassesForKotlinICTask(gradleVersion: GradleVersion) {
-        defaultProject(gradleVersion) {
-            build("assemble") {
-                assertTasksSkipped(
-                    ":lib:inspectClassesForKotlinIC",
-                    ":app:inspectClassesForKotlinIC"
-                )
-            }
-        }
-    }
-
+    @TestMetadata("duplicatedClass")
     // todo: do the same for js backend
     @DisplayName("Duplicated class")
     @GradleTest
@@ -204,14 +281,14 @@ abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilat
             usagesFiles.forEach { file -> file.modify { "$it\n " } }
 
             build("assemble") {
-                assertCompiledKotlinSources(
-                    usagesFiles.map { it.relativeTo(projectPath) },
-                    output
+                assertCompiledKotlinSourcesInBuildReport(
+                    usagesFiles.map { it.relativeTo(projectPath) }
                 )
             }
         }
     }
 
+    @TestMetadata("incrementalMultiproject")
     @DisplayName("Compile lib with Groovy")
     @GradleTest
     open fun testCompileLibWithGroovy(gradleVersion: GradleVersion) {
@@ -219,13 +296,13 @@ abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilat
             result.assertTasksExecuted(":lib:$compileKotlinTaskName")
             result.assertTasksUpToDate(":app:$compileKotlinTaskName") // App compilation has 'compile avoidance'
 
-            assertCompiledKotlinSources(
-                project.getExpectedKotlinSourcesForDefaultProject(libSources = listOf("bar/A.kt")),
-                result.output
+            result.assertCompiledKotlinSourcesInBuildReport(
+                project.getExpectedKotlinSourcesForDefaultProject(libSources = listOf("bar/A.kt"))
             )
         }
     }
 
+    @TestMetadata("incrementalMultiproject")
     //KT-55905
     @DisplayName("Imncremental compilation with source set update")
     @GradleTest
@@ -236,7 +313,7 @@ abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilat
             subProject("lib")
                 .projectPath
                 .resolve("src/main/kotlin/bar/A.kt").modify {
-                    it.replace("fun a() {}","fun a() {}\nfun c() = ExternalClass()" )
+                    it.replace("fun a() {}", "fun a() {}\nfun c() = ExternalClass()")
                 }
             build("assemble")
             subProject("lib").buildGradle.replaceText(setUpExternalSource, "")
@@ -246,7 +323,7 @@ abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilat
 
     protected fun testCompileLibWithGroovy_doTest(
         gradleVersion: GradleVersion,
-        assertResults: (TestProject, BuildResult) -> Unit
+        assertResults: (TestProject, BuildResult) -> Unit,
     ) {
         defaultProject(gradleVersion) {
             subProject("lib").buildGradle.modify {
@@ -286,6 +363,7 @@ abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilat
         }
     }
 
+    @TestMetadata("incrementalMultiproject")
     @DisplayName("KT-43489: Make sure build history mapping is not initialized too early")
     @GradleTest
     fun testBuildHistoryMappingLazilyComputedWithWorkers(gradleVersion: GradleVersion) {
@@ -318,36 +396,27 @@ abstract class IncrementalCompilationJvmMultiProjectIT : BaseIncrementalCompilat
                     libSources = listOf("bar/A.kt", "bar/B.kt"),
                     appSources = listOf("foo/AA.kt", "foo/AAA.kt", "foo/BB.kt")
                 )
-                assertCompiledKotlinSources(expectedSources, output)
+                assertCompiledKotlinSourcesInBuildReport(expectedSources)
             }
         }
     }
-}
 
-class IncrementalCompilationK1JvmMultiProjectIT : IncrementalCompilationJvmMultiProjectIT() {
-    override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions.copyEnsuringK1()
-}
-
-open class IncrementalCompilationK2JvmMultiProjectIT : IncrementalCompilationJvmMultiProjectIT() {
-    override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions.copyEnsuringK2()
-
+    @TestMetadata("lenientMode")
     @DisplayName("Incremental compilation with lenient mode")
     @GradleTest
     fun testLenientModeIncrementalCompilation(gradleVersion: GradleVersion) {
         project("lenientMode", gradleVersion) {
             build("compileKotlinJvm")
 
-            kotlinSourcesDir("jvmMain").resolve("jvm.kt").writeText("""
+            kotlinSourcesDir("jvmMain").resolve("jvm.kt").writeText(
+                """
                 actual fun foo() {}
-            """.trimIndent())
+                """.trimIndent()
+            )
 
             build("compileKotlinJvm")
         }
     }
-}
-
-class IncrementalCompilationK2JvmMultiProjectFirRunnerIT : IncrementalCompilationK2JvmMultiProjectIT() {
-    override val defaultBuildOptions = super.defaultBuildOptions.copy(useFirJvmRunner = true)
 }
 
 abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilationBaseIT() {
@@ -356,7 +425,9 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
 
     protected abstract val compileCacheFolderName: String
 
-    protected abstract val additionalLibDependencies: String
+    protected abstract val additionalExternalLibDependencies: String
+
+    protected abstract val additionalProjectLibDependencies: String
 
     protected fun TestProject.changeMethodSignatureInLib() {
         subProject("lib").kotlinSourcesDir().resolve("bar/A.kt").modify {
@@ -372,7 +443,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
 
     protected fun TestProject.getExpectedKotlinSourcesForDefaultProject(
         libSources: List<String> = emptyList(),
-        appSources: List<String> = emptyList()
+        appSources: List<String> = emptyList(),
     ): Iterable<Path> {
         val expectedLibSources = if (libSources.isNotEmpty()) {
             sourceFilesRelativeToProject(
@@ -411,7 +482,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
                     appSources = listOf("foo/AA.kt", "foo/AAA.kt", "foo/BB.kt", "foo/fooUseA.kt")
                 )
 
-                assertCompiledKotlinSources(expectedSources, output)
+                assertCompiledKotlinSourcesInBuildReport(expectedSources)
             }
         }
     }
@@ -431,7 +502,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
                     libSources = listOf("bar/A.kt", "bar/B.kt"),
                     appSources = listOf("foo/AA.kt", "foo/AAA.kt", "foo/BB.kt")
                 )
-                assertCompiledKotlinSources(expectedSources, output)
+                assertCompiledKotlinSourcesInBuildReport(expectedSources)
             }
         }
     }
@@ -447,37 +518,69 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             build("assemble") {
                 assertTasksExecuted(":lib:$compileKotlinTaskName")
                 assertTasksUpToDate(":app:$compileKotlinTaskName")
-                assertCompiledKotlinSources(
-                    getExpectedKotlinSourcesForDefaultProject(libSources = listOf("bar/A.kt")),
-                    output
+                assertCompiledKotlinSourcesInBuildReport(
+                    getExpectedKotlinSourcesForDefaultProject(libSources = listOf("bar/A.kt"))
                 )
             }
         }
     }
 
-    @DisplayName("Add dependency in lib subproject")
+    @DisplayName("Add external dependency in lib subproject")
     @GradleTest
-    open fun testAddDependencyInLib(gradleVersion: GradleVersion) {
+    open fun testAddExternalDependencyInLib(gradleVersion: GradleVersion) {
         defaultProject(gradleVersion) {
             build("assemble")
 
-            testAddDependencyInLib_modifyProject()
+            testAddExternalDependencyInLib_modifyProject()
 
             build("assemble") {
                 assertTasksExecuted(":lib:$compileKotlinTaskName")
                 assertTasksUpToDate(":app:$compileKotlinTaskName")
                 // Lib compilation is incremental (no files are recompiled)
-                assertCompiledKotlinSources(emptyList(), output)
+                assertCompiledKotlinSourcesInBuildReport(emptyList())
             }
         }
     }
 
-    protected fun TestProject.testAddDependencyInLib_modifyProject() {
+    @DisplayName("Add project dependency in lib subproject")
+    @GradleTest
+    open fun testAddProjectDependencyInLib(gradleVersion: GradleVersion) {
+        defaultProject(gradleVersion) {
+            build("assemble")
+
+            testAddProjectDependencyInLib_modifyProject()
+
+            build("assemble") {
+                assertTasksExecuted(":lib:$compileKotlinTaskName")
+                assertTasksUpToDate(":app:$compileKotlinTaskName")
+                // Lib compilation is incremental (no files are recompiled)
+                assertCompiledKotlinSourcesInBuildReport(emptyList())
+            }
+        }
+    }
+
+    protected fun TestProject.testAddExternalDependencyInLib_modifyProject() {
         subProject("lib").buildGradle.modify {
             """
             $it
 
-            $additionalLibDependencies
+            $additionalExternalLibDependencies
+            """.trimIndent()
+        }
+    }
+
+    protected fun TestProject.testRemoveExternalDependencyInLib_modifyProject() {
+        subProject("lib").buildGradle.modify {
+            it.replace(additionalExternalLibDependencies, "")
+        }
+    }
+
+    protected fun TestProject.testAddProjectDependencyInLib_modifyProject() {
+        subProject("lib").buildGradle.modify {
+            """
+            $it
+
+            $additionalProjectLibDependencies
             """.trimIndent()
         }
     }
@@ -491,7 +594,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             build(":lib:clean")
             changeMethodSignatureInLib()
 
-            build("assemble") {
+            build("assemble", buildOptions = buildOptions.copy(logLevel = LogLevel.DEBUG)) {
                 val expectedSources = getExpectedKotlinSourcesForDefaultProject(
                     appSources = listOf("foo/AA.kt", "foo/AAA.kt", "foo/BB.kt", "foo/fooUseA.kt")
                 ) + subProject("lib").projectPath.resolve("src").allKotlinSources.map { it.relativeTo(projectPath) }
@@ -515,11 +618,10 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             }
 
             build("assemble") {
-                assertCompiledKotlinSources(
+                assertCompiledKotlinSourcesInBuildReport(
                     getExpectedKotlinSourcesForDefaultProject(
                         appSources = listOf("foo/fooCallUseAB.kt", "bar/barUseAB.kt")
-                    ),
-                    output
+                    )
                 )
             }
         }
@@ -547,12 +649,12 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
                         "foo/fooUseBB.kt".takeIf { impactedClassInAppIsRecompiled }
                     )
                 )
-                assertCompiledKotlinSources(expectedSources, output)
+                assertCompiledKotlinSourcesInBuildReport(expectedSources)
             }
         }
     }
 
-    @DisplayName("Remove library from classpath")
+    @DisplayName("Remove project library from classpath")
     @GradleTest
     open fun testRemoveLibFromClasspath(gradleVersion: GradleVersion) {
         defaultProject(gradleVersion) {
@@ -579,10 +681,63 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             }
 
             build("assemble") {
-                assertCompiledKotlinSources(
-                    listOf(aaKt.relativeTo(projectPath)),
-                    output
+                assertCompiledKotlinSourcesInBuildReport(
+                    listOf(aaKt.relativeTo(projectPath))
                 )
+            }
+        }
+    }
+
+    @DisplayName("Remove external library from classpath")
+    @GradleTest
+    open fun testRemoveExternalDependencyFromClasspath(gradleVersion: GradleVersion) {
+        defaultProject(gradleVersion) {
+            testAddExternalDependencyInLib_modifyProject()
+
+            build("assemble")
+
+            testRemoveExternalDependencyInLib_modifyProject()
+
+            build("assemble") {
+                assertTasksExecuted(":lib:$compileKotlinTaskName")
+                assertTasksUpToDate(":app:$compileKotlinTaskName")
+                // Lib compilation is incremental (no files are recompiled)
+                assertCompiledKotlinSourcesInBuildReport(emptyList())
+            }
+        }
+    }
+
+    @DisplayName("Remove library from classpath together with an unrelated source change")
+    @GradleTest
+    open fun testRemoveLibFromClasspathWithUnrelatedSourceChange(gradleVersion: GradleVersion) {
+        defaultProject(gradleVersion) {
+            build("assemble")
+
+            subProject("app").buildGradle.modify { it.checkedReplace("implementation project(':lib')", "") }
+            // must be a file that does not require any other files recompilation
+            // and that does not use any symbols from lib
+            val dummyKt = subProject("app").kotlinSourcesDir().resolve("foo/FooDummy.kt")
+            dummyKt.modify {
+                """
+                $it
+                
+                """.trimIndent()
+            }
+
+            buildAndFail("assemble") {
+                if (gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_9_3)) {
+                    // With '--warning-mode=all' KGP doesn't log compiler errors, Gradle renders them as problems instead
+                    assertEquals(
+                        "Unresolved reference 'bar'.",
+                        output.lines()
+                            .dropWhile { !it.endsWith("Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: kotlin:compiler:error:UNRESOLVED_IMPORT)") }
+                            .drop(2)
+                            .firstOrNull()
+                            ?.trim(),
+                    )
+                } else {
+                    assertOutputContains("AA.kt:3:8 Unresolved reference 'bar'.")
+                }
             }
         }
     }
@@ -607,35 +762,11 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             }
 
             build("assemble") {
-                assertCompiledKotlinSources(
+                assertCompiledKotlinSourcesInBuildReport(
                     getExpectedKotlinSourcesForDefaultProject(
                         appSources = listOf("foo/fooCallUseAB.kt", "bar/barUseAB.kt")
-                    ),
-                    output
+                    )
                 )
-            }
-        }
-    }
-
-    @DisplayName("Lib with ABI snapshot: add new ABI method")
-    @GradleTest
-    fun testAbiChangeInLib_addNewMethod_withAbiSnapshot(gradleVersion: GradleVersion) {
-        defaultProject(
-            gradleVersion,
-        ) {
-            build("assemble")
-
-            subProject("lib").kotlinSourcesDir().resolve("bar/A.kt").modify {
-                it.replace("fun a() {}", "fun a() {}\nfun newA() {}")
-            }
-
-            build("assemble") {
-                val expectedSources = getExpectedKotlinSourcesForDefaultProject(
-                    libSources = listOf("bar/A.kt", "bar/B.kt"),
-                    appSources = listOf("foo/AA.kt", "foo/AAA.kt", "foo/BB.kt")
-                )
-
-                assertCompiledKotlinSources(expectedSources, output)
             }
         }
     }
@@ -649,7 +780,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             build(":lib:clean")
             changeMethodSignatureInLib()
 
-            build("assemble") {
+            build("assemble", buildOptions = buildOptions.copy(logLevel = LogLevel.DEBUG)) {
                 val expectedSources = getExpectedKotlinSourcesForDefaultProject(
                     appSources = listOf("foo/AA.kt", "foo/AAA.kt", "foo/BB.kt", "foo/fooUseA.kt")
                 ) + subProject("lib").projectPath.resolve("src").allKotlinSources.map { it.relativeTo(projectPath) }
@@ -672,11 +803,10 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             }
 
             build("assemble") {
-                assertCompiledKotlinSources(
+                assertCompiledKotlinSourcesInBuildReport(
                     getExpectedKotlinSourcesForDefaultProject(
                         libSources = listOf("bar/BarDummy.kt")
-                    ),
-                    output
+                    )
                 )
             }
         }
@@ -720,7 +850,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             }
 
             build(":app:$compileKotlinTaskName") {
-                assertIncrementalCompilation(
+                assertIncrementalCompilationInBuildReport(
                     expectedCompiledKotlinFiles = getExpectedKotlinSourcesForDefaultProject(
                         libSources = listOf("bar/InterfaceInLib.kt"),
                         appSources = listOfNotNull(
@@ -742,11 +872,14 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
                 ":lib:$compileKotlinTaskName",
                 buildOptions = defaultBuildOptions.copy(
                     compilerExecutionStrategy = KotlinCompilerExecutionStrategy.IN_PROCESS,
-                    incremental = false
+                    incremental = false,
+                    jsOptions = JsOptions(incrementalJs = false, incrementalJsKlib = false),
                 ),
             ) {
-                projectPath.resolve("lib/build/kotlin/${compileKotlinTaskName}/classpath-snapshot").let {
-                    assert(!it.exists() || it.listDirectoryEntries().isEmpty())
+                projectPath.resolve("lib/build/kotlin/$compileKotlinTaskName/cacheable").let {
+                    assert(!it.exists() || it.listDirectoryEntries().isEmpty()) {
+                        "No incremental state should be produced by a non-incremental build, but '$it' is not empty"
+                    }
                 }
             }
 
@@ -757,6 +890,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
                 ":lib:$compileKotlinTaskName",
                 buildOptions = defaultBuildOptions.copy(
                     incremental = false,
+                    jsOptions = JsOptions(incrementalJs = false, incrementalJsKlib = false),
                 )
             ) {
                 assertTasksUpToDate(":lib:$compileKotlinTaskName")
@@ -767,7 +901,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
 
             // In the next build, compilation should be non-incremental as incremental state is missing
             build(":lib:$compileKotlinTaskName") {
-                assertNonIncrementalCompilation()
+                assertNonIncrementalCompilationInBuildReport()
             }
         }
     }
@@ -788,9 +922,13 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
 
             // In the next build, compilation should be incremental and fail (and not fall back to non-incremental compilation)
             buildAndFail(":lib:$compileKotlinTaskName") {
-                assertIncrementalCompilation()
+                assertIncrementalCompilationInBuildReport()
                 assertTasksFailed(":lib:$compileKotlinTaskName")
-                assertOutputContains("Compilation error. See log for more details")
+                if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_6)) {
+                    assertOutputContains("Compilation error. See log for more details")
+                } else {
+                    assertOutputContains("Kotlin compiler error")
+                }
             }
 
             // Fix the compile error in the source code
@@ -799,7 +937,7 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
 
             // In the next build, compilation should be incremental and succeed
             build(":lib:$compileKotlinTaskName") {
-                assertIncrementalCompilation(
+                assertIncrementalCompilationInBuildReport(
                     expectedCompiledKotlinFiles = getExpectedKotlinSourcesForDefaultProject(
                         libSources = listOf("bar/A.kt", "bar/B.kt", "bar/barUseA.kt")
                     )
@@ -827,10 +965,20 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             changeMethodSignatureInLib()
 
             // In the next build, compilation should be incremental and fail, then fall back to non-incremental compilation and succeed
-            build(":lib:$compileKotlinTaskName") {
-                assertIncrementalCompilationFellBackToNonIncremental(BuildAttribute.IC_FAILED_TO_COMPILE_INCREMENTALLY)
-                // Also check that the output is not deleted (regression test for KT-49780)
-                assertFileExists(lookupFile)
+            if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_6)) {
+                build(":lib:$compileKotlinTaskName") {
+                    assertIncrementalCompilationFellBackToNonIncrementalInBuildReport(BuildAttribute.IC_FAILED_TO_COMPILE_INCREMENTALLY)
+                    // Also check that the output is not deleted (regression test for KT-49780)
+                    assertFileExists(lookupFile)
+                }
+            } else {
+                // FIXME: KT-87824 Report an exception raised during an incremental compilation as an internal compiler error
+                // IC sends diagnostic with error severity level which triggers build failure
+                buildAndFail(":lib:$compileKotlinTaskName") {
+                    assertIncrementalCompilationFellBackToNonIncrementalInBuildReport(BuildAttribute.IC_FAILED_TO_COMPILE_INCREMENTALLY)
+                    // Also check that the output is not deleted (regression test for KT-49780)
+                    assertFileExists(lookupFile)
+                }
             }
         }
     }
@@ -840,8 +988,9 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
             """
                 
             $compileKotlinTaskName {
+                def lookupFile = file("${lookupFile.relativeTo(gradleProject.projectPath).invariantSeparatorsPathString}")
                 doLast {
-                    new File("${lookupFile.toFile().invariantSeparatorsPath}").write("Invalid contents")
+                    lookupFile.write("Invalid contents")
                 }
             }
             """.trimIndent()
@@ -849,4 +998,3 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
     }
 
 }
-

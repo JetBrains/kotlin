@@ -9,19 +9,18 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.*
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
+import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.buildErrorFunction
 import org.jetbrains.kotlin.fir.declarations.builder.buildErrorProperty
 import org.jetbrains.kotlin.fir.declarations.builder.buildNamedFunctionCopy
-import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
-import org.jetbrains.kotlin.fir.declarations.isDeprecationLevelHidden
+import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.extensions.*
 import org.jetbrains.kotlin.fir.resolve.calls.*
 import org.jetbrains.kotlin.fir.resolve.inference.inferenceLogger
 import org.jetbrains.kotlin.fir.resolve.isIntegerLiteralOrOperatorCall
+import org.jetbrains.kotlin.fir.resolve.requiresCompanionBlockLf
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.scopes.impl.originalForWrappedIntegerOperator
@@ -32,16 +31,22 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.resolve.calls.components.PostponedArgumentsAnalyzerContext
 import org.jetbrains.kotlin.resolve.calls.inference.model.ConstraintStorage
 import org.jetbrains.kotlin.resolve.calls.tasks.ExplicitReceiverKind
+import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 
 class CandidateFactory private constructor(
     val context: ResolutionContext,
     private val baseSystem: ConstraintStorage
-) {
+) : SessionHolder by context {
     @OptIn(FirExtensionApiInternals::class)
     private val callRefinementExtensions = context.session.extensionService.callRefinementExtensions.takeIf { it.isNotEmpty() }
 
+    private val companionBlocksEnabled: Boolean = LanguageFeature.CompanionBlocks.isEnabled()
+
     companion object {
         private fun buildBaseSystem(context: ResolutionContext, callInfo: CallInfo): ConstraintStorage {
+            callInfo.containingCandidateForCollectionLiteral?.let {
+                return buildBaseSystemForContainingCallAwareCases(context, it, callInfo)
+            }
             val system = context.inferenceComponents.createConstraintSystem()
             callInfo.argumentAtoms.forEach {
                 system.addSubsystemFromAtom(it)
@@ -58,13 +63,6 @@ class CandidateFactory private constructor(
             containingCall: Candidate,
         ): CandidateFactory =
             CandidateFactory(context, buildBaseSystemForContainingCallAwareCases(context, containingCall, null))
-
-        fun createForCollectionLiterals(
-            context: ResolutionContext,
-            containingCall: Candidate,
-            callInfo: CallInfo,
-        ): CandidateFactory =
-            CandidateFactory(context, buildBaseSystemForContainingCallAwareCases(context, containingCall, callInfo))
 
         private fun buildBaseSystemForContainingCallAwareCases(
             context: ResolutionContext,
@@ -153,8 +151,14 @@ class CandidateFactory private constructor(
                     )
                 }
             }
-        } else if (objectsByName && symbol.isRegularClassWithoutCompanion(callInfo.session)) {
-            result.addDiagnostic(NoCompanionObject)
+        } else if (objectsByName && symbol.isRegularClassWithoutCompanion(context.session)) {
+            if (!callInfo.isImplicitInvokeReceiver) result.addDiagnostic(NoCompanionObject)
+            else result.addDiagnostic(InvokeReceiverNoCompanionObject)
+        }
+        if (callInfo.candidateForCommonInvokeReceiver?.diagnostics?.contains(InvokeReceiverNoCompanionObject) == true) {
+            if (symbol !is FirCallableSymbol<*> || !symbol.isStatic || !companionBlocksEnabled) {
+                result.addDiagnostic(InvokeOnHiddenCompanionObject)
+            }
         }
         if (callInfo.origin == FirFunctionCallOrigin.Operator) {
             val normalizedSymbol = when (symbol) {
@@ -164,11 +168,10 @@ class CandidateFactory private constructor(
             // Flag all references that are resolved from an convention operator call.
             normalizedSymbol?.let { result.addDiagnostic(NotFunctionAsOperator(normalizedSymbol)) }
         }
-        if (symbol is FirPropertySymbol &&
-            !context.session.languageVersionSettings.supportsFeature(LanguageFeature.PrioritizedEnumEntries)
-        ) {
+        if (symbol is FirPropertySymbol && LanguageFeature.PrioritizedEnumEntries.isDisabled()) {
             val containingClass = symbol.containingClassLookupTag()?.toRegularClassSymbol(context.session)?.fir
             if (containingClass != null && symbol.fir.isEnumEntries(containingClass)) {
+                @OptIn(OnlyForDefaultLanguageFeatureDisabled::class) // PrioritizedEnumEntries
                 result.addDiagnostic(LowerPriorityToPreserveCompatibilityDiagnostic)
             }
         }
@@ -179,6 +182,10 @@ class CandidateFactory private constructor(
 
         if (givenExtensionReceiver.isInaccessibleAndInapplicable()) {
             result.addDiagnostic(givenExtensionReceiver.toInaccessibleReceiverDiagnostic())
+        }
+
+        if (!companionBlocksEnabled && result.symbol.requiresCompanionBlockLf()) {
+            result.addDiagnostic(UnsupportedCompanionBlockMemberCall)
         }
 
         return result
@@ -214,7 +221,7 @@ class CandidateFactory private constructor(
                 unwrapIntegerOperatorSymbolIfNeeded(callInfo)
             }
             1 -> {
-                val (result, extension) = variants[0]
+                val [result, extension] = variants[0]
                 process(result, extension)
             }
             else -> {
@@ -230,9 +237,8 @@ class CandidateFactory private constructor(
         val referencedClass = (this as? FirClassLikeSymbol<*>)?.fullyExpandedClass(session) ?: return false
         if (referencedClass.classKind == ClassKind.OBJECT) return false
 
-        val companionObject = referencedClass.companionObjectSymbol ?: return true
-        return session.languageVersionSettings.supportsFeature(LanguageFeature.SkipHiddenObjectsInResolution)
-                && companionObject.isDeprecationLevelHidden(session)
+        val companionObject = referencedClass.resolvedCompanionObjectSymbol ?: return true
+        return LanguageFeature.SkipHiddenObjectsInResolution.isEnabled() && companionObject.isDeprecationLevelHidden(session)
     }
 
     private fun FirBasedSymbol<*>.unwrapIntegerOperatorSymbolIfNeeded(callInfo: CallInfo): FirBasedSymbol<*> {
@@ -250,7 +256,7 @@ class CandidateFactory private constructor(
     private fun FirExpression?.isCandidateFromCompanionObjectTypeScope(useSiteSession: FirSession): Boolean {
         val resolvedQualifier = this?.unwrapSmartcastExpression() as? FirResolvedQualifier ?: return false
         val originClassOfCandidate = this.resolvedType.classId ?: return false
-        val companion = resolvedQualifier.symbol?.fullyExpandedClass(useSiteSession)?.fir?.companionObjectSymbol
+        val companion = resolvedQualifier.qualifierSymbol?.fullyExpandedClass(useSiteSession)?.fir?.companionObjectSymbol
         return companion?.classId == originClassOfCandidate
     }
 
@@ -259,11 +265,13 @@ class CandidateFactory private constructor(
             is CallKind.VariableAccess -> createErrorPropertySymbol(diagnostic, callInfo.callSite.source)
             is CallKind.Function,
             is CallKind.DelegatingConstructorCall,
-            is CallKind.CallableReference
-            -> createErrorFunctionSymbol(diagnostic)
-            is CallKind.SyntheticSelect -> throw IllegalStateException()
-            is CallKind.SyntheticIdForCallableReferencesResolution -> throw IllegalStateException()
-            is CallKind.CustomForIde -> throw IllegalStateException()
+            is CallKind.CallableReference,
+            is CallKind.CollectionLiteral,
+                -> createErrorFunctionSymbol(diagnostic)
+            is CallKind.SyntheticSelect,
+            is CallKind.SyntheticIdForCallableReferencesResolution,
+            is CallKind.CustomForIde
+                -> throw IllegalStateException()
         }
         return Candidate(
             symbol,

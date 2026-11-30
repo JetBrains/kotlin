@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName")
-
 package org.jetbrains.kotlin.gradle.unitTests.diagnosticsTests
 
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
@@ -54,6 +52,6 @@ class WasmSourceSetsNotFoundErrorTest {
         }
 
         assertFails { project.evaluate() }
-        return project.kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(project).toList()
+        return project.kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(project.path).toList()
     }
 }

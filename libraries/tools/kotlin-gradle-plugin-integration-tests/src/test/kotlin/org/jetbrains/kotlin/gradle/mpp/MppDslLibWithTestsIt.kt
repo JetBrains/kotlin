@@ -8,10 +8,12 @@ import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.moveTo
 
 @MppGradlePluginTests
+@MustRunOnChangesInGradle
 class MppDslLibWithTestsIt : KGPBaseTest() {
 
     override val defaultBuildOptions: BuildOptions
@@ -55,11 +57,11 @@ class MppDslLibWithTestsIt : KGPBaseTest() {
             val expectedKotlinOutputFiles = listOf(
                 mainClassesDir.resolve("com/example/lib/CommonKt.class"),
                 mainClassesDir.resolve("com/example/lib/MainKt.class"),
-                mainClassesDir.resolve("META-INF/new-mpp-lib-with-tests.kotlin_module"),
+                mainClassesDir.resolve("META-INF/com.example_new-mpp-lib-with-tests.kotlin_module"),
 
                 testClassesDir.resolve("com/example/lib/TestCommonCode.class"),
                 testClassesDir.resolve("com/example/lib/TestWithoutJava.class"),
-                testClassesDir.resolve("META-INF/new-mpp-lib-with-tests_test.kotlin_module"),
+                testClassesDir.resolve("META-INF/com.example_new-mpp-lib-with-tests_test.kotlin_module"),
             )
 
             expectedKotlinOutputFiles.forEach { assertFileExists(it) }

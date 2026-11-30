@@ -42,7 +42,7 @@ KtSuperTypeCallEntry(143,152): 'MyClass()'
     isInBestCandidates = true
 
 KtConstructorCalleeExpression(143,150): 'MyClass'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaDelegatedConstructorCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -67,7 +67,23 @@ KtUserType(143,150): 'MyClass'
   NO_CANDIDATES
 
 KtNameReferenceExpression(143,150): 'MyClass'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaDelegatedConstructorCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      kind = SUPER_CALL
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass
+        symbol = <constructor>(): MyClass
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true
 
 KtValueArgumentList(150,152): '()'
   NO_CANDIDATES
@@ -103,7 +119,7 @@ KtNameReferenceExpression(211,217): 'MyEnum'
   NO_CANDIDATES
 
 KtNameReferenceExpression(223,226): 'arg'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -139,7 +155,7 @@ KtNameReferenceExpression(245,252): 'MyClass'
   NO_CANDIDATES
 
 KtNameReferenceExpression(256,259): 'arg'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = null
@@ -166,7 +182,7 @@ KtBlockExpression(271,374): '{'
   NO_CANDIDATES
 
 KtCallExpression(277,297): 'overload(EnumValue1)'
-  KaApplicableCallCandidate:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -197,7 +213,8 @@ KtCallExpression(277,297): 'overload(EnumValue1)'
           contextParameters = []
           callableId = null)
       }
-    isInBestCandidates = true
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /overload>
+    isInBestCandidates = false
 
   KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
@@ -233,7 +250,7 @@ KtCallExpression(277,297): 'overload(EnumValue1)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(277,285): 'overload'
-  KaApplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -264,9 +281,10 @@ KtNameReferenceExpression(277,285): 'overload'
           contextParameters = []
           callableId = null)
       }
-    isInBestCandidates = true
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /overload>
+    isInBestCandidates = false
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -306,7 +324,25 @@ KtValueArgument(286,296): 'EnumValue1'
   NO_CANDIDATES
 
 KtNameReferenceExpression(286,296): 'EnumValue1'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = EnumValue1
+        isSafeNavigation = false
+        type = kotlin.Unit
+      extensionReceiver = null
+      isContextSensitive = true
+      kind = Read
+      signature = KaVariableSignature:
+        name = EnumValue1
+        receiverType = null
+        returnType = MyEnum
+        symbol = /MyEnum.EnumValue1
+        contextParameters = []
+        callableId = /MyEnum.EnumValue1
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
 
 KtProperty(303,340): 'var v1: MyEnum = overload(EnumValue1)'
   NO_CANDIDATES
@@ -321,7 +357,7 @@ KtNameReferenceExpression(311,317): 'MyEnum'
   NO_CANDIDATES
 
 KtCallExpression(320,340): 'overload(EnumValue1)'
-  KaApplicableCallCandidate:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -352,7 +388,8 @@ KtCallExpression(320,340): 'overload(EnumValue1)'
           contextParameters = []
           callableId = null)
       }
-    isInBestCandidates = true
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /overload>
+    isInBestCandidates = false
 
   KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
@@ -388,7 +425,7 @@ KtCallExpression(320,340): 'overload(EnumValue1)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(320,328): 'overload'
-  KaApplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -419,9 +456,10 @@ KtNameReferenceExpression(320,328): 'overload'
           contextParameters = []
           callableId = null)
       }
-    isInBestCandidates = true
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /overload>
+    isInBestCandidates = false
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -461,7 +499,25 @@ KtValueArgument(329,339): 'EnumValue1'
   NO_CANDIDATES
 
 KtNameReferenceExpression(329,339): 'EnumValue1'
-  NO_CANDIDATES
+  KaApplicableCallCandidate:
+    candidate = KaSimpleVariableAccessCall:
+      contextArguments = []
+      dispatchReceiver = KaExplicitReceiverValue:
+        expression = EnumValue1
+        isSafeNavigation = false
+        type = kotlin.Unit
+      extensionReceiver = null
+      isContextSensitive = true
+      kind = Read
+      signature = KaVariableSignature:
+        name = EnumValue1
+        receiverType = null
+        returnType = MyEnum
+        symbol = /MyEnum.EnumValue1
+        contextParameters = []
+        callableId = /MyEnum.EnumValue1
+      typeArgumentsMapping = {}
+    isInBestCandidates = true
 
 KtCallExpression(346,371): 'overload(InheritorObject)'
   KaApplicableCallCandidate:
@@ -497,7 +553,7 @@ KtCallExpression(346,371): 'overload(InheritorObject)'
       }
     isInBestCandidates = true
 
-  KaApplicableCallCandidate:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -528,10 +584,11 @@ KtCallExpression(346,371): 'overload(InheritorObject)'
           contextParameters = []
           callableId = null)
       }
-    isInBestCandidates = true
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /overload>
+    isInBestCandidates = false
 
 KtNameReferenceExpression(346,354): 'overload'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -564,7 +621,7 @@ KtNameReferenceExpression(346,354): 'overload'
       }
     isInBestCandidates = true
 
-  KaApplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -595,7 +652,8 @@ KtNameReferenceExpression(346,354): 'overload'
           contextParameters = []
           callableId = null)
       }
-    isInBestCandidates = true
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /overload>
+    isInBestCandidates = false
 
 KtValueArgumentList(354,371): '(InheritorObject)'
   NO_CANDIDATES
@@ -604,7 +662,23 @@ KtValueArgument(355,370): 'InheritorObject'
   NO_CANDIDATES
 
 KtNameReferenceExpression(355,370): 'InheritorObject'
-  NO_CANDIDATES
+  KaInapplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = MyClass.InheritorObject
+        symbol = <constructor>(): MyClass.InheritorObject
+        valueParameters = []
+        contextParameters = []
+        callableId = null
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable candidate>
+    isInBestCandidates = false
 
 KtNamedFunction(375,429): 'fun overload2(arg: MyEnum) { println("Enum version") }'
   NO_CANDIDATES
@@ -710,7 +784,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -744,7 +818,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -778,7 +852,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -812,7 +886,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -846,7 +920,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -880,7 +954,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -914,7 +988,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -948,7 +1022,7 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -982,11 +1056,11 @@ KtCallExpression(404,427): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(404,411): 'println'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1004,7 +1078,7 @@ KtNameReferenceExpression(404,411): 'println'
     diagnostic = ERROR<TOO_MANY_ARGUMENTS: Too many arguments for 'fun println(): Unit'.>
     isInBestCandidates = false
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1037,7 +1111,7 @@ KtNameReferenceExpression(404,411): 'println'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1068,10 +1142,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1102,10 +1176,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1136,10 +1210,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1170,10 +1244,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1204,10 +1278,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1238,10 +1312,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1272,10 +1346,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1306,10 +1380,10 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1340,7 +1414,7 @@ KtNameReferenceExpression(404,411): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtValueArgumentList(411,427): '("Enum version")'
@@ -1447,7 +1521,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1481,7 +1555,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1515,7 +1589,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1549,7 +1623,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1583,7 +1657,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1617,7 +1691,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1651,7 +1725,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1685,7 +1759,7 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -1719,11 +1793,11 @@ KtCallExpression(448,484): 'println("Without arguments version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(448,455): 'println'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1741,7 +1815,7 @@ KtNameReferenceExpression(448,455): 'println'
     diagnostic = ERROR<TOO_MANY_ARGUMENTS: Too many arguments for 'fun println(): Unit'.>
     isInBestCandidates = false
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1774,7 +1848,7 @@ KtNameReferenceExpression(448,455): 'println'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1805,10 +1879,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1839,10 +1913,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1873,10 +1947,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1907,10 +1981,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1941,10 +2015,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -1975,10 +2049,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2009,10 +2083,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2043,10 +2117,10 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2077,7 +2151,7 @@ KtNameReferenceExpression(448,455): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Without arguments version"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtValueArgumentList(455,484): '("Without arguments version")'
@@ -2154,7 +2228,7 @@ KtCallExpression(506,527): 'overload2(EnumValue1)'
     isInBestCandidates = true
 
 KtNameReferenceExpression(506,515): 'overload2'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2172,7 +2246,7 @@ KtNameReferenceExpression(506,515): 'overload2'
     diagnostic = ERROR<TOO_MANY_ARGUMENTS: Too many arguments for 'fun overload2(): Unit'.>
     isInBestCandidates = false
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2212,7 +2286,7 @@ KtValueArgument(516,526): 'EnumValue1'
   NO_CANDIDATES
 
 KtNameReferenceExpression(516,526): 'EnumValue1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
@@ -2336,7 +2410,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2370,7 +2444,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2404,7 +2478,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2438,7 +2512,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2472,7 +2546,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2506,7 +2580,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2540,7 +2614,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2574,7 +2648,7 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -2608,11 +2682,11 @@ KtCallExpression(559,582): 'println("Enum version")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(559,566): 'println'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2630,7 +2704,7 @@ KtNameReferenceExpression(559,566): 'println'
     diagnostic = ERROR<TOO_MANY_ARGUMENTS: Too many arguments for 'fun println(): Unit'.>
     isInBestCandidates = false
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2663,7 +2737,7 @@ KtNameReferenceExpression(559,566): 'println'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2694,10 +2768,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2728,10 +2802,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2762,10 +2836,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2796,10 +2870,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2830,10 +2904,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2864,10 +2938,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2898,10 +2972,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2932,10 +3006,10 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -2966,7 +3040,7 @@ KtNameReferenceExpression(559,566): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"Enum version"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtValueArgumentList(566,582): '("Enum version")'
@@ -3100,7 +3174,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3134,7 +3208,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3168,7 +3242,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3202,7 +3276,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3236,7 +3310,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3270,7 +3344,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3304,7 +3378,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3338,7 +3412,7 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
   KaInapplicableCallCandidate:
@@ -3372,11 +3446,11 @@ KtCallExpression(630,657): 'println("With 2 arguments")'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtNameReferenceExpression(630,637): 'println'
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3394,7 +3468,7 @@ KtNameReferenceExpression(630,637): 'println'
     diagnostic = ERROR<TOO_MANY_ARGUMENTS: Too many arguments for 'fun println(): Unit'.>
     isInBestCandidates = false
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3427,7 +3501,7 @@ KtNameReferenceExpression(630,637): 'println'
       }
     isInBestCandidates = true
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3458,10 +3532,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Boolean' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Boolean'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3492,10 +3566,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Byte' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Byte'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3526,10 +3600,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Char' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Char'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3560,10 +3634,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'CharArray' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'CharArray'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3594,10 +3668,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Double' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Double'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3628,10 +3702,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Float' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Float'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3662,10 +3736,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Int' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Int'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3696,10 +3770,10 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Long' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Long'.>
     isInBestCandidates = false
 
-  KaInapplicableCallCandidateInfo:
+  KaInapplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3730,7 +3804,7 @@ KtNameReferenceExpression(630,637): 'println'
           contextParameters = []
           callableId = null)
       }
-    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Argument type mismatch: actual type is 'String', but 'Short' was expected.>
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '"With 2 arguments"' of type 'String' does not conform to value parameter 'message' of type 'Short'.>
     isInBestCandidates = false
 
 KtValueArgumentList(637,657): '("With 2 arguments")'
@@ -3829,7 +3903,7 @@ KtCallExpression(679,700): 'overload3(EnumValue1)'
     isInBestCandidates = false
 
 KtNameReferenceExpression(679,688): 'overload3'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3862,7 +3936,7 @@ KtNameReferenceExpression(679,688): 'overload3'
       }
     isInBestCandidates = true
 
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleFunctionCall:
       contextArgumentMapping = {}
       contextArguments = []
@@ -3909,7 +3983,7 @@ KtValueArgument(689,699): 'EnumValue1'
   NO_CANDIDATES
 
 KtNameReferenceExpression(689,699): 'EnumValue1'
-  KaApplicableCallCandidateInfo:
+  KaApplicableCallCandidate:
     candidate = KaSimpleVariableAccessCall:
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:

@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.builder.toMutableOrEmpty
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirAnonymousObjectImpl
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.references.FirControlFlowGraphReference
 import org.jetbrains.kotlin.fir.scopes.FirScopeProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.types.FirTypeRef
@@ -31,14 +32,15 @@ class FirAnonymousObjectBuilder : FirDeclarationBuilder, FirClassBuilder, FirAnn
     override lateinit var moduleData: FirModuleData
     override lateinit var origin: FirDeclarationOrigin
     override var attributes: FirDeclarationAttributes = FirDeclarationAttributes()
-    override val typeParameters: MutableList<FirTypeParameterRef> = mutableListOf()
-    override lateinit var status: FirDeclarationStatus
+    override val typeParameters: MutableList<FirTypeParameterRef> = []
+    override lateinit var status: FirClassLikeDeclarationStatus
     override var deprecationsProvider: DeprecationsProvider = UnresolvedDeprecationProvider
     override lateinit var scopeProvider: FirScopeProvider
     override lateinit var classKind: ClassKind
-    override val superTypeRefs: MutableList<FirTypeRef> = mutableListOf()
-    override val declarations: MutableList<FirDeclaration> = mutableListOf()
-    override val annotations: MutableList<FirAnnotation> = mutableListOf()
+    override val superTypeRefs: MutableList<FirTypeRef> = []
+    override val declarations: MutableList<FirDeclaration> = []
+    override val annotations: MutableList<FirAnnotation> = []
+    override var staticControlFlowGraphReference: FirControlFlowGraphReference? = null
     lateinit var symbol: FirAnonymousObjectSymbol
 
     override fun build(): FirAnonymousObject {
@@ -53,9 +55,10 @@ class FirAnonymousObjectBuilder : FirDeclarationBuilder, FirClassBuilder, FirAnn
             deprecationsProvider,
             scopeProvider,
             classKind,
-            superTypeRefs,
+            superTypeRefs.toMutableOrEmpty(),
             declarations,
             annotations.toMutableOrEmpty(),
+            staticControlFlowGraphReference,
             symbol,
         )
     }

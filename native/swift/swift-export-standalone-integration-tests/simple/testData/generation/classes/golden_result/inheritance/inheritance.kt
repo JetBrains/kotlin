@@ -6,7 +6,6 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("INHERITANCE_SINGLE_CLASS_value_get")
 public fun INHERITANCE_SINGLE_CLASS_value_get(self: kotlin.native.internal.NativePtr): Int {
@@ -16,10 +15,11 @@ public fun INHERITANCE_SINGLE_CLASS_value_get(self: kotlin.native.internal.Nativ
 }
 
 @ExportedBridge("INHERITANCE_SINGLE_CLASS_value_set__TypesOfArguments__Swift_Int32__")
-public fun INHERITANCE_SINGLE_CLASS_value_set__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, newValue: Int): Unit {
+public fun INHERITANCE_SINGLE_CLASS_value_set__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, newValue: Int): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as INHERITANCE_SINGLE_CLASS
     val __newValue = newValue
     __self.value = __newValue
+    return true
 }
 
 @ExportedBridge("__root___INHERITANCE_SINGLE_CLASS_init_allocate")
@@ -29,10 +29,11 @@ public fun __root___INHERITANCE_SINGLE_CLASS_init_allocate(): kotlin.native.inte
 }
 
 @ExportedBridge("__root___INHERITANCE_SINGLE_CLASS_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__")
-public fun __root___INHERITANCE_SINGLE_CLASS_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(__kt: kotlin.native.internal.NativePtr, value: Int): Unit {
+public fun __root___INHERITANCE_SINGLE_CLASS_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(__kt: kotlin.native.internal.NativePtr, value: Int): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __value = value
     kotlin.native.internal.initInstance(____kt, INHERITANCE_SINGLE_CLASS(__value))
+    return true
 }
 
 @ExportedBridge("__root___OBJECT_WITH_CLASS_INHERITANCE_get")
@@ -48,9 +49,10 @@ public fun __root___OPEN_CLASS_WITH_PROTECTED_FUNCTION_init_allocate(): kotlin.n
 }
 
 @ExportedBridge("__root___OPEN_CLASS_WITH_PROTECTED_FUNCTION_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun __root___OPEN_CLASS_WITH_PROTECTED_FUNCTION_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun __root___OPEN_CLASS_WITH_PROTECTED_FUNCTION_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, OPEN_CLASS_WITH_PROTECTED_FUNCTION())
+    return true
 }
 
 @ExportedBridge("__root___OPEN_CLASS_init_allocate")
@@ -60,7 +62,8 @@ public fun __root___OPEN_CLASS_init_allocate(): kotlin.native.internal.NativePtr
 }
 
 @ExportedBridge("__root___OPEN_CLASS_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun __root___OPEN_CLASS_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun __root___OPEN_CLASS_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, OPEN_CLASS())
+    return true
 }

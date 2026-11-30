@@ -1,4 +1,4 @@
-FILE: entriesPropertyWithJvmStaticClashPrioritized.fir.kt
+FILE: entriesPropertyWithJvmStaticClashPrioritized.kt
     public final enum class A : R|kotlin/Enum<A>| {
         private constructor(): R|A| {
             super<R|kotlin/Enum<A>|>()
@@ -21,12 +21,12 @@ FILE: entriesPropertyWithJvmStaticClashPrioritized.fir.kt
         }
 
         public final static val entries: R|kotlin/enums/EnumEntries<A>|
-            public get(): R|kotlin/enums/EnumEntries<A>|
+            public static get(): R|kotlin/enums/EnumEntries<A>|
 
     }
     public final fun test(): R|kotlin/Unit| {
         Q|A|.R|/A.entries*s|
-        R|kotlin/with|<R|A.Companion|, R|kotlin/Int|>(Q|A|, <L> = with@fun R|A.Companion|.<anonymous>(): R|kotlin/Int| <inline=Inline, kind=EXACTLY_ONCE>  {
+        R|kotlin/with|<R|A.Companion|, R|kotlin/Int|>(Q|A(.<companion>)|, <L> = with@fun R|A.Companion|.<anonymous>(): R|kotlin/Int| <inline=Inline, kind=EXACTLY_ONCE>  {
             ^ this@R|special/anonymous|.R|/A.Companion.entries|
         }
         )

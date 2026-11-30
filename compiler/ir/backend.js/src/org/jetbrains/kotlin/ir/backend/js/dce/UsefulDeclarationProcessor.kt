@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -14,15 +14,20 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.classifierOrNull
-import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.ir.util.constructedClass
+import org.jetbrains.kotlin.ir.util.isEffectivelyExternal
+import org.jetbrains.kotlin.ir.util.isMemberOfOpenClass
+import org.jetbrains.kotlin.ir.util.isObject
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
+import org.jetbrains.kotlin.js.config.dceUnusedProperties
 import java.io.File
 import java.util.*
 
 abstract class UsefulDeclarationProcessor(
     private val printReachabilityInfo: Boolean,
     protected val removeUnusedAssociatedObjects: Boolean,
-    private val dumpReachabilityInfoToFile: String? = null
+    private val dumpReachabilityInfoToFile: String? = null,
+    private val ignoreFieldWrites: Boolean = false,
 ) {
     abstract val context: JsCommonBackendContext
 
@@ -60,6 +65,13 @@ abstract class UsefulDeclarationProcessor(
 
         override fun visitFieldAccess(expression: IrFieldAccessExpression, data: IrDeclaration) {
             super.visitFieldAccess(expression, data)
+
+            if (context.configuration.dceUnusedProperties && ignoreFieldWrites && expression is IrSetField) {
+                // keep writes to fields of value classes so that the classes are kept
+                val parent = expression.symbol.owner.parent
+                if (parent !is IrClass || !parent.isValue)
+                    return
+            }
 
             val field = expression.symbol.owner.apply { enqueue(data, "field access") }
             val correspondingProperty = field.correspondingPropertySymbol?.owner ?: return
@@ -151,7 +163,7 @@ abstract class UsefulDeclarationProcessor(
         }
 
         irClass.annotations.forEach {
-            val annotationClass = it.symbol.owner.constructedClass
+            val annotationClass = it.classSymbol.owner
             if (annotationClass.isAssociatedObjectAnnotatedAnnotation) {
                 classesWithObjectAssociations += irClass
                 annotationClass.enqueue(irClass, "@AssociatedObject annotated annotation class")
@@ -250,6 +262,13 @@ abstract class UsefulDeclarationProcessor(
                     is IrSimpleFunction -> processSimpleFunction(declaration)
                     is IrConstructor -> processConstructor(declaration)
                     is IrField -> processField(declaration)
+                }
+
+                if (declaration is IrFunction) {
+                    // TODO(KT-91789): Only retain the default arguments if they are actually used
+                    for (parameter in declaration.parameters) {
+                        parameter.defaultValue?.accept(bodyVisitor, declaration)
+                    }
                 }
 
                 if (declaration.isEffectivelyExternal()) continue

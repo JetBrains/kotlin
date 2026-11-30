@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
  */
 abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
     protected val context: Context,
+    protected val accessorNameSuffix: String? = null,
 ) {
     private data class AccessorKey(val parent: IrDeclarationParent, val superQualifierSymbol: IrClassSymbol?)
 
@@ -132,7 +133,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
                 is IrConstructor ->
                     function.makeConstructorAccessor()
                 is IrSimpleFunction ->
-                    function.makeSimpleFunctionAccessor(superQualifierSymbol, dispatchReceiverType, parent, scopeInfo)
+                    function.makeSimpleFunctionAccessor(superQualifierSymbol, parent, scopeInfo)
             }
         }
     }
@@ -153,7 +154,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
     protected abstract fun accessorModality(parent: IrDeclarationParent): Modality
 
     private fun IrSimpleFunction.makeSimpleFunctionAccessor(
-        superQualifierSymbol: IrClassSymbol?, dispatchReceiverType: IrType?, parent: IrDeclarationParent, scopeInfo: ScopeInfo
+        superQualifierSymbol: IrClassSymbol?, parent: IrDeclarationParent, scopeInfo: ScopeInfo
     ): IrSimpleFunction {
         val source = this
 
@@ -172,7 +173,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
             accessor.copyTypeParameters(capturedTypeParameters, IrDeclarationOrigin.SYNTHETIC_ACCESSOR_CAPTURED_TYPE_PARAMETER)
             accessor.copyTypeParametersFrom(source, IrDeclarationOrigin.SYNTHETIC_ACCESSOR)
             val typeParameterMapping = (capturedTypeParameters + source.typeParameters).zip(accessor.typeParameters).toMap()
-            accessor.copyValueParametersToStatic(source, IrDeclarationOrigin.SYNTHETIC_ACCESSOR, dispatchReceiverType, typeParameterMapping)
+            accessor.copyValueParametersToStatic(source, IrDeclarationOrigin.SYNTHETIC_ACCESSOR, (parent as? IrClass)?.defaultType, typeParameterMapping)
             accessor.returnType = source.returnType.remapTypeParameters(source, accessor, typeParameterMapping)
 
             accessor.body = context.irFactory.createBlockBody(
@@ -201,7 +202,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
         }
 
     fun getSyntheticGetter(expression: IrGetField, scopeInfo: ScopeInfo): IrSimpleFunction {
-        val (field, parent) = extractFieldAndParent(expression, scopeInfo)
+        val [field, parent] = extractFieldAndParent(expression, scopeInfo)
         val getterMap =
             field.getterSyntheticAccessors ?: hashMapOf<AccessorKey, IrSimpleFunction>().also { field.getterSyntheticAccessors = it }
         return getterMap.getOrPut(AccessorKey(parent, expression.superQualifierSymbol)) {
@@ -261,7 +262,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
     }
 
     fun getSyntheticSetter(expression: IrSetField, scopeInfo: ScopeInfo): IrSimpleFunction {
-        val (field, parent) = extractFieldAndParent(expression, scopeInfo)
+        val [field, parent] = extractFieldAndParent(expression, scopeInfo)
         val setterMap =
             field.setterSyntheticAccessors ?: hashMapOf<AccessorKey, IrSimpleFunction>().also { field.setterSyntheticAccessors = it }
         return setterMap.getOrPut(AccessorKey(parent, expression.superQualifierSymbol)) {
@@ -372,17 +373,26 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
     )
 
     private fun IrSimpleFunction.accessorName(superQualifier: IrClassSymbol?, scopeInfo: ScopeInfo): Name =
-        AccessorNameBuilder().apply { buildFunctionName(this@accessorName, superQualifier, scopeInfo) }.build()
+        AccessorNameBuilder().apply {
+            buildFunctionName(this@accessorName, superQualifier, scopeInfo)
+            accessorNameSuffix?.let(::contribute)
+        }.build()
 
     protected abstract fun AccessorNameBuilder.buildFieldGetterName(field: IrField, superQualifierSymbol: IrClassSymbol?)
     protected abstract fun AccessorNameBuilder.buildFieldSetterName(field: IrField, superQualifierSymbol: IrClassSymbol?)
 
 
     private fun IrField.accessorNameForGetter(superQualifierSymbol: IrClassSymbol?): Name =
-        AccessorNameBuilder().apply { buildFieldGetterName(this@accessorNameForGetter, superQualifierSymbol) }.build()
+        AccessorNameBuilder().apply {
+            buildFieldGetterName(this@accessorNameForGetter, superQualifierSymbol)
+            accessorNameSuffix?.let(::contribute)
+        }.build()
 
     private fun IrField.accessorNameForSetter(superQualifierSymbol: IrClassSymbol?): Name =
-        AccessorNameBuilder().apply { buildFieldSetterName(this@accessorNameForSetter, superQualifierSymbol) }.build()
+        AccessorNameBuilder().apply {
+            buildFieldSetterName(this@accessorNameForSetter, superQualifierSymbol)
+            accessorNameSuffix?.let(::contribute)
+        }.build()
 
     /**
      * Produces a call to the synthetic accessor [accessorSymbol] to replace the call expression [oldExpression].
@@ -436,11 +446,21 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
             accessorSymbol is IrConstructorSymbol -> accessorSymbol.produceCallToSyntheticConstructor(oldExpression)
             else -> accessorSymbol.produceCallToSyntheticFunction(oldExpression)
         }
-        val capturedTypeParameters = if (oldExpression is IrCall)
-            capturedTypeParametersOfSyntheticAccessor(oldExpression.symbol.owner) else listOf()
-        capturedTypeParameters.forEachIndexed { index, typeParameter ->
-            newExpression.typeArguments[index] = typeParameter.defaultType
+
+        val accessedFunction = oldExpression.symbol.owner
+        val capturedTypeParameters = if (oldExpression is IrCall) capturedTypeParametersOfSyntheticAccessor(accessedFunction) else listOf()
+        val receiverParameterClass = accessedFunction.dispatchReceiverParameter?.type?.classOrNull
+        val receiverArgumentType = oldExpression.dispatchReceiver?.type as? IrSimpleType
+        val receiverSubstitutor = if (receiverParameterClass != null && receiverArgumentType != null) {
+            AbstractIrTypeSubstitutor.forSuperClass(receiverParameterClass, receiverArgumentType)
+        } else {
+            null
         }
+        capturedTypeParameters.forEachIndexed { index, typeParameter ->
+            newExpression.typeArguments[index] =
+                receiverSubstitutor?.substitute(typeParameter.defaultType) ?: typeParameter.erasedUpperBound.defaultType
+        }
+
         newExpression.copyTypeArgumentsFrom(oldExpression, shift = capturedTypeParameters.size)
         val newExpressionArguments = if (accessorSymbol is IrConstructorSymbol) {
             oldExpression.arguments + createAccessorMarkerArgument()

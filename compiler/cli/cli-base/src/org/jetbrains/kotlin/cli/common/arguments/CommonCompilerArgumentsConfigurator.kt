@@ -5,32 +5,48 @@
 
 package org.jetbrains.kotlin.cli.common.arguments
 
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
-import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.WARNING
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory
 
 open class CommonCompilerArgumentsConfigurator {
+    interface Reporter {
+        fun reportError(message: String)
+
+        fun report(factory: KtSourcelessDiagnosticFactory, message: String)
+
+        fun info(message: String)
+
+        fun withLanguageVersionSettings(languageVersionSettings: LanguageVersionSettings): Reporter
+
+        object DoNothing : Reporter {
+            override fun reportError(message: String) {}
+            override fun report(factory: KtSourcelessDiagnosticFactory, message: String) {}
+            override fun info(message: String) {}
+            override fun withLanguageVersionSettings(languageVersionSettings: LanguageVersionSettings): Reporter = this
+        }
+
+        companion object
+    }
+
     open fun configureAnalysisFlags(
         arguments: CommonCompilerArguments,
-        collector: MessageCollector,
+        reporter: Reporter,
         languageVersion: LanguageVersion,
     ): MutableMap<AnalysisFlag<*>, Any> = with(arguments) {
         HashMap<AnalysisFlag<*>, Any>().apply {
             putAnalysisFlag(AnalysisFlags.skipMetadataVersionCheck, skipMetadataVersionCheck)
             putAnalysisFlag(AnalysisFlags.skipPrereleaseCheck, skipPrereleaseCheck || skipMetadataVersionCheck)
-            putAnalysisFlag(AnalysisFlags.multiPlatformDoNotCheckActual, noCheckActual)
             putAnalysisFlag(AnalysisFlags.optIn, optIn?.toList().orEmpty())
+            putAnalysisFlag(AnalysisFlags.escapingFunctionsList, parseEscapingFunctions(arguments, reporter))
             putAnalysisFlag(AnalysisFlags.skipExpectedActualDeclarationChecker, metadataKlib)
             putAnalysisFlag(AnalysisFlags.explicitApiVersion, apiVersion != null)
             ExplicitApiMode.fromString(explicitApi)?.also { putAnalysisFlag(AnalysisFlags.explicitApiMode, it) }
-                ?: collector.report(
-                    CompilerMessageSeverity.ERROR,
+                ?: reporter.reportError(
                     "Unknown value for parameter -Xexplicit-api: '$explicitApi'. Value should be one of ${ExplicitApiMode.availableValues()}"
                 )
             ExplicitApiMode.fromString(explicitReturnTypes)?.also { putAnalysisFlag(AnalysisFlags.explicitReturnTypes, it) }
-                ?: collector.report(
-                    CompilerMessageSeverity.ERROR,
+                ?: reporter.reportError(
                     "Unknown value for parameter -XXexplicit-return-types: '$explicitReturnTypes'. Value should be one of ${ExplicitApiMode.availableValues()}"
                 )
             putAnalysisFlag(AnalysisFlags.allowKotlinPackage, allowKotlinPackage)
@@ -40,15 +56,39 @@ open class CommonCompilerArgumentsConfigurator {
             putAnalysisFlag(AnalysisFlags.dontWarnOnErrorSuppression, dontWarnOnErrorSuppression)
             putAnalysisFlag(AnalysisFlags.lenientMode, lenientMode)
             putAnalysisFlag(AnalysisFlags.headerMode, headerMode)
-            putAnalysisFlag(AnalysisFlags.headerModeType, headerModeType)
-            putAnalysisFlag(AnalysisFlags.hierarchicalMultiplatformCompilation, separateKmpCompilationScheme && multiPlatform)
-            fillWarningLevelMap(arguments, collector)
-            ReturnValueCheckerMode.fromString(returnValueChecker)?.also { putAnalysisFlag(AnalysisFlags.returnValueCheckerMode, it) }
-                ?: collector.report(
-                    CompilerMessageSeverity.ERROR,
-                    "Unknown value for parameter -Xreturn-value-checker: '$returnValueChecker'. Value should be one of ${ReturnValueCheckerMode.availableValues()}"
+            HeaderMode.fromString(headerModeType)?.also { putAnalysisFlag(AnalysisFlags.headerModeType, it) }
+                ?: reporter.reportError(
+                    "Unknown value for parameter -Xheader-mode-type: '$headerModeType'. Value should be one of ${HeaderMode.availableValues()}"
                 )
+            putAnalysisFlag(AnalysisFlags.firAggressivePruning, firAggressivePruning ?: headerMode)
+            putAnalysisFlag(AnalysisFlags.hierarchicalMultiplatformCompilation, separateKmpCompilationScheme && multiPlatform)
+            fillWarningLevelMap(arguments, reporter)
+            returnValueCheckerMode(
+                languageVersion,
+                returnValueChecker,
+                reporter
+            )?.let { putAnalysisFlag(AnalysisFlags.returnValueCheckerMode, it) }
         }
+    }
+
+    private fun returnValueCheckerMode(
+        languageVersion: LanguageVersion,
+        compilerArg: String,
+        reporter: Reporter,
+    ): ReturnValueCheckerMode? {
+        val stableRvVersion = LanguageFeature.ReturnValueCheckerIsStable.sinceVersion
+        if (compilerArg == "default") {
+            return if (stableRvVersion != null && languageVersion >= stableRvVersion) {
+                ReturnValueCheckerMode.CHECKER
+            } else {
+                ReturnValueCheckerMode.DISABLED
+            }
+        }
+
+        ReturnValueCheckerMode.fromString(compilerArg)?.let { return it } ?: reporter.reportError(
+            "Unknown value for parameter -Xreturn-value-checker: '$compilerArg'. Value should be one of ${ReturnValueCheckerMode.availableValues()}"
+        )
+        return null
     }
 
     protected fun MutableMap<AnalysisFlag<*>, Any>.putAnalysisFlag(flag: AnalysisFlag<*>, value: Any) {
@@ -61,7 +101,8 @@ open class CommonCompilerArgumentsConfigurator {
 
     open fun configureLanguageFeatures(
         arguments: CommonCompilerArguments,
-        collector: MessageCollector,
+        reporter: Reporter,
+        languageVersion: LanguageVersion,
     ): MutableMap<LanguageFeature, LanguageFeature.State> = with(arguments) {
         HashMap<LanguageFeature, LanguageFeature.State>().apply {
             configureCommonLanguageFeatures(arguments)
@@ -74,7 +115,11 @@ open class CommonCompilerArgumentsConfigurator {
                 }
             }
 
-            ReturnValueCheckerMode.fromString(returnValueChecker)?.also {
+            returnValueCheckerMode(
+                languageVersion,
+                returnValueChecker,
+                reporter
+            )?.also {
                 if (it != ReturnValueCheckerMode.DISABLED)
                     put(LanguageFeature.UnnamedLocalVariables, LanguageFeature.State.ENABLED)
             }
@@ -82,32 +127,33 @@ open class CommonCompilerArgumentsConfigurator {
             // Internal arguments should go last, because it may be useful to override
             // some feature state via -XX (even if some -X flags were passed)
             if (internalArguments.isNotEmpty()) {
-                configureLanguageFeaturesFromInternalArgs(arguments, collector)
+                configureLanguageFeaturesFromInternalArgs(arguments, reporter, languageVersion)
             }
 
-            configureExtraLanguageFeatures(arguments, this, collector)
+            configureExtraLanguageFeatures(arguments, this, reporter)
         }
     }
 
     protected open fun configureExtraLanguageFeatures(
         arguments: CommonCompilerArguments,
         map: HashMap<LanguageFeature, LanguageFeature.State>,
-        collector: MessageCollector,
+        reporter: Reporter,
     ) {
     }
 
     private fun HashMap<LanguageFeature, LanguageFeature.State>.configureLanguageFeaturesFromInternalArgs(
         arguments: CommonCompilerArguments,
-        collector: MessageCollector,
+        reporter: Reporter,
+        languageVersion: LanguageVersion,
     ) {
         val featuresThatForcePreReleaseBinaries = mutableListOf<LanguageFeature>()
         val disabledFeaturesFromUnsupportedVersions = mutableListOf<LanguageFeature>()
 
         var standaloneSamConversionFeaturePassedExplicitly = false
         var functionReferenceWithDefaultValueFeaturePassedExplicitly = false
-        for ((feature, state) in arguments.internalArguments) {
+        for ((val feature = languageFeature, val state) in arguments.internalArguments) {
             put(feature, state)
-            if (state == LanguageFeature.State.ENABLED && feature.forcesPreReleaseBinariesIfEnabled()) {
+            if (state == LanguageFeature.State.ENABLED && feature.forcesPreReleaseBinariesIfEnabled(languageVersion)) {
                 featuresThatForcePreReleaseBinaries += feature
             }
 
@@ -143,66 +189,73 @@ open class CommonCompilerArgumentsConfigurator {
         val isCrossModuleInlinerEnabled = this[LanguageFeature.IrCrossModuleInlinerBeforeKlibSerialization] == LanguageFeature.State.ENABLED
         val isIntraModuleInlinerEnabled = this[LanguageFeature.IrIntraModuleInlinerBeforeKlibSerialization] == LanguageFeature.State.ENABLED
         if (isCrossModuleInlinerEnabled && !isIntraModuleInlinerEnabled) {
-            collector.report(
-                CompilerMessageSeverity.ERROR,
+            reporter.reportError(
                 "-XXLanguage:+IrCrossModuleInlinerBeforeKlibSerialization requires -XXLanguage:+IrIntraModuleInlinerBeforeKlibSerialization. " +
                         "Enable the intra-module inliner as well to avoid inconsistent configuration."
             )
         }
 
         if (featuresThatForcePreReleaseBinaries.isNotEmpty()) {
-            collector.report(
-                CompilerMessageSeverity.STRONG_WARNING,
+            reporter.report(
+                CliDiagnostics.PRE_RELEASE_LANGUAGE_FEATURES_ENABLED,
                 "Following manually enabled features will force generation of pre-release binaries: ${featuresThatForcePreReleaseBinaries.joinToString()}"
             )
         }
 
         if (disabledFeaturesFromUnsupportedVersions.isNotEmpty()) {
-            collector.report(
-                CompilerMessageSeverity.ERROR,
+            reporter.reportError(
                 "The following features cannot be disabled manually, because the version they first appeared in is no longer " +
                         "supported:\n${disabledFeaturesFromUnsupportedVersions.joinToString()}"
             )
         }
     }
 
-    private fun HashMap<AnalysisFlag<*>, Any>.fillWarningLevelMap(arguments: CommonCompilerArguments, collector: MessageCollector) {
-        val result = buildMap {
-            val suppressedDiagnostics = arguments.suppressedDiagnostics.orEmpty()
-            suppressedDiagnostics.associateWithTo(this) { WarningLevel.Disabled }
-            if (suppressedDiagnostics.isNotEmpty()) {
-                val replacement = "-Xwarning-level=${suppressedDiagnostics.first()}:disabled"
-                val suffix = if (suppressedDiagnostics.size > 1) " (and the same for other warnings)" else ""
-                collector.report(
-                    CompilerMessageSeverity.STRONG_WARNING,
-                    """Argument "-Xsuppress-warning" is deprecated. Use "$replacement" instead$suffix"""
-                )
+    // Expected entry form: '(+|-)<fq.name>'.
+    // Entries that don't start with '+' or '-', or have an empty name, are reported and skipped.
+    private fun parseEscapingFunctions(arguments: CommonCompilerArguments, reporter: Reporter): List<String> {
+        return arguments.escapingFunctions?.toList().orEmpty().filter { entry ->
+            when (entry.firstOrNull()) {
+                '+', '-' -> {
+                    if (entry.length == 1) {
+                        reporter.report(
+                            CliDiagnostics.COMPILER_ARGUMENTS_WARNING,
+                            "Empty callable name in -Xescaping-functions entry '$entry'."
+                        )
+                        return@filter false
+                    }
+                    true
+                }
+                else -> {
+                    reporter.report(
+                        CliDiagnostics.COMPILER_ARGUMENTS_WARNING,
+                        "Incorrect -Xescaping-functions entry '$entry', each entry must start with '+' (to add) or '-' (to remove)."
+                    )
+                    false
+                }
             }
-            for (rawArgument in arguments.warningLevels.orEmpty()) {
+        }
+    }
+
+    private fun HashMap<AnalysisFlag<*>, Any>.fillWarningLevelMap(arguments: CommonCompilerArguments, reporter: Reporter) {
+        val result = buildMap {
+            for (rawArgument in arguments.warningLevels) {
                 val split = rawArgument.split(":", limit = 2)
                 if (split.size < 2) {
-                    collector.report(
-                        CompilerMessageSeverity.ERROR,
+                    reporter.reportError(
                         "Invalid argument for -Xwarning-level=$rawArgument"
                     )
                     continue
                 }
-                val (name, rawLevel) = split
+                val [name, rawLevel] = split
                 val level = WarningLevel.fromString(rawLevel) ?: run {
-                    collector.report(
-                        CompilerMessageSeverity.ERROR,
+                    reporter.reportError(
                         "Incorrect value for warning level: $rawLevel. Available values are: ${WarningLevel.entries.joinToString { it.cliOption }}"
                     )
                     continue
                 }
                 val existing = put(name, level)
                 if (existing != null) {
-                    val message = if (name in suppressedDiagnostics) {
-                        "Severity of $name is configured both with -Xwarning-level and -Xsuppress-warning flags"
-                    } else {
-                        "-Xwarning-level is duplicated for warning $name"
-                    }
-                    collector.report(CompilerMessageSeverity.ERROR, message)
+                    reporter.reportError("-Xwarning-level is duplicated for warning $name")
                 }
             }
         }
@@ -210,61 +263,63 @@ open class CommonCompilerArgumentsConfigurator {
     }
 }
 
-fun CommonCompilerArguments.toLanguageVersionSettings(collector: MessageCollector): LanguageVersionSettings {
-    return toLanguageVersionSettings(collector, emptyMap())
+fun CommonCompilerArguments.toLanguageVersionSettings(reporter: CommonCompilerArgumentsConfigurator.Reporter): LanguageVersionSettings {
+    return toLanguageVersionSettings(reporter, emptyMap())
 }
 
 fun CommonCompilerArguments.toLanguageVersionSettings(
-    collector: MessageCollector,
-    additionalAnalysisFlags: Map<AnalysisFlag<*>, Any>
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+    additionalAnalysisFlags: Map<AnalysisFlag<*>, Any>,
 ): LanguageVersionSettings {
-    val languageVersion = parseOrConfigureLanguageVersion(collector)
+    val languageVersion = parseOrConfigureLanguageVersion(reporter)
     // If only "-language-version" is specified, API version is assumed to be equal to the language version
     // (API version cannot be greater than the language version)
-    val apiVersion = ApiVersion.createByLanguageVersion(parseVersion(collector, apiVersion, "API") ?: languageVersion)
+    val apiVersion = ApiVersion.createByLanguageVersion(parseVersion(reporter, apiVersion, "API") ?: languageVersion)
 
     val languageVersionSettings = LanguageVersionSettingsImpl(
         languageVersion,
         apiVersion,
-        configureAnalysisFlags(collector, languageVersion) + additionalAnalysisFlags,
-        configureLanguageFeatures(collector)
+        configureAnalysisFlags(reporter, languageVersion) + additionalAnalysisFlags,
+        configureLanguageFeatures(reporter, languageVersion)
     )
 
-    checkApiAndLanguageVersion(languageVersion, apiVersion, collector)
-
-    checkExplicitApiAndExplicitReturnTypesAtTheSameTime(collector)
+    val reporterWithProperWarningLevels = reporter.withLanguageVersionSettings(languageVersionSettings)
+    checkApiAndLanguageVersion(languageVersion, apiVersion, reporterWithProperWarningLevels)
+    checkExplicitApiAndExplicitReturnTypesAtTheSameTime(reporterWithProperWarningLevels)
 
     return languageVersionSettings
 }
 
-fun CommonCompilerArguments.checkApiAndLanguageVersion(language: LanguageVersion, api: ApiVersion, collector: MessageCollector) {
-    checkApiVersionIsNotGreaterThenLanguageVersion(language, api, collector)
-    checkLanguageVersionIsStable(language, collector)
-    checkOutdatedVersions(language, api, collector)
-    checkProgressiveMode(language, collector)
+fun CommonCompilerArguments.checkApiAndLanguageVersion(
+    language: LanguageVersion,
+    api: ApiVersion,
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+) {
+    checkApiVersionIsNotGreaterThenLanguageVersion(language, api, reporter)
+    checkLanguageVersionIsStable(language, reporter)
+    checkOutdatedVersions(language, api, reporter)
+    checkProgressiveMode(language, reporter)
 }
 
-private fun CommonCompilerArguments.checkApiVersionIsNotGreaterThenLanguageVersion(
+private fun checkApiVersionIsNotGreaterThenLanguageVersion(
     languageVersion: LanguageVersion,
     apiVersion: ApiVersion,
-    collector: MessageCollector
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
 ) {
     if (apiVersion > ApiVersion.createByLanguageVersion(languageVersion)) {
-        if (!suppressApiVersionGreaterThanLanguageVersionError) {
-            collector.report(
-                CompilerMessageSeverity.ERROR,
-                "-api-version (${apiVersion.versionString}) cannot be greater than -language-version (${languageVersion.versionString})."
-            )
-        }
-    } else if (suppressApiVersionGreaterThanLanguageVersionError) {
-        collector.report(WARNING, "Useless suppress -Xsuppress-api-version-greater-than-language-version-error.")
+        reporter.reportError(
+            "-api-version (${apiVersion.versionString}) cannot be greater than -language-version (${languageVersion.versionString})."
+        )
     }
 }
 
-private fun CommonCompilerArguments.checkLanguageVersionIsStable(languageVersion: LanguageVersion, collector: MessageCollector) {
+private fun CommonCompilerArguments.checkLanguageVersionIsStable(
+    languageVersion: LanguageVersion,
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+) {
     if (!languageVersion.isStable && !suppressVersionWarnings) {
-        collector.report(
-            CompilerMessageSeverity.STRONG_WARNING,
+        reporter.report(
+            CliDiagnostics.EXPERIMENTAL_LANGUAGE_VERSION,
             "Language version ${languageVersion.versionString} is experimental, there are no backwards compatibility guarantees for " +
                     "new language and library features. " +
                     "Use the stable version ${LanguageVersion.LATEST_STABLE} instead."
@@ -272,8 +327,12 @@ private fun CommonCompilerArguments.checkLanguageVersionIsStable(languageVersion
     }
 }
 
-private fun CommonCompilerArguments.checkOutdatedVersions(language: LanguageVersion, api: ApiVersion, collector: MessageCollector) {
-    val (version, supportedVersion, versionKind) = findOutdatedVersion(language, api) ?: return
+private fun CommonCompilerArguments.checkOutdatedVersions(
+    language: LanguageVersion,
+    api: ApiVersion,
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+) {
+    val [version, supportedVersion, versionKind] = findOutdatedVersion(language, api) ?: return
     val firstNonDeprecated by lazy {
         when (versionKind) {
             VersionKind.LANGUAGE -> LanguageVersion.FIRST_NON_DEPRECATED
@@ -282,24 +341,15 @@ private fun CommonCompilerArguments.checkOutdatedVersions(language: LanguageVers
     }
     when {
         version.isUnsupported -> {
-            if ((!language.isJvmOnly || this !is K2JVMCompilerArguments)) {
-                collector.report(
-                    CompilerMessageSeverity.ERROR,
-                    "${versionKind.text} version ${version.versionString} is no longer supported; " +
-                            "use version ${supportedVersion!!.versionString} or greater instead."
-                )
-            } else if (!suppressVersionWarnings) {
-                collector.report(
-                    CompilerMessageSeverity.STRONG_WARNING,
-                    "${versionKind.text} version ${version.versionString} is deprecated in JVM " +
-                            "and its support will be removed in a future version of Kotlin. " +
-                            "Update the version to $firstNonDeprecated."
-                )
-            }
+            reporter.report(
+                CliDiagnostics.UNSUPPORTED_LANGUAGE_VERSION,
+                "${versionKind.text} version ${version.versionString} is no longer supported; " +
+                        "use version ${supportedVersion!!.versionString} or greater instead."
+            )
         }
         version.isDeprecated && !suppressVersionWarnings -> {
-            collector.report(
-                CompilerMessageSeverity.STRONG_WARNING,
+            reporter.report(
+                CliDiagnostics.DEPRECATED_LANGUAGE_VERSION,
                 "${versionKind.text} version ${version.versionString} is deprecated " +
                         "and its support will be removed in a future version of Kotlin. " +
                         "Update the version to $firstNonDeprecated."
@@ -310,7 +360,7 @@ private fun CommonCompilerArguments.checkOutdatedVersions(language: LanguageVers
 
 private fun findOutdatedVersion(
     language: LanguageVersion,
-    api: ApiVersion
+    api: ApiVersion,
 ): Triple<LanguageOrApiVersion, LanguageOrApiVersion?, VersionKind>? {
     return when {
         language.isUnsupported -> Triple(language, LanguageVersion.FIRST_SUPPORTED, VersionKind.LANGUAGE)
@@ -321,10 +371,13 @@ private fun findOutdatedVersion(
     }
 }
 
-private fun CommonCompilerArguments.checkProgressiveMode(languageVersion: LanguageVersion, collector: MessageCollector) {
+private fun CommonCompilerArguments.checkProgressiveMode(
+    languageVersion: LanguageVersion,
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+) {
     if (progressiveMode && languageVersion < LanguageVersion.LATEST_STABLE && !suppressVersionWarnings) {
-        collector.report(
-            CompilerMessageSeverity.STRONG_WARNING,
+        reporter.report(
+            CliDiagnostics.PROGRESSIVE_MODE_WITH_OLD_LANGUAGE_VERSION,
             "'-progressive' is meaningful only for the latest language version (${LanguageVersion.LATEST_STABLE}), " +
                     "while this build uses $languageVersion\n" +
                     "Compiler behavior in such mode is undefined; consider moving to the latest stable version " +
@@ -333,11 +386,10 @@ private fun CommonCompilerArguments.checkProgressiveMode(languageVersion: Langua
     }
 }
 
-private fun CommonCompilerArguments.checkExplicitApiAndExplicitReturnTypesAtTheSameTime(collector: MessageCollector) {
+private fun CommonCompilerArguments.checkExplicitApiAndExplicitReturnTypesAtTheSameTime(reporter: CommonCompilerArgumentsConfigurator.Reporter) {
     if (explicitApi == ExplicitApiMode.DISABLED.state || explicitReturnTypes == ExplicitApiMode.DISABLED.state) return
     if (explicitApi != explicitReturnTypes) {
-        collector.report(
-            CompilerMessageSeverity.ERROR,
+        reporter.reportError(
             """
                     '-Xexplicit-api' and '-XXexplicit-return-types' flags cannot have different values at the same time.
                     Consider use only one of those flags
@@ -353,39 +405,35 @@ private enum class VersionKind(val text: String) {
     LANGUAGE("Language"), API("API")
 }
 
-private fun CommonCompilerArguments.parseOrConfigureLanguageVersion(collector: MessageCollector): LanguageVersion {
-    if (useK2) {
-        collector.report(
-            CompilerMessageSeverity.ERROR,
-            "Compiler flag -Xuse-k2 is no more supported. " +
-                    "Compiler versions 2.0+ use K2 by default, unless the language version is set to 1.9 or earlier"
-        )
-    }
-
+private fun CommonCompilerArguments.parseOrConfigureLanguageVersion(reporter: CommonCompilerArgumentsConfigurator.Reporter): LanguageVersion {
     // If only "-api-version" is specified, language version is assumed to be the latest stable
-    return parseVersion(collector, languageVersion, "language") ?: LanguageVersion.LATEST_STABLE
+    return parseVersion(reporter, languageVersion, "language") ?: LanguageVersion.LATEST_STABLE
 }
 
-private fun CommonCompilerArguments.parseVersion(collector: MessageCollector, value: String?, versionOf: String): LanguageVersion? =
+private fun CommonCompilerArguments.parseVersion(
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+    value: String?,
+    versionOf: String,
+): LanguageVersion? =
     if (value == null) null
     else LanguageVersion.fromVersionString(value)
         ?: run {
-            val entries = LanguageVersion.entries
-            val versionStrings = if (versionOf == "API") {
-                // TODO: this branch can be dropped again after KT-80590
-                entries.map { ApiVersion.createByLanguageVersion(it) }.filterNot { it.isUnsupported }.map(ApiVersion::description)
-            } else {
-                entries.filterNot { it.isUnsupported && !it.isJvmOnly }.map(LanguageVersion::description)
-            }
+            val versionStrings = LanguageVersion.entries.filterNot(LanguageVersion::isUnsupported).map(LanguageVersion::description)
             val message = "Unknown $versionOf version: $value\nSupported $versionOf versions: ${versionStrings.joinToString(", ")}"
-            collector.report(CompilerMessageSeverity.ERROR, message, null)
+            reporter.reportError(message)
             null
         }
 
-fun CommonCompilerArguments.configureAnalysisFlags(collector: MessageCollector, languageVersion: LanguageVersion): MutableMap<AnalysisFlag<*>, Any> {
-    return configurator.configureAnalysisFlags(this, collector, languageVersion)
+fun CommonCompilerArguments.configureAnalysisFlags(
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+    languageVersion: LanguageVersion,
+): MutableMap<AnalysisFlag<*>, Any> {
+    return configurator.configureAnalysisFlags(this, reporter, languageVersion)
 }
 
-fun CommonCompilerArguments.configureLanguageFeatures(collector: MessageCollector): MutableMap<LanguageFeature, LanguageFeature.State> {
-    return configurator.configureLanguageFeatures(this, collector)
+fun CommonCompilerArguments.configureLanguageFeatures(
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+    languageVersion: LanguageVersion,
+): MutableMap<LanguageFeature, LanguageFeature.State> {
+    return configurator.configureLanguageFeatures(this, reporter, languageVersion)
 }

@@ -12,8 +12,10 @@ import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.target.PlatformManager
+import org.jetbrains.kotlin.konan.test.blackbox.support.ProcessLevelProperty
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertTrue
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.fail
+import org.jetbrains.kotlin.test.services.TestService
 import kotlin.reflect.KClass
 
 abstract class Settings(private val parent: Settings?, settings: Iterable<Any>) {
@@ -53,7 +55,7 @@ abstract class Settings(private val parent: Settings?, settings: Iterable<Any>) 
  */
 class TestProcessSettings(vararg settings: Any) : Settings(parent = null, settings.asIterable())
 class TestClassSettings(parent: TestProcessSettings, settings: Iterable<Any>) : Settings(parent, settings)
-class TestRunSettings(parent: TestClassSettings, settings: Iterable<Any>) : Settings(parent, settings)
+class TestRunSettings(parent: TestClassSettings, settings: Iterable<Any>) : Settings(parent, settings), TestService
 
 /**
  * The hierarchy of settings containers for simple Native tests (e.g. KLIB tests):
@@ -72,6 +74,8 @@ val Settings.configurables: Configurables
         val propertyOverrides = buildMap {
             // Development variant of LLVM is used to have utilities like FileCheck
             put("llvmHome.${HostManager.hostName}", "\$llvm.${HostManager.hostName}.dev")
+
+            if (useProvisionedXcode) put("useProvisionedXcode", "true")
 
             val macabi = get<ExplicitBinaryOptions>().getOrNull(BinaryOptions.macabi) ?: false
             if (macabi) {
@@ -97,4 +101,28 @@ val Settings.configurables: Configurables
  * True, when all tests are required to have platform libraries available.
  */
 val Settings.withPlatformLibs: Boolean
-    get() = get<XCTestRunner>().isEnabled // XCTest depends on platform libraries, so platform libraries must be available.
+    // XCTest depends on platform libraries, so platform libraries must be available.
+    get() = get<XCTestRunner>().isEnabled || get<PlatformLibs>() == PlatformLibs.DEFAULT
+
+/**
+ * True when the Apple toolchain and sysroot must be resolved from the whole Xcode provisioned under
+ * `<dependencies root>/xcode_<version>_<build>` instead of from the split `target-toolchain-*` /
+ * `target-sysroot-*` internal-server dependencies.
+ */
+internal val useProvisionedXcode: Boolean
+    get() = ProcessLevelProperty.USE_PROVISIONED_XCODE.readValue().toBoolean()
+
+/**
+ * [useProvisionedXcode] for the Kotlin/Native compiler, which loads `konan.properties` on its own and so has to be
+ * told about the provisioned Xcode explicitly.
+ */
+val provisionedXcodeCompilerArgs: List<String>
+    get() = if (useProvisionedXcode) listOf("-Xoverride-konan-properties=useProvisionedXcode=true") else emptyList()
+
+/**
+ * The same as [provisionedXcodeCompilerArgs], but for cinterop, whose `kotlinx.cli` parser only splits a token on `=`
+ * under `OptionPrefixStyle.GNU` and therefore rejects the `=`-joined form as an unknown option. Repeating the option
+ * accumulates there as well.
+ */
+val provisionedXcodeCInteropArgs: List<String>
+    get() = if (useProvisionedXcode) listOf("-Xoverride-konan-properties", "useProvisionedXcode=true") else emptyList()

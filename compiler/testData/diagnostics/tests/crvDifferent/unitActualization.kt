@@ -1,5 +1,5 @@
 // LANGUAGE: +MultiPlatformProjects
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 
 // MODULE: m1-common
@@ -29,7 +29,7 @@ actual interface Foo : Readable {
 }
 
 fun main(f: Foo) {
-    f.read()
+    f.<!RETURN_VALUE_NOT_USED!>read<!>()
     f.close()
 }
 

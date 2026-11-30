@@ -31,7 +31,7 @@ fun box() {
     A.s
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:30 box
 // test.kt:8 <clinit>
 // test.kt:9 <clinit>
@@ -69,7 +69,7 @@ fun box() {
 // test.kt:6 <get-s>
 // test.kt:32 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:30 box
 // test.kt:9 <init>
 // test.kt:12 <init>
@@ -77,20 +77,22 @@ fun box() {
 // test.kt:14 <init>
 // test.kt:17 <init>
 // test.kt:22 <init>
+// EXPECTATIONS JS_IR
 // test.kt:5 <init>
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:31 box
 // test.kt:32 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:30 $box (6)
-// test.kt:9 $Companion.<init> (12, 16, 12)
-// test.kt:12 $Companion.<init> (16)
+// test.kt:9 $A$Companion.<init> (12, 16, 12)
+// test.kt:12 $A$Companion.<init> (16)
 // test.kt:27 $x (10, 12)
-// test.kt:12 $Companion.<init> (16)
-// test.kt:14 $Companion.<init> (23)
-// test.kt:17 $Companion.<init> (20)
-// test.kt:22 $Companion.<init> (20)
-// test.kt:24 $Companion.<init> (5)
+// test.kt:12 $A$Companion.<init> (16)
+// test.kt:14 $A$Companion.<init> (23)
+// test.kt:17 $A$Companion.<init> (20)
+// test.kt:22 $A$Companion.<init> (20)
+// test.kt:24 $A$Companion.<init> (5)
 // test.kt:30 $box (6)
 // test.kt:31 $box (6)
 // test.kt:32 $box (1)

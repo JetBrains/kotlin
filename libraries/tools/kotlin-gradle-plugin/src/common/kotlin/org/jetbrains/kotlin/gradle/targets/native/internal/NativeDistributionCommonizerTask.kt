@@ -15,6 +15,7 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
+import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.build.report.metrics.BuildMetricsReporter
 import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
 import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
@@ -58,10 +59,11 @@ internal abstract class NativeDistributionCommonizerTask
 
     @get:Internal
     internal val commonizerTargets: Set<SharedCommonizerTarget> by lazy {
-        project.collectAllSharedCommonizerTargetsFromBuild()
+        project.collectAllSharedCommonizerTargetsFromProject()
     }
 
     @get:Classpath
+    @get:NormalizeLineEndings
     internal val commonizerClasspath: ConfigurableFileCollection = objectFactory.fileCollection()
 
     @get:Input
@@ -182,14 +184,6 @@ internal abstract class NativeDistributionCommonizerTask
             }
             commonizerCache.isUpToDate(commonizerTargets)
         }
-    }
-}
-
-private fun Project.collectAllSharedCommonizerTargetsFromBuild(): Set<SharedCommonizerTarget> {
-    return if (kotlinPropertiesProvider.kotlinKmpProjectIsolationEnabled) {
-        collectAllSharedCommonizerTargetsFromProject()
-    } else {
-        allprojects.flatMap { project -> project.collectAllSharedCommonizerTargetsFromProject() }.toSet()
     }
 }
 

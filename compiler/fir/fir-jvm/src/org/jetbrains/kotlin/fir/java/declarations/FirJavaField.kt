@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.fir.FirModuleData
 import org.jetbrains.kotlin.fir.builder.FirBuilderDsl
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirFieldBuilder
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.java.enhancement.FirEmptyJavaAnnotationList
@@ -38,11 +38,12 @@ class FirJavaField @FirImplementationDetail constructor(
     override val symbol: FirFieldSymbol,
     override val name: Name,
     override var returnTypeRef: FirTypeRef,
-    private val originalStatus: FirResolvedDeclarationStatusImpl,
+    private val originalStatus: FirResolvedCallableDeclarationStatusImpl,
     override val isVar: Boolean,
     private val annotationList: FirJavaAnnotationList,
     lazyInitializer: Lazy<FirExpression?>,
     lazyHasConstantInitializer: Lazy<Boolean>,
+    lazyHasInitializer: Lazy<Boolean>,
     override val dispatchReceiverType: ConeSimpleKotlinType?,
     override val attributes: FirDeclarationAttributes,
     private val containingClassSymbol: FirClassSymbol<*>,
@@ -51,6 +52,9 @@ class FirJavaField @FirImplementationDetail constructor(
         private set
 
     var lazyHasConstantInitializer: Lazy<Boolean> = lazyHasConstantInitializer
+        private set
+
+    var lazyHasInitializer: Lazy<Boolean> = lazyHasInitializer
         private set
 
     init {
@@ -76,14 +80,26 @@ class FirJavaField @FirImplementationDetail constructor(
     override val hasConstantInitializer: Boolean
         get() = lazyHasConstantInitializer.value
 
+    /**
+     * Whether the underlying Java declaration carries any initializer expression. Mirrors
+     * [org.jetbrains.kotlin.load.java.structure.JavaField.hasInitializer]; broader than
+     * [hasConstantInitializer], which is restricted to JLS 4.12.4 compile-time constants.
+     *
+     * Read by the lombok plugin's `RequiredArgsConstructorGeneratorPart` and
+     * `AllArgsConstructorGeneratorPart` (`plugins/lombok`) to exclude already-initialized fields
+     * from generated constructors.
+     */
+    val hasInitializer: Boolean
+        get() = lazyHasInitializer.value
+
     override val deprecationsProvider: DeprecationsProvider by lazy {
         annotations.getDeprecationsProviderFromAnnotations(moduleData.session, fromJava = true)
     }
 
     // TODO: the lazy deprecationsProvider is a workaround for KT-55387, some non-lazy solution should probably be used instead
-    override val status: FirDeclarationStatus by lazy {
+    override val status: FirCallableDeclarationStatus by lazy {
         applyStatusTransformerExtensions(this, originalStatus) {
-            transformStatus(it, this@FirJavaField, containingClassSymbol, isLocal = false)
+            transformFieldStatus(it, this@FirJavaField, containingClassSymbol, isLocal = false)
         }
     }
 
@@ -159,6 +175,7 @@ class FirJavaField @FirImplementationDetail constructor(
 
     override fun replaceInitializer(newInitializer: FirExpression?) {
         lazyInitializer = lazyOf(newInitializer)
+        lazyHasInitializer = lazyOf(newInitializer != null)
     }
 
     override fun <D> transformTypeParameters(transformer: FirTransformer<D>, data: D): FirField {
@@ -193,17 +210,18 @@ class FirJavaField @FirImplementationDetail constructor(
         error("Body cannot be replaced for FirJavaField")
     }
 
-    override fun replaceStatus(newStatus: FirDeclarationStatus) {
+    override fun replaceStatus(newStatus: FirCallableDeclarationStatus) {
         shouldNotBeCalled(::replaceStatus, ::status)
     }
 }
 
 @FirBuilderDsl
-internal class FirJavaFieldBuilder : FirFieldBuilder() {
-    var isFromSource: Boolean by Delegates.notNull()
+class FirJavaFieldBuilder : FirFieldBuilder() {
+    var javaOrigin: FirDeclarationOrigin.Java by Delegates.notNull()
     var annotationList: FirJavaAnnotationList = FirEmptyJavaAnnotationList
     var lazyInitializer: Lazy<FirExpression?>? = null
     lateinit var lazyHasConstantInitializer: Lazy<Boolean>
+    lateinit var lazyHasInitializer: Lazy<Boolean>
     lateinit var containingClassSymbol: FirClassSymbol<*>
 
     @OptIn(FirImplementationDetail::class)
@@ -211,31 +229,31 @@ internal class FirJavaFieldBuilder : FirFieldBuilder() {
         return FirJavaField(
             source,
             moduleData,
-            origin = javaOrigin(isFromSource),
+            javaOrigin,
             symbol,
             name,
             returnTypeRef,
-            status as FirResolvedDeclarationStatusImpl,
+            status as FirResolvedCallableDeclarationStatusImpl,
             isVar,
             annotationList,
             lazyInitializer ?: lazyOf(initializer),
             lazyHasConstantInitializer,
+            lazyHasInitializer,
             dispatchReceiverType,
             attributes,
             containingClassSymbol,
         )
     }
 
-    @Deprecated("Modification of 'origin' has no impact for FirJavaFieldBuilder", level = DeprecationLevel.HIDDEN)
     override var origin: FirDeclarationOrigin
-        get() = throw IllegalStateException()
-        set(@Suppress("UNUSED_PARAMETER") value) {
-            throw IllegalStateException()
+        get() = javaOrigin
+        set(value) {
+            javaOrigin = value as FirDeclarationOrigin.Java
         }
 }
 
 @OptIn(ExperimentalContracts::class)
-internal inline fun buildJavaField(init: FirJavaFieldBuilder.() -> Unit): FirJavaField {
+inline fun buildJavaField(init: FirJavaFieldBuilder.() -> Unit): FirJavaField {
     contract {
         callsInPlace(init, InvocationKind.EXACTLY_ONCE)
     }

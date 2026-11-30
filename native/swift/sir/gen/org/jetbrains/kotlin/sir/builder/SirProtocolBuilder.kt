@@ -19,12 +19,12 @@ class SirProtocolBuilder {
     var origin: SirOrigin = SirOrigin.Unknown
     var visibility: SirVisibility = SirVisibility.PUBLIC
     var documentation: String? = null
-    val attributes: MutableList<SirAttribute> = mutableListOf()
+    val attributes: MutableList<SirAttribute> = []
     lateinit var name: String
-    val declarations: MutableList<SirDeclaration> = mutableListOf()
+    val declarations: MutableList<SirDeclaration> = []
     var superClass: SirNominalType? = null
-    val protocols: MutableList<SirProtocol> = mutableListOf()
-    val bridges: MutableList<SirBridge> = mutableListOf()
+    val protocols: MutableList<SirProtocol> = []
+    val bridges: MutableList<SirBridge> = []
 
     fun build(): SirProtocol {
         return SirProtocolImpl(
@@ -48,22 +48,4 @@ inline fun buildProtocol(init: SirProtocolBuilder.() -> Unit): SirProtocol {
         callsInPlace(init, InvocationKind.EXACTLY_ONCE)
     }
     return SirProtocolBuilder().apply(init).build()
-}
-
-@OptIn(ExperimentalContracts::class)
-inline fun buildProtocolCopy(original: SirProtocol, init: SirProtocolBuilder.() -> Unit): SirProtocol {
-    contract {
-        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
-    }
-    val copyBuilder = SirProtocolBuilder()
-    copyBuilder.origin = original.origin
-    copyBuilder.visibility = original.visibility
-    copyBuilder.documentation = original.documentation
-    copyBuilder.attributes.addAll(original.attributes)
-    copyBuilder.name = original.name
-    copyBuilder.declarations.addAll(original.declarations)
-    copyBuilder.superClass = original.superClass
-    copyBuilder.protocols.addAll(original.protocols)
-    copyBuilder.bridges.addAll(original.bridges)
-    return copyBuilder.apply(init).build()
 }

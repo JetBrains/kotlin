@@ -1,6 +1,6 @@
 <caret_1>:
-  KtNameReferenceExpression(309,312): 'foo'
-    KaSuccessCallInfo:
+  KtNameReferenceExpression(273,276): 'foo'
+    KaSimpleCallResolutionSuccess:
       call = KaSimpleVariableAccessCall:
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
@@ -20,8 +20,8 @@
         typeArgumentsMapping = {}
 
 <caret_2>:
-  KtNameReferenceExpression(330,333): 'foo'
-    KaSuccessCallInfo:
+  KtNameReferenceExpression(294,297): 'foo'
+    KaSimpleCallResolutionSuccess:
       call = KaSimpleVariableAccessCall:
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
@@ -42,8 +42,8 @@
         typeArgumentsMapping = {}
 
 <caret_3>:
-  KtNameReferenceExpression(442,445): 'foo'
-    KaSuccessCallInfo:
+  KtNameReferenceExpression(406,409): 'foo'
+    KaSimpleCallResolutionSuccess:
       call = KaSimpleVariableAccessCall:
         contextArguments = []
         dispatchReceiver = KaSmartCastedReceiverValue:

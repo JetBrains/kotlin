@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// LANGUAGE: +ExpectedTypeFromCast
+// RUN_PIPELINE_TILL: CODEGEN
 
 package pp
 

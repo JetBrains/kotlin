@@ -21,14 +21,11 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.buildAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
 import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameter
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.buildResolvedArgumentList
-import org.jetbrains.kotlin.fir.expressions.builder.buildAnonymousFunctionExpression
-import org.jetbrains.kotlin.fir.expressions.builder.buildBlock
-import org.jetbrains.kotlin.fir.expressions.builder.buildFunctionCall
-import org.jetbrains.kotlin.fir.expressions.builder.buildPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.builder.buildReturnExpression
+import org.jetbrains.kotlin.fir.expressions.builder.*
 import org.jetbrains.kotlin.fir.extensions.FirExtensionApiInternals
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.extensions.FirFunctionCallRefinementExtension
@@ -44,9 +41,9 @@ import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildTypeProjectionWithVariance
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitAnyTypeRef
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
@@ -61,9 +58,9 @@ class DataFrameLikeCallsRefinementExtension(session: FirSession) : FirFunctionCa
     companion object {
         val REFINE = ClassId(FqName.ROOT, Name.identifier("Refine"))
         val DATAFRAME = ClassId(FqName.ROOT, Name.identifier("DataFrame"))
-
-        data object KEY : GeneratedDeclarationKey()
     }
+
+    data object DataFrameLikeCallsRefinementExtensionGeneratorKey : GeneratedDeclarationKey()
 
     override fun intercept(callInfo: CallInfo, symbol: FirNamedFunctionSymbol): CallReturnType? {
         if (!symbol.hasAnnotation(REFINE, session)) return null
@@ -74,8 +71,8 @@ class DataFrameLikeCallsRefinementExtension(session: FirSession) : FirFunctionCa
         val schemaClass = buildRegularClass {
             resolvePhase = FirResolvePhase.BODY_RESOLVE
             moduleData = session.moduleData
-            origin = FirDeclarationOrigin.Plugin(KEY)
-            status = FirResolvedDeclarationStatusImpl(Visibilities.Local, Modality.ABSTRACT, EffectiveVisibility.Local)
+            origin = FirDeclarationOrigin.Plugin(DataFrameLikeCallsRefinementExtensionGeneratorKey)
+            status = FirResolvedClassLikeDeclarationStatusImpl(Visibilities.Local, ABSTRACT, Local)
             deprecationsProvider = EmptyDeprecationsProvider
             classKind = ClassKind.CLASS
             scopeProvider = FirKotlinScopeProvider()
@@ -90,8 +87,8 @@ class DataFrameLikeCallsRefinementExtension(session: FirSession) : FirFunctionCa
         val refinedTypeDeclaration = buildRegularClass {
             resolvePhase = FirResolvePhase.BODY_RESOLVE
             moduleData = session.moduleData
-            origin = FirDeclarationOrigin.Plugin(KEY)
-            status = FirResolvedDeclarationStatusImpl(Visibilities.Local, Modality.ABSTRACT, EffectiveVisibility.Local)
+            origin = FirDeclarationOrigin.Plugin(DataFrameLikeCallsRefinementExtensionGeneratorKey)
+            status = FirResolvedClassLikeDeclarationStatusImpl(Visibilities.Local, Modality.ABSTRACT, EffectiveVisibility.Local)
             deprecationsProvider = EmptyDeprecationsProvider
             classKind = ClassKind.CLASS
             scopeProvider = FirKotlinScopeProvider()
@@ -165,8 +162,8 @@ class DataFrameLikeCallsRefinementExtension(session: FirSession) : FirFunctionCa
         val scopeClass = buildRegularClass {
             resolvePhase = FirResolvePhase.BODY_RESOLVE
             moduleData = session.moduleData
-            origin = FirDeclarationOrigin.Plugin(KEY)
-            status = FirResolvedDeclarationStatusImpl(Visibilities.Local, Modality.ABSTRACT, EffectiveVisibility.Local)
+            origin = FirDeclarationOrigin.Plugin(DataFrameLikeCallsRefinementExtensionGeneratorKey)
+            status = FirResolvedClassLikeDeclarationStatusImpl(Visibilities.Local, ABSTRACT, Local)
             deprecationsProvider = EmptyDeprecationsProvider
             classKind = ClassKind.CLASS
             scopeProvider = FirKotlinScopeProvider()
@@ -186,8 +183,8 @@ class DataFrameLikeCallsRefinementExtension(session: FirSession) : FirFunctionCa
             anonymousFunction = buildAnonymousFunction {
                 resolvePhase = FirResolvePhase.BODY_RESOLVE
                 moduleData = session.moduleData
-                origin = FirDeclarationOrigin.Plugin(KEY)
-                status = FirResolvedDeclarationStatusImpl(Visibilities.Local, Modality.FINAL, EffectiveVisibility.Local)
+                origin = FirDeclarationOrigin.Plugin(DataFrameLikeCallsRefinementExtensionGeneratorKey)
+                status = FirResolvedCallableDeclarationStatusImpl(Visibilities.Local, Modality.FINAL, EffectiveVisibility.Local)
                 deprecationsProvider = EmptyDeprecationsProvider
                 returnTypeRef = buildResolvedTypeRef {
                     coneType = returnType
@@ -196,7 +193,7 @@ class DataFrameLikeCallsRefinementExtension(session: FirSession) : FirFunctionCa
                 val parameterSymbol = FirValueParameterSymbol()
                 valueParameters += buildValueParameter {
                     moduleData = session.moduleData
-                    origin = FirDeclarationOrigin.Plugin(KEY)
+                    origin = FirDeclarationOrigin.Plugin(DataFrameLikeCallsRefinementExtensionGeneratorKey)
                     returnTypeRef = buildResolvedTypeRef {
                         coneType = receiverType
                     }

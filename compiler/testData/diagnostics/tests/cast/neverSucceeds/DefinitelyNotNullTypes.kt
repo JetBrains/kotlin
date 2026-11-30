@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 
 fun <T, K> test(x: T & Any) {
     x <!USELESS_CAST!>as (T & Any)<!>

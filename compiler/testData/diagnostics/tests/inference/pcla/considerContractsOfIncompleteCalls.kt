@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -20,7 +20,7 @@ fun bar(x: Int) {}
 fun foo(x: Int?) {
     generate {
         ensureNotNull(x) { "" }
-        bar(<!DEBUG_INFO_SMARTCAST!>x<!>)
+        bar(x)
     }
 }
 

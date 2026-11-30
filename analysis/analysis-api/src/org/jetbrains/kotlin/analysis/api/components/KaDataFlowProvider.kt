@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.components
 
 import org.jetbrains.kotlin.analysis.api.*
@@ -12,12 +14,20 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtReturnExpression
 
+@Deprecated(
+    message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
+    level = DeprecationLevel.WARNING,
+)
 @KaSessionComponentImplementationDetail
 @SubclassOptInRequired(KaSessionComponentImplementationDetail::class)
-public interface KaDataFlowProvider : KaSessionComponent {
+public interface KaDataFlowProvider : KaLifetimeOwner {
     /**
      * [Smart cast information][KaSmartCastInfo] for the given [KtExpression], or `null` if smart casts are not applied to it.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.smartCastInfo' from the context-parameter API instead.",
+        level = DeprecationLevel.WARNING,
+    )
     public val KtExpression.smartCastInfo: KaSmartCastInfo?
 
     /**
@@ -35,40 +45,75 @@ public interface KaDataFlowProvider : KaSessionComponent {
      * }
      * ```
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.implicitReceiverSmartCasts' from the context-parameter API instead.",
+        level = DeprecationLevel.WARNING,
+    )
     @KaNonPublicApi
     public val KtExpression.implicitReceiverSmartCasts: Collection<KaImplicitReceiverSmartCast>
 
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.computeExitPointSnapshot' from the context-parameter API instead.",
+        level = DeprecationLevel.WARNING,
+    )
     @KaNonPublicApi
-    @KaK1Unsupported
     public fun computeExitPointSnapshot(statements: List<KtExpression>): KaDataFlowExitPointSnapshot
 }
 
 /**
+ * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.dataflow.KaSmartCastInfo] instead.**
+ *
  * Represents smart cast information for an expression.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaSmartCastInfo' instead.",
+    replaceWith = ReplaceWith(
+        expression = "KaSmartCastInfo",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.dataflow.KaSmartCastInfo",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@KaObsoleteComponentApi
 @SubclassOptInRequired(KaImplementationDetail::class)
-public interface KaSmartCastInfo : KaLifetimeOwner {
+public interface KaSmartCastInfo : org.jetbrains.kotlin.analysis.api.dataflow.KaSmartCastInfo {
+
     /**
      * Whether the smart cast is [stable](https://kotlinlang.org/spec/type-inference.html#smart-cast-sink-stability).
      */
-    public val isStable: Boolean
+    public override val isStable: Boolean
 
     /**
      * The original type of the expression before the smart cast was applied.
      */
     @KaExperimentalApi
-    public val originalType: KaType
+    public override val originalType: KaType
 
     /**
      * The type with the smart cast applied.
      */
-    public val smartCastType: KaType
+    public override val smartCastType: KaType
 }
 
 /**
+ * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCast] instead.**
+ *
  * Represents type information about an implicit receiver which has been smart-cast to a more specific type. An implicit smart cast is
  * applied to an implicit receiver, such as `substring()` called on an implicit `this` given an earlier smart cast `this is String`.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCast' instead.",
+    replaceWith = ReplaceWith(
+        expression = "KaImplicitReceiverSmartCast",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCast",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@KaObsoleteComponentApi
+@KaNonPublicApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaImplicitReceiverSmartCast : KaLifetimeOwner {
     /**
@@ -83,8 +128,22 @@ public interface KaImplicitReceiverSmartCast : KaLifetimeOwner {
 }
 
 /**
+ * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCastKind] instead.**
+ *
  * Represents the kind of implicit receiver affected by the smart cast.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCastKind' instead.",
+    replaceWith = ReplaceWith(
+        expression = "KaImplicitReceiverSmartCastKind",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.dataflow.KaImplicitReceiverSmartCastKind",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@KaObsoleteComponentApi
+@KaNonPublicApi
 public enum class KaImplicitReceiverSmartCastKind {
     /**
      * The cast is applied to the receiver of a member call.
@@ -97,6 +156,20 @@ public enum class KaImplicitReceiverSmartCastKind {
     EXTENSION,
 }
 
+/**
+ * **The type has been moved to a new package. Use [org.jetbrains.kotlin.analysis.api.dataflow.KaDataFlowExitPointSnapshot] instead.**
+ */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.dataflow.KaDataFlowExitPointSnapshot' instead.",
+    replaceWith = ReplaceWith(
+        expression = "KaDataFlowExitPointSnapshot",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.dataflow.KaDataFlowExitPointSnapshot",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@KaObsoleteComponentApi
 @KaNonPublicApi
 public class KaDataFlowExitPointSnapshot(
     /**
@@ -108,13 +181,13 @@ public class KaDataFlowExitPointSnapshot(
     /**
      * A list of expressions that return a value.
      *
-     * Returned expressions are not necessarily [KtReturnExpression]s.
+     * The expressions are not necessarily [KtReturnExpression]s.
      * For instance, implicit return from a lambda can be an arbitrary expression.
      */
     public val valuedReturnExpressions: List<KtExpression>,
 
     /**
-     * A common supertype of values returned in [valuedReturnExpressions].
+     * A common supertype of values in [valuedReturnExpressions].
      */
     public val returnValueType: KaType?,
 
@@ -150,7 +223,7 @@ public class KaDataFlowExitPointSnapshot(
     /**
      * local variable reassignments found in given statements.
      */
-    public val variableReassignments: List<VariableReassignment>
+    public val variableReassignments: List<VariableReassignment>,
 ) {
     /**
      * Represents a default expression (generally, a last given statement if it has a meaningful result type).
@@ -162,7 +235,7 @@ public class KaDataFlowExitPointSnapshot(
         public val expression: KtExpression,
 
         /** The default expression type. */
-        public val type: KaType
+        public val type: KaType,
     )
 
     /**
@@ -177,50 +250,22 @@ public class KaDataFlowExitPointSnapshot(
         public val variable: KaVariableSymbol,
 
         /** `true` if the variable is both read and set (as in `x += y` or `x++`). */
-        public val isAugmented: Boolean
+        public val isAugmented: Boolean,
     )
 }
 
 /**
  * [Smart cast information][KaSmartCastInfo] for the given [KtExpression], or `null` if smart casts are not applied to it.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.dataflow' endpoint instead.",
+    replaceWith = ReplaceWith(
+        "this.smartCastInfo",
+        "org.jetbrains.kotlin.analysis.api.dataflow.smartCastInfo",
+    ),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KtExpression.smartCastInfo: KaSmartCastInfo?
     get() = with(session) { smartCastInfo }
-
-/**
- * The list of [implicit receiver smart casts][KaImplicitReceiverSmartCast] which have refined the expression's implicit receivers to a
- * more specific type. These smart casts are required for the expression to be evaluated. The list does not include smart casts for
- * explicit receivers.
- *
- * #### Example
- *
- * ```kotlin
- * if (this is String) {
- *   this.substring()   // 'this' receiver is explicit, so there is no implicit smart cast here.
- *
- *   smartcast()        // 'this' receiver is implicit, therefore there is an implicit smart cast involved.
- * }
- * ```
- */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaNonPublicApi
-@KaContextParameterApi
-context(session: KaSession)
-public val KtExpression.implicitReceiverSmartCasts: Collection<KaImplicitReceiverSmartCast>
-    get() = with(session) { implicitReceiverSmartCasts }
-
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaNonPublicApi
-@KaK1Unsupported
-@KaContextParameterApi
-context(session: KaSession)
-public fun computeExitPointSnapshot(statements: List<KtExpression>): KaDataFlowExitPointSnapshot {
-    return with(session) {
-        computeExitPointSnapshot(
-            statements = statements,
-        )
-    }
-}

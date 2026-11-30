@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.builder.toMutableOrEmpty
 import org.jetbrains.kotlin.fir.diagnostics.ConeDiagnostic
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirWhenSubjectExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirWhenSubjectExpressionImpl
 import org.jetbrains.kotlin.fir.references.FirNamedReference
@@ -27,9 +28,10 @@ import org.jetbrains.kotlin.fir.types.FirTypeProjection
 @FirBuilderDsl
 class FirWhenSubjectExpressionBuilder : FirQualifiedAccessExpressionBuilder, FirAnnotationContainerBuilder, FirExpressionBuilder {
     override var coneTypeOrNull: ConeKotlinType? = null
-    override val annotations: MutableList<FirAnnotation> = mutableListOf()
+    override val annotations: MutableList<FirAnnotation> = []
     override var source: KtSourceElement? = null
-    override val nonFatalDiagnostics: MutableList<ConeDiagnostic> = mutableListOf()
+    override val nonFatalDiagnostics: MutableList<ConeDiagnostic> = []
+    var contextSensitiveAlternative: FirPropertyAccessExpression? = null
     lateinit var calleeReference: FirNamedReference
 
     override fun build(): FirWhenSubjectExpression {
@@ -38,16 +40,17 @@ class FirWhenSubjectExpressionBuilder : FirQualifiedAccessExpressionBuilder, Fir
             annotations.toMutableOrEmpty(),
             source,
             nonFatalDiagnostics.toMutableOrEmpty(),
+            contextSensitiveAlternative,
             calleeReference,
         )
     }
 
 
     @Deprecated("Modification of 'contextArguments' has no impact for FirWhenSubjectExpressionBuilder", level = DeprecationLevel.HIDDEN)
-    override val contextArguments: MutableList<FirExpression> = mutableListOf()
+    override val contextArguments: MutableList<FirExpression> = []
 
     @Deprecated("Modification of 'typeArguments' has no impact for FirWhenSubjectExpressionBuilder", level = DeprecationLevel.HIDDEN)
-    override val typeArguments: MutableList<FirTypeProjection> = mutableListOf()
+    override val typeArguments: MutableList<FirTypeProjection> = []
 
     @Deprecated("Modification of 'explicitReceiver' has no impact for FirWhenSubjectExpressionBuilder", level = DeprecationLevel.HIDDEN)
     override var explicitReceiver: FirExpression?

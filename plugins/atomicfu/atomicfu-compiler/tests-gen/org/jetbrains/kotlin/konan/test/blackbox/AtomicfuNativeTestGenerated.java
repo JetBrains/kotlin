@@ -22,9 +22,13 @@ import java.util.regex.Pattern;
 @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box")
 @TestDataPath("$PROJECT_ROOT")
 @Tag("atomicfu-native")
-@EnforcedHostTarget()
-@UseExtTestCaseGroupProvider()
+@EnforcedHostTarget
+@UseExtTestCaseGroupProvider
 public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
+  private void run(String fileName) {
+    runTest("plugins/atomicfu/atomicfu-compiler/testData/box/" + fileName);
+  }
+
   @Test
   public void testAllFilesPresentInBox() {
     KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box"), Pattern.compile("^(.+)\\.kt$"), null, true);
@@ -34,9 +38,13 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
   @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions")
   @TestDataPath("$PROJECT_ROOT")
   @Tag("atomicfu-native")
-  @EnforcedHostTarget()
-  @UseExtTestCaseGroupProvider()
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
   public class Atomic_extensions {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/" + fileName);
+    }
+
     @Test
     public void testAllFilesPresentInAtomic_extensions() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions"), Pattern.compile("^(.+)\\.kt$"), null, true);
@@ -45,61 +53,73 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
     @Test
     @TestMetadata("ArrayInlineExtensionTest.kt")
     public void testArrayInlineExtensionTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/ArrayInlineExtensionTest.kt");
+      run("ArrayInlineExtensionTest.kt");
     }
 
     @Test
     @TestMetadata("ArrayLoopTest.kt")
     public void testArrayLoopTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/ArrayLoopTest.kt");
+      run("ArrayLoopTest.kt");
     }
 
     @Test
     @TestMetadata("ComplexLoopTest.kt")
     public void testComplexLoopTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/ComplexLoopTest.kt");
+      run("ComplexLoopTest.kt");
     }
 
     @Test
     @TestMetadata("ExtensionLoopTest.kt")
     public void testExtensionLoopTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/ExtensionLoopTest.kt");
+      run("ExtensionLoopTest.kt");
     }
 
     @Test
     @TestMetadata("ExtensionsTest.kt")
     public void testExtensionsTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/ExtensionsTest.kt");
+      run("ExtensionsTest.kt");
+    }
+
+    @Test
+    @TestMetadata("InlineExtensionProperties.kt")
+    public void testInlineExtensionProperties() {
+      run("InlineExtensionProperties.kt");
     }
 
     @Test
     @TestMetadata("InlineExtensionWithTypeParameterTest.kt")
     public void testInlineExtensionWithTypeParameterTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/InlineExtensionWithTypeParameterTest.kt");
+      run("InlineExtensionWithTypeParameterTest.kt");
+    }
+
+    @Test
+    @TestMetadata("KT67332.kt")
+    public void testKT67332() {
+      run("KT67332.kt");
     }
 
     @Test
     @TestMetadata("LambdaTest.kt")
     public void testLambdaTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/LambdaTest.kt");
+      run("LambdaTest.kt");
     }
 
     @Test
     @TestMetadata("LockFreeIntBitsTest.kt")
     public void testLockFreeIntBitsTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/LockFreeIntBitsTest.kt");
+      run("LockFreeIntBitsTest.kt");
     }
 
     @Test
     @TestMetadata("LockTest.kt")
     public void testLockTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/LockTest.kt");
+      run("LockTest.kt");
     }
 
     @Test
     @TestMetadata("ParameterizedInlineFunExtensionTest.kt")
     public void testParameterizedInlineFunExtensionTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomic_extensions/ParameterizedInlineFunExtensionTest.kt");
+      run("ParameterizedInlineFunExtensionTest.kt");
     }
   }
 
@@ -107,9 +127,13 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
   @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic")
   @TestDataPath("$PROJECT_ROOT")
   @Tag("atomicfu-native")
-  @EnforcedHostTarget()
-  @UseExtTestCaseGroupProvider()
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
   public class Atomics_basic {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/" + fileName);
+    }
+
     @Test
     public void testAllFilesPresentInAtomics_basic() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic"), Pattern.compile("^(.+)\\.kt$"), null, true);
@@ -118,97 +142,168 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
     @Test
     @TestMetadata("ArithmeticTest.kt")
     public void testArithmeticTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/ArithmeticTest.kt");
+      run("ArithmeticTest.kt");
     }
 
     @Test
     @TestMetadata("AtomicArrayTest.kt")
     public void testAtomicArrayTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/AtomicArrayTest.kt");
+      run("AtomicArrayTest.kt");
     }
 
     @Test
     @TestMetadata("IndexArrayElementGetterTest.kt")
     public void testIndexArrayElementGetterTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/IndexArrayElementGetterTest.kt");
+      run("IndexArrayElementGetterTest.kt");
     }
 
     @Test
     @TestMetadata("InitializationOrderTest.kt")
     public void testInitializationOrderTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/InitializationOrderTest.kt");
+      run("InitializationOrderTest.kt");
     }
 
     @Test
     @TestMetadata("inliningAndSMAP.kt")
     public void testInliningAndSMAP() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/inliningAndSMAP.kt");
+      run("inliningAndSMAP.kt");
     }
 
     @Test
     @TestMetadata("KT83367.kt")
     public void testKT83367() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/KT83367.kt");
+      run("KT83367.kt");
     }
 
     @Test
     @TestMetadata("LateinitPropertiesTest.kt")
     public void testLateinitPropertiesTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/LateinitPropertiesTest.kt");
+      run("LateinitPropertiesTest.kt");
     }
 
     @Test
     @TestMetadata("LockFreeLongCounterTest.kt")
     public void testLockFreeLongCounterTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/LockFreeLongCounterTest.kt");
+      run("LockFreeLongCounterTest.kt");
     }
 
     @Test
     @TestMetadata("LockFreeQueueTest.kt")
     public void testLockFreeQueueTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/LockFreeQueueTest.kt");
+      run("LockFreeQueueTest.kt");
     }
 
     @Test
     @TestMetadata("LockFreeStackTest.kt")
     public void testLockFreeStackTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/LockFreeStackTest.kt");
+      run("LockFreeStackTest.kt");
     }
 
     @Test
     @TestMetadata("LongConcatenationTest.kt")
     public void testLongConcatenationTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/LongConcatenationTest.kt");
+      run("LongConcatenationTest.kt");
     }
 
     @Test
     @TestMetadata("LoopTest.kt")
     public void testLoopTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/LoopTest.kt");
+      run("LoopTest.kt");
     }
 
     @Test
     @TestMetadata("MultiInitTest.kt")
     public void testMultiInitTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/MultiInitTest.kt");
+      run("MultiInitTest.kt");
+    }
+
+    @Test
+    @TestMetadata("PlusMinus.kt")
+    public void testPlusMinus() {
+      run("PlusMinus.kt");
     }
 
     @Test
     @TestMetadata("ScopeTest.kt")
     public void testScopeTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/ScopeTest.kt");
+      run("ScopeTest.kt");
     }
 
     @Test
     @TestMetadata("SimpleLockTest.kt")
     public void testSimpleLockTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/SimpleLockTest.kt");
+      run("SimpleLockTest.kt");
     }
 
     @Test
     @TestMetadata("UncheckedCastTest.kt")
     public void testUncheckedCastTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/atomics_basic/UncheckedCastTest.kt");
+      run("UncheckedCastTest.kt");
+    }
+
+    @Test
+    @TestMetadata("UsageInExtensions.kt")
+    public void testUsageInExtensions() {
+      run("UsageInExtensions.kt");
+    }
+  }
+
+  @Nested
+  @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/companion_blocks")
+  @TestDataPath("$PROJECT_ROOT")
+  @Tag("atomicfu-native")
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
+  public class Companion_blocks {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/companion_blocks/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInCompanion_blocks() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/companion_blocks"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("ComanionTraces.kt")
+    public void testComanionTraces() {
+      run("ComanionTraces.kt");
+    }
+
+    @Test
+    @TestMetadata("CompanionBlockProperties.kt")
+    public void testCompanionBlockProperties() {
+      run("CompanionBlockProperties.kt");
+    }
+
+    @Test
+    @TestMetadata("CompanionExtensionProperties.kt")
+    public void testCompanionExtensionProperties() {
+      run("CompanionExtensionProperties.kt");
+    }
+
+    @Test
+    @TestMetadata("CompanionFunctions.kt")
+    public void testCompanionFunctions() {
+      run("CompanionFunctions.kt");
+    }
+
+    @Test
+    @TestMetadata("CompanionLoopingFunctions.kt")
+    public void testCompanionLoopingFunctions() {
+      run("CompanionLoopingFunctions.kt");
+    }
+
+    @Test
+    @TestMetadata("DelegatedCompanionProperties.kt")
+    public void testDelegatedCompanionProperties() {
+      run("DelegatedCompanionProperties.kt");
+    }
+
+    @Test
+    @TestMetadata("InlineExtensionProperties.kt")
+    public void testInlineExtensionProperties() {
+      run("InlineExtensionProperties.kt");
     }
   }
 
@@ -216,9 +311,13 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
   @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/context_parameters")
   @TestDataPath("$PROJECT_ROOT")
   @Tag("atomicfu-native")
-  @EnforcedHostTarget()
-  @UseExtTestCaseGroupProvider()
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
   public class Context_parameters {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/context_parameters/" + fileName);
+    }
+
     @Test
     public void testAllFilesPresentInContext_parameters() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/context_parameters"), Pattern.compile("^(.+)\\.kt$"), null, true);
@@ -227,7 +326,7 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
     @Test
     @TestMetadata("ContextReceiverParametersTest.kt")
     public void testContextReceiverParametersTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/context_parameters/ContextReceiverParametersTest.kt");
+      run("ContextReceiverParametersTest.kt");
     }
   }
 
@@ -235,18 +334,34 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
   @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/delegated")
   @TestDataPath("$PROJECT_ROOT")
   @Tag("atomicfu-native")
-  @EnforcedHostTarget()
-  @UseExtTestCaseGroupProvider()
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
   public class Delegated {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/delegated/" + fileName);
+    }
+
     @Test
     public void testAllFilesPresentInDelegated() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/delegated"), Pattern.compile("^(.+)\\.kt$"), null, true);
     }
 
     @Test
+    @TestMetadata("DelegatedPropertiesAdvancedTest.kt")
+    public void testDelegatedPropertiesAdvancedTest() {
+      run("DelegatedPropertiesAdvancedTest.kt");
+    }
+
+    @Test
     @TestMetadata("DelegatedPropertiesTest.kt")
     public void testDelegatedPropertiesTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/delegated/DelegatedPropertiesTest.kt");
+      run("DelegatedPropertiesTest.kt");
+    }
+
+    @Test
+    @TestMetadata("InitializationOrderTest.kt")
+    public void testInitializationOrderTest() {
+      run("InitializationOrderTest.kt");
     }
   }
 
@@ -254,9 +369,13 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
   @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/locks")
   @TestDataPath("$PROJECT_ROOT")
   @Tag("atomicfu-native")
-  @EnforcedHostTarget()
-  @UseExtTestCaseGroupProvider()
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
   public class Locks {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/locks/" + fileName);
+    }
+
     @Test
     public void testAllFilesPresentInLocks() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/locks"), Pattern.compile("^(.+)\\.kt$"), null, true);
@@ -265,13 +384,13 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
     @Test
     @TestMetadata("ReentrantLockTest.kt")
     public void testReentrantLockTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/locks/ReentrantLockTest.kt");
+      run("ReentrantLockTest.kt");
     }
 
     @Test
     @TestMetadata("SynchronizedObjectTest.kt")
     public void testSynchronizedObjectTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/locks/SynchronizedObjectTest.kt");
+      run("SynchronizedObjectTest.kt");
     }
   }
 
@@ -279,9 +398,13 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
   @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/top-level")
   @TestDataPath("$PROJECT_ROOT")
   @Tag("atomicfu-native")
-  @EnforcedHostTarget()
-  @UseExtTestCaseGroupProvider()
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
   public class Top_level {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/top-level/" + fileName);
+    }
+
     @Test
     public void testAllFilesPresentInTop_level() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/top-level"), Pattern.compile("^(.+)\\.kt$"), null, true);
@@ -290,13 +413,19 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
     @Test
     @TestMetadata("FieldInObjectTest.kt")
     public void testFieldInObjectTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/top-level/FieldInObjectTest.kt");
+      run("FieldInObjectTest.kt");
+    }
+
+    @Test
+    @TestMetadata("InvokeLoopFromInlineFun.kt")
+    public void testInvokeLoopFromInlineFun() {
+      run("InvokeLoopFromInlineFun.kt");
     }
 
     @Test
     @TestMetadata("TopLevelTest.kt")
     public void testTopLevelTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/top-level/TopLevelTest.kt");
+      run("TopLevelTest.kt");
     }
   }
 
@@ -304,9 +433,13 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
   @TestMetadata("plugins/atomicfu/atomicfu-compiler/testData/box/trace")
   @TestDataPath("$PROJECT_ROOT")
   @Tag("atomicfu-native")
-  @EnforcedHostTarget()
-  @UseExtTestCaseGroupProvider()
+  @EnforcedHostTarget
+  @UseExtTestCaseGroupProvider
   public class Trace {
+    private void run(String fileName) {
+      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/trace/" + fileName);
+    }
+
     @Test
     public void testAllFilesPresentInTrace() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/atomicfu/atomicfu-compiler/testData/box/trace"), Pattern.compile("^(.+)\\.kt$"), null, true);
@@ -315,7 +448,7 @@ public class AtomicfuNativeTestGenerated extends AbstractNativeCodegenBoxTest {
     @Test
     @TestMetadata("TraceTest.kt")
     public void testTraceTest() {
-      runTest("plugins/atomicfu/atomicfu-compiler/testData/box/trace/TraceTest.kt");
+      run("TraceTest.kt");
     }
   }
 }

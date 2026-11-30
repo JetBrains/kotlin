@@ -1,10 +1,10 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER
 
 inline fun <reified T : CharSequence?> foo(y: Any?) {
     if (y is T?) {
         if (y != null) {
-            bar(<!DEBUG_INFO_SMARTCAST!>y<!>)
+            bar(y)
         }
     }
 }

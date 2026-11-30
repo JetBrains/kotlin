@@ -19,28 +19,7 @@ fun box() {
     val z0 = A().z
 }
 
-// EXPECTATIONS ClassicFrontend JVM_IR
-// test.kt:19 box
-// test.kt:2 <init>
-// test.kt:5 <init>
-// test.kt:10 <init>
-// test.kt:11 <init>
-// test.kt:10 <init>
-// test.kt:5 <init>
-// test.kt:2 <init>
-// test.kt:19 box
-// test.kt:4 getZ
-// test.kt:1 getZ
-// test.kt:4 getZ
-// test.kt:5 getZ
-// test.kt:14 getValue
-// test.kt:6 invoke
-// test.kt:14 getValue
-// test.kt:5 getZ
-// test.kt:19 box
-// test.kt:20 box
-
-// EXPECTATIONS FIR JVM_IR
+// EXPECTATIONS JVM
 // test.kt:19 box
 // test.kt:2 <init>
 // test.kt:5 <init>
@@ -85,24 +64,22 @@ fun box() {
 // test.kt:19 box
 // test.kt:20 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:19 box
-// test.kt:5 <init>
 // test.kt:5 <init>
 // test.kt:11 <init>
+// EXPECTATIONS JS_IR
 // test.kt:10 <init>
 // test.kt:2 <init>
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:19 box
-// test.kt:5 <get-z>
-// test.kt:5 <get-z>
-// test.kt:5 <get-z>
 // test.kt:14 getValue
 // test.kt:6 A$z$delegate$lambda
 // test.kt:20 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:19 $box (13)
-// test.kt:5 $A.<init> (4)
+// test.kt:5 $A.<init> (4, 13, 4)
 // test.kt:11 $Delegate.<init> (4)
 // test.kt:12 $Delegate.<init> (1)
 // test.kt:5 $A.<init> (4)

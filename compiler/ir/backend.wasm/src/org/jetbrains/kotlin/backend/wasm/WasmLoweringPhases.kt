@@ -8,49 +8,20 @@ package org.jetbrains.kotlin.backend.wasm
 import org.jetbrains.kotlin.backend.common.CommonBackendContext
 import org.jetbrains.kotlin.backend.common.LoweringContext
 import org.jetbrains.kotlin.backend.common.ModuleLoweringPass
-import org.jetbrains.kotlin.backend.common.ir.PreSerializationSymbols
 import org.jetbrains.kotlin.backend.common.lower.*
-import org.jetbrains.kotlin.backend.common.lower.coroutines.AddContinuationToNonLocalSuspendFunctionsLowering
 import org.jetbrains.kotlin.backend.common.lower.inline.InlineCallCycleCheckerLowering
 import org.jetbrains.kotlin.backend.common.lower.inline.LocalClassesInInlineLambdasLowering
-import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.*
 import org.jetbrains.kotlin.backend.wasm.lower.*
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
-import org.jetbrains.kotlin.ir.backend.js.JsCommonBackendContext
 import org.jetbrains.kotlin.ir.backend.js.lower.*
-import org.jetbrains.kotlin.ir.backend.js.lower.coroutines.AddContinuationToFunctionCallsLowering
-import org.jetbrains.kotlin.ir.backend.js.lower.coroutines.JsSuspendFunctionsLowering
 import org.jetbrains.kotlin.ir.backend.js.lower.inline.RemoveInlineDeclarationsWithReifiedTypeParametersLowering
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.inline.*
-import org.jetbrains.kotlin.ir.interpreter.IrInterpreterConfiguration
-import org.jetbrains.kotlin.platform.wasm.WasmPlatforms
-
-private fun createValidateIrAfterInliningOnlyPrivateFunctionsPhase(context: LoweringContext): IrValidationAfterInliningOnlyPrivateFunctionsPhase<*> {
-    return IrValidationAfterInliningOnlyPrivateFunctionsPhase(
-        context,
-        checkInlineFunctionCallSites = { inlineFunctionUseSite ->
-            // Call sites of only non-private functions are allowed at this stage.
-            !inlineFunctionUseSite.symbol.isConsideredAsPrivateForInlining()
-        }
-    )
-}
-
-private fun createValidateIrAfterInliningAllFunctionsPhase(context: LoweringContext): IrValidationAfterInliningAllFunctionsOnTheSecondStagePhase<*> {
-    return IrValidationAfterInliningAllFunctionsOnTheSecondStagePhase(
-        context,
-        checkInlineFunctionCallSites = check@{ inlineFunctionUseSite ->
-            // No inline function call sites should remain at this stage.
-            val inlineFunction = inlineFunctionUseSite.symbol.owner
-            // it's fine to have typeOf<T>, it would be ignored by inliner and handled on the second stage of compilation
-            if (PreSerializationSymbols.isTypeOfIntrinsic(inlineFunction.symbol)) return@check true
-            return@check inlineFunction.body == null
-        }
-    )
-}
+import org.jetbrains.kotlin.ir.inline.OuterThisInInlineFunctionsSpecialAccessorLowering
+import org.jetbrains.kotlin.ir.inline.SyntheticAccessorLowering
+import org.jetbrains.kotlin.ir.inline.loweringsOfTheFirstPhase
 
 private fun createKotlinNothingValueExceptionPhase(context: CommonBackendContext): KotlinNothingValueExceptionLowering {
     return KotlinNothingValueExceptionLowering(context)
@@ -71,10 +42,14 @@ private fun createSyntheticAccessorGenerationPhase(context: LoweringContext): Sy
 private fun createUpgradeCallableReferences(context: LoweringContext): UpgradeCallableReferences {
     return UpgradeCallableReferences(
         context,
-        upgradeFunctionReferencesAndLambdas = true,
-        upgradePropertyReferences = true,
-        upgradeLocalDelegatedPropertyReferences = true,
         upgradeSamConversions = false,
+    )
+}
+
+private fun createCaptureRichFunctionReferenceLocals(context: LoweringContext): LocalDeclarationsLowering {
+    return LocalDeclarationsLowering(
+        context,
+        considerRichFunctionReferenceInvokeFunctionsAsLocal = true,
     )
 }
 
@@ -91,17 +66,9 @@ private fun createDefaultParameterCleanerPhase(context: CommonBackendContext): D
     return DefaultParameterCleaner(context)
 }
 
-private fun createAutoboxingTransformerPhase(context: JsCommonBackendContext): AutoboxingTransformer {
-    return AutoboxingTransformer(context)
-}
-
 //@PhasePrerequisites(FunctionInlining::class) // This prerequisite is hard to represent for common lowering
 private fun createConstEvaluationPhase(context: CommonBackendContext): ConstEvaluationLowering {
-    val configuration = IrInterpreterConfiguration(
-        printOnlyExceptionMessage = true,
-        platform = WasmPlatforms.unspecifiedWasmPlatform,
-    )
-    return ConstEvaluationLowering(context, configuration = configuration)
+    return ConstEvaluationLowering(context)
 }
 
 fun wasmLoweringsOfTheFirstPhase(
@@ -112,13 +79,14 @@ fun wasmLoweringsOfTheFirstPhase(
             this += ::createUpgradeCallableReferences
         }
         this += loweringsOfTheFirstPhase(languageVersionSettings)
+        this += ::WasmTailrecCheckerLowering
     }
     return createModulePhases(*phases.toTypedArray())
 }
 
 val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment, IrModuleFragment>> = createModulePhases(
     // BEGIN: Common Native/JS/Wasm prefix.
-    ::KlibIrValidationBeforeLoweringPhase,
+    ::IrValidationBeforeLoweringsKlibSecondStagePhase,
     ::InlineCallCycleCheckerLowering,
     ::createUpgradeCallableReferences,
     ::LateinitLowering,
@@ -130,11 +98,15 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::createSyntheticAccessorGenerationPhase,
     // Note: The validation goes after both `inlineOnlyPrivateFunctionsPhase` and `syntheticAccessorGenerationPhase`
     // just because it goes so in Native.
-    ::createValidateIrAfterInliningOnlyPrivateFunctionsPhase,
+    ::IrValidationAfterInliningPrivateFunctionsKlibPhase,
     ::WasmAllFunctionInlining,
     ::RedundantCastsRemoverLowering,
-    ::createValidateIrAfterInliningAllFunctionsPhase,
+    ::IrValidationAfterInliningAllFunctionsKlibSecondStagePhase,
     // END: Common Native/JS/Wasm prefix.
+
+    ::WasmCoroutinesSymbolsResolver,
+
+    ::WasmSafeCallChainFoldingLowering,
 
     ::createConstEvaluationPhase,
     ::createSpecializeSharedVariableBoxesPhase,
@@ -150,27 +122,26 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::ExpectDeclarationsRemoveLowering,
     ::RangeContainsLowering,
 
-    ::TailrecLowering,
+    ::WasmTailrecLowering,
 
     ::EnumWhenLowering,
     ::EnumClassConstructorLowering,
     ::EnumClassConstructorBodyTransformer,
     ::EnumEntryInstancesLowering,
     ::EnumEntryInstancesBodyLowering,
-    ::EnumClassCreateInitializerLowering,
     ::EnumEntryCreateGetInstancesFunsLowering,
     ::EnumSyntheticFunctionsAndPropertiesLowering,
 
     ::DelegatedPropertyOptimizationLowering,
     ::WasmPropertyReferenceLowering,
-    ::WasmCallableReferenceLowering,
 
     ::JsSingleAbstractMethodLowering,
     ::LocalDelegatedPropertiesLowering,
+    ::createCaptureRichFunctionReferenceLocals,
+    ::WasmCallableReferenceLowering,
     ::createInventNamesForLocalFunctionsPhase,
     ::createLocalDeclarationsLoweringPhase,
     ::LocalDeclarationPopupLowering,
-    ::WasmStaticCallableReferenceLowering,
     ::InnerClassesLowering,
     ::InnerClassesMemberBodyLowering,
     ::InnerClassConstructorCallsLowering,
@@ -179,23 +150,35 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::DelegateToSyntheticPrimaryConstructor,
 
     ::WasmStringSwitchOptimizerLowering,
-
     ::AssociatedObjectsLowering,
 
     ::ComplexExternalDeclarationsToTopLevelFunctionsLowering,
     ::ComplexExternalDeclarationsUsageLowering,
 
+    ::WasmDefaultArgumentStubGenerator,
+    ::WasmDefaultParameterPatchOverridenSymbolsLowering,
+
     ::JsInteropFunctionsLowering,
+
+    ::WasmDefaultParameterInjector,
+    ::createDefaultParameterCleanerPhase,
+
+    ::ObjectDeclarationLowering, // Also depends on `WasmCallableReferenceLowering`, but it is hard to represent in the common phase
+    ::WasmStaticInitializersDeclarationLowering,
+    ::WasmStaticInitializersUsageLowering,
 
     ::EnumUsageLowering,
     ::EnumClassRemoveEntriesLowering,
 
-    ::JsSuspendFunctionsLowering,
+    ::WasmSuspendFunctionsLowering,
     ::WasmInitializersLowering,
     ::WasmInitializersCleanupLowering,
 
-    ::AddContinuationToNonLocalSuspendFunctionsLowering,
+    ::WasmAddContinuationToNonLocalSuspendFunctionsLowering,
     ::WasmAddContinuationToFunctionCallsLowering,
+
+    ::WasmSuspendLambdaMergingLowering,
+    ::WasmAddFunctionSupertypeToSuspendFunctionLowering,
     ::GenerateMainFunctionWrappers,
 
     // We need to generate nothing value exceptions after suspend
@@ -208,8 +191,9 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
 
     ::TryCatchCanonicalization,
 
-    ::ForLoopsLowering,
-    ::PropertyLazyInitLowering,
+    ::WasmForLoopsLowering,
+
+    ::WasmPropertyLazyInitLowering,
     ::RemoveInitializersForLazyProperties,
 
     // This doesn't work with IC as of now for accessors within inline functions because
@@ -218,11 +202,6 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::WasmPropertyAccessorInlineLowering,
 
     ::WasmStringConcatenationLowering,
-
-    ::WasmDefaultArgumentStubGenerator,
-    ::WasmDefaultParameterPatchOverridenSymbolsLowering,
-    ::WasmDefaultParameterInjector,
-    ::createDefaultParameterCleanerPhase,
 
 //            TODO:
 //            multipleCatchesLoweringPhase,
@@ -236,14 +215,13 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::EraseVirtualDispatchReceiverParametersTypes,
     ::WasmBridgesConstruction,
 
-    ::ObjectDeclarationLowering, // Also depends on `WasmStaticCallableReferenceLowering`, but it is hard to represent in the common phase
     ::GenericReturnTypeLowering,
     ::UnitToVoidLowering,
 
     // Replace builtins before autoboxing
     ::BuiltInsLowering,
 
-    ::createAutoboxingTransformerPhase,
+    ::WasmAutoboxingTransformer,
 
     ::ObjectUsageLowering,
     ::WasmPurifyObjectInstanceGettersLowering,
@@ -257,12 +235,16 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::BuiltInsLowering,
 
     ::VirtualDispatchReceiverExtraction,
-    ::InvokeStaticInitializersLowering,
     ::StaticMembersLowering,
 
     // This is applied for non-IC mode, which is a better optimization than inlineUnitInstanceGettersLowering
     ::WasmInlineObjectsWithPureInitializationLowering,
+    ::WasmCleanupPurifiedLeftoverUsagesLowering,
 
     ::WhenBranchOptimiserLowering,
-    ::IrValidationAfterLoweringPhase,
+
+    ::WasmAssociativeReductionLowering,
+    ::WasmTailCallLowering,
+
+    ::IrValidationAfterLoweringsSecondStagePhase,
 )

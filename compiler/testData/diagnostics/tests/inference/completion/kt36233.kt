@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -UNUSED_PARAMETER -USELESS_CAST
 
 class Inv<T>
@@ -10,7 +9,7 @@ fun <R> test(x: Inv<Out<R>>) {}
 
 fun main() {
     test<Int>(foo(null)) // type mismatch
-    test<Number>(foo(1 as Int)) // type mismatch
+    test<Number>(foo(1 <!INTEGER_LITERAL_CAST_INSTEAD_OF_TO_CALL!>as Int<!>)) // type mismatch
 }
 
 /* GENERATED_FIR_TAGS: asExpression, classDeclaration, functionDeclaration, integerLiteral, nullableType, out,

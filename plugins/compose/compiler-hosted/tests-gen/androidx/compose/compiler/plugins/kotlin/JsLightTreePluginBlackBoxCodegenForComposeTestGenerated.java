@@ -18,20 +18,60 @@ import java.util.regex.Pattern;
 @TestMetadata("plugins/compose/compiler-hosted/testData/js")
 @TestDataPath("$PROJECT_ROOT")
 public class JsLightTreePluginBlackBoxCodegenForComposeTestGenerated extends AbstractJsLightTreePluginBlackBoxCodegenForComposeTest {
+  private void run(String fileName) {
+    runTest("plugins/compose/compiler-hosted/testData/js/" + fileName);
+  }
+
   @Test
   public void testAllFilesPresentInJs() {
     KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/compose/compiler-hosted/testData/js"), Pattern.compile("^(.+)\\.kt$"), null, true);
   }
 
   @Test
+  @TestMetadata("composableFunInterfaceOutsideCompositionIsSingleton.kt")
+  public void testComposableFunInterfaceOutsideCompositionIsSingleton() {
+    run("composableFunInterfaceOutsideCompositionIsSingleton.kt");
+  }
+
+  @Test
+  @TestMetadata("composableFunInterfaceRecomposition.kt")
+  public void testComposableFunInterfaceRecomposition() {
+    run("composableFunInterfaceRecomposition.kt");
+  }
+
+  @Test
+  @TestMetadata("testAbstractComposableWithDefaultParamCrossModule.kt")
+  public void testTestAbstractComposableWithDefaultParamCrossModule() {
+    run("testAbstractComposableWithDefaultParamCrossModule.kt");
+  }
+
+  @Test
+  @TestMetadata("testComposableSingletonOuterTypeParameters.kt")
+  public void testTestComposableSingletonOuterTypeParameters() {
+    run("testComposableSingletonOuterTypeParameters.kt");
+  }
+
+  @Test
+  @TestMetadata("testGenericComposableLambdaWithLocalDelegate.kt")
+  public void testTestGenericComposableLambdaWithLocalDelegate() {
+    run("testGenericComposableLambdaWithLocalDelegate.kt");
+  }
+
+  @Test
   @TestMetadata("testOverrideLambda.kt")
   public void testTestOverrideLambda() {
-    runTest("plugins/compose/compiler-hosted/testData/js/testOverrideLambda.kt");
+    run("testOverrideLambda.kt");
+  }
+
+  @Test
+  @TestMetadata("testParamsDirtyFlagsJs.kt")
+  public void testTestParamsDirtyFlagsJs() {
+    run("testParamsDirtyFlagsJs.kt");
   }
 
   @Test
   @TestMetadata("testValueClassJs.kt")
   public void testTestValueClassJs() {
-    runTest("plugins/compose/compiler-hosted/testData/js/testValueClassJs.kt");
+    run("testValueClassJs.kt");
   }
 }

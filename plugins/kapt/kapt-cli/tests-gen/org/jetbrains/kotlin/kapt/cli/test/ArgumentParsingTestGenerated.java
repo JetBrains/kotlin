@@ -18,38 +18,72 @@ import java.util.regex.Pattern;
 @TestMetadata("plugins/kapt/kapt-cli/testData/argumentParsing")
 @TestDataPath("$PROJECT_ROOT")
 public class ArgumentParsingTestGenerated extends AbstractArgumentParsingTest {
+  private void run(String fileName) {
+    runTest("plugins/kapt/kapt-cli/testData/argumentParsing/" + fileName);
+  }
+
   @Test
   public void testAllFilesPresentInArgumentParsing() {
     KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/kapt/kapt-cli/testData/argumentParsing"), Pattern.compile("^(.+)\\.txt$"), null, true);
   }
 
   @Test
+  @TestMetadata("classpathChanges.txt")
+  public void testClasspathChanges() {
+    run("classpathChanges.txt");
+  }
+
+  @Test
+  @TestMetadata("errorComma.txt")
+  public void testErrorComma() {
+    run("errorComma.txt");
+  }
+
+  @Test
+  @TestMetadata("errorCommaPath.txt")
+  public void testErrorCommaPath() {
+    run("errorCommaPath.txt");
+  }
+
+  @Test
   @TestMetadata("errorFlag.txt")
   public void testErrorFlag() {
-    runTest("plugins/kapt/kapt-cli/testData/argumentParsing/errorFlag.txt");
+    run("errorFlag.txt");
   }
 
   @Test
   @TestMetadata("errorKeyValue.txt")
   public void testErrorKeyValue() {
-    runTest("plugins/kapt/kapt-cli/testData/argumentParsing/errorKeyValue.txt");
+    run("errorKeyValue.txt");
   }
 
   @Test
   @TestMetadata("errorValue.txt")
   public void testErrorValue() {
-    runTest("plugins/kapt/kapt-cli/testData/argumentParsing/errorValue.txt");
+    run("errorValue.txt");
   }
 
   @Test
   @TestMetadata("kotlincHelp.txt")
   public void testKotlincHelp() {
-    runTest("plugins/kapt/kapt-cli/testData/argumentParsing/kotlincHelp.txt");
+    run("kotlincHelp.txt");
+  }
+
+  @Test
+  @TestMetadata("oldLanguageVersion.txt")
+  public void testOldLanguageVersion() {
+    run("oldLanguageVersion.txt");
+  }
+
+  @Test
+  @TestMetadata("processorsComma.txt")
+  public void testProcessorsComma() {
+    run("processorsComma.txt");
   }
 
   @Test
   @TestMetadata("simple.txt")
   public void testSimple() {
-    runTest("plugins/kapt/kapt-cli/testData/argumentParsing/simple.txt");
+    run("simple.txt");
   }
 }

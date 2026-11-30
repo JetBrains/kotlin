@@ -7,12 +7,18 @@ bin/kotlinc-js
 bin/kotlinc-js.bat
 bin/kotlinc-jvm
 bin/kotlinc-jvm.bat
+bin/kotlinc-wasm
+bin/kotlinc-wasm.bat
 bin/kotlinc.bat
+bin/kotlinr
+bin/kotlinr.bat
 build.txt
 lib/allopen-compiler-plugin.jar
 lib/annotations-13.0.jar
 lib/assignment-compiler-plugin.jar
+lib/atomicfu-compiler-plugin.jar
 lib/compose-compiler-plugin.jar
+lib/jklib-compiler.jar
 lib/jvm-abi-gen.jar
 lib/kotlin-annotation-processing-cli.jar
 lib/kotlin-annotation-processing-runtime.jar
@@ -43,6 +49,8 @@ lib/kotlin-stdlib-jdk8.jar
 lib/kotlin-stdlib-js-sources.jar
 lib/kotlin-stdlib-js.klib
 lib/kotlin-stdlib-sources.jar
+lib/kotlin-stdlib-wasm-js.klib
+lib/kotlin-stdlib-wasm-wasi.klib
 lib/kotlin-stdlib.jar
 lib/kotlin-test-js-sources.jar
 lib/kotlin-test-js.klib
@@ -99,6 +107,7 @@ license/third_party/maven_LICENSE.txt
 license/third_party/mocha-teamcity-reporter_LICENSE.txt
 license/third_party/okhttp_license.txt
 license/third_party/opentelemetry_license.txt
+license/third_party/playwright_license.txt
 license/third_party/power_assert_license.txt
 license/third_party/protobuf_license.txt
 license/third_party/prototype_license.txt
@@ -108,6 +117,8 @@ license/third_party/sl4f_license.txt
 license/third_party/stax2-api.txt
 license/third_party/sun_license.txt
 license/third_party/teamcity-service-messages_LICENSE.txt
+license/third_party/testdata/chromedevtools_license.txt
+license/third_party/testdata/chromium_license.txt
 license/third_party/testdata/dagger_license.txt
 license/third_party/testdata/eclipse_distribution_license.txt
 license/third_party/testdata/eclipse_license.txt

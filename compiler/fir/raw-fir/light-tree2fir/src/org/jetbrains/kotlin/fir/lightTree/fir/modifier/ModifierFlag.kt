@@ -5,8 +5,8 @@
 
 package org.jetbrains.kotlin.fir.lightTree.fir.modifier
 
-import com.intellij.psi.tree.IElementType
-import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.syntax.SyntaxId
+import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 
 enum class ModifierFlag(val value: Long) {
     NONE(0L),
@@ -45,56 +45,59 @@ enum class ModifierFlag(val value: Long) {
     VARIANCE_OUT(1L shl 32),
     VARIANCE_INVARIANT(1L shl 33),
     REIFICATION_REIFIED(1L shl 34),
-    CLASS_VALUE(1L shl 35);
+    CLASS_VALUE(1L shl 35),
+    CLASS_ERROR(1L shl 36),
+    ;
 
     companion object {
-        val ElementTypeToModifierFlagMap: Map<IElementType, ModifierFlag> = mutableMapOf(
+        val ElementTypeToModifierFlagMap: Map<SyntaxId, ModifierFlag> = hashMapOf(
             // Class
-            KtTokens.ENUM_KEYWORD to CLASS_ENUM,
-            KtTokens.ANNOTATION_KEYWORD to CLASS_ANNOTATION,
-            KtTokens.DATA_KEYWORD to CLASS_DATA,
-            KtTokens.INNER_KEYWORD to CLASS_INNER,
-            KtTokens.COMPANION_KEYWORD to CLASS_COMPANION,
-            KtTokens.FUN_KEYWORD to CLASS_FUN,
+            KotlinSyntaxTokenIds.ENUM_MODIFIER to CLASS_ENUM,
+            KotlinSyntaxTokenIds.ANNOTATION_MODIFIER to CLASS_ANNOTATION,
+            KotlinSyntaxTokenIds.DATA_MODIFIER to CLASS_DATA,
+            KotlinSyntaxTokenIds.INNER_MODIFIER to CLASS_INNER,
+            KotlinSyntaxTokenIds.COMPANION_MODIFIER to CLASS_COMPANION,
+            KotlinSyntaxTokenIds.FUN_MODIFIER to CLASS_FUN,
+            KotlinSyntaxTokenIds.ERROR_MODIFIER to CLASS_ERROR,
 
             // Member
-            KtTokens.OVERRIDE_KEYWORD to MEMBER_OVERRIDE,
-            KtTokens.LATEINIT_KEYWORD to MEMBER_LATEINIT,
+            KotlinSyntaxTokenIds.OVERRIDE_MODIFIER to MEMBER_OVERRIDE,
+            KotlinSyntaxTokenIds.LATEINIT_MODIFIER to MEMBER_LATEINIT,
 
             // Visibility
-            KtTokens.PUBLIC_KEYWORD to VISIBILITY_PUBLIC,
-            KtTokens.PRIVATE_KEYWORD to VISIBILITY_PRIVATE,
-            KtTokens.INTERNAL_KEYWORD to VISIBILITY_INTERNAL,
-            KtTokens.PROTECTED_KEYWORD to VISIBILITY_PROTECTED,
+            KotlinSyntaxTokenIds.PUBLIC_MODIFIER to VISIBILITY_PUBLIC,
+            KotlinSyntaxTokenIds.PRIVATE_MODIFIER to VISIBILITY_PRIVATE,
+            KotlinSyntaxTokenIds.INTERNAL_MODIFIER to VISIBILITY_INTERNAL,
+            KotlinSyntaxTokenIds.PROTECTED_MODIFIER to VISIBILITY_PROTECTED,
 
             // Function
-            KtTokens.TAILREC_KEYWORD to FUNCTION_TAILREC,
-            KtTokens.OPERATOR_KEYWORD to FUNCTION_OPERATOR,
-            KtTokens.INFIX_KEYWORD to FUNCTION_INFIX,
-            KtTokens.EXTERNAL_KEYWORD to FUNCTION_EXTERNAL,
-            KtTokens.SUSPEND_KEYWORD to FUNCTION_SUSPEND,
+            KotlinSyntaxTokenIds.TAILREC_MODIFIER to FUNCTION_TAILREC,
+            KotlinSyntaxTokenIds.OPERATOR_MODIFIER to FUNCTION_OPERATOR,
+            KotlinSyntaxTokenIds.INFIX_MODIFIER to FUNCTION_INFIX,
+            KotlinSyntaxTokenIds.EXTERNAL_MODIFIER to FUNCTION_EXTERNAL,
+            KotlinSyntaxTokenIds.SUSPEND_MODIFIER to FUNCTION_SUSPEND,
 
             // Inheritance
-            KtTokens.ABSTRACT_KEYWORD to INHERITANCE_ABSTRACT,
-            KtTokens.FINAL_KEYWORD to INHERITANCE_FINAL,
-            KtTokens.OPEN_KEYWORD to INHERITANCE_OPEN,
-            KtTokens.SEALED_KEYWORD to INHERITANCE_SEALED,
+            KotlinSyntaxTokenIds.ABSTRACT_MODIFIER to INHERITANCE_ABSTRACT,
+            KotlinSyntaxTokenIds.FINAL_MODIFIER to INHERITANCE_FINAL,
+            KotlinSyntaxTokenIds.OPEN_MODIFIER to INHERITANCE_OPEN,
+            KotlinSyntaxTokenIds.SEALED_MODIFIER to INHERITANCE_SEALED,
 
             // Parameter
-            KtTokens.VARARG_KEYWORD to PARAMETER_VARARG,
-            KtTokens.NOINLINE_KEYWORD to PARAMETER_NOINLINE,
-            KtTokens.CROSSINLINE_KEYWORD to PARAMETER_CROSSINLINE,
+            KotlinSyntaxTokenIds.VARARG_MODIFIER to PARAMETER_VARARG,
+            KotlinSyntaxTokenIds.NOINLINE_MODIFIER to PARAMETER_NOINLINE,
+            KotlinSyntaxTokenIds.CROSSINLINE_MODIFIER to PARAMETER_CROSSINLINE,
 
             // Platform
-            KtTokens.EXPECT_KEYWORD to PLATFORM_EXPECT,
-            KtTokens.ACTUAL_KEYWORD to PLATFORM_ACTUAL,
+            KotlinSyntaxTokenIds.EXPECT_MODIFIER to PLATFORM_EXPECT,
+            KotlinSyntaxTokenIds.ACTUAL_MODIFIER to PLATFORM_ACTUAL,
 
             // Variance
-            KtTokens.IN_KEYWORD to VARIANCE_IN,
-            KtTokens.OUT_KEYWORD to VARIANCE_OUT,
+            KotlinSyntaxTokenIds.IN_MODIFIER to VARIANCE_IN,
+            KotlinSyntaxTokenIds.OUT_MODIFIER to VARIANCE_OUT,
 
             // Reification
-            KtTokens.REIFIED_KEYWORD to REIFICATION_REIFIED,
+            KotlinSyntaxTokenIds.REIFIED_MODIFIER to REIFICATION_REIFIED,
         )
     }
 }

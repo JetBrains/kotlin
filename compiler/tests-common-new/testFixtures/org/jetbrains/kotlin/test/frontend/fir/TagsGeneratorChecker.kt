@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.test.frontend.fir
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
@@ -16,14 +15,9 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.contracts.FirEffectDeclaration
 import org.jetbrains.kotlin.fir.contracts.FirResolvedContractDescription
-import org.jetbrains.kotlin.fir.contracts.description.ConeCallsEffectDeclaration
-import org.jetbrains.kotlin.fir.contracts.description.ConeConditionalEffectDeclaration
-import org.jetbrains.kotlin.fir.contracts.description.ConeConditionalReturnsDeclaration
-import org.jetbrains.kotlin.fir.contracts.description.ConeHoldsInEffectDeclaration
-import org.jetbrains.kotlin.fir.contracts.description.ConeReturnsEffectDeclaration
+import org.jetbrains.kotlin.fir.contracts.description.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
@@ -33,12 +27,14 @@ import org.jetbrains.kotlin.fir.references.FirResolvedCallableReference
 import org.jetbrains.kotlin.fir.references.FirSuperReference
 import org.jetbrains.kotlin.fir.references.FirThisReference
 import org.jetbrains.kotlin.fir.references.symbol
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.name.SpecialNames
+import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
 import org.jetbrains.kotlin.test.frontend.fir.TagsGeneratorChecker.FirTags
 import org.jetbrains.kotlin.test.frontend.fir.TagsGeneratorChecker.FirTags.MAX_LINE_LENGTH
@@ -49,8 +45,10 @@ import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 import org.jetbrains.kotlin.test.services.moduleStructure
-import org.jetbrains.kotlin.test.utils.*
-import org.jetbrains.kotlin.test.utils.FirIdenticalCheckerHelper.Companion.isTeamCityBuild
+import org.jetbrains.kotlin.test.utils.latestLVTestDataFile
+import org.jetbrains.kotlin.test.utils.llFirTestDataFile
+import org.jetbrains.kotlin.test.utils.originalTestDataFile
+import org.jetbrains.kotlin.test.utils.reversedTestDataFile
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.Variance
 import java.io.File
@@ -61,7 +59,6 @@ class TagsGeneratorChecker(testServices: TestServices) : FirAnalysisHandler(test
         testServices.moduleStructure.originalTestDataFiles.first().let { originalFile ->
             listOf(
                 originalFile.originalTestDataFile,
-                originalFile.firTestDataFile,
                 originalFile.llFirTestDataFile,
                 originalFile.reversedTestDataFile,
                 originalFile.latestLVTestDataFile
@@ -88,20 +85,11 @@ class TagsGeneratorChecker(testServices: TestServices) : FirAnalysisHandler(test
             val testDataFileContent = testDataFile.readText()
             if (testDataFileContent.contains(TAG_PREFIX)) return
 
-            if (isTeamCityBuild) {
-                testServices.assertions.fail {
-                    """GENERATED_FIR_TAGS are missing for file ${testDataFile.name}.
-                        |Please rerun the test locally to generate tags.""".trimMargin()
-                }
-            }
-
-            val wrappedTagComment = formatTagsAsMultilineComment()
-
-            testDataFile.writer().use {
-                it.append(testDataFileContent.trim())
-                it.append("\n\n")
-                it.appendLine(wrappedTagComment)
-            }
+            testServices.assertions.assertEqualsToFile(testDataFile, buildString {
+                append(testDataFileContent.trim())
+                append("\n\n")
+                appendLine(formatTagsAsMultilineComment())
+            })
         }
     }
 
@@ -224,6 +212,7 @@ class TagsGeneratorChecker(testServices: TestServices) : FirAnalysisHandler(test
         const val FUNCTIONAL_TYPE_WITH_EXTENSION = "typeWithExtension"
         const val FUN_INTERFACE = "funInterface"
         const val SAM_CONVERSION = "samConversion"
+        const val FUNCTION_TYPE_CONVERSION = "functionTypeConversion"
         const val SMARTCAST = "smartcast"
         const val SAFE_CALL = "safeCall"
         const val LOCAL_CLASS = "localClass"
@@ -306,9 +295,9 @@ private class TagsCollectorVisitor(private val session: FirSession) : FirVisitor
         tags += FirTags.PROPERTY
 
         if (property.delegateFieldSymbol != null) tags += FirTags.PROPERTY_DELEGATE
-        if (property.source?.elementType == KtNodeTypes.DESTRUCTURING_DECLARATION) tags += FirTags.DESTRUCTURING_DECLARATION
+        if (property.source?.syntaxId == KotlinSyntaxNodeTypeIds.DESTRUCTURING_DECLARATION) tags += FirTags.DESTRUCTURING_DECLARATION
         if (property.receiverParameter != null) tags += FirTags.PROPERTY_WITH_EXTENSION_RECEIVER
-        if (property.getter?.symbol?.isDefault == false && property.getter?.source?.kind != KtFakeSourceElementKind.DelegatedPropertyAccessor)
+        if (property.getter?.symbol?.isDefault == false && property.getter?.source?.kind !is KtFakeSourceElementKind.DelegatedPropertyAccessor)
             tags += FirTags.GETTER
         if (property.setter?.symbol?.isDefault == false) tags += FirTags.SETTER
         if (property.contextParameters.isNotEmpty()) tags += FirTags.PROPERTY_WITH_CONTEXT
@@ -384,7 +373,7 @@ private class TagsCollectorVisitor(private val session: FirSession) : FirVisitor
     override fun visitWhileLoop(whileLoop: FirWhileLoop) {
         visitElement(whileLoop)
 
-        tags += if (whileLoop.source?.elementType == KtNodeTypes.FOR) FirTags.FOR_LOOP
+        tags += if (whileLoop.source?.syntaxId == KotlinSyntaxNodeTypeIds.FOR) FirTags.FOR_LOOP
         else FirTags.WHILE_LOOP
     }
 
@@ -479,7 +468,7 @@ private class TagsCollectorVisitor(private val session: FirSession) : FirVisitor
 
     override fun visitWhenExpression(whenExpression: FirWhenExpression) {
         visitElement(whenExpression)
-        tags += if (whenExpression.source?.elementType == KtNodeTypes.IF) FirTags.IF_EXPRESSION
+        tags += if (whenExpression.source?.syntaxId == KotlinSyntaxNodeTypeIds.IF) FirTags.IF_EXPRESSION
         else FirTags.WHEN_EXPRESSION
         if (whenExpression.subjectVariable != null) tags += FirTags.WHEN_WITH_SUBJECT
     }
@@ -547,9 +536,12 @@ private class TagsCollectorVisitor(private val session: FirSession) : FirVisitor
         tags += FirTags.COLLECTION_LITERAL
     }
 
-    override fun visitSamConversionExpression(samConversionExpression: FirSamConversionExpression) {
-        visitExpression(samConversionExpression)
-        tags += FirTags.SAM_CONVERSION
+    override fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression) {
+        visitExpression(functionTypeConversionExpression)
+        tags += when (functionTypeConversionExpression.kind) {
+            is FirFunctionConversionKind.Sam -> FirTags.SAM_CONVERSION
+            else -> FirTags.FUNCTION_TYPE_CONVERSION
+        }
     }
 
     override fun visitSmartCastExpression(smartCastExpression: FirSmartCastExpression) {
@@ -619,11 +611,10 @@ private class TagsCollectorVisitor(private val session: FirSession) : FirVisitor
 
     fun isDeclarationOriginJava(origin: FirDeclarationOrigin?, source: KtSourceElement?): Boolean {
         return when (origin) {
-            is FirDeclarationOrigin.Java.Source -> true
-            is FirDeclarationOrigin.Java.Library -> true
+            is FirDeclarationOrigin.Java -> true
             is FirDeclarationOrigin.Synthetic.JavaProperty -> true
-            FirDeclarationOrigin.Enhancement, FirDeclarationOrigin.RenamedForOverride -> when (source?.kind) {
-                KtFakeSourceElementKind.EnumGeneratedDeclaration -> false
+            is FirDeclarationOrigin.Enhancement, FirDeclarationOrigin.RenamedForOverride -> when (source?.kind) {
+                is KtFakeSourceElementKind.EnumGeneratedDeclaration -> false
                 else -> true
             }
             else -> false
@@ -675,43 +666,24 @@ private class TagsCollectorVisitor(private val session: FirSession) : FirVisitor
         if (status.modality == Modality.SEALED) tags += FirTags.SEALED
         if (status.isExpect) tags += FirTags.EXPECT
         if (status.isActual) tags += FirTags.ACTUAL
-        if (status.isValue) tags += FirTags.VALUE
-        if (status.isInner) tags += FirTags.INNER
-        if (status.isData) tags += FirTags.DATA
-        if (status.isCompanion) tags += FirTags.COMPANION
-        if (status.isFun) tags += FirTags.FUN_INTERFACE
     }
 
     fun checkSimpleFunctionStatus(status: FirDeclarationStatus) {
-        if (status.isTailRec) tags += FirTags.TAILREC
-        if (status.isOperator) tags += FirTags.OPERATOR
-        if (status.isInfix) tags += FirTags.INFIX
-        if (status.isInline) tags += FirTags.INLINE
         if (status.isExternal) tags += FirTags.EXTERNAL
-        if (status.isSuspend) tags += FirTags.SUSPEND
         if (status.isActual) tags += FirTags.ACTUAL
         if (status.isExpect) tags += FirTags.EXPECT
-        if (status.isOverride) tags += FirTags.OVERRIDE
     }
 
     fun checkPropertyStatus(status: FirDeclarationStatus) {
         if (status.isExpect) tags += FirTags.EXPECT
         if (status.isActual) tags += FirTags.ACTUAL
-        if (status.isConst) tags += FirTags.CONST
-        if (status.isLateInit) tags += FirTags.LATEINIT
-        if (status.isOverride) tags += FirTags.OVERRIDE
     }
 
     fun skipSyntheticDeclaration(source: KtSourceElement?): Boolean {
         return when (source?.kind) {
-            KtFakeSourceElementKind.EnumGeneratedDeclaration -> true
-            KtFakeSourceElementKind.DataClassGeneratedMembers -> true
-            KtFakeSourceElementKind.DesugaredPrefixInc -> true
-            KtFakeSourceElementKind.DesugaredPrefixDec -> true
-            KtFakeSourceElementKind.DesugaredPostfixInc -> true
-            KtFakeSourceElementKind.DesugaredPostfixDec -> true
-            KtFakeSourceElementKind.DesugaredPrefixIncSecondGetReference -> true
-            KtFakeSourceElementKind.DesugaredPrefixDecSecondGetReference -> true
+            is KtFakeSourceElementKind.EnumGeneratedDeclaration -> true
+            is KtFakeSourceElementKind.DataClassGeneratedMembers -> true
+            is KtFakeSourceElementKind.DesugaredIncrementOrDecrement -> true
             KtFakeSourceElementKind.ArrayAccessNameReference -> true
             KtFakeSourceElementKind.ArrayIndexExpressionReference -> true
             KtFakeSourceElementKind.ArrayTypeFromVarargParameter -> true

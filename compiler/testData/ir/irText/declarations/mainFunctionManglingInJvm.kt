@@ -1,8 +1,9 @@
 // TARGET_BACKEND: JVM
 // ^^^ Only JVM allows `main` functions in the same package but in different files.
 
-// FIR_IDENTICAL
 // WITH_STDLIB
+// IGNORE_BACKEND: JKLIB
+// ^ Several `main` functions in the same package clash in KLIB signatures.
 
 // FILE: a.kt
 fun main() {

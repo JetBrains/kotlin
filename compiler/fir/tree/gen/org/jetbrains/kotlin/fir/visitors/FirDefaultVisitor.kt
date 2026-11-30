@@ -71,6 +71,9 @@ abstract class FirDefaultVisitor<out R, in D> : FirVisitor<R, D>() {
     override fun visitLiteralExpression(literalExpression: FirLiteralExpression, data: D): R =
         visitExpression(literalExpression, data)
 
+    override fun visitNumericClassConversion(numericClassConversion: FirNumericClassConversion, data: D): R =
+        visitExpression(numericClassConversion, data)
+
     override fun visitIntegerLiteralOperatorCall(integerLiteralOperatorCall: FirIntegerLiteralOperatorCall, data: D): R =
         visitFunctionCall(integerLiteralOperatorCall, data)
 
@@ -104,6 +107,12 @@ abstract class FirDefaultVisitor<out R, in D> : FirVisitor<R, D>() {
     override fun visitOuterClassTypeParameterRef(outerClassTypeParameterRef: FirOuterClassTypeParameterRef, data: D): R =
         visitTypeParameterRef(outerClassTypeParameterRef, data)
 
+    override fun visitCallableDeclarationStatus(callableDeclarationStatus: FirCallableDeclarationStatus, data: D): R =
+        visitDeclarationStatus(callableDeclarationStatus, data)
+
+    override fun visitClassLikeDeclarationStatus(classLikeDeclarationStatus: FirClassLikeDeclarationStatus, data: D): R =
+        visitDeclarationStatus(classLikeDeclarationStatus, data)
+
     override fun visitResolvedDeclarationStatus(resolvedDeclarationStatus: FirResolvedDeclarationStatus, data: D): R =
         visitDeclarationStatus(resolvedDeclarationStatus, data)
 
@@ -124,6 +133,9 @@ abstract class FirDefaultVisitor<out R, in D> : FirVisitor<R, D>() {
 
     override fun visitCodeFragment(codeFragment: FirCodeFragment, data: D): R =
         visitDeclaration(codeFragment, data)
+
+    override fun visitReplSnippet(replSnippet: FirReplSnippet, data: D): R =
+        visitDeclaration(replSnippet, data)
 
     override fun visitReplDeclarationReference(replDeclarationReference: FirReplDeclarationReference, data: D): R =
         visitStatement(replDeclarationReference, data)
@@ -179,8 +191,8 @@ abstract class FirDefaultVisitor<out R, in D> : FirVisitor<R, D>() {
     override fun visitVarargArgumentsExpression(varargArgumentsExpression: FirVarargArgumentsExpression, data: D): R =
         visitExpression(varargArgumentsExpression, data)
 
-    override fun visitSamConversionExpression(samConversionExpression: FirSamConversionExpression, data: D): R =
-        visitExpression(samConversionExpression, data)
+    override fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression, data: D): R =
+        visitExpression(functionTypeConversionExpression, data)
 
     override fun visitResolvedQualifier(resolvedQualifier: FirResolvedQualifier, data: D): R =
         visitExpression(resolvedQualifier, data)
@@ -265,6 +277,9 @@ abstract class FirDefaultVisitor<out R, in D> : FirVisitor<R, D>() {
 
     override fun visitIntersectionTypeRef(intersectionTypeRef: FirIntersectionTypeRef, data: D): R =
         visitUnresolvedTypeRef(intersectionTypeRef, data)
+
+    override fun visitUnionTypeRef(unionTypeRef: FirUnionTypeRef, data: D): R =
+        visitUnresolvedTypeRef(unionTypeRef, data)
 
     override fun visitThisReceiverExpression(thisReceiverExpression: FirThisReceiverExpression, data: D): R =
         visitQualifiedAccessExpression(thisReceiverExpression, data)

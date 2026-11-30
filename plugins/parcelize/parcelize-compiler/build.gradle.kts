@@ -1,52 +1,97 @@
+import TestCompilePaths.PARCELIZE_COMPILER_PLUGIN_CLASSPATH
 import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
+import java.util.zip.ZipFile
 
 description = "Parcelize compiler plugin"
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("android-sdk-provisioner")
     id("java-test-fixtures")
-    id("project-tests-convention")
+    id("test-inputs-check")
 }
 
-val robolectricClasspath by configurations.creating
-val robolectricDependency by configurations.creating
+/**
+ * Used to unpack the `classes.jar` from `.aar` artifacts.
+ *
+ * See `androidx.test:monitor` package below.
+ */
+@CacheableTransform
+abstract class AarToJarTransform : TransformAction<TransformParameters.None> {
+    @get:InputArtifact
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val inputAar: Provider<FileSystemLocation>
 
-val parcelizeRuntimeForTests by configurations.creating
-val layoutLib by configurations.creating
-val layoutLibApi by configurations.creating
+    override fun transform(outputs: TransformOutputs) {
+        val aarFile = inputAar.get().asFile
+        ZipFile(aarFile).use { zip ->
+            val classesJarEntry = zip.getEntry("classes.jar")
+            if (classesJarEntry != null) {
+                val outputJar = outputs.file("${aarFile.nameWithoutExtension}-classes.jar")
+                zip.getInputStream(classesJarEntry).use { inputStream ->
+                    outputJar.outputStream().use { outputStream ->
+                        inputStream.copyTo(outputStream)
+                    }
+                }
+            }
+        }
+    }
+}
+
+val robolectricClasspath = configurations.create("robolectricClasspath") {
+    attributes {
+        attribute(Attribute.of("artifactType", String::class.java), "jar")
+    }
+    resolutionStrategy.eachDependency {
+        checkAndOverrideBouncyCastleVersion(project)
+    }
+}
+val robolectricDependency = configurations.create("robolectricDependency")
+
+val parcelizeRuntimeForTests = configurations.create("parcelizeRuntimeForTests")
+val layoutLib = configurations.create("layoutLib")
+val layoutLibApi = configurations.create("layoutLibApi")
 
 dependencies {
+    registerTransform(AarToJarTransform::class.java) {
+        from.attribute(Attribute.of("artifactType", String::class.java), "aar")
+        to.attribute(Attribute.of("artifactType", String::class.java), "jar")
+    }
     embedded(project(":plugins:parcelize:parcelize-compiler:parcelize.common")) { isTransitive = false }
-    embedded(project(":plugins:parcelize:parcelize-compiler:parcelize.k1")) { isTransitive = false }
     embedded(project(":plugins:parcelize:parcelize-compiler:parcelize.k2")) { isTransitive = false }
     embedded(project(":plugins:parcelize:parcelize-compiler:parcelize.backend")) { isTransitive = false }
     embedded(project(":plugins:parcelize:parcelize-compiler:parcelize.cli")) { isTransitive = false }
 
     testFixturesApi(platform(libs.junit.bom))
-    testFixturesApi(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
-
-    testFixturesApi(intellijCore())
 
     testFixturesApi(project(":plugins:parcelize:parcelize-compiler:parcelize.cli"))
 
-    testFixturesApi(project(":compiler:frontend"))
-    testFixturesApi(project(":compiler:fir:plugin-utils"))
-    testFixturesApi(project(":plugins:parcelize:parcelize-runtime"))
-
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
+    testFixturesApi(project(":compiler:incremental-compilation-impl"))
+    testFixturesApi(testFixtures(project(":compiler:incremental-compilation-impl")))
+    testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
 
     testRuntimeOnly(commonDependency("org.codehaus.woodstox:stax2-api"))
     testRuntimeOnly(commonDependency("com.fasterxml:aalto-xml"))
     testRuntimeOnly("com.jetbrains.intellij.platform:util-xml-dom:$intellijVersion") { isTransitive = false }
     testRuntimeOnly(toolsJar())
-    testFixturesApi(libs.junit4)
+    testImplementation(project(":compiler:cli-base"))
+    testFixturesImplementation(libs.junit4) // needed for runtime of box tests, see `ParcelizeMainClassProvider`
 
-    robolectricDependency("org.robolectric:android-all:5.0.2_r3-robolectric-r0")
+    // Must be kept in sync with ANDROID_API_VERSION in ParcelizeRuntimeClasspathProvider.
+    // The dependency version defined here determines the Android API version.
+    robolectricDependency("org.robolectric:android-all-instrumented:16-robolectric-13921718-i7")
 
     robolectricClasspath(commonDependency("org.robolectric", "robolectric"))
+
+    // This dependency is an `.aar` file.
+    robolectricClasspath("androidx.test:monitor:1.8.0")
     robolectricClasspath(project(":plugins:parcelize:parcelize-runtime")) { isTransitive = false }
 
     parcelizeRuntimeForTests(project(":plugins:parcelize:parcelize-runtime")) { isTransitive = false }
@@ -61,55 +106,54 @@ optInToUnsafeDuringIrConstructionAPI()
 
 sourceSets {
     "main" { none() }
-    "test" {
-        projectDefault()
-        generatedTestDir()
-    }
+    "test" { projectDefault() }
     "testFixtures" { projectDefault() }
 }
 
 runtimeJar()
 sourcesJar()
 javadocJar()
-testsJar()
 
+val projectDir = layout.projectDirectory
 val robolectricDependencyDir = layout.buildDirectory.dir("robolectricDependencies")
-val prepareRobolectricDependencies by tasks.registering(Copy::class) {
+val prepareRobolectricDependencies = tasks.register("prepareRobolectricDependencies", Copy::class) {
     from(robolectricDependency)
     into(robolectricDependencyDir)
 }
 
 projectTests {
-    testTask(jUnitMode = JUnitMode.JUnit5) {
-        dependsOn(parcelizeRuntimeForTests)
-        dependsOn(robolectricClasspath)
-        dependsOn(robolectricDependency)
+    testTask(defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_21_0)) {
+        val robolectricDependencies = prepareRobolectricDependencies.map { it.destinationDir }
+        inputs.files(robolectricDependencies)
+            .withNormalizer(ClasspathNormalizer::class)
+            .withPropertyName("prepareRobolectricDependenciesOutput")
 
-        dependsOn(prepareRobolectricDependencies)
-        dependsOn(":dist")
-        workingDir = rootDir
         androidSdkProvisioner {
             provideToThisTaskAsSystemProperty(ProvisioningType.PLATFORM_JAR)
         }
 
-        val parcelizeRuntimeForTestsConf: FileCollection = parcelizeRuntimeForTests
-        val robolectricClasspathConf: FileCollection = robolectricClasspath
+        addClasspathProperty(parcelizeRuntimeForTests, PARCELIZE_COMPILER_PLUGIN_CLASSPATH)
+        addClasspathProperty(robolectricClasspath, "robolectric.classpath")
+        addClasspathProperty(layoutLib, "layoutLib.path")
+        addClasspathProperty(layoutLibApi, "layoutLibApi.path")
+        addClasspathProperty("parcelizePlugin.jar") {
+            from(tasks.jar)
+        }
+
+
         val robolectricDependencyDir: Provider<Directory> = robolectricDependencyDir
-        val layoutLibConf: FileCollection = layoutLib
-        val layoutLibApiConf: FileCollection = layoutLibApi
+        val projectDir = projectDir
         doFirst {
-            systemProperty("parcelizeRuntime.classpath", parcelizeRuntimeForTestsConf.asPath)
-            systemProperty("robolectric.classpath", robolectricClasspathConf.asPath)
-
             systemProperty("robolectric.offline", "true")
-            systemProperty("robolectric.dependency.dir", robolectricDependencyDir.get().asFile)
-
-            systemProperty("layoutLib.path", layoutLibConf.singleFile.canonicalPath)
-            systemProperty("layoutLibApi.path", layoutLibApiConf.singleFile.canonicalPath)
+            systemProperty("robolectric.dependency.dir", robolectricDependencyDir.get().asFile.relativeTo(projectDir.asFile))
         }
     }
 
-    testGenerator("org.jetbrains.kotlin.parcelize.test.TestGeneratorKt")
+    testGenerator("org.jetbrains.kotlin.parcelize.test.TestGeneratorKt", generateTestsInBuildDirectory = true)
+
+    testData(isolated, "testData")
 
     withJvmStdlibAndReflect()
+    withTestJar()
+    withMockJdkAnnotationsJar()
 }

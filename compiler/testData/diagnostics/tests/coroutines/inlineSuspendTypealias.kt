@@ -1,6 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
-// SKIP_TXT
+// RUN_PIPELINE_TILL: CODEGEN
 
 typealias Handler = suspend (String) -> Unit
 suspend inline fun foo(handler: Handler) = Unit

@@ -5,7 +5,6 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("Foo_Inner_init_allocate")
 public fun Foo_Inner_init_allocate(): kotlin.native.internal.NativePtr {
@@ -14,10 +13,11 @@ public fun Foo_Inner_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("Foo_Inner_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Foo__")
-public fun Foo_Inner_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Foo__(__kt: kotlin.native.internal.NativePtr, outer__: kotlin.native.internal.NativePtr): Unit {
+public fun Foo_Inner_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Foo__(__kt: kotlin.native.internal.NativePtr, outer__: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __outer__ = kotlin.native.internal.ref.dereferenceExternalRCRef(outer__) as Foo
     kotlin.native.internal.initInstance(____kt, (__outer__ as Foo).Inner())
+    return true
 }
 
 @ExportedBridge("Foo_Nested_init_allocate")
@@ -27,9 +27,10 @@ public fun Foo_Nested_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("Foo_Nested_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun Foo_Nested_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun Foo_Nested_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, Foo.Nested())
+    return true
 }
 
 @ExportedBridge("Foo_Nested_plus__TypesOfArguments__Swift_Int32__")
@@ -47,9 +48,10 @@ public fun __root___Foo_init_allocate(): kotlin.native.internal.NativePtr {
 }
 
 @ExportedBridge("__root___Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun __root___Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun __root___Foo_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, Foo())
+    return true
 }
 
 @ExportedBridge("a_b_c_E_A")
@@ -68,4 +70,11 @@ public fun a_b_c_E_B(): kotlin.native.internal.NativePtr {
 public fun a_b_c_E_C(): kotlin.native.internal.NativePtr {
     val _result = a.b.c.E.C
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("a_b_c_E_ordinal")
+public fun a_b_c_E_ordinal(self: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as a.b.c.E
+    val _result = __self.ordinal
+    return _result
 }

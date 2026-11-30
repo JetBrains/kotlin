@@ -6,7 +6,7 @@ interface Foo<T>
 
 fun <T> foo(s: String) {}
 fun test() {
-    foo<<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>Foo<!>>("")
+    foo<<!WRONG_NUMBER_OF_TYPE_ARGUMENTS("1; interface Foo<T> : Any")!>Foo<!>>("")
 }
 
 /* GENERATED_FIR_TAGS: functionDeclaration, interfaceDeclaration, nullableType, stringLiteral, typeParameter */

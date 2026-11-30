@@ -9,6 +9,7 @@ import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.condition.OS
 @OptIn(EnvironmentalVariablesOverride::class)
 @DisplayName("Tests for K/N nontrivial setup with embedAdSign and cocoapods")
 @NativeGradlePluginTests
+@MustRunOnChangesInGradle
 class AppleFrameworkWithCocoapodsIT : KGPBaseTest() {
 
     @BeforeAll
@@ -30,7 +32,7 @@ class AppleFrameworkWithCocoapodsIT : KGPBaseTest() {
         multiProjectWithCocoapodsDependency(gradleVersion) {
             val environmentVariables = mapOf(
                 "CONFIGURATION" to "debug",
-                "SDK_NAME" to "iphonesimulator",
+                "PLATFORM_NAME" to "iphonesimulator",
                 "ARCHS" to "arm64",
                 "TARGET_BUILD_DIR" to "no use",
                 "FRAMEWORKS_FOLDER_PATH" to "no use",
@@ -61,7 +63,7 @@ class AppleFrameworkWithCocoapodsIT : KGPBaseTest() {
 
                 val environmentVariables = mapOf(
                     "CONFIGURATION" to "debug",
-                    "SDK_NAME" to "iphonesimulator",
+                    "PLATFORM_NAME" to "iphonesimulator",
                     "ARCHS" to "arm64",
                     "TARGET_BUILD_DIR" to "no use",
                     "FRAMEWORKS_FOLDER_PATH" to "no use",
@@ -96,7 +98,7 @@ class AppleFrameworkWithCocoapodsIT : KGPBaseTest() {
             buildScriptInjection {
                 project.applyMultiplatform {
                     listOf(
-                        @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+                        // fixme: KT-89587 Clean up tests after iosX64 target deprecation
                         iosX64(),
                         iosArm64(),
                         iosSimulatorArm64()
@@ -109,7 +111,7 @@ class AppleFrameworkWithCocoapodsIT : KGPBaseTest() {
 
                     with(cocoapods) {
                         version = "1.0.0"
-                        ios.deploymentTarget = "16.0"
+                        ios.deploymentTarget = "17.6"
                         noPodspec()
 
                         pod("Base64") {

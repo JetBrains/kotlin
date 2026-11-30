@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName")
-
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.attributes.Attribute
@@ -17,13 +15,12 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.plugins.MavenPublishPlugin
-import org.gradle.kotlin.dsl.apply
 import org.gradle.testfixtures.ProjectBuilder
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.mpp.internal
+import org.jetbrains.kotlin.gradle.testing.prettyPrinted
 import org.jetbrains.kotlin.gradle.util.*
-import org.jetbrains.kotlin.gradle.utils.createConsumable
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import kotlin.test.*
 
@@ -52,6 +49,20 @@ class MppPublicationTest {
             .findByName("kotlinMultiplatform") ?: fail("Missing 'kotlinMultiplatform' publication")
     }
 
+    @Test
+    fun `values set in publications configureEach are not overridden by KGP defaults`() {
+        kotlin.linuxX64()
+        val publications = project.extensions.getByType(PublishingExtension::class.java).publications
+            .withType(MavenPublication::class.java)
+        publications.configureEach { it.artifactId = "custom-${it.name}" }
+
+        project.evaluate()
+
+        assertEquals(
+            listOf("kotlinMultiplatform", "jvm", "js", "linuxX64").associateWith { "custom-$it" }.prettyPrinted,
+            publications.associate { it.name to it.artifactId }.prettyPrinted,
+        )
+    }
 
     @Test
     fun `all publication contains sourcesJar`() {
@@ -108,9 +119,9 @@ class MppPublicationTest {
         val userAttribute = Attribute.of("userAttribute", String::class.java)
         kotlin.run {
             targets.all { target -> target.attributes { attribute(userAttribute, target.name) } }
-            js(IR)
+            js()
             linuxX64()
-            @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+            // fixme: KT-89587 Clean up tests after iosX64 target deprecation
             iosX64()
         }
 
@@ -274,7 +285,7 @@ class MppPublicationTest {
     fun `test MavenPublish applied before KotlinMultiplatform KT-28520`() {
         val project = buildProject {
 
-            apply<MavenPublishPlugin>()
+            plugins.apply(MavenPublishPlugin::class.java)
 
             assertTrue(pluginManager.hasPlugin("maven-publish"), "Expected project has MavenPublish plugin")
             assertFalse(project.pluginManager.hasPlugin("kotlin-multiplatform"), "Expected project does not have KGP")
@@ -288,13 +299,13 @@ class MppPublicationTest {
 
                 linuxX64()
                 mingwX64()
-                @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
-                macosX64()
 
                 js { browser() }
 
                 wasmJs { browser() }
-                wasmWasi { nodejs() }
+                wasmWasi {
+                    wasmtime()
+                }
             }
         }.evaluate()
 

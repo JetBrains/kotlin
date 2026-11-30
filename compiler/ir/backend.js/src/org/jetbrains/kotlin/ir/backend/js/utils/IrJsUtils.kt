@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.ir.backend.js.utils
 
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.isClass
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
@@ -13,6 +14,7 @@ import org.jetbrains.kotlin.ir.backend.js.ir.JsIrBuilder
 import org.jetbrains.kotlin.ir.backend.js.ir.isExported
 import org.jetbrains.kotlin.ir.backend.js.lower.isEs6PrimaryConstructorReplacement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrInlinedFunctionBlock
 import org.jetbrains.kotlin.ir.expressions.IrReturn
@@ -23,6 +25,7 @@ import org.jetbrains.kotlin.ir.symbols.IrReturnableBlockSymbol
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.JsStandardClassIds
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.butIf
 
@@ -37,6 +40,13 @@ fun IrClass.jsConstructorReference(context: JsIrBackendContext): IrExpression {
 
 fun IrDeclaration.isExportedMember(context: JsIrBackendContext) =
     parentClassOrNull != null && isExported(context)
+
+
+fun IrAnnotationContainer.isJsStaticDeclaration(): Boolean =
+    hasAnnotation(JsStandardClassIds.Annotations.JsStatic) ||
+            (this as? IrSimpleFunction)?.correspondingPropertySymbol?.owner?.hasAnnotation(JsStandardClassIds.Annotations.JsStatic) == true ||
+            (this as? IrProperty)?.getter?.hasAnnotation(JsStandardClassIds.Annotations.JsStatic) == true
+
 
 fun IrDeclaration?.isExportedClass(context: JsIrBackendContext) =
     this is IrClass && kind.isClass && isExported(context)
@@ -131,3 +141,11 @@ fun IrClass.typeScriptInnerClassReference(): String {
     if (parent !is IrClass) return name
     return "${parentAsClass.typeScriptInnerClassReference()}.$name"
 }
+
+val IrDeclarationWithName.isDataClassCopy: Boolean
+    get() = this is IrSimpleFunction && (defaultArgumentsOriginalFunction ?: this).isDataClassCopy
+
+val IrFunction.isDataClassCopy: Boolean
+    get() = origin == IrDeclarationOrigin.GENERATED_DATA_CLASS_MEMBER
+            && name == StandardNames.DATA_CLASS_COPY
+            && parentClassOrNull?.isData == true

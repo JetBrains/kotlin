@@ -12,7 +12,7 @@ fun box() {
     AWithCompanion.compPropVal
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:12 box
 // test.kt:7 <clinit>
 // test.kt:7 getCompPropVal
@@ -29,15 +29,17 @@ fun box() {
 // test.kt:7 <get-compPropVal>
 // test.kt:13 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:12 box
 // test.kt:7 <init>
+// EXPECTATIONS JS_IR
 // test.kt:5 <init>
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:13 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:12 $box (19)
-// test.kt:7 $Companion.<init> (26)
-// test.kt:8 $Companion.<init> (5)
+// test.kt:7 $AWithCompanion$Companion.<init> (26)
+// test.kt:8 $AWithCompanion$Companion.<init> (5)
 // test.kt:12 $box (19)
 // test.kt:13 $box (1)

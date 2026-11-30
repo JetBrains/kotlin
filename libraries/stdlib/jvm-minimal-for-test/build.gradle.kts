@@ -1,23 +1,25 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
 description = "Kotlin Mock Runtime for Tests"
 
 plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
     kotlin("multiplatform")
     `maven-publish`
 }
 
-project.configureJvmToolchain(JdkMajorVersion.JDK_1_8)
+jvmToolchains {
+    targetBytecodeVersion = JdkMajorVersion.JDK_1_8
+}
 
 val stdlibProjectDir = file("$rootDir/libraries/stdlib")
 
-val builtinsMetadata: Configuration by configurations.creating
+val builtinsMetadata = configurations.create("builtinsMetadata")
 
 dependencies {
     builtinsMetadata(project(":kotlin-stdlib"))
 }
 
-val copyCommonSources by task<Sync> {
+val copyCommonSources = tasks.register<Sync>("copyCommonSources") {
     from(stdlibProjectDir.resolve("src"))
         .include(
             "kotlin/Annotation.kt",
@@ -37,6 +39,7 @@ val copyCommonSources by task<Sync> {
             "kotlin/Nothing.kt",
             "kotlin/Number.kt",
             "kotlin/Primitives.kt",
+            "kotlin/RichError.kt",
             "kotlin/String.kt",
             "kotlin/Throwable.kt",
             "kotlin/Unit.kt",
@@ -45,6 +48,7 @@ val copyCommonSources by task<Sync> {
             "kotlin/annotations/WasExperimental.kt",
             "kotlin/annotations/ReturnValue.kt",
             "kotlin/internal/Annotations.kt",
+            "kotlin/internal/throwNoWhenBranchMatchedException.kt",
             "kotlin/internal/AnnotationsBuiltin.kt",
             "kotlin/concurrent/atomics/AtomicArrays.common.kt",
             "kotlin/concurrent/atomics/Atomics.common.kt",
@@ -61,7 +65,7 @@ val copyCommonSources by task<Sync> {
     into(layout.buildDirectory.dir("src/common"))
 }
 
-val copySources by task<Sync> {
+val copySources = tasks.register<Sync>("copySources") {
     from(stdlibProjectDir.resolve("jvm/runtime"))
         .include(
             "kotlin/NoWhenBranchMatchedException.kt",
@@ -76,6 +80,7 @@ val copySources by task<Sync> {
             "kotlin/collections/TypeAliases.kt",
             "kotlin/enums/EnumEntriesJVM.kt",
             "kotlin/io/Serializable.kt",
+            "kotlin/internal/throwNoWhenBranchMatchedException.kt",
         )
 
     from(stdlibProjectDir.resolve("jvm/builtins"))
@@ -87,12 +92,14 @@ val copySources by task<Sync> {
 kotlin {
     jvm {
         compilations {
-            val main by getting {
+            val main = getByName("main") {
                 compileTaskProvider.configure {
                     compilerOptions {
                         moduleName = "kotlin-stdlib"
-                        languageVersion = KotlinVersion.KOTLIN_2_3
-                        apiVersion = KotlinVersion.KOTLIN_2_3
+                        // Use this to override language and API versions for stdlib compared to the version used to build the whole Kotlin
+                        // languageVersion = KotlinVersion.KOTLIN_...
+                        // apiVersion = KotlinVersion.KOTLIN_...
+
                         // providing exhaustive list of args here
                         freeCompilerArgs.set(
                             listOfNotNull(
@@ -105,8 +112,10 @@ kotlin {
                                 "-Xdont-warn-on-error-suppression",
                                 "-opt-in=kotlin.contracts.ExperimentalContracts",
                                 "-opt-in=kotlin.ExperimentalMultiplatform",
-                                "-Xcontext-parameters",
-                                "-Xreturn-value-checker=full"
+                                *dogfoodedExperimentalFeatures.toTypedArray(),
+                                redundantCliArgWarningSuppression,
+                                "-Xreturn-value-checker=full",
+                                "-Xcompanion-blocks",
                             )
                         )
                     }
@@ -124,7 +133,7 @@ kotlin {
                 compileOnly(project(":kotlin-stdlib"))
             }
         }
-        val jvmMain by getting {
+        val jvmMain = getByName("jvmMain") {
             kotlin {
                 srcDir("jvm-src")
                 srcDir(copySources)
@@ -133,7 +142,7 @@ kotlin {
     }
 }
 
-val jvmJar by tasks.existing(Jar::class) {
+val jvmJar = tasks.named("jvmJar", Jar::class) {
     archiveAppendix = null
     dependsOn(builtinsMetadata)
     from {
@@ -152,6 +161,6 @@ publishing {
     }
 
     repositories {
-        maven(rootProject.layout.buildDirectory.dir("internal/repo"))
+        maven(rootProject.isolated.projectDirectory.dir("build/internal/repo"))
     }
 }

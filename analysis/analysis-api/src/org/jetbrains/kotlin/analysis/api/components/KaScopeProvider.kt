@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.components
 
 import org.jetbrains.kotlin.analysis.api.*
@@ -11,19 +13,20 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.scopes.KaTypeScope
-import org.jetbrains.kotlin.analysis.api.symbols.KaContextParameterSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaFileSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import java.util.*
 
+@Deprecated(
+    message = "Session components are an implementation detail of the legacy 'KaSession' API. Use the context-parameter API instead.",
+    level = DeprecationLevel.WARNING,
+)
 @KaSessionComponentImplementationDetail
 @SubclassOptInRequired(KaSessionComponentImplementationDetail::class)
-public interface KaScopeProvider : KaSessionComponent {
+public interface KaScopeProvider : KaLifetimeOwner {
     /**
      * A [KaScope] containing *non-static* callable members (functions, properties, and constructors) and all classifier members
      * (classes and objects) of the given [KaDeclarationContainerSymbol]. The scope includes members inherited from the symbol's supertypes,
@@ -34,6 +37,16 @@ public interface KaScopeProvider : KaSessionComponent {
      *
      * @see staticMemberScope
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.memberScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.memberScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.memberScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaDeclarationContainerSymbol.memberScope: KaScope
 
     /**
@@ -113,11 +126,31 @@ public interface KaScopeProvider : KaSessionComponent {
      *
      * @see memberScope
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.staticMemberScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaDeclarationContainerSymbol.staticMemberScope: KaScope
 
     /**
      * A [KaScope] containing *all* members from [memberScope] and [staticMemberScope].
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.combinedMemberScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.combinedMemberScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.combinedMemberScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaDeclarationContainerSymbol.combinedMemberScope: KaScope
         get() = withValidityAssertion {
             return listOf(memberScope, staticMemberScope).asCompositeScope()
@@ -133,6 +166,16 @@ public interface KaScopeProvider : KaSessionComponent {
      *
      * @see staticDeclaredMemberScope
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.declaredMemberScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaDeclarationContainerSymbol.declaredMemberScope: KaScope
 
     /**
@@ -145,6 +188,16 @@ public interface KaScopeProvider : KaSessionComponent {
      *
      * @see declaredMemberScope
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.staticDeclaredMemberScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.staticDeclaredMemberScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.staticDeclaredMemberScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaDeclarationContainerSymbol.staticDeclaredMemberScope: KaScope
 
     /**
@@ -152,6 +205,16 @@ public interface KaScopeProvider : KaSessionComponent {
      *
      * In contrast to [declaredMemberScope] and [staticDeclaredMemberScope], this scope contains both static and non-static members.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.combinedDeclaredMemberScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaDeclarationContainerSymbol.combinedDeclaredMemberScope: KaScope
 
     /**
@@ -183,21 +246,61 @@ public interface KaScopeProvider : KaSessionComponent {
      *
      * `regularProperty` is not contained in the delegated member scope because it is not a delegated property.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.delegatedMemberScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.delegatedMemberScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.delegatedMemberScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaDeclarationContainerSymbol.delegatedMemberScope: KaScope
 
     /**
      * A [KaScope] containing the top-level declarations (such as classes, functions and properties) in the given [KaFileSymbol].
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.fileScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.fileScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.fileScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaFileSymbol.fileScope: KaScope
 
     /**
      * A [KaScope] containing all members of the package represented by the given [KaPackageSymbol], not including members of subpackages.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.packageScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.packageScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.packageScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KaPackageSymbol.packageScope: KaScope
 
     /**
      * Combines a list of [KaScope]s into a single composite [KaScope]. The resulting scope contains all members of its constituent scopes.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.asCompositeScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.asCompositeScope()",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.asCompositeScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public fun List<KaScope>.asCompositeScope(): KaScope
 
     /**
@@ -222,12 +325,32 @@ public interface KaScopeProvider : KaSessionComponent {
      * @see KaTypeProvider.type
      * @see KaExpressionTypeProvider.expressionType
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.scope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.scope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.scope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     @KaExperimentalApi
     public val KaType.scope: KaTypeScope?
 
     /**
      * A [KaScope] containing unsubstituted declarations from the [KaType]'s underlying declaration.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.declarationScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.declarationScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.declarationScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     @KaExperimentalApi
     public val KaTypeScope.declarationScope: KaScope
 
@@ -235,6 +358,16 @@ public interface KaScopeProvider : KaSessionComponent {
      * A [KaTypeScope] containing the [synthetic Java properties](https://kotlinlang.org/docs/java-interop.html#getters-and-setters) created
      * for a given [KaType].
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.syntheticJavaPropertiesScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.syntheticJavaPropertiesScope",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.scopes.syntheticJavaPropertiesScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     @KaExperimentalApi
     public val KaType.syntheticJavaPropertiesScope: KaTypeScope?
 
@@ -242,6 +375,16 @@ public interface KaScopeProvider : KaSessionComponent {
      * Computes the lexical scope context for a given [position] in the [KtFile]. The scope context includes all scopes that are relevant
      * for the given position, together with all available implicit receivers.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.components.scopeContext' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.scopeContext(position)",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.components.scopeContext",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public fun KtFile.scopeContext(position: KtElement): KaScopeContext
 
     /**
@@ -249,6 +392,16 @@ public interface KaScopeProvider : KaSessionComponent {
      *
      * By default, the scope context also includes default importing scopes, which can be filtered by [KaScopeKind].
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.components.importingScopeContext' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.importingScopeContext",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.components.importingScopeContext",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public val KtFile.importingScopeContext: KaScopeContext
 
     /**
@@ -257,6 +410,16 @@ public interface KaScopeProvider : KaSessionComponent {
      * The order of declarations corresponds to the order of their containing scopes, which are sorted according to their [indices][KaScopeKind.indexInTower]
      * in the scope tower.
      */
+    @Deprecated(
+        message = "Use 'org.jetbrains.kotlin.analysis.api.components.compositeScope' from the context-parameter API instead.",
+        replaceWith = ReplaceWith(
+            expression = "this.compositeScope(filter)",
+            imports = [
+                "org.jetbrains.kotlin.analysis.api.components.compositeScope",
+            ]
+        ),
+        level = DeprecationLevel.WARNING,
+    )
     public fun KaScopeContext.compositeScope(filter: (KaScopeKind) -> Boolean = { true }): KaScope = withValidityAssertion {
         val subScopes = scopes.filter { filter(it.kind) }.map { it.scope }
         subScopes.asCompositeScope()
@@ -275,6 +438,11 @@ public interface KaScopeContext : KaLifetimeOwner {
      * The implicit receivers available at the context position.
      *
      * The list is sorted according to the order of scopes in the scope tower (from innermost to outermost).
+     *
+     * It is possible to use `this@` + [KaImplicitReceiver.label] to refer to the corresponding implicit receiver.
+     *
+     * `this` (without any explicit label) can be used to explicitly refer to the (currently) implicit receiver
+     * with the lowest index in the scope tower (= innermost scope).
      */
     @OptIn(KaExperimentalApi::class)
     public val implicitReceivers: List<KaImplicitReceiver>
@@ -297,13 +465,135 @@ public interface KaScopeContext : KaLifetimeOwner {
      * The list is sorted according to the order of scopes in the scope tower (from innermost to outermost).
      */
     public val scopes: List<KaScopeWithKind>
+
+    /**
+     * The list of smart casts available at the context position.
+     *
+     * Note that an actual smart cast will only appear if the original expression type does not match the expected type.
+     * For actual smart cast application, check [KaDataFlowProvider.smartCastInfo].
+     *
+     * The list has an arbitrary (but stable) order.
+     */
+    @KaExperimentalApi
+    public val possibleSmartCasts: List<KaSmartCastPossibility>
+}
+
+/**
+ * Represents a possible smart cast at a fixed context position.
+ *
+ * The word "possible" means that the compiler is allowed to produce smart casts for the [source] expression if there is a need to do so.
+ * Note that unless [isStable] is set, the smart cast will not be applied. In addition, the `SMARTCAST_IMPOSSIBLE` error is issued
+ * in certain cases.
+ */
+@KaExperimentalApi
+@SubclassOptInRequired(KaImplementationDetail::class)
+public interface KaSmartCastPossibility : KaLifetimeOwner {
+    /**
+     * A declaration to whose references a smart cast may be applied (if [isStable] is `true`).
+     */
+    public val source: KaSmartCastSource
+
+    /**
+     * Types that [source] may be automatically cast to.
+     */
+    public val smartCastTypes: List<KaType>
+
+    /**
+     * Whether the smart cast [source] is stable at the context position.
+     *
+     * The same [source] can have different smart cast stability depending on the context position.
+     * For example, in the code snippet below, a smart cast will be applied to the first usage of `value`. However, after the conditional
+     * expression, the compiler is not sure anymore that `value` is still set, so a compilation error is reported.
+     *
+     * ```
+     * fun test() {
+     *     var value: String? = System.getProperty("some.property")
+     *     if (value == null) {
+     *         return
+     *     }
+     *
+     *     value.length  // Smart cast is applied
+     *
+     *     if (Random.nextBoolean()) {
+     *         value = null
+     *     }
+     *
+     *     value.length  // UNSAFE_CALL
+     * }
+     * ```
+     *
+     * For more information on smart cast stability, check the Kotlin specification:
+     * [Smart cast sink stability](https://kotlinlang.org/spec/type-inference.html#smart-cast-sink-stability).
+     */
+    public val isStable: Boolean
+}
+
+/**
+ * Either a symbol for which a smart cast is generated, or one of its receivers.
+ */
+@KaExperimentalApi
+@SubclassOptInRequired(KaImplementationDetail::class)
+public interface KaSmartCastSource : KaLifetimeOwner {
+    /**
+     * A declaration participating in the smart cast path.
+     *
+     * Smart casts to the same declaration can be allowed or prohibited, depending on how that declaration is accessed.
+     * In the following example, the [symbol] will be `val value: Any`. However, a smart cast will only be produced for `a.value`.
+     *
+     * ```
+     * class Holder(val value: Any)
+     *
+     * fun test(a: Holder, b: Holder) {
+     *     if (a.value is String) {
+     *         a.value.length  // OK
+     *         b.value.length  // compilation error
+     *     }
+     * }
+     * ```
+     *
+     * For `a.value` from the example above, a [KaSmartCastSource] is generated whose [symbol] points to `val value: Any` (a property),
+     * and whose [dispatchReceiver] is the `a: Holder` value parameter.
+     *
+     * For `this`, the [symbol] may be either a [org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol] (for an extension
+     * receiver parameter) or a [org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol] (if the cast occurs right inside a class).
+     */
+    public val symbol: KaDeclarationSymbol
+
+    /**
+     * The required dispatch receiver for this path component, if any.
+     *
+     * The [symbol] only participates in the smart cast if its dispatch receiver is the same as this one. E.g.:
+     *
+     * ```
+     * class Holder(val value: Any)
+     *
+     * fun test(holder: Holder) {
+     *     if (holder.value is String) {
+     *         holder.value.length  // Context position
+     *     }
+     * }
+     * ```
+     *
+     * In the example above, the `holder` parameter is a required dispatch receiver for `value`. If any other receiver is passed,
+     * such as `Holder().value`, the smart cast is not generated.
+     */
+    public val dispatchReceiver: KaSmartCastSource?
+
+    /**
+     * The required extension receiver for this path component, if any.
+     */
+    public val extensionReceiver: KaSmartCastSource?
+
+    /**
+     * The original type of the [symbol].
+     */
+    public val originalType: KaType
 }
 
 /**
  * Represents a value which can be used implicitly inside a particular [KaScopeContext].
  */
 @KaExperimentalApi
-@OptIn(KaImplementationDetail::class)
 public sealed interface KaScopeImplicitValue : KaLifetimeOwner {
     /**
      * The implicit value type.
@@ -350,6 +640,17 @@ public interface KaImplicitReceiver : KaScopeImplicitReceiverValue {
     override val type: KaType
     override val ownerSymbol: KaSymbol
     override val scopeIndexInTower: Int
+
+    /**
+     * A label for the implicit receiver, if any.
+     *
+     * If not null, `this@$label` can be used to refer to the implicit receiver.
+     *
+     * Will be null if shadowed by another receiver with the same label at a lower index
+     * in the scope tower.
+     */
+    @KaExperimentalApi
+    public val label: String?
 }
 
 public sealed interface KaScopeKind {
@@ -513,11 +814,16 @@ public class KaScopeWithKindImpl(
  * in addition to members which are declared explicitly inside the symbol's body.
  *
  * The member scope doesn't include [synthetic Java properties](https://kotlinlang.org/docs/java-interop.html#getters-and-setters). For
- * a scope which contains synthetic properties, please refer to [syntheticJavaPropertiesScope].
+ * a scope which contains synthetic properties, please refer to
+ * [syntheticJavaPropertiesScope][org.jetbrains.kotlin.analysis.api.scopes.syntheticJavaPropertiesScope].
  *
  * @see staticMemberScope
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.memberScope", "org.jetbrains.kotlin.analysis.api.scopes.memberScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.memberScope: KaScope
@@ -600,7 +906,11 @@ public val KaDeclarationContainerSymbol.memberScope: KaScope
  *
  * @see memberScope
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.staticMemberScope", "org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.staticMemberScope: KaScope
@@ -609,7 +919,11 @@ public val KaDeclarationContainerSymbol.staticMemberScope: KaScope
 /**
  * A [KaScope] containing *all* members from [memberScope] and [staticMemberScope].
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.combinedMemberScope", "org.jetbrains.kotlin.analysis.api.scopes.combinedMemberScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.combinedMemberScope: KaScope
@@ -625,7 +939,11 @@ public val KaDeclarationContainerSymbol.combinedMemberScope: KaScope
  *
  * @see staticDeclaredMemberScope
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.declaredMemberScope", "org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.declaredMemberScope: KaScope
@@ -641,7 +959,11 @@ public val KaDeclarationContainerSymbol.declaredMemberScope: KaScope
  *
  * @see declaredMemberScope
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.staticDeclaredMemberScope", "org.jetbrains.kotlin.analysis.api.scopes.staticDeclaredMemberScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.staticDeclaredMemberScope: KaScope
@@ -652,7 +974,11 @@ public val KaDeclarationContainerSymbol.staticDeclaredMemberScope: KaScope
  *
  * In contrast to [declaredMemberScope] and [staticDeclaredMemberScope], this scope contains both static and non-static members.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.combinedDeclaredMemberScope", "org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.combinedDeclaredMemberScope: KaScope
@@ -687,7 +1013,11 @@ public val KaDeclarationContainerSymbol.combinedDeclaredMemberScope: KaScope
  *
  * `regularProperty` is not contained in the delegated member scope because it is not a delegated property.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.delegatedMemberScope", "org.jetbrains.kotlin.analysis.api.scopes.delegatedMemberScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaDeclarationContainerSymbol.delegatedMemberScope: KaScope
@@ -696,7 +1026,11 @@ public val KaDeclarationContainerSymbol.delegatedMemberScope: KaScope
 /**
  * A [KaScope] containing the top-level declarations (such as classes, functions and properties) in the given [KaFileSymbol].
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.fileScope", "org.jetbrains.kotlin.analysis.api.scopes.fileScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaFileSymbol.fileScope: KaScope
@@ -705,7 +1039,11 @@ public val KaFileSymbol.fileScope: KaScope
 /**
  * A [KaScope] containing all members of the package represented by the given [KaPackageSymbol], not including members of subpackages.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.packageScope", "org.jetbrains.kotlin.analysis.api.scopes.packageScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public val KaPackageSymbol.packageScope: KaScope
@@ -714,7 +1052,11 @@ public val KaPackageSymbol.packageScope: KaScope
 /**
  * Combines a list of [KaScope]s into a single composite [KaScope]. The resulting scope contains all members of its constituent scopes.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.scopes' endpoint instead.",
+    replaceWith = ReplaceWith("this.asCompositeScope()", "org.jetbrains.kotlin.analysis.api.scopes.asCompositeScope"),
+    level = DeprecationLevel.HIDDEN,
+)
 @KaContextParameterApi
 context(session: KaSession)
 public fun List<KaScope>.asCompositeScope(): KaScope {
@@ -724,61 +1066,9 @@ public fun List<KaScope>.asCompositeScope(): KaScope {
 }
 
 /**
- * A [KaTypeScope] for the given [KaType], or `null` if the type is [erroneous][org.jetbrains.kotlin.analysis.api.types.KaErrorType].
- * The scope includes all members which are callable on a given type. It also includes [synthetic Java properties](https://kotlinlang.org/docs/java-interop.html#getters-and-setters).
- *
- * Comparing to [KaScope], the [KaTypeScope] contains members whose use-site type parameters have been substituted.
- *
- * #### Example
- *
- * ```kotlin
- * fun foo(list: List<String>) {
- *     list
- * }
- *```
- *
- * We can get a [KaTypeScope] for the [expression type][org.jetbrains.kotlin.analysis.api.components.KaExpressionTypeProvider.expressionType]
- * of `list`. This scope contains a `get(index: Int): String` function, where the return type `E` from [List.get] is substituted with
- * the type argument `String`.
- *
- * @see KaTypeScope
- * @see KaTypeProvider.type
- * @see KaExpressionTypeProvider.expressionType
- */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaExperimentalApi
-@KaContextParameterApi
-context(session: KaSession)
-public val KaType.scope: KaTypeScope?
-    get() = with(session) { scope }
-
-/**
- * A [KaScope] containing unsubstituted declarations from the [KaType]'s underlying declaration.
- */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaExperimentalApi
-@KaContextParameterApi
-context(session: KaSession)
-public val KaTypeScope.declarationScope: KaScope
-    get() = with(session) { declarationScope }
-
-/**
- * A [KaTypeScope] containing the [synthetic Java properties](https://kotlinlang.org/docs/java-interop.html#getters-and-setters) created
- * for a given [KaType].
- */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaExperimentalApi
-@KaContextParameterApi
-context(session: KaSession)
-public val KaType.syntheticJavaPropertiesScope: KaTypeScope?
-    get() = with(session) { syntheticJavaPropertiesScope }
-
-/**
  * Computes the lexical scope context for a given [position] in the [KtFile]. The scope context includes all scopes that are relevant
  * for the given position, together with all available implicit receivers.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaContextParameterApi
 context(session: KaSession)
 public fun KtFile.scopeContext(position: KtElement): KaScopeContext {
     return with(session) {
@@ -793,8 +1083,6 @@ public fun KtFile.scopeContext(position: KtElement): KaScopeContext {
  *
  * By default, the scope context also includes default importing scopes, which can be filtered by [KaScopeKind].
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaContextParameterApi
 context(session: KaSession)
 public val KtFile.importingScopeContext: KaScopeContext
     get() = with(session) { importingScopeContext }
@@ -805,8 +1093,6 @@ public val KtFile.importingScopeContext: KaScopeContext
  * The order of declarations corresponds to the order of their containing scopes, which are sorted according to their [indices][KaScopeKind.indexInTower]
  * in the scope tower.
  */
-// Auto-generated bridge. DO NOT EDIT MANUALLY!
-@KaContextParameterApi
 context(session: KaSession)
 public fun KaScopeContext.compositeScope(filter: (KaScopeKind) -> Boolean = { true }): KaScope {
     return with(session) {

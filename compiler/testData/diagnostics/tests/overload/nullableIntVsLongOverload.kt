@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-83635
 
 fun foo(x: Long): Int = 1
 fun foo(x: Int?): String = ""
 
 fun main() {
-    <!OVERLOAD_RESOLUTION_AMBIGUITY!>foo<!>(1).<!DEBUG_INFO_MISSING_UNRESOLVED!>length<!>
+    foo(1).length
 }
 
 /* GENERATED_FIR_TAGS: functionDeclaration, integerLiteral, nullableType, stringLiteral */

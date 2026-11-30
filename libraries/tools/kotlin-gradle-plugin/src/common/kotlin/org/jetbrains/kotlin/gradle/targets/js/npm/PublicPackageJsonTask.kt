@@ -17,6 +17,7 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject.Companion.PACKAGE_JSON
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolved.PreparedKotlinCompilationNpmResolution
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.property
 import java.io.File
@@ -33,13 +34,6 @@ abstract class PublicPackageJsonTask :
 
     @get:Input
     val projectVersion = project.version.toString()
-
-    @get:Input
-    @Deprecated(
-        "All the compilations are always done by the IR compiler, so this property is treated as `true`. Scheduled for removal in Kotlin 2.4",
-        level = DeprecationLevel.ERROR
-    )
-    abstract val jsIrCompilation: Property<Boolean>
 
     @get:Input
     abstract val extension: Property<String>
@@ -75,6 +69,7 @@ abstract class PublicPackageJsonTask :
             )
 
     @get:Input
+    @get:ObsoleteNpmDependencyModel
     val externalDependencies: Collection<NpmDependencyDeclaration>
         get() = compilationResolution.externalNpmDependencies
 
@@ -116,7 +111,7 @@ abstract class PublicPackageJsonTask :
 
     private fun MutableMap<String, String>.processDependencies() {
         filter { (_, version) ->
-            version.isFileVersion()
+            version.startsWith(NPM_DEP_FILE_VERSION_PREFIX)
         }.forEach { (key, _) ->
             remove(key)
         }

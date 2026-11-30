@@ -5,29 +5,42 @@
 
 package org.jetbrains.kotlin.cli.common.fir
 
+import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.cli.common.messages.*
+import org.jetbrains.kotlin.cli.common.renderDiagnosticInternalName
+import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.MessageCollectorAccess
+import org.jetbrains.kotlin.config.messageCollector
 import org.jetbrains.kotlin.diagnostics.*
+import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import java.io.Closeable
-import java.io.File
 import java.io.InputStreamReader
 import java.util.*
 
 object FirDiagnosticsCompilerResultsReporter {
+    @OptIn(MessageCollectorAccess::class)
+    fun reportToMessageCollector(
+        diagnosticsCollector: BaseDiagnosticsCollector,
+        configuration: CompilerConfiguration,
+    ): Boolean {
+        return reportToMessageCollector(diagnosticsCollector, configuration.messageCollector, configuration.renderDiagnosticInternalName)
+    }
+
     fun reportToMessageCollector(
         diagnosticsCollector: BaseDiagnosticsCollector,
         messageCollector: MessageCollector,
-        renderDiagnosticName: Boolean
+        renderDiagnosticName: Boolean,
     ): Boolean {
         return reportByFile(diagnosticsCollector) { diagnostic, location ->
             reportDiagnosticToMessageCollector(diagnostic, location, messageCollector, renderDiagnosticName)
         }.also {
-            AnalyzerWithCompilerReport.reportSpecialErrors(
+            SyntaxErrorReporter.reportSpecialErrors(
                 diagnosticsCollector.diagnostics.any { it.factory == FirErrors.INCOMPATIBLE_CLASS },
                 diagnosticsCollector.diagnostics.any { it.factory == FirErrors.PRE_RELEASE_CLASS },
                 diagnosticsCollector.diagnostics.any { it.factory == FirErrors.IR_WITH_UNSTABLE_ABI_COMPILED_CLASS },
-                messageCollector,
+                messageCollector
             )
         }
     }
@@ -44,20 +57,34 @@ object FirDiagnosticsCompilerResultsReporter {
         diagnosticsCollector: BaseDiagnosticsCollector, report: (KtDiagnostic, CompilerMessageSourceLocation?) -> Unit
     ): Boolean {
         var hasErrors = false
-        for (filePath in diagnosticsCollector.diagnosticsByFilePath.keys) {
+        for ([sourceFile, diagnosticList] in diagnosticsCollector.diagnosticsByFile) {
             val positionFinder = lazy {
-                val file = filePath?.let(::File)
-                if (file != null && file.isFile) SequentialFilePositionFinder(file) else null
+                when (sourceFile) {
+                    is KtVirtualFileSourceFile,
+                    is KtInMemoryTextSourceFile,
+                        -> SequentialCloseablePositionFinder(sourceFile.getContentsAsStream().reader())
+                    is KtIoFileSourceFile ->
+                        if (sourceFile.file.isFile) // Additional check is needed for the IR case; see DiagnosticContextWithSuppressionImpl and KT-85141
+                            SequentialCloseablePositionFinder(sourceFile.getContentsAsStream().reader())
+                        else null
+                    // KtPsiDiagnostic contains all location info, but a PSI-backed file may still be parsed with the light tree
+                    // (e.g. a KtFileScriptSource passed to a LightTree-based script/REPL compiler), so the finder is needed
+                    // for the diagnostics with non-PSI elements
+                    is KtPsiSourceFile ->
+                        if (diagnosticList.any { it is KtDiagnosticWithSource && it.element !is KtPsiSourceElement })
+                            SequentialCloseablePositionFinder(sourceFile.psiFile.text.byteInputStream().reader())
+                        else null
+                    null -> null
+                    else -> error("Unexpected source file type: $sourceFile")
+                }
             }
 
             try {
-                val diagnosticList = diagnosticsCollector.diagnosticsByFilePath[filePath].orEmpty()
-
                 // Precomputing positions of the offsets in the ascending order of the offsets
                 val offsetsToPositions = positionFinder.value?.let { finder ->
                     val sortedOffsets = TreeSet<Int>().apply {
                         for (diagnostic in diagnosticList) {
-                            if (diagnostic is KtDiagnosticWithSource && diagnostic !is KtPsiDiagnostic) {
+                            if (diagnostic is KtDiagnosticWithSource && diagnostic.element !is KtPsiSourceElement) {
                                 val range = diagnostic.firstRange
                                 add(range.startOffset)
                                 add(range.endOffset)
@@ -70,13 +97,13 @@ object FirDiagnosticsCompilerResultsReporter {
                 for (diagnostic in diagnosticList.sortedWith(InFileDiagnosticsComparator)) {
                     val location = when (diagnostic) {
                         is KtDiagnosticWithoutSource -> diagnostic.location
-                        is KtDiagnosticWithSource -> when (diagnostic) {
-                            is KtPsiDiagnostic -> {
-                                val file = diagnostic.element.psi.containingFile
+                        is KtDiagnosticWithSource -> when (val element = diagnostic.element) {
+                            is KtPsiSourceElement -> {
+                                val file = element.psi.containingFile
                                 MessageUtil.psiFileToMessageLocation(
                                     file,
                                     file.name,
-                                    DiagnosticUtils.getLineAndColumnRange(file, diagnostic.textRanges)
+                                    PsiDiagnosticUtils.getLineAndColumnRange(file, diagnostic.textRanges)
                                 )
                             }
                             else -> {
@@ -88,7 +115,7 @@ object FirDiagnosticsCompilerResultsReporter {
                                     val start = offsetsToPositions[range.startOffset]!!
                                     val end = offsetsToPositions[range.endOffset]!!
                                     MessageUtil.createMessageLocation(
-                                        filePath, start.lineContent, start.line, start.column, end.line, end.column
+                                        sourceFile?.path, start.lineContent, start.line, start.column, end.line, end.column
                                     )
                                 }
                             }
@@ -114,12 +141,23 @@ object FirDiagnosticsCompilerResultsReporter {
     ) {
         val severity = diagnostic.severity.toCompilerMessageSeverity()
         val message = diagnostic.renderMessage()
+        val diagnosticId = diagnostic.factory.name
         val textToRender = when (renderDiagnosticName) {
-            true -> "[${diagnostic.factoryName}] $message"
+            true -> "[$diagnosticId] $message"
             false -> message
         }
 
-        reporter.report(severity, textToRender, location)
+        reporter.report(severity, textToRender, location, diagnosticId)
+    }
+
+    @OptIn(MessageCollectorAccess::class)
+    fun reportDiagnosticToConfiguration(
+        diagnostic: KtDiagnostic,
+        location: CompilerMessageSourceLocation?,
+        configuration: CompilerConfiguration,
+        renderDiagnosticName: Boolean
+    ) {
+        reportDiagnosticToMessageCollector(diagnostic, location, configuration.messageCollector, renderDiagnosticName)
     }
 
     private fun throwErrorDiagnosticAsException(
@@ -162,11 +200,7 @@ class KtSourceFileDiagnosticPos(val line: Int, val column: Int, val lineContent:
     }
 }
 
-private class SequentialFilePositionFinder private constructor(private val reader: InputStreamReader)
-    : Closeable, SequentialPositionFinder(reader)
-{
-    constructor(file: File) : this(file.reader(/* TODO: select proper charset */))
-
+private class SequentialCloseablePositionFinder(private val reader: InputStreamReader) : Closeable, SequentialPositionFinder(reader) {
     override fun close() {
         reader.close()
     }

@@ -11,112 +11,62 @@ import org.gradle.api.file.Directory
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.gradle.logging.kotlinInfo
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.NpmVersions
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.*
+import org.jetbrains.kotlin.gradle.targets.js.internal.checkIsJsToolingProject
+import org.jetbrains.kotlin.gradle.targets.js.internal.jsToolingProject
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NpmApiExtension
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.TasksRequirements
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolver.KotlinRootNpmResolver
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolver.PACKAGE_JSON_UMBRELLA_TASK_NAME
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmCachesSetup
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.RootPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.web.HasPlatformDisambiguator
+import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.utils.property
-import java.io.File
 
 /**
  * Abstract base class for configuring the Node.js environment and related tasks in a Kotlin/JS project.
  */
+@ObsoleteNpmDependencyModel
 abstract class BaseNodeJsRootExtension internal constructor(
     val project: Project,
-    private val nodeJs: () -> NodeJsEnvSpec,
     rootDir: String,
 ) : HasPlatformDisambiguator {
 
     init {
-        check(project.rootProject == project)
+        checkIsJsToolingProject(project) {
+            "Cannot register ${BaseNodeJsRootExtension::class.simpleName} in ${project.displayName}. It can only be registered in ${project.jsToolingProject().displayName}."
+        }
 
         val projectProperties = PropertiesProvider.Companion(project)
 
         if (projectProperties.errorJsGenerateExternals != null) {
             project.logger.warn(
                 """
-                |
-                |==========
-                |Please note, Dukat integration in Gradle plugin does not work now, it was removed.
-                |We rethink how we can integrate properly.
-                |==========
-                |
+                |The Dukat integration in Gradle plugin has been removed.
+                |Remove the `kotlin.js.generate.externals` Gradle property.
                 """.trimMargin()
             )
         }
     }
 
-    private val gradleHome = project.gradle.gradleUserHomeDir.also {
-        project.logger.kotlinInfo("Storing cached files in $it")
-    }
-
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var installationDir: File = gradleHome.resolve("nodejs")
-
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var download = true
-
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var nodeDownloadBaseUrl by ::downloadBaseUrl
-
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var downloadBaseUrl: String? = "https://nodejs.org/dist"
-
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var nodeVersion by ::version
-
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var version = "24.10.0"
-
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var command = "node"
-
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated(
-        "You can find this extension after applying NodeJsPlugin. Scheduled for removal in Kotlin 2.3.",
-        level = DeprecationLevel.ERROR,
-    )
-    var nodeCommand by ::command
-
     val rootProjectDir
         get() = project.rootDir
 
-    val packageManagerExtension: Property<NpmApiExt> = project.objects.property()
+    val packageManagerExtension: Property<NpmApiExtension<*, *>> = project.objects.property()
 
     val taskRequirements: TasksRequirements
         get() = resolver.tasksRequirements
 
     lateinit var resolver: KotlinRootNpmResolver
 
+    /**
+     * Root directory for the root npm project.
+     * Nested inside the Gradle project's root `build/` directory.
+     * Contains subdirectories of npm workspaces for each Kotlin compilation.
+     */
     val rootPackageDirectory: Provider<Directory> = project.layout.buildDirectory.dir(rootDir)
 
     val projectPackagesDirectory: Provider<Directory>
@@ -146,18 +96,4 @@ abstract class BaseNodeJsRootExtension internal constructor(
     val npmCachesSetupTaskProvider: TaskProvider<out KotlinNpmCachesSetup>
         get() = project.tasks.withType(KotlinNpmCachesSetup::class.java)
             .named(extensionName(KotlinNpmCachesSetup.NAME))
-
-    @Deprecated(
-        "Use nodeJsSetupTaskProvider from NodeJsEnvSpec (not NodeJsRootExtension) instead. " +
-                "You can find this extension after applying NodeJsPlugin"
-    )
-    val nodeJsSetupTaskProvider: TaskProvider<out NodeJsSetupTask>
-        get() = with(nodeJs()) {
-            project.nodeJsSetupTaskProvider
-        }
-
-    @Deprecated("Use NodeJsEnvSpec instead. This will be removed in 2.2")
-    fun requireConfigured(): NodeJsEnv {
-        return nodeJs().env.get()
-    }
 }

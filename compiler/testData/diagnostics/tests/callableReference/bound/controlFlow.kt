@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: +UNUSED_EXPRESSION
 // WITH_EXTRA_CHECKERS
 
@@ -13,13 +13,13 @@ fun noUnusedParameter(s: String): Int {
 }
 
 fun unreachableCode(): Int {
-    (if (true) return 1 else return 0)<!UNREACHABLE_CODE!>::toString<!>
+    <!UNREACHABLE_CODE!>(if (<!>true<!UNREACHABLE_CODE!>)<!> return 1 <!UNREACHABLE_CODE!>else<!> return 0<!UNREACHABLE_CODE!>)::toString<!>
     <!UNREACHABLE_CODE!>return 0<!>
 }
 
 fun unreachableCodeInLoop(): Int {
     while (true) {
-        (break)<!UNREACHABLE_CODE!>::toString<!>
+        <!UNREACHABLE_CODE!>(<!>break<!UNREACHABLE_CODE!>)::toString<!>
         <!UNREACHABLE_CODE!>return 1<!>
     }
     return 2

@@ -11,7 +11,6 @@ import org.gradle.api.Action
 import org.gradle.api.Named
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Dependency
-import org.gradle.api.attributes.Attribute
 import org.gradle.api.attributes.HasAttributes
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -23,7 +22,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinGradlePluginPublicDsl
 import org.jetbrains.kotlin.gradle.targets.native.DisableNativeCacheSettings
 import org.jetbrains.kotlin.gradle.targets.native.toKotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
-import org.jetbrains.kotlin.gradle.utils.attributeOf
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import org.jetbrains.kotlin.gradle.utils.maybeCreateResolvable
 import org.jetbrains.kotlin.gradle.utils.property
@@ -85,11 +83,12 @@ sealed class NativeBinary(
      *
      * @param version The Kotlin version for which the compiler caches should be disabled.
      *                Only predefined versions available in `DisableCacheInKotlinVersion` are supported.
+     *                A version also covers its bug-fix releases: `2_4_0` covers 2.4.10 and 2.4.11, and `2_4_20` covers 2.4.21.
      * @param reason A descriptive explanation clarifying why the compiler caches are being disabled.
      * @param issueUrl An optional issue tracker URL that provides additional context or links to a documented issue.
      */
-    @Suppress("unused")
     @KotlinNativeCacheApi
+    @Suppress("unused", "DSL_MARKER_APPLIED_TO_WRONG_TARGET")
     fun disableNativeCache(version: DisableCacheInKotlinVersion, reason: String, issueUrl: URI? = null) {
         disableCacheSettings.add(
             DisableNativeCacheSettings(
@@ -332,11 +331,4 @@ class Framework(
      */
     @ExperimentalKotlinGradlePluginApi
     val exportKdoc: Property<Boolean> = project.objects.property(true)
-
-
-    companion object {
-        val frameworkTargets: Attribute<Set<String>> = attributeOf<Set<String>>(
-            "org.jetbrains.kotlin.native.framework.targets"
-        )
-    }
 }

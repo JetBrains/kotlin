@@ -41,9 +41,9 @@ class JpsKotlinCompilerRunner {
 
     private var compilerSettings: CompilerSettings? = null
 
-    private inline fun withCompilerSettings(settings: CompilerSettings, fn: () -> Unit) {
+    private inline fun <T> withCompilerSettings(settings: CompilerSettings, fn: () -> T): T {
         val old = compilerSettings
-        try {
+        return try {
             compilerSettings = settings
             fn()
         } finally {
@@ -90,6 +90,7 @@ class JpsKotlinCompilerRunner {
         const val FAIL_ON_FALLBACK_PROPERTY = "test.kotlin.jps.compiler.runner.fail.on.fallback"
     }
 
+    @Deprecated("Should be removed after migration to BTA runner")
     fun classesFqNamesByFiles(
         environment: JpsCompilerEnvironment,
         files: Set<File>,
@@ -191,25 +192,35 @@ class JpsKotlinCompilerRunner {
             return null
         }
 
-        val (daemon, sessionId) = connection
+        (val daemon = compileService, val sessionId) = connection
         val res = fn(sessionId, daemon)
         // TODO: consider implementing connection retry, instead of fallback here
         return res.takeUnless { it is CompileService.CallResult.Dying }?.get()
     }
 
+    internal fun argumentStringsWithAdditional(
+        compilerArgs: CommonCompilerArguments,
+        settings: CompilerSettings,
+    ): List<String> = withCompilerSettings(settings) {
+        withAdditionalCompilerArgs(compilerArgs).toList()
+    }
+
     private fun withAdditionalCompilerArgs(compilerArgs: CommonCompilerArguments): Array<String> {
         val allArgs = ArgumentUtils.convertArgumentsToStringList(compilerArgs) +
                 (compilerSettings?.additionalArgumentsAsList ?: emptyList())
-        return filterDuplicatedCompilerPluginOptions(allArgs).toTypedArray()
+        return allArgs
+            .filterDuplicatedCompilerPluginOptions()
+            .filterDuplicatedWarningLevel()
+            .toTypedArray()
     }
 
     /*
     * This function filters duplicates of -P plugin:<pluginId>:<optionName>=<value> in the compiler arguments
-    * */
-    private fun filterDuplicatedCompilerPluginOptions(compilerArguments: List<String>): List<String> {
+    */
+    private fun List<String>.filterDuplicatedCompilerPluginOptions(): List<String> {
         val filteredArguments = mutableListOf<String>()
         val knownPluginOptions = mutableSetOf<String>()
-        val argumentsIterator = compilerArguments.iterator()
+        val argumentsIterator = this.iterator()
 
         while (argumentsIterator.hasNext()) {
             val argument = argumentsIterator.next()
@@ -228,6 +239,20 @@ class JpsKotlinCompilerRunner {
         }
 
         return filteredArguments
+    }
+
+    /**
+     * Removes duplicate `-Xwarning-level` arguments from a compiler argument list,
+     * keeping only the first occurrence of each unique `-Xwarning-level=<diagnostic>:<level>` entry
+     */
+    private fun List<String>.filterDuplicatedWarningLevel(): List<String> {
+        val warningLevelArgumentsAccumulator = mutableSetOf<String>()
+        return filter {
+            if (it.startsWith("-Xwarning-level")) {
+                return@filter warningLevelArgumentsAccumulator.add(it)
+            }
+            return@filter true
+        }
     }
 
     private fun reportCategories(verbose: Boolean): Array<Int> {
@@ -328,6 +353,8 @@ class JpsKotlinCompilerRunner {
         }
 
     @TestOnly
-    fun filterDuplicatedCompilerPluginOptionsForTest(compilerArguments: List<String>): List<String> =
-        filterDuplicatedCompilerPluginOptions(compilerArguments)
+    fun List<String>.filterDuplicatedCompilerPluginOptionsForTest(): List<String> = filterDuplicatedCompilerPluginOptions()
+
+    @TestOnly
+    fun List<String>.filterDuplicatedWarningLevelForTest(): List<String> = filterDuplicatedWarningLevel()
 }

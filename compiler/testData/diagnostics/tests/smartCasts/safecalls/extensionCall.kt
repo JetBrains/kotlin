@@ -1,9 +1,9 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun String.bar(s: String) = s
 
 fun foo(s: String?) {
-    s?.bar(<!DEBUG_INFO_SMARTCAST!>s<!>)
-    s?.get(<!DEBUG_INFO_SMARTCAST!>s<!>.length)
+    s?.bar(s)
+    s?.get(s.length)
 }
 
 /* GENERATED_FIR_TAGS: funWithExtensionReceiver, functionDeclaration, nullableType, safeCall, smartcast */

@@ -7,6 +7,9 @@ package org.jetbrains.kotlin.gradle.tasks
 
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInCompilerPlugins
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
@@ -14,7 +17,9 @@ import kotlin.io.path.deleteRecursively
 import kotlin.io.path.writeText
 
 @DisplayName("JVM API validation")
+@MustRunOnChangesInGradle
 class KotlinJvmApiTest : KGPBaseTest() {
+    @TestMetadata("kotlinJavaProject")
     @DisplayName("Kotlin compilation can be set up using APIs")
     @JvmGradlePluginTests
     @GradleTest
@@ -39,11 +44,10 @@ class KotlinJvmApiTest : KGPBaseTest() {
                         import org.jetbrains.kotlin.gradle.plugin.KotlinApiPlugin
                         KotlinApiPlugin apiPlugin = plugins.apply(KotlinApiPlugin.class)
                                                 
-                        apiPlugin.registerKotlinJvmCompileTask("foo").configure {
+                        apiPlugin.registerKotlinJvmCompileTask("foo", "moduleA").configure {
                             it.source("src/main")
                             it.libraries.from(configurations.compileClasspath)
                             it.multiPlatformEnabled.set(false)
-                            it.moduleName.set("main")
                             it.sourceSetName.set("main")
                             it.useModuleDetection.set(false)
                             it.destinationDirectory.fileValue(new File(project.buildDir, "fooOutput"))
@@ -60,6 +64,7 @@ class KotlinJvmApiTest : KGPBaseTest() {
     }
 
 
+    @TestMetadata("jvm-with-common")
     @DisplayName("KT-60541: checks that configuring custom KotlinCompile does not require using internals")
     @JvmGradlePluginTests
     @GradleTest
@@ -98,8 +103,10 @@ class KotlinJvmApiTest : KGPBaseTest() {
         }
     }
 
+    @TestMetadata("kotlinJavaProject")
     @DisplayName("KAPT can be set up using APIs")
     @OtherGradlePluginTests
+    @MustRunOnChangesInCompilerPlugins
     @GradleTest
     internal fun kaptShouldRunIfSetUpWithApi(gradleVersion: GradleVersion) {
         project(
@@ -120,6 +127,8 @@ class KotlinJvmApiTest : KGPBaseTest() {
                 it.replace("id 'org.jetbrains.kotlin.jvm'", "id 'org.jetbrains.kotlin.jvm' apply false") +
                         """
                         import org.jetbrains.kotlin.gradle.plugin.KotlinApiPlugin
+                        import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
+                        
                         KotlinApiPlugin apiPlugin = plugins.apply(KotlinApiPlugin.class)
                         
                         File kaptFakeJar = new File(project.projectDir, "kapt.jar")
@@ -131,10 +140,16 @@ class KotlinJvmApiTest : KGPBaseTest() {
                             }
                         )
                         
-                        apiPlugin.registerKaptGenerateStubsTask("foo").configure {
+                        def kotlinJvmCompile = apiPlugin.registerKotlinJvmCompileTask("fooCompile", "moduleA")
+                        
+                        apiPlugin.registerKaptGenerateStubsTask(
+                            "foo",
+                            kotlinJvmCompile,
+                            apiPlugin.getKaptExtension(),
+                            providers.provider { ExplicitApiMode.Disabled }
+                        ).configure {
                             it.source("src/main")
                             it.multiPlatformEnabled.set(false)
-                            it.moduleName.set("main")
                             it.sourceSetName.set("main")
                             it.useModuleDetection.set(false)
                             it.destinationDirectory.fileValue(new File(project.buildDir, "fooOutput"))

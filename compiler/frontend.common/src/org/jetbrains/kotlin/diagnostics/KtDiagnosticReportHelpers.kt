@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -27,18 +27,18 @@ fun DiagnosticReporter.reportOn(
     source: AbstractKtSourceElement?,
     factory: KtDiagnosticFactory0,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), positioningStrategy, context), context)
+    report(factory.onOrFallback(source, positioningStrategyKind, context), context)
 }
 
 context(context: DiagnosticContext)
 fun DiagnosticReporter.reportOn(
     source: AbstractKtSourceElement?,
     factory: KtDiagnosticFactory0,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), positioningStrategy, context), context)
+    report(factory.onOrFallback(source, positioningStrategyKind, context), context)
 }
 
 // #### KtDiagnosticFactory1 ####
@@ -48,9 +48,9 @@ fun <A> DiagnosticReporter.reportOn(
     factory: KtDiagnosticFactory1<A>,
     a: A,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, positioningStrategyKind, context), context)
 }
 
 context(context: DiagnosticContext)
@@ -58,9 +58,9 @@ fun <A> DiagnosticReporter.reportOn(
     source: AbstractKtSourceElement?,
     factory: KtDiagnosticFactory1<A>,
     a: A,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, positioningStrategyKind, context), context)
 }
 
 // #### KtDiagnosticFactory2 ####
@@ -71,9 +71,9 @@ fun <A, B> DiagnosticReporter.reportOn(
     a: A,
     b: B,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, b, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, b, positioningStrategyKind, context), context)
 }
 
 context(context: DiagnosticContext)
@@ -82,9 +82,9 @@ fun <A, B> DiagnosticReporter.reportOn(
     factory: KtDiagnosticFactory2<A, B>,
     a: A,
     b: B,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, b, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, b, positioningStrategyKind, context), context)
 }
 
 // #### KtDiagnosticFactory3 ####
@@ -96,9 +96,9 @@ fun <A, B, C> DiagnosticReporter.reportOn(
     b: B,
     c: C,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, b, c, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, b, c, positioningStrategyKind, context), context)
 }
 
 context(context: DiagnosticContext)
@@ -108,9 +108,9 @@ fun <A, B, C> DiagnosticReporter.reportOn(
     a: A,
     b: B,
     c: C,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, b, c, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, b, c, positioningStrategyKind, context), context)
 }
 
 // #### KtDiagnosticFactory4 ####
@@ -123,9 +123,9 @@ fun <A, B, C, D> DiagnosticReporter.reportOn(
     c: C,
     d: D,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, b, c, d, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, b, c, d, positioningStrategyKind, context), context)
 }
 
 context(context: DiagnosticContext)
@@ -136,13 +136,40 @@ fun <A, B, C, D> DiagnosticReporter.reportOn(
     b: B,
     c: C,
     d: D,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    report(factory.on(source.requireNotNull(), a, b, c, d, positioningStrategy, context), context)
+    report(factory.onOrFallback(source, a, b, c, d, positioningStrategyKind, context), context)
 }
 
-fun AbstractKtSourceElement?.requireNotNull(): AbstractKtSourceElement =
-    requireNotNull(this) { "source must not be null" }
+// #### KtDiagnosticFactory5 ####
+
+fun <A, B, C, D, E> DiagnosticReporter.reportOn(
+    source: AbstractKtSourceElement?,
+    factory: KtDiagnosticFactory5<A, B, C, D, E>,
+    a: A,
+    b: B,
+    c: C,
+    d: D,
+    e: E,
+    context: DiagnosticContext,
+    positioningStrategyKind: PositioningStrategyKind? = null
+) {
+    report(factory.onOrFallback(source, a, b, c, d, e, positioningStrategyKind, context), context)
+}
+
+context(context: DiagnosticContext)
+fun <A, B, C, D, E> DiagnosticReporter.reportOn(
+    source: AbstractKtSourceElement?,
+    factory: KtDiagnosticFactory5<A, B, C, D, E>,
+    a: A,
+    b: B,
+    c: C,
+    d: D,
+    e: E,
+    positioningStrategyKind: PositioningStrategyKind? = null
+) {
+    report(factory.onOrFallback(source, a, b, c, d, e, positioningStrategyKind, context), context)
+}
 
 // #### KtDiagnosticFactoryForDeprecation0 ####
 
@@ -150,18 +177,18 @@ fun DiagnosticReporter.reportOn(
     source: AbstractKtSourceElement?,
     factory: KtDiagnosticFactoryForDeprecation0,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), context, positioningStrategy)
+    with(context) { reportOn(source, factory.chooseFactory(), positioningStrategyKind) }
 }
 
 context(context: DiagnosticContext)
 fun DiagnosticReporter.reportOn(
     source: AbstractKtSourceElement?,
     factory: KtDiagnosticFactoryForDeprecation0,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), positioningStrategy)
+    reportOn(source, factory.chooseFactory(), positioningStrategyKind)
 }
 
 // #### KtDiagnosticFactoryForDeprecation1 ####
@@ -171,9 +198,9 @@ fun <A> DiagnosticReporter.reportOn(
     factory: KtDiagnosticFactoryForDeprecation1<A>,
     a: A,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, context, positioningStrategy)
+    with(context) { reportOn(source, factory.chooseFactory(), a, positioningStrategyKind) }
 }
 
 context(context: DiagnosticContext)
@@ -181,9 +208,9 @@ fun <A> DiagnosticReporter.reportOn(
     source: AbstractKtSourceElement?,
     factory: KtDiagnosticFactoryForDeprecation1<A>,
     a: A,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, positioningStrategy)
+    reportOn(source, factory.chooseFactory(), a, positioningStrategyKind)
 }
 
 // #### KtDiagnosticFactoryForDeprecation2 ####
@@ -194,9 +221,9 @@ fun <A, B> DiagnosticReporter.reportOn(
     a: A,
     b: B,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, b, context, positioningStrategy)
+    with(context) { reportOn(source, factory.chooseFactory(), a, b, positioningStrategyKind) }
 }
 
 context(context: DiagnosticContext)
@@ -205,9 +232,9 @@ fun <A, B> DiagnosticReporter.reportOn(
     factory: KtDiagnosticFactoryForDeprecation2<A, B>,
     a: A,
     b: B,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, b, positioningStrategy)
+    reportOn(source, factory.chooseFactory(), a, b, positioningStrategyKind)
 }
 
 // #### KtDiagnosticFactoryForDeprecation3 ####
@@ -219,9 +246,9 @@ fun <A, B, C> DiagnosticReporter.reportOn(
     b: B,
     c: C,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, b, c, context, positioningStrategy)
+    with(context) { reportOn(source, factory.chooseFactory(), a, b, c, positioningStrategyKind) }
 }
 
 context(context: DiagnosticContext)
@@ -231,9 +258,9 @@ fun <A, B, C> DiagnosticReporter.reportOn(
     a: A,
     b: B,
     c: C,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, b, c, positioningStrategy)
+    reportOn(source, factory.chooseFactory(), a, b, c, positioningStrategyKind)
 }
 
 // #### KtDiagnosticFactoryForDeprecation4 ####
@@ -246,9 +273,9 @@ fun <A, B, C, D> DiagnosticReporter.reportOn(
     c: C,
     d: D,
     context: DiagnosticContext,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, b, c, d, context, positioningStrategy)
+    with(context) { reportOn(source, factory.chooseFactory(), a, b, c, d, positioningStrategyKind) }
 }
 
 context(context: DiagnosticContext)
@@ -259,12 +286,43 @@ fun <A, B, C, D> DiagnosticReporter.reportOn(
     b: B,
     c: C,
     d: D,
-    positioningStrategy: AbstractSourceElementPositioningStrategy? = null
+    positioningStrategyKind: PositioningStrategyKind? = null
 ) {
-    reportOn(source, factory.chooseFactory(context), a, b, c, d, positioningStrategy)
+    reportOn(source, factory.chooseFactory(), a, b, c, d, positioningStrategyKind)
 }
 
-fun <F : KtDiagnosticFactoryN> KtDiagnosticFactoryForDeprecation<F>.chooseFactory(context: DiagnosticContext): F {
+// #### KtDiagnosticFactoryForDeprecation5 ####
+
+fun <A, B, C, D, E> DiagnosticReporter.reportOn(
+    source: AbstractKtSourceElement?,
+    factory: KtDiagnosticFactoryForDeprecation5<A, B, C, D, E>,
+    a: A,
+    b: B,
+    c: C,
+    d: D,
+    e: E,
+    context: DiagnosticContext,
+    positioningStrategyKind: PositioningStrategyKind? = null
+) {
+    with(context) { reportOn(source, factory.chooseFactory(), a, b, c, d, e, positioningStrategyKind) }
+}
+
+context(context: DiagnosticContext)
+fun <A, B, C, D, E> DiagnosticReporter.reportOn(
+    source: AbstractKtSourceElement?,
+    factory: KtDiagnosticFactoryForDeprecation5<A, B, C, D, E>,
+    a: A,
+    b: B,
+    c: C,
+    d: D,
+    e: E,
+    positioningStrategyKind: PositioningStrategyKind? = null
+) {
+    reportOn(source, factory.chooseFactory(), a, b, c, d, e, positioningStrategyKind)
+}
+
+context(context: DiagnosticContext)
+fun <F : KtDiagnosticFactoryN> KtDiagnosticFactoryForDeprecation<F>.chooseFactory(): F {
     return if (context.languageVersionSettings.supportsFeature(deprecatingFeature)) {
         errorFactory
     } else {

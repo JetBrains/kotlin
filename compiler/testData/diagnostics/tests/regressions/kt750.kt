@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 //KT-750 Type inference failed: Constraint violation
 fun main() {
   var i : Int? = Integer.valueOf(100)

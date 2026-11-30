@@ -17,8 +17,8 @@ Tower Data Context:
         Scope: FirExplicitSimpleImportingScope
     Element 8
         Implicit receiver:
-            FirReceiverParameterSymbol <script receiver parameter>: R|kotlin/script/templates/standard/ScriptTemplateWithArgs|
-                Type: kotlin.script.templates.standard.ScriptTemplateWithArgs
+            FirReceiverParameterSymbol <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
+                Type: kotlin.script.experimental.templates.ScriptWithArgs
     Element 9
         Scope: FirScriptDeclarationsScope
             Classifiers:
@@ -38,17 +38,20 @@ Tower Data Context:
             Classifiers:
                 FirRegularClassSymbol public final class MyClass : R|kotlin/Any|
     Element 11
+        Static scope owner symbol: FirRegularClassSymbol public final class MyClass : R|kotlin/Any|
+    Element 12
         Implicit receiver:
             FirRegularClassSymbol public final class MyClass : R|kotlin/Any|
                 Type: MyClass
-    Element 12
-        Scope: FirLocalScope
     Element 13
         Scope: FirLocalScope
+    Element 14
+        Scope: FirLocalScope
+Expression Stability: STABLE_VALUE
 
 FILE: [ResolvedTo(IMPORTS)] insideClassMember.kts
     SCRIPT: [ResolvedTo(RAW_FIR)] <script-insideClassMember.kts>
-        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/templates/standard/ScriptTemplateWithArgs|
+        [ResolvedTo(RAW_FIR)] <script receiver parameter>: R|kotlin/script/experimental/templates/ScriptWithArgs|
         [ResolvedTo(RAW_FIR)] lval args: R|kotlin/Array<kotlin/String>|
 
         public? final? [ResolvedTo(RAW_FIR)] fun before_Fun(): R|kotlin/Unit| { LAZY_BLOCK }

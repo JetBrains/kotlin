@@ -5,13 +5,21 @@
 
 package org.jetbrains.kotlin.library
 
-import org.jetbrains.kotlin.konan.file.File
-import org.jetbrains.kotlin.konan.properties.Properties
-import org.jetbrains.kotlin.konan.properties.propertyList
+import org.jetbrains.kotlin.io.propertyList
 import org.jetbrains.kotlin.library.components.ir
 import org.jetbrains.kotlin.library.impl.BuiltInsPlatform
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
+import java.util.*
+
+/**
+ * Some well-known constants:
+ */
+const val KOTLIN_NATIVE_STDLIB_NAME: String = "stdlib"
+const val KOTLIN_JS_STDLIB_NAME: String = "kotlin"
+const val KOTLIN_WASM_STDLIB_NAME: String = "kotlin"
+const val KOTLIN_JKLIB_STDLIB_NAME: String = "kotlin-stdlib"
+const val KOTLINTEST_MODULE_NAME: String = "kotlin-test"
 
 /**
  * [org.jetbrains.kotlin.library.KotlinAbiVersion]
@@ -40,6 +48,10 @@ const val KLIB_PROPERTY_SHORT_NAME = "short_name"
 const val KLIB_PROPERTY_DEPENDS = "depends"
 const val KLIB_PROPERTY_PACKAGE = "package"
 const val KLIB_PROPERTY_BUILTINS_PLATFORM = "builtins_platform"
+const val KLIB_PROPERTY_NEW_COMPANION_INITIALIZATION = "new_companion_initialization"
+
+// JS-specific
+const val KLIB_PROPERTY_JS_OUTPUT_NAME = "jsOutputName"
 
 // Native-specific:
 const val KLIB_PROPERTY_INTEROP = "interop"
@@ -78,15 +90,17 @@ const val KLIB_PROPERTY_MANUALLY_ALTERED_LANGUAGE_FEATURES = "language_features"
  */
 const val KLIB_PROPERTY_MANUALLY_ENABLED_POISONING_LANGUAGE_FEATURES = "poisoning_language_features"
 
+/**
+ *  Bitmask of all set metadata flags
+ */
+const val KLIB_PROPERTY_METADATA_FLAGS = "metadata_flags"
+
 
 /**
  * Abstractions for getting access to the information stored inside of Kotlin/Native library.
  */
 
 interface BaseKotlinLibrary {
-    /** This is the obsolete but still supported way to get the library "location". Please use [Klib.location] instead. */
-    val libraryFile: File
-
     val versions: KotlinLibraryVersioning
 
     val manifestProperties: Properties
@@ -104,9 +118,13 @@ val BaseKotlinLibrary.isJsStdlib: Boolean
 val BaseKotlinLibrary.isWasmStdlib: Boolean
     get() = uniqueName == KOTLIN_WASM_STDLIB_NAME && builtInsPlatform == BuiltInsPlatform.WASM
 
-/** Whether [this] is either Kotlin/Native, Kotlin/JS or Kotlin/Wasm stdlib. */
+/** Whether [this] is the jklib stdlib. */
+val BaseKotlinLibrary.isJklibStdlib: Boolean
+    get() = uniqueName == KOTLIN_JKLIB_STDLIB_NAME && builtInsPlatform == BuiltInsPlatform.JKLIB
+
+/** Whether [this] is either Kotlin/Native, Kotlin/JS, Kotlin/Wasm or jklib stdlib. */
 val BaseKotlinLibrary.isAnyPlatformStdlib: Boolean
-    get() = isNativeStdlib || isJsStdlib || isWasmStdlib
+    get() = isNativeStdlib || isJsStdlib || isWasmStdlib || isJklibStdlib
 
 /** Whether [this] is a Kotlin/JS kotlin-test. */
 val BaseKotlinLibrary.isJsKotlinTest: Boolean
@@ -122,17 +140,10 @@ val BaseKotlinLibrary.uniqueName: String
 val BaseKotlinLibrary.shortName: String?
     get() = manifestProperties.getProperty(KLIB_PROPERTY_SHORT_NAME)
 
-val BaseKotlinLibrary.unresolvedDependencies: List<RequiredUnresolvedLibrary>
-    get() = unresolvedDependencies(lenient = false).map { it as RequiredUnresolvedLibrary }
-
-fun BaseKotlinLibrary.unresolvedDependencies(lenient: Boolean = false): List<UnresolvedLibrary> =
-    manifestProperties.propertyList(KLIB_PROPERTY_DEPENDS, escapeInQuotes = true)
-        .map { UnresolvedLibrary(it, lenient = lenient) }
-
-val BaseKotlinLibrary.hasDependencies: Boolean
-    get() = !manifestProperties.getProperty(KLIB_PROPERTY_DEPENDS).isNullOrBlank()
-
 interface KotlinLibrary : Klib, BaseKotlinLibrary
+
+val KotlinLibrary.jsOutputName: String?
+    get() = manifestProperties.getProperty(KLIB_PROPERTY_JS_OUTPUT_NAME)
 
 val BaseKotlinLibrary.interopFlag: String?
     get() = manifestProperties.getProperty(KLIB_PROPERTY_INTEROP)
@@ -163,6 +174,9 @@ val BaseKotlinLibrary.commonizerTarget: String?
 
 val BaseKotlinLibrary.builtInsPlatform: BuiltInsPlatform?
     get() = manifestProperties.getProperty(KLIB_PROPERTY_BUILTINS_PLATFORM)?.let(BuiltInsPlatform::parseFromString)
+
+val BaseKotlinLibrary.newCompanionInitializationEnabled: Boolean
+    get() = manifestProperties.getProperty(KLIB_PROPERTY_NEW_COMPANION_INITIALIZATION)?.toBoolean() == true
 
 val BaseKotlinLibrary.commonizerNativeTargets: List<String>?
     get() = if (manifestProperties.containsKey(KLIB_PROPERTY_COMMONIZER_NATIVE_TARGETS))

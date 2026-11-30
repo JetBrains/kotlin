@@ -5,19 +5,18 @@
 
 package org.jetbrains.kotlin.fir.java.declarations
 
+import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibility
-import org.jetbrains.kotlin.fakeElement
 import org.jetbrains.kotlin.fir.FirImplementationDetail
 import org.jetbrains.kotlin.fir.FirModuleData
 import org.jetbrains.kotlin.fir.builder.FirAnnotationContainerBuilder
 import org.jetbrains.kotlin.fir.builder.FirBuilderDsl
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.java.JavaTypeParameterStack
 import org.jetbrains.kotlin.fir.java.MutableJavaTypeParameterStack
@@ -34,6 +33,8 @@ import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.load.java.structure.JavaClass
 import org.jetbrains.kotlin.load.java.structure.JavaPackage
+import org.jetbrains.kotlin.load.java.structure.classId
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
@@ -48,7 +49,7 @@ class FirJavaClass @FirImplementationDetail internal constructor(
     override val name: Name,
     override val origin: FirDeclarationOrigin.Java,
     private val annotationList: FirJavaAnnotationList,
-    internal val originalStatus: FirResolvedDeclarationStatusImpl,
+    internal val originalStatus: FirResolvedClassLikeDeclarationStatusImpl,
     override val classKind: ClassKind,
     val declarationList: FirJavaDeclarationList,
     override val scopeProvider: FirScopeProvider,
@@ -63,7 +64,7 @@ class FirJavaClass @FirImplementationDetail internal constructor(
      * @see javaTypeParameterStack
      */
     val classJavaTypeParameterStack: MutableJavaTypeParameterStack,
-    internal val existingNestedClassifierNames: List<Name>,
+    val existingNestedClassifierNames: List<Name>,
     internal val containingClassSymbol: FirClassSymbol<*>?,
 ) : FirRegularClass() {
     init {
@@ -97,6 +98,7 @@ class FirJavaClass @FirImplementationDetail internal constructor(
 
     override val hasLazyNestedClassifiers: Boolean get() = true
     override val controlFlowGraphReference: FirControlFlowGraphReference? get() = null
+    override val staticControlFlowGraphReference: FirControlFlowGraphReference? get() = null
 
     override val contextParameters: List<FirValueParameter>
         get() = emptyList()
@@ -118,7 +120,7 @@ class FirJavaClass @FirImplementationDetail internal constructor(
         }.ifEmpty {
             listOf(
                 buildResolvedTypeRef {
-                    coneType = StandardClassIds.Any.constructClassLikeType(emptyArray(), isMarkedNullable = false)
+                    coneType = StandardClassIds.Any.constructClassLikeType()
                 }
             )
         }
@@ -139,6 +141,26 @@ class FirJavaClass @FirImplementationDetail internal constructor(
         val fakeSource = source?.fakeElement(KtFakeSourceElementKind.Enhancement)
         return supertypes.map { it.toFirJavaTypeRef(session, fakeSource) }
     }
+
+    /**
+     * Pre-resolved direct-supertype `ClassId`s, populated lazily from [javaClass]'s AST/binary
+     * supertype list at first read.
+     *
+     * exposes the supertype-`ClassId`s the Java Model's `JavaResolutionContext.directSupertypeClassIds`
+     * dispatcher needs for the binary-Java arm of supertype-walking, **without** going through
+     * the lazy [superTypeRefs] enhancement (which is unsafe to read while the symbol's own
+     * `SUPER_TYPES` resolution is on the stack.
+     */
+    private val directSupertypeClassIdsCache: List<ClassId>? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val supertypes = javaClass?.supertypes ?: return@lazy null
+        supertypes.map { (it.classifier as? JavaClass)?.classId ?: return@lazy null }
+    }
+
+    fun directSupertypeClassIds(): List<ClassId>? = directSupertypeClassIdsCache
+
+    // returns original visibility to avoid triggering status transformers application
+    // NB: according to the assertions in the [applyStatusTransformerExtensions] the transformers should not change the visibility
+    val nonEnhancedVisibility: Visibility get() = originalStatus.visibility
 
     // TODO: the lazy annotations is a workaround for KT-55387, some non-lazy solution should probably be used instead
     override val annotations: List<FirAnnotation> get() = annotationList
@@ -163,6 +185,15 @@ class FirJavaClass @FirImplementationDetail internal constructor(
      * TODO: the lazy deprecationsProvider is a workaround for KT-55387, some non-lazy solution should probably be used instead
      */
     override val typeParameters: List<FirTypeParameterRef> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        enhanceTypeParameterBounds()
+        nonEnhancedTypeParameters
+    }
+
+    /**
+     * Enhances the bounds of [nonEnhancedTypeParameters].
+     * On return, the bounds are final unless the current thread is already enhancing them in the second round.
+     */
+    internal fun enhanceTypeParameterBounds() {
         val enhancement = FirSignatureEnhancement(
             this,
             moduleData.session,
@@ -171,13 +202,12 @@ class FirJavaClass @FirImplementationDetail internal constructor(
         )
 
         enhancement.enhanceTypeParameterBounds(this, nonEnhancedTypeParameters, typeParameterBoundsResolveLock::withLock)
-        nonEnhancedTypeParameters
     }
 
     // TODO: the lazy deprecationsProvider is a workaround for KT-55387, some non-lazy solution should probably be used instead
-    override val status: FirDeclarationStatus by lazy {
+    override val status: FirClassLikeDeclarationStatus by lazy {
         applyStatusTransformerExtensions(this, originalStatus) {
-            transformStatus(it, this@FirJavaClass, containingClassSymbol, isLocal = false)
+            transformClassStatus(it, this@FirJavaClass, containingClassSymbol, isLocal = false)
         }
     }
 
@@ -190,6 +220,7 @@ class FirJavaClass @FirImplementationDetail internal constructor(
     }
 
     override fun replaceControlFlowGraphReference(newControlFlowGraphReference: FirControlFlowGraphReference?) {}
+    override fun replaceStaticControlFlowGraphReference(newStaticControlFlowGraphReference: FirControlFlowGraphReference?) {}
 
     override val companionObjectSymbol: FirRegularClassSymbol?
         get() = null
@@ -239,7 +270,7 @@ class FirJavaClass @FirImplementationDetail internal constructor(
         return this
     }
 
-    override fun replaceStatus(newStatus: FirDeclarationStatus) {
+    override fun replaceStatus(newStatus: FirClassLikeDeclarationStatus) {
         shouldNotBeCalled(::replaceStatus, ::status)
     }
 
@@ -250,11 +281,8 @@ class FirJavaClass @FirImplementationDetail internal constructor(
 
 @FirBuilderDsl
 class FirJavaClassBuilder : FirRegularClassBuilder(), FirAnnotationContainerBuilder {
-    lateinit var visibility: Visibility
-    var modality: Modality? = null
-    var isFromSource: Boolean by Delegates.notNull()
-    var isTopLevel: Boolean by Delegates.notNull()
-    var isStatic: Boolean by Delegates.notNull()
+    var javaOrigin: FirDeclarationOrigin.Java by Delegates.notNull()
+    var key: GeneratedDeclarationKey? = null
     var javaPackage: JavaPackage? = null
     lateinit var javaTypeParameterStack: MutableJavaTypeParameterStack
     val existingNestedClassifierNames: MutableList<Name> = mutableListOf()
@@ -282,9 +310,9 @@ class FirJavaClassBuilder : FirRegularClassBuilder(), FirAnnotationContainerBuil
             source,
             moduleData,
             name,
-            origin = javaOrigin(isFromSource),
+            javaOrigin,
             annotationList,
-            status as FirResolvedDeclarationStatusImpl,
+            status as FirResolvedClassLikeDeclarationStatusImpl,
             classKind,
             declarationList,
             scopeProvider,
@@ -298,11 +326,10 @@ class FirJavaClassBuilder : FirRegularClassBuilder(), FirAnnotationContainerBuil
         )
     }
 
-    @Deprecated("Modification of 'origin' has no impact for FirJavaClassBuilder", level = DeprecationLevel.HIDDEN)
     override var origin: FirDeclarationOrigin
-        get() = throw IllegalStateException()
-        set(@Suppress("UNUSED_PARAMETER") value) {
-            throw IllegalStateException()
+        get() = javaOrigin
+        set(value) {
+            javaOrigin = value as FirDeclarationOrigin.Java
         }
 }
 

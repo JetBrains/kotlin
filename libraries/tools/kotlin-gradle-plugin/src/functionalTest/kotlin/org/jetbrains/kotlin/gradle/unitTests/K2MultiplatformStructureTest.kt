@@ -3,32 +3,28 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName", "DEPRECATION")
+@file:Suppress("DEPRECATION")
 
 package org.jetbrains.kotlin.gradle.unitTests
 
-import org.gradle.kotlin.dsl.get
-import org.gradle.kotlin.dsl.newInstance
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.compilerRunner.ArgumentUtils
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
-import org.jetbrains.kotlin.gradle.internal.CompilerArgumentAware
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.lenient
-import org.jetbrains.kotlin.gradle.plugin.KotlinJsCompilerType.IR
 import org.jetbrains.kotlin.gradle.plugin.mpp.disambiguateName
 import org.jetbrains.kotlin.gradle.tasks.*
 import org.jetbrains.kotlin.gradle.tasks.K2MultiplatformStructure.Fragment
 import org.jetbrains.kotlin.gradle.tasks.K2MultiplatformStructure.RefinesEdge
 import org.jetbrains.kotlin.gradle.util.*
-import kotlin.test.Test
+import org.jetbrains.kotlin.gradle.utils.newInstance
 import java.io.File
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.fail
 
 class K2MultiplatformStructureTest {
@@ -74,10 +70,10 @@ class K2MultiplatformStructureTest {
             parseCommandLineArguments(ArgumentUtils.convertArgumentsToStringList(sourceArguments), this)
         }
 
-        val fragments = parsedArguments.fragments ?: fail("Missing ${CommonCompilerArguments::fragments.name}")
+        val fragments = parsedArguments.fragments
         assertEquals(listOf("a", "b", "c"), fragments.toList())
 
-        val fragmentSources = parsedArguments.fragmentSources ?: fail("Missing ${CommonCompilerArguments::fragmentSources.name}")
+        val fragmentSources = parsedArguments.fragmentSources
         assertEquals(
             listOf(
                 "a:${project.file("a.kt").absolutePath}",
@@ -86,7 +82,7 @@ class K2MultiplatformStructureTest {
             fragmentSources.toList()
         )
 
-        val dependsOn = parsedArguments.fragmentRefines ?: fail("Missing ${CommonCompilerArguments::fragmentRefines.name}")
+        val dependsOn = parsedArguments.fragmentRefines
         assertEquals(listOf("a:b", "b:c"), dependsOn.toList())
     }
 
@@ -102,7 +98,7 @@ class K2MultiplatformStructureTest {
 
     @Test
     fun `test - configure js compilation`() {
-        `test compilations multiplatformStructure configuration`(kotlin.js(IR).compilations.main)
+        `test compilations multiplatformStructure configuration`(kotlin.js().compilations.main)
     }
 
     @Test
@@ -114,7 +110,7 @@ class K2MultiplatformStructureTest {
 
         project.tasks.withType<KotlinCompile>().forEach { task ->
             val arguments = task.buildCompilerArguments()
-            assertNull(arguments.fragmentSources, "Task $task has -Xframent-sources but it shouldn't.")
+            assert(arguments.fragmentSources.isEmpty()) { "Task $task has -Xframent-sources but it shouldn't." }
         }
     }
 
@@ -128,7 +124,7 @@ class K2MultiplatformStructureTest {
 
         // Add extra source file
         targets.forEach { target ->
-            val compileTask = target.compilations.get("main").compileTaskProvider.get() as KotlinCompileTool
+            val compileTask = target.compilations.getByName("main").compileTaskProvider.get() as KotlinCompileTool
             val extraSourceFile = project.file("${target.disambiguateName("generated")}.kt").also {
                 it.parentFile.mkdirs()
                 it.writeText("fun generated() {}")
@@ -139,10 +135,10 @@ class K2MultiplatformStructureTest {
         project.evaluate()
 
         val actualFragmentSources = targets.associate { target ->
-            val compileTask = target.compilations.get("main").compileTaskProvider.get() as K2MultiplatformCompilationTask
+            val compileTask = target.compilations.getByName("main").compileTaskProvider.get() as K2MultiplatformCompilationTask
             val args = compileTask.buildCompilerArguments()
 
-            target.name to args.fragmentSources?.toList().orEmpty().map {
+            target.name to args.fragmentSources.toList().map {
                 val fragment = it.substringBefore(":")
                 val filePath = it.substringAfter(":")
                 "$fragment:${File(filePath).name}"
@@ -181,12 +177,6 @@ class K2MultiplatformStructureTest {
             }
         }
 
-        /* Enable K2 if necessary */
-        if (KotlinVersion.DEFAULT < KotlinVersion.KOTLIN_2_0) {
-            @Suppress("Deprecation")
-            compilation.compilerOptions.options.languageVersion.set(KotlinVersion.KOTLIN_2_0)
-        }
-
         val compileTask = compilation.compileTaskProvider.get() as K2MultiplatformCompilationTask
 
         /* check dependsOnEdges */
@@ -223,19 +213,19 @@ class K2MultiplatformStructureTest {
 
         val args = compileTask.buildCompilerArguments()
 
-        if (args.commonSources != null) {
+        if (args.commonSources.isNotEmpty()) {
             fail("Unexpected ${CommonCompilerArguments::commonSources.name} in K2 compilation: ${args.commonSources}")
         }
 
-        if (args.fragments == null) {
+        if (args.fragments.isEmpty()) {
             fail("Missing ${CommonCompilerArguments::fragments.name} in K2 compilation")
         }
 
-        if (args.fragmentSources == null) {
+        if (args.fragmentSources.isEmpty()) {
             fail("Missing ${CommonCompilerArguments::fragmentSources.name} in K2 compilation")
         }
 
-        if (args.fragmentRefines == null) {
+        if (args.fragmentRefines.isEmpty()) {
             fail("Missing ${CommonCompilerArguments::fragmentRefines.name} in K2 compilation")
         }
     }
@@ -244,8 +234,8 @@ class K2MultiplatformStructureTest {
 private fun K2MultiplatformCompilationTask.buildCompilerArguments(): CommonCompilerArguments {
     /* KotlinNative implements CompilerArgumentAware, but does not adhere to its contract */
     @Suppress("UNCHECKED_CAST")
-    this as CompilerArgumentAware<CommonCompilerArguments>
-    return this.createCompilerArguments(lenient)
+    this as KotlinCompilerArgumentsProducer
+    return this.createCompilerArguments(lenient) as CommonCompilerArguments
 }
 
 internal fun CommonCompilerArguments.configureK2Multiplatform(multiplatformStructure: K2MultiplatformStructure) {

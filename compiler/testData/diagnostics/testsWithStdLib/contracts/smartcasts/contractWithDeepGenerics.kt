@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // OPT_IN: kotlin.contracts.ExperimentalContracts
 // ISSUE: KT-43260
 
@@ -27,7 +27,7 @@ inline fun <reified L : Any, reified R : Any> Either<L, R>.isRight(): Boolean {
 fun test() {
     val result: Either<Exception, Unit> = Either.Left(RuntimeException("simulating missing code"))
     if (result.isLeft()) {
-        val cause = <!DEBUG_INFO_SMARTCAST!>result<!>.leftValue.cause
+        val cause = result.leftValue.cause
     }
 }
 

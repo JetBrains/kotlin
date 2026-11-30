@@ -7,26 +7,35 @@ package kotlin.math
 
 // region ================ Double Math ========================================
 
-/** Computes the sine of the angle [x] given in radians.
+/**
+ * Computes the sine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `sin(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `sin(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.sin
  */
 @SinceKotlin("1.2")
 public actual fun sin(x: Double): Double = kotlin.math.fdlibm.sin(x)
 
-/** Computes the cosine of the angle [x] given in radians.
+/**
+ * Computes the cosine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `cos(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `cos(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.cos
  */
 @SinceKotlin("1.2")
 public actual fun cos(x: Double): Double = kotlin.math.fdlibm.cos(x)
 
-/** Computes the tangent of the angle [x] given in radians.
+/**
+ * Computes the tangent of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `tan(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `tan(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.tan
  */
 @SinceKotlin("1.2")
 public actual fun tan(x: Double): Double = kotlin.math.fdlibm.tan(x)
@@ -37,6 +46,8 @@ public actual fun tan(x: Double): Double = kotlin.math.fdlibm.tan(x)
  *
  * Special cases:
  *   - `asin(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.asin
  */
 @SinceKotlin("1.2")
 public actual fun asin(x: Double): Double = kotlin.math.fdlibm.__ieee754_asin(x)
@@ -47,6 +58,8 @@ public actual fun asin(x: Double): Double = kotlin.math.fdlibm.__ieee754_asin(x)
  *
  * Special cases:
  *   - `acos(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.acos
  */
 @SinceKotlin("1.2")
 public actual fun acos(x: Double): Double = kotlin.math.fdlibm.__ieee754_acos(x)
@@ -57,6 +70,8 @@ public actual fun acos(x: Double): Double = kotlin.math.fdlibm.__ieee754_acos(x)
  *
  * Special cases:
  *   - `atan(NaN)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Doubles.atan
  */
 @SinceKotlin("1.2")
 public actual fun atan(x: Double): Double = kotlin.math.fdlibm.atan(x)
@@ -66,6 +81,11 @@ public actual fun atan(x: Double): Double = kotlin.math.fdlibm.atan(x)
  * to the rectangular coordinates `(x, y)` by computing the arc tangent of the value [y] / [x];
  * the returned value is an angle in the range from `-PI` to `PI` radians.
  *
+ * In other words, this function returns an angle in radians between the positive x-axis and
+ * a ray from the origin (`(0, 0)`) to the point `(x, y)` confined to the interval `(-π, π]`.
+ *
+ * The `r` component (the distance) of the polar coordinates `(r, theta)` could be calculated as `hypot(x, y)`.
+ *
  * Special cases:
  *   - `atan2(0.0, 0.0)` is `0.0`
  *   - `atan2(0.0, x)` is  `0.0` for `x > 0` and `PI` for `x < 0`
@@ -73,9 +93,12 @@ public actual fun atan(x: Double): Double = kotlin.math.fdlibm.atan(x)
  *   - `atan2(y, +Inf)` is `0.0` for `0 < y < +Inf` and `-0.0` for `-Inf < y < 0`
  *   - `atan2(y, -Inf)` is `PI` for `0 < y < +Inf` and `-PI` for `-Inf < y < 0`
  *   - `atan2(y, 0.0)` is `PI/2` for `y > 0` and `-PI/2` for `y < 0`
- *   - `atan2(+Inf, x)` is `PI/2` for finite `x`y
+ *   - `atan2(+Inf, x)` is `PI/2` for finite `x`
  *   - `atan2(-Inf, x)` is `-PI/2` for finite `x`
  *   - `atan2(NaN, x)` and `atan2(y, NaN)` is `NaN`
+ *
+ * @see hypot function.
+ * @sample samples.math.MathSamples.Doubles.atan2
  */
 @SinceKotlin("1.2")
 public actual fun atan2(y: Double, x: Double): Double = kotlin.math.fdlibm.__ieee754_atan2(y, x)
@@ -184,6 +207,8 @@ public actual fun sqrt(x: Double): Double = kotlin.wasm.internal.wasm_f64_sqrt(x
  *   - `exp(NaN)` is `NaN`
  *   - `exp(+Inf)` is `+Inf`
  *   - `exp(-Inf)` is `0.0`
+ *
+ * @sample samples.math.MathSamples.Doubles.exp
  */
 @SinceKotlin("1.2")
 public actual fun exp(x: Double): Double = kotlin.math.fdlibm.__ieee754_exp(x)
@@ -199,6 +224,8 @@ public actual fun exp(x: Double): Double = kotlin.math.fdlibm.__ieee754_exp(x)
  *   - `expm1(-Inf)` is `-1.0`
  *
  * @see [exp] function.
+ * @see [ln1p] function.
+ * @sample samples.math.MathSamples.Doubles.expm1
  */
 @SinceKotlin("1.2")
 public actual fun expm1(x: Double): Double = kotlin.math.fdlibm.expm1(x)
@@ -346,28 +373,11 @@ public actual fun round(x: Double): Double = kotlin.math.fdlibm.rint(x)
 public actual fun abs(x: Double): Double = kotlin.wasm.internal.wasm_f64_abs(x)
 
 /**
- * Returns the sign of the given value [x]:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `sign(NaN)` is `NaN`
- *
- * @sample samples.math.MathSamples.Doubles.signFun
- */
-@SinceKotlin("1.2")
-public actual fun sign(x: Double): Double = when {
-    x.isNaN() -> Double.NaN
-    x > 0.0 -> 1.0
-    x < 0.0 -> -1.0
-    else -> x
-}
-
-/**
  * Returns the smaller of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Doubles.min
  */
 @SinceKotlin("1.2")
 public actual fun min(a: Double, b: Double): Double = kotlin.wasm.internal.wasm_f64_min(a, b)
@@ -376,6 +386,8 @@ public actual fun min(a: Double, b: Double): Double = kotlin.wasm.internal.wasm_
  * Returns the greater of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Doubles.max
  */
 @SinceKotlin("1.2")
 public actual fun max(a: Double, b: Double): Double = kotlin.wasm.internal.wasm_f64_max(a, b)
@@ -408,6 +420,8 @@ public actual fun cbrt(x: Double): Double = kotlin.math.fdlibm.__ieee754_cbrt(x)
  *   - `NaN.pow(x)` is `NaN` for `x != 0.0`
  *   - `b.pow(Inf)` is `NaN` for `abs(b) == 1.0`
  *   - `b.pow(x)` is `NaN` for `b < 0` and `x` is finite and not an integer
+ *
+ * @sample samples.math.MathSamples.Doubles.powDouble
  */
 @SinceKotlin("1.2")
 public actual fun Double.pow(x: Double): Double = kotlin.math.fdlibm.__ieee754_pow(this, x)
@@ -416,6 +430,8 @@ public actual fun Double.pow(x: Double): Double = kotlin.math.fdlibm.__ieee754_p
  * Raises this value to the integer power [n].
  *
  * See the other overload of [pow] for details.
+ *
+ * @sample samples.math.MathSamples.Doubles.powInt
  */
 @SinceKotlin("1.2")
 public actual fun Double.pow(n: Int): Double = kotlin.math.fdlibm.__ieee754_pow(this, n.toDouble())
@@ -431,20 +447,6 @@ public actual fun Double.pow(n: Int): Double = kotlin.math.fdlibm.__ieee754_pow(
  */
 @SinceKotlin("1.2")
 public actual val Double.absoluteValue: Double get() = kotlin.wasm.internal.wasm_f64_abs(this)
-
-/**
- * Returns the sign of this value:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `NaN.sign` is `NaN`
- *
- * @sample samples.math.MathSamples.Doubles.sign
- */
-@SinceKotlin("1.2")
-public actual val Double.sign: Double get() = sign(this)
 
 /**
  * Returns this value with the sign bit same as of the [sign] value.
@@ -465,25 +467,18 @@ public actual fun Double.withSign(sign: Double): Double = kotlin.wasm.internal.w
 public actual fun Double.withSign(sign: Int): Double = kotlin.wasm.internal.wasm_f64_copysign(this, sign.toDouble())
 
 /**
- * Returns the ulp (unit in the last place) of this value.
+ * Returns the [Double] value nearest to this value in a direction of positive infinity.
  *
- * An ulp is a positive distance between this value and the next nearest [Double] value larger in magnitude.
+ * Special cases:
+ *   - `NaN.nextUp()` is `NaN`
+ *   - `Double.POSITIVE_INFINITY.nextUp()` is `+Infinity`
+ *   - `0.0.nextUp()` is `Double.MIN_VALUE`
  *
- * Special Cases:
- *   - `NaN.ulp` is `NaN`
- *   - `x.ulp` is `+Inf` when `x` is `+Inf` or `-Inf`
- *   - `0.0.ulp` is `Double.MIN_VALUE`
- */
-@SinceKotlin("1.2")
-public actual val Double.ulp: Double get() = when {
-    this < 0 -> (-this).ulp
-    this.isNaN() || this == Double.POSITIVE_INFINITY -> this
-    this == Double.MAX_VALUE -> this - this.nextDown()
-    else -> this.nextUp() - this
-}
-
-/**
- * Returns the [Double] value nearest to this value in direction of positive infinity.
+ * @see nextTowards
+ * @see nextDown
+ * @see ulp
+ * @sample samples.math.MathSamples.Doubles.nextUp
+ * @sample samples.math.MathSamples.Doubles.discreteValues
  */
 @SinceKotlin("1.2")
 public actual fun Double.nextUp(): Double = when {
@@ -493,7 +488,18 @@ public actual fun Double.nextUp(): Double = when {
 }
 
 /**
- * Returns the [Double] value nearest to this value in direction of negative infinity.
+ * Returns the [Double] value nearest to this value in a direction of negative infinity.
+ *
+ * Special cases:
+ *   - `NaN.nextDown()` is `NaN`
+ *   - `Double.NEGATIVE_INFINITY.nextDown()` is `-Infinity`
+ *   - `0.0.nextDown()` is `-Double.MIN_VALUE`
+ *
+ * @see nextUp
+ * @see nextTowards
+ * @see ulp
+ * @sample samples.math.MathSamples.Doubles.nextDown
+ * @sample samples.math.MathSamples.Doubles.discreteValues
  */
 @SinceKotlin("1.2")
 public actual fun Double.nextDown(): Double = when {
@@ -503,12 +509,17 @@ public actual fun Double.nextDown(): Double = when {
 }
 
 /**
- * Returns the [Double] value nearest to this value in direction from this value towards the value [to].
+ * Returns the [Double] value nearest to this value in a direction from this value towards the value [to].
  *
  * Special cases:
  *   - `x.nextTowards(y)` is `NaN` if either `x` or `y` are `NaN`
  *   - `x.nextTowards(x) == x`
  *
+ * @see nextUp
+ * @see nextDown
+ * @see ulp
+ * @sample samples.math.MathSamples.Doubles.nextTowards
+ * @sample samples.math.MathSamples.Doubles.discreteValues
  */
 @SinceKotlin("1.2")
 public actual fun Double.nextTowards(to: Double): Double = kotlin.math.fdlibm.nextafter(this, to)
@@ -527,9 +538,17 @@ public actual fun Double.nextTowards(to: Double): Double = kotlin.math.fdlibm.ne
 @SinceKotlin("1.2")
 public actual fun Double.roundToInt(): Int = when {
     isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
-    this > Int.MAX_VALUE -> Int.MAX_VALUE
-    this < Int.MIN_VALUE -> Int.MIN_VALUE
-    else -> floor(this + 0.5).toInt()
+    // Compared to native implementation, this one lacks saturation checks. This makes it faster on Wasm, with the saturation still coming
+    // from the toInt call at the end.
+    else -> {
+        val floored = floor(this)
+        // Even though `this - floor(this)` is not guaranteed to be exact when `-0.5 < x < 0` (see Sterbenz lemma), it does not matter when
+        // ties are resolved towards positive infinity, because:
+        // - `floor` is -1 for every number within the range
+        // - hence the result of the above subtraction, `d`, is `0.5 < d < 1.0` and cannot be rounded to anything below 0.5 because 0.5 is
+        // exactly representable.
+        (if (this - floored >= 0.5) floored + 1.0 else floored).toInt()
+    }
 }
 
 /**
@@ -546,9 +565,11 @@ public actual fun Double.roundToInt(): Int = when {
 @SinceKotlin("1.2")
 public actual fun Double.roundToLong(): Long = when {
     isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
-    this > Long.MAX_VALUE -> Long.MAX_VALUE
-    this < Long.MIN_VALUE -> Long.MIN_VALUE
-    else -> floor(this + 0.5).toLong()
+    // See the comments in Double.roundToInt().
+    else -> {
+        val floored = floor(this)
+        (if (this - floored >= 0.5) floored + 1.0 else floored).toLong()
+    }
 }
 
 // endregion
@@ -557,26 +578,35 @@ public actual fun Double.roundToLong(): Long = when {
 
 // region ================ Float Math ========================================
 
-/** Computes the sine of the angle [x] given in radians.
+/**
+ * Computes the sine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `sin(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `sin(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.sin
  */
 @SinceKotlin("1.2")
 public actual fun sin(x: Float): Float = kotlin.math.fdlibm.sin(x.toDouble()).toFloat()
 
-/** Computes the cosine of the angle [x] given in radians.
+/**
+ * Computes the cosine of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `cos(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `cos(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.cos
  */
 @SinceKotlin("1.2")
 public actual fun cos(x: Float): Float = kotlin.math.fdlibm.cos(x.toDouble()).toFloat()
 
-/** Computes the tangent of the angle [x] given in radians.
+/**
+ * Computes the tangent of the angle [x] given in radians.
  *
- *  Special cases:
- *   - `tan(NaN|+Inf|-Inf)` is `NaN`
+ * Special cases:
+ *  - `tan(NaN|+Inf|-Inf)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.tan
  */
 @SinceKotlin("1.2")
 public actual fun tan(x: Float): Float = kotlin.math.fdlibm.tan(x.toDouble()).toFloat()
@@ -587,6 +617,8 @@ public actual fun tan(x: Float): Float = kotlin.math.fdlibm.tan(x.toDouble()).to
  *
  * Special cases:
  *   - `asin(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.asin
  */
 @SinceKotlin("1.2")
 public actual fun asin(x: Float): Float = kotlin.math.fdlibm.__ieee754_asin(x.toDouble()).toFloat()
@@ -597,6 +629,8 @@ public actual fun asin(x: Float): Float = kotlin.math.fdlibm.__ieee754_asin(x.to
  *
  * Special cases:
  *   - `acos(x)` is `NaN`, when `abs(x) > 1` or x is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.acos
  */
 @SinceKotlin("1.2")
 public actual fun acos(x: Float): Float = kotlin.math.fdlibm.__ieee754_acos(x.toDouble()).toFloat()
@@ -607,6 +641,8 @@ public actual fun acos(x: Float): Float = kotlin.math.fdlibm.__ieee754_acos(x.to
  *
  * Special cases:
  *   - `atan(NaN)` is `NaN`
+ *
+ * @sample samples.math.MathSamples.Floats.atan
  */
 @SinceKotlin("1.2")
 public actual fun atan(x: Float): Float = kotlin.math.fdlibm.atan(x.toDouble()).toFloat()
@@ -616,6 +652,11 @@ public actual fun atan(x: Float): Float = kotlin.math.fdlibm.atan(x.toDouble()).
  * to the rectangular coordinates `(x, y)` by computing the arc tangent of the value [y] / [x];
  * the returned value is an angle in the range from `-PI` to `PI` radians.
  *
+ * In other words, this function returns an angle in radians between the positive x-axis and
+ * a ray from the origin (`(0, 0)`) to the point `(x, y)` confined to the interval `(-π, π]`.
+ *
+ * The `r` component (the distance) of the polar coordinates `(r, theta)` could be calculated as `hypot(x, y)`.
+ *
  * Special cases:
  *   - `atan2(0.0, 0.0)` is `0.0`
  *   - `atan2(0.0, x)` is  `0.0` for `x > 0` and `PI` for `x < 0`
@@ -623,9 +664,12 @@ public actual fun atan(x: Float): Float = kotlin.math.fdlibm.atan(x.toDouble()).
  *   - `atan2(y, +Inf)` is `0.0` for `0 < y < +Inf` and `-0.0` for `-Inf < y < 0`
  *   - `atan2(y, -Inf)` is `PI` for `0 < y < +Inf` and `-PI` for `-Inf < y < 0`
  *   - `atan2(y, 0.0)` is `PI/2` for `y > 0` and `-PI/2` for `y < 0`
- *   - `atan2(+Inf, x)` is `PI/2` for finite `x`y
+ *   - `atan2(+Inf, x)` is `PI/2` for finite `x`
  *   - `atan2(-Inf, x)` is `-PI/2` for finite `x`
  *   - `atan2(NaN, x)` and `atan2(y, NaN)` is `NaN`
+ *
+ * @see hypot function.
+ * @sample samples.math.MathSamples.Floats.atan2
  */
 @SinceKotlin("1.2")
 public actual fun atan2(y: Float, x: Float): Float = kotlin.math.fdlibm.__ieee754_atan2(y.toDouble(), x.toDouble()).toFloat()
@@ -734,6 +778,8 @@ public actual fun sqrt(x: Float): Float = kotlin.wasm.internal.wasm_f32_sqrt(x)
  *   - `exp(NaN)` is `NaN`
  *   - `exp(+Inf)` is `+Inf`
  *   - `exp(-Inf)` is `0.0`
+ *
+ * @sample samples.math.MathSamples.Floats.exp
  */
 @SinceKotlin("1.2")
 public actual fun exp(x: Float): Float = kotlin.math.fdlibm.__ieee754_exp(x.toDouble()).toFloat()
@@ -749,6 +795,8 @@ public actual fun exp(x: Float): Float = kotlin.math.fdlibm.__ieee754_exp(x.toDo
  *   - `expm1(-Inf)` is `-1.0`
  *
  * @see [exp] function.
+ * @see [ln1p] function.
+ * @sample samples.math.MathSamples.Floats.expm1
  */
 @SinceKotlin("1.2")
 public actual fun expm1(x: Float): Float = kotlin.math.fdlibm.expm1(x.toDouble()).toFloat()
@@ -894,28 +942,11 @@ public actual fun round(x: Float): Float = round(x.toDouble()).toFloat()
 public actual fun abs(x: Float): Float = kotlin.wasm.internal.wasm_f32_abs(x)
 
 /**
- * Returns the sign of the given value [x]:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `sign(NaN)` is `NaN`
- *
- * @sample samples.math.MathSamples.Floats.signFun
- */
-@SinceKotlin("1.2")
-public actual fun sign(x: Float): Float = when {
-    x.isNaN() -> Float.NaN
-    x > 0.0f -> 1.0f
-    x < 0.0f -> -1.0f
-    else -> x
-}
-
-/**
  * Returns the smaller of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Floats.min
  */
 @SinceKotlin("1.2")
 public actual fun min(a: Float, b: Float): Float = kotlin.wasm.internal.wasm_f32_min(a, b)
@@ -924,6 +955,8 @@ public actual fun min(a: Float, b: Float): Float = kotlin.wasm.internal.wasm_f32
  * Returns the greater of two values.
  *
  * If either value is `NaN`, then the result is `NaN`.
+ *
+ * @sample samples.math.MathSamples.Floats.max
  */
 @SinceKotlin("1.2")
 public actual fun max(a: Float, b: Float): Float = kotlin.wasm.internal.wasm_f32_max(a ,b)
@@ -958,6 +991,8 @@ public actual fun cbrt(x: Float): Float = kotlin.math.fdlibm.__ieee754_cbrt(x.to
  *   - `NaN.pow(x)` is `NaN` for `x != 0.0`
  *   - `b.pow(Inf)` is `NaN` for `abs(b) == 1.0`
  *   - `b.pow(x)` is `NaN` for `b < 0` and `x` is finite and not an integer
+ *
+ * @sample samples.math.MathSamples.Floats.powFloat
  */
 @SinceKotlin("1.2")
 public actual fun Float.pow(x: Float): Float = kotlin.math.fdlibm.__ieee754_pow(this.toDouble(), x.toDouble()).toFloat()
@@ -966,6 +1001,8 @@ public actual fun Float.pow(x: Float): Float = kotlin.math.fdlibm.__ieee754_pow(
  * Raises this value to the integer power [n].
  *
  * See the other overload of [pow] for details.
+ *
+ * @sample samples.math.MathSamples.Floats.powInt
  */
 @SinceKotlin("1.2")
 public actual fun Float.pow(n: Int): Float = kotlin.math.fdlibm.__ieee754_pow(this.toDouble(), n.toDouble()).toFloat()
@@ -981,20 +1018,6 @@ public actual fun Float.pow(n: Int): Float = kotlin.math.fdlibm.__ieee754_pow(th
  */
 @SinceKotlin("1.2")
 public actual val Float.absoluteValue: Float get() = kotlin.wasm.internal.wasm_f32_abs(this)
-
-/**
- * Returns the sign of this value:
- *   - `-1.0` if the value is negative,
- *   - zero if the value is zero,
- *   - `1.0` if the value is positive
- *
- * Special case:
- *   - `NaN.sign` is `NaN`
- *
- * @sample samples.math.MathSamples.Floats.sign
- */
-@SinceKotlin("1.2")
-public actual val Float.sign: Float get() = sign(this)
 
 /**
  * Returns this value with the sign bit same as of the [sign] value.
@@ -1014,7 +1037,6 @@ public actual fun Float.withSign(sign: Float): Float = kotlin.wasm.internal.wasm
 @SinceKotlin("1.2")
 public actual fun Float.withSign(sign: Int): Float = kotlin.wasm.internal.wasm_f32_copysign(this, sign.toFloat())
 
-
 /**
  * Rounds this [Float] value to the nearest integer and converts the result to [Int].
  * Ties are rounded towards positive infinity.
@@ -1027,11 +1049,15 @@ public actual fun Float.withSign(sign: Int): Float = kotlin.wasm.internal.wasm_f
  * @sample samples.math.MathSamples.Floats.roundToInt
  */
 @SinceKotlin("1.2")
-public actual fun Float.roundToInt(): Int = when {
-    isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
-    this > Int.MAX_VALUE -> Int.MAX_VALUE
-    this < Int.MIN_VALUE -> Int.MIN_VALUE
-    else -> floor(this + 0.5f).toInt()
+public actual fun Float.roundToInt(): Int = if (isNaN()) {
+    throw IllegalArgumentException("Cannot round NaN value.")
+} else {
+    // This implementation is correct because when |this| < 2^32, double precision is enough to not have rounding issues that would arise
+    // without the double widening (like KT-89074), otherwise `this` is already integral, with the addition either being exact (thanks to
+    // double precision) or with numbers being far enough apart for the rounding mode to play any role.
+    //
+    // This approach also makes it fast on Wasm.
+    floor(toDouble() + 0.5).toInt()
 }
 
 /**
@@ -1046,11 +1072,11 @@ public actual fun Float.roundToInt(): Int = when {
  * @sample samples.math.MathSamples.Floats.roundToLong
  */
 @SinceKotlin("1.2")
-public actual fun Float.roundToLong(): Long = when {
-    isNaN() -> throw IllegalArgumentException("Cannot round NaN value.")
-    this > Long.MAX_VALUE -> Long.MAX_VALUE
-    this < Long.MIN_VALUE -> Long.MIN_VALUE
-    else -> floor(this + 0.5f).toLong()
+public actual fun Float.roundToLong(): Long = if (isNaN()) {
+    throw IllegalArgumentException("Cannot round NaN value.")
+} else {
+    // See the comment in Float.roundToInt().
+    floor(toDouble() + 0.5).toLong()
 }
 
 // endregion
@@ -1069,30 +1095,6 @@ public actual fun Float.roundToLong(): Long = when {
  */
 @SinceKotlin("1.2")
 public actual fun abs(n: Int): Int = if (n < 0) -n else n
-
-/**
- * Returns the smaller of two values.
- */
-@SinceKotlin("1.2")
-public actual fun min(a: Int, b: Int): Int = if (a < b) a else b
-
-/**
- * Returns the greater of two values.
- */
-@SinceKotlin("1.2")
-public actual fun max(a: Int, b: Int): Int = if (a > b) a else b
-
-/**
- * Returns the absolute value of this value.
- *
- * Special cases:
- *   - `Int.MIN_VALUE.absoluteValue` is `Int.MIN_VALUE` due to an overflow
- *
- * @see abs function
- * @sample samples.math.MathSamples.Ints.absoluteValue
- */
-@SinceKotlin("1.2")
-public actual val Int.absoluteValue: Int get() = abs(this)
 
 /**
  * Returns the sign of this value:
@@ -1116,30 +1118,6 @@ public actual val Int.sign: Int get() = (this shr (Int.SIZE_BITS - 1)) or (-this
  */
 @SinceKotlin("1.2")
 public actual fun abs(n: Long): Long = if (n < 0) -n else n
-
-/**
- * Returns the smaller of two values.
- */
-@SinceKotlin("1.2")
-public actual fun min(a: Long, b: Long): Long = if (a <= b) a else b
-
-/**
- * Returns the greater of two values.
- */
-@SinceKotlin("1.2")
-public actual fun max(a: Long, b: Long): Long = if (a >= b) a else b
-
-/**
- * Returns the absolute value of this value.
- *
- * Special cases:
- *   - `Long.MIN_VALUE.absoluteValue` is `Long.MIN_VALUE` due to an overflow
- *
- * @see abs function
- * @sample samples.math.MathSamples.Longs.absoluteValue
- */
-@SinceKotlin("1.2")
-public actual val Long.absoluteValue: Long get() = abs(this)
 
 /**
  * Returns the sign of this value:

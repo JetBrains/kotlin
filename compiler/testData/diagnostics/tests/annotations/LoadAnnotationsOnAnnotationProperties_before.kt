@@ -1,6 +1,6 @@
 // LANGUAGE: +AnnotationsInMetadata -JvmLoadAnnotationsOnAnnotationProperties
 // ISSUE: KT-22463
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LATEST_LV_DIFFERENCE
 
 // This test checks that annotations on annotation properties are not loaded _from binaries_ if the JvmLoadAnnotationsOnAnnotationProperties
@@ -15,7 +15,7 @@ annotation class A(
 )
 
 // MODULE: test(lib)
-fun test(a: A): String = a.<!DEPRECATION_ERROR!>value<!>
+fun test(a: A): String = a.value
 
 /* GENERATED_FIR_TAGS: annotationDeclaration, functionDeclaration, primaryConstructor, propertyDeclaration,
 stringLiteral */

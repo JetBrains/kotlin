@@ -1,5 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 enum class ProtocolState {
   WAITING {
     override fun signal() = ProtocolState.TALKING

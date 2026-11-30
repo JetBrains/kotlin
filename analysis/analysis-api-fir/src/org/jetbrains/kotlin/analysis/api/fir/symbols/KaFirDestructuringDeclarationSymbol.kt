@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -7,11 +7,12 @@ package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
-import org.jetbrains.kotlin.analysis.api.impl.base.symbols.pointers.KaCannotCreateSymbolPointerForLocalLibraryDeclarationException
-import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaCannotCreateSymbolPointerForLocalLibraryDeclarationException
 import org.jetbrains.kotlin.analysis.api.symbols.KaDestructuringDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaVariableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
@@ -28,12 +29,12 @@ internal class KaFirDestructuringDeclarationSymbol private constructor(
 ) : KaDestructuringDeclarationSymbol(), KaFirKtBasedSymbol<KtDestructuringDeclaration, FirVariableSymbol<*>> {
     constructor(declaration: KtDestructuringDeclaration, session: KaFirSession) : this(
         backingPsi = declaration,
-        lazyFirSymbol = lazyFirSymbol(declaration, session),
+        lazyFirSymbol = lazyFirSymbol(declaration, analysisSession = session),
         analysisSession = session,
     )
 
     override val psi: KtDestructuringDeclaration
-        get() = withValidityAssertion {
+        get() = entryPointImplementation {
             backingPsi ?: when (val psi = firSymbol.fir.psi) {
                 is KtDestructuringDeclaration -> psi
                 is KtParameter -> psi.destructuringDeclaration
@@ -49,18 +50,16 @@ internal class KaFirDestructuringDeclarationSymbol private constructor(
         }
 
     override val annotations: KaAnnotationList
-        get() = withValidityAssertion { psiOrSymbolAnnotationList() }
+        get() = entryPointImplementation { psiOrSymbolAnnotationList() }
 
     override val entries: List<KaVariableSymbol>
-        get() = withValidityAssertion {
-            with(analysisSession) {
-                psi.entries.map { entry ->
-                    entry.symbol
-                }
+        get() = entryPointImplementation {
+            psi.entries.map { entry ->
+                entry.symbol
             }
         }
 
-    override fun createPointer(): KaSymbolPointer<KaDestructuringDeclarationSymbol> = withValidityAssertion {
+    override fun createPointer(): KaSymbolPointer<KaDestructuringDeclarationSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaDestructuringDeclarationSymbol>()
             ?: throw KaCannotCreateSymbolPointerForLocalLibraryDeclarationException(SpecialNames.DESTRUCT.asString())
     }

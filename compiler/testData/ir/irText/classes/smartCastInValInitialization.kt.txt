@@ -1,7 +1,4 @@
 open class MessageBusImpl {
-  val parentBus: Any?
-    get
-
   init {
     <this> as RootBus /*~> Unit */
     <this>.#parentBus = null
@@ -12,6 +9,9 @@ open class MessageBusImpl {
     /* <init>() */
 
   }
+
+  val parentBus: Any?
+    get
 
 }
 

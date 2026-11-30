@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -43,6 +43,9 @@ import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
  */
 @PhasePrerequisites(InnerClassesLowering::class)
 class SecondaryConstructorLowering(val context: JsIrBackendContext) : DeclarationTransformer {
+    companion object {
+        val SECONDARY_CONSTRUCTOR_INIT_ORIGIN by IrDeclarationOriginImpl.Regular
+    }
 
     override fun transformFlat(declaration: IrDeclaration): List<IrDeclaration>? {
         if (context.es6mode) return null
@@ -147,7 +150,7 @@ class SecondaryConstructorLowering(val context: JsIrBackendContext) : Declaratio
                         delegate.symbol,
                         (constructor.parameters + oldThisReceiver)
                             .zip(delegate.parameters)
-                            .associate { (old, new) -> old.symbol to new.symbol }
+                            .associate { [old, new] -> old.symbol to new.symbol }
                     )
                 )
             }
@@ -191,8 +194,9 @@ private fun JsIrBackendContext.buildInitDeclaration(constructor: IrConstructor, 
         modality = Modality.FINAL
         isInline = constructor.isInline
         isExternal = constructor.isExternal
-        origin = JsIrBuilder.SYNTHESIZED_DECLARATION
+        origin = SecondaryConstructorLowering.SECONDARY_CONSTRUCTOR_INIT_ORIGIN
     }.also { initFunction ->
+        initFunction.originalFqName = constructor.fqNameWhenAvailable
         initFunction.parent = constructor.parent
         initFunction.copyTypeParametersFrom(constructor.parentAsClass)
 

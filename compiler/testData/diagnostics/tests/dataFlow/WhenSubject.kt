@@ -1,10 +1,10 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 interface Expr
 class BinOp(val operator : String) : Expr
 
 fun test(e : Expr) {
     if (e is BinOp) {
-        when (<!DEBUG_INFO_SMARTCAST!>e<!>.operator) {
+        when (e.operator) {
             else -> 0
         }
     }

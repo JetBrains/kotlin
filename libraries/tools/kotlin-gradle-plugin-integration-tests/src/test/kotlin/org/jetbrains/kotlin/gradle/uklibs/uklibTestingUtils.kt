@@ -5,13 +5,14 @@
 
 package org.jetbrains.kotlin.gradle.uklibs
 
+import kotlinx.serialization.SerialName
 import org.gradle.api.Project
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.initialization.ConfigurableIncludedBuild
 import org.gradle.api.plugins.ExtraPropertiesExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
-import org.jetbrains.kotlin.gradle.dsl.KotlinJsProjectExtension
+import org.gradle.testkit.runner.BuildResult
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
@@ -62,8 +63,13 @@ data class PublishedProject(
         val pom: File get() = path.resolve("${artifactsPrefix}.pom")
         val uklib: File get() = path.resolve("${artifactsPrefix}.uklib")
         val jar: File get() = path.resolve("${artifactsPrefix}.jar")
+        val sourcesJar: File get() = path.resolve("${artifactsPrefix}-sources.jar")
         val psmJar: File get() = path.resolve("${artifactsPrefix}-psm.jar")
         val gradleMetadata: File get() = path.resolve("${artifactsPrefix}.module")
+        val swiftPmMetadata: File get() = path.resolve("${artifactsPrefix}-swiftpm-metadata.json")
+        val swiftExportMetadata: File get() = path.resolve("${artifactsPrefix}-swift-export-metadata.json")
+        val kar: File get() = path.resolve("${artifactsPrefix}.kar.xz")
+        val klib: File get() = path.resolve("${artifactsPrefix}.klib")
     }
 
     val rootCoordinate: String = "$group:$name:$version"
@@ -76,6 +82,23 @@ data class PublishedProject(
         get() = Component(
             repository.resolve(group).resolve("${name}-jvm").resolve(version),
             "${name}-jvm-${version}",
+        )
+    val androidMultiplatformComponent: Component
+        get() = Component(
+            repository.resolve(group).resolve("${name}-android").resolve(version),
+            "${name}-android-${version}",
+        )
+
+    val jsComponent: Component
+        get() = Component(
+            repository.resolve(group).resolve("${name}-js").resolve(version),
+            "${name}-js-${version}",
+        )
+
+    val wasmWasiComponent: Component
+        get() = Component(
+            repository.resolve(group).resolve("${name}-wasm-wasi").resolve(version),
+            "${name}-wasm-wasi-${version}",
         )
 }
 
@@ -104,7 +127,7 @@ fun TestProject.publishReturn(
     repositoryIdentifier: String,
 ): ReturnFromBuildScriptAfterExecution<PublishedProject> {
     buildScriptInjection {
-        if (project.hasProperty(repositoryIdentifier)) {
+        if (project.providers.gradleProperty(repositoryIdentifier).isPresent) {
             project.setupMavenPublication(repositoryIdentifier, publisherConfiguration)
         }
     }
@@ -131,6 +154,7 @@ fun TestProject.publish(
         group = "default_kotlin_${generateIdentifier()}"
     ),
     deriveBuildOptions: TestProject.() -> BuildOptions = { buildOptions },
+    buildAssertions: BuildResult.() -> Unit = {},
 ): PublishedProject {
     val repositoryIdentifier = "_KotlinPublication_${generateIdentifier()}_"
     return publishReturn(
@@ -141,6 +165,7 @@ fun TestProject.publish(
         "-P${repositoryIdentifier}",
         *buildArguments,
         deriveBuildOptions = deriveBuildOptions,
+        buildAssertions = buildAssertions,
     )
 }
 
@@ -232,8 +257,14 @@ fun TestProject.addPublishedProjectToRepositories(
 fun TestProject.include(
     subproject: TestProject,
     name: String,
+    useSymlink: Boolean = true,
 ) {
-    Files.createSymbolicLink(projectPath.resolve(name), subproject.projectPath)
+    val targetPath = projectPath.resolve(name)
+    if (useSymlink) {
+        Files.createSymbolicLink(targetPath, subproject.projectPath)
+    } else {
+        subproject.projectPath.toFile().copyRecursively(targetPath.toFile())
+    }
     settingsBuildScriptInjection {
         settings.include(":${name}")
     }
@@ -281,10 +312,7 @@ fun TestProject.dumpKlibMetadataSignatures(klib: File): String {
                             null,
                             PrintStream(it),
                             System.err,
-                            arrayOf(
-                                "dump-metadata-signatures", klib.path,
-                                "-test-mode", "true",
-                            )
+                            arrayOf("dump-metadata", klib.path, "-dump-metadata-test-mode", "ultracompact-with-stable-order")
                         ) as Int
                         if (result != 0) {
                             error("Couldn't dump metadata klib at ${klib}. Stdout:\n${outputFile.readText()}")
@@ -334,3 +362,40 @@ fun Project.computeTransformedLibraryChecksum(enable: Boolean = false) {
         enable.toString(),
     )
 }
+
+@kotlinx.serialization.Serializable
+data class GradleMetadata(
+    val variants: Set<Variant>,
+)
+
+@kotlinx.serialization.Serializable
+data class Variant(
+    val name: String,
+    val attributes: Map<String, String>,
+    @SerialName("available-at")
+    val availableAt: ComponentPointer? = null,
+    /**
+     * Gradle writes this only for a variant that declares a capability, so it stays empty for most variants.
+     * The order of the capabilities is not stable, so this is a set to keep the pretty printed form deterministic.
+     */
+    val capabilities: Set<Capability> = emptySet(),
+    val files: List<VariantFile> = emptyList(),
+)
+
+@kotlinx.serialization.Serializable
+data class Capability(
+    val group: String,
+    val name: String,
+    val version: String? = null,
+)
+
+@kotlinx.serialization.Serializable
+data class ComponentPointer(
+    val url: String,
+)
+
+@kotlinx.serialization.Serializable
+data class VariantFile(
+    val name: String,
+    val url: String,
+)

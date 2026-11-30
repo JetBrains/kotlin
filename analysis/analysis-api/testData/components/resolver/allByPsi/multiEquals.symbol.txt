@@ -35,34 +35,70 @@ KtParameter(69,79): 'oldItem: T'
   null
 
 KtTypeReference(78,79): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(78,79): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(78,79): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtParameter(81,91): 'newItem: T'
   null
 
 KtTypeReference(90,91): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(90,91): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(90,91): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(94,101): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtUserType(94,101): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtNameReferenceExpression(94,101): 'Boolean'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtClass(105,191): 'sealed class MessagePreview {'
   null
@@ -86,25 +122,52 @@ KtParameter(168,179): 'other: Any?'
   null
 
 KtTypeReference(175,179): 'Any?'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtNullableType(175,179): 'Any?'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtUserType(175,178): 'Any'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtNameReferenceExpression(175,178): 'Any'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtTypeReference(182,189): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtUserType(182,189): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtNameReferenceExpression(182,189): 'Boolean'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtClass(193,272): 'interface InterfaceWithEquals {'
   null
@@ -125,25 +188,52 @@ KtParameter(249,260): 'other: Any?'
   null
 
 KtTypeReference(256,260): 'Any?'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtNullableType(256,260): 'Any?'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtUserType(256,259): 'Any'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtNameReferenceExpression(256,259): 'Any'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Any
+    ]
 
 KtTypeReference(263,270): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtUserType(263,270): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtNameReferenceExpression(263,270): 'Boolean'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtNamedFunction(274,499): 'private fun <T> interfaceAndClass(): ItemCallback<T> where T : InterfaceWithEquals, T : MessagePreview = object : ItemCallback<T>() {'
   null
@@ -161,13 +251,25 @@ KtParameterList(307,309): '()'
   null
 
 KtTypeReference(311,326): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtUserType(311,326): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtNameReferenceExpression(311,323): 'ItemCallback'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtTypeArgumentList(323,326): '<T>'
   null
@@ -176,13 +278,25 @@ KtTypeProjection(324,325): 'T'
   null
 
 KtTypeReference(324,325): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(324,325): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(324,325): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeConstraintList(333,376): 'T : InterfaceWithEquals, T : MessagePreview'
   null
@@ -191,31 +305,67 @@ KtTypeConstraint(333,356): 'T : InterfaceWithEquals'
   null
 
 KtNameReferenceExpression(333,334): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(337,356): 'InterfaceWithEquals'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtUserType(337,356): 'InterfaceWithEquals'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtNameReferenceExpression(337,356): 'InterfaceWithEquals'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtTypeConstraint(358,376): 'T : MessagePreview'
   null
 
 KtNameReferenceExpression(358,359): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(362,376): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtUserType(362,376): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtNameReferenceExpression(362,376): 'MessagePreview'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtObjectLiteralExpression(379,499): 'object : ItemCallback<T>() {'
   null
@@ -227,22 +377,37 @@ KtSuperTypeList(388,405): 'ItemCallback<T>()'
   null
 
 KtSuperTypeCallEntry(388,405): 'ItemCallback<T>()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): ItemCallback<T>
     ]
 
 KtConstructorCalleeExpression(388,403): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): ItemCallback<T>
+    ]
 
 KtTypeReference(388,403): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtUserType(388,403): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtNameReferenceExpression(388,400): 'ItemCallback'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtTypeArgumentList(400,403): '<T>'
   null
@@ -251,13 +416,25 @@ KtTypeProjection(401,402): 'T'
   null
 
 KtTypeReference(401,402): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(401,402): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(401,402): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtValueArgumentList(403,405): '()'
   null
@@ -278,46 +455,103 @@ KtParameter(444,454): 'oldItem: T'
   null
 
 KtTypeReference(453,454): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(453,454): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(453,454): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtParameter(456,466): 'newItem: T'
   null
 
 KtTypeReference(465,466): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(465,466): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(465,466): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(469,476): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtUserType(469,476): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtNameReferenceExpression(469,476): 'Boolean'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtBinaryExpression(479,497): 'oldItem == newItem'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(479,486): 'oldItem'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      oldItem: T
+    ]
 
 KtOperationReferenceExpression(487,489): '=='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(490,497): 'newItem'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      newItem: T
+    ]
 
 KtNamedFunction(501,726): 'private fun <T> classAndInterface(): ItemCallback<T> where T : MessagePreview, T : InterfaceWithEquals = object : ItemCallback<T>() {'
   null
@@ -335,13 +569,25 @@ KtParameterList(534,536): '()'
   null
 
 KtTypeReference(538,553): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtUserType(538,553): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtNameReferenceExpression(538,550): 'ItemCallback'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtTypeArgumentList(550,553): '<T>'
   null
@@ -350,13 +596,25 @@ KtTypeProjection(551,552): 'T'
   null
 
 KtTypeReference(551,552): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(551,552): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(551,552): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeConstraintList(560,603): 'T : MessagePreview, T : InterfaceWithEquals'
   null
@@ -365,31 +623,67 @@ KtTypeConstraint(560,578): 'T : MessagePreview'
   null
 
 KtNameReferenceExpression(560,561): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(564,578): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtUserType(564,578): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtNameReferenceExpression(564,578): 'MessagePreview'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtTypeConstraint(580,603): 'T : InterfaceWithEquals'
   null
 
 KtNameReferenceExpression(580,581): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(584,603): 'InterfaceWithEquals'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtUserType(584,603): 'InterfaceWithEquals'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtNameReferenceExpression(584,603): 'InterfaceWithEquals'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtObjectLiteralExpression(606,726): 'object : ItemCallback<T>() {'
   null
@@ -401,22 +695,37 @@ KtSuperTypeList(615,632): 'ItemCallback<T>()'
   null
 
 KtSuperTypeCallEntry(615,632): 'ItemCallback<T>()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): ItemCallback<T>
     ]
 
 KtConstructorCalleeExpression(615,630): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): ItemCallback<T>
+    ]
 
 KtTypeReference(615,630): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtUserType(615,630): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtNameReferenceExpression(615,627): 'ItemCallback'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtTypeArgumentList(627,630): '<T>'
   null
@@ -425,13 +734,25 @@ KtTypeProjection(628,629): 'T'
   null
 
 KtTypeReference(628,629): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(628,629): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(628,629): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtValueArgumentList(630,632): '()'
   null
@@ -452,46 +773,103 @@ KtParameter(671,681): 'oldItem: T'
   null
 
 KtTypeReference(680,681): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(680,681): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(680,681): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtParameter(683,693): 'newItem: T'
   null
 
 KtTypeReference(692,693): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(692,693): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(692,693): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(696,703): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtUserType(696,703): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtNameReferenceExpression(696,703): 'Boolean'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtBinaryExpression(706,724): 'oldItem == newItem'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(706,713): 'oldItem'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      oldItem: T
+    ]
 
 KtOperationReferenceExpression(714,716): '=='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(717,724): 'newItem'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      newItem: T
+    ]
 
 KtNamedFunction(728,895): 'private fun <T : MessagePreview> classOnly() = object : ItemCallback<T>() {'
   null
@@ -506,13 +884,25 @@ KtTypeParameter(741,759): 'T : MessagePreview'
   null
 
 KtTypeReference(745,759): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtUserType(745,759): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtNameReferenceExpression(745,759): 'MessagePreview'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtParameterList(770,772): '()'
   null
@@ -527,22 +917,37 @@ KtSuperTypeList(784,801): 'ItemCallback<T>()'
   null
 
 KtSuperTypeCallEntry(784,801): 'ItemCallback<T>()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): ItemCallback<T>
     ]
 
 KtConstructorCalleeExpression(784,799): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): ItemCallback<T>
+    ]
 
 KtTypeReference(784,799): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtUserType(784,799): 'ItemCallback<T>'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtNameReferenceExpression(784,796): 'ItemCallback'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /ItemCallback
+    ]
 
 KtTypeArgumentList(796,799): '<T>'
   null
@@ -551,13 +956,25 @@ KtTypeProjection(797,798): 'T'
   null
 
 KtTypeReference(797,798): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(797,798): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(797,798): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtValueArgumentList(799,801): '()'
   null
@@ -578,46 +995,103 @@ KtParameter(840,850): 'oldItem: T'
   null
 
 KtTypeReference(849,850): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(849,850): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(849,850): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtParameter(852,862): 'newItem: T'
   null
 
 KtTypeReference(861,862): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtUserType(861,862): 'T'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtNameReferenceExpression(861,862): 'T'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
 
 KtTypeReference(865,872): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtUserType(865,872): 'Boolean'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtNameReferenceExpression(865,872): 'Boolean'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Boolean
+    ]
 
 KtBinaryExpression(875,893): 'oldItem == newItem'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(875,882): 'oldItem'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      oldItem: T
+    ]
 
 KtOperationReferenceExpression(883,885): '=='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(886,893): 'newItem'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      newItem: T
+    ]
 
 KtNamedFunction(897,1031): 'fun check(i: InterfaceWithEquals, m: MessagePreview) {'
   null
@@ -629,91 +1103,214 @@ KtParameter(907,929): 'i: InterfaceWithEquals'
   null
 
 KtTypeReference(910,929): 'InterfaceWithEquals'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtUserType(910,929): 'InterfaceWithEquals'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtNameReferenceExpression(910,929): 'InterfaceWithEquals'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals
+    ]
 
 KtParameter(931,948): 'm: MessagePreview'
   null
 
 KtTypeReference(934,948): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtUserType(934,948): 'MessagePreview'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtNameReferenceExpression(934,948): 'MessagePreview'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview
+    ]
 
 KtBlockExpression(950,1031): '{'
   null
 
 KtBinaryExpression(956,962): 'i == m'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(956,957): 'i'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      i: InterfaceWithEquals
+    ]
 
 KtOperationReferenceExpression(958,960): '=='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(961,962): 'm'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      m: MessagePreview
+    ]
 
 KtBinaryExpression(967,973): 'i != m'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(967,968): 'i'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      i: InterfaceWithEquals
+    ]
 
 KtOperationReferenceExpression(969,971): '!='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(972,973): 'm'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      m: MessagePreview
+    ]
 
 KtBinaryExpression(979,985): 'm == i'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(979,980): 'm'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      m: MessagePreview
+    ]
 
 KtOperationReferenceExpression(981,983): '=='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(984,985): 'i'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      i: InterfaceWithEquals
+    ]
 
 KtBinaryExpression(990,996): 'm != i'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(990,991): 'm'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      m: MessagePreview
+    ]
 
 KtOperationReferenceExpression(992,994): '!='
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(995,996): 'i'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      i: InterfaceWithEquals
+    ]
 
 KtDotQualifiedExpression(1002,1013): 'i.equals(m)'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(1002,1003): 'i'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      i: InterfaceWithEquals
+    ]
 
 KtCallExpression(1004,1013): 'equals(m)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
     ]
 
 KtNameReferenceExpression(1004,1010): 'equals'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /InterfaceWithEquals.equals(<dispatch receiver>: InterfaceWithEquals, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtValueArgumentList(1010,1013): '(m)'
   null
@@ -722,22 +1319,43 @@ KtValueArgument(1011,1012): 'm'
   null
 
 KtNameReferenceExpression(1011,1012): 'm'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      m: MessagePreview
+    ]
 
 KtDotQualifiedExpression(1018,1029): 'm.equals(i)'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtNameReferenceExpression(1018,1019): 'm'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      m: MessagePreview
+    ]
 
 KtCallExpression(1020,1029): 'equals(i)'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
     ]
 
 KtNameReferenceExpression(1020,1026): 'equals'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MessagePreview.equals(<dispatch receiver>: MessagePreview, other: kotlin.Any?): kotlin.Boolean
+    ]
 
 KtValueArgumentList(1026,1029): '(i)'
   null
@@ -746,4 +1364,10 @@ KtValueArgument(1027,1028): 'i'
   null
 
 KtNameReferenceExpression(1027,1028): 'i'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      i: InterfaceWithEquals
+    ]

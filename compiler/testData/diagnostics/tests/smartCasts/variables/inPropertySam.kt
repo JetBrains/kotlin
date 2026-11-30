@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FILE: My.java
 
 public interface My {
@@ -12,7 +12,7 @@ class Your {
         arg: String? ->
         var y = arg
         val z: String
-        if (y != null) z = <!DEBUG_INFO_SMARTCAST!>y<!>
+        if (y != null) z = y
         else z = "42"
         z
     }

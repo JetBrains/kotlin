@@ -23,34 +23,64 @@ KtParameter(22,31): 'a: String'
   null
 
 KtTypeReference(25,31): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(25,31): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(25,31): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtTypeReference(34,40): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(34,40): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(34,40): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtBlockExpression(41,65): '{'
   null
 
 KtReturnExpression(51,59): 'return a'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /A.foo(<dispatch receiver>: A, a: kotlin.String): kotlin.String
     ]
 
 KtNameReferenceExpression(58,59): 'a'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      a: kotlin.String
+    ]
 
 KtClass(69,409): 'class Base {'
   null
@@ -71,13 +101,25 @@ KtParameter(94,98): 'a: A'
   null
 
 KtTypeReference(97,98): 'A'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtUserType(97,98): 'A'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtNameReferenceExpression(97,98): 'A'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtParameterList(117,119): '()'
   null
@@ -86,40 +128,73 @@ KtBlockExpression(120,164): '{'
   null
 
 KtDotQualifiedExpression(130,140): 'this.bar()'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base.bar(<dispatch receiver>: Base): kotlin.Unit
+    ]
 
 KtThisExpression(130,134): 'this'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base
+    ]
 
 KtNameReferenceExpression(130,134): 'this'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base
+    ]
 
 KtCallExpression(135,140): 'bar()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /Base.bar(<dispatch receiver>: Base): kotlin.Unit
     ]
 
 KtNameReferenceExpression(135,138): 'bar'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base.bar(<dispatch receiver>: Base): kotlin.Unit
+    ]
 
 KtValueArgumentList(138,140): '()'
   null
 
 KtDotQualifiedExpression(149,158): 'a.foo("")'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A.foo(<dispatch receiver>: A, a: kotlin.String): kotlin.String
+    ]
 
 KtNameReferenceExpression(149,150): 'a'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      a: A
+    ]
 
 KtCallExpression(151,158): 'foo("")'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /A.foo(<dispatch receiver>: A, a: kotlin.String): kotlin.String
     ]
 
 KtNameReferenceExpression(151,154): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A.foo(<dispatch receiver>: A, a: kotlin.String): kotlin.String
+    ]
 
 KtValueArgumentList(154,158): '("")'
   null
@@ -143,22 +218,46 @@ KtParameter(178,182): 'a: A'
   null
 
 KtTypeReference(181,182): 'A'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtUserType(181,182): 'A'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtNameReferenceExpression(181,182): 'A'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtTypeReference(208,214): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtUserType(208,214): 'String'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtNameReferenceExpression(208,214): 'String'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
 
 KtPropertyAccessor(223,292): 'get() {'
   null
@@ -170,46 +269,79 @@ KtBlockExpression(229,292): '{'
   null
 
 KtDotQualifiedExpression(243,253): 'this.bar()'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base.bar(<dispatch receiver>: Base): kotlin.Unit
+    ]
 
 KtThisExpression(243,247): 'this'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base
+    ]
 
 KtNameReferenceExpression(243,247): 'this'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base
+    ]
 
 KtCallExpression(248,253): 'bar()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /Base.bar(<dispatch receiver>: Base): kotlin.Unit
     ]
 
 KtNameReferenceExpression(248,251): 'bar'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base.bar(<dispatch receiver>: Base): kotlin.Unit
+    ]
 
 KtValueArgumentList(251,253): '()'
   null
 
 KtReturnExpression(266,282): 'return a.foo("")'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <getter>(): kotlin.String
     ]
 
 KtDotQualifiedExpression(273,282): 'a.foo("")'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A.foo(<dispatch receiver>: A, a: kotlin.String): kotlin.String
+    ]
 
 KtNameReferenceExpression(273,274): 'a'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      a: A
+    ]
 
 KtCallExpression(275,282): 'foo("")'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /A.foo(<dispatch receiver>: A, a: kotlin.String): kotlin.String
     ]
 
 KtNameReferenceExpression(275,278): 'foo'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A.foo(<dispatch receiver>: A, a: kotlin.String): kotlin.String
+    ]
 
 KtValueArgumentList(278,282): '("")'
   null
@@ -233,13 +365,25 @@ KtParameter(306,310): 'a: A'
   null
 
 KtTypeReference(309,310): 'A'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtUserType(309,310): 'A'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtNameReferenceExpression(309,310): 'A'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtParameterList(336,338): '()'
   null
@@ -248,19 +392,31 @@ KtBlockExpression(339,389): '{'
   null
 
 KtCallExpression(349,360): 'funMember()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /Base.funMember(<dispatch receiver>: Base): kotlin.Unit
     ]
 
 KtNameReferenceExpression(349,358): 'funMember'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base.funMember(<dispatch receiver>: Base): kotlin.Unit
+    ]
 
 KtValueArgumentList(358,360): '()'
   null
 
 KtNameReferenceExpression(369,383): 'propertyMember'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val propertyMember: kotlin.String
+    ]
 
 KtNamedFunction(395,407): 'fun bar() {}'
   null
@@ -281,13 +437,19 @@ KtBlockExpression(435,544): '{'
   null
 
 KtCallExpression(441,542): 'with(Base()) {'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/with(receiver: T, block: T.() -> R): R
     ]
 
 KtNameReferenceExpression(441,445): 'with'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/with(receiver: T, block: T.() -> R): R
+    ]
 
 KtValueArgumentList(445,453): '(Base())'
   null
@@ -296,13 +458,19 @@ KtValueArgument(446,452): 'Base()'
   null
 
 KtCallExpression(446,452): 'Base()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): Base
     ]
 
 KtNameReferenceExpression(446,450): 'Base'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base
+    ]
 
 KtValueArgumentList(450,452): '()'
   null
@@ -320,13 +488,19 @@ KtBlockExpression(464,536): 'with(A()) {'
   null
 
 KtCallExpression(464,536): 'with(A()) {'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/with(receiver: T, block: T.() -> R): R
     ]
 
 KtNameReferenceExpression(464,468): 'with'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/with(receiver: T, block: T.() -> R): R
+    ]
 
 KtValueArgumentList(468,473): '(A())'
   null
@@ -335,13 +509,19 @@ KtValueArgument(469,472): 'A()'
   null
 
 KtCallExpression(469,472): 'A()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): A
     ]
 
 KtNameReferenceExpression(469,470): 'A'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtValueArgumentList(470,472): '()'
   null
@@ -359,19 +539,31 @@ KtBlockExpression(488,526): 'funMember()'
   null
 
 KtCallExpression(488,499): 'funMember()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /Base.funMember(<dispatch receiver>: Base): kotlin.Unit
     ]
 
 KtNameReferenceExpression(488,497): 'funMember'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base.funMember(<dispatch receiver>: Base): kotlin.Unit
+    ]
 
 KtValueArgumentList(497,499): '()'
   null
 
 KtNameReferenceExpression(512,526): 'propertyMember'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val propertyMember: kotlin.String
+    ]
 
 KtNamedFunction(546,637): 'fun usageExplicitContextArguments() {'
   null
@@ -383,13 +575,19 @@ KtBlockExpression(582,637): '{'
   null
 
 KtCallExpression(588,635): 'with(Base()) {'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       kotlin/with(receiver: T, block: T.() -> R): R
     ]
 
 KtNameReferenceExpression(588,592): 'with'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/with(receiver: T, block: T.() -> R): R
+    ]
 
 KtValueArgumentList(592,600): '(Base())'
   null
@@ -398,13 +596,19 @@ KtValueArgument(593,599): 'Base()'
   null
 
 KtCallExpression(593,599): 'Base()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): Base
     ]
 
 KtNameReferenceExpression(593,597): 'Base'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base
+    ]
 
 KtValueArgumentList(597,599): '()'
   null
@@ -422,13 +626,19 @@ KtBlockExpression(611,629): 'funMember(a = A())'
   null
 
 KtCallExpression(611,629): 'funMember(a = A())'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       /Base.funMember(<dispatch receiver>: Base): kotlin.Unit
     ]
 
 KtNameReferenceExpression(611,620): 'funMember'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Base.funMember(<dispatch receiver>: Base): kotlin.Unit
+    ]
 
 KtValueArgumentList(620,629): '(a = A())'
   null
@@ -440,16 +650,28 @@ KtValueArgumentName(621,622): 'a'
   null
 
 KtNameReferenceExpression(621,622): 'a'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      a: A
+    ]
 
 KtCallExpression(625,628): 'A()'
-  KaSymbolResolutionSuccess:
+  KaSimpleSymbolResolutionSuccess:
     symbols = [
       <constructor>(): A
     ]
 
 KtNameReferenceExpression(625,626): 'A'
-  null
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /A
+    ]
 
 KtValueArgumentList(626,628): '()'
   null

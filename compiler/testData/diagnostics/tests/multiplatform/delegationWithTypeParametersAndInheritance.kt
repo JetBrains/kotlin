@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LATEST_LV_DIFFERENCE
 // IGNORE_DEXING
 // MODULE: common
@@ -13,7 +13,7 @@ expect interface Base2<T>{
 
 class Test(val x: Base1<Int>) : Base2<Int>, Base1<Int> by x
 
-class Test2(val x: Base1<String>) : Base2<Int>, Base1<String> by x {
+class <!CONFLICTING_INHERITED_JVM_DECLARATIONS!>Test2(val x: Base1<String>)<!> : Base2<Int>, Base1<String> by x {
     override fun foo(a: Int): Int {
         return a
     }

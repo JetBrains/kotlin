@@ -13,8 +13,6 @@ fun Path.toCanonicalLocalFileUrlString(): String {
     return "file://" + toFile().canonicalPath
 }
 
-val isWindowsHost get() = System.getProperty("os.name").lowercase().contains("windows")
-
 val isTeamCityRun = System.getenv("TEAMCITY_VERSION") != null
 
 inline fun <reified T : Annotation> findAnnotationOrNull(context: ExtensionContext): T? {
@@ -44,4 +42,14 @@ inline fun <reified T : Annotation> findAnnotationOrNull(context: ExtensionConte
                 annotation.annotationClass.annotations.firstOrNull { it is T }
             }
             .firstOrNull() as T?
+}
+
+fun Path.replaceFirstInFile(target: String, replacement: String) {
+    val content = toFile().readText()
+    val newContent = content.replaceFirst(target, replacement)
+    toFile().writeText(newContent)
+}
+
+fun Path.deleteFile() {
+    toFile().delete()
 }

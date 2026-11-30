@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 fun test(x: List<Int>): Int {
     x myMap {
         return@myMap
@@ -9,7 +9,7 @@ fun test(x: List<Int>): Int {
 
 fun myMap(x: List<Int>): Int {
     x myMap {
-        return<!LABEL_NAME_CLASH!>@myMap<!>
+        return@myMap
     }
 
     return 0

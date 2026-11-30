@@ -15,7 +15,7 @@ fun box() {
     foo(true)
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // test.kt:14 box
 // test.kt:5 foo
 // test.kt:6 foo
@@ -46,7 +46,7 @@ fun box() {
 // test.kt:11 foo
 // test.kt:16 box
 
-// EXPECTATIONS JS_IR
+// EXPECTATIONS JS_IR JS_IR_ES6
 // test.kt:14 box
 // test.kt:6 foo
 // test.kt:11 foo
@@ -54,11 +54,10 @@ fun box() {
 // test.kt:6 foo
 // test.kt:6 foo
 // test.kt:7 foo
-// test.kt:7 foo
 // test.kt:11 foo
 // test.kt:16 box
 
-// EXPECTATIONS WASM
+// EXPECTATIONS WASM_JS
 // test.kt:14 $box (8, 4)
 // test.kt:6 $foo (12)
 // test.kt:10 $foo (4)

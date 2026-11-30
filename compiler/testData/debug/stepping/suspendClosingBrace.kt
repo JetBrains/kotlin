@@ -17,7 +17,7 @@ suspend fun box() {
     foo(true)
 }
 
-// EXPECTATIONS JVM_IR
+// EXPECTATIONS JVM
 // GeneratedCodeMarkers.kt:... box
 // GeneratedCodeMarkers.kt:... box
 // test.kt:14 box
@@ -98,12 +98,21 @@ suspend fun box() {
 // test.kt:12 doResume
 // test.kt:18 doResume
 
+// EXPECTATIONS JS_IR_ES6
+// test.kt:12 foo
+// test.kt:17 box
+// test.kt:11 foo
+// test.kt:12 foo
+// test.kt:18 box
+
 // EXPECTATIONS: WASM
 // test.kt:18 $box (1)
 // coroutineHelpers.kt:9 $EmptyContinuation.<get-context> (37)
 // test.kt:18 $box (1)
+// test.kt:15 $SuspendLambda_0.doResume (8)
 // test.kt:15 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:12 $foo (1)
+// test.kt:8 $SuspendLambda_1Z.doResume (8)
 // test.kt:8 $$fooCOROUTINE$.doResume (8)
 // test.kt:9 $$fooCOROUTINE$.doResume (8)
 // test.kt:12 $$fooCOROUTINE$.doResume (1)
@@ -111,12 +120,14 @@ suspend fun box() {
 // test.kt:9 $$fooCOROUTINE$.doResume (8)
 // test.kt:11 $$fooCOROUTINE$.doResume (4)
 // test.kt:12 $$fooCOROUTINE$.doResume (0)
+// test.kt:8 $SuspendLambda_1Z.doResume (8)
 // test.kt:12 $foo (1)
 // test.kt:15 $$boxCOROUTINE$.doResume (4)
 // test.kt:18 $$boxCOROUTINE$.doResume (1)
 // test.kt:15 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:17 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:12 $foo (1)
+// test.kt:8 $SuspendLambda_1Z.doResume (8)
 // test.kt:8 $$fooCOROUTINE$.doResume (8)
 // test.kt:9 $$fooCOROUTINE$.doResume (8)
 // test.kt:5 $yield (21)
@@ -129,10 +140,12 @@ suspend fun box() {
 // test.kt:9 $$fooCOROUTINE$.doResume (8)
 // test.kt:11 $$fooCOROUTINE$.doResume (4)
 // test.kt:12 $$fooCOROUTINE$.doResume (0)
+// test.kt:8 $SuspendLambda_1Z.doResume (8)
 // test.kt:12 $foo (1)
 // test.kt:17 $$boxCOROUTINE$.doResume (4)
 // test.kt:18 $$boxCOROUTINE$.doResume (1)
 // test.kt:15 $$boxCOROUTINE$.doResume (8, 4)
 // test.kt:17 $$boxCOROUTINE$.doResume (4)
 // test.kt:18 $$boxCOROUTINE$.doResume (0)
+// test.kt:15 $SuspendLambda_0.doResume (8)
 // test.kt:18 $box (1)

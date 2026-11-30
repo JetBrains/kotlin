@@ -8,10 +8,8 @@ package org.jetbrains.kotlinx.serialization
 import org.jetbrains.kotlin.generators.dsl.TestGroup
 import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUnit5
 import org.jetbrains.kotlin.generators.model.annotation
-import org.jetbrains.kotlin.generators.tests.klibIrInliner
 import org.jetbrains.kotlin.generators.tests.provider
-import org.jetbrains.kotlin.generators.tests.standaloneNoTR
-import org.jetbrains.kotlin.generators.util.TestGeneratorUtil
+import org.jetbrains.kotlin.generators.tests.standalone
 import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeCodegenBoxTest
 import org.jetbrains.kotlin.konan.test.blackbox.support.group.UseExtTestCaseGroupProvider
 import org.jetbrains.kotlinx.serialization.matrix.cases.enumsTestMatrix
@@ -22,28 +20,22 @@ import org.junit.jupiter.api.Tag
 fun main(args: Array<String>) {
     System.setProperty("java.awt.headless", "true")
 
-    val excludedFirTestdataPattern = TestGeneratorUtil.KT_OR_KTS_WITH_FIR_PREFIX
-
     generateTestGroupSuiteWithJUnit5(args) {
         testGroup(
             "plugins/kotlinx-serialization/tests-gen",
             "plugins/kotlinx-serialization/testData"
         ) {
             // ------------------------------- diagnostics -------------------------------
-            testClass<AbstractSerializationPluginDiagnosticTest>() {
-                model("diagnostics", excludedPattern = excludedFirTestdataPattern)
-            }
-
-            testClass<AbstractSerializationFirPsiDiagnosticTest> {
-                model("diagnostics", excludedPattern = excludedFirTestdataPattern)
+            testClass<AbstractSerializationFirLightTreeDiagnosticTest> {
+                model("diagnostics")
                 model("firMembers")
             }
 
-            // ------------------------------- asm instructions -------------------------------
-
-            testClass<AbstractSerializationIrAsmLikeInstructionsListingTest> {
-                model("codegen")
+            testClass<AbstractSerializationJsDiagnosticTest> {
+                model("diagnosticsJs")
             }
+
+            // ------------------------------- asm instructions -------------------------------
 
             testClass<AbstractSerializationFirLightTreeAsmLikeInstructionsListingTest> {
                 model("codegen")
@@ -51,25 +43,17 @@ fun main(args: Array<String>) {
 
             // ------------------------------- box -------------------------------
 
-            testClass<AbstractSerializationIrBoxTest> {
-                model("boxIr")
-            }
-
             testClass<AbstractSerializationFirLightTreeBlackBoxTest> {
                 model("boxIr")
                 model("firMembers")
-            }
-
-            testClass<AbstractSerializationJdk11IrBoxTest> {
-                model("jdk11BoxIr")
             }
 
             testClass<AbstractSerializationJdk11FirLightTreeBoxTest> {
                 model("jdk11BoxIr")
             }
 
-            testClass<AbstractSerializationWithoutRuntimeIrBoxTest> {
-                model("boxWithoutRuntime")
+            testClass<AbstractSerializationValhallaBoxTest> {
+                model("boxValhalla")
             }
 
             testClass<AbstractSerializationWithoutRuntimeFirLightTreeBoxTest> {
@@ -80,20 +64,10 @@ fun main(args: Array<String>) {
                 model("boxIr")
             }
 
-            testClass<AbstractSerializationJsBoxWithInlinedFunInKlibTest> {
-                model("boxIr")
-            }
-
             // Serialization compiler plugin native tests.
             testClass<AbstractNativeCodegenBoxTest>(
                 suiteTestClassName = "SerializationNativeTestGenerated",
-                annotations = listOf(*standaloneNoTR(), *serializationNative(), provider<UseExtTestCaseGroupProvider>())
-            ) {
-                model("boxIr")
-            }
-            testClass<AbstractNativeCodegenBoxTest>(
-                suiteTestClassName = "SerializationNativeWithInlinedFunInKlibTestGenerated",
-                annotations = listOf(*standaloneNoTR(), klibIrInliner(), *serializationNative(), provider<UseExtTestCaseGroupProvider>())
+                annotations = listOf(standalone(), *serializationNative(), provider<UseExtTestCaseGroupProvider>())
             ) {
                 model("boxIr")
             }
@@ -112,7 +86,7 @@ fun main(args: Array<String>) {
         testGroup(testsRoot = "plugins/kotlinx-serialization/tests-gen", testDataRoot = "plugins/kotlinx-serialization/testData") {
             run {
                 fun TestGroup.TestClass.diagnosticsModelInit() {
-                    model("diagnostics", excludedPattern = TestGeneratorUtil.KT_OR_KTS_WITH_FIR_PREFIX)
+                    model("diagnostics")
                     model("firMembers")
                 }
 

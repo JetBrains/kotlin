@@ -3,31 +3,39 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("FunctionName")
 @file:OptIn(ExperimentalSwiftExportDsl::class)
 
 package org.jetbrains.kotlin.gradle.unitTests
 
+import com.android.build.api.variant.impl.capitalizeFirstChar
+import org.gradle.api.InvalidUserCodeException
 import org.gradle.api.NamedDomainObjectCollection
 import org.gradle.api.internal.project.ProjectInternal
-import org.gradle.kotlin.dsl.project
-import org.gradle.kotlin.dsl.support.uppercaseFirstChar
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.testfixtures.ProjectBuilder
 import org.jetbrains.kotlin.gradle.dependencyResolutionTests.configureRepositoriesForTests
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity.FATAL
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnosticFactory
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.AppleTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.appleTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.SwiftExportConstants
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.SwiftExportExtension
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedModule
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedModuleMode
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.tasks.BuildSPMSwiftExportPackage
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.tasks.GenerateSPMPackageFromSwiftExport
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.tasks.MergeStaticLibrariesTask
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.tasks.SwiftExportTask
 import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.gradle.unitTests.utils.applyEmbedAndSignEnvironment
 import org.jetbrains.kotlin.gradle.util.*
@@ -121,7 +129,7 @@ class SwiftExportUnitTests {
         val project = swiftExportProject()
         project.evaluate()
 
-        val swiftExportTask = project.tasks.getByName("iosSimulatorArm64DebugSwiftExport")
+        val swiftExportTask = project.tasks.getByName("iosSimulatorArm64SwiftExport")
         val generateSPMPackageTask = project.tasks.getByName("iosSimulatorArm64DebugGenerateSPMPackage")
         val buildSPMPackageTask = project.tasks.getByName("iosSimulatorArm64DebugBuildSPMPackage")
         val linkSwiftExportBinaryTask = project.tasks.getByName("linkSwiftExportBinaryDebugStaticIosSimulatorArm64")
@@ -154,9 +162,106 @@ class SwiftExportUnitTests {
     }
 
     @Test
+    fun `test swift export embed and sign package generation tracks the generated files`() {
+        val project = swiftExportProject()
+        project.evaluate()
+
+        val swiftExportTask = project.tasks.getByName("iosSimulatorArm64SwiftExport") as SwiftExportTask
+        val generateTask = project.tasks.getByName("iosSimulatorArm64DebugGenerateSPMPackage") as GenerateSPMPackageFromSwiftExport
+
+        assertEquals(swiftExportTask.parameters.outputDirectory.get(), generateTask.swiftExportOutputDirectory.get())
+        assertTrue(swiftExportTask in generateTask.taskDependencies.getDependencies(null))
+    }
+
+    @Test
+    fun `test swift export task is cacheable`() {
+        assertNotNull(SwiftExportTask::class.java.getAnnotation(CacheableTask::class.java))
+    }
+
+    @Test
+    fun `test swift export warns that it is experimental`() {
+        val project = exportDslProject(withXcodeEnvironment = true) {
+            exportExtension.swift { xcodeIntegration() }
+        }
+        project.tasks.getByName("iosSimulatorArm64SwiftExport")
+
+        project.checkDiagnostics("swiftExportExperimentalFeatureWarning")
+    }
+
+    @Test
+    fun `test swift export experimental warning is suppressed by property`() {
+        val project = exportDslProject(withXcodeEnvironment = true) {
+            propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_NATIVE_SUPPRESS_SWIFT_EXPORT_EXPERIMENTAL_WARNING, "true")
+            exportExtension.swift { xcodeIntegration() }
+        }
+        project.tasks.getByName("iosSimulatorArm64SwiftExport")
+
+        project.assertNoDiagnostics()
+    }
+
+    @Test
+    fun `test deprecated swift export nowarn property still suppresses experimental warning`() {
+        val project = exportDslProject(withXcodeEnvironment = true) {
+            propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_SWIFT_EXPORT_EXPERIMENTAL_NOWARN_DEPRECATED, "true")
+            exportExtension.swift { xcodeIntegration() }
+        }
+        project.tasks.getByName("iosSimulatorArm64SwiftExport")
+
+        project.checkDiagnostics("swiftExportDeprecatedExperimentalNowarnProperty")
+    }
+
+    @Test
+    fun `test no experimental warning while the swift export run is not used`() {
+        val project = exportDslProject(withXcodeEnvironment = true)
+        // Registered under Xcode even without Swift Export DSL, see KT-89151.
+        assertTrue("iosSimulatorArm64SwiftExport" in project.tasks.names)
+
+        project.assertNoDiagnostics()
+    }
+
+    @Test
+    fun `test swift export takes the main klib from its compile task`() {
+        val project = swiftExportProject()
+        project.evaluate()
+
+        val swiftExportTask = project.tasks.getByName("iosSimulatorArm64SwiftExport") as SwiftExportTask
+        val compileTask = project.tasks.getByName("compileKotlinIosSimulatorArm64") as KotlinNativeCompile
+
+        assertEquals(compileTask.outputFile.get(), swiftExportTask.mainModuleInput.artifact.get().asFile)
+        assertTrue(compileTask in swiftExportTask.taskDependencies.getDependencies(null))
+    }
+
+    @Test
+    fun `test swift export embed and sign wires linkage check when SwiftPM dependencies are present`() {
+        val project = swiftExportProject()
+        project.evaluate()
+
+        // The wiring is unconditional (gated on !disableSwiftPMImport), so tasks are registered
+        // even without SwiftPM dependencies. At runtime, hasDirectOrTransitiveSwiftPMDependencies
+        // serves as an onlyIf guard, suppressing execution when no deps are configured.
+
+        val regenerateTask = project.tasks.findByName("generateSyntheticLinkageSwiftPMImportProjectForEmbedAndSignLinkage")
+        val checkTask = project.tasks.findByName("checkSyntheticImportProjectIsCorrectlyIntegratedForEmbedSwiftExport")
+
+        assertNotNull(regenerateTask, "regenerate linkage task should be registered")
+        assertNotNull(checkTask, "checkSyntheticImportProjectIsCorrectlyIntegrated task should be registered")
+
+        val copySwiftExportTask = project.tasks.getByName("copyDebugSPMIntermediates")
+        val copySwiftExportDependencies = copySwiftExportTask.taskDependencies.getDependencies(null)
+        assert(copySwiftExportDependencies.contains(regenerateTask)) {
+            "copyDebugSPMIntermediates should depend on regenerate linkage project task, got: ${copySwiftExportDependencies.joinToString { it.name }}"
+        }
+
+        val regenerateDependencies = regenerateTask.taskDependencies.getDependencies(null)
+        assert(regenerateDependencies.contains(checkTask)) {
+            "regenerate linkage task should depend on checkSyntheticImportProjectIsCorrectlyIntegrated, got: ${regenerateDependencies.joinToString { it.name }}"
+        }
+    }
+
+    @Test
     fun `test swift export missing arch`() {
         val project = swiftExportProject(archs = "arm64", multiplatform = {
-            @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+            // fixme: KT-89587 Clean up tests after iosX64 target deprecation
             listOf(iosSimulatorArm64(), iosX64(), iosArm64())
         })
 
@@ -168,7 +273,7 @@ class SwiftExportUnitTests {
 
         val arm64SimLib = project.multiplatformExtension.iosSimulatorArm64().binaries.findStaticLib("SwiftExportBinary", buildType)
         val arm64Lib = project.multiplatformExtension.iosArm64().binaries.findStaticLib("SwiftExportBinary", buildType)
-        @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+        // fixme: KT-89587 Clean up tests after iosX64 target deprecation
         val x64Lib = project.multiplatformExtension.iosX64().binaries.findStaticLib("SwiftExportBinary", buildType)
 
         assertNotNull(arm64SimLib)
@@ -185,7 +290,7 @@ class SwiftExportUnitTests {
     @Test
     fun `test swift export embed and sign inputs`() {
         val project = swiftExportProject(archs = "arm64 x86_64", multiplatform = {
-            @Suppress("DEPRECATION") // fixme: KT-81704 Cleanup tests after apple x64 family deprecation
+            // fixme: KT-89587 Clean up tests after iosX64 target deprecation
             listOf(iosSimulatorArm64(), iosX64())
         })
 
@@ -212,11 +317,8 @@ class SwiftExportUnitTests {
         val iosArm64Prefix = "iosSimulatorArm64"
         val iosX64Prefix = "iosX64"
 
-        fun swiftExportExpectedTaskName(prefix: String): String = lowerCamelCaseName(
-            prefix,
-            buildTypeName,
-            "swiftExport"
-        )
+        // One run per target, so the build type isn't part of the name.
+        fun swiftExportExpectedTaskName(prefix: String): String = lowerCamelCaseName(prefix, "swiftExport")
 
         // Swift Export should be registered
         assertEquals(
@@ -248,6 +350,46 @@ class SwiftExportUnitTests {
             buildSPMTaskName(iosX64Prefix),
             "Build SPM task name doesn't match expected prefix $iosX64Prefix"
         )
+    }
+
+    @Test
+    fun `test swift export package build tracks the deployment target`() {
+        val project = swiftExportProject()
+        project.evaluate()
+
+        val buildSPMTask = project.tasks.withType(BuildSPMSwiftExportPackage::class.java).single()
+        buildSPMTask.deploymentTargetSettingName.set("IPHONEOS_DEPLOYMENT_TARGET")
+        buildSPMTask.deploymentTarget.set("16.0")
+
+        val inputs = buildSPMTask.inputs.properties
+        assertEquals("IPHONEOS_DEPLOYMENT_TARGET", inputs["deploymentTargetSettingName"])
+        assertEquals("16.0", inputs["deploymentTarget"])
+    }
+
+    @Test
+    fun `test swift export SPM package builds use separate derived data as local state`() {
+        val project = swiftExportProject(archs = "arm64 x86_64", multiplatform = {
+            // fixme: KT-89587 Clean up tests after iosX64 target deprecation
+            listOf(iosSimulatorArm64(), iosX64())
+        })
+
+        project.evaluate()
+
+        val buildSPMTasks = listOf("iosSimulatorArm64", "iosX64").map { targetName ->
+            targetName to project.tasks.getByName("${targetName}DebugBuildSPMPackage") as BuildSPMSwiftExportPackage
+        }
+
+        buildSPMTasks.forEach { (targetName, task) ->
+            val derivedData = task.packageDerivedData.get().asFile
+            assertEquals(project.layout.buildDirectory.dir("SPMDerivedData/$targetName/Debug").get().asFile, derivedData)
+            assertFalse(
+                derivedData in task.outputs.files.files,
+                "DerivedData of ${task.name} must not be declared as a task output"
+            )
+        }
+
+        val derivedDataDirs = buildSPMTasks.map { (_, task) -> task.packageDerivedData.get().asFile }
+        assertEquals(derivedDataDirs.size, derivedDataDirs.distinct().size, "DerivedData directories must not be shared")
     }
 
     @Test
@@ -297,7 +439,7 @@ class SwiftExportUnitTests {
         val project = projects.first()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -348,7 +490,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -362,11 +504,11 @@ class SwiftExportUnitTests {
 
         assertEquals(
             expectedModules,
-            actualModules.filter { it.shouldBeFullyExported }.toModulesForAssertion(),
+            actualModules.filter { it.exportMode == SwiftExportedModuleMode.FULL }.toModulesForAssertion(),
         )
 
         val KotlinxIoCore = actualModules.single { it.moduleName == "OrgJetbrainsKotlinxKotlinxIoCore" }
-        assertFalse(KotlinxIoCore.shouldBeFullyExported, "Compilation dependency kotlinx-io-core should not be exported")
+        assertNotEquals(SwiftExportedModuleMode.FULL, KotlinxIoCore.exportMode, "Compilation dependency kotlinx-io-core should not be exported")
     }
 
     @Test
@@ -380,19 +522,18 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList()).filter { it.shouldBeFullyExported }
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(SwiftExportModuleForAssertion("OrgJetbrainsKotlinxKotlinxDatetime", "kotlinx-datetime.klib", true))
+            // The dependency of kotlinx-datetime is there for the exported module to compile, but isn't exported itself.
+            add(SwiftExportModuleForAssertion("OrgJetbrainsKotlinxKotlinxSerializationCore", "kotlinx-serialization-core.klib", false))
         }
 
         assertEquals(
             expectedModules,
             actualModules.toModulesForAssertion(),
         )
-
-        val kotlinXCoroutines = actualModules.singleOrNull { it.moduleName == "OrgJetbrainsKotlinxKotlinxCoroutinesCore" }
-        assertNull(kotlinXCoroutines, "Transitive dependency kotlinx-coroutines-core should not be exported")
     }
 
     @Test
@@ -413,7 +554,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList()).filter { it.shouldBeFullyExported }
+        val actualModules = swiftExportTask.resolveSwiftExportedModules().filter { it.exportMode == SwiftExportedModuleMode.FULL }
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -453,7 +594,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList()).filter { it.shouldBeFullyExported }
+        val actualModules = swiftExportTask.resolveSwiftExportedModules().filter { it.exportMode == SwiftExportedModuleMode.FULL }
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -493,7 +634,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList()).filter { it.shouldBeFullyExported }
+        val actualModules = swiftExportTask.resolveSwiftExportedModules().filter { it.exportMode == SwiftExportedModuleMode.FULL }
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -527,7 +668,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -569,13 +710,50 @@ class SwiftExportUnitTests {
     }
 
     @Test
+    fun `test swift export worker max heap size defaults to 1g`() {
+        val project = swiftExportProject()
+        project.evaluate()
+
+        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
+
+        assertEquals(listOf("-Xmx1g"), swiftExportTask.workerJvmArgs)
+    }
+
+    @Test
+    fun `test swift export worker jvm args from property keep default max heap size`() {
+        val project = swiftExportProject()
+        project.propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_NATIVE_SWIFT_EXPORT_WORKER_JVM_ARGS, " -XX:+UseG1GC  -Dfoo=bar ")
+        project.evaluate()
+
+        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
+
+        assertEquals(listOf("-XX:+UseG1GC", "-Dfoo=bar"), swiftExportTask.customJvmArgs.get())
+        assertEquals(listOf("-XX:+UseG1GC", "-Dfoo=bar", "-Xmx1g"), swiftExportTask.workerJvmArgs)
+        // Only the `-D` entries are an input: the heap size doesn't change the translation, a system property might.
+        assertEquals(listOf("-Dfoo=bar"), swiftExportTask.trackedWorkerJvmArgs)
+    }
+
+    @Test
+    fun `test swift export worker max heap size from property overrides default`() {
+        val project = swiftExportProject()
+        project.propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_NATIVE_SWIFT_EXPORT_WORKER_JVM_ARGS, "-Xmx4g -XX:+UseG1GC")
+        project.evaluate()
+
+        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
+
+        assertEquals(listOf("-Xmx4g", "-XX:+UseG1GC"), swiftExportTask.workerJvmArgs)
+    }
+
+    @Test
     fun `test swift export invalid module name`() {
         val project = swiftExportProject {
             moduleName.set("Shared.Module")
         }
         project.evaluate()
 
-        project.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportInvalidModuleName)
+        project.assertContainsDiagnostic(
+            KotlinToolingDiagnostics.SwiftExportInvalidModuleName("Shared.Module", project.path)
+        )
     }
 
     @Test
@@ -587,7 +765,9 @@ class SwiftExportUnitTests {
         }
         project.evaluate()
 
-        project.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportInvalidModuleName)
+        project.assertContainsDiagnostic(
+            KotlinToolingDiagnostics.SwiftExportInvalidModuleName("Custom.DateTime", "org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
+        )
     }
 
     @Test
@@ -627,9 +807,11 @@ class SwiftExportUnitTests {
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
         val name = swiftExportTask.mainModuleInput.moduleName.get()
-        assertEquals(invalidName.uppercaseFirstChar(), name)
+        assertEquals(invalidName.capitalizeFirstChar(), name)
 
-        project.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportInvalidModuleName)
+        project.assertContainsDiagnostic(
+            KotlinToolingDiagnostics.SwiftExportInvalidModuleName(name, project.path, "swiftExport { moduleName = ... }")
+        )
     }
 
     @Test
@@ -652,6 +834,59 @@ class SwiftExportUnitTests {
     }
 
     @Test
+    fun `test swift export project name with dots`() {
+        val project = swiftExportProject(
+            projectBuilder = {
+                withName("kotlinx.cli")
+            }
+        )
+        project.evaluate()
+
+        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
+        assertEquals("KotlinxCli", swiftExportTask.mainModuleInput.moduleName.get())
+
+        project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportInvalidModuleName)
+    }
+
+    @Test
+    fun `test exporting subproject with dots in name`() {
+        val project = buildProject(
+            projectBuilder = {
+                withName("shared")
+            },
+            configureProject = {
+                configureRepositoriesForTests()
+            }
+        )
+        val projectDependency = project.subProject("lib.core") {
+            iosSimulatorArm64()
+        }
+        project.setupForSwiftExport(
+            multiplatform = {
+                iosSimulatorArm64()
+                sourceSets.commonMain.dependencies {
+                    implementation(projectDependency)
+                }
+            },
+            swiftExport = {
+                export(projectDependency)
+            }
+        )
+
+        project.evaluate()
+        projectDependency.evaluate()
+
+        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
+        val actualModules = swiftExportTask.resolveSwiftExportedModules { project.reportDiagnostic(it) }
+
+        assertEquals(
+            setOf(SwiftExportModuleForAssertion("LibCore", "lib.core", true)),
+            actualModules.toModulesForAssertion(),
+        )
+        project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportInvalidModuleName)
+    }
+
+    @Test
     fun `test exporting transitive dependency was not fully exported`() {
         val project = swiftExportProject(
             projectBuilder = {
@@ -668,7 +903,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -694,22 +929,20 @@ class SwiftExportUnitTests {
     }
 
     @Test
-    fun `test exporting jvm dependency`() {
+    fun `test exporting jvm dependency fails`() {
         val project = swiftExportProject(
             projectBuilder = {
                 withName("shared")
             },
             swiftExport = {
+                // Resolves, but has no klib to export.
                 export("org.glassfish:jakarta.json:2.0.1")
             }
         )
 
         project.evaluate()
 
-        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
-
-        assertTrue(actualModules.isEmpty(), "No modules should be exported for JVM dependencies")
+        project.assertResolvingSwiftModulesFailsWith(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
     }
 
     @Test
@@ -726,11 +959,71 @@ class SwiftExportUnitTests {
 
         project.evaluate()
 
-        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        project.assertResolvingSwiftModulesFailsWith(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
+    }
 
-        project.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
-        assertTrue(actualModules.isEmpty(), "No modules should be exported for invalid dependencies")
+    @Test
+    fun `test exporting subproject with invalid default module name`() {
+        val project = buildProject(
+            projectBuilder = { withName("shared") },
+            configureProject = { configureRepositoriesForTests() }
+        )
+        // Starts with a digit, so the name derived from the project path is not a valid Swift identifier.
+        val projectDependency = project.subProject("1subproject")
+        project.setupForSwiftExport(
+            multiplatform = {
+                iosSimulatorArm64()
+                sourceSets.commonMain.dependencies {
+                    implementation(projectDependency)
+                }
+            },
+            swiftExport = {
+                export(projectDependency)
+            }
+        )
+
+        project.evaluate()
+        projectDependency.evaluate()
+
+        project.assertResolvingSwiftModulesFailsWith(
+            KotlinToolingDiagnostics.SwiftExportInvalidModuleName(
+                "1subproject",
+                ":1subproject",
+                "swiftExport { export(...) { moduleName = ... } }",
+                FATAL,
+            )
+        )
+    }
+
+    @Test
+    fun `test exporting subproject with invalid default module name but valid explicit module name`() {
+        val project = buildProject(
+            projectBuilder = { withName("shared") },
+            configureProject = { configureRepositoriesForTests() }
+        )
+        val projectDependency = project.subProject("1subproject")
+        project.setupForSwiftExport(
+            multiplatform = {
+                iosSimulatorArm64()
+                sourceSets.commonMain.dependencies {
+                    implementation(projectDependency)
+                }
+            },
+            swiftExport = {
+                export(projectDependency) {
+                    moduleName.set("Subproject")
+                }
+            }
+        )
+
+        project.evaluate()
+        projectDependency.evaluate()
+
+        val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
+        val actualModules = swiftExportTask.resolveSwiftExportedModules { project.reportDiagnostic(it) }
+
+        assertEquals(listOf("Subproject"), actualModules.map { it.moduleName })
+        project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportInvalidModuleName)
     }
 
     @Test
@@ -753,7 +1046,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -798,7 +1091,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -859,7 +1152,7 @@ class SwiftExportUnitTests {
         projectDependency.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -923,7 +1216,7 @@ class SwiftExportUnitTests {
         projectDependency.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -987,7 +1280,7 @@ class SwiftExportUnitTests {
         projectDependency.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -1051,7 +1344,7 @@ class SwiftExportUnitTests {
         projectDependency.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -1117,7 +1410,7 @@ class SwiftExportUnitTests {
         projectDependency_1.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -1180,7 +1473,7 @@ class SwiftExportUnitTests {
         project.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.parameters.swiftModules.getOrElse(emptyList())
+        val actualModules = swiftExportTask.resolveSwiftExportedModules()
 
         val expectedModules = SmartSet.create<SwiftExportModuleForAssertion>().apply {
             add(
@@ -1243,6 +1536,7 @@ private fun multiModuleSwiftExportProject(
     return listOf(project) + projectDependencies
 }
 
+@Suppress("DEPRECATION") // Exercises the deprecated legacy Swift Export DSL on purpose.
 private fun swiftExportProject(
     configuration: String = "DEBUG",
     sdk: String = "iphonesimulator",
@@ -1272,6 +1566,7 @@ private fun swiftExportProject(
     }
 )
 
+@Suppress("DEPRECATION") // Exercises the deprecated legacy Swift Export DSL on purpose.
 private fun ProjectInternal.setupForSwiftExport(
     configuration: String = "DEBUG",
     sdk: String = "iphonesimulator",
@@ -1310,11 +1605,30 @@ private fun ProjectInternal.subProject(
     }
 )
 
+/**
+ * Module resolution diagnostics are reported while the Swift Export task runs, so they must be FATAL to fail the build.
+ * They are routed into the project collector here to stay observable after the throw.
+ */
+private fun ProjectInternal.assertResolvingSwiftModulesFailsWith(diagnostic: ToolingDiagnosticFactory) =
+    assertResolvingSwiftModulesFails { assertContainsDiagnostic(diagnostic) }
+
+private fun ProjectInternal.assertResolvingSwiftModulesFailsWith(diagnostic: ToolingDiagnostic) =
+    assertResolvingSwiftModulesFails { assertContainsDiagnostic(diagnostic) }
+
+private fun ProjectInternal.assertResolvingSwiftModulesFails(assertDiagnostic: ProjectInternal.() -> Unit) {
+    val swiftExportTask = tasks.withType(SwiftExportTask::class.java).single()
+    val thrown = assertFails { swiftExportTask.resolveSwiftExportedModules { reportDiagnostic(it) } }
+    if (thrown.allCauses.none { it is InvalidUserCodeException }) {
+        fail("Expected an InvalidUserCodeException in the cause chain, but got:\n${thrown.stackTraceToString()}")
+    }
+    assertDiagnostic()
+}
+
 private fun List<SwiftExportedModule>.toModulesForAssertion() = mapToSetOrEmpty { module ->
     SwiftExportModuleForAssertion(
         module.moduleName,
         module.artifact.name,
-        module.shouldBeFullyExported
+        module.exportMode == SwiftExportedModuleMode.FULL
     )
 }
 

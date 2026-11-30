@@ -1,2 +1,5 @@
 KtDotQualifiedExpression(42,45): 'A.y'
-  null
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val y: kotlin.Int
+    ]

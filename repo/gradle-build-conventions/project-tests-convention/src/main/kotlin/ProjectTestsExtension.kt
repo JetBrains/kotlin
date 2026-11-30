@@ -3,186 +3,138 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.Task
-import org.gradle.api.artifacts.Configuration
-import org.gradle.api.artifacts.ProjectDependency
-import org.gradle.api.artifacts.dsl.DependencyHandler
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.file.Directory
-import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.project.IsolatedProject
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.ClasspathNormalizer
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.named
-import org.gradle.kotlin.dsl.project
 import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlin.build.project.tests.CollectTestDataTask
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.plugin.attributes.KlibPackaging
-import java.io.File
+
+@RequiresOptIn(
+    level = RequiresOptIn.Level.ERROR,
+    message = "Unless your tests use the compiler distribution directly, consider depending on individual dist artifacts"
+)
+@Target(AnnotationTarget.FUNCTION)
+annotation class KotlinCompilerDistUsage
 
 abstract class ProjectTestsExtension(val project: Project) {
     abstract val allowFlaky: Property<Boolean>
 
     // -------------------- dependencies for runtime of tests --------------------
 
-    val stdlibRuntimeForTests: Configuration = project.configurations.create("stdlibRuntimeForTests") {
-        isTransitive = false
-    }
-    val stdlibMinimalRuntimeForTests: Configuration = project.configurations.create("stdlibMinimalRuntimeForTests") {
-        isTransitive = false
-    }
-    val kotlinReflectJarForTests: Configuration = project.configurations.create("kotlinReflectJarForTests") {
-        isTransitive = false
-    }
-    val stdlibCommonRuntimeForTests: Configuration = project.configurations.create("stdlibCommonRuntimeForTests") {
-        isTransitive = false
-    }
-    val scriptRuntimeForTests: Configuration = project.configurations.create("scriptRuntimeForTests") {
-        isTransitive = false
-    }
-    val kotlinTestJarForTests: Configuration = project.configurations.create("kotlinTestJarForTests") {
-        isTransitive = false
-    }
-    val kotlinAnnotationsForTests: Configuration = project.configurations.create("kotlinAnnotationsForTests") {
-        isTransitive = false
-    }
-    val scriptingPluginForTests: Configuration = project.configurations.create("scriptingPluginForTests") {
-        isTransitive = false
-    }
-    val stdlibWebRuntimeForTests: Configuration = project.configurations.create("stdlibWebRuntimeForTests") {
-        isTransitive = false
-    }
-    val stdlibJsRuntimeForTests: Configuration = project.configurations.create("stdlibJsRuntimeForTests") {
-        isTransitive = false
-    }
-    val stdlibJsMinimalRuntimeForTests: Configuration = project.configurations.create("stdlibJsMinimalRuntimeForTests") {
-        isTransitive = false
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        attributes.attribute(KlibPackaging.ATTRIBUTE, project.objects.named(KlibPackaging.NON_PACKED))
-    }
-    val testJsRuntimeForTests: Configuration = project.configurations.create("testJsRuntimeForTests") {
-        isTransitive = false
-    }
-    val stdlibWasmJsRuntimeForTests: Configuration = project.configurations.create("stdlibWasmJsRuntimeForTests") {
-        isTransitive = false
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        attributes.attribute(KlibPackaging.ATTRIBUTE, project.objects.named(KlibPackaging.NON_PACKED))
-    }
-    val stdlibWasmWasiRuntimeForTests: Configuration = project.configurations.create("stdlibWasmWasiRuntimeForTests") {
-        isTransitive = false
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        attributes.attribute(KlibPackaging.ATTRIBUTE, project.objects.named(KlibPackaging.NON_PACKED))
-    }
-    val testWasmJsRuntimeForTests: Configuration = project.configurations.create("testWasmJsRuntimeForTests") {
-        isTransitive = false
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        attributes.attribute(KlibPackaging.ATTRIBUTE, project.objects.named(KlibPackaging.NON_PACKED))
-    }
-    val testWasmWasiRuntimeForTests: Configuration = project.configurations.create("testWasmWasiRuntimeForTests") {
-        isTransitive = false
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        attributes.attribute(KlibPackaging.ATTRIBUTE, project.objects.named(KlibPackaging.NON_PACKED))
-    }
-
-    private fun add(configuration: Configuration, dependency: DependencyHandler.() -> ProjectDependency) {
-        project.dependencies { configuration(dependency(this)) }
-    }
-
     fun withJvmStdlibAndReflect() {
-        add(stdlibRuntimeForTests) { project(":kotlin-stdlib") }
-        add(stdlibMinimalRuntimeForTests) { project(":kotlin-stdlib-jvm-minimal-for-test") }
-        add(kotlinReflectJarForTests) { project(":kotlin-reflect") }
+        project.tasks.withType(Test::class.java).configureEach { withJvmStdlibAndReflect() }
+    }
+
+    fun withJvmStdlibSources() {
+        project.tasks.withType(Test::class.java).configureEach { withJvmStdlibSources() }
     }
 
     fun withStdlibCommon() {
-        add(stdlibCommonRuntimeForTests) { project(":kotlin-stdlib", "commonMainMetadataElements") }
+        project.tasks.withType(Test::class.java).configureEach { withStdlibCommon() }
     }
 
     fun withScriptRuntime() {
-        add(scriptRuntimeForTests) { project(":kotlin-script-runtime") }
+        project.tasks.withType(Test::class.java).configureEach { withScriptRuntime() }
     }
 
     fun withTestJar() {
-        add(kotlinTestJarForTests) { project(":kotlin-test") }
+        project.tasks.withType(Test::class.java).configureEach { withTestJar() }
     }
 
     fun withAnnotations() {
-        add(kotlinAnnotationsForTests) { project(":kotlin-annotations-jvm") }
+        project.tasks.withType(Test::class.java).configureEach { withAnnotations() }
     }
 
     fun withStdlibWeb() {
-        add(stdlibWebRuntimeForTests) { project(":kotlin-stdlib", "webMainMetadataElements") }
+        project.tasks.withType(Test::class.java).configureEach { withStdlibWeb() }
     }
 
     fun withJsRuntime() {
-        add(stdlibJsRuntimeForTests) { project(":kotlin-stdlib", "distJsKlib") }
-        add(stdlibJsMinimalRuntimeForTests) { project(":kotlin-stdlib-js-ir-minimal-for-test", "jsRuntimeElements") }
-        add(testJsRuntimeForTests) { project(":kotlin-test", "jsRuntimeElements") }
+        project.tasks.withType(Test::class.java).configureEach { withJsRuntime() }
     }
 
     fun withWasmRuntime() {
-        add(stdlibWasmJsRuntimeForTests) { project(":kotlin-stdlib", "wasmJsRuntimeElements") }
-        add(stdlibWasmWasiRuntimeForTests) { project(":kotlin-stdlib", "wasmWasiRuntimeElements") }
-        add(testWasmJsRuntimeForTests) { project(":kotlin-test", "wasmJsRuntimeElements") }
-        add(testWasmWasiRuntimeForTests) { project(":kotlin-test", "wasmWasiRuntimeElements") }
+        project.tasks.withType(Test::class.java).configureEach { withWasmRuntime() }
     }
 
     fun withScriptingPlugin() {
-        add(scriptingPluginForTests) { project(":kotlin-scripting-compiler") }
-        add(scriptingPluginForTests) { project(":kotlin-scripting-compiler-impl") }
-        add(scriptingPluginForTests) { project(":kotlin-scripting-common") }
-        add(scriptingPluginForTests) { project(":kotlin-scripting-jvm") }
-        /*
-        KOTLIN_SCRIPTING_COMPILER_PLUGIN_JAR
-        KOTLIN_SCRIPTING_COMPILER_IMPL_JAR
-        KOTLIN_SCRIPTING_COMMON_JAR
-        KOTLIN_SCRIPTING_JVM_JAR
-        */
+        project.tasks.withType(Test::class.java).configureEach { withScriptingPlugin() }
     }
 
-    abstract val mockJdkRuntime: RegularFileProperty
-    abstract val mockJDKModifiedRuntime: RegularFileProperty
-    abstract val mockJdkAnnotationsJar: RegularFileProperty
-    abstract val thirdPartyAnnotations: DirectoryProperty
-    abstract val thirdPartyJava8Annotations: DirectoryProperty
-    abstract val thirdPartyJava9Annotations: DirectoryProperty
-    abstract val thirdPartyJsr305: DirectoryProperty
+    fun withTestScriptDefinition() {
+        project.tasks.withType(Test::class.java).configureEach { withTestScriptDefinition() }
+    }
+
+    fun withScriptingTestsRuntime() {
+        project.tasks.withType(Test::class.java).configureEach { withScriptingTestsRuntime() }
+    }
+
+    @KotlinCompilerDistUsage
+    fun withDist() {
+        project.tasks.withType(Test::class.java).configureEach { withDist() }
+    }
 
     fun withMockJdkRuntime() {
-        mockJdkRuntime.value { File(project.rootDir, "compiler/testData/mockJDK/jre/lib/rt.jar") }
+        project.tasks.withType(Test::class.java).configureEach { withMockJdkRuntime() }
     }
 
     fun withMockJDKModifiedRuntime() {
-        mockJDKModifiedRuntime.value { File(project.rootDir, "compiler/testData/mockJDKModified/rt.jar") }
+        project.tasks.withType(Test::class.java).configureEach { withMockJDKModifiedRuntime() }
     }
 
     fun withMockJdkAnnotationsJar() {
-        mockJdkAnnotationsJar.value { File(project.rootDir, "compiler/testData/mockJDK/jre/lib/annotations.jar") }
+        project.tasks.withType(Test::class.java).configureEach { withMockJdkAnnotationsJar() }
     }
 
     fun withThirdPartyAnnotations() {
-        thirdPartyAnnotations.set(File(project.rootDir, "third-party/annotations"))
+        project.tasks.withType(Test::class.java).configureEach { withThirdPartyAnnotations() }
     }
 
     fun withThirdPartyJava8Annotations() {
-        thirdPartyJava8Annotations.set(File(project.rootDir, "third-party/java8-annotations"))
+        project.tasks.withType(Test::class.java).configureEach { withThirdPartyJava8Annotations() }
     }
 
     fun withThirdPartyJava9Annotations() {
-        thirdPartyJava9Annotations.set(File(project.rootDir, "third-party/java9-annotations"))
+        project.tasks.withType(Test::class.java).configureEach { withThirdPartyJava9Annotations() }
     }
 
     fun withThirdPartyJsr305() {
-        thirdPartyJsr305.set(File(project.rootDir, "third-party/jsr305"))
+        project.tasks.withType(Test::class.java).configureEach { withThirdPartyJsr305() }
+    }
+
+    fun withPluginSandboxAnnotations() {
+        project.tasks.withType(Test::class.java).configureEach { withPluginSandboxAnnotations() }
+    }
+
+    fun withPluginSandboxJar() {
+        project.tasks.withType(Test::class.java).configureEach { withPluginSandboxJar() }
+    }
+
+    fun withLombokCompilerPluginJar() {
+        project.tasks.withType(Test::class.java).configureEach { withLombokCompilerPluginJar() }
+    }
+
+    fun withAllOpenCompilerPluginJar() {
+        project.tasks.withType(Test::class.java).configureEach { withAllOpenCompilerPluginJar() }
+    }
+
+    fun withNoArgCompilerPluginJar() {
+        project.tasks.withType(Test::class.java).configureEach { withNoArgCompilerPluginJar() }
+    }
+
+    fun withMainKtsJar() {
+        project.tasks.withType(Test::class.java).configureEach { withMainKtsJar() }
     }
 
     // -------------------- testData configuration --------------------
@@ -193,34 +145,34 @@ abstract class ProjectTestsExtension(val project: Project) {
     fun testData(isolatedProject: IsolatedProject, relativePath: String) {
         val testDataDirectory = isolatedProject.projectDirectory.dir(relativePath)
         testDataFiles.add(testDataDirectory)
-        testDataMap.put(
-            testDataDirectory.asFile.relativeTo(project.rootDir).path.toSystemIndependentPath(),
+        testDataMap[testDataDirectory.asFile.relativeTo(project.rootDir).path.toSystemIndependentPath()] =
             testDataDirectory.asFile.canonicalPath.toSystemIndependentPath()
-        )
     }
 
     // -------------------- test task definitions --------------------
 
     fun testTask(
-        parallel: Boolean? = null,
-        jUnitMode: JUnitMode,
-        maxHeapSizeMb: Int? = null,
-        minHeapSizeMb: Int? = null,
-        maxMetaspaceSizeMb: Int = 512,
-        reservedCodeCacheSizeMb: Int = 256,
+        javaLauncher: JdkMajorVersion = DEFAULT_JAVA_LAUNCHER_FOR_TESTS,
+        maxHeapSize: Size = testDefaultMaxHeapSize,
+        minHeapSize: Size = testDefaultMinHeapSize,
+        maxMetaspaceSize: Size = testDefaultMaxMetaspaceSize,
+        reservedCodeCacheSize: Size = testDefaultReservedCodeCacheSize,
+        garbageCollector: GarbageCollector? = testDefaultGC,
         defineJDKEnvVariables: List<JdkMajorVersion> = emptyList(),
+        enableGroupingTestEngine: Boolean = false,
         body: Test.() -> Unit = {},
     ): TaskProvider<Test> {
         @Suppress("UNCHECKED_CAST")
         return testTask(
             taskName = "test",
-            parallel,
-            jUnitMode,
-            maxHeapSizeMb,
-            minHeapSizeMb,
-            maxMetaspaceSizeMb,
-            reservedCodeCacheSizeMb,
+            javaLauncher,
+            maxHeapSize,
+            minHeapSize,
+            maxMetaspaceSize,
+            reservedCodeCacheSize,
+            garbageCollector,
             defineJDKEnvVariables,
+            enableGroupingTestEngine,
             skipInLocalBuild = false,
             body
         ) as TaskProvider<Test>
@@ -228,35 +180,40 @@ abstract class ProjectTestsExtension(val project: Project) {
 
     fun testTask(
         taskName: String,
-        parallel: Boolean? = null,
-        jUnitMode: JUnitMode,
-        maxHeapSizeMb: Int? = null,
-        minHeapSizeMb: Int? = null,
-        maxMetaspaceSizeMb: Int = 512,
-        reservedCodeCacheSizeMb: Int = 256,
+        javaLauncher: JdkMajorVersion = DEFAULT_JAVA_LAUNCHER_FOR_TESTS,
+        maxHeapSize: Size = testDefaultMaxHeapSize,
+        minHeapSize: Size = testDefaultMinHeapSize,
+        maxMetaspaceSize: Size = testDefaultMaxMetaspaceSize,
+        reservedCodeCacheSize: Size = testDefaultReservedCodeCacheSize,
+        garbageCollector: GarbageCollector? = testDefaultGC,
         defineJDKEnvVariables: List<JdkMajorVersion> = emptyList(),
+        enableGroupingTestEngine: Boolean = false,
         skipInLocalBuild: Boolean,
         body: Test.() -> Unit = {},
     ): TaskProvider<out Task> {
         if (skipInLocalBuild && !project.kotlinBuildProperties.isTeamcityBuild.get()) {
             return project.tasks.register(taskName)
         }
-        if (jUnitMode == JUnitMode.JUnit5 && parallel != null) {
-            throw GradleException("JUnit5 tests are parallel by default and its configured with `junit-platform.properties`, please remove `parallel=$parallel` argument")
+
+        if (enableGroupingTestEngine) {
+            project.dependencies {
+                add(
+                    configurationName = "testRuntimeOnly",
+                    dependencyNotation = testFixtures(project(":compiler:test-infrastructure:grouping-test-engine")),
+                )
+            }
         }
         return project.createGeneralTestTask(
             taskName,
-            parallel ?: false,
-            jUnitMode,
-            maxHeapSizeMb,
-            minHeapSizeMb,
-            maxMetaspaceSizeMb,
-            reservedCodeCacheSizeMb,
+            javaLauncher,
+            maxHeapSize,
+            minHeapSize,
+            maxMetaspaceSize,
+            reservedCodeCacheSize,
+            garbageCollector,
             defineJDKEnvVariables,
         ) {
-            if (jUnitMode == JUnitMode.JUnit5) {
-                useJUnitPlatform()
-            }
+            useJUnitPlatform()
             body()
         }
     }
@@ -270,6 +227,7 @@ abstract class ProjectTestsExtension(val project: Project) {
         taskName: String = "generateTests",
         doNotSetFixturesSourceSetDependency: Boolean = false,
         generateTestsInBuildDirectory: Boolean = false,
+        excludeFromAggregateGeneratorTask: Boolean = false,
         skipCollectDataTask: Boolean = false,
         configureTestDataCollection: CollectTestDataTask.() -> Unit = {},
         configure: JavaExec.() -> Unit = {},
@@ -287,6 +245,7 @@ abstract class ProjectTestsExtension(val project: Project) {
             taskName = taskName,
             fqName = fqName,
             sourceSet = fixturesSourceSet ?: project.testSourceSet,
+            registerInAggregateGenerateSources = !generateTestsInBuildDirectory && !excludeFromAggregateGeneratorTask,
             inputKind = when (doNotSetFixturesSourceSetDependency) {
                 true -> GeneratorInputKind.RuntimeClasspath
                 false -> GeneratorInputKind.SourceSetJar
@@ -296,6 +255,7 @@ abstract class ProjectTestsExtension(val project: Project) {
                 add(generationPath.asFile.absolutePath)
                 if (generateTestsInBuildDirectory) {
                     add("allowGenerationOnTeamCity")
+                    add("skipTestAllFilesCheck")
                 }
             }
             if (generateTestsInBuildDirectory) {
@@ -308,11 +268,28 @@ abstract class ProjectTestsExtension(val project: Project) {
             }
             configure()
         }
-        if (generateTestsInBuildDirectory && !skipCollectDataTask) {
+        if (fixturesSourceSet != null) {
+            // The fixtures jar holds only this project's generator, not the shared generator code it calls
+            val sharedGeneratorClasspath = project.configurations
+                .getByName(fixturesSourceSet.runtimeClasspathConfigurationName)
+                .incoming
+                .artifactView {
+                    componentFilter { it is ProjectComponentIdentifier && it.projectPath in SHARED_GENERATOR_PROJECT_PATHS }
+                }
+                .files
+            generatorTask.configure {
+                inputs.files(sharedGeneratorClasspath)
+                    .withPropertyName("sharedGeneratorClasspath")
+                    .withNormalizer(ClasspathNormalizer::class.java)
+            }
+        }
+        if (generateTestsInBuildDirectory) {
             project.sourceSets.named(SourceSet.TEST_SOURCE_SET_NAME) {
                 generatedDir(project, generatorTask.map { generationPath })
             }
-            configureCollectTestDataTask(generatorTask, configureTestDataCollection)
+            if (!skipCollectDataTask) {
+                configureCollectTestDataTask(generatorTask, configureTestDataCollection)
+            }
         }
     }
 
@@ -322,6 +299,7 @@ abstract class ProjectTestsExtension(val project: Project) {
             rootDirPath.set(project.rootDir.absolutePath)
             targetFile.set(project.layout.buildDirectory.file("testDataInfo/testDataFilesList.txt"))
             testDataFiles.set(this@ProjectTestsExtension.testDataFiles)
+            filePatterns.set(listOf("**/*.kt", "**/*.kts", "**/*.kt.can-freeze-ide"))
             configure()
         }
         generatorTask.configure {
@@ -337,4 +315,8 @@ abstract class ProjectTestsExtension(val project: Project) {
     }
 
     private fun String.toSystemIndependentPath(): String = replace('\\', '/')
+
+    private companion object {
+        val SHARED_GENERATOR_PROJECT_PATHS = setOf(":generators", ":generators:test-generator")
+    }
 }

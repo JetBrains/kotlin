@@ -1,5 +1,7 @@
 // TARGET_BACKEND: NATIVE
 // FILECHECK_STAGE: RemoveRedundantSafepoints
+// IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_ONLY_DIST
+// IGNORE_NATIVE: optimizationMode=OPT && cacheMode=STATIC_EVERYWHERE
 
 // This test checks:
 // - there is only one safepoint per function
@@ -9,6 +11,9 @@
 @file:Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
 import kotlin.native.Retain
 
+@kotlin.concurrent.Volatile
+var blackhole: Any? = null
+
 class C
 
 fun f(): Any {
@@ -17,7 +22,7 @@ fun f(): Any {
 
 fun g() = f()
 
-// CHECK-LABEL: define {{(noundef )?}}ptr @"kfun:#h(kotlin.Boolean){}kotlin.Any"
+// CHECK-LABEL: define {{.*}}ptr @"kfun:#h(kotlin.Boolean){}kotlin.Any"
 @Retain
 fun h(cond: Boolean): Any {
     // We have to check actual _call_ to a function, not just callee mention.
@@ -37,7 +42,7 @@ fun h(cond: Boolean): Any {
 // CHECK-LABEL: ret
 }
 
-// CHECK-LABEL: define {{(noundef )?}}{{(nonnull )?}}ptr @"kfun:#box(){}kotlin.String"
+// CHECK-LABEL: define {{.*}}ptr @"kfun:#box(){}kotlin.String"
 @Retain
 fun box(): String {
     // CHECK-SMALLBINARY: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
@@ -48,8 +53,8 @@ fun box(): String {
 
     // CHECK-SMALLBINARY-NOT: {{call .*Kotlin_mm_safePointFunctionPrologue\(\)}}
     // CHECK-BIGBINARY-OPT-NOT: _ZN12_GLOBAL__N_115safePointActionE
-    println(g())
-    println(h(true))
+    blackhole = g()
+    blackhole = h(true)
     return "OK"
 // CHECK-LABEL: ret
 }

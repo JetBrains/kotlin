@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.ir.backend.js.transformers.irToJs
 import org.jetbrains.kotlin.ir.backend.js.tsexport.TypeScriptFragment
 import org.jetbrains.kotlin.ir.backend.js.tsexport.toTypeScript
 import org.jetbrains.kotlin.js.backend.ast.JsProgram
-import org.jetbrains.kotlin.js.config.ModuleKind
 import org.jetbrains.kotlin.js.config.TsCompilationStrategy
 import org.jetbrains.kotlin.js.config.WebArtifactConfiguration
 import java.io.File
@@ -18,46 +17,53 @@ abstract class CompilationOutputs {
     /**
      * The transitive closure of this module's dependencies. The first element in the pair is the name of the module dependency.
      */
-    var dependencies: Collection<Pair<String, CompilationOutputs>> = emptyList()
+    var dependencies: Collection<CompilationOutputs> = emptyList()
+
+    abstract val artifactConfiguration: WebArtifactConfiguration
 
     abstract val tsDefinitions: TypeScriptFragment?
 
+    /**
+     * The resulting JavaScript AST. This is not `null` only when running compiler tests, so that we could inspect it.
+     * In regular use, this is always `null` for memory optimization purposes.
+     */
     abstract val jsProgram: JsProgram?
 
     abstract fun writeJsCode(outputJsFile: File, outputJsMapFile: File)
 
     fun createWrittenFilesContainer(): MutableSet<File> = LinkedHashSet(2 * (dependencies.size + 1) + 1)
 
-    open fun writeAll(artifactConfiguration: WebArtifactConfiguration): Collection<File> {
+    fun writeAll(): Collection<File> {
         val writtenFiles = createWrittenFilesContainer()
 
-        fun writeOutputFiles(outputName: String, out: CompilationOutputs) {
-            var jsFile = artifactConfiguration.outputJsFile(outputName)
+        fun writeOutputFiles(out: CompilationOutputs) {
+            var jsFile = out.artifactConfiguration.outputJsFile()
             jsFile.parentFile.mkdirs()
             jsFile = jsFile.normalizedAbsoluteFile
-            val jsMapFile = artifactConfiguration.outputSourceMapFile(outputName).normalizedAbsoluteFile
+            val jsMapFile = out.artifactConfiguration.outputSourceMapFile().normalizedAbsoluteFile
 
             out.writeJsCode(jsFile, jsMapFile)
 
             writtenFiles += jsFile
             writtenFiles += jsMapFile
 
-            out.tsDefinitions.takeIf { artifactConfiguration.tsCompilationStrategy == TsCompilationStrategy.EACH_FILE }?.let {
-                val tsFile = artifactConfiguration.outputDtsFile(outputName).normalizedAbsoluteFile
-                tsFile.writeText(listOf(it).toTypeScript(jsFile.name, artifactConfiguration.moduleKind))
+            out.tsDefinitions.takeIf { out.artifactConfiguration.tsCompilationStrategy == TsCompilationStrategy.EACH_FILE }?.let {
+                val tsFile = out.artifactConfiguration.outputDtsFile().normalizedAbsoluteFile
+                tsFile.writeText(listOf(it).toTypeScript(jsFile.name, out.artifactConfiguration.moduleKind))
                 writtenFiles += tsFile
             }
         }
 
-        dependencies.forEach { (name, content) ->
-            writeOutputFiles(name, content)
+        for (content in dependencies) {
+            writeOutputFiles(content)
         }
 
-        writeOutputFiles(artifactConfiguration.outputName, this)
+        writeOutputFiles(this)
 
         if (artifactConfiguration.tsCompilationStrategy == TsCompilationStrategy.MERGED) {
             val dtsFile = artifactConfiguration.outputDtsFile().normalizedAbsoluteFile
-            dtsFile.writeText(getFullTsDefinition(artifactConfiguration.moduleName, artifactConfiguration.moduleKind))
+            val allTsDefinitions = dependencies.mapNotNull { it.tsDefinitions } + listOfNotNull(tsDefinitions)
+            dtsFile.writeText(allTsDefinitions.toTypeScript(artifactConfiguration.moduleName, artifactConfiguration.moduleKind))
             writtenFiles += dtsFile
         }
 
@@ -65,16 +71,12 @@ abstract class CompilationOutputs {
     }
 
     fun deleteNonWrittenFiles(outputDir: File, writtenFiles: Set<File>) {
-        Files.walk(outputDir.toPath())
-            .parallel()
-            .map { it.toFile() }
-            .filter { it != outputDir && it !in writtenFiles }
-            .forEach(File::delete)
-    }
-
-    fun getFullTsDefinition(moduleName: String, moduleKind: ModuleKind): String {
-        val allTsDefinitions = dependencies.mapNotNull { it.second.tsDefinitions } + listOfNotNull(tsDefinitions)
-        return allTsDefinitions.toTypeScript(moduleName, moduleKind)
+        Files.walk(outputDir.toPath()).use { paths ->
+            paths.parallel()
+                .map { it.toFile().normalizedAbsoluteFile }
+                .filter { it != outputDir && it !in writtenFiles }
+                .forEach(File::delete)
+        }
     }
 
     protected val File.normalizedAbsoluteFile
@@ -102,6 +104,7 @@ internal fun File.writeIfNotNull(data: String?) {
 }
 
 class CompilationOutputsBuilt(
+    override val artifactConfiguration: WebArtifactConfiguration,
     private val rawJsCode: String,
     private val sourceMap: String?,
     override val tsDefinitions: TypeScriptFragment?,
@@ -124,11 +127,12 @@ class CompilationOutputsBuilt(
         outputJsFile.writeText(rawJsCode)
         outputTsFile?.writeIfNotNull(tsDefinitions?.raw)
         sourceMap?.let { outputJsMapFile?.writeText(it) }
-        return CompilationOutputsBuiltForCache(outputJsFile, outputJsMapFile, this)
+        return CompilationOutputsBuiltForCache(artifactConfiguration, outputJsFile, outputJsMapFile, this)
     }
 }
 
 class CompilationOutputsCached(
+    override val artifactConfiguration: WebArtifactConfiguration,
     private val jsCodeFile: File,
     private val sourceMapFile: File?,
     private val tsDefinitionsFile: File?
@@ -162,6 +166,7 @@ class CompilationOutputsCached(
 }
 
 class CompilationOutputsBuiltForCache(
+    override val artifactConfiguration: WebArtifactConfiguration,
     private val jsCodeFile: File,
     private val sourceMapFile: File?,
     private val outputBuilt: CompilationOutputsBuilt

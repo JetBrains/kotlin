@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.fir.backend.utils.*
 import org.jetbrains.kotlin.fir.containingClassForLocalAttr
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
 import org.jetbrains.kotlin.fir.hasEnumEntries
@@ -35,7 +35,11 @@ import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.symbols.impl.IrClassSymbolImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrExternalPackageFragmentSymbolImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrSimpleFunctionSymbolImpl
-import org.jetbrains.kotlin.name.*
+import org.jetbrains.kotlin.ir.util.IrErrorModuleFragment
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 
 class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrComponents by c {
     // ------------------------------------ type parameters ------------------------------------
@@ -95,7 +99,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isCompanion = regularClass.isCompanion,
                 isInner = regularClass.isInner,
                 isData = regularClass.isData,
-                isValue = regularClass.isInlineOrValue,
+                isValue = regularClass.isValue,
                 isExpect = regularClass.isExpect,
                 isFun = regularClass.isFun,
                 hasEnumEntries = regularClass.hasEnumEntries,
@@ -105,10 +109,10 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
         }
         /*
          * `regularClass.isLocal` indicates that either class itsef is local or it is a nested class in some other class
-         * Check for parentClassId allows to distinguish between those cases
+         * Check for outerClassId allows to distinguish between those cases
          */
         irClass.setParent(parent)
-        if (!(regularClass.isLocal && regularClass.classId.parentClassId == null)) {
+        if (!(regularClass.isLocal && regularClass.classId.outerClassId == null)) {
             addDeclarationToParent(irClass, parent)
         }
         return irClass
@@ -233,7 +237,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
             isInfix = false,
             isExternal = false,
         ).apply {
-            parent = IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(), FqName.ROOT)
+            parent = IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(), FqName.ROOT, IrErrorModuleFragment)
         }
     }
 
@@ -338,10 +342,10 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
             moduleData = snippet.moduleData
             origin = FirDeclarationOrigin.FromOtherReplSnippet
             this.name = name
-            status = FirResolvedDeclarationStatusImpl(
+            status = FirResolvedClassLikeDeclarationStatusImpl(
                 Visibilities.Public,
-                Modality.FINAL,
-                EffectiveVisibility.Public
+                FINAL,
+                Public
             )
             classKind = ClassKind.CLASS
             this.symbol = firSnippetClassSymbol

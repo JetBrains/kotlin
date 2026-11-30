@@ -1,11 +1,10 @@
-// RUN_PIPELINE_TILL: BACKEND
-// LANGUAGE: +VariableDeclarationInWhenSubject
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: +UNUSED_VARIABLE
 
 fun foo(): Any = 42
 
 fun test() {
-    when (val <!UNUSED_VARIABLE!>x<!> = foo()) {
+    when (val x = foo()) {
     }
 }
 

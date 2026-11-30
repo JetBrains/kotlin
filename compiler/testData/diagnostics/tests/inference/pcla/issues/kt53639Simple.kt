@@ -1,6 +1,5 @@
-// RUN_PIPELINE_TILL: BACKEND
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
-// SKIP_TXT
 fun <From, To> InputWrapper<From>.doMapping(
     foo: (From) -> List<To>,
     bar: (List<To>) -> Boolean = { it.isNotEmpty() },
@@ -11,12 +10,12 @@ data class InputWrapper<TItem>(val value: TItem)
 data class Output(val source: InputWrapper<List<String>>)
 
 fun main2(input: InputWrapper<Unit>): Output {
-    val output = input.<!INFERRED_INTO_DECLARED_UPPER_BOUNDS!>doMapping<!>(
+    val output = input.doMapping(
         foo = { buildList { add("this is List<String>") } },
-        <!BUILDER_INFERENCE_MULTI_LAMBDA_RESTRICTION!>bar = { it.isNotEmpty() }<!>,
+        bar = { it.isNotEmpty() },
     )
 
-    return Output(source = <!TYPE_MISMATCH!>output<!>)
+    return Output(source = output)
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, data, funWithExtensionReceiver, functionDeclaration, functionalType,

@@ -1,6 +1,5 @@
-// FIR_IDENTICAL
+// RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
-// SKIP_TXT
 import kotlinx.serialization.*
 import kotlinx.serialization.descriptors.*
 import kotlinx.serialization.encoding.*
@@ -17,3 +16,5 @@ object DateSerializer : KSerializer<Date> {
         TODO()
     }
 }
+
+/* GENERATED_FIR_TAGS: classReference, functionDeclaration, objectDeclaration, override */

@@ -3,7 +3,6 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
 
 @ExportedBridge("test_factory_modules_ClassFromDependency_init_allocate")
 public fun test_factory_modules_ClassFromDependency_init_allocate(): kotlin.native.internal.NativePtr {
@@ -12,7 +11,8 @@ public fun test_factory_modules_ClassFromDependency_init_allocate(): kotlin.nati
 }
 
 @ExportedBridge("test_factory_modules_ClassFromDependency_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
-public fun test_factory_modules_ClassFromDependency_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Unit {
+public fun test_factory_modules_ClassFromDependency_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt: kotlin.native.internal.NativePtr): Boolean {
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, test.factory.modules.ClassFromDependency())
+    return true
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -24,6 +24,7 @@ private object WasmBinary {
     const val FUNC_TYPE: Byte = -0x20 // 0x60
     const val STRUCT_TYPE: Byte = -0x21 // 0x5F
     const val ARRAY_TYPE: Byte = -0x22 // 0x5E
+    const val CONT_TYPE: Byte = -0x23 // 0x5D
     const val SUB_TYPE: Byte = -0x30 // 0x50
     const val SUB_FINAL_TYPE: Byte = -0x31 // 0x4F
     const val REC_GROUP: Byte = -0x32 // 0x4E
@@ -50,6 +51,30 @@ private object WasmBinary {
     }
 }
 
+private enum class AnnotationKind(val sectionName: String) {
+    BRANCH_HINT("metadata.code.branch_hint"),
+    TRACE_INST("metadata.code.trace_inst"),
+    JS_CALLED("binaryen.js.called"),
+}
+
+/**
+ * Annotation data extracted from pseudo-instructions during code emission.
+ * Stores the kind, byte offset, and raw payload value for later section generation.
+ */
+private class ResolvedAnnotation(
+    val kind: AnnotationKind,
+    val byteOffset: Int,
+    val value: Int = 0,
+)
+
+/**
+ * Collected resolved annotations for a function, ready for section emission.
+ */
+private class FunctionResolvedAnnotations(
+    val functionIndex: Int,
+    val annotations: List<ResolvedAnnotation>
+)
+
 class WasmIrToBinary(
     val b: ByteWriterWithOffsetWrite,
     val module: WasmModule,
@@ -61,6 +86,13 @@ class WasmIrToBinary(
     private val appendImmediateDelegate = ::appendImmediate
     private val defaultEndInstruction = wasmInstrWithoutLocation(WasmOp.END)
     private val resolver = module.resolver
+
+    // Collected resolved annotations per function for code metadata section emission
+    private val resolvedAnnotationsByFunction = mutableListOf<FunctionResolvedAnnotations>()
+
+    // Context for tracking annotations during function emission
+    private var currentFunctionCodeStart: Int = -1
+    private var currentFunctionAnnotations: MutableList<ResolvedAnnotation>? = null
 
     override fun consumeDebugInformation(debugInformation: DebugInformation) {
         debugInformation.forEach {
@@ -80,8 +112,14 @@ class WasmIrToBinary(
                 is WasmStructDeclaration -> appendStructTypeDeclaration(type)
                 is WasmArrayDeclaration -> appendArrayTypeDeclaration(type)
                 is WasmFunctionType -> appendFunctionTypeDeclaration(type)
+                is WasmContType -> appendContTypeDeclaration(type)
             }
         }
+    }
+
+    private fun appendContTypeDeclaration(type: WasmContType) {
+        b.writeVarInt7(WasmBinary.CONT_TYPE)
+        appendHeapType(type.funType)
     }
 
     fun appendWasmModule() {
@@ -175,8 +213,21 @@ class WasmIrToBinary(
             // code section
             appendSection(WasmBinary.Section.CODE) {
                 appendVectorSize(definedFunctions.size)
-                definedFunctions.forEach { appendCode(it) }
+                val importedFunctionCount = importedFunctions.size
+                definedFunctions.forEachIndexed { index, func ->
+                    appendCode(func, importedFunctionCount + index)
+                }
             }
+
+            // code metadata sections
+            //
+            // Note: We generate the code metadata sections after the code section is appended
+            // because the metadata sections depend on the annotations processed in the instruction
+            // stream. However,
+            // https://github.com/WebAssembly/branch-hinting/blob/main/proposals/branch-hinting/Overview.md
+            // specifies that the section comes before. This is actually not a problem for us,
+            // because binaryen itself reorders the section if necessary.
+            emitCodeMetadataSections()
 
             appendSection(WasmBinary.Section.DATA) {
                 appendVectorSize(data.size)
@@ -189,6 +240,56 @@ class WasmIrToBinary(
             }
 
             debugInformationGenerator?.let { consumeDebugInformation(it.generateDebugInformation()) }
+        }
+    }
+
+    /**
+     * Emit code metadata sections for all collected annotations.
+     */
+    private fun emitCodeMetadataSections() {
+        if (resolvedAnnotationsByFunction.isEmpty()) return
+
+        // Group all annotations by kind
+        val byKind = mutableMapOf<AnnotationKind, MutableList<Pair<Int, ResolvedAnnotation>>>()
+        for (funcAnnotations in resolvedAnnotationsByFunction) {
+            for (resolved in funcAnnotations.annotations) {
+                byKind.getOrPut(resolved.kind) { mutableListOf() }
+                    .add(funcAnnotations.functionIndex to resolved)
+            }
+        }
+
+        // Emit a custom section for each annotation type in the format described here:
+        // https://github.com/WebAssembly/tool-conventions/blob/main/CodeMetadata.md
+        for ([kind, entries] in byKind) {
+            appendSection(WasmBinary.Section.CUSTOM) {
+                b.writeString(kind.sectionName)
+
+                // Group by function index
+                val byFunction = entries.groupBy({ it.first }, { it.second })
+                    .toSortedMap()
+
+                b.writeVarUInt32(byFunction.size)
+
+                for ([funcIdx, annotations] in byFunction) {
+                    b.writeVarUInt32(funcIdx)
+                    b.writeVarUInt32(annotations.size)
+
+                    for (resolved in annotations.sortedBy { it.byteOffset }) {
+                        b.writeVarUInt32(resolved.byteOffset)
+                        withVarUInt32PayloadSizePrepended {
+                            when (kind) {
+                                AnnotationKind.BRANCH_HINT -> {
+                                    b.writeVarUInt32(resolved.value)
+                                }
+                                AnnotationKind.TRACE_INST -> {
+                                    b.writeVarInt32(resolved.value)
+                                }
+                                AnnotationKind.JS_CALLED -> {}
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -262,8 +363,27 @@ class WasmIrToBinary(
 
         val opcode = instr.operator.opcode
 
-        if (opcode == WASM_OP_PSEUDO_OPCODE)
+        if (opcode == WASM_OP_PSEUDO_OPCODE) {
+            // Handle annotation pseudo-instructions by recording them without emitting bytes
+            require(currentFunctionCodeStart != -1) { "Annotation context not set up." }
+            val annotations = currentFunctionAnnotations ?: mutableListOf<ResolvedAnnotation>().also { currentFunctionAnnotations = it }
+            val byteOffset = b.written - currentFunctionCodeStart
+            when (instr.operator) {
+                WasmOp.PSEUDO_ANNOTATION_BRANCH_HINT -> {
+                    val likely = (instr.firstImmediateOrNull()!! as WasmImmediate.ConstU8).value.toInt()
+                    annotations.add(ResolvedAnnotation(AnnotationKind.BRANCH_HINT, byteOffset, likely))
+                }
+                WasmOp.PSEUDO_ANNOTATION_TRACE_INST -> {
+                    val markId = (instr.firstImmediateOrNull()!! as WasmImmediate.ConstI32).value
+                    annotations.add(ResolvedAnnotation(AnnotationKind.TRACE_INST, byteOffset, markId))
+                }
+                WasmOp.PSEUDO_COMMENT_PREVIOUS_INSTR -> {}
+                WasmOp.PSEUDO_COMMENT_GROUP_START -> {}
+                WasmOp.PSEUDO_COMMENT_GROUP_END -> {}
+                else -> error("Unknown annotation pseudo-instruction: ${instr.operator}")
+            }
             return
+        }
 
         if (opcode > 0xFF) {
             b.writeByte((opcode ushr 8).toByte())
@@ -327,6 +447,11 @@ class WasmIrToBinary(
                 b.writeVarUInt32(x.type.opcode)
                 x.immediates.forEach(this::appendImmediate)
             }
+
+            is WasmImmediate.ContHandle -> {
+                b.writeVarUInt32(x.type.opcode)
+                x.immediates.forEach(this::appendImmediate)
+            }
         }
     }
 
@@ -364,7 +489,7 @@ class WasmIrToBinary(
     private fun appendBlockType(type: WasmImmediate.BlockType) {
         when (type) {
             is WasmImmediate.BlockType.Function -> {
-                val field = type.type.owner
+                val field = resolver.resolve(type.type)
                 val id = field.id
                     ?: error("${field::class} ${field.name} ID is unlinked")
                 b.writeVarInt32(id)
@@ -478,7 +603,6 @@ class WasmIrToBinary(
         b.writeByte(0) // attribute
 
         val tagType = resolver.resolve(t.type) as WasmFunctionType
-        check(tagType.resultTypes.isEmpty()) { "Must have empty return as per current spec" }
         val typeId = tagType.id
         check(typeId != null) { "Unlinked tag id" }
         b.writeVarUInt32(typeId)
@@ -564,7 +688,7 @@ class WasmIrToBinary(
         }
     }
 
-    private fun appendCode(function: WasmFunction.Defined) {
+    private fun appendCode(function: WasmFunction.Defined, functionIndex: Int) {
         val shouldWriteLocationBeforeFunctionHeader = function.endLocation is SourceLocation.IgnoredLocation
 
         if (shouldWriteLocationBeforeFunctionHeader) {
@@ -584,6 +708,18 @@ class WasmIrToBinary(
                 )
             }
 
+            // Code annotation offsets are relative to the first byte
+            // of the locals.
+            currentFunctionCodeStart = b.written
+
+            for (annotation in function.functionAnnotations) {
+                val annotations = currentFunctionAnnotations ?: mutableListOf<ResolvedAnnotation>().also { currentFunctionAnnotations = it }
+                val kind = when (annotation) {
+                    WasmFunctionAnnotation.JsCalled -> AnnotationKind.JS_CALLED
+                }
+                annotations.add(ResolvedAnnotation(kind, 0))
+            }
+
             b.writeVarUInt32(function.locals.count { !it.isParameter })
             function.locals.forEach { local ->
                 if (!local.isParameter) {
@@ -594,6 +730,29 @@ class WasmIrToBinary(
 
             debugInformationGenerator?.startFunction(getCurrentSourceLocationMapping(function.startLocation), function.name)
             appendExpr(function.instructions, function.endLocation)
+
+            // Clear annotation tracking context; save any collected annotations
+            val annotations = currentFunctionAnnotations
+            currentFunctionAnnotations = null
+            currentFunctionCodeStart = -1
+
+            // Store resolved annotations for later section emission
+            if (annotations != null) {
+                resolvedAnnotationsByFunction.add(FunctionResolvedAnnotations(functionIndex, annotations))
+            }
+
+            if (!shouldWriteLocationBeforeFunctionHeader) {
+                // Make sure the function body has at least one (albeit dummy) mapping, so that the `SourceLocation.NextLocation`
+                // generated previously doesn't point outside the function.
+                debugInformationGenerator?.addSourceLocation(
+                    SourceLocationMappingToBinary(
+                        sourceLocation = SourceLocation.IgnoredLocation,
+                        codeSectionOffset = codeSectionOffset,
+                        offset = b.written
+                    )
+                )
+            }
+
             debugInformationGenerator?.endFunction(getCurrentSourceLocationMapping(function.endLocation))
         }
     }

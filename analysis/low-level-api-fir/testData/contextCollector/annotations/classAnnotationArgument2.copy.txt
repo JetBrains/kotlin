@@ -20,6 +20,7 @@ Tower Data Context:
             Classifiers:
                 FirRegularClassSymbol public final companion object Companion : R|kotlin/Any|
                 FirRegularClassSymbol public final class NestedClass : R|kotlin/Any|
+        Static scope owner symbol: FirRegularClassSymbol public final class TopLevelClass : R|kotlin/Any|
 
 FILE: [ResolvedTo(IMPORTS)] classAnnotationArgument2.kt
     public final? [ResolvedTo(RAW_FIR)] annotation class Anno : R|kotlin/Annotation| {
@@ -47,13 +48,13 @@ FILE: [ResolvedTo(IMPORTS)] classAnnotationArgument2.kt
             public final [ResolvedTo(BODY_RESOLVE)] val d: R|kotlin/Double| = R|<local>/d|
                 public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Double|
 
-            public final companion [ResolvedTo(STATUS)] object Companion : R|kotlin/Any| {
-                private [ResolvedTo(BODY_RESOLVE)] constructor(): R|pack/TopLevelClass.NestedClass.Companion| {
-                    super<R|kotlin/Any|>()
+            public final? companion [ResolvedTo(RAW_FIR)] object Companion : R|kotlin/Any| {
+                private [ResolvedTo(RAW_FIR)] constructor(): R|pack/TopLevelClass.NestedClass.Companion| {
+                    LAZY_super<R|kotlin/Any|>
                 }
 
-                public final const [ResolvedTo(BODY_RESOLVE)] val CONSTANT: R|kotlin/Int| = Int(1)
-                    public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Int|
+                public? final? const [ResolvedTo(RAW_FIR)] val CONSTANT: <implicit> = LAZY_EXPRESSION
+                    public? [ResolvedTo(RAW_FIR)] get(): <implicit>
 
             }
 

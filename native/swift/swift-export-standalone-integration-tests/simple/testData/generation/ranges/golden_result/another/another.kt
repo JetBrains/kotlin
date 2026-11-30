@@ -2,7 +2,11 @@
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
-import kotlinx.cinterop.internal.convertBlockPtrToKotlinFunction
+
+@ExportedBridge("kotlin_ranges_intRange_create_int_another")
+fun kotlin_ranges_intRange_create_int_another(start: Int, end: Int): kotlin.native.internal.NativePtr {
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(start .. end)
+}
 
 @ExportedBridge("kotlin_ranges_intRange_getEndInclusive_int_another")
 fun kotlin_ranges_intRange_getEndInclusive_int_another(nativePtr: kotlin.native.internal.NativePtr): Int {

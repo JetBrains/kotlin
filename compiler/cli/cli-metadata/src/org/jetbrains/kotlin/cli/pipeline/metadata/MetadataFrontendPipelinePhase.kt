@@ -6,17 +6,11 @@
 
 package org.jetbrains.kotlin.cli.pipeline.metadata
 
-import org.jetbrains.kotlin.KtPsiSourceFile
-import org.jetbrains.kotlin.KtSourceFile
+import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.backend.common.loadMetadataKlibs
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.fir.FirDiagnosticsCompilerResultsReporter
-import org.jetbrains.kotlin.cli.common.messages.AnalyzerWithCompilerReport
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.createContextForIncrementalCompilation
-import org.jetbrains.kotlin.cli.jvm.compiler.createIncrementalCompilationScope
-import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.*
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.K2MetadataConfigurationKeys
 import org.jetbrains.kotlin.cli.jvm.config.jvmClasspathRoots
@@ -25,9 +19,9 @@ import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
 import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
-import org.jetbrains.kotlin.cli.pipeline.jvm.asKtFilesList
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
-import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.config.moduleName
+import org.jetbrains.kotlin.config.perfManager
 import org.jetbrains.kotlin.fir.DependencyListForCliModule
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.pipeline.*
@@ -42,10 +36,9 @@ object MetadataFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifa
     postActions = setOf(PerformanceNotifications.AnalysisFinished, CheckCompilationErrors.CheckDiagnosticCollector)
 ) {
     override fun executePhase(input: ConfigurationPipelineArtifact): MetadataFrontendPipelineArtifact {
-        val (configuration, diagnosticsReporter, rootDisposable) = input
-        val messageCollector = configuration.messageCollector
+        val (configuration, rootDisposable) = input
+        val diagnosticsReporter = configuration.diagnosticsCollector
         val rootModuleName = Name.special("<${configuration.moduleName!!}>")
-        val isLightTree = configuration.getBoolean(CommonConfigurationKeys.USE_LIGHT_TREE)
 
         val libraryList = DependencyListForCliModule.build(rootModuleName) {
             val refinedPaths = configuration.get(K2MetadataConfigurationKeys.REFINES_PATHS)?.map { File(it) }.orEmpty()
@@ -61,99 +54,44 @@ object MetadataFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifa
         ).all
 
         val perfManager = configuration.perfManager
-        val environment = KotlinCoreEnvironment.createForProduction(
-            rootDisposable,
-            configuration,
-            EnvironmentConfigFiles.METADATA_CONFIG_FILES
-        )
+
+        @OptIn(CoreEnvironmentDeprecation::class)
+        val environment = KotlinCoreEnvironment.create(rootDisposable, configuration)
         perfManager?.let {
             @OptIn(PotentiallyIncorrectPhaseTimeMeasurement::class)
             it.notifyCurrentPhaseFinishedIfNeeded()
             it.notifyPhaseStarted(PhaseType.Analysis)
         }
 
-        val sourceFiles: List<KtSourceFile>
-
         val extensionRegistrars = configuration.getCompilerExtensions(FirExtensionRegistrar)
-        val outputs = if (isLightTree) {
-            val projectEnvironment = environment.toVfsBasedProjectEnvironment()
-            var librariesScope = projectEnvironment.getSearchScopeForProjectLibraries()
-            val groupedSources = collectSources(configuration, projectEnvironment, messageCollector)
 
-            val ltFiles = groupedSources.let { it.commonSources + it.platformSources }.toList().also {
-                sourceFiles = it
-            }
-            val incrementalCompilationScope = createIncrementalCompilationScope(
-                configuration,
-                projectEnvironment,
-                incrementalExcludesScope = null
-            )?.also { librariesScope -= it }
-            val sessionsWithSources = prepareMetadataSessions(
-                ltFiles, configuration, projectEnvironment, rootModuleName, extensionRegistrars, librariesScope,
-                libraryList, klibs, groupedSources.isCommonSourceForLt, groupedSources.fileBelongsToModuleForLt,
-                createProviderAndScopeForIncrementalCompilation = { files ->
-                    createContextForIncrementalCompilation(
-                        configuration,
-                        projectEnvironment,
-                        projectEnvironment.getSearchScopeBySourceFiles(files),
-                        previousStepsSymbolProviders = emptyList(),
-                        incrementalCompilationScope
-                    )
-                }
-            )
-            sessionsWithSources.map { (session, files) ->
-                val firFiles = session.buildFirViaLightTree(files, diagnosticsReporter) { files, lines ->
-                    perfManager?.addSourcesStats(files, lines)
-                }
-                resolveAndCheckFir(session, firFiles, diagnosticsReporter)
-            }
-        } else {
-            val projectEnvironment = environment.toVfsBasedProjectEnvironment()
-            var librariesScope = projectEnvironment.getSearchScopeForProjectLibraries()
-            val ktFiles = environment.getSourceFiles().also { ktFiles ->
-                perfManager?.addSourcesStats(ktFiles.size, environment.countLinesOfCode(ktFiles))
-                sourceFiles = ktFiles.map { KtPsiSourceFile(it) }
-            }
+        val projectEnvironment = environment.toVfsBasedProjectEnvironment()
+        val [librariesClasspath, incrementalCompilationContext] =
+            prepareIncrementalCompilationContextAndLibrariesClasspath(configuration, projectEnvironment)
 
-            for (ktFile in ktFiles) {
-                AnalyzerWithCompilerReport.reportSyntaxErrors(ktFile, diagnosticsReporter)
-            }
+        val groupedSources = collectSources(configuration, projectEnvironment)
+        val sourceFiles = groupedSources.commonSources + groupedSources.platformSources
 
-            val sourceScope =
-                projectEnvironment.getSearchScopeByPsiFiles(ktFiles) + projectEnvironment.getSearchScopeForProjectJavaSources()
-            val providerAndScopeForIncrementalCompilation = createContextForIncrementalCompilation(
-                projectEnvironment,
-                configuration,
-                sourceScope
-            )
-            providerAndScopeForIncrementalCompilation?.precompiledBinariesFileScope?.let {
-                librariesScope -= it
-            }
-            val sessionsWithSources = prepareMetadataSessions(
-                ktFiles, configuration, projectEnvironment, rootModuleName, extensionRegistrars,
-                librariesScope, libraryList, klibs, isCommonSourceForPsi, fileBelongsToModuleForPsi,
-                createProviderAndScopeForIncrementalCompilation = { providerAndScopeForIncrementalCompilation }
-            )
+        val sessionsWithSources = prepareMetadataSessions(
+            groupedSources,
+            configuration,
+            projectEnvironment,
+            rootModuleName,
+            extensionRegistrars,
+            librariesClasspath,
+            libraryList,
+            resolvedLibraries = klibs,
+            incrementalCompilationContext,
+        )
 
-            sessionsWithSources.map { (session, files) ->
-                val firFiles = session.buildFirFromKtFiles(files)
-                resolveAndCheckFir(session, firFiles, diagnosticsReporter)
-            }
-        }
+        val outputs = sessionsWithSources.map { (session, files) -> buildResolveAndCheckFir(session, files, configuration) }
 
         outputs.runPlatformCheckers(diagnosticsReporter)
 
-        when (configuration.useLightTree) {
-            true -> outputs.all { checkKotlinPackageUsageForLightTree(configuration, it.fir) }
-            false -> checkKotlinPackageUsageForPsi(configuration, sourceFiles.asKtFilesList())
-        }
-
-        val renderDiagnosticNames = configuration.renderDiagnosticInternalName
-        FirDiagnosticsCompilerResultsReporter.reportToMessageCollector(diagnosticsReporter, messageCollector, renderDiagnosticNames)
+        FirDiagnosticsCompilerResultsReporter.reportToMessageCollector(diagnosticsReporter, configuration)
         return MetadataFrontendPipelineArtifact(
             AllModulesFrontendOutput(outputs),
             configuration,
-            diagnosticsReporter,
             sourceFiles
         )
     }

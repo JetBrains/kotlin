@@ -5,13 +5,16 @@
 
 package org.jetbrains.kotlin.gradle.tasks.configuration
 
-import org.gradle.api.InvalidUserDataException
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilationInfo
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
-import org.jetbrains.kotlin.gradle.targets.js.KotlinWasmTargetType
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.statistics.CompileKotlinWasmIrLinkMetrics
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 import org.jetbrains.kotlin.gradle.targets.js.ir.*
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
+import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode
+import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode.Companion.toArgument
+import org.jetbrains.kotlin.gradle.targets.wasm.internal.supportsPerKlibCompilation
 
 internal open class KotlinJsIrLinkConfig(
     private val binary: JsIrBinary,
@@ -19,6 +22,10 @@ internal open class KotlinJsIrLinkConfig(
 
     private val compilation
         get() = binary.compilation
+
+    private val wasmSupportsPerKlibCompilation = compilation.wasmTarget.supportsPerKlibCompilation()
+
+    private val wasmCompilationMode = project.kotlinPropertiesProvider.wasmCompilationMode
 
     init {
         configureTask { task ->
@@ -49,6 +56,10 @@ internal open class KotlinJsIrLinkConfig(
             task.compilerOptions.moduleName.set(compilation.outputModuleName)
 
             task._outputFileProperty.convention(binary.mainFile.map { it.asFile })
+
+            if (compilation.platformType == KotlinPlatformType.wasm) {
+                task.sourceMapBaseDir.fileValue(project.rootDir)
+            }
         }
     }
 
@@ -63,23 +74,37 @@ internal open class KotlinJsIrLinkConfig(
 
                     when (mode) {
                         KotlinJsBinaryMode.PRODUCTION -> {
-                            configureOptions(
-                                compilation,
-                                ENABLE_DCE,
-                                MINIMIZED_MEMBER_NAMES
-                            )
+                            configureOptions(ENABLE_DCE)
+
+                            if (compilation.isWasm()) {
+                                configureWasmOptions(compilation, mode)
+                                task.buildFusService.orNull?.reportFusMetrics {
+                                    CompileKotlinWasmIrLinkMetrics.collectWasmCompilerModeMetric(
+                                        wasmCompilationMode.toArgument(),
+                                        it
+                                    )
+                                }
+                            } else {
+                                configureOptions(
+                                    MINIMIZED_MEMBER_NAMES
+                                )
+                            }
                         }
 
                         KotlinJsBinaryMode.DEVELOPMENT -> {
-                            configureOptions(
-                                compilation,
-                                WASM_FORCE_DEBUG_FRIENDLY
-                            )
+                            if (compilation.isWasm()) {
+                                configureWasmOptions(compilation, mode, WASM_FORCE_DEBUG_FRIENDLY)
+                                task.buildFusService.orNull?.reportFusMetrics {
+                                    CompileKotlinWasmIrLinkMetrics.collectWasmCompilerModeMetric(
+                                        wasmCompilationMode.toArgument(),
+                                        it
+                                    )
+                                }
+                            }
                         }
-                        else -> throw InvalidUserDataException(
-                            "Unknown KotlinJsBinaryMode to configure the build: $mode"
-                        )
                     }
+
+                    if (compilation.isWasm()) return@apply
 
                     val alreadyDefinedOutputMode = any { it.startsWith(PER_MODULE) }
                     if (!alreadyDefinedOutputMode) {
@@ -93,18 +118,45 @@ internal open class KotlinJsIrLinkConfig(
     }
 
     private fun MutableList<String>.configureOptions(
-        compilation: KotlinCompilationInfo,
         vararg additionalCompilerArgs: String,
     ) {
         additionalCompilerArgs.forEach { arg ->
             if (none { it.startsWith(arg) }) add(arg)
         }
+    }
 
-        if (compilation.platformType == KotlinPlatformType.wasm) {
-            add(WASM_BACKEND)
-            val wasmTargetType = (compilation.origin as KotlinJsIrCompilation).target.wasmTargetType!!
-            val targetValue = if (wasmTargetType == KotlinWasmTargetType.WASI) "wasm-wasi" else "wasm-js"
-            add("$WASM_TARGET=$targetValue")
+    private fun MutableList<String>.configureWasmOptions(
+        compilation: KotlinCompilationInfo,
+        mode: KotlinJsBinaryMode,
+        vararg additionalCompilerArgs: String,
+    ) {
+        configureOptions(*additionalCompilerArgs)
+        addAdditionalCompilerFlags(compilation)
+        if (wasmSupportsPerKlibCompilation) {
+            when (wasmCompilationMode) {
+                WasmCompilationMode.MULTIMODULE_OPEN_WORLD -> {
+                    add(WASM_INCLUDED_MODULE_ONLY)
+                }
+                WasmCompilationMode.MULTIMODULE_CLOSED_WORLD -> {
+                    add(WASM_GENERATE_CLOSED_WORLD_MULTIMODULE)
+                }
+                WasmCompilationMode.MULTIMODULE_CLOSED_WORLD_ONLY_IN_DEV -> {
+                    when (mode) {
+                        KotlinJsBinaryMode.PRODUCTION -> {
+                            // use monolith strategy
+                            // do nothing
+                        }
+                        KotlinJsBinaryMode.DEVELOPMENT -> {
+                            add(WASM_GENERATE_CLOSED_WORLD_MULTIMODULE)
+                        }
+                    }
+                }
+                WasmCompilationMode.MONOLITH -> {
+                    // do nothing
+                }
+            }
         }
     }
+
+    private fun KotlinCompilationInfo.isWasm() = platformType == KotlinPlatformType.wasm
 }

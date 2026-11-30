@@ -4,8 +4,6 @@ declare namespace JS_TESTS {
     namespace foo {
         interface ExportedInternalInterface {
         }
-    }
-    namespace foo {
         const exportedVal: number;
         function exportedFun(): number;
         class ExportedClass {
@@ -22,8 +20,6 @@ declare namespace JS_TESTS {
     namespace foo {
         interface FileLevelExportedExternalInterface {
         }
-    }
-    namespace foo {
         const fileLevelExportedVal: number;
         function fileLevelExportedFun(): number;
         class FileLevelExportedClass {
@@ -36,5 +32,19 @@ declare namespace JS_TESTS {
                 const constructor: abstract new () => FileLevelExportedClass;
             }
         }
+        class FileLevelExportedValueClass {
+            constructor(value: number);
+            get value(): number;
+            toString(): string;
+            hashCode(): number;
+            equals(other: Nullable<any>): boolean;
+        }
+        namespace FileLevelExportedValueClass {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new () => FileLevelExportedValueClass;
+            }
+        }
+        function createFileLevelExportedValueClass(value: number): foo.FileLevelExportedValueClass;
     }
 }

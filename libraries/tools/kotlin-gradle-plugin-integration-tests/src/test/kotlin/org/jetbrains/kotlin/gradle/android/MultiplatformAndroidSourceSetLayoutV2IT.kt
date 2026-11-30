@@ -7,14 +7,19 @@ package org.jetbrains.kotlin.gradle.android
 
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import kotlin.test.assertNull
 
 @MppGradlePluginTests
 @DisplayName("Multiplatform Android Source Set Layout 2")
+@MustRunOnChangesInGradle
 class MultiplatformAndroidSourceSetLayoutV2IT : KGPBaseTest() {
 
+    @TestMetadata("multiplatformAndroidSourceSetLayout2")
     @GradleAndroidTest
+    @AndroidTestVersions(maxVersion = TestVersions.AGP.AGP_813)
     @DisplayName("test Android project with flavors")
     fun testProjectWithFlavors(gradleVersion: GradleVersion, agpVersion: String, jdkVersion: JdkVersions.ProvidedJdk) {
         project(
