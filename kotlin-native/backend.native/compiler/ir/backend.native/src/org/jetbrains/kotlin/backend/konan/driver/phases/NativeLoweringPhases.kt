@@ -180,8 +180,7 @@ private fun getLoweringsAfterInlining(
         ::BridgesBuilding,
         ::WorkersBridgesBuilding,
 
-        ::ExportCachesAbiVisitor.takeIf { isCache },
-        ::ImportCachesAbiTransformer,
+        ::InheritedPrivateInterfacesMarker.takeIf { isCache },
 
         ::GenericCallsReturnTypeEraser,
         ::Autoboxing,
