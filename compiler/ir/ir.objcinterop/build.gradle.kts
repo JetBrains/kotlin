@@ -10,8 +10,6 @@ dependencies {
 
     implementation(project(":core:compiler.common.native"))
     implementation(project(":core:descriptors"))
-
-    compileOnly(intellijCore())
 }
 
 sourceSets {

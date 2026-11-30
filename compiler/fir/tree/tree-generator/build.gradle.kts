@@ -12,7 +12,6 @@ dependencies {
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:fir:cones"))
 
-    implementation(intellijCore())
     runtimeOnly(intellijJDom())
 }
 

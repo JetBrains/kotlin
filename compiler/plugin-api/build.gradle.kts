@@ -8,7 +8,6 @@ plugins {
 dependencies {
     api(project(":compiler:util"))
     api(project(":compiler:config"))
-    compileOnly(intellijCore())
 }
 
 sourceSets {

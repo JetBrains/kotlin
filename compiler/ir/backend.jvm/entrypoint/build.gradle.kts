@@ -13,7 +13,6 @@ dependencies {
     api(project(":compiler:ir.serialization.jvm"))
     implementation(project(":compiler:backend.jvm.lower"))
     implementation(project(":compiler:backend.jvm.codegen"))
-    compileOnly(intellijCore())
 }
 
 optInToUnsafeDuringIrConstructionAPI()

@@ -19,8 +19,6 @@ dependencies {
     implementation(project(":kotlin-util-klib"))
     implementation(project(":compiler:frontend.common-psi")) // required for error reporting
 
-    compileOnly(intellijCore())
-
     testImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(testFixtures(project(":compiler:tests-common-new")))
