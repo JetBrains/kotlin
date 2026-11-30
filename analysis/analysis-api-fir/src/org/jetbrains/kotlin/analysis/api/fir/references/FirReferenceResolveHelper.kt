@@ -71,9 +71,12 @@ internal object FirReferenceResolveHelper {
         return symbol?.fir?.buildSymbol()
     }
 
-    private fun FirResolvedTypeRef.getDeclaredType() =
-        if (this.delegatedTypeRef?.source?.kind == KtFakeSourceElementKind.ArrayTypeFromVarargParameter) coneType.arrayElementType()
-        else coneType
+    private fun FirResolvedTypeRef.getDeclaredType(): ConeKotlinType? =
+        if (this.delegatedTypeRef?.source?.kind == KtFakeSourceElementKind.ArrayTypeFromVarargParameter) {
+            (delegatedTypeRef as? FirResolvedTypeRef)?.coneType ?: coneType.arrayElementType()
+        } else {
+            coneType
+        }
 
     context(analysisSession: KaFirSession)
     private fun ClassId.toTargetPsi(

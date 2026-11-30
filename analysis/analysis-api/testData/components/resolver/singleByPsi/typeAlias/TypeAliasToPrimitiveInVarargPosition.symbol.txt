@@ -4,5 +4,5 @@ KtNameReferenceExpression(60,61): 'I'
   lookupLocally: false
   KaSimpleSymbolResolutionSuccess:
     symbols = [
-      kotlin/Int
+      test/I
     ]
