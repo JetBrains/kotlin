@@ -182,6 +182,12 @@ public class FirStandaloneNormalAnalysisSourceModuleTypePointerConsistencyTestGe
   }
 
   @Test
+  @TestMetadata("functionTypeAliasAbbreviation.kt")
+  public void testFunctionTypeAliasAbbreviation() {
+    run("functionTypeAliasAbbreviation.kt");
+  }
+
+  @Test
   @TestMetadata("functionTypeSuspend.kt")
   public void testFunctionTypeSuspend() {
     run("functionTypeSuspend.kt");
