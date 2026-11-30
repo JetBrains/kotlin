@@ -47,10 +47,7 @@ public fun JvmCompilationOperation.Builder.jpsManagedIcConfigurationBuilder(
         javaClass.classLoader.loadClass("org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl")
             .getConstructor(CompilerIncrementalCompilationComponents::class.java)
             .newInstance(incrementalCompilationComponents) as JvmJpsManagedIncrementalCompilationConfiguration.Builder
-    } catch (e: ClassNotFoundException) {
-        throw IllegalStateException(
-            "The classpath contains no implementation for ${JvmJpsManagedIncrementalCompilationConfiguration.Builder::class.qualifiedName}",
-            e,
-        )
+    } catch (_: ClassNotFoundException) {
+        throw IllegalStateException("Only available starting from Kotlin compiler 2.5.0")
     }
 }
