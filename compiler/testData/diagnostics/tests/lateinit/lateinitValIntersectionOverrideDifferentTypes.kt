@@ -10,13 +10,13 @@ open class Base {
     open lateinit val value: CharSequence
 }
 
-<!LATEINIT_VAL_OVERRIDDEN_BY_VAL!>abstract <!PROPERTY_TYPE_MISMATCH_ON_INHERITANCE!>class ClassFirst<!> : Base(), Named<!>
+abstract <!PROPERTY_TYPE_MISMATCH_ON_INHERITANCE!>class ClassFirst<!> : Base(), Named
 
-<!LATEINIT_VAL_OVERRIDDEN_BY_VAL!>abstract <!PROPERTY_TYPE_MISMATCH_ON_INHERITANCE!>class InterfaceFirst<!> : Named, Base()<!>
+abstract <!PROPERTY_TYPE_MISMATCH_ON_INHERITANCE!>class InterfaceFirst<!> : Named, Base()
 
 fun test(a: ClassFirst, b: InterfaceFirst) {
-    a.<!VAL_REASSIGNMENT!>value<!> = ""
-    b.<!VAL_REASSIGNMENT!>value<!> = ""
+    a.value = ""
+    b.value = ""
 }
 
 /* GENERATED_FIR_TAGS: assignment, classDeclaration, functionDeclaration, interfaceDeclaration, propertyDeclaration,

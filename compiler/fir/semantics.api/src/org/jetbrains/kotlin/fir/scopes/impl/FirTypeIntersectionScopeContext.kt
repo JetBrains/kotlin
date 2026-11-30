@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.equalityBoundTypeOfParameter
 import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
@@ -356,7 +357,8 @@ class FirTypeIntersectionScopeContext(
                     previous = result,
                 ) ?: return null
 
-                merge(aFir.isVar, bFir.isVar, byExplicitBackingField)
+                val byVar = merge(aFir.isVar, bFir.isVar, byExplicitBackingField) ?: return null
+                if (aFir.isVar || bFir.isVar) byVar else merge(aFir.isLateInit, bFir.isLateInit, byVar)
             }
 
             else -> throw IllegalArgumentException("Unexpected callable: " + aFir.javaClass)
@@ -686,6 +688,7 @@ class FirTypeIntersectionScopeContext(
         // which is also fine for pretty much the same reason.
         // See: compiler/fir/analysis-tests/testData/resolveWithStdlib/properties/backingField/explicitBackingFieldAndMultipleIntersectionWithVar.kt
         val key = mostSpecific.find { it is FirPropertySymbol && it.isVar } as? S
+            ?: mostSpecific.find { it is FirPropertySymbol && it.isLateInit } as? S
             ?: mostSpecific.first() as S
         val keyFir = key.fir
         val callableId = CallableId(dispatchReceiverType.classId ?: keyFir.dispatchReceiverClassLookupTagOrNull()?.classId!!, keyFir.name)
