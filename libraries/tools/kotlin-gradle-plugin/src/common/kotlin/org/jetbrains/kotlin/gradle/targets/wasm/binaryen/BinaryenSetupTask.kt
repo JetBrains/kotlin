@@ -42,7 +42,7 @@ constructor(
     override fun extract(archive: File) {
         fs.copy {
             it.from(archiveOperations.tarTree(archive))
-            it.into(destinationProvider.getFile().parentFile)
+            it.into(destinationDirectory.getFile().parentFile)
         }
 
         if (!isWindows.get()) {

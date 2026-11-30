@@ -40,7 +40,7 @@ internal constructor(
     override fun extract(archive: File) {
         fs.copy {
             it.from(archive)
-            it.into(destinationProvider.getFile())
+            it.into(destinationDirectory.getFile())
         }
 
         File(executable.get()).setExecutable(true)
