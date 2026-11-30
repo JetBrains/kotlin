@@ -207,6 +207,8 @@ class KotlinNativeCompilerDownloadIT : KGPBaseTest() {
 
             val buildOptions = defaultBuildOptions.copy(
                 konanDataDir = null,
+                // the compiler used via the Build Tools API isn't selected by the K/N distribution
+                runViaBuildToolsApi = false,
             )
 
             build("assemble", buildOptions = buildOptions) {

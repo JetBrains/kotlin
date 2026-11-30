@@ -511,7 +511,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = booleanProvider(KOTLIN_METADATA_RUN_COMPILER_VIA_BUILD_TOOLS_API).orElse(true)
 
     val runKotlinNativeCompilerViaBuildToolsApi: Provider<Boolean>
-        get() = booleanProvider(KOTLIN_NATIVE_RUN_COMPILER_VIA_BUILD_TOOLS_API).orElse(false)
+        get() = booleanProvider(KOTLIN_NATIVE_RUN_COMPILER_VIA_BUILD_TOOLS_API).orElse(true)
 
     val generateCompilerRefIndex: Provider<Boolean>
         get() = booleanProvider(KOTLIN_GENERATE_COMPILER_REF_INDEX).orElse(

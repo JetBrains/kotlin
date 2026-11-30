@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.native
 
+import org.gradle.api.logging.configuration.WarningMode
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.apple.swiftPMDependencies
@@ -581,7 +582,7 @@ class CocoaPodsIT : KGPBaseTest() {
             )
             buildAndFail("syncFramework", buildOptions = buildOptions) {
                 assertOutputContains("/native-cocoapods-template/src/commonMain/kotlin/A.kt:5:2: error: Syntax error: Expecting a top level declaration")
-                assertOutputContains("error: Compilation finished with errors")
+                assertOutputContains(xcodeCompilationFailureSummaryRegex)
             }
         }
     }
@@ -624,6 +625,7 @@ class CocoaPodsIT : KGPBaseTest() {
         nativeProjectWithCocoapodsAndIosAppPodFile(gradleVersion = gradleVersion) {
             projectPath.resolve("src/commonMain/kotlin/A.kt").appendText("this can't be compiled")
             val buildOptions = this.buildOptions.copy(
+                warningMode = WarningMode.Summary, // otherwise, errors are printed by Gradle itself since Gradle 9.3
                 nativeOptions = this.buildOptions.nativeOptions.copy(
                     cocoapodsPlatform = "iphonesimulator",
                     cocoapodsArchs = "arm64",
@@ -633,7 +635,7 @@ class CocoaPodsIT : KGPBaseTest() {
             buildAndFail("linkPodDebugFrameworkIosSimulatorArm64", buildOptions = buildOptions) {
                 assertOutputContains("e: file:///")
                 assertOutputContains("/native-cocoapods-template/src/commonMain/kotlin/A.kt:5:2 Syntax error: Expecting a top level declaration")
-                assertOutputDoesNotContain("error: Compilation finished with errors")
+                assertOutputDoesNotContain(xcodeCompilationFailureSummaryRegex)
             }
         }
     }
@@ -655,7 +657,7 @@ class CocoaPodsIT : KGPBaseTest() {
             )
             buildAndFail("linkPodDebugFrameworkIosArm64", buildOptions = buildOptions) {
                 assertOutputContains("/native-cocoapods-template/src/commonMain/kotlin/A.kt:5:2: error: Syntax error: Expecting a top level declaration")
-                assertOutputContains("error: Compilation finished with errors")
+                assertOutputContains(xcodeCompilationFailureSummaryRegex)
             }
         }
     }

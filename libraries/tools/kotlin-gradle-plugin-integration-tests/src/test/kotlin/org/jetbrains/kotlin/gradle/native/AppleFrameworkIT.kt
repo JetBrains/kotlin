@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.native
 
+import org.gradle.api.logging.configuration.WarningMode
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
@@ -636,7 +637,7 @@ class AppleFrameworkIT : KGPBaseTest() {
 
             buildAndFail(":shared:embedAndSignAppleFrameworkForXcode", environmentVariables = environmentVariables) {
                 assertOutputContains("/sharedAppleFramework/shared/src/commonMain/kotlin/com/github/jetbrains/myapplication/Greeting.kt:7:2: error: Syntax error: Expecting a top level declaration")
-                assertOutputContains("error: Compilation finished with errors")
+                assertOutputContains(xcodeCompilationFailureSummaryRegex)
             }
         }
     }
@@ -651,6 +652,8 @@ class AppleFrameworkIT : KGPBaseTest() {
         nativeProject(
             "sharedAppleFramework",
             gradleVersion,
+            // otherwise, errors are printed by Gradle itself since Gradle 9.3
+            buildOptions = defaultBuildOptions.copy(warningMode = WarningMode.Summary),
         ) {
             val environmentVariables = EnvironmentalVariables(
                 "CONFIGURATION" to "debug",
@@ -666,7 +669,7 @@ class AppleFrameworkIT : KGPBaseTest() {
 
             buildAndFail(":shared:assembleDebugAppleFrameworkForXcodeIosArm64", environmentVariables = environmentVariables) {
                 assertOutputContains("e: file:///")
-                assertOutputDoesNotContain("error: Compilation finished with errors")
+                assertOutputDoesNotContain(xcodeCompilationFailureSummaryRegex)
             }
         }
     }
@@ -700,7 +703,7 @@ class AppleFrameworkIT : KGPBaseTest() {
                 environmentVariables = environmentVariables
             ) {
                 assertOutputContains("/sharedAppleFramework/shared/src/commonMain/kotlin/com/github/jetbrains/myapplication/Greeting.kt:7:2: error: Syntax error: Expecting a top level declaration")
-                assertOutputContains("error: Compilation finished with errors")
+                assertOutputContains(xcodeCompilationFailureSummaryRegex)
             }
         }
     }
@@ -731,6 +734,7 @@ class AppleFrameworkIT : KGPBaseTest() {
             buildAndFail(
                 ":shared:embedAndSignAppleFrameworkForXcode",
                 "-Pkotlin.native.disableCompilerDaemon=true",
+                "-Pkotlin.native.runViaBuildToolsApi=false", // the Build Tools API doesn't support running K/N in a separate process
                 environmentVariables = environmentVariables
             ) {
                 assertOutputContains("/sharedAppleFramework/shared/src/commonMain/kotlin/com/github/jetbrains/myapplication/Greeting.kt:7:2: error: Syntax error: Expecting a top level declaration")

@@ -63,6 +63,18 @@ class BuildToolsApiNativeCompilationIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("The Build Tools API is used by default")
+    @TestMetadata("native-kotlin-options")
+    @GradleTest
+    fun testEnabledByDefault(gradleVersion: GradleVersion) {
+        nativeProject("native-kotlin-options", gradleVersion, buildOptions = defaultBuildOptions.copy(runViaBuildToolsApi = null)) {
+            build(":compileKotlinHost") {
+                assertTasksExecuted(":compileKotlinHost")
+                assertCompiledViaBuildToolsApi(":compileKotlinHost")
+            }
+        }
+    }
+
     @DisplayName("Compiled klibs can be used by test compilation, and linked into a binary")
     @TestMetadata("native-incremental-simple")
     @GradleTest
