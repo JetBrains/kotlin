@@ -10,11 +10,11 @@ interface Interface
 
 class ImplicitPrimary : Base()
 
-class ExplicitPrimary : BaseWithParameter(), Interface {
+class ExplicitPrimary : BaseWithParameter, Interface {
   constructor(x: Int)
 }
 
-class SecondaryOnly : Base() {
+class SecondaryOnly : Base {
   constructor()
 }
 

@@ -22,21 +22,21 @@ class GenericPrimary<T> : GenericBase<T>()
 
 class AliasPrimary : BaseAlias()
 
-class SecondaryOnly : Base() {
+class SecondaryOnly : Base {
   constructor()
 
   constructor(x: Int)
 }
 
-class SecondaryOnlyWithInterface : Interface, BaseWithParameter() {
+class SecondaryOnlyWithInterface : Interface, BaseWithParameter {
   constructor(x: Int)
 }
 
-class GenericSecondaryOnly<T> : GenericBase<T>() {
+class GenericSecondaryOnly<T> : GenericBase<T> {
   constructor()
 }
 
-class AliasSecondaryOnly : BaseAlias() {
+class AliasSecondaryOnly : BaseAlias {
   constructor()
 }
 
@@ -47,7 +47,7 @@ class InterfaceSecondaryOnly : Interface {
 class Outer {
   class Nested : Base()
 
-  inner class Inner : Base() {
+  inner class Inner : Base {
     constructor()
   }
 }
@@ -66,12 +66,12 @@ interface DerivedInterface : Interface
 
 open external class ExternalBase
 
-external class ExternalPrimary(x: Int) : ExternalBase()
+external class ExternalPrimary(x: Int) : ExternalBase
 
-external class ExternalImplicitPrimary : ExternalBase(), Interface
+external class ExternalImplicitPrimary : ExternalBase, Interface
 
-external object ExternalObject : ExternalBase()
+external object ExternalObject : ExternalBase
 
 external class ExternalOuter {
-  external class Nested : ExternalBase()
+  external class Nested : ExternalBase
 }
