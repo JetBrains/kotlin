@@ -45,6 +45,9 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
         val expandedTypeRef = declaration.expandedTypeRef
         val fullyExpandedType = expandedTypeRef.coneType.fullyExpandedType()
 
+        // With ImprovedTypeParameterCapturing, implicitly captured type parameters of outer classes (via `inner` classes)
+        // are reported as OUTER_CLASS_ARGUMENTS_REQUIRED during type resolution, so this only matters for
+        // type parameters of containing functions captured by local type aliases.
         declaration.checkTypeAliasExpansionCapturesOuterTypeParameters(fullyExpandedType, expandedTypeRef)
 
         checkForbiddenExpansion(fullyExpandedType, expandedTypeRef.source, expandedTypeRef.coneType.toSymbol() is FirTypeAliasSymbol)

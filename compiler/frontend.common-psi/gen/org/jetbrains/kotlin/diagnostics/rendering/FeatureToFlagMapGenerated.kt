@@ -39,6 +39,7 @@ val featureToEnablingFlagMap: Map<LanguageFeature, String> = mapOf(
     LanguageFeature.FullValueClasses to "-Xfull-value-classes",
     LanguageFeature.FunctionReferenceWithDefaultValueAsOtherType to "-Xnew-inference",
     LanguageFeature.HoldsInContracts to "-Xallow-holdsin-contract",
+    LanguageFeature.ImprovedTypeParameterCapturing to "-Xcompanion-blocks",
     LanguageFeature.InferThrowableTypeParameterToUpperBound to "-Xeager-lambda-analysis",
     LanguageFeature.InlineClasses to "-Xinline-classes",
     LanguageFeature.IntrinsicConstEvaluation to "-Xintrinsic-const-evaluation",

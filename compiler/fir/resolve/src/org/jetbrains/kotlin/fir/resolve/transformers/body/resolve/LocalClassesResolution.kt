@@ -56,7 +56,6 @@ fun <F : FirClassLikeDeclaration> F.runAllPhasesForLocalClassLikeDeclarations(
         components.createCurrentScopeList(),
         components.file,
         components.containingDeclarations,
-        components.context.lastCompanionBlockOwner,
     )
     runStatusResolveForLocalClass(
         components.session,
