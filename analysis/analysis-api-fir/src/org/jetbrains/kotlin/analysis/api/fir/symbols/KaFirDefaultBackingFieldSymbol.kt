@@ -17,8 +17,10 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaKotlinPropertySymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.fir.symbols.impl.FirBackingFieldSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 internal class KaFirDefaultBackingFieldSymbol(
@@ -35,6 +37,9 @@ internal class KaFirDefaultBackingFieldSymbol(
                     withFirSymbolEntry("propertySymbol", backingOwningProperty.firSymbol)
                 }
         }
+
+    override val name: Name
+        get() = entryPointImplementation { StandardNames.BACKING_FIELD }
 
     override val owningProperty: KaKotlinPropertySymbol
         get() = entryPointImplementation { backingOwningProperty }
