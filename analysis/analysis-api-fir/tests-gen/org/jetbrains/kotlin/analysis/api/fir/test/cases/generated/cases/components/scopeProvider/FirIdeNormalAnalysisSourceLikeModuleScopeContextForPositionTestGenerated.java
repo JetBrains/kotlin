@@ -99,6 +99,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleScopeContextForPositionTestGene
   }
 
   @Test
+  @TestMetadata("companionExtensionImprovedTypeParameterCapturing.kt")
+  public void testCompanionExtensionImprovedTypeParameterCapturing() {
+    run("companionExtensionImprovedTypeParameterCapturing.kt");
+  }
+
+  @Test
   @TestMetadata("contextReceiver.kt")
   public void testContextReceiver() {
     run("contextReceiver.kt");

@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.fir.scopes.computeImportingScopes
 import org.jetbrains.kotlin.fir.scopes.createImportingScopes
 import org.jetbrains.kotlin.fir.scopes.impl.FirLocalScope
 import org.jetbrains.kotlin.fir.scopes.impl.FirMemberTypeParameterScope
+import org.jetbrains.kotlin.fir.scopes.impl.staticScopeWithoutSubstitution
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -326,7 +327,7 @@ class BodyResolveContext(
         if (type != null) {
             if (owner.isCompanionExtension) {
                 val classSymbol = type.fullyExpandedType().toRegularClassSymbol()
-                val staticScope = classSymbol?.staticScope(holder)
+                val staticScope = classSymbol?.staticScopeWithoutSubstitution(holder)
                 if (classSymbol != null) {
                     addNonLocalTowerDataElement(classSymbol.asTowerDataElementForStaticScope(staticScope))
                 }
