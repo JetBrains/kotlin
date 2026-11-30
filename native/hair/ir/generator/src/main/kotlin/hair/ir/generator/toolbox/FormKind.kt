@@ -14,6 +14,6 @@ enum class FormKind {
 val Node.formKind: FormKind
     get() = when {
         allFormParams().isEmpty() -> FormKind.SIMPLE
-        allNodeParams().isEmpty() && variadicParam == null -> FormKind.PARAMETRIZED_SINGLETON
+        allNodeParams().isEmpty() && variadicWithInherited() == null -> FormKind.PARAMETRIZED_SINGLETON
         else -> FormKind.PARAMETRIZED
     }

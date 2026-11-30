@@ -25,35 +25,35 @@ object Generators {
 }
 
 internal object Names {
-    val basePkg = "hair.ir"
-    val nodesPkg = "$basePkg.nodes"
+    const val BASE_PKG = "hair.ir"
+    const val NODES_PKG = "$BASE_PKG.nodes"
 
-    val Node = "Node"
-    val NodeBase = "NodeBase"
-    val NodeBuilder = "NodeBuilder"
-    val ControlFlowBuilder = "ControlFlowBuilder"
-    val NoControlFlowBuilder = "NoControlFlowBuilder"
-    val ArgumentUpdaterBase = "ArgumentUpdaterBase"
+    const val NODE = "Node"
+    const val NODE_BASE = "NodeBase"
+    const val NODE_BUILDER = "NodeBuilder"
+    const val CONTROL_FLOW_BUILDER = "ControlFlowBuilder"
+    const val NO_CONTROL_FLOW_BUILDER = "NoControlFlowBuilder"
+    const val ARGUMENT_UPDATER_BASE = "ArgumentUpdaterBase"
 
-    val Form = "Form"
-    val MetaForm = "MetaForm"
-    val SimpleValueForm = "SimpleValueForm"
-    val SimpleControlFlowForm = "SimpleControlFlowForm"
-    val ParametrisedValueForm = "MetaForm.ParametrisedValueForm"
-    val ParametrisedControlFlowForm = "MetaForm.ParametrisedControlFlowForm"
+    const val FORM = "Form"
+    const val META_FORM = "MetaForm"
+    const val SIMPLE_VALUE_FORM = "SimpleValueForm"
+    const val SIMPLE_CONTROL_FLOW_FORM = "SimpleControlFlowForm"
+    const val PARAMETERIZED_VALUE_FORM = "MetaForm.ParametrisedValueForm"
+    const val PARAMETRISED_CONTROL_FLOW_FORM = "MetaForm.ParametrisedControlFlowForm"
 
-    val Session = "Session"
-    val SessionBase = "SessionBase"
-    val NodeVisitor = "NodeVisitor"
-    val ArgumentAccessor = "ArgumentAccessor"
-    val ArgumentUpdater = "ArgumentUpdater"
+    const val SESSION = "Session"
+    const val SESSION_BASE = "SessionBase"
+    const val NODE_VISITOR = "NodeVisitor"
+    const val ARGUMENT_ACCESSOR = "ArgumentAccessor"
+    const val ARGUMENT_UPDATER = "ArgumentUpdater"
 
-    val ShallowNodeCloner = "ShallowNodeCloner"
+    const val SHALLOW_NODE_CLONER = "ShallowNodeCloner"
 
-    val onNodeBuilt = "onNodeBuilt"
-    val ensureFormUnique = "ensureFormUnique"
-    val appendControlled = "appendControlled"
-    val appendControl = "appendControl"
+    const val OON_NODE_BUILT = "onNodeBuilt"
+    const val ENSURE_FORM_UNIQUE = "ensureFormUnique"
+    const val APPEND_CONTROLLED = "appendControlled"
+    const val APPEND_CONTROL = "appendControl"
 }
 
 object NodesFileGenerator : Generator {
@@ -67,8 +67,8 @@ object NodesFileGenerator : Generator {
             if (toGenerate.isEmpty()) continue
 
             val modelName = model::class.simpleName!!
-            writeKotlinFile(sink, Names.nodesPkg, modelName) {
-                imports("hair.sym.*", "${Names.basePkg}.*")
+            writeKotlinFile(sink, Names.NODES_PKG, modelName) {
+                imports("hair.sym.*", "${Names.BASE_PKG}.*")
                 for ([idx, element] in toGenerate.withIndex()) {
                     when (element) {
                         is Interface -> generateInterface(element)
@@ -83,7 +83,7 @@ object NodesFileGenerator : Generator {
 
     private fun TopLevelBuilder.generateInterface(element: Interface) {
         val supers =
-            if (element.interfaces.isEmpty()) listOf(Names.Node)
+            if (element.interfaces.isEmpty()) listOf(Names.NODE)
             else element.interfaces.map { it.name }
         iface(
             modifiers = listOf("sealed"),
@@ -96,7 +96,8 @@ object NodesFileGenerator : Generator {
                 line()
             }
             for ((name) in element.nodeParams) {
-                property(name = "${name}Index", type = "Int")
+                val modifiers = if (element.interfaces.any { it.hasNodeParam(name) }) listOf("override") else emptyList()
+                property(modifiers = modifiers, name = "${name}Index", type = "Int")
                 line()
             }
             element.variadicParam?.let {
@@ -108,11 +109,11 @@ object NodesFileGenerator : Generator {
     }
 
     private fun TopLevelBuilder.generateAbstractClass(element: AbstractClass) {
-        val superclassName = element.parent?.name ?: Names.NodeBase
+        val superclassName = element.parent?.name ?: Names.NODE_BASE
         cls(
             modifiers = listOf("sealed"),
             name = element.name,
-            constructor = "(form: ${Names.Form}, args: List<${Names.Node}?>)",
+            constructor = "(form: ${Names.FORM}, args: List<${Names.NODE}?>)",
             superclass = "$superclassName(form, args)",
             superInterfaces = element.interfaces.map { it.name }
         ) {
@@ -138,8 +139,8 @@ object NodesFileGenerator : Generator {
     private fun TopLevelBuilder.generateSimpleNode(node: Node) {
         generateNode(node) { superclassName, constructorParts, superArgList ->
             val formTypeName =
-                if (node.isControlFlow()) Names.SimpleControlFlowForm
-                else Names.SimpleValueForm
+                if (node.isControlFlow()) Names.SIMPLE_CONTROL_FLOW_FORM
+                else Names.SIMPLE_VALUE_FORM
             cls(
                 name = node.name,
                 constructor = " internal constructor(${constructorParts.joinToString(", ")})",
@@ -153,7 +154,7 @@ object NodesFileGenerator : Generator {
                     method(
                         modifiers = listOf("internal"),
                         name = "form",
-                        params = listOf("session" to Names.Session),
+                        params = listOf("session" to Names.SESSION),
                         expr = "$formTypeName(session, \"${node.builderName}\")"
                     )
                 }
@@ -164,8 +165,8 @@ object NodesFileGenerator : Generator {
     private fun TopLevelBuilder.generateParametrizedNode(node: Node) {
         generateNode(node) { superclassName, constructorParts, superArgList ->
             val formSuperclass =
-                if (node.isControlFlow()) Names.ParametrisedControlFlowForm
-                else Names.ParametrisedValueForm
+                if (node.isControlFlow()) Names.PARAMETRISED_CONTROL_FLOW_FORM
+                else Names.PARAMETERIZED_VALUE_FORM
             val allForms = node.allFormParams()
 
             cls(
@@ -195,8 +196,8 @@ object NodesFileGenerator : Generator {
                     method(
                         modifiers = listOf("internal"),
                         name = "metaForm",
-                        params = listOf("session" to Names.Session),
-                        expr = "${Names.MetaForm}(session, \"${node.builderName}\")"
+                        params = listOf("session" to Names.SESSION),
+                        expr = "${Names.META_FORM}(session, \"${node.builderName}\")"
                     )
                 }
             }
@@ -207,15 +208,15 @@ object NodesFileGenerator : Generator {
         node: Node,
         block: (superclassName: String, constructorParts: List<String>, superArgList: List<String>) -> Unit,
     ) {
-        val superclassName = node.parent?.name ?: Names.NodeBase
+        val superclassName = node.parent?.name ?: Names.NODE_BASE
 
         val allNodes = node.allNodeParams()
         val variadic = node.variadicWithInherited()
 
         val constructorParts = buildList {
-            add("form: ${Names.Form}")
-            for ((name, type) in allNodes) add("$name: ${type?.name ?: Names.Node}?")
-            if (variadic != null) add("vararg ${variadic.name}: ${Names.Node}?")
+            add("form: ${Names.FORM}")
+            for ((name, type) in allNodes) add("$name: ${type?.name ?: Names.NODE}?")
+            if (variadic != null) add("vararg ${variadic.name}: ${Names.NODE}?")
         }
         val superArgList = buildList {
             add("form")
@@ -229,13 +230,13 @@ object NodesFileGenerator : Generator {
     private fun Block.generateNestedForm(node: Node, formSuperclass: String) {
         val allForms = node.allFormParams()
         val constructorParts = buildList {
-            add("metaForm: ${Names.MetaForm}")
+            add("metaForm: ${Names.META_FORM}")
             for ((name, type) in allForms) add("val $name: ${type.simpleName}")
         }
         cls(
-            name = Names.Form,
+            name = Names.FORM,
             constructor = " internal constructor(${constructorParts.joinToString(", ")})",
-            superclass = "$formSuperclass<${Names.Form}>(metaForm)"
+            superclass = "$formSuperclass<${Names.FORM}>(metaForm)"
         ) {
             property(
                 modifiers = listOf("override"),
@@ -296,7 +297,7 @@ object NodesFileGenerator : Generator {
             modifiers = listOf("override"),
             name = "accept",
             typeParams = listOf("R"),
-            params = listOf("visitor" to "${Names.NodeVisitor}<R>"),
+            params = listOf("visitor" to "${Names.NODE_VISITOR}<R>"),
             returns = "R",
             expr = "visitor.visit${element.builderName}(this)"
         )
@@ -306,9 +307,9 @@ object NodesFileGenerator : Generator {
 
 object SessionGenerator : Generator {
     override fun generate(schema: Schema, sink: FileSink) {
-        writeKotlinFile(sink, Names.basePkg, "Session") {
-            imports("${Names.nodesPkg}.*")
-            cls(name = Names.Session, superclass = Names.SessionBase()) {
+        writeKotlinFile(sink, Names.BASE_PKG, "Session") {
+            imports("${Names.NODES_PKG}.*")
+            cls(name = Names.SESSION, superclass = Names.SESSION_BASE()) {
                 comment("Simple forms")
                 line()
                 for (node in schema.simpleFormNodes) {
@@ -350,22 +351,22 @@ object SessionGenerator : Generator {
 
 object VisitorGenerator : Generator {
     override fun generate(schema: Schema, sink: FileSink) {
-        writeKotlinFile(sink, Names.basePkg, "NodeVisitor") {
-            imports("${Names.nodesPkg}.*")
+        writeKotlinFile(sink, Names.BASE_PKG, "NodeVisitor") {
+            imports("${Names.NODES_PKG}.*")
             cls(
                 modifiers = listOf("abstract"),
-                name = Names.NodeVisitor,
+                name = Names.NODE_VISITOR,
                 typeParams = listOf("R")
             ) {
                 method(
                     modifiers = listOf("abstract"),
                     name = "visitNode",
-                    params = listOf("node" to Names.Node),
+                    params = listOf("node" to Names.NODE),
                     returns = "R"
                 )
                 line()
                 for (elem in schema.elementsWithParams) {
-                    val parent = elem.parent?.builderName ?: Names.Node
+                    val parent = elem.parent?.builderName ?: Names.NODE
                     method(
                         modifiers = listOf("open"),
                         name = "visit${elem.builderName}",
@@ -381,9 +382,9 @@ object VisitorGenerator : Generator {
 
 object BuilderGenerator : Generator {
     override fun generate(schema: Schema, sink: FileSink) {
-        writeKotlinFile(sink, Names.basePkg, "NodeBuilder") {
+        writeKotlinFile(sink, Names.BASE_PKG, "NodeBuilder") {
             fileAnnotations("Suppress(\"FunctionName\")")
-            imports("${Names.nodesPkg}.*", "hair.sym.*")
+            imports("${Names.NODES_PKG}.*", "hair.sym.*")
 
             for (node in schema.nodes) {
                 generateBuildersFor(node)
@@ -411,7 +412,7 @@ object BuilderGenerator : Generator {
 
         if (context.requireControlBuilder && context.needsNoCtrlBuilder) {
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER),
                 name = context.noCtrlFnName,
                 params = nodeParams,
                 returns = context.resultType,
@@ -419,7 +420,7 @@ object BuilderGenerator : Generator {
             )
             line()
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder, "_" to Names.NoControlFlowBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER, "_" to Names.NO_CONTROL_FLOW_BUILDER),
                 name = node.builderName,
                 params = nodeParams,
                 returns = context.resultType,
@@ -428,7 +429,7 @@ object BuilderGenerator : Generator {
             line()
         } else {
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER),
                 name = node.builderName,
                 params = nodeParams,
                 returns = context.resultType,
@@ -440,7 +441,7 @@ object BuilderGenerator : Generator {
         if (context.requireControlBuilder) {
             val ctrlArgs = node.nodeArgsList(replaceCtrl = "ctrl")
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder, controlBuilder to Names.ControlFlowBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER, controlBuilder to Names.CONTROL_FLOW_BUILDER),
                 name = node.builderName,
                 params = node.nodeParamsList(dropControl = true),
                 returns = context.resultType,
@@ -458,28 +459,28 @@ object BuilderGenerator : Generator {
         val nodeArgs = node.nodeArgsList()
 
         val formBuilderName = node.builderName + context.formBuilderSuffix
-        val formConstructorCall = invoke("${node.builderName}.${Names.Form}", listOf(metaFormRef) + formArgs)
+        val formConstructorCall = invoke("${node.builderName}.${Names.FORM}", listOf(metaFormRef) + formArgs)
         method(
-            contextReceivers = listOf(nodeBuilder to Names.NodeBuilder),
+            contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER),
             modifiers = if (context.privateFormBuilder) listOf("private") else emptyList(),
             name = formBuilderName,
             params = formParams,
-            returns = "${node.builderName}.${Names.Form}",
-            expr = "$formConstructorCall.${Names.ensureFormUnique()}"
+            returns = "${node.builderName}.${Names.FORM}",
+            expr = "$formConstructorCall.${Names.ENSURE_FORM_UNIQUE()}"
         )
         line()
 
         if (context.hasOnlyCtrlParam) {
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder, "_" to Names.NoControlFlowBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER, "_" to Names.NO_CONTROL_FLOW_BUILDER),
                 name = node.builderName,
                 params = formParams,
-                returns = "${node.builderName}.${Names.Form}",
+                returns = "${node.builderName}.${Names.FORM}",
                 expr = invoke(formBuilderName, formArgs)
             )
             line()
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder, controlBuilder to Names.ControlFlowBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER, controlBuilder to Names.CONTROL_FLOW_BUILDER),
                 name = node.builderName,
                 params = formParams,
                 returns = context.resultType,
@@ -489,9 +490,9 @@ object BuilderGenerator : Generator {
         }
 
         method(
-            contextReceivers = listOf(nodeBuilder to Names.NodeBuilder),
+            contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER),
             modifiers = listOf("operator"),
-            name = "${node.builderName}.${Names.Form}.invoke",
+            name = "${node.builderName}.${Names.FORM}.invoke",
             params = nodeParams,
             returns = context.resultType,
             expr = normalizeAndRegister(context, invoke(node.name, listOf("this@invoke") + nodeArgs))
@@ -500,7 +501,7 @@ object BuilderGenerator : Generator {
 
         if (nodeParams.isEmpty()) {
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER),
                 name = node.builderName,
                 params = formParams,
                 returns = context.resultType,
@@ -512,7 +513,7 @@ object BuilderGenerator : Generator {
         if (context.requireControlBuilder) {
             val ctrlArgs = node.nodeArgsList(replaceCtrl = "ctrl")
             method(
-                contextReceivers = listOf(nodeBuilder to Names.NodeBuilder, controlBuilder to Names.ControlFlowBuilder),
+                contextReceivers = listOf(nodeBuilder to Names.NODE_BUILDER, controlBuilder to Names.CONTROL_FLOW_BUILDER),
                 modifiers = listOf("operator"),
                 name = "${node.builderName}.Form.invoke",
                 params = node.nodeParamsList(dropControl = true),
@@ -542,11 +543,11 @@ object BuilderGenerator : Generator {
                         (node.allNodeParams().size == (if (node.hasControlInput()) 1 else 0)) &&
                         node.variadicWithInherited() == null
                 val privateFormBuilder = (formKind == FormKind.PARAMETRIZED_SINGLETON) || hasOnlyCtrlParam
-                val formBuilderNameSuffix = if (privateFormBuilder) Names.Form else ""
+                val formBuilderNameSuffix = if (privateFormBuilder) Names.FORM else ""
                 val normalizedType = when {
                     node.producesControl() -> CONTROLLING
                     node.transfersControl() -> BLOCK_EXIT
-                    else -> Names.Node
+                    else -> Names.NODE
                 }
                 val isNormalizable = node.allNodeParams().isNotEmpty() || node.variadicWithInherited() != null
                 val resultType = if (isNormalizable) normalizedType else node.builderName
@@ -569,12 +570,12 @@ object BuilderGenerator : Generator {
     private fun ElementWithParams.nodeParamsList(dropControl: Boolean = false): List<Pair<String, String>> {
         val drop = if (dropControl && hasControlInput()) 1 else 0
         val fixed = allNodeParams().drop(drop).map { p ->
-            val type = (p.type?.name ?: Names.Node) + "?"
+            val type = (p.type?.name ?: Names.NODE) + "?"
             val default = if (p.optional) " = null" else ""
             p.name to (type + default)
         }
         val variadic = variadicWithInherited()?.let { v ->
-            val type = (v.type?.name ?: Names.Node) + "?"
+            val type = (v.type?.name ?: Names.NODE) + "?"
             "vararg ${v.name}" to type
         }
         return fixed + listOfNotNull(variadic)
@@ -589,14 +590,14 @@ object BuilderGenerator : Generator {
     private fun invoke(name: String, args: List<String>): String = "$name(${args.joinToString(", ")})"
 
     fun appendCtrl(node: Node, construction: String): String = when {
-        node.hasControlInput() -> "$controlBuilder.${Names.appendControlled} { ctrl -> $construction }"
-        node.producesControl() -> "$controlBuilder.${Names.appendControl} { $construction }"
+        node.hasControlInput() -> "$controlBuilder.${Names.APPEND_CONTROLLED} { ctrl -> $construction }"
+        node.producesControl() -> "$controlBuilder.${Names.APPEND_CONTROL} { $construction }"
         else -> error("Should not reach here $node")
     }
 
     private fun normalizeAndRegister(context: NodeContext, construction: String): String {
-        val cast = if (context.resultType == Names.Node) "" else " as ${context.resultType}"
-        return "$nodeBuilder.${Names.onNodeBuilt}($construction)$cast"
+        val cast = if (context.resultType == Names.NODE) "" else " as ${context.resultType}"
+        return "$nodeBuilder.${Names.OON_NODE_BUILT}($construction)$cast"
     }
 }
 
@@ -604,12 +605,12 @@ object ClonerGenerator : Generator {
     val nodeBuilder = "nodeBuilder"
 
     override fun generate(schema: Schema, sink: FileSink) {
-        writeKotlinFile(sink, Names.basePkg, "ShallowNodeCloner") {
-            imports("${Names.nodesPkg}.*")
+        writeKotlinFile(sink, Names.BASE_PKG, "ShallowNodeCloner") {
+            imports("${Names.NODES_PKG}.*")
             cls(
-                name = Names.ShallowNodeCloner,
-                constructor = "(val $nodeBuilder: ${Names.NodeBuilder})",
-                superclass = "${Names.NodeVisitor}<${Names.Node}>"()
+                name = Names.SHALLOW_NODE_CLONER,
+                constructor = "(val $nodeBuilder: ${Names.NODE_BUILDER})",
+                superclass = "${Names.NODE_VISITOR}<${Names.NODE}>"()
             ) {
                 method(
                     modifiers = listOf("override"),
@@ -651,25 +652,25 @@ object ClonerGenerator : Generator {
         }
 
         val isNormalizable = allNode.isNotEmpty() || allVariadic != null
-        return "context($nodeBuilder, ${Names.NoControlFlowBuilder}) { $call }" +
+        return "context($nodeBuilder, ${Names.NO_CONTROL_FLOW_BUILDER}) { $call }" +
                 if (!isNormalizable) "" else " as ${node.builderName}"
     }
 }
 
 object ArgumentAccessorsGenerator : Generator {
     override fun generate(schema: Schema, sink: FileSink) {
-        writeKotlinFile(sink, Names.nodesPkg, "ArgumentAccessors") {
+        writeKotlinFile(sink, Names.NODES_PKG, "ArgumentAccessors") {
             generateAccessors(schema, settable = false)
             line()
 
-            iface(name = Names.ArgumentAccessor) {
+            iface(name = Names.ARGUMENT_ACCESSOR) {
                 generateAccessors(schema, settable = false)
             }
             line()
 
             iface(
-                name = Names.ArgumentUpdater,
-                superInterfaces = listOf(Names.ArgumentAccessor, Names.ArgumentUpdaterBase)
+                name = Names.ARGUMENT_UPDATER,
+                superInterfaces = listOf(Names.ARGUMENT_ACCESSOR, Names.ARGUMENT_UPDATER_BASE)
             ) {
                 generateAccessors(schema, settable = true, override = true)
             }
@@ -714,7 +715,7 @@ object ArgumentAccessorsGenerator : Generator {
     }
 
     private fun ScopeBuilder.generateAccessorsFor(host: Element, param: NodeParam, settable: Boolean, override: Boolean) {
-        val paramType = param.type?.name ?: Names.Node
+        val paramType = param.type?.name ?: Names.NODE
         val indexName = "${param.name}Index"
 
         if (param.optional) {
@@ -736,7 +737,7 @@ object ArgumentAccessorsGenerator : Generator {
         override: Boolean,
     ) {
         val typeAdapter = when {
-            paramType == Names.Node -> ""
+            paramType == Names.NODE -> ""
             nullable -> "?.let { it as $paramType }"
             else -> " as $paramType"
         }
@@ -755,7 +756,7 @@ object ArgumentAccessorsGenerator : Generator {
     }
 
     private fun ScopeBuilder.generateVariadicAccessor(host: Element, param: NodeParam, override: Boolean) {
-        val paramType = param.type?.name ?: Names.Node
+        val paramType = param.type?.name ?: Names.NODE
         val indexName = "${param.name}Index"
         property(
             modifiers = if (override) listOf("override") else emptyList(),

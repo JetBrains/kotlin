@@ -9,5 +9,3 @@ import java.util.*
 
 fun String.capitalize() = this.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
 fun String.decapitalize() = this.replaceFirstChar { it.lowercase(Locale.getDefault()) }
-operator fun String.invoke(vararg args: String): String = this(args.toList())
-operator fun String.invoke(args: List<String>? = null): String = "$this(${args?.joinToString() ?: ""})"
