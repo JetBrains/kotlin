@@ -87,10 +87,6 @@ if [ -n "$KOTLIN_RUNNER" ]; then
 else
     [ -n "$KOTLIN_COMPILER" ] || KOTLIN_COMPILER=org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
 
-    if [[ $java_version < 13 ]]; then
-        java_args=("${java_args[@]}" "-noverify")
-    fi
-
     declare additional_classpath=""
     if [ -n "$KOTLIN_TOOL" ]; then
         additional_classpath=":${KOTLIN_HOME}/lib/${KOTLIN_TOOL}"
