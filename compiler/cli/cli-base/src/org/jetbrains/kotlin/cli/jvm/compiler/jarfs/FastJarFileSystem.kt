@@ -8,9 +8,11 @@ import com.intellij.openapi.util.Couple
 import com.intellij.openapi.vfs.DeprecatedVirtualFileSystem
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import java.nio.ByteBuffer
 import java.nio.MappedByteBuffer
+import java.nio.file.Path
 import java.nio.file.Paths
 import java.util.concurrent.ConcurrentHashMap
 
@@ -55,6 +57,10 @@ class FastJarFileSystem private constructor(unmapBuffer: MappedByteBuffer.() -> 
     fun cleanOpenFilesCache() {
         archives.closeOpenArchives()
     }
+
+    /** Whether the jar at [localPath] has a VFS handler, i.e. was opened through this file system. */
+    @TestOnly
+    fun hasHandler(localPath: Path): Boolean = myHandlers.containsKey(localPath.toAbsoluteRootPath().toString())
 
     companion object {
         fun splitPath(path: String): Couple<String> {

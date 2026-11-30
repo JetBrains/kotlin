@@ -5,14 +5,17 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler
 
+import com.intellij.openapi.vfs.VirtualFileSystem
 import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.openapi.vfs.local.CoreLocalFileSystem
 import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.create
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
+import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
@@ -28,20 +31,26 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import javax.tools.ToolProvider
 import kotlin.io.path.createDirectories
+import kotlin.io.path.outputStream
+import kotlin.io.path.readBytes
 import kotlin.io.path.writeText
 
 /**
  * `cli-base` cannot parse `module-info.java` itself, so [ClasspathRootsResolver] reads it through the
  * [org.jetbrains.kotlin.cli.jvm.modules.javaModuleInfoSourceReader] of the configuration.
  *
- * The JDK is left out (`jdkHome = null`, `-Xjdk-release 8`), so that only the Java source root is resolved; the module finder reports
- * that as a `JAVA_MODULE_RESOLUTION_ERROR`, which the tests ignore.
+ * The JDK is left out (`jdkHome = null`, `-Xjdk-release 8`): only the roots of the test are resolved. The module finder reports that as
+ * a `JAVA_MODULE_RESOLUTION_ERROR`, which the tests ignore.
  */
 class ClasspathRootsResolverModuleInfoTest {
 
@@ -132,14 +141,49 @@ class ClasspathRootsResolverModuleInfoTest {
         assertEquals(listOf(JvmClasspathRootId.of(javaFile)), result.singleJavaFileRoots.map { it.id })
     }
 
+    @Test
+    fun testModulePathJarIsReadWithoutVirtualFiles(@TempDir tempDir: Path) {
+        checkModulePathJarIsReadWithoutVirtualFiles(tempDir, "module-info.class", manifest = null)
+    }
+
+    @Test
+    fun testMultiReleaseModulePathJarIsReadWithoutVirtualFiles(@TempDir tempDir: Path) {
+        checkModulePathJarIsReadWithoutVirtualFiles(
+            tempDir, "META-INF/versions/9/module-info.class", manifest = "Manifest-Version: 1.0\nMulti-Release: true\n",
+        )
+    }
+
+    private fun checkModulePathJarIsReadWithoutVirtualFiles(tempDir: Path, moduleInfoPath: String, manifest: String?) {
+        val jarFileSystem = checkNotNull(FastJarFileSystem.createIfUnmappingPossible())
+        try {
+            val jar = tempDir.writeModularJar(moduleInfoPath, manifest)
+            val rootRegistry = JavaRootRegistry()
+
+            val result = CompilerConfiguration.create().resolver(
+                findClassOnClasspath = { null },
+                rootRegistry = rootRegistry,
+                rootEntries = NioRootEntryFactory(jarFileSystem.archives, rootRegistry),
+                jarFileSystem = jarFileSystem,
+            ).convertClasspathRoots(listOf(JvmModulePathRoot(jar.toFile())))
+
+            val module = result.modules.single() as JavaModule.Explicit
+            assertEquals("m", module.name)
+            assertFalse(module.isSourceModule)
+            assertFalse(jarFileSystem.hasHandler(jar), "the descriptor is read through the NIO entries of the jar")
+            assertEquals(jarFileSystem.findFileByPath("$jar!/$moduleInfoPath"), module.moduleInfoFile)
+        } finally {
+            jarFileSystem.clearHandlersCache()
+        }
+    }
+
     private fun CompilerConfiguration.resolver(
         findClassOnClasspath: ClassIdToJavaClass,
         outputDirectory: JvmClasspathRootId? = null,
         rootRegistry: JavaRootRegistry = JavaRootRegistry(),
         rootEntries: JvmRootEntryFactory = rootRegistry.vfsEntries,
+        jarFileSystem: VirtualFileSystem = CoreJarFileSystem(),
     ): ClasspathRootsResolver {
         val localFileSystem = CoreLocalFileSystem()
-        val jarFileSystem = CoreJarFileSystem()
         return ClasspathRootsResolver(
             this,
             additionalModules = emptyList(),
@@ -162,4 +206,23 @@ class ClasspathRootsResolverModuleInfoTest {
     }
 
     private fun Path.asSourceRoots(): List<ContentRoot> = listOf(JavaSourceRoot(toFile(), packagePrefix = null))
+
+    private fun Path.writeModularJar(moduleInfoPath: String, manifest: String?): Path {
+        val source = resolve("module-src").createDirectories().resolve("module-info.java").apply { writeText("module m { }\n") }
+        val classes = resolve("module-classes").createDirectories()
+        assertEquals(
+            0,
+            ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "9", "-d", classes.toString(), source.toString()),
+        )
+        return resolve("m.jar").also { jar ->
+            ZipOutputStream(jar.outputStream()).use { zip ->
+                if (manifest != null) {
+                    zip.putNextEntry(ZipEntry("META-INF/MANIFEST.MF"))
+                    zip.write(manifest.toByteArray())
+                }
+                zip.putNextEntry(ZipEntry(moduleInfoPath))
+                zip.write(classes.resolve("module-info.class").readBytes())
+            }
+        }
+    }
 }

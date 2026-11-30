@@ -309,10 +309,17 @@ class ClasspathRootsResolver(
         )
 
         if (moduleInfoEntry != null) {
-            val moduleInfoFile = rootRegistry.virtualFile(root).findFileByRelativePath(moduleInfoEntry.relativePath) ?: return null
-            val moduleInfo =
-                readJavaModuleInfo(moduleInfoEntry.entry.toHandle(javaRoot), findClassOnClasspathAfterRoots) ?: return null
-            return JavaModule.Explicit(moduleInfo, listOf(JavaModule.Root(root, isBinary = true)), moduleInfoFile)
+            val handle = moduleInfoEntry.entry.toHandle(javaRoot)
+            val moduleInfo = readJavaModuleInfo(handle, findClassOnClasspathAfterRoots) ?: return null
+            return JavaModule.Explicit(
+                moduleInfo,
+                listOf(JavaModule.Root(root, isBinary = true)),
+                {
+                    rootRegistry.virtualFile(root).findFileByRelativePath(moduleInfoEntry.relativePath)
+                        ?: error("No virtual file for ${moduleInfoEntry.relativePath} in ${handle.pathForDiagnostics}")
+                },
+                isSourceModule = false,
+            )
         }
 
         // Only .jar files can be automatic modules

@@ -86,16 +86,29 @@ interface JavaModule {
     class Explicit(
         val moduleInfo: JavaModuleInfo,
         override val moduleRoots: List<Root>,
-        override val moduleInfoFile: VirtualFile,
+        findModuleInfoFile: () -> VirtualFile,
+        override val isSourceModule: Boolean,
         val isJdkModuleFromCtSym: Boolean = false,
-        private val hasPatchedSources: Boolean = false,
     ) : JavaModule {
+        constructor(
+            moduleInfo: JavaModuleInfo,
+            moduleRoots: List<Root>,
+            moduleInfoFile: VirtualFile,
+            isJdkModuleFromCtSym: Boolean = false,
+            hasPatchedSources: Boolean = false,
+        ) : this(
+            moduleInfo,
+            moduleRoots,
+            { moduleInfoFile },
+            isSourceModule = hasPatchedSources ||
+                    moduleInfoFile.extension == JavaFileType.DEFAULT_EXTENSION || moduleInfoFile.fileType == JavaFileType.INSTANCE,
+            isJdkModuleFromCtSym,
+        )
+
+        override val moduleInfoFile: VirtualFile by lazy(LazyThreadSafetyMode.PUBLICATION, findModuleInfoFile)
+
         override val name: String
             get() = moduleInfo.moduleName
-
-        override val isSourceModule: Boolean
-            get() = hasPatchedSources ||
-                    moduleInfoFile.extension == JavaFileType.DEFAULT_EXTENSION || moduleInfoFile.fileType == JavaFileType.INSTANCE
 
         override fun exports(packageFqName: FqName): Boolean {
             return moduleInfo.exports.any { (val fqName = packageFqName, val toModules) ->
