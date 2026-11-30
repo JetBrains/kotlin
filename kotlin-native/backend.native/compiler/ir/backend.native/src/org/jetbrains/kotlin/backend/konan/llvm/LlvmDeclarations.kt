@@ -229,11 +229,14 @@ private class DeclarationsGeneratorVisitor(override val generationState: NativeG
         val typeInfoSymbolName = if (declaration.isExported) {
             declaration.computeTypeInfoSymbolName()
         } else {
-            if (!context.config.producePerFileCache)
-                "${KonanBinaryInterface.MANGLE_CLASS_PREFIX}:$internalName"
-            else {
+            if (context.config.producePerFileCache) {
                 val containerName = (generationState.cacheDeserializationStrategy as CacheDeserializationStrategy.SingleFile).filePath
                 declaration.computePrivateTypeInfoSymbolName(containerName)
+            } else if (declaration.isImplementedByExportedInheritableClass) {
+                // A type info referenced from other LLVM modules has to have the name these modules know it by.
+                declaration.computePrivateTypeInfoSymbolName(declaration.file.path)
+            } else {
+                "${KonanBinaryInterface.MANGLE_CLASS_PREFIX}:$internalName"
             }
         }
 
@@ -268,7 +271,7 @@ private class DeclarationsGeneratorVisitor(override val generationState: NativeG
         } else {
             typeInfoGlobal = staticData.createGlobal(runtime.typeInfoType,
                     typeInfoSymbolName,
-                    isExported = declaration.isExported)
+                    isExported = declaration.isExported || declaration.isImplementedByExportedInheritableClass)
 
             typeInfoPtr = typeInfoGlobal.pointer
         }
@@ -390,7 +393,8 @@ private class DeclarationsGeneratorVisitor(override val generationState: NativeG
                 return
 
             val symbolName = declaration.computeSymbolName(context, forImplementation = true) {
-                runUnless(context.config.producePerFileCache) {
+                // A function called from other LLVM modules has to have the name these modules know it by.
+                runUnless(context.config.producePerFileCache || declaration.isImplementationOfExportedFakeOverride) {
                     "${KonanBinaryInterface.MANGLE_FUN_PREFIX}:${qualifyInternalName(declaration)}"
                 }
             }
@@ -428,4 +432,3 @@ internal sealed class KonanMetadata(override val name: Name?) : MetadataSource {
 
     class StaticField(irField: IrField, val llvm: StaticFieldLlvmDeclarations) : Declaration<IrField>(irField)
 }
-
