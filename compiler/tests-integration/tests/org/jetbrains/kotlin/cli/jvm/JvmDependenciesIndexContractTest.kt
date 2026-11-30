@@ -839,14 +839,14 @@ class JvmDependenciesIndexDynamicCompoundContractTest : JvmDependenciesIndexCont
 
 class JvmDependenciesIndexRootIdContractTest : JvmDependenciesIndexContractTestBase() {
     @Test
-    fun rootIdOfPathIsAbsoluteNormalizedSlashSeparatedWithoutTrailingSlash() {
+    fun rootIdOfPathIsAbsoluteSlashSeparatedWithoutTrailingSlash() {
         val base = tempDir.toAbsolutePath().normalize().toString().replace('\\', '/')
         assertEquals(JvmClasspathRootId("$base/b"), JvmClasspathRootId.of(tempDir.resolve("a/../b")))
         assertEquals(JvmClasspathRootId("$base/a/b"), JvmClasspathRootId.of(tempDir.resolve("a/./b/")))
         assertEquals(JvmClasspathRootId("$base/x.jar"), JvmClasspathRootId.of(tempDir.resolve("x.jar")))
         assertFalse(JvmClasspathRootId.of(tempDir.resolve("a/")).id.endsWith("/"))
 
-        val relative = JvmClasspathRootId.of(Paths.get("some/relative/../dir"))
+        val relative = JvmClasspathRootId.of(Paths.get("some/./dir"))
         assertEquals(JvmClasspathRootId.of(Paths.get("").toAbsolutePath().resolve("some/dir")), relative)
         assertTrue(Paths.get(relative.id).isAbsolute)
     }
@@ -870,7 +870,7 @@ class JvmDependenciesIndexRootIdContractTest : JvmDependenciesIndexContractTestB
         assertTrue(jarFile.path.endsWith(JAR_SEPARATOR), jarFile.path)
         assertEquals(JvmClasspathRootId.of(jar), jarFile.asJvmClasspathRootId(), "`!/` is removed")
 
-        assertEquals(JvmClasspathRootId.of(tempDir.resolve("lib/x/../classes")), dirFile.asJvmClasspathRootId(), "`..` is normalized")
+        assertEquals(JvmClasspathRootId.of(tempDir.resolve("lib/./classes")), dirFile.asJvmClasspathRootId(), "`.` is normalized")
         assertEquals(rootRegistry.javaRoot(dirFile, JavaRoot.RootType.BINARY).id, JvmClasspathRootId.of(dir))
         assertEquals(rootRegistry.javaRoot(jarFile, JavaRoot.RootType.BINARY).id, JvmClasspathRootId.of(jar))
     }

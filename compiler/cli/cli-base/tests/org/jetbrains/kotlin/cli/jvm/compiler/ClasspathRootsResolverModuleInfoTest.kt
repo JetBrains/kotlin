@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler
 
+import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.openapi.vfs.local.CoreLocalFileSystem
 import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
@@ -12,10 +13,10 @@ import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
-import org.jetbrains.kotlin.cli.jvm.config.JvmContentRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
+import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
 import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.putJavaModuleInfoSourceReader
@@ -138,10 +139,11 @@ class ClasspathRootsResolverModuleInfoTest {
         rootEntries: JvmRootEntryFactory = rootRegistry.vfsEntries,
     ): ClasspathRootsResolver {
         val localFileSystem = CoreLocalFileSystem()
+        val jarFileSystem = CoreJarFileSystem()
         return ClasspathRootsResolver(
             this,
             additionalModules = emptyList(),
-            contentRootToVirtualFile = { localFileSystem.findFileByIoFile((it as JvmContentRoot).file) },
+            locationToVirtualFile = { it.findVirtualFile(localFileSystem, jarFileSystem) },
             javaModuleFinder = CliJavaModuleFinder(jdkHome = null, this, javaFileManager = null, jdkRelease = 8, rootRegistry),
             requireStdlibModule = false,
             outputDirectory = outputDirectory,

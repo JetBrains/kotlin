@@ -8,6 +8,7 @@ import com.intellij.openapi.util.Couple
 import com.intellij.openapi.vfs.DeprecatedVirtualFileSystem
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import java.nio.ByteBuffer
 import java.nio.MappedByteBuffer
 import java.nio.file.Paths
@@ -59,7 +60,7 @@ class FastJarFileSystem private constructor(unmapBuffer: MappedByteBuffer.() -> 
         fun splitPath(path: String): Couple<String> {
             val separator = path.indexOf("!/")
             require(separator >= 0) { "Path in JarFileSystem must contain a separator: $path" }
-            val localPath = Paths.get(path.substring(0, separator)).toAbsolutePath().normalize().toString()
+            val localPath = Paths.get(path.substring(0, separator)).toAbsoluteRootPath().toString()
             val pathInJar = path.substring(separator + 2)
             return Couple.of(localPath, pathInJar)
         }

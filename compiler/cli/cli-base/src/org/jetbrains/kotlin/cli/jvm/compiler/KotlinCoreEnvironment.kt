@@ -13,10 +13,8 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.*
 import com.intellij.psi.impl.*
-import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.K1Deprecation
-import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_WARNING
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
@@ -24,7 +22,6 @@ import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.index.*
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleResolver
-import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.*
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.extensions.*
@@ -64,7 +61,7 @@ class KotlinCoreEnvironment private constructor(
         classpathRootsResolver = ClasspathRootsResolver(
             configuration,
             additionalModules = configuration.additionalJavaModules,
-            this::contentRootToVirtualFile,
+            { it.findVirtualFile(applicationEnvironment.localFileSystem, projectEnvironment.jarFileSystem) },
             javaModuleFinder,
             requireStdlibModule = !configuration.allowKotlinPackage,
             outputDirectory?.let { JvmClasspathRootId.of(Paths.get(it)) },
@@ -133,11 +130,12 @@ class KotlinCoreEnvironment private constructor(
      * system; see `VfsBasedProjectEnvironment.registerIndexedClasspathRoots`.
      */
     val indexedClasspathRoots: List<VirtualFile>
-        get() = classpathIndexes.javaFileManagerIndex.indexedRoots.map(classpathIndexes.rootRegistry::virtualFile).toList()
+        get() = classpathIndexes.javaFileManagerIndex.indexedRoots
+            .mapNotNull { classpathIndexes.rootRegistry.findVirtualFile(it.id) }.toList()
 
     private fun updateClasspathFromRootsIndex(index: JvmDependenciesIndex) {
         index.indexedRoots.forEach {
-            projectEnvironment.addSourcesToClasspath(classpathIndexes.rootRegistry.virtualFile(it))
+            classpathIndexes.rootRegistry.findVirtualFile(it.id)?.let(projectEnvironment::addSourcesToClasspath)
         }
     }
 
@@ -161,39 +159,9 @@ class KotlinCoreEnvironment private constructor(
 
         configuration.addAll(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots - configuration.contentRoots)
 
-        return newIndex.indexedRoots.map(classpathIndexes.rootRegistry::virtualFile).map { file ->
+        return newIndex.indexedRoots.mapNotNull { classpathIndexes.rootRegistry.findVirtualFile(it.id) }.map { file ->
             VfsUtilCore.virtualToIoFile(VfsUtilCore.getVirtualFileForJar(file) ?: file)
         }.toList()
-    }
-
-    private fun contentRootToVirtualFile(root: JvmContentRootBase): VirtualFile? {
-        return when (root) {
-            is JvmClasspathRoot ->
-                if (root.file.isFile) findJarRoot(root.file) else findExistingRoot(root, "Classpath entry")
-            is JvmModulePathRoot ->
-                if (root.file.isFile) findJarRoot(root.file) else findExistingRoot(root, "Java module root")
-            is JavaSourceRoot ->
-                findExistingRoot(root, "Java source root")
-            is VirtualJvmClasspathRoot -> root.file
-            else ->
-                throw IllegalStateException("Unexpected root: $root")
-        }
-    }
-
-    private fun findLocalFile(path: String): VirtualFile? {
-        return applicationEnvironment.localFileSystem.findFileByPath(path)
-    }
-
-    private fun findExistingRoot(root: JvmContentRoot, rootDescription: String): VirtualFile? {
-        return findLocalFile(root.file.absolutePath).also {
-            if (it == null) {
-                configuration.report(ROOTS_RESOLUTION_WARNING, "$rootDescription points to a non-existent location: ${root.file}")
-            }
-        }
-    }
-
-    private fun findJarRoot(file: File): VirtualFile? {
-        return projectEnvironment.jarFileSystem.findFileByPath("$file${URLUtil.JAR_SEPARATOR}")
     }
 
     companion object {

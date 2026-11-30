@@ -6,11 +6,13 @@
 package org.jetbrains.kotlin.cli.jvm.index
 
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileSystem
 import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.util.io.URLUtil.JAR_SEPARATOR
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtVirtualFile
 import org.jetbrains.kotlin.cli.jvm.modules.CtSymDirectoryContainer
+import java.nio.file.Files
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -23,6 +25,9 @@ sealed class JvmRootLocation {
         val path: Path,
         val pathForDiagnostics: String = path.invariantSeparatorsPathString,
     ) : JvmRootLocation()
+
+    /** A file of the local file system, e.g. a Java source file. */
+    data class LocalFile(val path: Path) : JvmRootLocation()
 
     /** The directory [pathInArchive] (empty for the archive root) of the local archive [archive]. */
     data class ArchiveDirectory(val archive: Path, val pathInArchive: String) : JvmRootLocation()
@@ -44,9 +49,9 @@ sealed class JvmRootLocation {
         fun of(file: VirtualFile): JvmRootLocation = when {
             file is CtSymDirectoryContainer -> ctSym(file)
             file is CoreJrtVirtualFile -> JrtModule(file.jrtPath, file.path)
-            file.isInArchiveOnDisk -> archiveDirectory(file.path)
-            file.isDirectory -> file.fileSystem.getNioPath(file)?.let { LocalDirectory(it, file.path) }
-            else -> null
+            // A file in an archive, e.g. a Java source in a source jar, is only read through its VirtualFile.
+            file.isInArchiveOnDisk -> if (file.isDirectory) archiveDirectory(file.path) else null
+            else -> file.fileSystem.getNioPath(file)?.let { if (file.isDirectory) LocalDirectory(it, file.path) else LocalFile(it) }
         } ?: VirtualOnly
 
         private fun archiveDirectory(path: String): ArchiveDirectory? {
@@ -63,6 +68,13 @@ sealed class JvmRootLocation {
             return CtSym(parts, container.packages, container.skipPackageCheck)
         }
 
+        fun fromLocalPath(path: Path, fileIsArchive: Boolean): JvmRootLocation? = when {
+            fileIsArchive && Files.isRegularFile(path) -> ArchiveDirectory(path, "")
+            Files.isDirectory(path) -> LocalDirectory(path)
+            Files.exists(path) -> LocalFile(path)
+            else -> null
+        }
+
         private val VirtualFile.isInArchiveOnDisk: Boolean
             get() = fileSystem.let { it is FastJarFileSystem || it is CoreJarFileSystem }
 
@@ -73,4 +85,11 @@ sealed class JvmRootLocation {
                 null
             }
     }
+}
+
+fun JvmRootLocation.findVirtualFile(localFileSystem: VirtualFileSystem, jarFileSystem: VirtualFileSystem): VirtualFile? = when (this) {
+    is JvmRootLocation.LocalDirectory -> localFileSystem.findFileByPath(path.invariantSeparatorsPathString)
+    is JvmRootLocation.LocalFile -> localFileSystem.findFileByPath(path.invariantSeparatorsPathString)
+    is JvmRootLocation.ArchiveDirectory -> jarFileSystem.findFileByPath("${archive.invariantSeparatorsPathString}$JAR_SEPARATOR$pathInArchive")
+    is JvmRootLocation.JrtModule, is JvmRootLocation.CtSym, JvmRootLocation.VirtualOnly -> null
 }

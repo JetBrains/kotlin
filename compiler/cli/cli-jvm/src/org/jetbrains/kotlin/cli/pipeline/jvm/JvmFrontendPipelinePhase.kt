@@ -9,14 +9,11 @@ package org.jetbrains.kotlin.cli.pipeline.jvm
 import com.intellij.core.CoreJavaFileManager
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
-import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_ARGUMENTS_ERROR
 import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_PLUGIN_INITIALIZATION_ERROR
-import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_WARNING
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
@@ -26,6 +23,7 @@ import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmClasspathIndexes
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
+import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleResolver
 import org.jetbrains.kotlin.cli.pipeline.*
@@ -510,7 +508,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         val classpathRootsResolver = ClasspathRootsResolver(
             configuration,
             additionalModules = configuration.additionalJavaModules,
-            contentRootToVirtualFile = { contentRootToVirtualFile(it, localFileSystem, projectEnvironment.jarFileSystem, configuration) },
+            locationToVirtualFile = { it.findVirtualFile(localFileSystem, projectEnvironment.jarFileSystem) },
             javaModuleFinder,
             requireStdlibModule = !configuration.allowKotlinPackage,
             outputDirectory?.let { JvmClasspathRootId.of(Path(it)) },
@@ -525,7 +523,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
 
         // REPL updates classpath dynamically
         classpathIndexes.addRoots(roots).indexedRoots.forEach {
-            projectEnvironment.addSourcesToClasspath(rootRegistry.virtualFile(it))
+            rootRegistry.findVirtualFile(it.id)?.let(projectEnvironment::addSourcesToClasspath)
         }
         val rootsIndex = classpathIndexes.javaFileManagerIndex
 
@@ -562,7 +560,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             classpathRootsResolver,
             classpathIndexes,
         ).also {
-            it.registerIndexedClasspathRoots(rootsIndex.indexedRoots.map(rootRegistry::virtualFile).asIterable())
+            it.registerIndexedClasspathRoots(rootsIndex.indexedRoots.mapNotNull { rootRegistry.findVirtualFile(it.id) }.asIterable())
             javaFileManager.initialize(
                 rootsIndex,
                 it.packagePartProviders,
@@ -607,9 +605,9 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             val newIndex = classpathIndexes.addRoots(unindexedRoots)
             val rootRegistry = classpathIndexes.rootRegistry
             newIndex.indexedRoots.forEach {
-                projectEnvironment.addSourcesToClasspath(rootRegistry.virtualFile(it))
+                rootRegistry.findVirtualFile(it.id)?.let(projectEnvironment::addSourcesToClasspath)
             }
-            registerIndexedClasspathRoots(newIndex.indexedRoots.map(rootRegistry::virtualFile).asIterable())
+            registerIndexedClasspathRoots(newIndex.indexedRoots.mapNotNull { rootRegistry.findVirtualFile(it.id) }.asIterable())
 
             currentRoots.addAll(newRoots)
             for (packagePartProvider in packagePartProviders) {
@@ -617,48 +615,6 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             }
 
             configuration.addAll(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots - configuration.getList(CLIConfigurationKeys.CONTENT_ROOTS))
-        }
-    }
-
-    private fun contentRootToVirtualFile(
-        root: JvmContentRootBase,
-        localFileSystem: VirtualFileSystem,
-        jarFileSystem: VirtualFileSystem,
-        configuration: CompilerConfiguration,
-    ): VirtualFile? {
-        return when (root) {
-            // TODO: find out why non-existent location is not reported for JARs, add comment or fix
-            is JvmClasspathRoot ->
-                if (root.file.isFile) jarFileSystem.findJarRoot(root.file)
-                else localFileSystem.findExistingRoot(root, "Classpath entry", configuration)
-            is JvmModulePathRoot ->
-                if (root.file.isFile) jarFileSystem.findJarRoot(root.file)
-                else localFileSystem.findExistingRoot(root, "Java module root", configuration)
-            is JavaSourceRoot ->
-                localFileSystem.findExistingRoot(root, "Java source root", configuration)
-            is VirtualJvmClasspathRoot ->
-                root.file
-            else ->
-                throw IllegalStateException("Unexpected root: $root")
-        }
-    }
-
-    private fun VirtualFileSystem.findJarRoot(file: File): VirtualFile? {
-        return findFileByPath("$file${URLUtil.JAR_SEPARATOR}")
-    }
-
-    private fun VirtualFileSystem.findExistingRoot(
-        root: JvmContentRoot,
-        rootDescription: String,
-        configuration: CompilerConfiguration,
-    ): VirtualFile? {
-        return findFileByPath(root.file.absolutePath).also {
-            if (it == null) {
-                configuration.report(
-                    ROOTS_RESOLUTION_WARNING,
-                    "$rootDescription points to a non-existent location: ${root.file}"
-                )
-            }
         }
     }
 }
