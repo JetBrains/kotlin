@@ -81,7 +81,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -108,7 +107,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared///PointingToDeclaration/": {
@@ -244,7 +242,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -271,7 +268,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/cause/#/PointingToDeclaration/": {
@@ -281,7 +277,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -308,7 +303,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/Throwable/#/PointingToDeclaration/": {
@@ -702,7 +696,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -729,7 +722,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared///PointingToDeclaration/": {
@@ -857,7 +849,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -884,7 +875,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/IntermediateOnly///PointingToDeclaration/": {
@@ -944,7 +934,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -971,7 +960,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/cause/#/PointingToDeclaration/": {
@@ -981,7 +969,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -1008,7 +995,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/Throwable/#/PointingToDeclaration/": {
@@ -1406,7 +1392,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -1433,7 +1418,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared///PointingToDeclaration/": {
@@ -1505,13 +1489,29 @@
           "kind": "inheritedMember",
           "originalId": "kotlin/Throwable/cause/#/PointingToDeclaration/"
         },
+        "pkg/SomeClass/getLocalizedMessage/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/getLocalizedMessage/#/PointingToDeclaration/"
+        },
         "pkg/SomeClass/localizedMessage/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
           "originalId": "kotlin/Throwable/localizedMessage/#/PointingToDeclaration/"
         },
+        "pkg/SomeClass/getSuppressed/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/getSuppressed/#/PointingToDeclaration/"
+        },
         "pkg/SomeClass/suppressed/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
           "originalId": "kotlin/Throwable/suppressed/#/PointingToDeclaration/"
+        },
+        "pkg/SomeClass/getStackTrace/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/getStackTrace/#/PointingToDeclaration/"
+        },
+        "pkg/SomeClass/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/"
         },
         "pkg/SomeClass/stackTrace/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
@@ -1606,7 +1606,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -1633,7 +1632,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/IntermediateOnly///PointingToDeclaration/": {
@@ -1992,7 +1990,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -2019,7 +2016,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/cause/#/PointingToDeclaration/": {
@@ -2029,7 +2025,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -2056,6 +2051,40 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Throwable/getLocalizedMessage/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getLocalizedMessage",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
           "throws": [],
           "annotations": []
         },
@@ -2066,11 +2095,13 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/getLocalizedMessage/#/PointingToDeclaration/"
+          },
           "setter": null,
           "mappedTo": null,
           "type": {
@@ -2093,6 +2124,56 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Throwable/getSuppressed/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getSuppressed",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Array",
+                "typeArguments": [
+                  {
+                    "kind": "invariant",
+                    "type": {
+                      "kind": "classLike",
+                      "qualifiers": [
+                        {
+                          "name": "Throwable",
+                          "typeArguments": []
+                        }
+                      ],
+                      "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                      "isMarkedNullable": false,
+                      "annotations": []
+                    }
+                  }
+                ]
+              }
+            ],
+            "classLikeId": "kotlin/Array///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
           "throws": [],
           "annotations": []
         },
@@ -2103,11 +2184,13 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/getSuppressed/#/PointingToDeclaration/"
+          },
           "setter": null,
           "mappedTo": null,
           "type": {
@@ -2146,6 +2229,129 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Throwable/getStackTrace/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getStackTrace",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Array",
+                "typeArguments": [
+                  {
+                    "kind": "invariant",
+                    "type": {
+                      "kind": "classLike",
+                      "qualifiers": [
+                        {
+                          "name": "StackTraceElement",
+                          "typeArguments": []
+                        }
+                      ],
+                      "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                      "isMarkedNullable": false,
+                      "annotations": []
+                    }
+                  }
+                ]
+              }
+            ],
+            "classLikeId": "kotlin/Array///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Throwable/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "setStackTrace",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "stackTrace",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Array",
+                    "typeArguments": [
+                      {
+                        "kind": "invariant",
+                        "type": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin/Array///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
           "throws": [],
           "annotations": []
         },
@@ -2156,12 +2362,17 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
-          "setter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/getStackTrace/#/PointingToDeclaration/"
+          },
+          "setter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/"
+          },
           "mappedTo": null,
           "type": {
             "kind": "classLike",
@@ -2199,7 +2410,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/Throwable/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/": {
@@ -2755,7 +2965,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -2782,7 +2991,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared///PointingToDeclaration/": {
@@ -2854,13 +3062,29 @@
           "kind": "inheritedMember",
           "originalId": "kotlin/Throwable/cause/#/PointingToDeclaration/"
         },
+        "pkg/SomeClass/getLocalizedMessage/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/getLocalizedMessage/#/PointingToDeclaration/"
+        },
         "pkg/SomeClass/localizedMessage/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
           "originalId": "kotlin/Throwable/localizedMessage/#/PointingToDeclaration/"
         },
+        "pkg/SomeClass/getSuppressed/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/getSuppressed/#/PointingToDeclaration/"
+        },
         "pkg/SomeClass/suppressed/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
           "originalId": "kotlin/Throwable/suppressed/#/PointingToDeclaration/"
+        },
+        "pkg/SomeClass/getStackTrace/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/getStackTrace/#/PointingToDeclaration/"
+        },
+        "pkg/SomeClass/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Throwable/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/"
         },
         "pkg/SomeClass/stackTrace/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
@@ -2955,7 +3179,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -2982,7 +3205,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/IntermediateOnly///PointingToDeclaration/": {
@@ -3341,7 +3563,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -3368,7 +3589,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/cause/#/PointingToDeclaration/": {
@@ -3378,7 +3598,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -3405,6 +3624,40 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Throwable/getLocalizedMessage/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getLocalizedMessage",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
           "throws": [],
           "annotations": []
         },
@@ -3415,11 +3668,13 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/getLocalizedMessage/#/PointingToDeclaration/"
+          },
           "setter": null,
           "mappedTo": null,
           "type": {
@@ -3442,6 +3697,56 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Throwable/getSuppressed/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getSuppressed",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Array",
+                "typeArguments": [
+                  {
+                    "kind": "invariant",
+                    "type": {
+                      "kind": "classLike",
+                      "qualifiers": [
+                        {
+                          "name": "Throwable",
+                          "typeArguments": []
+                        }
+                      ],
+                      "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                      "isMarkedNullable": false,
+                      "annotations": []
+                    }
+                  }
+                ]
+              }
+            ],
+            "classLikeId": "kotlin/Array///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
           "throws": [],
           "annotations": []
         },
@@ -3452,11 +3757,13 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/getSuppressed/#/PointingToDeclaration/"
+          },
           "setter": null,
           "mappedTo": null,
           "type": {
@@ -3495,6 +3802,129 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Throwable/getStackTrace/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getStackTrace",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Array",
+                "typeArguments": [
+                  {
+                    "kind": "invariant",
+                    "type": {
+                      "kind": "classLike",
+                      "qualifiers": [
+                        {
+                          "name": "StackTraceElement",
+                          "typeArguments": []
+                        }
+                      ],
+                      "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                      "isMarkedNullable": false,
+                      "annotations": []
+                    }
+                  }
+                ]
+              }
+            ],
+            "classLikeId": "kotlin/Array///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Throwable/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "setStackTrace",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "stackTrace",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Array",
+                    "typeArguments": [
+                      {
+                        "kind": "invariant",
+                        "type": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin/Array///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
           "throws": [],
           "annotations": []
         },
@@ -3505,12 +3935,17 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
-          "setter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/getStackTrace/#/PointingToDeclaration/"
+          },
+          "setter": {
+            "kind": "synthetic",
+            "functionId": "pkg/SomeClass/setStackTrace/#java.lang.StackTraceElement[]/PointingToDeclaration/"
+          },
           "mappedTo": null,
           "type": {
             "kind": "classLike",
@@ -3548,7 +3983,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/Throwable/#kotlin.String#kotlin.Throwable#kotlin.Boolean#kotlin.Boolean/PointingToDeclaration/": {
@@ -4135,7 +4569,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -4162,7 +4595,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/Shared///PointingToDeclaration/": {
@@ -4535,7 +4967,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -4562,7 +4993,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/cause/#/PointingToDeclaration/": {
@@ -4572,7 +5002,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -4599,7 +5028,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/stackTrace/#/PointingToDeclaration/": {
@@ -4609,7 +5037,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -4636,7 +5063,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/stackTraceStrings/#/PointingToDeclaration/": {
@@ -4646,7 +5072,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -4689,7 +5114,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/suppressedExceptionsList/#/PointingToDeclaration/": {
@@ -4699,7 +5123,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -4742,7 +5165,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable/Throwable/#kotlin.String?#kotlin.Throwable?/PointingToDeclaration/": {
@@ -5425,7 +5847,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -5452,7 +5873,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable.ExceptionTraceBuilder/target/#/PointingToDeclaration/": {
@@ -5462,7 +5882,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -5489,7 +5908,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable.ExceptionTraceBuilder/printOut/#/PointingToDeclaration/": {
@@ -5499,7 +5917,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -5526,7 +5943,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable.ExceptionTraceBuilder/visited/#/PointingToDeclaration/": {
@@ -5536,7 +5952,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -5579,7 +5994,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Throwable.ExceptionTraceBuilder///PointingToDeclaration/": {

@@ -25,9 +25,6 @@ fun toString(): String [sample/Base/toString/#/PointingToDeclaration/].overriden
 fun plain(): Unit [sample/Base/plain/#/PointingToDeclaration/].overridens:
 []
 
-fun setText(value: String): Unit [sample/Base/setText/#kotlin.String/PointingToDeclaration/].overridens:
-[]
-
 var text: String [sample/Base/text/#/PointingToDeclaration/].overridens:
 [
   "sample/First/text/#/PointingToDeclaration/",
@@ -38,9 +35,6 @@ fun transform(value: String): String [sample/Child/transform/#kotlin.String/Poin
 [
   "sample/Base/transform/#kotlin.String/PointingToDeclaration/"
 ]
-
-fun setText(value: String): Unit [sample/Child/setText/#kotlin.String/PointingToDeclaration/].overridens:
-[]
 
 var text: String [sample/Child/text/#/PointingToDeclaration/].overridens:
 [

@@ -61,6 +61,9 @@
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdConstructor"
                 },
                 {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdEnumEntry"
+                },
+                {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdFunction"
                 },
                 {
@@ -1332,6 +1335,51 @@
             ],
             "additionalProperties": false
         },
+        "org.jetbrains.kotlin.documentation.KdEnumEntry": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "enumEntry"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "since": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "deprecated": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDeprecated"
+                        }
+                    ]
+                },
+                "annotations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotation"
+                    }
+                },
+                "documentation": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentation"
+                }
+            },
+            "required": [
+                "kind",
+                "name",
+                "since",
+                "deprecated",
+                "annotations"
+            ],
+            "additionalProperties": false
+        },
         "org.jetbrains.kotlin.documentation.KdFunction": {
             "type": "object",
             "properties": {
@@ -1628,9 +1676,6 @@
                 "isExternal": {
                     "type": "boolean"
                 },
-                "isSuspend": {
-                    "type": "boolean"
-                },
                 "isMutable": {
                     "type": "boolean"
                 },
@@ -1648,15 +1693,23 @@
                     ]
                 },
                 "getter": {
-                    "type": [
-                        "string",
-                        "null"
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdPropertyAccessor"
+                        }
                     ]
                 },
                 "setter": {
-                    "type": [
-                        "string",
-                        "null"
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdPropertyAccessor"
+                        }
                     ]
                 },
                 "mappedTo": {
@@ -1718,12 +1771,6 @@
                         }
                     ]
                 },
-                "throws": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdThrows"
-                    }
-                },
                 "annotations": {
                     "type": "array",
                     "items": {
@@ -1741,7 +1788,6 @@
                 "isInline",
                 "isCompanion",
                 "isExternal",
-                "isSuspend",
                 "isMutable",
                 "isFromPrimaryConstructor",
                 "constExpression",
@@ -1757,8 +1803,84 @@
                 "modality",
                 "since",
                 "deprecated",
+                "annotations"
+            ],
+            "additionalProperties": false
+        },
+        "org.jetbrains.kotlin.documentation.KdPropertyAccessor": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdPropertyAccessor.Custom"
+                },
+                {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdPropertyAccessor.Synthetic"
+                }
+            ]
+        },
+        "org.jetbrains.kotlin.documentation.KdPropertyAccessor.Custom": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "custom"
+                },
+                "isInline": {
+                    "type": "boolean"
+                },
+                "isExternal": {
+                    "type": "boolean"
+                },
+                "visibility": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdVisibility"
+                },
+                "deprecated": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDeprecated"
+                        }
+                    ]
+                },
+                "throws": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdThrows"
+                    }
+                },
+                "annotations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdAnnotation"
+                    }
+                }
+            },
+            "required": [
+                "kind",
+                "isInline",
+                "isExternal",
+                "visibility",
+                "deprecated",
                 "throws",
                 "annotations"
+            ],
+            "additionalProperties": false
+        },
+        "org.jetbrains.kotlin.documentation.KdPropertyAccessor.Synthetic": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "synthetic"
+                },
+                "functionId": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "kind",
+                "functionId"
             ],
             "additionalProperties": false
         },

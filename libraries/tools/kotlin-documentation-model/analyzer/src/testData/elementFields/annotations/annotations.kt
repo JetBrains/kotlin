@@ -60,6 +60,11 @@ context(@Label("function context") label: String, plain: Int)
 fun annotatedContext() {}
 context(@Label("property context") label: String)
 val annotatedPropertyContext: Int get() = 0
+enum class AnnotatedEnum {
+    @Label("entry")
+    ANNOTATED,
+    PLAIN,
+}
 fun plain() {}
 
 // FILE: sample/AnnotatedJava.java
@@ -70,4 +75,9 @@ public class AnnotatedJava {
     public void annotated() {}
     public void annotatedParameters(@Deprecated String first, int second) {}
     public void plain() {}
+
+    private String title;
+    @Deprecated
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
 }

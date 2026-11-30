@@ -289,7 +289,7 @@ val property: String [sample/Annotated/property/#/PointingToDeclaration/].annota
   }
 ]
 
-fun getAccessors(): String [sample/Annotated/getAccessors/#/PointingToDeclaration/].annotations:
+var accessors: String [sample/Annotated/accessors/#/PointingToDeclaration/].getter.annotations:
 [
   {
     "classLikeId": "sample/Label///PointingToDeclaration/",
@@ -307,10 +307,7 @@ fun getAccessors(): String [sample/Annotated/getAccessors/#/PointingToDeclaratio
     }
   }
 ]
-
-fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
-[]
-fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.String/PointingToDeclaration/].annotations:
+var accessors: String [sample/Annotated/accessors/#/PointingToDeclaration/].setter.annotations:
 [
   {
     "classLikeId": "sample/Label///PointingToDeclaration/",
@@ -328,7 +325,6 @@ fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.Str
     }
   }
 ]
-
 var accessors: String [sample/Annotated/accessors/#/PointingToDeclaration/].annotations:
 []
 
@@ -403,6 +399,45 @@ class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclar
 class AnnotatedTypeParameters [sample/AnnotatedTypeParameters///PointingToDeclaration/].annotations:
 []
 
+enum entry ANNOTATED [sample/AnnotatedEnum.ANNOTATED///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].annotations:
+[
+  {
+    "classLikeId": "sample/Label///PointingToDeclaration/",
+    "arguments": {
+      "text": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "entry"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+
+enum entry PLAIN [sample/AnnotatedEnum.PLAIN///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].annotations:
+[]
+
+constructor() [sample/AnnotatedEnum/AnnotatedEnum/#/PointingToDeclaration/].annotations:
+[]
+
+fun values(): Array<AnnotatedEnum> [sample/AnnotatedEnum/values/#/companion/PointingToDeclaration/].annotations:
+[]
+
+fun valueOf(value: String): AnnotatedEnum [sample/AnnotatedEnum/valueOf/#kotlin.String/companion/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+fun valueOf(value: String): AnnotatedEnum [sample/AnnotatedEnum/valueOf/#kotlin.String/companion/PointingToDeclaration/].annotations:
+[]
+
+val entries: EnumEntries<AnnotatedEnum> [sample/AnnotatedEnum/entries/#/companion/PointingToDeclaration/].annotations:
+[]
+
+enum class AnnotatedEnum [sample/AnnotatedEnum///PointingToDeclaration/].annotations:
+[]
+
 constructor(value: String) [sample/PackageLabel/PackageLabel/#kotlin.String/PointingToDeclaration/].valueParameters[0].annotations:
 []
 constructor(value: String) [sample/PackageLabel/PackageLabel/#kotlin.String/PointingToDeclaration/].annotations:
@@ -471,6 +506,37 @@ fun annotatedParameters(first: String, second: Int): Unit [sample/AnnotatedJava/
 []
 
 fun plain(): Unit [sample/AnnotatedJava/plain/#/PointingToDeclaration/].annotations:
+[]
+
+fun getTitle(): String [sample/AnnotatedJava/getTitle/#/PointingToDeclaration/].annotations:
+[
+  {
+    "classLikeId": "kotlin/Deprecated///PointingToDeclaration/",
+    "arguments": {
+      "message": {
+        "kind": "const",
+        "expression": {
+          "value": {
+            "kind": "string",
+            "value": "Deprecated in Java"
+          },
+          "expression": null
+        }
+      }
+    }
+  }
+]
+
+fun setTitle(title: String): Unit [sample/AnnotatedJava/setTitle/#java.lang.String/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+fun setTitle(title: String): Unit [sample/AnnotatedJava/setTitle/#java.lang.String/PointingToDeclaration/].annotations:
+[]
+
+var title: String [sample/AnnotatedJava/title/#/PointingToDeclaration/].getter.annotations:
+null
+var title: String [sample/AnnotatedJava/title/#/PointingToDeclaration/].setter.annotations:
+null
+var title: String [sample/AnnotatedJava/title/#/PointingToDeclaration/].annotations:
 []
 
 class AnnotatedJava [sample/AnnotatedJava///PointingToDeclaration/].annotations:
@@ -568,5 +634,78 @@ package <root> [package:////PointingToDeclaration/].annotations:
 ]
 
 module annotations [////PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: val name: String [kotlin/Enum/name/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: val ordinal: Int [kotlin/Enum/ordinal/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: constructor(name: String, ordinal: Int) [kotlin/Enum/Enum/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+embeddedElements: constructor(name: String, ordinal: Int) [kotlin/Enum/Enum/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].annotations:
+[]
+embeddedElements: constructor(name: String, ordinal: Int) [kotlin/Enum/Enum/#kotlin.String#kotlin.Int/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun compareTo(other: E): Int [kotlin/Enum/compareTo/#TypeParam(bounds=[kotlin.Enum[^]])/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+embeddedElements: fun compareTo(other: E): Int [kotlin/Enum/compareTo/#TypeParam(bounds=[kotlin.Enum[^]])/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun clone(): Any [kotlin/Enum/clone/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun equals(other: Any?): Boolean [kotlin/Enum/equals/#kotlin.Any?/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+embeddedElements: fun equals(other: Any?): Boolean [kotlin/Enum/equals/#kotlin.Any?/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun hashCode(): Int [kotlin/Enum/hashCode/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun toString(): String [kotlin/Enum/toString/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun getDeclaringClass(): Class<E> [kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun describeConstable(): Optional<EnumDesc<E>> [kotlin/Enum/describeConstable/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun finalize(): Unit [kotlin/Enum/finalize/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun toString(): String [kotlin/Any/toString/#/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: object Companion [kotlin/Enum.Companion///PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: class Enum [kotlin/Enum///PointingToDeclaration/].typeParameters[0].annotations:
+[]
+embeddedElements: class Enum [kotlin/Enum///PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: fun compareTo(other: T): Int [kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].valueParameters[0].annotations:
+[]
+embeddedElements: fun compareTo(other: T): Int [kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: interface Comparable [kotlin/Comparable///PointingToDeclaration/].typeParameters[0].annotations:
+[]
+embeddedElements: interface Comparable [kotlin/Comparable///PointingToDeclaration/].annotations:
+[]
+
+embeddedElements: interface Serializable [java.io/Serializable///PointingToDeclaration/].annotations:
 []
 
