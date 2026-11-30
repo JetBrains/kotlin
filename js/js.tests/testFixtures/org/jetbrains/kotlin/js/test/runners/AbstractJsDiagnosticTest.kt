@@ -1,0 +1,75 @@
+/*
+ * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.js.test.runners
+
+import org.jetbrains.kotlin.test.FirParser
+import org.jetbrains.kotlin.test.TargetBackend
+import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
+import org.jetbrains.kotlin.test.backend.handlers.KlibBackendDiagnosticsHandler
+import org.jetbrains.kotlin.test.backend.handlers.NoFirCompilationErrorsHandler
+import org.jetbrains.kotlin.test.backend.ir.IrDiagnosticsHandler
+import org.jetbrains.kotlin.test.builders.*
+import org.jetbrains.kotlin.test.configuration.DEFAULT_UNUSED_DIAGNOSTICS
+import org.jetbrains.kotlin.test.configuration.setupHandlersForDiagnosticTest
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
+import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
+import org.jetbrains.kotlin.test.directives.TestPhaseDirectives
+import org.jetbrains.kotlin.test.directives.configureFirParser
+import org.jetbrains.kotlin.test.frontend.fir.FirFailingTestSuppressor
+import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerTest
+import org.jetbrains.kotlin.test.services.PhasedPipelineChecker
+import org.jetbrains.kotlin.test.services.TestPhase
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInCommonBackend
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInFrontend
+
+@MustRunOnChangesInFrontend
+@MustRunOnChangesInCommonBackend
+abstract class AbstractJsDiagnosticTestBase(val parser: FirParser) : AbstractKotlinCompilerTest() {
+    override fun configure(builder: TestConfigurationBuilder) = with(builder) {
+        globalDefaults {
+            targetBackend = TargetBackend.JS_IR
+        }
+        defaultDirectives {
+            +ConfigurationDirectives.WITH_STDLIB
+            DIAGNOSTICS with DEFAULT_UNUSED_DIAGNOSTICS.map { "-$it" }
+        }
+
+        commonConfigurationForJsTest()
+        configureFirParser(parser)
+
+        configureFirHandlersStep {
+            setupHandlersForDiagnosticTest()
+            useHandlers(::NoFirCompilationErrorsHandler)
+        }
+        configureIrHandlersStep {
+            useHandlers(::IrDiagnosticsHandler)
+        }
+        configureLoweredIrHandlersStep {
+            useHandlers(::IrDiagnosticsHandler)
+        }
+
+        useFailureSuppressors(
+            ::PhasedPipelineChecker,
+            ::BlackBoxCodegenSuppressor,
+            ::FirFailingTestSuppressor,
+        )
+        enableMetaInfoHandler()
+    }
+}
+
+abstract class AbstractJsDiagnosticWithBackendTestBase(parser: FirParser) : AbstractJsDiagnosticTestBase(parser) {
+    override fun configure(builder: TestConfigurationBuilder) = with(builder) {
+        super.configure(builder)
+        klibArtifactsHandlersStep {
+            useHandlers(::KlibBackendDiagnosticsHandler)
+        }
+        defaultDirectives {
+            TestPhaseDirectives.LATEST_PHASE_IN_PIPELINE with TestPhase.CODEGEN
+        }
+    }
+}
+
+abstract class AbstractLightTreeJsDiagnosticWithBackendTest : AbstractJsDiagnosticWithBackendTestBase(FirParser.LightTree)

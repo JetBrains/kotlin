@@ -1,0 +1,11 @@
+// RUN_PIPELINE_TILL: CODEGEN
+fun Any?.foo() {}
+
+fun test(a: Any?) {
+    if (a != null) {
+        a.foo()
+    }
+}
+
+/* GENERATED_FIR_TAGS: equalityExpression, funWithExtensionReceiver, functionDeclaration, ifExpression, nullableType,
+smartcast */

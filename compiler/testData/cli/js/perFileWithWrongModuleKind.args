@@ -1,0 +1,10 @@
+$TESTDATA_DIR$/simple2js.kt
+-ir-output-dir
+$TEMP_DIR$
+-ir-output-name
+out
+-target
+es2015
+-module-kind
+commonjs
+-Xir-per-file

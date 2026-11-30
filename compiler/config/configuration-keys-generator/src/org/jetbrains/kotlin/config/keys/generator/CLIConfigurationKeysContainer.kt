@@ -1,0 +1,43 @@
+/*
+ * Copyright 2010-2024 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.config.keys.generator
+
+import org.jetbrains.kotlin.cli.common.config.ContentRoot
+import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.cli.common.modules.ModuleChunk
+import org.jetbrains.kotlin.config.MessageCollectorAccess
+import org.jetbrains.kotlin.config.keys.generator.model.KeysContainer
+import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
+import org.jetbrains.kotlin.utils.KotlinPaths
+import java.io.File
+
+@Suppress("unused")
+object CLIConfigurationKeysContainer : KeysContainer("org.jetbrains.kotlin.cli.common", "CLIConfigurationKeys") {
+    val CONTENT_ROOTS by key<List<ContentRoot>>("Roots, including dependencies and own sources.")
+
+    val DIAGNOSTICS_COLLECTOR by key<BaseDiagnosticsCollector>(lazyDefaultValue = """error("diagnostic collector is not initialized")""")
+
+    val RENDER_DIAGNOSTIC_INTERNAL_NAME by key<Boolean>()
+    val TREAT_WARNINGS_AS_ERRORS by key<Boolean>()
+
+    val ALLOW_KOTLIN_PACKAGE by key<Boolean>()
+
+    val METADATA_DESTINATION_DIRECTORY by key<File>("See K2MetadataCompilerArguments.")
+
+    val PATH_TO_KOTLIN_COMPILER_JAR by key<File>("Path to the Kotlin compiler jar in the Kotlin plugin. Used in FIR IDE uast tests.")
+
+    val PRINT_VERSION by key<Boolean>()
+    val SCRIPT_MODE by key<Boolean>()
+    val KOTLIN_PATHS by key<KotlinPaths>()
+
+    val ALLOW_NO_SOURCE_FILES by key<Boolean>()
+    val MODULE_CHUNK by key<ModuleChunk>()
+    val BUILD_FILE by key<File>()
+    val FREE_ARGS_FOR_SCRIPT by key<List<String>>()
+    val DEFAULT_EXTENSION_FOR_SCRIPTS by key<String>(throwOnNull = false)
+
+    val TEST_ENVIRONMENT by key<Boolean>("Indicates that the compiler invocation happens in tests")
+}

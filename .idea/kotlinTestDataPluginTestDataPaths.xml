@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="TestDataPluginSettings">
+    <option name="ignoredLanguagesForInjection">
+      <array>
+        <option value="Kotlin" />
+      </array>
+    </option>
+    <option name="relatedFilesSearchPaths">
+      <map>
+        <entry key="$PROJECT_DIR$/compiler/testData/codegen/box">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{box,boxWithInlineAnonymousFunctions,es6Box,es6BoxWithInlineAnonymousFunctions,swcBox}/$TEST_DATA_FILE$_v5.js" />
+              <option value="$PROJECT_DIR$/js/js.translator/testData/out/codegen/wasmBox/$TEST_DATA_FILE$.wat" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/compiler/testData/codegen/boxInline">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{boxInline,boxInlineWithInlineAnonymousFunctions,es6BoxInline,es6BoxInlineWithInlineAnonymousFunctions,swcBoxInline}/$TEST_DATA_FILE$_v5.js" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/compiler/testData/codegen/boxWasmJsInterop">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{boxWasmJsInteropJs,boxWasmJsInteropEs6}/$TEST_DATA_FILE$_v5.js" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/compiler/testData/debug/localVariables">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/debug/localVariables/$TEST_DATA_FILE$_v5.js" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/compiler/testData/debug/stepping">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-per-module,out-per-file,out-per-class}/debug/{stepping,steppingEs6,steppingWithInlinedFunInKlib,steppingSplit,steppingSplitWithInlinedFunInKlib,steppingWithInlineAnonymousFunctions}/$TEST_DATA_FILE$_v5.js" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/js/js.translator/testData/box">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/{box,psiBox,lightTreeBox,boxWithInlineAnonymousFunctions,es6Box,es6BoxWithInlineAnonymousFunctions,swcBox}/$TEST_DATA_FILE$_v5.js" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/js/js.translator/testData/lineNumbers">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/{lineNumbers,lineNumbersInlined}/$TEST_DATA_FILE${-lib,}_v5-lines.js" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/js/js.translator/testData/sourcemap">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/out/sourcemap/$TEST_DATA_FILE$_v5.js{.map,}" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/js/js.translator/testData/typescript-export/js">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/typescript-export/{es5,es5-whole-file,es5-withInlinedFunInKlib,es6,es6-whole-file}/$TEST_DATA_FILE$-JS_TESTS{.d.ts,_v5.js}" />
+              <option value="$PROJECT_DIR$/js/js.tests/build/node/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/typescript-export/{es5,es5-whole-file,es5-withInlinedFunInKlib,es6,es6-whole-file}/$TEST_DATA_FILE$__main.{js,mjs}" />
+              <option value="$PROJECT_DIR$/js/js.translator/testData/typescript-export/js/$TEST_DATA_FILE$__main.{ts,mts}" />
+              <option value="$PROJECT_DIR$/js/js.translator/testData/typescript-export/js/$TEST_DATA_FILE$-lib_v5{.aa,}.d.{ts,mts}" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/js/js.translator/testData/typescript-export/wasm">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/js/js.translator/testData/typescript-export/wasm/$TEST_DATA_FILE$__main.{ts,mts}" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/plugins/js-plain-objects/compiler-plugin/testData/box">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/plugins/js-plain-objects/compiler-plugin/build/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/serializationBoxIr/plugins/js-plain-objects/compiler-plugin/testData/box/$TEST_DATA_FILE$_v5.js{.map,}" />
+            </array>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/plugins/kotlinx-serialization/testData/boxIr">
+          <value>
+            <array>
+              <option value="$PROJECT_DIR$/plugins/kotlinx-serialization/build/{out,out-min,out-per-module,out-per-module-min,out-per-file,out-per-file-min,out-per-class,out-per-class-min}/codegen/{serializationBoxFirWithInlinedFunInKlib,serializationBoxFir}/$TEST_DATA_FILE$_v5.js" />
+            </array>
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="testDataDirectories">
+      <array>
+        <option value="$PROJECT_DIR$/compiler/testData/klib/partial-linkage" />
+        <option value="$PROJECT_DIR$/jps/jps-plugin/testData" />
+        <option value="$PROJECT_DIR$/js/js.translator/testData/incremental" />
+        <option value="$PROJECT_DIR$/native/native.tests/testData/klib/header-klibs" />
+        <option value="$PROJECT_DIR$/native/swift/swift-export-standalone-integration-tests/coroutines/testData" />
+        <option value="$PROJECT_DIR$/native/swift/swift-export-standalone-integration-tests/simple/testData" />
+        <option value="$PROJECT_DIR$/plugins/atomicfu/atomicfu-compiler/testData/projects" />
+        <option value="$PROJECT_DIR$/plugins/jvm-abi-gen/testData" />
+      </array>
+    </option>
+    <option name="testDataFiles">
+      <array>
+        <option value="$PROJECT_DIR$/analysis/analysis-api-fir/testData" />
+        <option value="$PROJECT_DIR$/analysis/analysis-api-standalone/testData" />
+        <option value="$PROJECT_DIR$/analysis/analysis-api/testData" />
+        <option value="$PROJECT_DIR$/analysis/low-level-api-fir/testData" />
+        <option value="$PROJECT_DIR$/analysis/stubs/testData" />
+        <option value="$PROJECT_DIR$/analysis/symbol-light-classes/testData" />
+        <option value="$PROJECT_DIR$/compiler/fir/analysis-tests/testData" />
+        <option value="$PROJECT_DIR$/compiler/fir/raw-fir/testData" />
+        <option value="$PROJECT_DIR$/compiler/psi/psi-impl/testData" />
+        <option value="$PROJECT_DIR$/compiler/testData" />
+        <option value="$PROJECT_DIR$/compiler/tests-spec/testData" />
+        <option value="$PROJECT_DIR$/js/js.translator/testData" />
+        <option value="$PROJECT_DIR$/libraries/tools/kotlin-documentation-model/analyzer/src/testData" />
+        <option value="$PROJECT_DIR$/libraries/tools/kotlinp/jvm/testData" />
+        <option value="$PROJECT_DIR$/native/native.tests/cli-tests/testData" />
+        <option value="$PROJECT_DIR$/native/native.tests/testData" />
+        <option value="$PROJECT_DIR$/plugins/allopen/testData" />
+        <option value="$PROJECT_DIR$/plugins/assign-plugin/testData" />
+        <option value="$PROJECT_DIR$/plugins/atomicfu/atomicfu-compiler/testData" />
+        <option value="$PROJECT_DIR$/plugins/compose/compiler-hosted/testData" />
+        <option value="$PROJECT_DIR$/plugins/js-plain-objects/compiler-plugin/testData" />
+        <option value="$PROJECT_DIR$/plugins/jvm-abi-gen/testData" />
+        <option value="$PROJECT_DIR$/plugins/kapt/kapt-base/testData" />
+        <option value="$PROJECT_DIR$/plugins/kapt/kapt-cli/testData" />
+        <option value="$PROJECT_DIR$/plugins/kapt/kapt-compiler/testData" />
+        <option value="$PROJECT_DIR$/plugins/kotlin-dataframe/testData" />
+        <option value="$PROJECT_DIR$/plugins/kotlinx-serialization/testData" />
+        <option value="$PROJECT_DIR$/plugins/lombok/testData" />
+        <option value="$PROJECT_DIR$/plugins/noarg/testData" />
+        <option value="$PROJECT_DIR$/plugins/parcelize/parcelize-compiler/testData" />
+        <option value="$PROJECT_DIR$/plugins/plugin-sandbox/testData" />
+        <option value="$PROJECT_DIR$/plugins/plugins-interactions-testing/testData" />
+        <option value="$PROJECT_DIR$/plugins/power-assert/power-assert-compiler/testData" />
+        <option value="$PROJECT_DIR$/plugins/sam-with-receiver/testData" />
+        <option value="$PROJECT_DIR$/plugins/scripting/scripting-tests/testData" />
+      </array>
+    </option>
+    <option name="testTags">
+      <map>
+        <entry key="Fir.*BlackBoxInlineCodegen.*">
+          <value>
+            <array>
+              <option value="JVM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Fir.*BoxCodegen.*">
+          <value>
+            <array>
+              <option value="JVM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Fir.*Diagnostic.*TestGenerated">
+          <value>
+            <array>
+              <option value="Diag" />
+            </array>
+          </value>
+        </entry>
+        <entry key="(?!Wasm).*JsIrText.*">
+          <value>
+            <array>
+              <option value="JS" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Fir.*JvmIrText.*">
+          <value>
+            <array>
+              <option value="JVM" />
+            </array>
+          </value>
+        </entry>
+        <entry key=".*NativeIrText.*">
+          <value>
+            <array>
+              <option value="Native" />
+            </array>
+          </value>
+        </entry>
+        <entry key=".*WasmIrText.*">
+          <value>
+            <array>
+              <option value="WASM" />
+            </array>
+          </value>
+        </entry>
+        <entry key=".*WasmJsIrText.*">
+          <value>
+            <array>
+              <option value="WASM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Js(?!ES6).*BoxCodegen(?!WithSeparateKmp).*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES5" />
+            </array>
+          </value>
+        </entry>
+        <entry key="JsStepping.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES5" />
+            </array>
+          </value>
+        </entry>
+        <entry key="JsES6.*BoxCodegen.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES6" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Js(?!ES6).*Codegen(?!WithSeparateKmp).*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES5" />
+            </array>
+          </value>
+        </entry>
+        <entry key="JsES6.*Codegen.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES6" />
+            </array>
+          </value>
+        </entry>
+        <entry key="JsES6Stepping.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="ES6" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Js.*WithInl.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="Klib" />
+            </array>
+          </value>
+        </entry>
+        <entry key="FirNative.*Codegen.*">
+          <value>
+            <array>
+              <option value="Native" />
+            </array>
+          </value>
+        </entry>
+        <entry key="FirNative.*WithInlined.*">
+          <value>
+            <array>
+              <option value="Native" />
+              <option value="Klib" />
+            </array>
+          </value>
+        </entry>
+        <entry key=".*Wasm.*.Codegen.*">
+          <value>
+            <array>
+              <option value="WASM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Js.*BlackBoxCodegenWithSeparateKmpCompilationTestGenerated">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="HMPP" />
+            </array>
+          </value>
+        </entry>
+        <entry key="JsIrDeserialization.*">
+          <value>
+            <array>
+              <option value="JS" />
+              <option value="Klib" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Jvm.*BlackBoxCodegenWithSeparateKmpCompilationTestGenerated">
+          <value>
+            <array>
+              <option value="JVM" />
+              <option value="HMPP" />
+            </array>
+          </value>
+        </entry>
+        <entry key="JvmAbiConsistency.*">
+          <value>
+            <array>
+              <option value="JVM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="LL.*Generated">
+          <value>
+            <array>
+              <option value="AA" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Native.*Codegen.*">
+          <value>
+            <array>
+              <option value="Native" />
+            </array>
+          </value>
+        </entry>
+        <entry key="NativeIrDeserialization.*">
+          <value>
+            <array>
+              <option value="Native" />
+              <option value="Klib" />
+            </array>
+          </value>
+        </entry>
+        <entry key="NativeUnboundIrSerialization.*">
+          <value>
+            <array>
+              <option value="Native" />
+              <option value="Klib" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Phased.*Jvm.*">
+          <value>
+            <array>
+              <option value="JVM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Repl.*BlackBoxCodegenTestGenerated">
+          <value>
+            <array>
+              <option value="Repl" />
+              <option value="JVM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Repl.*DiagnosticsTestGenerated">
+          <value>
+            <array>
+              <option value="Repl" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Script.*BlackBoxCodegenTestGenerated">
+          <value>
+            <array>
+              <option value="Script" />
+              <option value="JVM" />
+            </array>
+          </value>
+        </entry>
+        <entry key="Script.*DiagnosticsTestGenerated">
+          <value>
+            <array>
+              <option value="Script" />
+            </array>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

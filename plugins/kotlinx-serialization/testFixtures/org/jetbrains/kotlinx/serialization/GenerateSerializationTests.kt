@@ -1,0 +1,122 @@
+/*
+ * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlinx.serialization
+
+import org.jetbrains.kotlin.generators.dsl.TestGroup
+import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUnit5
+import org.jetbrains.kotlin.generators.model.annotation
+import org.jetbrains.kotlin.generators.tests.provider
+import org.jetbrains.kotlin.generators.tests.standalone
+import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeCodegenBoxTest
+import org.jetbrains.kotlin.konan.test.blackbox.support.group.UseExtTestCaseGroupProvider
+import org.jetbrains.kotlinx.serialization.matrix.cases.enumsTestMatrix
+import org.jetbrains.kotlinx.serialization.matrix.testMatrix
+import org.jetbrains.kotlinx.serialization.runners.*
+import org.junit.jupiter.api.Tag
+
+fun main(args: Array<String>) {
+    System.setProperty("java.awt.headless", "true")
+
+    generateTestGroupSuiteWithJUnit5(args) {
+        testGroup(
+            "plugins/kotlinx-serialization/tests-gen",
+            "plugins/kotlinx-serialization/testData"
+        ) {
+            // ------------------------------- diagnostics -------------------------------
+            testClass<AbstractSerializationFirLightTreeDiagnosticTest> {
+                model("diagnostics")
+                model("firMembers")
+            }
+
+            testClass<AbstractSerializationJsDiagnosticTest> {
+                model("diagnosticsJs")
+            }
+
+            // ------------------------------- asm instructions -------------------------------
+
+            testClass<AbstractSerializationFirLightTreeAsmLikeInstructionsListingTest> {
+                model("codegen")
+            }
+
+            // ------------------------------- box -------------------------------
+
+            testClass<AbstractSerializationFirLightTreeBlackBoxTest> {
+                model("boxIr")
+                model("firMembers")
+            }
+
+            testClass<AbstractSerializationJdk11FirLightTreeBoxTest> {
+                model("jdk11BoxIr")
+            }
+
+            testClass<AbstractSerializationValhallaBoxTest> {
+                model("boxValhalla")
+            }
+
+            testClass<AbstractSerializationWithoutRuntimeFirLightTreeBoxTest> {
+                model("boxWithoutRuntime")
+            }
+
+            testClass<AbstractSerializationJsBoxTest> {
+                model("boxIr")
+            }
+
+            // Serialization compiler plugin native tests.
+            testClass<AbstractNativeCodegenBoxTest>(
+                suiteTestClassName = "SerializationNativeTestGenerated",
+                annotations = listOf(standalone(), *serializationNative(), provider<UseExtTestCaseGroupProvider>())
+            ) {
+                model("boxIr")
+            }
+
+            // ------------------------------- code compile -------------------------------
+
+            testClass<AbstractCompilerFacilityTestForSerialization> {
+                model("compilerFacility")
+            }
+
+            testMatrix {
+                add("enums") { enumsTestMatrix() }
+            }
+        }
+
+        testGroup(testsRoot = "plugins/kotlinx-serialization/tests-gen", testDataRoot = "plugins/kotlinx-serialization/testData") {
+            run {
+                fun TestGroup.TestClass.diagnosticsModelInit() {
+                    model("diagnostics")
+                    model("firMembers")
+                }
+
+                testClass<AbstractLLSerializationDiagnosticsTest> {
+                    diagnosticsModelInit()
+                }
+
+                testClass<AbstractLLReversedSerializationDiagnosticsTest> {
+                    diagnosticsModelInit()
+                }
+            }
+
+            run {
+                fun TestGroup.TestClass.blackBoxModelInit() {
+                    model("boxIr")
+                    model("codegen")
+                }
+
+                testClass<AbstractLLSerializationBlackBoxTest> {
+                    blackBoxModelInit()
+                }
+
+                testClass<AbstractLLReversedSerializationBlackBoxTest> {
+                    blackBoxModelInit()
+                }
+            }
+        }
+    }
+}
+
+private fun serializationNative() = arrayOf(
+    annotation(Tag::class.java, "serialization-native"),
+)

@@ -1,0 +1,14 @@
+// RUN_PIPELINE_TILL: CODEGEN
+
+fun foo() {
+    var s: String?
+    s = "Test"
+    try {
+        s = "Other"
+    } catch (ex: Exception) {}
+    // Problem: here we do not see that 's' is always not-null
+    s.hashCode()
+}
+
+/* GENERATED_FIR_TAGS: assignment, functionDeclaration, localProperty, nullableType, propertyDeclaration, smartcast,
+stringLiteral, tryExpression */

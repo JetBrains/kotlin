@@ -1,0 +1,8 @@
+// RUN_PIPELINE_TILL: CODEGEN
+@Suppress("REDUNDANT_NULLABLE", "UNNECESSARY_NOT_NULL_ASSERTION")
+object C {
+    fun foo(): String?? = ""!! as String??
+}
+
+/* GENERATED_FIR_TAGS: asExpression, checkNotNullCall, functionDeclaration, nullableType, objectDeclaration,
+stringLiteral */

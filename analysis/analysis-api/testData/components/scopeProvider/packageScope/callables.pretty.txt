@@ -1,0 +1,37 @@
+val foo: kotlin.Int
+
+fun doFoo()
+
+internal val internalFoo: kotlin.Int
+
+internal fun internalDoFoo()
+
+private val privateFoo: kotlin.Int
+
+private fun privateDoFoo()
+
+val bar: kotlin.Int
+
+fun doBar()
+
+internal val internalBar: kotlin.Int
+
+internal fun internalDoBar()
+
+private val privateBar: kotlin.Int
+
+private fun privateDoBar()
+
+companion fun test.Bar.companionBar()
+
+companion val test.Bar.companionBar: kotlin.Int
+
+internal companion fun test.Bar.companionInternalBar()
+
+internal companion val test.Bar.companionInternalBar: kotlin.Int
+
+private companion fun test.Bar.companionPrivateBar()
+
+private companion val test.Bar.companionPrivateBar: kotlin.Int
+
+class Bar

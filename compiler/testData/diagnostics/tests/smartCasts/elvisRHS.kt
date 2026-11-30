@@ -1,0 +1,14 @@
+// RUN_PIPELINE_TILL: CODEGEN
+// DIAGNOSTICS: -UNUSED_VARIABLE
+
+// KT-5335
+
+fun foo(p1: String?, p2: String?) {
+    if (p2 != null) {
+        val v = p1 ?: p2
+        val size = v.length
+    }
+}
+
+/* GENERATED_FIR_TAGS: elvisExpression, equalityExpression, functionDeclaration, ifExpression, localProperty,
+nullableType, propertyDeclaration, smartcast */

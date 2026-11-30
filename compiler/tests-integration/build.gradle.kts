@@ -1,0 +1,128 @@
+import org.jetbrains.kotlin.testFederation.testFederation
+
+plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
+    kotlin("jvm")
+    id("java-test-fixtures")
+    id("test-coverage-convention")
+}
+
+val otherCompilerModules = CompilerModules.compilerModules.filter { it != path }
+
+val antLauncherJar = configurations.create("antLauncherJar")
+
+dependencies {
+    testFixturesApi(kotlinStdlib())
+
+    testFixturesApi(kotlinTest())
+    testCompileOnly(kotlinTest("junit5"))
+
+    testFixturesApi(platform(libs.junit.bom))
+    testFixturesApi(libs.junit.jupiter.api)
+    testFixturesApi(libs.junit.platform.launcher)
+
+    testRuntimeOnly(libs.junit.jupiter.engine)
+
+    testFixturesApi(testFixtures(project(":compiler:tests-common")))
+    testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
+    testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
+    testFixturesApi(testFixtures(project(":compiler:fir:raw-fir:psi2fir")))
+    testFixturesApi(testFixtures(project(":compiler:fir:raw-fir:light-tree2fir")))
+    testFixturesApi(testFixtures(project(":compiler:fir:raw-fir:mp-parsing2fir")))
+    testFixturesApi(testFixtures(project(":compiler:fir:analysis-tests")))
+    testFixturesApi(testFixtures(project(":generators:test-generator")))
+    testFixturesApi(project(":compiler:ir.tree")) // used for deepCopyWithSymbols call that is removed by proguard from the compiler TODO: make it more straightforward
+    testFixturesApi(project(":kotlin-scripting-compiler"))
+
+    otherCompilerModules.forEach {
+        testCompileOnly(project(it))
+    }
+
+    testImplementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
+    testImplementation(project(":kotlinx-metadata-klib"))
+    testFixturesCompileOnly(toolsJarApi())
+    testRuntimeOnly(toolsJar())
+
+    testImplementation(commonDependency("com.google.code.gson:gson"))
+
+    antLauncherJar(commonDependency("org.apache.ant", "ant"))
+    antLauncherJar(toolsJar())
+}
+
+optInToExperimentalCompilerApi()
+optInToK1Deprecation()
+
+sourceSets {
+    "main" { none() }
+    "test" {
+        projectDefault()
+        generatedTestDir()
+    }
+    "testFixtures" { projectDefault() }
+}
+
+projectTests {
+    testTask(
+        defineJDKEnvVariables = listOf(
+            JdkMajorVersion.JDK_1_8,
+            JdkMajorVersion.JDK_11_0,
+            JdkMajorVersion.JDK_17_0,
+            JdkMajorVersion.JDK_21_0
+        ),
+        maxHeapSize = testMaxHeapSizeLarge,
+    ) {
+        dependsOn(":dist")
+        dependsOn(":kotlin-stdlib:compileKotlinWasmJs")
+
+        workingDir = rootDir
+
+        useJUnitPlatform()
+
+        jvmArgumentProviders.add(
+            project.objects.newInstance(SystemPropertyClasspathProvider::class.java).apply {
+                property.set("kotlin.test.script.classpath")
+                classpath.from(testSourceSet.output.classesDirs)
+            }
+        )
+        addClasspathProperty(antLauncherJar, "kotlin.ant.classpath")
+        systemProperty("kotlin.ant.launcher.class", "org.apache.tools.ant.Main")
+
+        /*
+        This test is still using junit3 style tests, neither 'Category' nor 'Tag' mechanics are supported.
+        We just run all tests as smoke tests.
+        */
+        testFederation {
+            smokeTests { includeAll() }
+        }
+    }
+
+    testGenerator("org.jetbrains.kotlin.TestGeneratorForTestsIntegrationTestsKt")
+
+    testData(isolated, "testData")
+    testData(project(":compiler").isolated, "testData/cli")
+    testData(project(":compiler").isolated, "testData/codegen")
+    testData(project(":compiler").isolated, "testData/compileKotlinAgainstCustomBinaries")
+    testData(project(":compiler").isolated, "testData/ir/klibLayout/multiFiles.kt")
+    testData(project(":compiler").isolated, "testData/kotlinClassFinder/nestedClass.kt")
+
+    withJvmStdlibAndReflect()
+    withTestJar()
+    withThirdPartyAnnotations()
+    @OptIn(KotlinCompilerDistUsage::class)
+    withDist()
+    withThirdPartyJsr305()
+    withThirdPartyJava8Annotations()
+    withWasmRuntime()
+    withMockJdkRuntime()
+    withMockJDKModifiedRuntime()
+    withMockJdkAnnotationsJar()
+    withStdlibCommon()
+    withJsRuntime()
+    withLombokCompilerPluginJar()
+    withAllOpenCompilerPluginJar()
+    withNoArgCompilerPluginJar()
+    withMainKtsJar()
+    withScriptingPlugin()
+}
+

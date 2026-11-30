@@ -1,0 +1,188 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.buildtools.forward.tests.compilation.model
+
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.FORCE_RECOMPILATION
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.MODULE_BUILD_DIR
+import org.jetbrains.kotlin.buildtools.api.CompilationResult
+import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
+import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
+import org.jetbrains.kotlin.buildtools.api.SourcesChanges
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.Companion.IR_OUTPUT_NAME
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.Companion.LIBRARIES
+import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.Companion.NOPACK
+import org.jetbrains.kotlin.buildtools.api.js.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.js.JsHistoryBasedIncrementalCompilationConfiguration
+import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
+import org.jetbrains.kotlin.buildtools.api.js.jsKlibCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.js.jsLinkingOperation
+import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation.Companion.INCREMENTAL_COMPILATION
+import org.jetbrains.kotlin.buildtools.api.js.operations.JsLinkingOperation
+import org.jetbrains.kotlin.buildtools.api.js.operations.historyBasedIcConfiguration
+import java.nio.file.Path
+import kotlin.io.path.pathString
+import kotlin.io.path.walk
+
+class JsModule(
+    private val kotlinToolchain: KotlinToolchains,
+    val buildSession: KotlinToolchains.BuildSession,
+    override val project: JsProject,
+    moduleName: String,
+    moduleDirectory: Path,
+    dependencies: List<Dependency>,
+    defaultStrategyConfig: ExecutionPolicy,
+    moduleCompilationConfigAction: (JsKlibCompilationOperation.Builder) -> Unit = {},
+    private val stdlibKlibLocation: List<Path>,
+    private val registeredModules: Set<JsModule> = mutableSetOf(),
+) : AbstractModule<JsKlibCompilationOperation, JsKlibCompilationOperation.Builder, JsHistoryBasedIncrementalCompilationConfiguration.Builder>(
+    project,
+    moduleName,
+    moduleDirectory,
+    dependencies,
+    defaultStrategyConfig,
+    moduleCompilationConfigAction,
+), LinkableModule<JsLinkingOperation, JsLinkingOperation.Builder> {
+
+    var lastCompileProducedPackedKlib = false
+
+    /**
+     * The output name the last compilation actually used. It defines the file name of the produced klib, so the linking
+     * operation has to resolve the packed klib through it rather than through [moduleName], which a test may override.
+     */
+    var lastCompileIrOutputName: String = moduleName
+        private set
+
+    private val dependencyFiles: List<Path>
+        get() = dependencies.map { it.location }.plus(stdlibKlibLocation)
+    override val expectedOutputFileName: String
+        get() = "$moduleName.js"
+
+    /**
+     * The directory the linking operation writes the `.js` artifact into. It is intentionally separate from
+     * [outputDirectory] (which holds the input klib), mirroring the KGP, where the klib and the linked
+     * `.js` live in different directories. Keeping them separate also prevents the linking operation from deleting its
+     * own input klib (the JS output writer removes everything it did not write from its destination directory).
+     */
+    val linkOutputDirectory: Path
+        get() = buildDirectory.resolve("dist")
+
+    override fun link(
+        strategyConfig: ExecutionPolicy,
+        forceOutput: LogLevel?,
+        compilationConfigAction: (JsLinkingOperation.Builder) -> Unit,
+        compilationAction: (JsLinkingOperation) -> Unit,
+        assertions: context(ModuleContext) CompilationOutcome.() -> Unit,
+    ): CompilationResult {
+        val kotlinLogger = TestKotlinLogger()
+        val compilationOperation = kotlinToolchain.js.jsLinkingOperation(
+            // handle both cases of NOPACK set to true and false
+            if (lastCompileProducedPackedKlib) {
+                outputDirectory.resolve("$lastCompileIrOutputName.klib")
+            } else {
+                outputDirectory
+            },
+            // write the '.js' into a dedicated directory, separate from the input klib in outputDirectory
+            linkOutputDirectory,
+        ) {
+            // both are set before the caller's action, so that a test is able to override them
+            compilerArguments[IR_OUTPUT_NAME] = moduleName
+            compilerArguments[LIBRARIES] = dependencyFiles
+            compilationConfigAction(this)
+        }
+        val result = compilationOperation.let {
+            compilationAction(it)
+            buildSession.executeOperation(it, strategyConfig, kotlinLogger)
+        }
+
+        // the assertions resolve files against outputDirectory, so point them at the linking output directory
+        processOutcome(kotlinLogger, result, assertions, forceOutput, LinkOutputContext(this, linkOutputDirectory))
+        return result
+    }
+
+    override fun compileImpl(
+        strategyConfig: ExecutionPolicy,
+        compilationConfigAction: (JsKlibCompilationOperation.Builder) -> Unit,
+        compilationAction: (JsKlibCompilationOperation) -> Unit,
+        kotlinLogger: TestKotlinLogger,
+    ): CompilationResult {
+        val allowedExtensions = setOf("kt")
+
+        val compilationOperation = kotlinToolchain.js.jsKlibCompilationOperation(
+            sourcesDirectory.walk()
+                .filter { path -> path.pathString.run { allowedExtensions.any { endsWith(".$it") } } }
+                .toList(),
+            outputDirectory,
+        ) {
+            compilerArguments[NOPACK] = true
+            compilerArguments[IR_OUTPUT_NAME] = moduleName
+            moduleCompilationConfigAction(this)
+            compilationConfigAction(this)
+            compilerArguments[LIBRARIES] = dependencyFiles
+
+            lastCompileProducedPackedKlib = !compilerArguments[NOPACK]
+            lastCompileIrOutputName = compilerArguments[IR_OUTPUT_NAME] ?: moduleName
+        }
+
+        return compilationOperation.let {
+            compilationAction(it)
+            buildSession.executeOperation(it, strategyConfig, kotlinLogger)
+        }
+    }
+
+    override fun compileIncrementally(
+        sourcesChanges: SourcesChanges,
+        strategyConfig: ExecutionPolicy,
+        forceOutput: LogLevel?,
+        forceNonIncrementalCompilation: Boolean,
+        compilationConfigAction: (JsKlibCompilationOperation.Builder) -> Unit,
+        compilationAction: (JsKlibCompilationOperation) -> Unit,
+        icOptionsConfigAction: (JsHistoryBasedIncrementalCompilationConfiguration.Builder) -> Unit,
+        assertions: context(ModuleContext) CompilationOutcome.() -> Unit,
+    ): CompilationResult {
+        return compile(strategyConfig, forceOutput, { compilationOperation ->
+            val modulesInfo = registeredModules.map {
+                IncrementalModule(
+                    it.moduleName,
+                    it.outputDirectory,
+                    it.buildDirectory,
+                    it.icCachesDir,
+                )
+            }
+
+            val icConfig = compilationOperation.historyBasedIcConfiguration(
+                project.projectDirectory,
+                icCachesDir,
+                sourcesChanges,
+                modulesInfo
+            ) {
+                this[MODULE_BUILD_DIR] = buildDirectory
+                this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
+
+                icOptionsConfigAction(this)
+            }
+
+            compilationOperation[INCREMENTAL_COMPILATION] = icConfig
+            compilationConfigAction(compilationOperation)
+        }, compilationAction, assertions)
+    }
+
+    override fun prepareExecutionProcessBuilder(
+        mainClassFqn: String,
+    ): ProcessBuilder {
+        // JS modules produce .klib files and cannot be executed directly like JVM classes.
+        throw UnsupportedOperationException("Execution of compiled JS modules is not supported directly")
+    }
+}
+
+/**
+ * A [ModuleContext] view over [target] that only overrides [outputDirectory]. It is used to run the linking assertions
+ * against [JsModule.linkOutputDirectory] instead of the module's own [JsModule.outputDirectory].
+ */
+private class LinkOutputContext(
+    target: JsModule,
+    override val outputDirectory: Path,
+) : Module<JsKlibCompilationOperation, JsKlibCompilationOperation.Builder, JsHistoryBasedIncrementalCompilationConfiguration.Builder> by target

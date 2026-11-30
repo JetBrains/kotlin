@@ -1,0 +1,139 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.daemon.client
+
+import org.jetbrains.kotlin.daemon.common.*
+import org.jetbrains.kotlin.incremental.components.*
+import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCompilationComponents
+import org.jetbrains.kotlin.load.kotlin.incremental.components.JvmPackagePartProto
+import org.jetbrains.kotlin.modules.TargetId
+import org.jetbrains.kotlin.progress.CompilationCanceledStatus
+import org.jetbrains.kotlin.utils.isProcessCanceledException
+import java.io.File
+import java.rmi.server.UnicastRemoteObject
+
+open class CompilerCallbackServicesFacadeServer(
+    val incrementalCompilationComponents: IncrementalCompilationComponents? = null,
+    val lookupTracker: LookupTracker? = null,
+    val compilationCanceledStatus: CompilationCanceledStatus? = null,
+    val expectActualTracker: ExpectActualTracker? = null,
+    val inlineConstTracker: InlineConstTracker? = null,
+    val enumWhenTracker: EnumWhenTracker? = null,
+    val importTracker: ImportTracker? = null,
+    val icFileMappingTracker: ICFileMappingTracker? = null,
+    port: Int = SOCKET_ANY_FREE_PORT,
+) : @Suppress("DEPRECATION") CompilerCallbackServicesFacade,
+    UnicastRemoteObject(
+        port,
+        LoopbackNetworkInterface.clientLoopbackSocketFactory,
+        LoopbackNetworkInterface.serverLoopbackSocketFactory
+    ) {
+    override fun hasIncrementalCaches(): Boolean = incrementalCompilationComponents != null
+
+    override fun hasLookupTracker(): Boolean = lookupTracker != null
+
+    override fun hasCompilationCanceledStatus(): Boolean = compilationCanceledStatus != null
+
+    override fun hasExpectActualTracker(): Boolean = expectActualTracker != null
+
+    override fun hasInlineConstTracker(): Boolean = inlineConstTracker != null
+
+    override fun hasEnumWhenTracker(): Boolean = enumWhenTracker != null
+
+    override fun hasImportTracker(): Boolean = importTracker != null
+
+    override fun hasICFileMappingTracker(): Boolean = icFileMappingTracker != null
+
+    // TODO: consider replacing NPE with other reporting, although NPE here means most probably incorrect usage
+
+    override fun incrementalCache_getObsoletePackageParts(target: TargetId): Collection<String> =
+        incrementalCompilationComponents!!.getIncrementalCache(target).getObsoletePackageParts()
+
+    override fun incrementalCache_getObsoleteMultifileClassFacades(target: TargetId): Collection<String> =
+        incrementalCompilationComponents!!.getIncrementalCache(target).getObsoleteMultifileClasses()
+
+    override fun incrementalCache_getMultifileFacadeParts(target: TargetId, internalName: String): Collection<String>? =
+        incrementalCompilationComponents!!.getIncrementalCache(target).getStableMultifileFacadeParts(internalName)
+
+    override fun incrementalCache_getPackagePartData(target: TargetId, partInternalName: String): JvmPackagePartProto? =
+        incrementalCompilationComponents!!.getIncrementalCache(target).getPackagePartData(partInternalName)
+
+    override fun incrementalCache_getModuleMappingData(target: TargetId): ByteArray? =
+        incrementalCompilationComponents!!.getIncrementalCache(target).getModuleMappingData()
+
+    override fun incrementalCache_getCommonMetadata(target: TargetId, fragmentName: String): Map<File, ByteArray> =
+        incrementalCompilationComponents!!.getIncrementalCache(target).getCommonMetadata(fragmentName)
+
+    override fun incrementalCache_getClassFilePath(target: TargetId, internalClassName: String): String =
+        incrementalCompilationComponents!!.getIncrementalCache(target).getClassFilePath(internalClassName)
+
+    override fun incrementalCache_close(target: TargetId) {
+        incrementalCompilationComponents!!.getIncrementalCache(target).close()
+    }
+
+    override fun lookupTracker_requiresPosition() = lookupTracker!!.requiresPosition
+
+    override fun lookupTracker_record(lookups: Collection<LookupInfo>) {
+        val lookupTracker = lookupTracker!!
+
+        for (it in lookups) {
+            lookupTracker.record(it.filePath, it.position, it.scopeFqName, it.scopeKind, it.name)
+        }
+    }
+
+    private val lookupTracker_isDoNothing: Boolean = lookupTracker === LookupTracker.DO_NOTHING
+
+    override fun lookupTracker_isDoNothing(): Boolean = lookupTracker_isDoNothing
+
+    override fun compilationCanceledStatus_checkCanceled(): Void? {
+        try {
+            compilationCanceledStatus!!.checkCanceled()
+            return null
+        } catch (e: Exception) {
+            // avoid passing exceptions that may have different serialVersionUID on across rmi border
+            // removing dependency from openapi (this is obsolete part anyway, and will be removed soon)
+            if (e.isProcessCanceledException())
+                throw RmiFriendlyCompilationCanceledException()
+            else throw e
+        }
+    }
+
+    override fun expectActualTracker_report(expectedFilePath: String, actualFilePath: String) {
+        expectActualTracker!!.report(File(expectedFilePath), File(actualFilePath))
+    }
+
+    override fun expectActualTracker_reportExpectOfLenientStub(expectedFilePath: String) {
+        expectActualTracker!!.reportExpectOfLenientStub(File(expectedFilePath))
+    }
+
+    override fun inlineConstTracker_report(filePath: String, owner: String, name: String, constType: String) {
+        inlineConstTracker?.report(filePath, owner, name, constType) ?: throw NullPointerException("inlineConstTracker was not initialized")
+    }
+
+    override fun enumWhenTracker_report(whenUsageClassPath: String, enumClassFqName: String) {
+        enumWhenTracker?.report(whenUsageClassPath, enumClassFqName) ?: throw NullPointerException("enumWhenTracker was not initialized")
+    }
+
+    override fun importTracker_report(filePath: String, importedFqName: String) {
+        importTracker?.report(filePath, importedFqName) ?: throw NullPointerException("importTracker was not initialized")
+    }
+
+    override fun icFileMappingTracker_recordSourceFilesToOutputFileMapping(sourceFilePaths: Collection<String>, outputFilePath: String) {
+        icFileMappingTracker!!.recordSourceFilesToOutputFileMapping(sourceFilePaths.map(::File), File(outputFilePath))
+    }
+
+    override fun icFileMappingTracker_recordSourceReferencedByCompilerPlugin(sourceFilePath: String) {
+        icFileMappingTracker!!.recordSourceReferencedByCompilerPlugin(File(sourceFilePath))
+    }
+
+    override fun icFileMappingTracker_recordOutputFileGeneratedForPlugin(outputFilePath: String) {
+        icFileMappingTracker!!.recordOutputFileGeneratedForPlugin(File(outputFilePath))
+    }
+
+    override fun icFileMappingTracker_recordSourceFileGeneratedForPlugin(sourceFilePath: String) {
+        icFileMappingTracker!!.recordSourceFileGeneratedForPlugin(File(sourceFilePath))
+    }
+}

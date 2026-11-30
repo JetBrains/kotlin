@@ -1,0 +1,12 @@
+// RUN_PIPELINE_TILL: CODEGEN
+// http://youtrack.jetbrains.net/issue/KT-419
+
+class A(w: Int) {
+    var c = w
+
+    init {
+        c = 81
+    }
+}
+
+/* GENERATED_FIR_TAGS: assignment, classDeclaration, init, integerLiteral, primaryConstructor, propertyDeclaration */

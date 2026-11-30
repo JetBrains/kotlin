@@ -1,0 +1,24 @@
+enum class Planet(m: Double, r: Double) {
+  MERCURY {
+    override fun sayHello()
+  },
+  VENERA {
+    override fun sayHello()
+  },
+  EARTH {
+    override fun sayHello()
+  };
+
+  val m: Double
+
+  internal val r: Double
+
+  val g: Double
+
+  abstract fun sayHello()
+
+  companion object {
+    const val G: Double
+  }
+}
+

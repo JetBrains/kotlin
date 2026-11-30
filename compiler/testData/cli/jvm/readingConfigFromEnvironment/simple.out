@@ -1,0 +1,22 @@
+compiler/testData/cli/jvm/readingConfigFromEnvironment/simple.kt:2:15: error: [NONE_APPLICABLE] None of the following candidates is applicable for expression '1 + ""':
+
+fun plus(other: Int): Int:
+  Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Int'.
+
+fun plus(other: Byte): Int:
+  Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Byte'.
+
+fun plus(other: Short): Int:
+  Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Short'.
+
+fun plus(other: Long): Long:
+  Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Long'.
+
+fun plus(other: Float): Float:
+  Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Float'.
+
+fun plus(other: Double): Double:
+  Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Double'.
+    val x = 1 + ""
+              ^
+COMPILATION_ERROR

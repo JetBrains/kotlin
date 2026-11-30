@@ -1,0 +1,93 @@
+/*
+ * Copyright 2010-2019 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.codegen.state
+
+import org.jetbrains.kotlin.backend.jvm.extensions.ClassGeneratorAdapter
+import org.jetbrains.kotlin.backend.jvm.extensions.ClassGeneratorExtension
+import org.jetbrains.kotlin.backend.jvm.extensions.DelegatingClassBuilderAdapter
+import org.jetbrains.kotlin.codegen.*
+import org.jetbrains.kotlin.codegen.extensions.ClassFileFactoryFinalizerExtension
+import org.jetbrains.kotlin.codegen.inline.GlobalInlineContext
+import org.jetbrains.kotlin.codegen.inline.InlineCache
+import org.jetbrains.kotlin.codegen.optimization.OptimizationClassBuilderFactory
+import org.jetbrains.kotlin.codegen.optimization.boxing.InlineClassUnboxer
+import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.incrementalCompilationComponents
+import org.jetbrains.kotlin.config.moduleName
+import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
+import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
+import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
+import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCache
+import org.jetbrains.kotlin.modules.TargetId
+
+class GenerationState(
+    val virtualFileFinder: VirtualFileFinder,
+    configuration: CompilerConfiguration,
+    builderFactory: ClassBuilderFactory = ClassBuilderFactories.BINARIES,
+    val targetId: TargetId? = null,
+    val moduleName: String = configuration.moduleName ?: error("No module name specified"),
+    val jvmBackendClassResolver: JvmBackendClassResolver,
+    diagnosticReporter: DiagnosticReporter? = null,
+    compiledCodeProvider: CompiledCodeProvider = CompiledCodeProvider.Empty
+) {
+    var diagnosticReporter: DiagnosticReporter = diagnosticReporter ?: DiagnosticsCollectorImpl()
+        private set
+    var configuration: CompilerConfiguration = configuration
+        private set
+
+    val config = JvmBackendConfig(configuration)
+
+    val inlineCache: InlineCache = InlineCache(compiledCodeProvider)
+
+    val incrementalCacheForThisTarget: IncrementalCache? = configuration.incrementalCompilationComponents?.let { components ->
+        // hack for Gradle IC, Gradle does not use build.xml file, so there is no way to pass target id
+        val targetId = targetId ?: TargetId(moduleName, "java-production")
+        components.getIncrementalCache(targetId)
+    }
+
+    val classBuilderMode: ClassBuilderMode = builderFactory.classBuilderMode
+
+    val globalInlineContext: GlobalInlineContext = GlobalInlineContext()
+    val factory: ClassFileFactory = ClassFileFactory(
+        this,
+        BuilderFactoryForDuplicateClassNameDiagnostics(
+            if (classBuilderMode.generateBodies) OptimizationClassBuilderFactory(builderFactory, this) else builderFactory,
+            this
+        ).let {
+            configuration.getCompilerExtensions(ClassGeneratorExtension)
+                .fold(it) { classBuilderFactory: ClassBuilderFactory, extension ->
+                    object : DelegatingClassBuilderFactory(classBuilderFactory) {
+                        override fun newClassBuilder(origin: IrClass?): DelegatingClassBuilder {
+                            val classBuilder = classBuilderFactory.newClassBuilder(origin)
+                            return DelegatingClassBuilderAdapter(
+                                extension.generateClass(ClassGeneratorAdapter(classBuilder), origin),
+                                classBuilder
+                            )
+                        }
+                    }
+                }
+        },
+        configuration.getCompilerExtensions(ClassFileFactoryFinalizerExtension),
+    )
+
+    lateinit var inlineClassUnboxer: InlineClassUnboxer
+
+    lateinit var reportDuplicateClassNameError: (IrClass, String, IrClass) -> Unit
+
+    lateinit var isDeclarationGeneratedForCompilerPlugin: (IrDeclaration) -> Boolean
+
+    @AllowedOnlyInTestsAPI
+    fun replaceConfigurationAndDiagnosticReporter(newConfiguration: CompilerConfiguration, newDiagnosticReporter: DiagnosticReporter) {
+        configuration = newConfiguration
+        diagnosticReporter = newDiagnosticReporter
+    }
+}
+
+@RequiresOptIn(level = RequiresOptIn.Level.ERROR)
+annotation class AllowedOnlyInTestsAPI

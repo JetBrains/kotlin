@@ -1,0 +1,41 @@
+/otherOperators.kt:22:16: error: Unresolved reference 'plusAssign' on receiver of type 'StringProperty'.
+
+/otherOperators.kt:23:21: error: Unresolved reference 'plusAssign' on receiver of type 'StringProperty'.
+
+/otherOperators.kt:26:16: error: Unresolved reference 'compareTo' on receiver of type 'StringProperty'.
+
+/otherOperators.kt:27:21: error: Unresolved reference 'compareTo' on receiver of type 'StringProperty?'.
+
+/otherOperators.kt:30:16: error: Unresolved reference 'compareTo' on receiver of type 'StringProperty'.
+
+/otherOperators.kt:31:21: error: Unresolved reference 'compareTo' on receiver of type 'StringProperty?'.
+
+/otherOperators.kt:34:15: error: No 'set' operator method found for receiver 'task.input' of type 'StringProperty'.
+
+/otherOperators.kt:35:20: error: No 'set' operator method found for receiver of type 'StringProperty'.
+
+/otherOperators.kt:38:15: error: No 'set' operator method found for receiver 'task.input' of type 'StringProperty'.
+
+/otherOperators.kt:39:20: error: No 'set' operator method found for receiver of type 'StringProperty'.
+
+/otherOperators.kt:42:15: error: No 'set' operator method found for receiver 'task.input' of type 'StringProperty'.
+
+/otherOperators.kt:43:20: error: No 'set' operator method found for receiver of type 'StringProperty'.
+
+/otherOperators.kt:46:5: error: 'operator' modifier is required on 'fun get(): String' defined in 'StringProperty'.
+
+/otherOperators.kt:46:16: error: Too many arguments for 'fun get(): String'.
+
+/otherOperators.kt:46:19: error: Unresolved reference '+='.
+
+/otherOperators.kt:47:5: error: 'operator' modifier is required on 'fun get(): String' defined in 'StringProperty'.
+
+/otherOperators.kt:47:21: error: Too many arguments for 'fun get(): String'.
+
+/otherOperators.kt:47:24: error: Unresolved reference '+='.
+
+/otherOperators.kt:51:9: error: No 'set' operator method found for receiver 'task' of type 'Task'.
+
+/otherOperators.kt:54:10: error: Variable expected.
+
+/otherOperators.kt:55:15: error: Variable expected.

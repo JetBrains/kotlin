@@ -1,0 +1,3 @@
+/AtomicArrayExtensions.kt:12:28: error: Atomic array extension properties are prohibited.
+
+/AtomicArrayExtensions.kt:15:32: error: Atomic array extension properties are prohibited.

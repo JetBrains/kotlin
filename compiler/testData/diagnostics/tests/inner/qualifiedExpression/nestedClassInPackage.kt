@@ -1,0 +1,11 @@
+// RUN_PIPELINE_TILL: CODEGEN
+package A
+
+class B {
+    class C {
+    }
+}
+
+val a = A.B.C()
+
+/* GENERATED_FIR_TAGS: classDeclaration, nestedClass, propertyDeclaration */

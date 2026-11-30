@@ -1,0 +1,14 @@
+// RUN_PIPELINE_TILL: CODEGEN
+// FILE: Test.java
+
+class Test {
+    static void foo(Comparable x) {}
+}
+
+// FILE: main.kt
+
+fun main() {
+    Test.foo(1)
+}
+
+/* GENERATED_FIR_TAGS: functionDeclaration, integerLiteral, javaFunction */

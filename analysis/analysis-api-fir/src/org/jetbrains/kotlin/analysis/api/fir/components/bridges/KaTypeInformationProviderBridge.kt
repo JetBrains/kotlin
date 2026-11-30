@@ -1,0 +1,199 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+@file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+
+package org.jetbrains.kotlin.analysis.api.fir.components.bridges
+
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.components.KaBuiltinFunctionTypeFamilies
+import org.jetbrains.kotlin.analysis.api.components.KaFunctionTypeFamily
+import org.jetbrains.kotlin.analysis.api.components.KaTypeInformationProvider
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.components.KaFirSessionComponent
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
+import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.analysis.api.types.classId
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies as builtinFunctionTypeFamiliesEndpoint
+import org.jetbrains.kotlin.analysis.api.types.defaultInitializer as defaultInitializerEndpoint
+import org.jetbrains.kotlin.analysis.api.types.expandedSymbol as expandedSymbolEndpoint
+import org.jetbrains.kotlin.analysis.api.types.fullyExpandedType as fullyExpandedTypeEndpoint
+import org.jetbrains.kotlin.analysis.api.types.functionTypeFamily as functionTypeFamilyEndpoint
+import org.jetbrains.kotlin.analysis.api.types.hasFlexibleNullability as hasFlexibleNullabilityEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isArrayOrPrimitiveArray as isArrayOrPrimitiveArrayEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isDenotable as isDenotableEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isFunctionType as isFunctionTypeEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isFunctionalInterface as isFunctionalInterfaceEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isKFunctionType as isKFunctionTypeEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isKSuspendFunctionType as isKSuspendFunctionTypeEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isMarkedNullable as isMarkedNullableEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isNestedArray as isNestedArrayEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isNullable as isNullableEndpoint
+import org.jetbrains.kotlin.analysis.api.types.isSuspendFunctionType as isSuspendFunctionTypeEndpoint
+
+/**
+ * Routes the legacy [KaTypeInformationProvider] surface through the new public `context(session: KaSession)` type-information endpoints,
+ * which in turn reach the [org.jetbrains.kotlin.analysis.api.internals.KaInternalsTypeInformationProvider] proxy.
+ *
+ * The moved supporting types ([KaFunctionTypeFamily], [KaBuiltinFunctionTypeFamilies]) are subtype shims of the new
+ * `types`-package interfaces, so the endpoint results are narrowed back to the legacy surface with `as`.
+ */
+internal class KaTypeInformationProviderBridge(
+    override val analysisSessionProvider: () -> KaFirSession,
+) : KaFirSessionComponent(), KaTypeInformationProvider {
+    override val KaType.isDenotable: Boolean
+        get() = context(analysisSession) { isDenotableEndpoint }
+
+    override val KaType.isFunctionalInterface: Boolean
+        get() = context(analysisSession) { isFunctionalInterfaceEndpoint }
+
+    override val KaType.functionTypeFamily: KaFunctionTypeFamily?
+        get() = context(analysisSession) { functionTypeFamilyEndpoint as KaFunctionTypeFamily? }
+
+    @KaExperimentalApi
+    override val KaType.isFunctionType: Boolean
+        get() = context(analysisSession) { isFunctionTypeEndpoint }
+
+    @KaExperimentalApi
+    override val KaType.isKFunctionType: Boolean
+        get() = context(analysisSession) { isKFunctionTypeEndpoint }
+
+    @KaExperimentalApi
+    override val KaType.isSuspendFunctionType: Boolean
+        get() = context(analysisSession) { isSuspendFunctionTypeEndpoint }
+
+    @KaExperimentalApi
+    override val KaType.isKSuspendFunctionType: Boolean
+        get() = context(analysisSession) { isKSuspendFunctionTypeEndpoint }
+
+    override val KaType.isNullable: Boolean
+        get() = context(analysisSession) { isNullableEndpoint }
+
+    override val KaType.isMarkedNullable: Boolean
+        get() = context(analysisSession) { isMarkedNullableEndpoint }
+
+    override val KaType.hasFlexibleNullability: Boolean
+        get() = context(analysisSession) { hasFlexibleNullabilityEndpoint }
+
+    override val KaType.isUnitType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.UNIT
+        }
+
+    override val KaType.isIntType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.INT
+        }
+
+    override val KaType.isLongType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.LONG
+        }
+
+    override val KaType.isShortType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.SHORT
+        }
+
+    override val KaType.isByteType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.BYTE
+        }
+
+    override val KaType.isFloatType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.FLOAT
+        }
+
+    override val KaType.isDoubleType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.DOUBLE
+        }
+
+    override val KaType.isCharType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.CHAR
+        }
+
+    override val KaType.isBooleanType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.BOOLEAN
+        }
+
+    override val KaType.isStringType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.STRING
+        }
+
+    override val KaType.isCharSequenceType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.CHAR_SEQUENCE
+        }
+
+    override val KaType.isAnyType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.ANY
+        }
+
+    override val KaType.isNothingType: Boolean
+        get() = context(analysisSession) {
+            classId == KaStandardTypeClassIds.NOTHING
+        }
+
+    override val KaType.isUIntType: Boolean
+        get() = context(analysisSession) {
+            classId == StandardClassIds.UInt
+        }
+
+    override val KaType.isULongType: Boolean
+        get() = context(analysisSession) {
+            classId == StandardClassIds.ULong
+        }
+
+    override val KaType.isUShortType: Boolean
+        get() = context(analysisSession) {
+            classId == StandardClassIds.UShort
+        }
+
+    override val KaType.isUByteType: Boolean
+        get() = context(analysisSession) {
+            classId == StandardClassIds.UByte
+        }
+
+    override val KaType.expandedSymbol: KaClassSymbol?
+        get() = context(analysisSession) { expandedSymbolEndpoint }
+
+    override val KaType.fullyExpandedType: KaType
+        get() = context(analysisSession) { fullyExpandedTypeEndpoint }
+
+    override val KaType.isArrayOrPrimitiveArray: Boolean
+        get() = context(analysisSession) { isArrayOrPrimitiveArrayEndpoint }
+
+    override val KaType.isNestedArray: Boolean
+        get() = context(analysisSession) { isNestedArrayEndpoint }
+
+    @Deprecated(
+        "Use the 'classId' instead.",
+        replaceWith = ReplaceWith("this.classId == classId", "org.jetbrains.kotlin.analysis.api.types.classId")
+    )
+    override fun KaType.isClassType(classId: ClassId): Boolean = context(analysisSession) {
+        this.classId == classId
+    }
+
+    override val KaType.isPrimitive: Boolean
+        get() = context(analysisSession) {
+            classId in KaStandardTypeClassIds.PRIMITIVES
+        }
+
+    @KaExperimentalApi
+    override val KaType.defaultInitializer: String?
+        get() = context(analysisSession) { defaultInitializerEndpoint }
+
+    override val builtinFunctionTypeFamilies: KaBuiltinFunctionTypeFamilies
+        get() = context(analysisSession) { builtinFunctionTypeFamiliesEndpoint as KaBuiltinFunctionTypeFamilies }
+}

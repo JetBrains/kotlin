@@ -1,0 +1,1478 @@
+KtFile: 'lambdaReceiver.kt'
+  null
+
+KtPackageDirective(0,0): ''
+  null
+
+KtImportList(0,0): ''
+  null
+
+KtClass(0,166): '// ISSUE: KT-75315'
+  null
+
+KtDeclarationModifierList(92,96): 'open'
+  null
+
+KtClassBody(109,166): '{'
+  null
+
+KtProperty(115,141): 'val superProp: String = ""'
+  null
+
+KtTypeReference(130,136): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(130,136): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(130,136): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtStringTemplateExpression(139,141): '""'
+  null
+
+KtNamedFunction(146,164): 'fun superFunc() {}'
+  null
+
+KtParameterList(159,161): '()'
+  null
+
+KtBlockExpression(162,164): '{}'
+  null
+
+KtClass(168,778): 'open class MyClass {'
+  null
+
+KtDeclarationModifierList(168,172): 'open'
+  null
+
+KtClassBody(187,778): '{'
+  null
+
+KtObjectDeclaration(193,264): 'object InheritorObject: MyClass() {'
+  null
+
+KtSuperTypeList(217,226): 'MyClass()'
+  null
+
+KtSuperTypeCallEntry(217,226): 'MyClass()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): MyClass
+    ]
+
+KtConstructorCalleeExpression(217,224): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): MyClass
+    ]
+
+KtTypeReference(217,224): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(217,224): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(217,224): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtValueArgumentList(224,226): '()'
+  null
+
+KtClassBody(227,264): '{'
+  null
+
+KtProperty(237,258): 'val prop: String = ""'
+  null
+
+KtTypeReference(247,253): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(247,253): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(247,253): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtStringTemplateExpression(256,258): '""'
+  null
+
+KtClass(270,339): 'class InheritorClass: MyClass() {'
+  null
+
+KtSuperTypeList(292,301): 'MyClass()'
+  null
+
+KtSuperTypeCallEntry(292,301): 'MyClass()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): MyClass
+    ]
+
+KtConstructorCalleeExpression(292,299): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): MyClass
+    ]
+
+KtTypeReference(292,299): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(292,299): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(292,299): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtValueArgumentList(299,301): '()'
+  null
+
+KtClassBody(302,339): '{'
+  null
+
+KtProperty(312,333): 'val prop: String = ""'
+  null
+
+KtTypeReference(322,328): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(322,328): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(322,328): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtStringTemplateExpression(331,333): '""'
+  null
+
+KtObjectDeclaration(345,364): 'object NestedObject'
+  null
+
+KtObjectDeclaration(370,776): 'companion object: Super() {'
+  null
+
+KtDeclarationModifierList(370,379): 'companion'
+  null
+
+KtSuperTypeList(388,395): 'Super()'
+  null
+
+KtSuperTypeCallEntry(388,395): 'Super()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): Super
+    ]
+
+KtConstructorCalleeExpression(388,393): 'Super'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): Super
+    ]
+
+KtTypeReference(388,393): 'Super'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Super
+    ]
+
+KtUserType(388,393): 'Super'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Super
+    ]
+
+KtNameReferenceExpression(388,393): 'Super'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /Super
+    ]
+
+KtValueArgumentList(393,395): '()'
+  null
+
+KtClassBody(396,776): '{'
+  null
+
+KtProperty(406,439): 'val propMyClass: MyClass = TODO()'
+  null
+
+KtTypeReference(423,430): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(423,430): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(423,430): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtCallExpression(433,439): 'TODO()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/TODO(): kotlin.Nothing
+    ]
+
+KtNameReferenceExpression(433,437): 'TODO'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/TODO(): kotlin.Nothing
+    ]
+
+KtValueArgumentList(437,439): '()'
+  null
+
+KtProperty(448,505): 'val propInheritorClass: InheritorClass = InheritorClass()'
+  null
+
+KtTypeReference(472,486): 'InheritorClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorClass
+    ]
+
+KtUserType(472,486): 'InheritorClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorClass
+    ]
+
+KtNameReferenceExpression(472,486): 'InheritorClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorClass
+    ]
+
+KtCallExpression(489,505): 'InheritorClass()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      <constructor>(): MyClass.InheritorClass
+    ]
+
+KtNameReferenceExpression(489,503): 'InheritorClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorClass
+    ]
+
+KtValueArgumentList(503,505): '()'
+  null
+
+KtProperty(514,572): 'val propInheritorObject: InheritorObject = InheritorObject'
+  null
+
+KtTypeReference(539,554): 'InheritorObject'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorObject
+    ]
+
+KtUserType(539,554): 'InheritorObject'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorObject
+    ]
+
+KtNameReferenceExpression(539,554): 'InheritorObject'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorObject
+    ]
+
+KtNameReferenceExpression(557,572): 'InheritorObject'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorObject
+    ]
+
+KtProperty(582,603): 'val prop: String = ""'
+  null
+
+KtTypeReference(592,598): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(592,598): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(592,598): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtStringTemplateExpression(601,603): '""'
+  null
+
+KtProperty(613,645): 'const val constProp: String = ""'
+  null
+
+KtDeclarationModifierList(613,618): 'const'
+  null
+
+KtTypeReference(634,640): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(634,640): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(634,640): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtStringTemplateExpression(643,645): '""'
+  null
+
+KtProperty(655,688): 'val lazyProp: String by lazy {""}'
+  null
+
+KtTypeReference(669,675): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtUserType(669,675): 'String'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtNameReferenceExpression(669,675): 'String'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/String
+    ]
+
+KtPropertyDelegate(676,688): 'by lazy {""}'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/getValue(<extension receiver>: kotlin.Lazy<T>, thisRef: kotlin.Any?, property: kotlin.reflect.KProperty<*>): T
+    ]
+
+KtCallExpression(679,688): 'lazy {""}'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/lazy(initializer: () -> T): kotlin.Lazy<T>
+    ]
+
+KtNameReferenceExpression(679,683): 'lazy'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/lazy(initializer: () -> T): kotlin.Lazy<T>
+    ]
+
+KtLambdaArgument(684,688): '{""}'
+  null
+
+KtLambdaExpression(684,688): '{""}'
+  null
+
+KtFunctionLiteral(684,688): '{""}'
+  null
+
+KtBlockExpression(685,687): '""'
+  null
+
+KtStringTemplateExpression(685,687): '""'
+  null
+
+KtNamedFunction(698,726): 'fun func(): MyClass = TODO()'
+  null
+
+KtParameterList(706,708): '()'
+  null
+
+KtTypeReference(710,717): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(710,717): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(710,717): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtCallExpression(720,726): 'TODO()'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/TODO(): kotlin.Nothing
+    ]
+
+KtNameReferenceExpression(720,724): 'TODO'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/TODO(): kotlin.Nothing
+    ]
+
+KtValueArgumentList(724,726): '()'
+  null
+
+KtProperty(736,770): 'val lambdaProp = {InheritorObject}'
+  null
+
+KtLambdaExpression(753,770): '{InheritorObject}'
+  null
+
+KtFunctionLiteral(753,770): '{InheritorObject}'
+  null
+
+KtBlockExpression(754,769): 'InheritorObject'
+  null
+
+KtNameReferenceExpression(754,769): 'InheritorObject'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorObject
+    ]
+
+KtNamedFunction(779,814): 'fun <T>receiveLambda(l: () -> T) {}'
+  null
+
+KtTypeParameterList(783,786): '<T>'
+  null
+
+KtTypeParameter(784,785): 'T'
+  null
+
+KtParameterList(799,811): '(l: () -> T)'
+  null
+
+KtParameter(800,810): 'l: () -> T'
+  null
+
+KtTypeReference(803,810): '() -> T'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Function0
+    ]
+
+KtFunctionType(803,810): '() -> T'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      kotlin/Function0
+    ]
+
+KtParameterList(803,805): '()'
+  null
+
+KtTypeReference(809,810): 'T'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
+
+KtUserType(809,810): 'T'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
+
+KtNameReferenceExpression(809,810): 'T'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: true
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      T
+    ]
+
+KtBlockExpression(812,814): '{}'
+  null
+
+KtNamedFunction(816,1409): 'fun testReceivedLambda() {'
+  null
+
+KtParameterList(838,840): '()'
+  null
+
+KtBlockExpression(841,1409): '{'
+  null
+
+KtCallExpression(847,889): 'receiveLambda<MyClass> { InheritorObject }'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtNameReferenceExpression(847,860): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtTypeArgumentList(860,869): '<MyClass>'
+  null
+
+KtTypeProjection(861,868): 'MyClass'
+  null
+
+KtTypeReference(861,868): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(861,868): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(861,868): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(870,889): '{ InheritorObject }'
+  null
+
+KtLambdaExpression(870,889): '{ InheritorObject }'
+  null
+
+KtFunctionLiteral(870,889): '{ InheritorObject }'
+  null
+
+KtBlockExpression(872,887): 'InheritorObject'
+  null
+
+KtNameReferenceExpression(872,887): 'InheritorObject'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.InheritorObject
+    ]
+
+KtCallExpression(894,932): 'receiveLambda<MyClass> { propMyClass }'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtNameReferenceExpression(894,907): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtTypeArgumentList(907,916): '<MyClass>'
+  null
+
+KtTypeProjection(908,915): 'MyClass'
+  null
+
+KtTypeReference(908,915): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(908,915): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(908,915): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(917,932): '{ propMyClass }'
+  null
+
+KtLambdaExpression(917,932): '{ propMyClass }'
+  null
+
+KtFunctionLiteral(917,932): '{ propMyClass }'
+  null
+
+KtBlockExpression(919,930): 'propMyClass'
+  null
+
+KtNameReferenceExpression(919,930): 'propMyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val propMyClass: MyClass
+    ]
+
+KtCallExpression(937,982): 'receiveLambda<MyClass> { propInheritorClass }'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtNameReferenceExpression(937,950): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtTypeArgumentList(950,959): '<MyClass>'
+  null
+
+KtTypeProjection(951,958): 'MyClass'
+  null
+
+KtTypeReference(951,958): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(951,958): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(951,958): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(960,982): '{ propInheritorClass }'
+  null
+
+KtLambdaExpression(960,982): '{ propInheritorClass }'
+  null
+
+KtFunctionLiteral(960,982): '{ propInheritorClass }'
+  null
+
+KtBlockExpression(962,980): 'propInheritorClass'
+  null
+
+KtNameReferenceExpression(962,980): 'propInheritorClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val propInheritorClass: MyClass.InheritorClass
+    ]
+
+KtCallExpression(987,1033): 'receiveLambda<MyClass> { propInheritorObject }'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtNameReferenceExpression(987,1000): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+
+KtTypeArgumentList(1000,1009): '<MyClass>'
+  null
+
+KtTypeProjection(1001,1008): 'MyClass'
+  null
+
+KtTypeReference(1001,1008): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1001,1008): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1001,1008): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1010,1033): '{ propInheritorObject }'
+  null
+
+KtLambdaExpression(1010,1033): '{ propInheritorObject }'
+  null
+
+KtFunctionLiteral(1010,1033): '{ propInheritorObject }'
+  null
+
+KtBlockExpression(1012,1031): 'propInheritorObject'
+  null
+
+KtNameReferenceExpression(1012,1031): 'propInheritorObject'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val propInheritorObject: MyClass.InheritorObject
+    ]
+
+KtCallExpression(1039,1070): 'receiveLambda<MyClass> { prop }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'prop' of type 'String' does not conform to type 'MyClass'.>
+
+KtNameReferenceExpression(1039,1052): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'prop' of type 'String' does not conform to type 'MyClass'.>
+
+KtTypeArgumentList(1052,1061): '<MyClass>'
+  null
+
+KtTypeProjection(1053,1060): 'MyClass'
+  null
+
+KtTypeReference(1053,1060): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1053,1060): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1053,1060): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1062,1070): '{ prop }'
+  null
+
+KtLambdaExpression(1062,1070): '{ prop }'
+  null
+
+KtFunctionLiteral(1062,1070): '{ prop }'
+  null
+
+KtBlockExpression(1064,1068): 'prop'
+  null
+
+KtNameReferenceExpression(1064,1068): 'prop'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val prop: kotlin.String
+    ]
+
+KtCallExpression(1075,1111): 'receiveLambda<MyClass> { superProp }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'superProp' of type 'String' does not conform to type 'MyClass'.>
+
+KtNameReferenceExpression(1075,1088): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'superProp' of type 'String' does not conform to type 'MyClass'.>
+
+KtTypeArgumentList(1088,1097): '<MyClass>'
+  null
+
+KtTypeProjection(1089,1096): 'MyClass'
+  null
+
+KtTypeReference(1089,1096): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1089,1096): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1089,1096): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1098,1111): '{ superProp }'
+  null
+
+KtLambdaExpression(1098,1111): '{ superProp }'
+  null
+
+KtFunctionLiteral(1098,1111): '{ superProp }'
+  null
+
+KtBlockExpression(1100,1109): 'superProp'
+  null
+
+KtNameReferenceExpression(1100,1109): 'superProp'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val superProp: kotlin.String
+    ]
+
+KtCallExpression(1116,1152): 'receiveLambda<MyClass> { constProp }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'constProp' of type 'String' does not conform to type 'MyClass'.>
+
+KtNameReferenceExpression(1116,1129): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'constProp' of type 'String' does not conform to type 'MyClass'.>
+
+KtTypeArgumentList(1129,1138): '<MyClass>'
+  null
+
+KtTypeProjection(1130,1137): 'MyClass'
+  null
+
+KtTypeReference(1130,1137): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1130,1137): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1130,1137): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1139,1152): '{ constProp }'
+  null
+
+KtLambdaExpression(1139,1152): '{ constProp }'
+  null
+
+KtFunctionLiteral(1139,1152): '{ constProp }'
+  null
+
+KtBlockExpression(1141,1150): 'constProp'
+  null
+
+KtNameReferenceExpression(1141,1150): 'constProp'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val constProp: kotlin.String
+    ]
+
+KtCallExpression(1157,1194): 'receiveLambda<MyClass> { lambdaProp }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'lambdaProp' of type '() -> MyClass.InheritorObject' does not conform to type 'MyClass'.>
+
+KtNameReferenceExpression(1157,1170): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'lambdaProp' of type '() -> MyClass.InheritorObject' does not conform to type 'MyClass'.>
+
+KtTypeArgumentList(1170,1179): '<MyClass>'
+  null
+
+KtTypeProjection(1171,1178): 'MyClass'
+  null
+
+KtTypeReference(1171,1178): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1171,1178): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1171,1178): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1180,1194): '{ lambdaProp }'
+  null
+
+KtLambdaExpression(1180,1194): '{ lambdaProp }'
+  null
+
+KtFunctionLiteral(1180,1194): '{ lambdaProp }'
+  null
+
+KtBlockExpression(1182,1192): 'lambdaProp'
+  null
+
+KtNameReferenceExpression(1182,1192): 'lambdaProp'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val lambdaProp: () -> MyClass.InheritorObject
+    ]
+
+KtCallExpression(1199,1234): 'receiveLambda<MyClass> { lazyProp }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'lazyProp' of type 'String' does not conform to type 'MyClass'.>
+
+KtNameReferenceExpression(1199,1212): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'lazyProp' of type 'String' does not conform to type 'MyClass'.>
+
+KtTypeArgumentList(1212,1221): '<MyClass>'
+  null
+
+KtTypeProjection(1213,1220): 'MyClass'
+  null
+
+KtTypeReference(1213,1220): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1213,1220): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1213,1220): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1222,1234): '{ lazyProp }'
+  null
+
+KtLambdaExpression(1222,1234): '{ lazyProp }'
+  null
+
+KtFunctionLiteral(1222,1234): '{ lazyProp }'
+  null
+
+KtBlockExpression(1224,1232): 'lazyProp'
+  null
+
+KtNameReferenceExpression(1224,1232): 'lazyProp'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      val lazyProp: kotlin.String
+    ]
+
+KtCallExpression(1239,1277): 'receiveLambda<MyClass> { NestedObject}'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'NestedObject' of type 'MyClass.NestedObject' does not conform to type 'MyClass'.>
+
+KtNameReferenceExpression(1239,1252): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression 'NestedObject' of type 'MyClass.NestedObject' does not conform to type 'MyClass'.>
+
+KtTypeArgumentList(1252,1261): '<MyClass>'
+  null
+
+KtTypeProjection(1253,1260): 'MyClass'
+  null
+
+KtTypeReference(1253,1260): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1253,1260): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1253,1260): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1262,1277): '{ NestedObject}'
+  null
+
+KtLambdaExpression(1262,1277): '{ NestedObject}'
+  null
+
+KtFunctionLiteral(1262,1277): '{ NestedObject}'
+  null
+
+KtBlockExpression(1264,1276): 'NestedObject'
+  null
+
+KtNameReferenceExpression(1264,1276): 'NestedObject'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: Used
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass.NestedObject
+    ]
+
+KtCallExpression(1283,1316): 'receiveLambda<MyClass> { func() }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveLambda>
+
+KtNameReferenceExpression(1283,1296): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveLambda>
+
+KtTypeArgumentList(1296,1305): '<MyClass>'
+  null
+
+KtTypeProjection(1297,1304): 'MyClass'
+  null
+
+KtTypeReference(1297,1304): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1297,1304): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1297,1304): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1306,1316): '{ func() }'
+  null
+
+KtLambdaExpression(1306,1316): '{ func() }'
+  null
+
+KtFunctionLiteral(1306,1316): '{ func() }'
+  null
+
+KtBlockExpression(1308,1314): 'func()'
+  null
+
+KtCallExpression(1308,1314): 'func()'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'func'.>
+
+KtNameReferenceExpression(1308,1312): 'func'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'func'.>
+
+KtValueArgumentList(1312,1314): '()'
+  null
+
+KtCallExpression(1321,1364): 'receiveLambda<MyClass> { InheritorClass() }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveLambda>
+
+KtNameReferenceExpression(1321,1334): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveLambda>
+
+KtTypeArgumentList(1334,1343): '<MyClass>'
+  null
+
+KtTypeProjection(1335,1342): 'MyClass'
+  null
+
+KtTypeReference(1335,1342): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1335,1342): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1335,1342): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1344,1364): '{ InheritorClass() }'
+  null
+
+KtLambdaExpression(1344,1364): '{ InheritorClass() }'
+  null
+
+KtFunctionLiteral(1344,1364): '{ InheritorClass() }'
+  null
+
+KtBlockExpression(1346,1362): 'InheritorClass()'
+  null
+
+KtCallExpression(1346,1362): 'InheritorClass()'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'InheritorClass'.>
+
+KtNameReferenceExpression(1346,1360): 'InheritorClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'InheritorClass'.>
+
+KtValueArgumentList(1360,1362): '()'
+  null
+
+KtCallExpression(1369,1407): 'receiveLambda<MyClass> { superFunc() }'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveLambda>
+
+KtNameReferenceExpression(1369,1382): 'receiveLambda'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /receiveLambda(l: () -> T): kotlin.Unit
+    ]
+    diagnostic = ERROR<OTHER_ERROR: Inapplicable(INAPPLICABLE): /receiveLambda>
+
+KtTypeArgumentList(1382,1391): '<MyClass>'
+  null
+
+KtTypeProjection(1383,1390): 'MyClass'
+  null
+
+KtTypeReference(1383,1390): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtUserType(1383,1390): 'MyClass'
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtNameReferenceExpression(1383,1390): 'MyClass'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionSuccess:
+    symbols = [
+      /MyClass
+    ]
+
+KtLambdaArgument(1392,1407): '{ superFunc() }'
+  null
+
+KtLambdaExpression(1392,1407): '{ superFunc() }'
+  null
+
+KtFunctionLiteral(1392,1407): '{ superFunc() }'
+  null
+
+KtBlockExpression(1394,1405): 'superFunc()'
+  null
+
+KtCallExpression(1394,1405): 'superFunc()'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'superFunc'.>
+
+KtNameReferenceExpression(1394,1403): 'superFunc'
+  isImplicitReferenceToCompanion: false
+  contextSensitiveResolutionStatus: NotAvailable
+  lookupLocally: false
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = []
+    diagnostic = ERROR<UNRESOLVED_REFERENCE: Unresolved reference 'superFunc'.>
+
+KtValueArgumentList(1403,1405): '()'
+  null

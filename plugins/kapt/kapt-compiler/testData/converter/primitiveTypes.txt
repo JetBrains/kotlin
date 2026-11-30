@@ -1,0 +1,296 @@
+/**
+ * public final object PrimitiveTypes : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   private constructor()
+ *
+ *   // field: booleanFalse:Z
+ *   public final const val booleanFalse: kotlin/Boolean (* = ... *)
+ *     public final get
+ *
+ *   // field: booleanTrue:Z
+ *   public final const val booleanTrue: kotlin/Boolean (* = ... *)
+ *     public final get
+ *
+ *   // field: byte0:B
+ *   public final const val byte0: kotlin/Byte (* = ... *)
+ *     public final get
+ *
+ *   // field: byte50:B
+ *   public final const val byte50: kotlin/Byte (* = ... *)
+ *     public final get
+ *
+ *   // field: char0:C
+ *   public final const val char0: kotlin/Char (* = ... *)
+ *     public final get
+ *
+ *   // field: char10:C
+ *   public final const val char10: kotlin/Char (* = ... *)
+ *     public final get
+ *
+ *   // field: char13:C
+ *   public final const val char13: kotlin/Char (* = ... *)
+ *     public final get
+ *
+ *   // field: charC:C
+ *   public final const val charC: kotlin/Char (* = ... *)
+ *     public final get
+ *
+ *   // field: double54:D
+ *   public final const val double54: kotlin/Double (* = ... *)
+ *     public final get
+ *
+ *   // field: float54:F
+ *   public final const val float54: kotlin/Float (* = ... *)
+ *     public final get
+ *
+ *   // field: doubleMaxValue:D
+ *   // getter: getDoubleMaxValue()D
+ *   public final val doubleMaxValue: kotlin/Double
+ *     public final get
+ *
+ *   // field: doubleNan:D
+ *   // getter: getDoubleNan()D
+ *   public final val doubleNan: kotlin/Double
+ *     public final get
+ *
+ *   // field: doubleNegativeInfinity:D
+ *   // getter: getDoubleNegativeInfinity()D
+ *   public final val doubleNegativeInfinity: kotlin/Double
+ *     public final get
+ *
+ *   // field: doublePositiveInfinity:D
+ *   // getter: getDoublePositiveInfinity()D
+ *   public final val doublePositiveInfinity: kotlin/Double
+ *     public final get
+ *
+ *   // field: floatMaxValue:F
+ *   // getter: getFloatMaxValue()F
+ *   public final val floatMaxValue: kotlin/Float
+ *     public final get
+ *
+ *   // field: floatNan:F
+ *   // getter: getFloatNan()F
+ *   public final val floatNan: kotlin/Float
+ *     public final get
+ *
+ *   // field: floatNegativeInfinity:F
+ *   // getter: getFloatNegativeInfinity()F
+ *   public final val floatNegativeInfinity: kotlin/Float
+ *     public final get
+ *
+ *   // field: floatPositiveInfinity:F
+ *   // getter: getFloatPositiveInfinity()F
+ *   public final val floatPositiveInfinity: kotlin/Float
+ *     public final get
+ *
+ *   // field: int0:I
+ *   public final const val int0: kotlin/Int (* = ... *)
+ *     public final get
+ *
+ *   // field: intHex:I
+ *   public final const val intHex: kotlin/Int (* = ... *)
+ *     public final get
+ *
+ *   // field: intMaxValue:I
+ *   public final const val intMaxValue: kotlin/Int (* = ... *)
+ *     public final get
+ *
+ *   // field: intMinValue:I
+ *   public final const val intMinValue: kotlin/Int (* = ... *)
+ *     public final get
+ *
+ *   // field: intMinus1000:I
+ *   public final const val intMinus1000: kotlin/Int (* = ... *)
+ *     public final get
+ *
+ *   // field: long0:J
+ *   public final const val long0: kotlin/Long (* = ... *)
+ *     public final get
+ *
+ *   // field: longHex:J
+ *   public final const val longHex: kotlin/Long (* = ... *)
+ *     public final get
+ *
+ *   // field: longMaxValue:J
+ *   public final const val longMaxValue: kotlin/Long (* = ... *)
+ *     public final get
+ *
+ *   // field: longMinValue:J
+ *   public final const val longMinValue: kotlin/Long (* = ... *)
+ *     public final get
+ *
+ *   // field: short5:S
+ *   public final const val short5: kotlin/Short (* = ... *)
+ *     public final get
+ *
+ *   // field: stringHelloWorld:Ljava/lang/String;
+ *   public final const val stringHelloWorld: kotlin/String (* = ... *)
+ *     public final get
+ *
+ *   // field: stringQuotes:Ljava/lang/String;
+ *   public final const val stringQuotes: kotlin/String (* = ... *)
+ *     public final get
+ *
+ *   // field: stringRN:Ljava/lang/String;
+ *   public final const val stringRN: kotlin/String (* = ... *)
+ *     public final get
+ *
+ *   // field: uByte10:B
+ *   public final const val uByte10: kotlin/UByte (* = ... *)
+ *     public final get
+ *
+ *   // field: uByteMaxPlusOne:B
+ *   public final const val uByteMaxPlusOne: kotlin/UByte (* = ... *)
+ *     public final get
+ *
+ *   // field: uByteMaxValue:B
+ *   public final const val uByteMaxValue: kotlin/UByte (* = ... *)
+ *     public final get
+ *
+ *   // field: uByteMinValue:B
+ *   public final const val uByteMinValue: kotlin/UByte (* = ... *)
+ *     public final get
+ *
+ *   // field: uInt10:I
+ *   public final const val uInt10: kotlin/UInt (* = ... *)
+ *     public final get
+ *
+ *   // field: uIntMaxPlusOne:I
+ *   public final const val uIntMaxPlusOne: kotlin/UInt (* = ... *)
+ *     public final get
+ *
+ *   // field: uIntMaxValue:I
+ *   public final const val uIntMaxValue: kotlin/UInt (* = ... *)
+ *     public final get
+ *
+ *   // field: uIntMinValue:I
+ *   public final const val uIntMinValue: kotlin/UInt (* = ... *)
+ *     public final get
+ *
+ *   // field: uLong10:J
+ *   public final const val uLong10: kotlin/ULong (* = ... *)
+ *     public final get
+ *
+ *   // field: uLongMaxPlusOne:J
+ *   public final const val uLongMaxPlusOne: kotlin/ULong (* = ... *)
+ *     public final get
+ *
+ *   // field: uLongMaxValue:J
+ *   public final const val uLongMaxValue: kotlin/ULong (* = ... *)
+ *     public final get
+ *
+ *   // field: uLongMinValue:J
+ *   public final const val uLongMinValue: kotlin/ULong (* = ... *)
+ *     public final get
+ *
+ *   // field: uShort10:S
+ *   public final const val uShort10: kotlin/UShort (* = ... *)
+ *     public final get
+ *
+ *   // field: uShortMaxPlusOne:S
+ *   public final const val uShortMaxPlusOne: kotlin/UShort (* = ... *)
+ *     public final get
+ *
+ *   // field: uShortMaxValue:S
+ *   public final const val uShortMaxValue: kotlin/UShort (* = ... *)
+ *     public final get
+ *
+ *   // field: uShortMinValue:S
+ *   public final const val uShortMinValue: kotlin/UShort (* = ... *)
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class PrimitiveTypes {
+
+    private PrimitiveTypes() {
+        super();
+    }
+    public static final boolean booleanFalse = false;
+    public static final boolean booleanTrue = true;
+    public static final int int0 = 0;
+    public static final int intMinus1000 = -1000;
+    public static final int intMinValue = -2147483648;
+    public static final int intMaxValue = 2147483647;
+    public static final int intHex = -1;
+    public static final byte byte0 = (byte)0;
+    public static final byte byte50 = (byte)50;
+    public static final short short5 = (short)5;
+    public static final char charC = 'C';
+    public static final char char0 = '\u0000';
+    public static final char char10 = '\n';
+    public static final char char13 = '\r';
+    public static final long long0 = 0L;
+    public static final long longMaxValue = 9223372036854775807L;
+    public static final long longMinValue = -9223372036854775808L;
+    public static final long longHex = 4294967295L;
+    public static final float float54 = 5.4F;
+    private static final float floatMaxValue = 3.4028235E38F;
+
+    public final float getFloatMaxValue() {
+        return 0.0F;
+    }
+    private static final float floatNan = 0.0F / 0.0F;
+
+    public final float getFloatNan() {
+        return 0.0F;
+    }
+    private static final float floatPositiveInfinity = 1.0F / 0.0F;
+
+    public final float getFloatPositiveInfinity() {
+        return 0.0F;
+    }
+    private static final float floatNegativeInfinity = -1.0F / 0.0F;
+
+    public final float getFloatNegativeInfinity() {
+        return 0.0F;
+    }
+    public static final double double54 = 5.4;
+    private static final double doubleMaxValue = 1.7976931348623157E308;
+
+    public final double getDoubleMaxValue() {
+        return 0.0;
+    }
+    private static final double doubleNan = 0.0 / 0.0;
+
+    public final double getDoubleNan() {
+        return 0.0;
+    }
+    private static final double doublePositiveInfinity = 1.0 / 0.0;
+
+    public final double getDoublePositiveInfinity() {
+        return 0.0;
+    }
+    private static final double doubleNegativeInfinity = -1.0 / 0.0;
+
+    public final double getDoubleNegativeInfinity() {
+        return 0.0;
+    }
+    @org.jetbrains.annotations.NotNull()
+    public static final java.lang.String stringHelloWorld = "Hello, world!";
+    @org.jetbrains.annotations.NotNull()
+    public static final java.lang.String stringQuotes = "quotes \" \'\'quotes";
+    @org.jetbrains.annotations.NotNull()
+    public static final java.lang.String stringRN = "\r\n";
+    public static final byte uByte10 = (byte)10;
+    public static final byte uByteMaxValue = (byte)-1;
+    public static final byte uByteMinValue = (byte)0;
+    public static final byte uByteMaxPlusOne = (byte)-128;
+    public static final short uShort10 = (short)10;
+    public static final short uShortMaxValue = (short)-1;
+    public static final short uShortMinValue = (short)0;
+    public static final short uShortMaxPlusOne = (short)-32768;
+    public static final int uInt10 = 10;
+    public static final int uIntMaxValue = -1;
+    public static final int uIntMinValue = 0;
+    public static final int uIntMaxPlusOne = -2147483648;
+    public static final long uLong10 = 10L;
+    public static final long uLongMaxValue = -1L;
+    public static final long uLongMinValue = 0L;
+    public static final long uLongMaxPlusOne = -9223372036854775808L;
+    @org.jetbrains.annotations.NotNull()
+    public static final PrimitiveTypes INSTANCE = null;
+}

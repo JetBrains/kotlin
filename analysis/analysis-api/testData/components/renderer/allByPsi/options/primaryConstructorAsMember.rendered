@@ -1,0 +1,16 @@
+class Simple(x: Int, y: String) {
+  val x: Int
+}
+
+class WithSecondary(x: Int) {
+  val x: Int
+
+  constructor()
+}
+
+class WithAnnotatedConstructor @Ctor constructor(x: Int) {
+  val x: Int
+}
+
+@Target(allowedTargets = [kotlin.annotation.AnnotationTarget.CONSTRUCTOR])
+annotation class Ctor

@@ -1,0 +1,52 @@
+/*
+ * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.backend.konan.serialization
+
+import org.jetbrains.kotlin.backend.common.serialization.*
+import org.jetbrains.kotlin.ir.declarations.IrFile
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.declarations.path
+import org.jetbrains.kotlin.ir.util.IdSignature
+import org.jetbrains.kotlin.ir.util.render
+import org.jetbrains.kotlin.library.KotlinAbiVersion
+import org.jetbrains.kotlin.library.KotlinLibrary
+
+class KonanPartialModuleDeserializer(
+    kotlinIrLinker: KotlinIrLinker,
+    moduleFragment: IrModuleFragment,
+    klib: KotlinLibrary,
+    strategyResolver: DeserializationStrategyResolver,
+    private val cacheDeserializationStrategy: CacheDeserializationStrategy,
+) : BasicIrModuleDeserializer(
+    linker = kotlinIrLinker,
+    moduleFragment = moduleFragment,
+    klib = klib,
+    strategyResolver = { filePath -> if (cacheDeserializationStrategy.contains(filePath)) strategyResolver(filePath) else DeserializationStrategy.ON_DEMAND },
+    libraryAbiVersion = klib.versions.abiVersion ?: KotlinAbiVersion.CURRENT,
+) {
+    val files by lazy { fileDeserializationStates.map { it.file } }
+
+    fun getDeserializationStates(): List<FileDeserializationState> =
+        fileDeserializationStates.toList()
+
+    fun getFileDeserializationState(fileSignature: IdSignature) =
+        moduleReversedFileIndex[fileSignature] ?: error("No file deserializer for ${fileSignature.render()}")
+
+    private val fileReferenceToFileDeserializationState by lazy {
+        fileDeserializationStates.associateBy { SerializedFileReference(it.file.packageFqName.asString(), it.file.path) }
+    }
+
+    val SerializedFileReference.deserializationState
+        get() = fileReferenceToFileDeserializationState[this] ?: error("Unknown file $this")
+
+    private tailrec fun IdSignature.fileSignature(): IdSignature.FileSignature? = when (this) {
+        is IdSignature.FileSignature -> this
+        is IdSignature.CompositeSignature -> this.container.fileSignature()
+        else -> null
+    }
+
+    fun getKlibFileIndexOf(irFile: IrFile) = fileDeserializationStates.first { it.file == irFile }.fileIndex
+}

@@ -1,0 +1,13 @@
+/localVariables.kt:19:5: error: 'val' cannot be reassigned.
+
+/localVariables.kt:19:14: error: Assignment type mismatch: actual type is 'String', but 'StringProperty' was expected.
+
+/localVariables.kt:24:5: error: 'val' cannot be reassigned.
+
+/localVariables.kt:29:14: error: Assignment type mismatch: actual type is 'String', but 'StringProperty' was expected.
+
+/localVariables.kt:39:9: error: 'val' cannot be reassigned.
+
+/localVariables.kt:39:18: error: Assignment type mismatch: actual type is 'String', but 'StringProperty' was expected.
+
+/localVariables.kt:43:9: error: 'val' cannot be reassigned.

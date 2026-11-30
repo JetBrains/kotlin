@@ -1,0 +1,2 @@
+error: per-file compilation can only be used with `-module-kind es` (ECMAScript Modules).
+COMPILATION_ERROR

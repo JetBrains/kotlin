@@ -1,0 +1,74 @@
+plugins {
+    id("common-configuration")
+    id("com.autonomousapps.dependency-analysis")
+    kotlin("jvm")
+    id("d8-configuration")
+    id("java-test-fixtures")
+    id("test-inputs-check")
+}
+
+dependencies {
+    implementation(project(":core:descriptors"))
+    implementation(project(":core:descriptors.jvm"))
+    implementation(project(":kotlin-util-klib-metadata"))
+    implementation(libs.intellij.asm)
+    implementation(libs.guava)
+    implementation(commonDependency("com.google.code.findbugs", "jsr305"))
+    api(project(":compiler:util"))
+    api(project(":compiler:cli"))
+    api(project(":compiler:cli-jvm"))
+    implementation(project(":core:language.targets.jvm"))
+    implementation(project(":compiler:config.jvm"))
+    implementation(project(":compiler:backend.jvm"))
+    implementation(project(":compiler:frontend.common-psi"))
+    api(project(":compiler:cli-js"))
+    api(project(":compiler:cli-metadata"))
+    api(project(":compiler:fir:entrypoint"))
+    api(project(":compiler:fir:fir2ir:jvm-backend"))
+    api(project(":kotlin-build-common"))
+    api(project(":daemon-common"))
+    api(project(":compiler:build-tools:kotlin-build-statistics"))
+    api(project(":compiler:build-tools:kotlin-build-tools-api"))
+    implementation(project(":compiler:build-tools:kotlin-build-tools-cri-impl"))
+    api(project(":compiler:incremental-compilation-klib:api"))
+    compileOnly(intellijCore())
+
+    testFixturesApi(platform(libs.junit.bom))
+    testFixturesApi(libs.junit.jupiter.api)
+    testImplementation(libs.junit.jupiter.params)
+    testFixturesApi(kotlinStdlib())
+    testFixturesApi(testFixtures(project(":kotlin-build-common")))
+    testFixturesApi(testFixtures(project(":compiler:tests-common")))
+    testFixturesApi(intellijCore())
+    testFixturesApi(commonDependency("org.jetbrains.intellij.deps:log4j"))
+    testFixturesApi(intellijJDom())
+
+    testFixturesImplementation(commonDependency("com.google.code.gson:gson"))
+    testImplementation(commonDependency("com.google.code.gson:gson"))
+    testRuntimeOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
+
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+sourceSets {
+    main { projectDefault() }
+    test {
+        projectDefault()
+        generatedTestDir()
+    }
+    testFixtures { projectDefault() }
+}
+
+projectTests {
+    testTask {
+        useJsIrBoxTests(buildDir = layout.buildDirectory)
+    }
+
+    testGenerator("org.jetbrains.kotlin.incremental.TestGeneratorForICTestsKt")
+    testData(project.isolated, "testData")
+    testData(project(":jps:jps-plugin").isolated, "testData")
+    withJsRuntime()
+    withJvmStdlibAndReflect()
+    withMockJdkAnnotationsJar()
+}

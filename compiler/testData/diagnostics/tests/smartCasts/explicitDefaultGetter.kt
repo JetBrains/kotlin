@@ -1,0 +1,15 @@
+// RUN_PIPELINE_TILL: CODEGEN
+class ExplicitAccessorForAnnotation {
+    val tt: String? = "good"
+        get
+
+    fun foo(): String {
+        if (tt is String) {
+            return tt
+        }
+        return ""
+    }
+}
+
+/* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, ifExpression, isExpression, nullableType,
+propertyDeclaration, smartcast, stringLiteral */

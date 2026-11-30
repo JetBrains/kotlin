@@ -1,0 +1,14 @@
+// RUN_PIPELINE_TILL: CODEGEN
+interface Expr
+class BinOp(val operator : String) : Expr
+
+fun test(e : Expr) {
+    if (e is BinOp) {
+        when (e.operator) {
+            else -> 0
+        }
+    }
+}
+
+/* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, ifExpression, integerLiteral, interfaceDeclaration,
+isExpression, primaryConstructor, propertyDeclaration, whenExpression, whenWithSubject */

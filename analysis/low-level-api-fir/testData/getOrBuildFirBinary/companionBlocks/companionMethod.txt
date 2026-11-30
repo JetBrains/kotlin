@@ -1,0 +1,7 @@
+KT element: KtNamedFunction
+KT element text:
+public companion fun Foo.static1(): kotlin.Unit { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+public final static [ResolvedTo(BODY_RESOLVE)] fun [ResolvedTo(RAW_FIR)] R|Foo|.static1(): R|kotlin/Unit|

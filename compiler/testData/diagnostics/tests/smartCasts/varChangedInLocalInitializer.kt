@@ -1,0 +1,14 @@
+// RUN_PIPELINE_TILL: CODEGEN
+fun foo() {
+    class My {
+        val x: Int
+        init {
+            var y: Int?
+            y = 42
+            x = y.hashCode()
+        }
+    }
+}
+
+/* GENERATED_FIR_TAGS: assignment, classDeclaration, functionDeclaration, init, integerLiteral, localClass,
+localProperty, nullableType, propertyDeclaration, smartcast */

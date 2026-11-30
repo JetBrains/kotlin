@@ -1,0 +1,61 @@
+//
+// Source
+// ------------------------------------------
+
+import androidx.compose.runtime.*
+
+@Composable
+fun Ref(intf: Intf, content: @Composable (Int) -> Unit) {
+    Ref(intf, intf::Fn)
+}
+
+//
+// Transformed IR
+// ------------------------------------------
+
+@Composable
+@FunctionKeyMeta(key = -693168890, startOffset = 84, endOffset = 191)
+fun Ref(intf: Intf, content: Function3<Int, Composer, Int, Unit>, %composer: Composer?, %changed: Int) {
+  %composer = %composer.startRestartGroup(<>)
+  sourceInformation(%composer, "C(Ref)N(intf,content)<intf::...>,<Ref(in...>:Test.kt")
+  val %dirty = %changed
+  if (%changed and 0b0110 == 0) {
+    %dirty = %dirty or if (%changed and 0b1000 == 0) {
+      %composer.changed(intf)
+    } else {
+      %composer.changedInstance(intf)
+    }
+     as Int + 1 shl 1
+  }
+  if (%composer.shouldExecute(%dirty and 0b0011 != 0b0010, %dirty and 0b0001)) {
+    if (isTraceInProgress()) {
+      traceEventStart(<>, %dirty, -1, <>)
+    }
+    Ref(intf, <block>{
+      val tmp0 = intf
+      sourceInformationMarkerStart(%composer, <>, "CC(remember):Test.kt#9igjgp")
+      val tmp0_group = %composer.cache(%dirty and 0b1110 == 0b0100 || %dirty and 0b1000 != 0 && %composer.changedInstance(tmp0)) {
+        tmp0::Fn<kotlin.reflect.KFunction3> {
+          @Composable
+          @FunctionKeyMeta(key = -1892299650, startOffset = 168, endOffset = 176)
+          fun Fn(receiver: Intf, p0: @[ParameterName(name = 'int')] Int, %composer: Composer?, %changed: Int) {
+            %composer.startReplaceGroup(<>)
+            sourceInformation(%composer, "C(Fn)N(receiver,p0)<intf::...>:Test.kt")
+            Fn%default(p0, receiver, %composer, 0b1110 and %changed, 0)
+            %composer.endReplaceGroup()
+          }
+        }
+      }
+      sourceInformationMarkerEnd(%composer)
+      tmp0_group
+    }, %composer, 0b1110 and %dirty)
+    if (isTraceInProgress()) {
+      traceEventEnd()
+    }
+  } else {
+    %composer.skipToGroupEnd()
+  }
+  %composer.endRestartGroup()?.updateScope { %composer: Composer?, %force: Int ->
+    Ref(intf, content, %composer, updateChangedFlags(%changed or 0b0001))
+  }
+}

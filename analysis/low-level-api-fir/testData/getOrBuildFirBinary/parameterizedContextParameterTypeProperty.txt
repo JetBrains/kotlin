@@ -1,0 +1,9 @@
+KT element: KtProperty
+KT element text:
+public val <T> T.myContext: context(T) () -> kotlin.Unit /* compiled code */
+    public final inline get() { /* compiled code */ }
+FIR element: FirPropertyImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val <[ResolvedTo(BODY_RESOLVE)] T> [ResolvedTo(RAW_FIR)] R|T|.myContext: R|context(T) () -> kotlin/Unit|
+    public inline [ResolvedTo(BODY_RESOLVE)] get(): R|context(T) () -> kotlin/Unit|

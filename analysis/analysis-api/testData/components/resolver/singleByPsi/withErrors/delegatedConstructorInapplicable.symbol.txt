@@ -1,0 +1,6 @@
+KtConstructorCalleeExpression(40,41): 'A'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      <constructor>(x: kotlin.String): A
+    ]
+    diagnostic = ERROR<ARGUMENT_TYPE_MISMATCH: Expression '5' of type 'Int' does not conform to value parameter 'x' of type 'String'.>

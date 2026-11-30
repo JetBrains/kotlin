@@ -1,0 +1,8 @@
+KT element: KtEnumEntry
+KT element text:
+@Anno(value = "baz")
+    Baz;
+FIR element: FirEnumEntryImpl
+
+FIR element rendered:
+@R|Anno|(value = String(baz)) public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=FooBar] enum entry Baz: R|FooBar|

@@ -1,0 +1,16 @@
+// RUN_PIPELINE_TILL: CODEGEN
+public fun foo(p: String?, y: String?): Int {
+    do {
+        // After the check, smart cast should work
+        if (y == null) {
+            "null"
+            break
+        }
+        y.length
+        p!!.length
+    } while (true)
+    return y?.length ?: -1
+}
+
+/* GENERATED_FIR_TAGS: break, checkNotNullCall, doWhileLoop, elvisExpression, equalityExpression, functionDeclaration,
+ifExpression, integerLiteral, nullableType, safeCall, smartcast, stringLiteral */

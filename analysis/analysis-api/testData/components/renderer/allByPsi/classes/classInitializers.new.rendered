@@ -1,0 +1,11 @@
+class WithInitializers(val size: Int) {
+  val name: String
+
+  init
+
+  init
+}
+
+object ObjectWithInitializer {
+  init
+}

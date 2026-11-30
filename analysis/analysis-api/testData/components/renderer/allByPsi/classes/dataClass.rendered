@@ -1,0 +1,14 @@
+data class Simple(x: Int, y: String) {
+  val x: Int
+
+  var y: String
+}
+
+data class WithBody(x: Int) {
+  val x: Int
+
+  val doubled: Int
+    get()
+
+  fun combine(other: WithBody): WithBody
+}

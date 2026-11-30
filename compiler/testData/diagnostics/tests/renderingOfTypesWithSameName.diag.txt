@@ -1,0 +1,5 @@
+/renderingOfTypesWithSameName.kt:7:15: error: Expression 'content[0]' of type 'T#1 (of class MutableVector<T>)' does not conform to value parameter 'p1' of type 'T#2 (of fun <T : Any> foo)'.
+
+/renderingOfTypesWithSameName.kt:16:23: error: Null cannot be a value of a non-null type 'CapturedType(in String)'.
+
+/renderingOfTypesWithSameName.kt:20:22: error: Expression 'out' of type 'Out<CapturedType(*)#1>' does not conform to value parameter 'arg' of type 'Out<CapturedType(*)#2>'.

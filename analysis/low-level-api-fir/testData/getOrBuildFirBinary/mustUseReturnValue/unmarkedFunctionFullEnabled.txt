@@ -1,0 +1,7 @@
+KT element: KtNamedFunction
+KT element text:
+public fun topFunction(): kotlin.String { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] fun topFunction(): R|kotlin/String|

@@ -1,0 +1,78 @@
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class Foo : kotlin/Annotation {
+ *
+ *   // signature: <init>(Ljava/lang/String;)V
+ *   public constructor(value: kotlin/String)
+ *
+ *   // getter: value()Ljava/lang/String;
+ *   public final val value: kotlin/String
+ *     public final get
+ *
+ *   // companion object: Companion
+ *
+ *   // nested class: Companion
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Foo {
+
+    public abstract java.lang.String value();
+
+    /**
+     * public final companion object Foo.Companion : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   private constructor()
+     *
+     *   // signature: create(Ljava/lang/String;)LFoo;
+     *   @kotlin/jvm/JvmStatic
+     *   public final fun create(value: kotlin/String): Foo
+     *
+     *   // field: CONST:I
+     *   public final const val CONST: kotlin/Int (* = ... *)
+     *     public final get
+     *
+     *   // field: named:Ljava/lang/String;
+     *   // getter: getNamed()Ljava/lang/String;
+     *   // synthetic method for annotations: getNamed$annotations()V
+     *   @kotlin/jvm/JvmStatic
+     *   public final val named: kotlin/String
+     *     public final get
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class Companion {
+
+        private Companion() {
+            super();
+        }
+
+        @kotlin.jvm.JvmStatic()
+        @org.jetbrains.annotations.NotNull()
+        public final Foo create(@org.jetbrains.annotations.NotNull()
+        java.lang.String value) {
+            return null;
+        }
+        public static final int CONST = 42;
+
+        @org.jetbrains.annotations.NotNull()
+        public final java.lang.String getNamed() {
+            return null;
+        }
+
+        @kotlin.jvm.JvmStatic()
+        @java.lang.Deprecated()
+        public static void getNamed$annotations() {
+        }
+        @org.jetbrains.annotations.NotNull()
+        private static final java.lang.String named = "x";
+    }
+    public static final int CONST = 42;
+    @org.jetbrains.annotations.NotNull()
+    public static final Foo.Companion Companion = null;
+}

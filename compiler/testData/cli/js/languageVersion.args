@@ -1,0 +1,10 @@
+$TESTDATA_DIR$/languageVersion.kt
+-Xir-produce-klib-dir
+-ir-output-dir
+$TEMP_DIR$
+-ir-output-name
+out
+-language-version
+2.4
+-libraries
+$STDLIB_JS$

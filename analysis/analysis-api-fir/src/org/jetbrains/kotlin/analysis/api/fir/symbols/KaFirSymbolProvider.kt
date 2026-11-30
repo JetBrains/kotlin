@@ -1,0 +1,221 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.analysis.api.fir.symbols
+
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.components.KaFirSessionComponent
+import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.hasNonLocalEntries
+import org.jetbrains.kotlin.analysis.api.internals.KaInternalsSymbolProvider
+import org.jetbrains.kotlin.analysis.api.symbols.*
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
+import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.psi.psiUtil.isObjectLiteral
+import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
+import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
+
+internal class KaFirSymbolProvider(
+    override val analysisSessionProvider: () -> KaFirSession,
+    private val firSymbolProvider: FirSymbolProvider,
+) : KaFirSessionComponent(), KaInternalsSymbolProvider {
+    override fun symbol(declaration: KtDeclaration): KaDeclarationSymbol = entryPointImplementation {
+        when (declaration) {
+            is KtParameter -> symbol(declaration)
+            is KtNamedFunction -> symbol(declaration)
+            is KtConstructor<*> -> symbol(declaration)
+            is KtTypeParameter -> symbol(declaration)
+            is KtTypeAlias -> symbol(declaration)
+            is KtEnumEntry -> symbol(declaration)
+            is KtFunctionLiteral -> symbol(declaration)
+            is KtProperty -> symbol(declaration)
+            is KtBackingField -> symbol(declaration)
+            is KtObjectDeclaration -> symbol(declaration)
+            is KtClassOrObject -> classSymbol(declaration)!!
+            is KtPropertyAccessor -> symbol(declaration)
+            is KtClassInitializer -> symbol(declaration)
+            is KtDestructuringDeclarationEntry -> symbol(declaration)
+            is KtScript -> symbol(declaration)
+            is KtScriptInitializer -> symbol(declaration.containingDeclaration)
+            is KtDestructuringDeclaration -> symbol(declaration)
+            else -> error("Cannot build symbol for ${declaration::class}")
+        }
+    }
+
+    override fun symbol(parameter: KtParameter): KaVariableSymbol = entryPointImplementation(parameter) {
+        when {
+            parameter.isFunctionTypeParameter -> errorWithFirSpecificEntries(
+                "Creating ${KaVariableSymbol::class.simpleName} for function type parameter is not possible. " +
+                        "Please see the KDoc of `symbol`",
+                psi = parameter,
+            )
+
+            parameter.isLoopParameter || parameter.isCatchParameter -> KaFirLocalVariableSymbol(parameter, analysisSession)
+            parameter.isContextParameter -> KaFirContextParameterSymbol(parameter, analysisSession)
+            else -> KaFirValueParameterSymbol(parameter, analysisSession)
+        }
+    }
+
+    override fun symbol(file: KtFile): KaFileSymbol = entryPointImplementation(file) {
+        KaFirFileSymbol(file, analysisSession)
+    }
+
+    override fun symbol(script: KtScript): KaScriptSymbol = entryPointImplementation(script) {
+        KaFirScriptSymbol(script, analysisSession)
+    }
+
+    override fun symbol(namedFunction: KtNamedFunction): KaFunctionSymbol = entryPointImplementation(namedFunction) {
+        if (namedFunction.isAnonymous) {
+            KaFirAnonymousFunctionSymbol(namedFunction, analysisSession)
+        } else {
+            KaFirNamedFunctionSymbol(namedFunction, analysisSession)
+        }
+    }
+
+    override fun symbol(constructor: KtConstructor<*>): KaConstructorSymbol = entryPointImplementation(constructor) {
+        KaFirConstructorSymbol(constructor, analysisSession)
+    }
+
+    override fun symbol(typeParameter: KtTypeParameter): KaTypeParameterSymbol = entryPointImplementation(typeParameter) {
+        KaFirTypeParameterSymbol(typeParameter, analysisSession)
+    }
+
+    override fun symbol(typeAlias: KtTypeAlias): KaTypeAliasSymbol = entryPointImplementation(typeAlias) {
+        KaFirTypeAliasSymbol(typeAlias, analysisSession)
+    }
+
+    override fun symbol(enumEntry: KtEnumEntry): KaEnumEntrySymbol = entryPointImplementation(enumEntry) {
+        KaFirEnumEntrySymbol(enumEntry, analysisSession)
+    }
+
+    override fun symbol(functionLiteral: KtFunctionLiteral): KaAnonymousFunctionSymbol = entryPointImplementation(functionLiteral) {
+        KaFirAnonymousFunctionSymbol(functionLiteral, analysisSession)
+    }
+
+    override fun symbol(property: KtProperty): KaVariableSymbol = entryPointImplementation(property) {
+        if (property.isLocal) {
+            KaFirLocalVariableSymbol(property, analysisSession)
+        } else {
+            KaFirKotlinPropertySymbol.create(property, analysisSession = analysisSession)
+        }
+    }
+
+    override fun symbol(backingField: KtBackingField): KaBackingFieldSymbol = entryPointImplementation(backingField) {
+        val owningProperty = backingField.parent as? KtProperty ?: errorWithAttachment("Orphaned backing field") {
+            withPsiEntry("psi", backingField)
+        }
+
+        KaFirBackingFieldSymbol(
+            backingField,
+            analysisSession,
+            symbol(owningProperty) as KaFirKotlinPropertySymbol<*> // Backing fields for local properties don't parse
+        )
+    }
+
+    override fun symbol(objectLiteralExpression: KtObjectLiteralExpression): KaAnonymousObjectSymbol =
+        entryPointImplementation(objectLiteralExpression) {
+            KaFirAnonymousObjectSymbol(objectLiteralExpression.objectDeclaration, analysisSession)
+        }
+
+    override fun symbol(objectDeclaration: KtObjectDeclaration): KaClassSymbol = entryPointImplementation(objectDeclaration) {
+        if (objectDeclaration.isObjectLiteral()) {
+            KaFirAnonymousObjectSymbol(objectDeclaration, analysisSession)
+        } else {
+            KaFirNamedClassSymbol(objectDeclaration, analysisSession)
+        }
+    }
+
+    override fun classSymbol(classOrObject: KtClassOrObject): KaClassSymbol? = entryPointImplementation(classOrObject) {
+        when (classOrObject) {
+            is KtEnumEntry -> null
+            is KtObjectDeclaration -> symbol(classOrObject)
+            else -> KaFirNamedClassSymbol(classOrObject, analysisSession)
+        }
+    }
+
+    override fun namedClassSymbol(classOrObject: KtClassOrObject): KaNamedClassSymbol? = entryPointImplementation(classOrObject) {
+        if (classOrObject is KtEnumEntry || classOrObject.isObjectLiteral()) {
+            return null
+        }
+
+        KaFirNamedClassSymbol(classOrObject, analysisSession)
+    }
+
+    override fun symbol(propertyAccessor: KtPropertyAccessor): KaPropertyAccessorSymbol = entryPointImplementation(propertyAccessor) {
+        if (propertyAccessor.isGetter) {
+            KaFirPropertyGetterSymbol.create(propertyAccessor, analysisSession = analysisSession)
+        } else {
+            KaFirPropertySetterSymbol.create(propertyAccessor, analysisSession = analysisSession)
+        }
+    }
+
+    override fun symbol(classInitializer: KtClassInitializer): KaClassInitializerSymbol = entryPointImplementation(classInitializer) {
+        KaFirClassInitializerSymbol(classInitializer, analysisSession)
+    }
+
+    override fun symbol(entry: KtDestructuringDeclarationEntry): KaVariableSymbol = entryPointImplementation(entry) {
+        when (val parent = entry.parent) {
+            is KtDestructuringDeclaration -> {
+                if (parent.hasNonLocalEntries) {
+                    KaFirKotlinPropertySymbol.create(entry, analysisSession = analysisSession)
+                } else {
+                    KaFirLocalVariableSymbol(entry, analysisSession)
+                }
+            }
+
+            else -> errorWithFirSpecificEntries("Unexpected type of parent", psi = entry) {
+                withPsiEntry("parent", parent)
+            }
+        }
+    }
+
+    override fun symbol(destructuringDeclaration: KtDestructuringDeclaration): KaDestructuringDeclarationSymbol =
+        entryPointImplementation(destructuringDeclaration) {
+            KaFirDestructuringDeclarationSymbol(destructuringDeclaration, analysisSession)
+        }
+
+    override fun symbol(contextReceiver: KtContextReceiver): KaContextParameterSymbol =
+        entryPointImplementation(contextReceiver) {
+            KaFirContextReceiverBasedContextParameterSymbol(contextReceiver, analysisSession)
+        }
+
+    override fun findClass(classId: ClassId): KaNamedClassSymbol? = entryPointImplementation {
+        val symbol = firSymbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol ?: return null
+        firSymbolBuilder.classifierBuilder.buildNamedClassSymbol(symbol)
+    }
+
+    override fun findTypeAlias(classId: ClassId): KaTypeAliasSymbol? = entryPointImplementation {
+        val symbol = firSymbolProvider.getClassLikeSymbolByClassId(classId) as? FirTypeAliasSymbol ?: return null
+        firSymbolBuilder.classifierBuilder.buildTypeAliasSymbol(symbol)
+    }
+
+    override fun findClassLike(classId: ClassId): KaClassLikeSymbol? = entryPointImplementation {
+        val symbol = firSymbolProvider.getClassLikeSymbolByClassId(classId) ?: return null
+        return firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(symbol)
+    }
+
+    override fun findTopLevelCallables(packageFqName: FqName, name: Name): Sequence<KaCallableSymbol> = entryPointImplementation {
+        val firs = firSymbolProvider.getTopLevelCallableSymbols(packageFqName, name)
+        firs.asSequence().map { firSymbol ->
+            firSymbolBuilder.buildSymbol(firSymbol) as KaCallableSymbol
+        }
+    }
+
+    override fun findPackage(fqName: FqName): KaPackageSymbol? = entryPointImplementation {
+        firSymbolBuilder.createPackageSymbolIfOneExists(fqName)
+    }
+
+    private val backingRootPackageSymbol by lazy { KaFirPackageSymbol(FqName.ROOT, analysisSession.resolutionFacade.project, token) }
+
+    override val rootPackageSymbol: KaPackageSymbol
+        get() = entryPointImplementation { backingRootPackageSymbol }
+}

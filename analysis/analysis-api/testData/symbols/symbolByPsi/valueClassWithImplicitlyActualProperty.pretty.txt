@@ -1,0 +1,7 @@
+actual inline value class A actual constructor(name: kotlin.String) {
+  val name: kotlin.String
+}
+
+actual inline value class B actual constructor(s: kotlin.String) {
+  val s: kotlin.String
+}

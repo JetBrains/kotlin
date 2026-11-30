@@ -1,0 +1,34 @@
+KT element: KtBinaryExpression
+FIR element: FirFunctionCallImpl
+FIR source kind: DesugaredMinusAssign
+
+FIR element rendered:
+R|<local>/<array>|.R|/set|(R|<local>/<index_0>|, R|<local>/<array>|.R|/Foo.Companion.get|(R|<local>/<index_0>|).R|kotlin/Int.minus|(Int(5)))
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] arrayMinusAssignOperatorsInVariousScopes.kt
+    public final [ResolvedTo(STATUS)] class Foo : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=Foo] constructor(): R|Foo| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public final companion [ResolvedTo(STATUS)] object Companion : R|kotlin/Any| {
+            private [ResolvedTo(STATUS)] [ContainingClassKey=Companion] constructor(): R|Foo.Companion| {
+                LAZY_super<R|kotlin/Any|>
+            }
+
+            public final operator [ResolvedTo(STATUS)] fun get([ResolvedTo(STATUS)] n: R|kotlin/Int|): R|kotlin/Int| { LAZY_BLOCK }
+
+        }
+
+    }
+    private final operator [ResolvedTo(STATUS)] fun [ResolvedTo(STATUS)] R|kotlin/Any|.set([ResolvedTo(STATUS)] i: R|kotlin/Int|, [ResolvedTo(STATUS)] value: R|kotlin/Int|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(BODY_RESOLVE)] fun usageFoo(): R|kotlin/Unit| {
+         {
+            [ResolvedTo(BODY_RESOLVE)] lval <array>: R|Foo.Companion| = Q|Foo(.<companion>)|
+            [ResolvedTo(BODY_RESOLVE)] lval <index_0>: R|kotlin/Int| = Int(1)
+            R|<local>/<array>|.R|/set|(R|<local>/<index_0>|, R|<local>/<array>|.R|/Foo.Companion.get|(R|<local>/<index_0>|).R|kotlin/Int.minus|(Int(5)))
+        }
+
+        Unit
+    }

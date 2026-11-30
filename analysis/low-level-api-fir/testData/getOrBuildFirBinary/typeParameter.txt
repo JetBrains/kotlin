@@ -1,0 +1,7 @@
+KT element: KtTypeParameter
+KT element text:
+T
+FIR element: FirTypeParameterImpl
+
+FIR element rendered:
+[ResolvedTo(BODY_RESOLVE)] T

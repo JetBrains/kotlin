@@ -1,0 +1,17 @@
+KtCallExpression(98,109): 'function(1)'
+  KaSimpleSymbolResolutionError:
+    candidateSymbols = [
+      /function(a: kotlin.Char): kotlin.Unit,
+      /function(b: kotlin.Boolean): kotlin.Unit,
+      /function(c: kotlin.String): kotlin.Unit
+    ]
+    diagnostic = ERROR<NONE_APPLICABLE: None of the following candidates is applicable:
+
+    fun function(a: Char): Unit:
+      Expression '1' of type 'Int' does not conform to value parameter 'a' of type 'Char'.
+
+    fun function(b: Boolean): Unit:
+      Expression '1' of type 'Int' does not conform to value parameter 'b' of type 'Boolean'.
+
+    fun function(c: String): Unit:
+      Expression '1' of type 'Int' does not conform to value parameter 'c' of type 'String'.>

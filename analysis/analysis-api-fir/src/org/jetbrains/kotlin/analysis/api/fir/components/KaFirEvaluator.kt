@@ -1,0 +1,54 @@
+/*
+ * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.analysis.api.fir.components
+
+import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
+import org.jetbrains.kotlin.analysis.api.base.KaConstantValue
+import org.jetbrains.kotlin.analysis.api.fir.KaErrorConstantValueImpl
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.evaluate.FirAnnotationValueConverter
+import org.jetbrains.kotlin.analysis.api.fir.evaluate.FirCompileTimeConstantEvaluator
+import org.jetbrains.kotlin.analysis.api.internals.KaInternalsEvaluator
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFir
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.references.FirNamedReference
+import org.jetbrains.kotlin.psi.KtExpression
+
+internal class KaFirEvaluator(
+    override val analysisSessionProvider: () -> KaFirSession
+) : KaFirSessionComponent(), KaInternalsEvaluator {
+    override fun evaluate(expression: KtExpression): KaConstantValue? = entryPointImplementation(expression) {
+        return evaluateFir(expression.getOrBuildFir(resolutionFacade), expression)
+    }
+
+    override fun evaluateAsAnnotationValue(expression: KtExpression): KaAnnotationValue? = entryPointImplementation(expression) {
+        return (expression.getOrBuildFir(resolutionFacade) as? FirExpression)?.let {
+            FirAnnotationValueConverter.toConstantValue(it)
+        }
+    }
+
+    private fun evaluateFir(
+        fir: FirElement?,
+        sourcePsi: KtExpression,
+    ): KaConstantValue? {
+        return when {
+            fir is FirPropertyAccessExpression || fir is FirExpression || fir is FirNamedReference -> {
+                try {
+                    FirCompileTimeConstantEvaluator.evaluateAsKtConstantValue(fir, analysisSession.firSession)
+                } catch (e: ArithmeticException) {
+                    KaErrorConstantValueImpl(e.localizedMessage, sourcePsi)
+                }
+            }
+            // For invalid code without FIR, such as the default value of a function type parameter, `getOrBuildFir` might return
+            // the FIR of an enclosing element, here `FirFunctionTypeParameter`.
+            else -> null
+        }
+    }
+
+}

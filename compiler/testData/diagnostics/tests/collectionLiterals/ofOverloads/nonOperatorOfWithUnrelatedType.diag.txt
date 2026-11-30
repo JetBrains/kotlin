@@ -1,0 +1,1 @@
+/nonOperatorOfWithUnrelatedType.kt:18:17: error: Expression '42' of type 'Int' does not conform to value parameter 'p' of type 'P'.

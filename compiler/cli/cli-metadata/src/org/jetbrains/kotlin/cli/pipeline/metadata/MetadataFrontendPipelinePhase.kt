@@ -1,0 +1,98 @@
+/*
+ * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+@file:Suppress("DEPRECATION")
+
+package org.jetbrains.kotlin.cli.pipeline.metadata
+
+import org.jetbrains.kotlin.CoreEnvironmentDeprecation
+import org.jetbrains.kotlin.backend.common.loadMetadataKlibs
+import org.jetbrains.kotlin.cli.common.*
+import org.jetbrains.kotlin.cli.common.fir.FirDiagnosticsCompilerResultsReporter
+import org.jetbrains.kotlin.cli.jvm.compiler.*
+import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
+import org.jetbrains.kotlin.cli.jvm.config.K2MetadataConfigurationKeys
+import org.jetbrains.kotlin.cli.jvm.config.jvmClasspathRoots
+import org.jetbrains.kotlin.cli.jvm.config.jvmModularRoots
+import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors
+import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
+import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
+import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
+import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.config.moduleName
+import org.jetbrains.kotlin.config.perfManager
+import org.jetbrains.kotlin.fir.DependencyListForCliModule
+import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
+import org.jetbrains.kotlin.fir.pipeline.*
+import org.jetbrains.kotlin.library.KotlinLibrary
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.util.PhaseType
+import org.jetbrains.kotlin.util.PotentiallyIncorrectPhaseTimeMeasurement
+import java.io.File
+
+object MetadataFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, MetadataFrontendPipelineArtifact>(
+    name = "MetadataFrontendPipelinePhase",
+    postActions = setOf(PerformanceNotifications.AnalysisFinished, CheckCompilationErrors.CheckDiagnosticCollector)
+) {
+    override fun executePhase(input: ConfigurationPipelineArtifact): MetadataFrontendPipelineArtifact {
+        val (configuration, rootDisposable) = input
+        val diagnosticsReporter = configuration.diagnosticsCollector
+        val rootModuleName = Name.special("<${configuration.moduleName!!}>")
+
+        val libraryList = DependencyListForCliModule.build(rootModuleName) {
+            val refinedPaths = configuration.get(K2MetadataConfigurationKeys.REFINES_PATHS)?.map { File(it) }.orEmpty()
+            dependencies(configuration.jvmClasspathRoots.filter { it !in refinedPaths }.map { it.path })
+            dependencies(configuration.jvmModularRoots.map { it.path })
+            friendDependencies(configuration[K2MetadataConfigurationKeys.FRIEND_PATHS] ?: emptyList())
+            dependsOnDependencies(refinedPaths.map { it.path })
+        }
+
+        val klibs: List<KotlinLibrary> = loadMetadataKlibs(
+            libraryPaths = configuration.contentRoots.mapNotNull { (it as? JvmClasspathRoot)?.file?.path },
+            configuration = configuration
+        ).all
+
+        val perfManager = configuration.perfManager
+
+        @OptIn(CoreEnvironmentDeprecation::class)
+        val environment = KotlinCoreEnvironment.create(rootDisposable, configuration)
+        perfManager?.let {
+            @OptIn(PotentiallyIncorrectPhaseTimeMeasurement::class)
+            it.notifyCurrentPhaseFinishedIfNeeded()
+            it.notifyPhaseStarted(PhaseType.Analysis)
+        }
+
+        val extensionRegistrars = configuration.getCompilerExtensions(FirExtensionRegistrar)
+
+        val projectEnvironment = environment.toVfsBasedProjectEnvironment()
+        val [librariesClasspath, incrementalCompilationContext] =
+            prepareIncrementalCompilationContextAndLibrariesClasspath(configuration, projectEnvironment)
+
+        val groupedSources = collectSources(configuration, projectEnvironment)
+        val sourceFiles = groupedSources.commonSources + groupedSources.platformSources
+
+        val sessionsWithSources = prepareMetadataSessions(
+            groupedSources,
+            configuration,
+            projectEnvironment,
+            rootModuleName,
+            extensionRegistrars,
+            librariesClasspath,
+            libraryList,
+            resolvedLibraries = klibs,
+            incrementalCompilationContext,
+        )
+
+        val outputs = sessionsWithSources.map { (session, files) -> buildResolveAndCheckFir(session, files, configuration) }
+
+        outputs.runPlatformCheckers(diagnosticsReporter)
+
+        FirDiagnosticsCompilerResultsReporter.reportToMessageCollector(diagnosticsReporter, configuration)
+        return MetadataFrontendPipelineArtifact(
+            AllModulesFrontendOutput(outputs),
+            configuration,
+            sourceFiles
+        )
+    }
+}

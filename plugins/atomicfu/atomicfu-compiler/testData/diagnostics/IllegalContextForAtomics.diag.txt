@@ -1,0 +1,76 @@
+/IllegalContextForAtomics.kt:8:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:9:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:10:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:11:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:12:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:13:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:14:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:15:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:17:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:18:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:19:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:20:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:22:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:23:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:24:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:25:5: error: Local properties with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:30:22: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:30:33: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:31:17: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:32:25: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:37:5: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:38:5: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:39:5: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:43:57: error: Function parameters with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:43:72: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:44:32: error: Function parameters with kotlinx.atomicfu.Atomic* types are unsupported.
+
+/IllegalContextForAtomics.kt:44:48: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:48:5: error:
+To prevent atomic properties from being referenced outside the current Kotlin module, they must be declared as either private or internal. Note, that `@kotlin.PublishedApi` annotation, when applied to a class or a member with internal visibility, makes it effectively public.
+Consider setting the visibility of the property `'// Non private property, has no backing field
+    protected abstract val a: AtomicInt'` to private or internal or limit the scope of the containing class.
+Alternatively, if you need to expose the atomic property value to the public, you can use a delegated property declared within the same scope, e.g:
+```
+private val _a = atomic<T>(initial)
+public val a: T by _a
+```
+
+
+/IllegalContextForAtomics.kt:48:24: error: Atomic properties must have a backing field.
+
+/IllegalContextForAtomics.kt:53:9: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:55:16: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:57:18: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:58:21: error: Atomic factories can only be called to initialize an atomic property or as delegates.
+
+/IllegalContextForAtomics.kt:60:5: error: Local properties delegated to kotlinx.atomicfu.Atomic* values are unsupported.
