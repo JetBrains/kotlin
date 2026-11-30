@@ -303,6 +303,9 @@ internal class ClassMemberGenerator(
                 isDefault = property.setter is FirDefaultPropertySetter || (property.setter == null && property.isLateinitVal)
             )
         }
+        if (property.setter == null && property.isLateinitVal) {
+            annotationGenerator.generateForSetterWithoutFirDeclaration(irProperty.setter!!, property)
+        }
         annotationGenerator.generate(irProperty, property)
         return irProperty
     }
