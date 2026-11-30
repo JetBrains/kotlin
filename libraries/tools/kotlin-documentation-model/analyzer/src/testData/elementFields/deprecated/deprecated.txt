@@ -90,9 +90,3 @@ typealias OldAlias = String [sample/OldAlias///PointingToDeclaration/].deprecate
   "replaceWith": null
 }
 
-package sample [sample////PointingToDeclaration/].deprecated:
-null
-
-module deprecated [////PointingToDeclaration/].deprecated:
-null
-
