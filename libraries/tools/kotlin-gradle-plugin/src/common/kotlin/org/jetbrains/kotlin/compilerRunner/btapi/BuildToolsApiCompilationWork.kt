@@ -49,6 +49,7 @@ import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsCollector
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.plugin.internal.BuildIdService
 import org.jetbrains.kotlin.gradle.plugin.internal.state.TaskExecutionResults
@@ -190,6 +191,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
         val buildSession = obtainBuildSession()
         val exceptionReportingKotlinLogger = ExceptionReportingKotlinLogger()
+        val unsupportedFlagReportingKotlinLogger = UnsupportedFlagReportingKotlinLogger()
         val printingLogger =
             CapturingDelegatingKotlinLogger(
                 getTaskLogger(
@@ -204,6 +206,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
             setOf(
                 printingLogger,
                 exceptionReportingKotlinLogger,
+                unsupportedFlagReportingKotlinLogger,
             )
         )
         val compilerMessageRenderer = ProblemsApiCompilerMessageRenderer(
@@ -249,6 +252,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
                 ).first to KotlinCompilerExecutionStrategy.IN_PROCESS
             }
             log.info(effectiveExecutionStrategy.asFinishLogMessage)
+            val unsupportedFlags = unsupportedFlagReportingKotlinLogger.extractUnsupportedFlags()
 
             // 2.4.20+ logs bad flags past the renderer (KT-85504).
             if (compilationResult == CompilationResult.COMPILATION_ERROR &&
@@ -256,6 +260,10 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
                 buildSession.kotlinToolchains.has(CompilerVersionTrait.COMPILER_LOGS_ARGUMENT_ERRORS)
             ) {
                 reportArgumentsRejected(buildSession, rejection = null)
+            } else if (compilationResult == CompilationResult.COMPILATION_ERROR && unsupportedFlags.isNotEmpty()) {
+                reportOnVersionMismatch(buildSession) { compilerVersion, pluginVersion ->
+                    KotlinToolingDiagnostics.KotlinCompilerArgumentsIgnored(unsupportedFlags, compilerVersion, pluginVersion)
+                }
             }
             throwExceptionIfCompilationFailed(compilationResult.asExitCode, executionStrategy)
         } catch (e: CompilerArgumentsParseException) {
@@ -340,14 +348,20 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
     }
 
     private fun reportArgumentsRejected(buildSession: KotlinToolchains.BuildSession, rejection: String?) {
+        reportOnVersionMismatch(buildSession) { compilerVersion, pluginVersion ->
+            KotlinToolingDiagnostics.KotlinCompilerArgumentsRejected(rejection, compilerVersion, pluginVersion)
+        }
+    }
+
+    private fun reportOnVersionMismatch(
+        buildSession: KotlinToolchains.BuildSession,
+        diagnostic: (compilerVersion: String, pluginVersion: String) -> ToolingDiagnostic,
+    ) {
         val compilerVersion = buildSession.kotlinToolchains.getCompilerVersion()
         val compiler = compilerVersion.toToolingVersionOrNull() ?: return
         val pluginVersion = workArguments.kotlinPluginVersion
         if (compiler == pluginVersion.toToolingVersionOrNull()) return
-        parameters.toolingDiagnosticsCollector.orNull?.report(
-            parameters,
-            KotlinToolingDiagnostics.KotlinCompilerArgumentsRejected(rejection, compilerVersion, pluginVersion),
-        )
+        parameters.toolingDiagnosticsCollector.orNull?.report(parameters, diagnostic(compilerVersion, pluginVersion))
     }
 
     private fun String.toToolingVersionOrNull(): KotlinToolingVersion? = runCatching { KotlinToolingVersion(this) }.getOrNull()
