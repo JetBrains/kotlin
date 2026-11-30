@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.isDangling
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KotlinStaticProjectStructureProvider
 import org.jetbrains.kotlin.cli.jvm.compiler.AllJavaSourcesInProjectScope
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.virtualFile
 import org.jetbrains.kotlin.cli.jvm.modules.AbstractJavaModuleResolver
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
@@ -48,8 +49,9 @@ internal class StandaloneJavaModuleResolver(
     private val javaModuleFinder: CliJavaModuleFinder,
     private val projectStructureProvider: KotlinStaticProjectStructureProvider,
     project: Project,
-    fileFinderFactory: CliVirtualFileFinderFactory
-) : AbstractJavaModuleResolver(javaModuleGraph, javaModuleFinder.systemModules.toList()) {
+    fileFinderFactory: CliVirtualFileFinderFactory,
+    rootRegistry: JavaRootRegistry,
+) : AbstractJavaModuleResolver(javaModuleGraph, javaModuleFinder.systemModules.toList(), rootRegistry) {
     private val sourceJavaModules by lazy { createSourceJavaModules() }
 
     private val javaModuleByPhysicalSourceFile = NullableCaffeineCache<VirtualFile, JavaModule.Explicit> { it }
@@ -180,7 +182,7 @@ internal class StandaloneJavaModuleResolver(
                     sourceModule,
                     JavaModule.Explicit(
                         createJavaModuleInfo(moduleDeclaration),
-                        listOf(JavaModule.Root(moduleInfoFile.parent, isBinary = false)),
+                        listOf(rootRegistry.moduleRoot(moduleInfoFile.parent, isBinary = false)),
                         moduleInfoFile
                     )
                 )

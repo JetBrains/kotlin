@@ -12,6 +12,7 @@ import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
+import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmClasspathIndexes
 import org.jetbrains.kotlin.cli.jvm.index.VfsClassFileHandle
 import org.jetbrains.kotlin.cli.jvm.index.nio.JarClassFileHandle
@@ -65,7 +66,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         }
         val configuration = KotlinTestUtils.newConfiguration().apply { setupJvmSpecificArguments(arguments) }
         val indexes = JvmClasspathIndexes(configuration, jarFileSystem = null)
-        indexes.addRoots(listOf(out.dirRoot()))
+        indexes.addRoots(listOf(indexes.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY)))
         assertInstanceOf(PathClassFileHandle::class.java, indexes.classFinderIndex.findClassFiles(classId("p/A"), CLASS).single())
     }
 
@@ -75,7 +76,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         val indexes = JvmClasspathIndexes(configuration(nio = true), jarFileSystem = null)
         assertNotSame(indexes.javaFileManagerIndex, indexes.classFinderIndex)
 
-        val vfsIndex = indexes.addRoots(listOf(out.dirRoot()))
+        val vfsIndex = indexes.addRoots(listOf(indexes.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY)))
         assertInstanceOf(VfsClassFileHandle::class.java, vfsIndex.findClassFiles(classId("p/A"), CLASS).single())
         assertInstanceOf(
             VfsClassFileHandle::class.java, indexes.javaFileManagerIndex.findClassFiles(classId("p/A"), CLASS).single()
@@ -90,7 +91,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         val fastJarFileSystem = newFastJarFileSystem()
         try {
             val withFastJar = JvmClasspathIndexes(configuration(nio = true), fastJarFileSystem)
-            withFastJar.addRoots(listOf(lib.jarRoot()))
+            withFastJar.addRoots(listOf(withFastJar.rootRegistry.javaRoot(lib.asJarRootVirtualFile(), JavaRoot.RootType.BINARY)))
             assertInstanceOf(JarClassFileHandle::class.java, withFastJar.classFinderIndex.findClassFiles(classId("q/B"), CLASS).single())
         } finally {
             fastJarFileSystem.clearHandlersCache()
@@ -99,7 +100,12 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         // E.g. with `-Xuse-fast-jar-file-system=false`: only jars lose their NIO entries.
         val out = dir("out", "p/A.class")
         val withCoreJarFileSystem = JvmClasspathIndexes(configuration(nio = true), CoreJarFileSystem())
-        withCoreJarFileSystem.addRoots(listOf(lib.jarRoot(), out.dirRoot()))
+        withCoreJarFileSystem.addRoots(
+            listOf(
+                withCoreJarFileSystem.rootRegistry.javaRoot(lib.asJarRootVirtualFile(), JavaRoot.RootType.BINARY),
+                withCoreJarFileSystem.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY),
+            )
+        )
         assertInstanceOf(
             VfsClassFileHandle::class.java, withCoreJarFileSystem.classFinderIndex.findClassFiles(classId("q/B"), CLASS).single()
         )
@@ -113,7 +119,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
     fun virtualFileLookupsReadVfsEntriesWithTheSwitchOn() {
         val out = dir("out", "p/A.class")
         val indexes = JvmClasspathIndexes(configuration(nio = true), jarFileSystem = null)
-        indexes.addRoots(listOf(out.dirRoot()))
+        indexes.addRoots(listOf(indexes.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY)))
         val factory = CliVirtualFileFinderFactory(
             indexes.classFinderIndex, enableSearchInCtSym = false, perfManager = null, vfsIndex = indexes.javaFileManagerIndex,
         )
