@@ -43,7 +43,7 @@ class MultiplatformParsing2Fir(
         return MultiplatformParsingRawFirDeclarationBuilder(
             session,
             scopeProvider,
-            lightTree.lightSourceTreeStructure as KotlinLightTreeStructure
+            lightTree,
         ).convertFile(lightTree.getRoot(), sourceFile, linesMapping)
     }
 
@@ -64,7 +64,8 @@ class MultiplatformParsing2Fir(
         parser.parse(syntaxTreeBuilder)
         return buildLanguageSpecificLightTree(
             syntaxTreeBuilder, charSequence,
-            buildLanguageSpecificTreeStructure = { KotlinLightTreeStructure(it) },
+            // No structure is needed: `KmpSourceElement` refers to the tree and its nodes directly
+            buildLanguageSpecificTreeStructure = { },
             isComment = { false },
         )
     }
