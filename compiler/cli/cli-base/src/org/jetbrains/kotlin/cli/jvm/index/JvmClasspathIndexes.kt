@@ -46,6 +46,14 @@ class JvmClasspathIndexes(
 
     private val nioRootEntryFactory = NioRootEntryFactory(jarArchives, rootRegistry)
 
+    /**
+     * Whether the roots are added to the PSI Java view only on its first request (see [PsiClasspathRoots]): with NIO entries and FastJar,
+     * so that jars read through NIO entries are not opened through the VFS as well. Until that request, PSI scopes of the project see no
+     * library roots; hosts reading them directly call `ensurePsiClasspathRootsRegistered` of `KotlinCoreEnvironment` or of
+     * `VfsBasedProjectEnvironment` first.
+     */
+    val defersPsiClasspath: Boolean = useNioEntries && jarArchives != null
+
     /** The entries of the roots of [classFinderIndex], also for reading root content outside the index (e.g. module descriptors). */
     val rootEntryFactory: JvmRootEntryFactory = if (useNioEntries) nioRootEntryFactory else rootRegistry.vfsEntries
 

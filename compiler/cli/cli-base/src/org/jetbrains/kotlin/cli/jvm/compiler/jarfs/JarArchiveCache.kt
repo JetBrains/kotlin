@@ -55,6 +55,11 @@ class JarArchiveCache(
         return synchronized(openArchives) { openArchives.containsKey(key) }
     }
 
+    /** The paths of the cached archives, one per [get] key; for tests that the readers of an archive share one cache key. */
+    @get:TestOnly
+    val cachedArchivePaths: List<Path>
+        get() = archives.values.map { it.path }
+
     private fun readContents(path: Path, entry: ZipEntryDescription): ByteArray {
         val openArchive = acquire(path)
         try {
