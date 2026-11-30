@@ -21,6 +21,7 @@ import com.intellij.ide.highlighter.JavaFileType
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
@@ -39,6 +40,7 @@ class CliJavaModuleResolver(
     private val userModules: List<JavaModule>,
     private val systemModules: List<JavaModule.Explicit>,
     private val classpathFinder: JvmIndexKotlinClassFinder,
+    private val rootRegistry: JavaRootRegistry,
     private val access: JavaModuleAccess = JavaModuleAccess.EMPTY,
 ) : JavaModuleResolver {
 
@@ -47,7 +49,7 @@ class CliJavaModuleResolver(
     private val systemModulesByPatchRoot: Map<JvmClasspathRootId, JavaModule.Explicit> = buildMap {
         for (module in systemModules) {
             for (root in module.moduleRoots) {
-                if (!root.isBinarySignature && root.file.fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
+                if (!root.isBinarySignature && rootRegistry.virtualFile(root).fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
                     putIfAbsent(root.id, module)
                 }
             }
@@ -67,7 +69,7 @@ class CliJavaModuleResolver(
             for (root in module.moduleRoots) {
                 val systemModuleName = systemModuleNames[root.id] ?: continue
                 check(systemModuleName == module.name) {
-                    "The classpath root ${root.file} belongs to the system module $systemModuleName and the user module ${module.name}"
+                    "The classpath root ${root.id.id} belongs to the system module $systemModuleName and the user module ${module.name}"
                 }
             }
         }
@@ -98,7 +100,7 @@ class CliJavaModuleResolver(
     }
 
     private operator fun JavaModule.contains(file: VirtualFile): Boolean =
-        moduleRoots.any { (val root = file, val isBinary) -> isBinary && VfsUtilCore.isAncestor(root, file, false) }
+        moduleRoots.any { root -> root.isBinary && VfsUtilCore.isAncestor(rootRegistry.virtualFile(root), file, false) }
 
     /** The module that the binary classpath root [rootId] belongs to, looked up in the patched system modules first. */
     private fun findJavaModule(rootId: JvmClasspathRootId): JavaModule? =

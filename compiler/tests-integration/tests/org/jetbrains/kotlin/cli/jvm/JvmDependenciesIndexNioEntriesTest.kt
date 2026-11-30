@@ -46,7 +46,9 @@ class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase(
     fun clearArchives() = fastJarFileSystem.clear()
 
     private fun nioIndex(vararg roots: JavaRoot) =
-        JvmDependenciesIndexImpl(roots.asList(), NioRootEntryFactory(fastJarFileSystem.archivesFor(roots.asList())))
+        JvmDependenciesIndexImpl(
+            roots.asList(), NioRootEntryFactory(fastJarFileSystem.archivesFor(roots.asList(), rootRegistry), rootRegistry),
+        )
 
     @Test
     fun directoryAndJarRootsGetNioEntries() {
@@ -60,7 +62,7 @@ class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase(
     @Test
     fun jarRootsGetVfsEntriesWithoutFastJarArchives() {
         val lib = jar("lib.jar", "q/B.class")
-        val index = JvmDependenciesIndexImpl(listOf(lib.jarRoot()), NioRootEntryFactory(jarArchives = null))
+        val index = JvmDependenciesIndexImpl(listOf(lib.jarRoot()), NioRootEntryFactory(jarArchives = null, rootRegistry = rootRegistry))
         assertInstanceOf(VfsClassFileHandle::class.java, index.findClassFiles(classId("q/B"), CLASS).single())
     }
 
@@ -72,7 +74,7 @@ class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase(
         assertEquals(StandardFileSystems.FILE_PROTOCOL, virtual.fileSystem.protocol)
         assertEquals(onDisk.pathForVfs(), virtual.path)
 
-        val handle = nioIndex(JavaRoot(virtual, JavaRoot.RootType.BINARY)).findClassFiles(classId("p/A"), CLASS).single()
+        val handle = nioIndex(rootRegistry.javaRoot(virtual, JavaRoot.RootType.BINARY)).findClassFiles(classId("p/A"), CLASS).single()
         assertInstanceOf(VfsClassFileHandle::class.java, handle)
         assertArrayEquals(byteArrayOf(2), handle.readBytes(), "the bytes of the root's file system, not of the file at its path on disk")
     }
@@ -83,7 +85,8 @@ class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase(
         val inMemory = InMemoryFileSystem(StandardFileSystems.JAR_PROTOCOL)
             .directory("__in-memory__output__!/", mapOf("p/A.class" to byteArrayOf()))
         val index = JvmDependenciesIndexImpl(
-            listOf(JavaRoot(inMemory, JavaRoot.RootType.BINARY)), NioRootEntryFactory(fastJarFileSystem.fileSystem.archives),
+            listOf(rootRegistry.javaRoot(inMemory, JavaRoot.RootType.BINARY)),
+            NioRootEntryFactory(fastJarFileSystem.fileSystem.archives, rootRegistry),
         )
         val handle = index.findClassFiles(classId("p/A"), CLASS).single()
         assertInstanceOf(VfsClassFileHandle::class.java, handle)
@@ -173,9 +176,9 @@ class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase(
         val virtual = checkNotNull(fileSystem.findFileByPath(relative.toString()))
         assertFalse(checkNotNull(fileSystem.getNioPath(virtual)).isAbsolute)
 
-        val root = JavaRoot(virtual, JavaRoot.RootType.BINARY)
+        val root = rootRegistry.javaRoot(virtual, JavaRoot.RootType.BINARY)
         val nio = nioIndex(root).findClassFiles(classId("p/A"), CLASS).single()
-        val vfs = JvmDependenciesIndexImpl(listOf(root)).findClassFiles(classId("p/A"), CLASS).single()
+        val vfs = JvmDependenciesIndexImpl(listOf(root), rootRegistry.vfsEntries).findClassFiles(classId("p/A"), CLASS).single()
         assertInstanceOf(PathClassFileHandle::class.java, nio)
         assertTrue(File(virtual.path).isAbsolute)
         assertEquals("${virtual.path}/p/A.class", vfs.pathForDiagnostics)
@@ -194,7 +197,7 @@ class JvmDependenciesIndexNioEntriesTest : JvmDependenciesIndexContractTestBase(
         assumeTrue(Files.isDirectory(javaBase))
 
         val id = "jdk!/modules/java.base"
-        val root = JavaRoot(dir("vfs-java.base").asLocalVirtualFile(), JavaRoot.RootType.BINARY, id = JvmClasspathRootId(id))
+        val root = JavaRoot(JvmClasspathRootId(id), JavaRoot.RootType.BINARY)
         val entry = PathRootEntry.root(javaBase, id)
         val index = JvmDependenciesIndexImpl(listOf(root), JvmRootEntryFactory { entry })
         assertTrue(index.hasPackage(FqName("java.lang")))

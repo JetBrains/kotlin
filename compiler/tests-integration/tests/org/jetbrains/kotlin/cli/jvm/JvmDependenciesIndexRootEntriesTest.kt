@@ -18,7 +18,7 @@ class JvmDependenciesIndexRootEntriesTest : JvmDependenciesIndexContractTestBase
 
     private val countingFactory = JvmRootEntryFactory { root ->
         createdFor += root
-        JvmRootEntryFactory.VFS.createRootEntry(root)
+        rootRegistry.vfsEntries.createRootEntry(root)
     }
 
     @Test

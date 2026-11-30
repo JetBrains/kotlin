@@ -5,13 +5,14 @@
 
 package org.jetbrains.kotlin.cli.jvm
 
-import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchiveCache
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndexImpl
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
 import org.jetbrains.kotlin.cli.jvm.index.nio.JarClassFileHandle
 import org.jetbrains.kotlin.cli.jvm.index.nio.JarRootEntry
 import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
@@ -56,8 +57,10 @@ internal class LazyFastJarFileSystem {
         get() = created ?: newFastJarFileSystem().also { created = it }
 
     /** The archives for an index over [roots]; `null` without jar roots, which then need no FastJar. */
-    fun archivesFor(roots: List<JavaRoot>): JarArchiveCache? =
-        if (roots.any { it.file.fileSystem.protocol == StandardFileSystems.JAR_PROTOCOL }) fileSystem.archives else null
+    fun archivesFor(roots: List<JavaRoot>, rootRegistry: JavaRootRegistry): JarArchiveCache? =
+        if (roots.any { rootRegistry.location(it.id).let { it is JvmRootLocation.ArchiveDirectory || it is JvmRootLocation.CtSym } }) {
+            fileSystem.archives
+        } else null
 
     fun clear() {
         created?.clearHandlersCache()
@@ -77,7 +80,7 @@ class JvmDependenciesIndexJarEntriesTest : JvmDependenciesIndexContractTestBase(
     @AfterEach
     fun clearArchives() = lazyFileSystem.clear()
 
-    private fun index(vararg roots: JavaRoot) = JvmDependenciesIndexImpl(roots.asList(), NioRootEntryFactory(archives))
+    private fun index(vararg roots: JavaRoot) = JvmDependenciesIndexImpl(roots.asList(), NioRootEntryFactory(archives, rootRegistry))
 
     @Test
     fun readsDeflatedAndStoredEntries() {
@@ -157,7 +160,7 @@ class JvmDependenciesIndexJarEntriesTest : JvmDependenciesIndexContractTestBase(
         val first = index(lib.jarRoot()).findClassFiles(classId("p/A"), CLASS).single()
         val otherFileSystem = newFastJarFileSystem()
         try {
-            val second = JvmDependenciesIndexImpl(listOf(lib.jarRoot()), NioRootEntryFactory(otherFileSystem.archives))
+            val second = JvmDependenciesIndexImpl(listOf(lib.jarRoot()), NioRootEntryFactory(otherFileSystem.archives, rootRegistry))
                 .findClassFiles(classId("p/A"), CLASS).single()
             assertEquals(first, second, "handles of distinct archive trees of the same jar")
             assertEquals(first.hashCode(), second.hashCode())
