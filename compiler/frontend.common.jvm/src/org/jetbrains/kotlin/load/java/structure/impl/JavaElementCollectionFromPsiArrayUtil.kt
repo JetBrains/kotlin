@@ -11,6 +11,7 @@ import com.intellij.psi.*
 import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.load.java.JavaAnnotationProvider
 import org.jetbrains.kotlin.load.java.NULLABILITY_ANNOTATIONS
+import org.jetbrains.kotlin.load.java.READ_ONLY_ANNOTATIONS
 import org.jetbrains.kotlin.load.java.structure.*
 import org.jetbrains.kotlin.load.java.structure.impl.source.JavaElementSourceFactory
 import org.jetbrains.kotlin.name.Name
@@ -77,12 +78,12 @@ internal fun classifierTypes(classTypes: Array<PsiClassType>, sourceFactory: Jav
 internal fun annotations(annotations: Array<out PsiAnnotation>, sourceFactory: JavaElementSourceFactory): Collection<JavaAnnotation> =
     annotations.convert { JavaAnnotationImpl(sourceFactory.createPsiSource(it)) }
 
-internal fun nullabilityAnnotations(
+internal fun nullabilityAndMutabilityAnnotations(
     annotations: Array<out PsiAnnotation>,
     sourceFactory: JavaElementSourceFactory,
 ): Collection<JavaAnnotation> = annotations.convert { JavaAnnotationImpl(sourceFactory.createPsiSource(it)) }.filter { annotation ->
     val fqName = annotation.classId?.asSingleFqName() ?: return@filter false
-    fqName in NULLABILITY_ANNOTATIONS
+    fqName in NULLABILITY_ANNOTATIONS || fqName in READ_ONLY_ANNOTATIONS
 }
 
 

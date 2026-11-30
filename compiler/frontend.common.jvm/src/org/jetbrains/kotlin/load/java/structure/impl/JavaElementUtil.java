@@ -35,7 +35,7 @@ import java.util.Collection;
 import java.util.Collections;
 
 import static org.jetbrains.kotlin.load.java.structure.impl.JavaElementCollectionFromPsiArrayUtil.annotations;
-import static org.jetbrains.kotlin.load.java.structure.impl.JavaElementCollectionFromPsiArrayUtil.nullabilityAnnotations;
+import static org.jetbrains.kotlin.load.java.structure.impl.JavaElementCollectionFromPsiArrayUtil.nullabilityAndMutabilityAnnotations;
 
 /* package */ class JavaElementUtil {
     private JavaElementUtil() {
@@ -101,7 +101,7 @@ import static org.jetbrains.kotlin.load.java.structure.impl.JavaElementCollectio
             return getAnnotations(owner, sourceFactory);
         }
         Collection<JavaAnnotation> annotations = new ArrayList<>(getAnnotations(owner, sourceFactory));
-        annotations.addAll(nullabilityAnnotations(externalAnnotations, sourceFactory));
+        annotations.addAll(nullabilityAndMutabilityAnnotations(externalAnnotations, sourceFactory));
         return annotations;
     }
 
