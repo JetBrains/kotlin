@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.cli.jvm.index
 
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.util.io.URLUtil.JAR_SEPARATOR
+import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.jvm.environment.asJvmClasspathRootId
 import org.jetbrains.kotlin.name.FqName
@@ -76,6 +77,10 @@ class JavaRootRegistry {
     fun virtualFile(root: JavaModule.Root): VirtualFile = virtualFile(root.id)
 
     fun location(id: JvmClasspathRootId): JvmRootLocation = registered(id).location.value
+
+    @get:TestOnly
+    val rootsWithResolvedFiles: Set<JvmClasspathRootId>
+        get() = roots.filterValues { it.file.isInitialized() }.keys
 
     val vfsEntries: JvmRootEntryFactory = JvmRootEntryFactory { root -> findVirtualFile(root.id)?.let(::VfsRootEntry) ?: EmptyRootEntry }
 }

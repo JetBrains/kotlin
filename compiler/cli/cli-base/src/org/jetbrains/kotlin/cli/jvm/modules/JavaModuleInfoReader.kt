@@ -5,20 +5,10 @@
 
 package org.jetbrains.kotlin.cli.jvm.modules
 
-import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassIdToJavaClass
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import java.io.IOException
-
-internal fun readJavaModuleInfo(file: VirtualFile, classesByClassId: ClassIdToJavaClass): JavaModuleInfo? {
-    val contents = try {
-        file.contentsToByteArray()
-    } catch (_: IOException) {
-        return null
-    }
-    return JavaModuleInfo.read(contents, file.canonicalPath, classesByClassId)
-}
 
 internal fun readJavaModuleInfo(handle: BinaryClassFileHandle, classesByClassId: ClassIdToJavaClass): JavaModuleInfo? {
     val contents = try {
