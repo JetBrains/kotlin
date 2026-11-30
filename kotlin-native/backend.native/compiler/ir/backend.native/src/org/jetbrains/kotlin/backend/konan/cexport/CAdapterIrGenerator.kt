@@ -53,7 +53,7 @@ private fun IrDeclaration.isEffectivelyPublicApi(): Boolean {
 }
 
 private fun isExportedFunction(function: IrFunction): Boolean {
-    if (!function.isEffectivelyPublicApi()) return false
+    if (!function.isEffectivelyPublicApi() || function.isHiddenFromC()) return false
     if (function is IrSimpleFunction && function.isFakeOverride) return false
     if (function.isExpect) return false
     if (function is IrSimpleFunction && function.isSuspend) return false
@@ -72,7 +72,7 @@ private fun isExportedFunction(function: IrFunction): Boolean {
 }
 
 private fun isExportedClass(irClass: IrClass): Boolean {
-    if (!irClass.isEffectivelyPublicApi()) return false
+    if (!irClass.isEffectivelyPublicApi() || irClass.isHiddenFromC()) return false
     // No sense to export annotations.
     if (irClass.kind == ClassKind.ANNOTATION_CLASS) return false
     // Do not export expect classes.
@@ -84,7 +84,7 @@ private fun isExportedClass(irClass: IrClass): Boolean {
     return true
 }
 
-private fun isExportedEnumEntry(entry: IrEnumEntry): Boolean = entry.isEffectivelyPublicApi()
+private fun isExportedEnumEntry(entry: IrEnumEntry): Boolean = entry.isEffectivelyPublicApi() && !entry.isHiddenFromC()
 
 private fun IrClass.hasSpecialName(): Boolean = name.isSpecial || name.asString().contains("<anonymous>")
 
@@ -316,7 +316,9 @@ internal class CAdapterIrGenerator(
         }
         val members = declarations.mapNotNull { declaration ->
             when (declaration) {
-                is IrProperty -> declaration.takeUnless { it.isExpect || it.origin == IrDeclarationOrigin.ENUM_CLASS_SPECIAL_MEMBER }
+                is IrProperty -> declaration.takeUnless {
+                    it.isExpect || it.isHiddenFromC() || it.origin == IrDeclarationOrigin.ENUM_CLASS_SPECIAL_MEMBER
+                }
                 is IrSimpleFunction ->
                     declaration.takeIf { it.correspondingPropertySymbol == null && isExportedFunction(it) }
                 else -> null
