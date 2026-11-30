@@ -115,6 +115,8 @@ internal class PreCodegenInliner(
                     for (calleeSymbol in callees) {
                         if (nodeColors[calleeSymbol] != NodeColor.BLACK) continue
                         val calleeIrFunction = (calleeSymbol as DataFlowIR.FunctionSymbol.Declared).irFunction ?: continue
+                        // Only the current module's functions can be inlined: those from caches have no IR bodies.
+                        if (calleeIrFunction.body == null) continue
                         val callee = moduleDFG.functions[calleeSymbol]!!
 
                         var isALoop = false

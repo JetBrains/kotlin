@@ -562,7 +562,8 @@ private fun PhaseEngine<NativeGenerationState>.runCodegen(module: IrModuleFragme
     // The optimizations requiring the whole world; all of them are based on the DFG.
     // It's ok to run them on a cache as long as it doesn't have other dependencies (stdlib).
     val runGlobalOptimizations = runDFGBasedOptimizations && !context.config.cachedLibraries.hasStaticCaches
-    val enablePreCodegenInliner = context.config.preCodegenInlineThreshold != 0U && runGlobalOptimizations
+    // Only run pre-codegen inliner with caches (in local mode).
+    val enablePreCodegenInliner = context.config.preCodegenInlineThreshold != 0U && runDFGBasedOptimizations && context.config.cachedLibraries.hasStaticCaches
     runLowerings(
             // Have to run after link dependencies phase, because fields from dependencies can be changed during lowerings.
             // Inline accessors only in optimized builds due to separate compilation and possibility to get broken debug information.
@@ -576,7 +577,7 @@ private fun PhaseEngine<NativeGenerationState>.runCodegen(module: IrModuleFragme
     val externalFunctionDFGs = runAndMeasurePhase(DeserializeDFGPhase, symbolTable, disable = !runDFGBasedOptimizations)
     val moduleDFG = runAndMeasurePhase(BuildDFGPhase, BuildDFGInput(module, symbolTable, externalFunctionDFGs), disable = !runDFGBasedOptimizations)
     runAndMeasurePhase(SerializeDFGPhase, moduleDFG, disable = !runDFGBasedOptimizations || !context.config.produce.isCache)
-    runAndMeasurePhase(RemoveRedundantCallsToStaticInitializersPhase, RedundantCallsInput(moduleDFG, module), disable = !enablePreCodegenInliner)
+    runAndMeasurePhase(RemoveRedundantCallsToStaticInitializersPhase, RedundantCallsInput(moduleDFG, module), disable = !enablePreCodegenInliner || !runGlobalOptimizations)
     runAndMeasurePhase(PreCodegenInlinerPhase, PreCodegenInlinerInput(module, moduleDFG), disable = !enablePreCodegenInliner)
     runAndMeasurePhase(DevirtualizationAnalysisPhase, DevirtualizationAnalysisInput(module, moduleDFG), disable = !runDFGBasedOptimizations)
     // KT-72336: This is more optimal but contradicts with the pre-codegen inliner.
