@@ -126,8 +126,8 @@ internal fun buildFunctionElement(function: DFunction, sourceSet: DokkaConfigura
         mappedTo = null, // TODO KT-90419
         returnType = function.type.toKdType(sourceSet),
         typeParameters = function.generics.map { it.toKdTypeParameter(sourceSet) },
+        extensionReceiver = function.receiver?.toKdExtensionReceiver(sourceSet),
         valueParameters = function.parameters.map { it.toKdValueParameter(sourceSet) },
-        extensionReceiverParameter = function.receiver?.toKdExtensionReceiverParameter(sourceSet),
         contextParameters = function.contextParameters.map { it.toKdContextParameter(sourceSet) },
         overridens = function.extra[OverriddenMembers]?.members?.get(sourceSet).orEmpty().map { it.toKdElementId() }.distinct(),
         visibility = function.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC,
@@ -200,7 +200,7 @@ internal fun buildPropertyElement(
         mappedTo = null, // TODO KT-90419
         type = property.type.toKdType(sourceSet),
         typeParameters = property.generics.map { it.toKdTypeParameter(sourceSet) },
-        extensionReceiverParameter = property.receiver?.toKdExtensionReceiverParameter(sourceSet),
+        extensionReceiver = property.receiver?.toKdExtensionReceiver(sourceSet),
         contextParameters = property.contextParameters.map { it.toKdContextParameter(sourceSet) },
         overridens = property.extra[OverriddenMembers]?.members?.get(sourceSet).orEmpty().map { it.toKdElementId() }.distinct(),
         visibility = property.visibility[sourceSet]?.toKdVisibility() ?: KdVisibility.PUBLIC,
@@ -247,7 +247,7 @@ internal fun buildEnumEntryElement(enumEntry: DEnumEntry, sourceSet: DokkaConfig
             annotations = emptyList(),
         ),
         typeParameters = emptyList(),
-        extensionReceiverParameter = null,
+        extensionReceiver = null,
         contextParameters = emptyList(),
         overridens = emptyList(),
         visibility = KdVisibility.PUBLIC,
@@ -340,8 +340,8 @@ private fun DParameter.toKdValueParameter(sourceSet: DokkaConfiguration.DokkaSou
     )
 }
 
-private fun DParameter.toKdExtensionReceiverParameter(sourceSet: DokkaConfiguration.DokkaSourceSet): KdExtensionReceiverParameter =
-    KdExtensionReceiverParameter(
+private fun DParameter.toKdExtensionReceiver(sourceSet: DokkaConfiguration.DokkaSourceSet): KdExtensionReceiver =
+    KdExtensionReceiver(
         type = type.toKdType(sourceSet),
         annotations = extra.annotationsIn(sourceSet),
         documentation = KdDocumentation.EMPTY,
