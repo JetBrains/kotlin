@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.cli.jvm.index
 
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileSystem
 import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
 import com.intellij.util.io.URLUtil.JAR_SEPARATOR
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
@@ -23,6 +24,9 @@ sealed class JvmRootLocation {
         val path: Path,
         val pathForDiagnostics: String = path.invariantSeparatorsPathString,
     ) : JvmRootLocation()
+
+    /** A file of the local file system which is a root itself, e.g. a Java source file. */
+    data class LocalFile(val path: Path) : JvmRootLocation()
 
     /** The directory [pathInArchive] (empty for the archive root) of the local archive [archive]. */
     data class ArchiveDirectory(val archive: Path, val pathInArchive: String) : JvmRootLocation()
@@ -43,16 +47,16 @@ sealed class JvmRootLocation {
     companion object {
         /**
          * The location of [file], chosen by its file system, never by its protocol: archive directories only for jar archives on disk
-         * of the [FastJarFileSystem] or the [CoreJarFileSystem], and local directories only for directories which their file system
-         * maps to a NIO path. Other roots, e.g. the in-memory output of the IntelliJ build (the `jar` protocol) and overlays with the
+         * of the [FastJarFileSystem] or the [CoreJarFileSystem], and local directories and files only for the files which their file
+         * system maps to a NIO path. Other roots, e.g. the in-memory output of the IntelliJ build (the `jar` protocol) and overlays with the
          * `file` protocol, are [VirtualOnly].
          */
         fun of(file: VirtualFile): JvmRootLocation = when {
             file is CtSymDirectoryContainer -> ctSym(file)
             file is CoreJrtVirtualFile -> JrtModule(file.jrtPath, file.path)
-            file.isInArchiveOnDisk -> archiveDirectory(file.path)
-            file.isDirectory -> file.fileSystem.getNioPath(file)?.let { LocalDirectory(it, file.path) }
-            else -> null
+            // A file in an archive, e.g. a Java source in a source jar, is only read through its VirtualFile.
+            file.isInArchiveOnDisk -> if (file.isDirectory) archiveDirectory(file.path) else null
+            else -> file.fileSystem.getNioPath(file)?.let { if (file.isDirectory) LocalDirectory(it, file.path) else LocalFile(it) }
         } ?: VirtualOnly
 
         /** The directory at a VFS archive path `<archive>!/<path in archive>`. */
@@ -80,4 +84,12 @@ sealed class JvmRootLocation {
                 null
             }
     }
+}
+
+/** The [VirtualFile] of a local or archive location, or `null` for the locations which only exist with their [VirtualFile]. */
+fun JvmRootLocation.findVirtualFile(localFileSystem: VirtualFileSystem, jarFileSystem: VirtualFileSystem): VirtualFile? = when (this) {
+    is JvmRootLocation.LocalDirectory -> localFileSystem.findFileByPath(path.toString())
+    is JvmRootLocation.LocalFile -> localFileSystem.findFileByPath(path.toString())
+    is JvmRootLocation.ArchiveDirectory -> jarFileSystem.findFileByPath("$archive$JAR_SEPARATOR$pathInArchive")
+    is JvmRootLocation.JrtModule, is JvmRootLocation.CtSym, JvmRootLocation.VirtualOnly -> null
 }

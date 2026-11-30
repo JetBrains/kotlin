@@ -42,7 +42,7 @@ class JvmPackagePartProvider(
     constructor(languageVersionSettings: LanguageVersionSettings, rootRegistry: JavaRootRegistry, acceptsRoot: (VirtualFile) -> Boolean) :
             this(
                 JvmModuleMappings(languageVersionSettings, rootRegistry.vfsEntries),
-                { root: JavaRoot -> acceptsRoot(rootRegistry.virtualFile(root)) },
+                { root: JavaRoot -> rootRegistry.findVirtualFile(root.id)?.let(acceptsRoot) == true },
             )
 
     constructor(moduleMappings: JvmModuleMappings, classpath: JvmClasspath) :

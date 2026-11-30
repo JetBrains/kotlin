@@ -17,21 +17,26 @@ import java.util.concurrent.ConcurrentHashMap
  * code creating a root registers it here.
  *
  * Code that needs the [VirtualFile] of a root (the PSI Java view, VFS entries, search scopes) asks [virtualFile]; the NIO entries are
- * created from [location]. A root that was not registered is an error, so that a root added without registration is found early.
+ * created from [location]. Asking for a root that was not registered is an error.
  */
 class JavaRootRegistry {
-    private class RegisteredRoot(val file: VirtualFile) {
-        val location: JvmRootLocation by lazy { JvmRootLocation.of(file) }
-    }
+    /** [file] is computed at most once; for a root registered by location it is `null` if the VFS cannot open the location. */
+    private class RegisteredRoot(val file: Lazy<VirtualFile?>, val location: Lazy<JvmRootLocation>)
 
     private val roots = ConcurrentHashMap<JvmClasspathRootId, RegisteredRoot>()
 
     /**
-     * Registers [file] as the root [id]. The first registration of an id wins: the roots are recomputed from the same content roots
-     * (e.g. when the classpath is updated), which yields the same files.
+     * Registers [file] as the root [id]. The first registration of an id, by either overload, wins: the roots are recomputed from the
+     * same content roots (e.g. when the classpath is updated), which yields the same files.
      */
     fun register(file: VirtualFile, id: JvmClasspathRootId = file.asJvmClasspathRootId()): JvmClasspathRootId {
-        roots.putIfAbsent(id, RegisteredRoot(file))
+        roots.putIfAbsent(id, RegisteredRoot(lazyOf(file), lazy { JvmRootLocation.of(file) }))
+        return id
+    }
+
+    /** Registers [location] as the root [id], with [findFile] finding its [VirtualFile] once, on the first request. */
+    fun register(id: JvmClasspathRootId, location: JvmRootLocation, findFile: () -> VirtualFile?): JvmClasspathRootId {
+        roots.putIfAbsent(id, RegisteredRoot(lazy(findFile), lazyOf(location)))
         return id
     }
 
@@ -54,15 +59,24 @@ class JavaRootRegistry {
     private fun registered(id: JvmClasspathRootId): RegisteredRoot =
         roots[id] ?: error("The classpath root '${id.id}' is not registered")
 
-    fun virtualFile(id: JvmClasspathRootId): VirtualFile = registered(id).file
+    /**
+     * The [VirtualFile] of the registered root [id], or `null` if the VFS cannot open its location, e.g. a corrupt archive. Like every
+     * other lookup here, it fails for a root that was not registered.
+     */
+    fun findVirtualFile(id: JvmClasspathRootId): VirtualFile? = registered(id).file.value
+
+    fun virtualFile(id: JvmClasspathRootId): VirtualFile {
+        val root = registered(id)
+        return root.file.value ?: error("The classpath root '${id.id}' at ${root.location.value} has no virtual file")
+    }
 
     fun virtualFile(root: JavaRoot): VirtualFile = virtualFile(root.id)
 
     fun virtualFile(root: JavaModule.Root): VirtualFile = virtualFile(root.id)
 
-    /** Where the root [id] lies, derived from its [VirtualFile] on the first request. */
-    fun location(id: JvmClasspathRootId): JvmRootLocation = registered(id).location
+    /** Where the root [id] lies; for a root registered by its [VirtualFile], derived from that file on the first request. */
+    fun location(id: JvmClasspathRootId): JvmRootLocation = registered(id).location.value
 
-    /** Entries over the [VirtualFile]s of the roots. */
-    val vfsEntries: JvmRootEntryFactory = JvmRootEntryFactory { root -> VfsRootEntry(virtualFile(root)) }
+    /** Entries over the [VirtualFile]s of the roots; a root without a [VirtualFile] has no entries. */
+    val vfsEntries: JvmRootEntryFactory = JvmRootEntryFactory { root -> findVirtualFile(root.id)?.let(::VfsRootEntry) ?: EmptyRootEntry }
 }

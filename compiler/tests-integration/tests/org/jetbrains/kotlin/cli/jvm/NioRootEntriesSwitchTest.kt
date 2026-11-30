@@ -31,11 +31,13 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.File
 import java.nio.file.Path
 import javax.tools.ToolProvider
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.readBytes
+import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 
 /** The `-Xuse-nio-jvm-dependencies-index` switch: which compilations get NIO root entries, and a compilation with them. */
@@ -163,6 +165,30 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         CompilerTestUtil.executeCompilerAssertSuccessful(
             K2JVMCompiler(),
             listOf(useSource.toString(), "-cp", lib.toString(), "-d", out.toString(), "-Xuse-nio-jvm-dependencies-index")
+        )
+        assertTrue(out.resolve("UseKt.class").exists())
+    }
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithNioEntries() = compileWithUnreadableClasspathFiles("-Xuse-nio-jvm-dependencies-index")
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithVfsEntries() = compileWithUnreadableClasspathFiles("-Xuse-nio-jvm-dependencies-index=false")
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithoutFastJar() = compileWithUnreadableClasspathFiles("-Xuse-fast-jar-file-system=false")
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithoutJavaDirect() = compileWithUnreadableClasspathFiles("-Xjava-direct=false")
+
+    private fun compileWithUnreadableClasspathFiles(vararg switch: String) {
+        val broken = tempDir.resolve("broken.jar").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val text = tempDir.resolve("notes.txt").apply { writeText("not an archive") }
+        val source = tempDir.resolve("use.kt").apply { writeText("fun use(): Int = 42\n") }
+        val out = tempDir.resolve("out")
+        CompilerTestUtil.executeCompilerAssertSuccessful(
+            K2JVMCompiler(),
+            listOf(source.toString(), "-cp", "$broken${File.pathSeparator}$text", "-d", out.toString(), *switch)
         )
         assertTrue(out.resolve("UseKt.class").exists())
     }

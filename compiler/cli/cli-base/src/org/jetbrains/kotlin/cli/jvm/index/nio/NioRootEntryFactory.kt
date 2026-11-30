@@ -14,8 +14,8 @@ import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntryFactory
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
-import org.jetbrains.kotlin.cli.jvm.index.VfsRootEntry
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -41,7 +41,7 @@ class NioRootEntryFactory(private val jarArchives: JarArchiveCache?, private val
     private val rootEntries = ConcurrentHashMap<JvmClasspathRootId, JvmRootEntry>()
 
     override fun createRootEntry(root: JavaRoot): JvmRootEntry = rootEntries.computeIfAbsent(root.id) {
-        nioRootEntry(rootRegistry.location(root.id)) ?: VfsRootEntry(rootRegistry.virtualFile(root))
+        nioRootEntry(rootRegistry.location(root.id)) ?: rootRegistry.vfsEntries.createRootEntry(root)
     }
 
     private fun nioRootEntry(location: JvmRootLocation): JvmRootEntry? = when (location) {
@@ -52,13 +52,13 @@ class NioRootEntryFactory(private val jarArchives: JarArchiveCache?, private val
             val parts = location.parts.map { jarEntry(it) ?: return null }
             CtSymRootEntry.root(parts, location.packages, location.skipPackageCheck)
         }
-        JvmRootLocation.VirtualOnly -> null
+        is JvmRootLocation.LocalFile, JvmRootLocation.VirtualOnly -> null
     }
 
     private fun jarEntry(location: JvmRootLocation.ArchiveDirectory): JarRootEntry? {
         val archives = jarArchives ?: return null
         // The key of the archive in FastJarFileSystem.
-        val archivePath = location.archive.toAbsolutePath().normalize().toString()
+        val archivePath = location.archive.toAbsoluteRootPath().toString()
         val root = jarRoots.computeIfAbsent(archives[archivePath], JarRootEntry::build)
         return root.findByRelativePath(location.pathInArchive)?.takeIf { it.isDirectory }
     }

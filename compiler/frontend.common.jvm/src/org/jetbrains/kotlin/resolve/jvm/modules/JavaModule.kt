@@ -60,7 +60,7 @@ interface JavaModule {
      * A root of a module; what it points to is registered by the code creating the module (`JavaRootRegistry` in the CLI).
      *
      * @param id The identity of this root in the classpath index: a binary class belongs to this module iff it was found in a root with
-     *  this id. Derived from the virtual file of the root unless several roots share a path (the `ct.sym` roots of `-Xjdk-release`),
+     *  this id. Derived from the path of the root unless several roots share a path (the `ct.sym` roots of `-Xjdk-release`),
      *  see `JavaRoot.id`.
      */
     data class Root(
