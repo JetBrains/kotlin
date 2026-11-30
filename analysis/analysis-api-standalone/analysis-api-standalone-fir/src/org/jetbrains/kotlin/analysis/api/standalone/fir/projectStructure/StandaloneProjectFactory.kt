@@ -76,6 +76,7 @@ import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import org.jetbrains.kotlin.library.KlibConstants.KLIB_FILE_EXTENSION_WITH_DOT
 import org.jetbrains.kotlin.load.kotlin.MetadataFinderFactory
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
@@ -85,6 +86,7 @@ import org.jetbrains.kotlin.utils.topologicalSort
 import org.picocontainer.PicoContainer
 import java.nio.file.Path
 import java.nio.file.Paths
+import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isDirectory
 
 @OptIn(StandaloneWorkaroundApi::class)
@@ -509,7 +511,7 @@ object StandaloneProjectFactory {
                 }
 
                 pathString.contains(JAR_SEPARATOR) -> {
-                    environment.jrtFileSystem?.findFileByPath(adjustModulePath(pathString))
+                    environment.jrtFileSystem?.findFileByPath(adjustModulePath(normalizeJdkHome(pathString)))
                 }
 
                 else -> {
@@ -532,6 +534,16 @@ object StandaloneProjectFactory {
         return binaryRootsAsVirtualFiles.map { root ->
             rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
         }
+    }
+
+    /**
+     * Spells the JDK home of a `<JDK home>!/<module name>` path as `CliJavaModuleFinder` does, absolute and normalized
+     * (see [toAbsoluteRootPath]), so that both look up the JDK modules in the same `jrt:` file system, which is cached
+     * by the JDK home string.
+     */
+    private fun normalizeJdkHome(pathString: String): String {
+        val jdkHome = Paths.get(pathString.substringBefore(JAR_SEPARATOR)).toAbsoluteRootPath().invariantSeparatorsPathString
+        return jdkHome + JAR_SEPARATOR + pathString.substringAfter(JAR_SEPARATOR)
     }
 
     private fun adjustModulePath(pathString: String): String {

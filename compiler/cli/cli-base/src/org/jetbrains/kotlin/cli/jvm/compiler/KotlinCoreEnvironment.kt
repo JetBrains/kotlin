@@ -53,7 +53,9 @@ class KotlinCoreEnvironment private constructor(
 
         val jdkHome = configuration.jdkHome
         val releaseTarget = configuration.jdkRelease
-        val javaModuleFinder = CliJavaModuleFinder(jdkHome, configuration, javaFileManager, releaseTarget, classpathIndexes.rootRegistry)
+        val javaModuleFinder = CliJavaModuleFinder(
+            jdkHome, configuration, javaFileManager, releaseTarget, classpathIndexes.rootRegistry, classpathIndexes.rootEntryFactory,
+        )
 
         val outputDirectory = configuration.modules.singleOrNull()?.getOutputDirectory() ?: configuration.outputDirectory?.absolutePath
         val contentRoots = configuration.contentRoots

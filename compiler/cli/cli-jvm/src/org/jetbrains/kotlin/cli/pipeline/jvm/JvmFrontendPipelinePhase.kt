@@ -498,6 +498,7 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             javaFileManager,
             jdkRelease,
             rootRegistry,
+            classpathIndexes.rootEntryFactory,
         )
 
         val outputDirectory = configuration.modules.singleOrNull()?.getOutputDirectory()

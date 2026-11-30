@@ -16,8 +16,9 @@ import kotlin.io.path.invariantSeparatorsPathString
  *
  * [id] is the path of the root as a virtual file system spells it: absolute (see [toAbsoluteRootPath]), `/`-separated,
  * without a trailing separator and without the archive separator `!/`. A root which shares its path with other roots
- * (the JDK `ct.sym` roots of `-Xjdk-release`) gets a synthetic id instead; such a root never appears on a
- * user's classpath, so it only ever has to be unique.
+ * (the JDK `ct.sym` roots of `-Xjdk-release`, an in-memory root of a host at the path of another root) gets a synthetic
+ * id instead, which may contain `!/`; such a root is never named by a path on a user's classpath, so its id only ever
+ * has to be unique.
  */
 @JvmInline
 value class JvmClasspathRootId(val id: String) {
