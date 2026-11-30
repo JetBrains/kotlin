@@ -592,3 +592,5 @@ inline fun <T, K> Array<out T>.forEachZipped(other: Iterable<K>, transform: (T, 
         transform(first, second.next())
     }
 }
+
+fun <K, V : Any> Map<K, V>.reverse(): Map<V, K> = map { [k, v] -> v to k }.toMap()
