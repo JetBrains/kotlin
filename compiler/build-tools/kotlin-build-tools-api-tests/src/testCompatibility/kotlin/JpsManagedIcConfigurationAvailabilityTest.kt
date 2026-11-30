@@ -35,7 +35,7 @@ class JpsManagedIcConfigurationAvailabilityTest : BaseCompilationTest() {
             override fun getIncrementalCache(target: CompilerTargetId): CompilerIncrementalCache = error("not reached")
         }
         if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) < KotlinToolingVersion(2, 5, 0, "snapshot")) {
-            val exception = assertThrows<RuntimeException> { builder.jpsManagedIcConfigurationBuilder(components) }
+            val exception = assertThrows<IllegalStateException> { builder.jpsManagedIcConfigurationBuilder(components) }
             assertTrue("2.5.0" in exception.message.orEmpty()) {
                 "The message should name compiler version 2.5.0, was: ${exception.message}"
             }
