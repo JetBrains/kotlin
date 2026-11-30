@@ -69,7 +69,7 @@ fun convert(input: R?, block: (T) -> R): R [example/Types/convert/#TypeParam(bou
   "annotations": []
 }
 
-fun extension(other: T): String [example/Types/extension/kotlin.String#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].extensionReceiverParameter.type:
+fun extension(other: T): String [example/Types/extension/kotlin.String#TypeParam(bounds=[kotlin.CharSequence])/PointingToDeclaration/].extensionReceiver.type:
 {
   "kind": "classLike",
   "qualifiers": [

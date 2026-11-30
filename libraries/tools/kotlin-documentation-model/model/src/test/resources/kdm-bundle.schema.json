@@ -1378,21 +1378,21 @@
                         "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeParameter"
                     }
                 },
-                "valueParameters": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdValueParameter"
-                    }
-                },
-                "extensionReceiverParameter": {
+                "extensionReceiver": {
                     "oneOf": [
                         {
                             "type": "null"
                         },
                         {
-                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdExtensionReceiverParameter"
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdExtensionReceiver"
                         }
                     ]
+                },
+                "valueParameters": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdValueParameter"
+                    }
                 },
                 "contextParameters": {
                     "type": "array",
@@ -1457,8 +1457,8 @@
                 "mappedTo",
                 "returnType",
                 "typeParameters",
+                "extensionReceiver",
                 "valueParameters",
-                "extensionReceiverParameter",
                 "contextParameters",
                 "overridens",
                 "visibility",
@@ -1470,7 +1470,7 @@
             ],
             "additionalProperties": false
         },
-        "org.jetbrains.kotlin.documentation.KdExtensionReceiverParameter": {
+        "org.jetbrains.kotlin.documentation.KdExtensionReceiver": {
             "type": "object",
             "properties": {
                 "type": {
@@ -1674,13 +1674,13 @@
                         "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeParameter"
                     }
                 },
-                "extensionReceiverParameter": {
+                "extensionReceiver": {
                     "oneOf": [
                         {
                             "type": "null"
                         },
                         {
-                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdExtensionReceiverParameter"
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdExtensionReceiver"
                         }
                     ]
                 },
@@ -1750,7 +1750,7 @@
                 "mappedTo",
                 "type",
                 "typeParameters",
-                "extensionReceiverParameter",
+                "extensionReceiver",
                 "contextParameters",
                 "overridens",
                 "visibility",

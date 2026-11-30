@@ -42,7 +42,7 @@ fun annotatedTypeParameters(value: T, other: U): Unit [sample//annotatedTypePara
   }
 ]
 
-fun annotatedReceiver(): Unit [sample//annotatedReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiverParameter.annotations:
+fun annotatedReceiver(): Unit [sample//annotatedReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiver.annotations:
 [
   {
     "classLikeId": "sample/Label///PointingToDeclaration/",
@@ -89,7 +89,7 @@ fun annotatedContext(): Unit [sample//annotatedContext/kotlin.String#kotlin.Int#
 fun plain(): Unit [sample//plain/#/PointingToDeclaration/].annotations:
 []
 
-val annotatedPropertyReceiver: Int [sample//annotatedPropertyReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiverParameter.annotations:
+val annotatedPropertyReceiver: Int [sample//annotatedPropertyReceiver/kotlin.String#/PointingToDeclaration/].extensionReceiver.annotations:
 [
   {
     "classLikeId": "sample/Label///PointingToDeclaration/",

@@ -46,7 +46,7 @@ abstract class AbstractElementDumpGoldenTest<T : Any>(
 
     protected open fun DumpScope<T>.element(element: KdElement) {}
     protected open fun DumpScope<T>.typeParameter(parameter: KdTypeParameter) {}
-    protected open fun DumpScope<T>.extensionReceiverParameter(parameter: KdExtensionReceiverParameter) {}
+    protected open fun DumpScope<T>.extensionReceiver(receiver: KdExtensionReceiver) {}
     protected open fun DumpScope<T>.contextParameter(parameter: KdContextParameter) {}
     protected open fun DumpScope<T>.valueParameter(parameter: KdValueParameter) {}
 
@@ -57,8 +57,8 @@ abstract class AbstractElementDumpGoldenTest<T : Any>(
         fun typeParameters(parameters: List<KdTypeParameter>) =
             parameters.forEachIndexed { i, parameter -> nested("typeParameters[$i]").typeParameter(parameter) }
 
-        fun extensionReceiverParameter(parameter: KdExtensionReceiverParameter?) =
-            parameter?.let { nested("extensionReceiverParameter").extensionReceiverParameter(it) }
+        fun extensionReceiver(receiver: KdExtensionReceiver?) =
+            receiver?.let { nested("extensionReceiver").extensionReceiver(it) }
 
         fun contextParameters(parameters: List<KdContextParameter>) =
             parameters.forEachIndexed { i, parameter -> nested("contextParameters[$i]").contextParameter(parameter) }
@@ -70,13 +70,13 @@ abstract class AbstractElementDumpGoldenTest<T : Any>(
             is KdClass -> typeParameters(element.typeParameters)
             is KdFunction -> {
                 typeParameters(element.typeParameters)
-                extensionReceiverParameter(element.extensionReceiverParameter)
+                extensionReceiver(element.extensionReceiver)
                 contextParameters(element.contextParameters)
                 valueParameters(element.valueParameters)
             }
             is KdProperty -> {
                 typeParameters(element.typeParameters)
-                extensionReceiverParameter(element.extensionReceiverParameter)
+                extensionReceiver(element.extensionReceiver)
                 contextParameters(element.contextParameters)
             }
             is KdConstructor -> {
@@ -133,7 +133,7 @@ abstract class AbstractAnnotationsGoldenTest : AbstractElementDumpGoldenTest<Lis
     )
 
     override fun DumpScope<List<KdAnnotation>>.typeParameter(parameter: KdTypeParameter) = put(parameter.annotations)
-    override fun DumpScope<List<KdAnnotation>>.extensionReceiverParameter(parameter: KdExtensionReceiverParameter) = put(parameter.annotations)
+    override fun DumpScope<List<KdAnnotation>>.extensionReceiver(receiver: KdExtensionReceiver) = put(receiver.annotations)
     override fun DumpScope<List<KdAnnotation>>.contextParameter(parameter: KdContextParameter) = put(parameter.annotations)
     override fun DumpScope<List<KdAnnotation>>.valueParameter(parameter: KdValueParameter) = put(parameter.annotations)
 }
@@ -214,7 +214,7 @@ abstract class AbstractKdmTypesGoldenTest : AbstractElementDumpGoldenTest<KdType
     }
 
     override fun DumpScope<KdType>.typeParameter(parameter: KdTypeParameter) = putEach("upperBounds", parameter.upperBounds)
-    override fun DumpScope<KdType>.extensionReceiverParameter(parameter: KdExtensionReceiverParameter) = put(parameter.type)
+    override fun DumpScope<KdType>.extensionReceiver(receiver: KdExtensionReceiver) = put(receiver.type)
     override fun DumpScope<KdType>.contextParameter(parameter: KdContextParameter) = put(parameter.type)
     override fun DumpScope<KdType>.valueParameter(parameter: KdValueParameter) = put(parameter.type)
 }
