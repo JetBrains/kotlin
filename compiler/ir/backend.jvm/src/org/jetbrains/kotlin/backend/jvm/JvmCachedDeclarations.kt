@@ -159,6 +159,7 @@ class JvmCachedDeclarations(
             isSuspend = target.isSuspend
         }.apply proxy@{
             parent = this@makeProxy
+            errorUnionManglingApplied = true // The name is already mapped, which includes error union mangling
             copyAttributes(target)
             copyTypeParametersFrom(target)
             copyAnnotationsFrom(target)
