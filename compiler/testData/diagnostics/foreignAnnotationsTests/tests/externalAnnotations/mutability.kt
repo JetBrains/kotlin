@@ -7,7 +7,7 @@ public class J {
 
 // FILE: usage.kt
 fun test(): MutableList<String> {
-    return <!RETURN_TYPE_MISMATCH!>J.foo()<!>
+    return <!TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS!>J.foo()<!>
 }
 
 // FILE: annotations.xml

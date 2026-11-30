@@ -112,7 +112,7 @@ abstract class AbstractSignatureParts<TAnnotation : Any> {
             else -> containerAnnotations + typeAnnotations
         }
 
-        val annotationsMutability = annotationTypeQualifierResolver.extractMutability(composedAnnotation)
+        val annotationsMutability = annotationTypeQualifierResolver.extractMutability(composedAnnotation) { forceWarning(type) }
         val annotationsNullability = annotationTypeQualifierResolver.extractNullability(composedAnnotation) { forceWarning(type) }
         if (annotationsNullability != null) {
             return JavaTypeQualifiers(

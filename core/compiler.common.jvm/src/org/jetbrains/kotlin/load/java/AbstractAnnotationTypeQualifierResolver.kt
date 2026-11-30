@@ -142,12 +142,15 @@ abstract class AbstractAnnotationTypeQualifierResolver<TAnnotation : Any>(
     }
 
     fun extractNullability(
-        annotations: Iterable<TAnnotation>, forceWarning: TAnnotation.() -> Boolean = { false }
+        annotations: Iterable<TAnnotation>, forceWarning: TAnnotation.() -> Boolean
     ): NullabilityQualifierWithMigrationStatus? {
         return extractQualifier(annotations) { extractNullability(it, forceWarning) }
     }
 
-    private fun extractMutability(annotation: TAnnotation): MutabilityQualifierWithMigrationStatus? {
+    private fun extractMutability(
+        annotation: TAnnotation,
+        forceWarning: TAnnotation.() -> Boolean,
+    ): MutabilityQualifierWithMigrationStatus? {
         val fqName = annotation.fqName ?: return null
         val qualifier = when (fqName) {
             in READ_ONLY_ANNOTATIONS -> MutabilityQualifier.READ_ONLY
@@ -158,16 +161,19 @@ abstract class AbstractAnnotationTypeQualifierResolver<TAnnotation : Any>(
         if (level.isIgnore) return null
         // Mutability enhancement for warning is only supported in K2
         if (level.isWarning && !isK2) return null
-        return MutabilityQualifierWithMigrationStatus(qualifier, level.isWarning)
+        return MutabilityQualifierWithMigrationStatus(qualifier, isForWarningOnly = level.isWarning || annotation.forceWarning())
     }
 
-    fun extractMutability(annotations: Iterable<TAnnotation>): MutabilityQualifierWithMigrationStatus? {
-        return extractQualifier(annotations, this::extractMutability)
+    fun extractMutability(
+        annotations: Iterable<TAnnotation>,
+        forceWarning: TAnnotation.() -> Boolean,
+    ): MutabilityQualifierWithMigrationStatus? {
+        return extractQualifier(annotations) { extractMutability(it, forceWarning) }
     }
 
     private fun <TQualifier> extractQualifier(
         annotations: Iterable<TAnnotation>,
-        extract: (TAnnotation) -> WithMigrationStatus<TQualifier>?
+        extract: (TAnnotation) -> WithMigrationStatus<TQualifier>?,
     ): WithMigrationStatus<TQualifier>? {
         return annotations.fold(null as WithMigrationStatus<TQualifier>?) { found, annotation ->
             val extracted = extract(annotation)
