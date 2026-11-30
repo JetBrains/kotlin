@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.kapt.test.handlers
 
-import com.intellij.openapi.util.text.StringUtil
 import com.sun.tools.javac.util.JCDiagnostic
 import com.sun.tools.javac.util.Log
 import org.jetbrains.kotlin.kapt.KaptContextForStubGeneration
@@ -24,6 +23,7 @@ import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.util.trimTrailingWhitespacesAndAddNewlineAtEOF
+import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.org.objectweb.asm.TypePath
 import org.jetbrains.org.objectweb.asm.TypeReference
 import org.jetbrains.org.objectweb.asm.tree.TypeAnnotationNode
@@ -50,7 +50,7 @@ class KaptStubConverterHandler(testServices: TestServices) : BaseKaptHandler(tes
             .sortedBy { it.sourceFile.name }
             .joinToString(FILE_SEPARATOR) { it.prettyPrint(kaptContext.context, ::renderMetadata) }
 
-        val actual = StringUtil.convertLineSeparators(actualRaw.trim { it <= ' ' })
+        val actual = StringUtilsKt.convertLineSeparators(actualRaw.trim { it <= ' ' })
             .trimTrailingWhitespacesAndAddNewlineAtEOF()
             .let { removeMetadataAnnotationContents(it) }
 
