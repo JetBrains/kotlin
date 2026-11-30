@@ -58,6 +58,7 @@ internal object DefaultKotlinCompilationAssociator : KotlinCompilationAssociator
 
 /**
  * Puts 'main' output in the dependency files of 'auxiliary', not in its configurations.
+ * Npm resolvers extend those configurations, so main output there would compile main during npm resolution.
  */
 internal object KotlinJsCompilationAssociator : KotlinCompilationAssociator {
     override fun associate(target: KotlinTarget, auxiliary: InternalKotlinCompilation<*>, main: InternalKotlinCompilation<*>) {
