@@ -40,23 +40,23 @@ fun testUByteAndUShort(a: UByte, b: UShort): Int {
 }
 
 // 0 iterator
-// 14 until
+// 0 until
 // 0 rangeUntil
-// 7 reversed
+// 0 reversed
 // 0 getStart
 // 0 getEnd
-// 14 getFirst
-// 14 getLast
-// 14 getStep
-// 1 INVOKESTATIC kotlin/internal/UProgressionUtilKt.getProgressionLastElement
+// 0 getFirst
+// 0 getLast
+// 0 getStep
+// 8 INVOKESTATIC kotlin/internal/UProgressionUtilKt.getProgressionLastElement
 // 0 NEW java/lang/IllegalArgumentException
 // 0 ATHROW
 // 0 INVOKESTATIC kotlin/U(Int|Long).constructor-impl
 // 0 INVOKE\w+ kotlin/U(Int|Long).(un)?box-impl
 
-// 71 IF
-// 146 ILOAD
-// 64 ISTORE
-// 20 IADD
+// 28 IF
+// 87 ILOAD
+// 42 ISTORE
+// 10 IADD
 // 0 ISUB
-// 0 IINC
+// 10 IINC

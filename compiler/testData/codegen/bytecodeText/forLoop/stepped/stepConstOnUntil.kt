@@ -34,21 +34,21 @@ fun withNonConstFirst(a: Int, aL: Long, aC: Char): Long {
 }
 
 // 0 iterator
-// 12 until
+// 0 until
 // 0 rangeUntil
-// 1 reversed
+// 0 reversed
 // 0 getStart
 // 0 getEnd
-// 12 getFirst
-// 12 getLast
-// 12 getStep
-// 1 INVOKESTATIC kotlin/internal/ProgressionUtilKt.getProgressionLastElement
+// 0 getFirst
+// 0 getLast
+// 0 getStep
+// 10 INVOKESTATIC kotlin/internal/ProgressionUtilKt.getProgressionLastElement
 // 0 NEW java/lang/IllegalArgumentException
 // 0 ATHROW
 
-// 61 IF
-// 116 ILOAD
-// 42 ISTORE
-// 10 IADD
+// 22 IF
+// 54 ILOAD
+// 21 ISTORE
+// 2 IADD
 // 0 ISUB
-// 0 IINC
+// 8 IINC
