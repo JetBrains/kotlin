@@ -542,6 +542,7 @@ class ComposeIT : KGPBaseTest() {
         gradleVersion: GradleVersion,
         agpVersion: String,
         providedJdk: JdkVersions.ProvidedJdk,
+        @TempDir localCacheDir: Path,
     ) {
         project(
             projectName = "AndroidSimpleComposeApp",
@@ -553,6 +554,8 @@ class ComposeIT : KGPBaseTest() {
                 configurationCache = ENABLED
             )
         ) {
+            enableLocalBuildCache(localCacheDir)
+
             buildScriptInjection {
                 val appExtension = project.extensions.getByType<ApplicationAndroidComponentsExtension>()
                 appExtension.beforeVariants {
