@@ -33,7 +33,8 @@ abstract class AbstractKdmGoldenTest {
  * - `refined` if it's a [KdRefinedElement] pointing at another fragment that does,
  * - `inherited` if it's a [KdInheritedMember] pointing at an original declaration in the fragment, or
  * - `external` if it's a [KdInheritedMember] pointing at an embedded declaration from a dependency.
- * Property getters and setters are printed indented under their property when present in the model.
+ * Non-default property getters and setters are printed indented under their property: custom accessors as `get`/`set`
+ * with their own modifiers, and Java synthetic property accessors as the referenced function's signature.
  * Members of a refined class or property are printed without status tags, including nested members.
  */
 internal fun KdBundle.declarationSignaturesByFragment(): String {
@@ -124,15 +125,38 @@ private fun KdBundle.expandedDeclarationSignaturesByFragment(): String {
             if (showStatus) {
                 out.append(" (").append(statusKeyword(fragment, element)).append(')')
             }
-            out.append('\n')
+            out.appendLine()
         }
-        val children = when (resolved.element) {
-            is KdClass -> resolved.element.declarations.sortedBy { sortKeyOf(fragment, it) }
-            is KdProperty -> listOfNotNull(resolved.element.getter, resolved.element.setter)
-            else -> emptyList()
-        }
-        for (childId in children) {
-            appendDeclaration(fragment, childId, "$indent  ", out, showStatus && element !is KdRefinedElement, resolved.element is KdClass)
+        when (resolved.element) {
+            is KdClass -> {
+                resolved.element.declarations.sortedBy { sortKeyOf(fragment, it) }.forEach { childId ->
+                    appendDeclaration(fragment, childId, "$indent  ", out, showStatus && element !is KdRefinedElement, inClass = true)
+                }
+            }
+            is KdProperty -> {
+                listOf(
+                    "get" to resolved.element.getter,
+                    "set" to resolved.element.setter
+                ).forEach { [keyword, accessor] ->
+                    when (accessor) {
+                        null -> {} // nothing
+                        is KdPropertyAccessor.Synthetic -> {
+                            appendDeclaration(
+                                fragment,
+                                accessor.functionId,
+                                "$indent  ",
+                                out,
+                                showStatus && element !is KdRefinedElement,
+                                inClass = false
+                            )
+                        }
+                        is KdPropertyAccessor.Custom -> {
+                            out.append("$indent  ").appendLine(accessor.renderSignature(keyword, resolved.element.visibility))
+                        }
+                    }
+                }
+            }
+            else -> {}
         }
     }
 
@@ -163,6 +187,7 @@ internal fun KdElement.compactSignature(): String = when (this) {
     is KdFunction -> "fun $name(${valueParameters.joinToString(", ") { it.render() }}): ${returnType.render()}"
     is KdProperty -> "${if (isMutable) "var" else "val"} $name: ${type.render()}"
     is KdTypealias -> "typealias $name = ${underlyingType.render()}"
+    is KdEnumEntry -> "enum entry $name"
     is KdModule -> "module ${this.name}"
     is KdPackage -> "package ${this.name.ifEmpty { "<root>" }}"
     is KdRefinedElement -> "KdRefinedElement"
@@ -175,6 +200,15 @@ private fun KdClassKind.keyword(): String = when (this) {
     KdClassKind.OBJECT -> "object"
     KdClassKind.ENUM_CLASS -> "enum class"
     KdClassKind.ANNOTATION_CLASS -> "annotation class"
+}
+
+/** A custom accessor rendered as in source, e.g. `@Label private inline get`; [propertyVisibility] is not repeated. */
+internal fun KdPropertyAccessor.Custom.renderSignature(keyword: String, propertyVisibility: KdVisibility): String = buildString {
+    annotations.forEach { append('@').append(it.renderSource()).append(' ') }
+    if (visibility != propertyVisibility) append(visibility.name.lowercase()).append(' ')
+    if (isExternal) append("external ")
+    if (isInline) append("inline ")
+    append(keyword)
 }
 
 private fun KdValueParameter.render(): String = "$name: ${type.render()}"
@@ -348,6 +382,7 @@ internal fun StringBuilder.appendSignature(
             append("typealias ").append(element.name).append(typeParameters(element.typeParameters))
             append(" = ").append(element.underlyingType.render())
         }
+        is KdEnumEntry -> append(element.name)
         is KdPackage, is KdModule, is KdRefinedElement, is KdInheritedMember ->
             error("Unsupported source declaration: $element")
     }

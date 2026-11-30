@@ -201,7 +201,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -228,7 +227,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/JvmService/retries/#/PointingToDeclaration/": {
@@ -238,7 +236,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -265,7 +262,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/JvmService/counter/#/PointingToDeclaration/": {
@@ -275,7 +271,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -302,7 +297,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": [
             {
               "classLikeId": "kotlin.jvm/JvmField///PointingToDeclaration/",
@@ -317,7 +311,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -344,7 +337,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": [
             {
               "classLikeId": "kotlin.jvm/Volatile///PointingToDeclaration/",
@@ -486,7 +478,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -513,7 +504,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/JvmId///PointingToDeclaration/": {

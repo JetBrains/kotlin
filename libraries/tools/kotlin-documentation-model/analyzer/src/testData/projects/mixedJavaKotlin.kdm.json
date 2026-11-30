@@ -95,7 +95,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": true,
           "constExpression": null,
@@ -122,7 +121,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "example/KotlinRecord///PointingToDeclaration/": {
@@ -602,6 +600,98 @@
           "throws": [],
           "annotations": []
         },
+        "example/JavaBean/getName/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getName",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "example/JavaBean/setName/#java.lang.String/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "setName",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "name",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
         "example/JavaBean/name/#/PointingToDeclaration/": {
           "kind": "property",
           "name": "name",
@@ -609,12 +699,17 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
-          "setter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "example/JavaBean/getName/#/PointingToDeclaration/"
+          },
+          "setter": {
+            "kind": "synthetic",
+            "functionId": "example/JavaBean/setName/#java.lang.String/PointingToDeclaration/"
+          },
           "mappedTo": null,
           "type": {
             "kind": "classLike",
@@ -636,7 +731,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "example/JavaBean/count/#/PointingToDeclaration/": {
@@ -646,7 +740,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -673,7 +766,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "example/JavaBean/DEFAULT_COUNT/#/companion/PointingToDeclaration/": {
@@ -683,7 +775,6 @@
           "isInline": false,
           "isCompanion": true,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -710,7 +801,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "example/JavaBean///PointingToDeclaration/": {

@@ -1,0 +1,72 @@
+fragment main
+var privateSetter: Int [sample/Accessors/privateSetter/#/PointingToDeclaration/].setter:
+{
+  "kind": "custom",
+  "isInline": false,
+  "isExternal": false,
+  "visibility": "PRIVATE",
+  "deprecated": null,
+  "throws": [],
+  "annotations": []
+}
+
+var protectedSetter: Int [sample/Accessors/protectedSetter/#/PointingToDeclaration/].setter:
+{
+  "kind": "custom",
+  "isInline": false,
+  "isExternal": false,
+  "visibility": "PROTECTED",
+  "deprecated": null,
+  "throws": [],
+  "annotations": []
+}
+
+var internalSetter: Int [sample/Accessors/internalSetter/#/PointingToDeclaration/].setter:
+{
+  "kind": "custom",
+  "isInline": false,
+  "isExternal": false,
+  "visibility": "PRIVATE",
+  "deprecated": null,
+  "throws": [],
+  "annotations": []
+}
+
+var inlineSetter: Int [sample/Accessors/inlineSetter/#/PointingToDeclaration/].setter:
+{
+  "kind": "custom",
+  "isInline": true,
+  "isExternal": false,
+  "visibility": "PUBLIC",
+  "deprecated": null,
+  "throws": [],
+  "annotations": []
+}
+
+var externalGetter: Int [sample/Accessors/externalGetter/#/PointingToDeclaration/].getter:
+{
+  "kind": "custom",
+  "isInline": false,
+  "isExternal": true,
+  "visibility": "PUBLIC",
+  "deprecated": null,
+  "throws": [],
+  "annotations": []
+}
+
+val readOnly: Int [sample/JavaBean/readOnly/#/PointingToDeclaration/].getter:
+{
+  "kind": "synthetic",
+  "functionId": "sample/JavaBean/getReadOnly/#/PointingToDeclaration/"
+}
+
+var name: String [sample/JavaBean/name/#/PointingToDeclaration/].getter:
+{
+  "kind": "synthetic",
+  "functionId": "sample/JavaBean/getName/#/PointingToDeclaration/"
+}
+var name: String [sample/JavaBean/name/#/PointingToDeclaration/].setter:
+{
+  "kind": "synthetic",
+  "functionId": "sample/JavaBean/setName/#java.lang.String/PointingToDeclaration/"
+}

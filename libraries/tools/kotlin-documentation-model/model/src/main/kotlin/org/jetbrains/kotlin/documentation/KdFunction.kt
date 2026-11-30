@@ -9,8 +9,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * A function. Also used to represent a property's `getter`/`setter` when non-default; such a
- * function never has [overridens] populated.
+ * A function. Also used for the Java getter/setter methods of a Java synthetic property,
+ * referenced by [KdPropertyAccessor.Synthetic].
  */
 @Serializable
 @SerialName("function")

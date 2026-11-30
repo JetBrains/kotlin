@@ -34,6 +34,9 @@ fun main(args: Array<String>) {
             testClass<AbstractOverridensGoldenTest> {
                 model("elementFields/overridens")
             }
+            testClass<AbstractAccessorsGoldenTest> {
+                model("elementFields/accessors")
+            }
             testClass<AbstractKdmKotlinSourceRoundTripTest> {
                 model("roundTrip")
             }
