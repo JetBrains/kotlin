@@ -16,7 +16,7 @@ fun main(args: Array<String>) {
             testClass<AbstractProjectsGoldenTest> {
                 model("projects")
             }
-            testClass<AbstractKdmTypesGoldenTest> {
+            testClass<AbstractTypesGoldenTest> {
                 model("elementFields/types")
             }
             testClass<AbstractAnnotationsGoldenTest> {
