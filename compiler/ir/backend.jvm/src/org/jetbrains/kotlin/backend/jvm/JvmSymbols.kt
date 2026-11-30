@@ -63,6 +63,7 @@ class JvmSymbols(
     private val kotlinEnumsPackage: IrPackageFragment = createPackage(FqName("kotlin.enums"))
     private val kotlinCollectionsUnsignedPackage: IrPackageFragment = createPackage(FqName("kotlin.collections.unsigned"))
     private val kotlinReflectPackage: IrPackageFragment = createPackage(FqName("kotlin.reflect"))
+    private val kotlinPropertiesInternalPackage: IrPackageFragment = createPackage(FqName("kotlin.properties.internal"))
     private val javaLangPackage: IrPackageFragment = createPackage(FqName("java.lang"))
     private val javaLangInvokePackage: IrPackageFragment = createPackage(FqName("java.lang.invoke"))
     private val javaUtilPackage: IrPackageFragment = createPackage(FqName("java.util"))
@@ -111,6 +112,7 @@ class JvmSymbols(
                 "kotlin.jvm.functions" -> kotlinJvmFunctionsPackage
                 "kotlin.jvm" -> kotlinJvmPackage
                 "kotlin.reflect" -> kotlinReflectPackage
+                "kotlin.properties.internal" -> kotlinPropertiesInternalPackage
                 "java.lang" -> javaLangPackage
                 "java.lang.invoke" -> javaLangInvokePackage
                 "java.util" -> javaUtilPackage
@@ -137,6 +139,9 @@ class JvmSymbols(
             addValueParameter("message", irBuiltIns.stringType)
         }
         klass.addFunction("throwUninitializedPropertyAccessException", irBuiltIns.unitType, isStatic = true).apply {
+            addValueParameter("propertyName", irBuiltIns.stringType)
+        }
+        klass.addFunction("throwInitializedPropertyAssignmentException", irBuiltIns.unitType, isStatic = true).apply {
             addValueParameter("propertyName", irBuiltIns.stringType)
         }
         klass.addFunction("throwKotlinNothingValueException", irBuiltIns.nothingType, isStatic = true)
@@ -213,6 +218,12 @@ class JvmSymbols(
 
     override val throwUninitializedPropertyAccessException: IrSimpleFunctionSymbol =
         intrinsicsClass.functions.single { it.owner.name.asString() == "throwUninitializedPropertyAccessException" }
+
+    override val throwInitializedPropertyAssignmentException: IrSimpleFunctionSymbol =
+        intrinsicsClass.functions.single { it.owner.name.asString() == "throwInitializedPropertyAssignmentException" }
+
+    override val lateinitValSentinel: IrClassSymbol =
+        createClass(FqName("kotlin.properties.internal.UNINITIALIZED"), ClassKind.OBJECT)
 
     override val throwKotlinNothingValueException: IrSimpleFunctionSymbol =
         intrinsicsClass.functions.single { it.owner.name.asString() == "throwKotlinNothingValueException" }

@@ -73,6 +73,10 @@ fun findSharedVariableBoxClass(primitiveType: PrimitiveType?): PreSerializationK
  */
 interface PreSerializationSymbols {
     val throwUninitializedPropertyAccessException: IrSimpleFunctionSymbol
+    val throwInitializedPropertyAssignmentException: IrSimpleFunctionSymbol
+    val lateinitValSentinel: IrClassSymbol
+    val unassignedBackingFieldValueGetter: IrSimpleFunctionSymbol?
+        get() = null
 
     val syntheticConstructorMarker: IrClassSymbol
     val coroutineContextGetter: IrSimpleFunctionSymbol
@@ -96,10 +100,17 @@ interface PreSerializationKlibSymbols : PreSerializationSymbols {
         override val syntheticConstructorMarker: IrClassSymbol = ClassIds.SyntheticConstructorMarker.classSymbol()
         override val throwUninitializedPropertyAccessException: IrSimpleFunctionSymbol
                 by CallableIds.throwUninitializedPropertyAccessException.functionSymbol()
+        override val throwInitializedPropertyAssignmentException: IrSimpleFunctionSymbol
+                by CallableIds.throwInitializedPropertyAssignmentException.functionSymbol()
+
+        private val lateinitValSentinelOrNull: IrClassSymbol? = ClassIds.LateinitValSentinel.classSymbolOrNull()
+        override val lateinitValSentinel: IrClassSymbol
+            get() = lateinitValSentinelOrNull ?: error("Class ${ClassIds.LateinitValSentinel} is not found")
     }
 
     companion object {
         const val THROW_UNINITIALIZED_PROPERTY_ACCESS_NAME = "throwUninitializedPropertyAccessException"
+        const val THROW_INITIALIZED_PROPERTY_ASSIGNMENT_NAME = "throwInitializedPropertyAssignmentException"
         const val GET_COROUTINE_CONTEXT_NAME = "getCoroutineContext"
         const val COROUTINE_CONTEXT_NAME = "coroutineContext"
 
@@ -109,10 +120,13 @@ interface PreSerializationKlibSymbols : PreSerializationSymbols {
 
         private object ClassIds {
             val SyntheticConstructorMarker = ClassId(StandardNames.KOTLIN_INTERNAL_FQ_NAME, Name.identifier("SyntheticConstructorMarker"))
+            val LateinitValSentinel =
+                ClassId(FqName.fromSegments(listOf("kotlin", "properties", "internal")), Name.identifier("UNINITIALIZED"))
         }
 
         private object CallableIds {
             val throwUninitializedPropertyAccessException = THROW_UNINITIALIZED_PROPERTY_ACCESS_NAME.internalCallableId
+            val throwInitializedPropertyAssignmentException = THROW_INITIALIZED_PROPERTY_ASSIGNMENT_NAME.internalCallableId
         }
     }
 }
@@ -144,6 +158,7 @@ interface PreSerializationJsSymbols : PreSerializationWebSymbols {
 
         override val jsCode by CallableIds.jsCall.functionSymbol() { !it.isExpect }
         override val jsOutlinedFunctionAnnotationSymbol: IrClassSymbol = ClassIds.JsOutlinedFunction.classSymbol()
+        override val unassignedBackingFieldValueGetter: IrSimpleFunctionSymbol by CallableIds.void.getterSymbol()
 
         companion object {
             private const val COROUTINE_SUSPEND_OR_RETURN_JS_NAME = "suspendCoroutineUninterceptedOrReturnJS"
@@ -154,6 +169,7 @@ interface PreSerializationJsSymbols : PreSerializationWebSymbols {
                 val suspendCoroutineUninterceptedOrReturn: CallableId = COROUTINE_SUSPEND_OR_RETURN_JS_NAME.baseJsCallableId
                 val coroutineGetContext: CallableId = PreSerializationKlibSymbols.GET_COROUTINE_CONTEXT_NAME.baseJsCallableId
                 val jsCall: CallableId = "js".baseJsCallableId
+                val void: CallableId = "VOID".baseJsCallableId
             }
 
             private object ClassIds {
