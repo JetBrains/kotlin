@@ -1,4 +1,4 @@
 main:
-  interface Transformer<T : Any> (declared)
-    abstract fun <R : Any> convert(value: T, fallback: R): R (declared)
-    abstract fun transform(value: T): T (declared)
+  interface Transformer<T : Any..Any?> (declared)
+    abstract fun <R : Any..Any?> convert(value: T..T?, fallback: R..R?): R..R? (declared)
+    abstract fun transform(value: T..T?): T..T? (declared)

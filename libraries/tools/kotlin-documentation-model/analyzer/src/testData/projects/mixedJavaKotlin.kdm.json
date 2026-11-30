@@ -578,16 +578,31 @@
             {
               "name": "name",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "String",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -618,16 +633,31 @@
           "setter": null,
           "mappedTo": null,
           "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "String",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/String///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "String",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/String///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "String",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/String///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -752,11 +782,21 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "typeParameter",
-            "name": "T",
-            "containerElementId": "example/JavaRepository///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "typeParameter",
+              "name": "T",
+              "containerElementId": "example/JavaRepository///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "typeParameter",
+              "name": "T",
+              "containerElementId": "example/JavaRepository///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -764,16 +804,31 @@
             {
               "name": "name",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "String",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -821,11 +876,21 @@
             {
               "name": "value",
               "type": {
-                "kind": "typeParameter",
-                "name": "T",
-                "containerElementId": "example/JavaRepository///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "typeParameter",
+                  "name": "T",
+                  "containerElementId": "example/JavaRepository///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "typeParameter",
+                  "name": "T",
+                  "containerElementId": "example/JavaRepository///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -862,16 +927,31 @@
               "isReified": false,
               "upperBounds": [
                 {
-                  "kind": "classLike",
-                  "qualifiers": [
-                    {
-                      "name": "Any",
-                      "typeArguments": []
-                    }
-                  ],
-                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
-                  "isMarkedNullable": false,
-                  "annotations": []
+                  "kind": "flexible",
+                  "lowerBound": {
+                    "kind": "classLike",
+                    "qualifiers": [
+                      {
+                        "name": "Any",
+                        "typeArguments": []
+                      }
+                    ],
+                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "isMarkedNullable": false,
+                    "annotations": []
+                  },
+                  "upperBound": {
+                    "kind": "classLike",
+                    "qualifiers": [
+                      {
+                        "name": "Any",
+                        "typeArguments": []
+                      }
+                    ],
+                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "isMarkedNullable": true,
+                    "annotations": []
+                  }
                 }
               ],
               "variance": "INVARIANT",
@@ -914,16 +994,31 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "KotlinRecord",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "KotlinRecord",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "KotlinRecord",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -931,33 +1026,95 @@
             {
               "name": "repository",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "JavaRepository",
-                    "typeArguments": [
-                      {
-                        "kind": "type",
-                        "type": {
-                          "kind": "classLike",
-                          "qualifiers": [
-                            {
-                              "name": "KotlinRecord",
-                              "typeArguments": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "JavaRepository",
+                      "typeArguments": [
+                        {
+                          "kind": "type",
+                          "type": {
+                            "kind": "flexible",
+                            "lowerBound": {
+                              "kind": "classLike",
+                              "qualifiers": [
+                                {
+                                  "name": "KotlinRecord",
+                                  "typeArguments": []
+                                }
+                              ],
+                              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+                              "isMarkedNullable": false,
+                              "annotations": []
+                            },
+                            "upperBound": {
+                              "kind": "classLike",
+                              "qualifiers": [
+                                {
+                                  "name": "KotlinRecord",
+                                  "typeArguments": []
+                                }
+                              ],
+                              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+                              "isMarkedNullable": true,
+                              "annotations": []
                             }
-                          ],
-                          "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
-                          "isMarkedNullable": false,
-                          "annotations": []
-                        },
-                        "variance": "INVARIANT"
-                      }
-                    ]
-                  }
-                ],
-                "classLikeId": "example/JavaRepository///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                          },
+                          "variance": "INVARIANT"
+                        }
+                      ]
+                    }
+                  ],
+                  "classLikeId": "example/JavaRepository///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "JavaRepository",
+                      "typeArguments": [
+                        {
+                          "kind": "type",
+                          "type": {
+                            "kind": "flexible",
+                            "lowerBound": {
+                              "kind": "classLike",
+                              "qualifiers": [
+                                {
+                                  "name": "KotlinRecord",
+                                  "typeArguments": []
+                                }
+                              ],
+                              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+                              "isMarkedNullable": false,
+                              "annotations": []
+                            },
+                            "upperBound": {
+                              "kind": "classLike",
+                              "qualifiers": [
+                                {
+                                  "name": "KotlinRecord",
+                                  "typeArguments": []
+                                }
+                              ],
+                              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+                              "isMarkedNullable": true,
+                              "annotations": []
+                            }
+                          },
+                          "variance": "INVARIANT"
+                        }
+                      ]
+                    }
+                  ],
+                  "classLikeId": "example/JavaRepository///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -1047,16 +1204,31 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "KotlinRecord",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "KotlinRecord",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "KotlinRecord",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "example/KotlinRecord///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -1064,16 +1236,31 @@
             {
               "name": "bean",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "JavaBean",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "example/JavaBean///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "JavaBean",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "example/JavaBean///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "JavaBean",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "example/JavaBean///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,

@@ -1699,16 +1699,31 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Throwable",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -1716,16 +1731,31 @@
             {
               "name": "cause",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "Throwable",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -1808,16 +1838,31 @@
             {
               "name": "s",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "PrintStream",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "java.io/PrintStream///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintStream",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintStream///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintStream",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintStream///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -1865,16 +1910,31 @@
             {
               "name": "s",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "PrintWriter",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "java.io/PrintWriter///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintWriter",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintWriter///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintWriter",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintWriter///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -1905,16 +1965,31 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Throwable",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -1957,16 +2032,31 @@
             {
               "name": "exception",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "Throwable",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -2074,16 +2164,31 @@
           "setter": null,
           "mappedTo": null,
           "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "String",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/String///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "String",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/String///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "String",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/String///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -2111,33 +2216,95 @@
           "setter": null,
           "mappedTo": null,
           "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Array",
-                "typeArguments": [
-                  {
-                    "kind": "type",
-                    "type": {
-                      "kind": "classLike",
-                      "qualifiers": [
-                        {
-                          "name": "Throwable",
-                          "typeArguments": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
                         }
-                      ],
-                      "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                      "isMarkedNullable": false,
-                      "annotations": []
-                    },
-                    "variance": "INVARIANT"
-                  }
-                ]
-              }
-            ],
-            "classLikeId": "kotlin/Array///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "OUT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -2165,33 +2332,95 @@
           "setter": null,
           "mappedTo": null,
           "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Array",
-                "typeArguments": [
-                  {
-                    "kind": "type",
-                    "type": {
-                      "kind": "classLike",
-                      "qualifiers": [
-                        {
-                          "name": "StackTraceElement",
-                          "typeArguments": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
                         }
-                      ],
-                      "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
-                      "isMarkedNullable": false,
-                      "annotations": []
-                    },
-                    "variance": "INVARIANT"
-                  }
-                ]
-              }
-            ],
-            "classLikeId": "kotlin/Array///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "OUT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -2214,16 +2443,31 @@
             {
               "name": "message",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "String",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -2235,16 +2479,31 @@
             {
               "name": "cause",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "Throwable",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -3050,16 +3309,31 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Throwable",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -3067,16 +3341,31 @@
             {
               "name": "cause",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "Throwable",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -3159,16 +3448,31 @@
             {
               "name": "s",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "PrintStream",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "java.io/PrintStream///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintStream",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintStream///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintStream",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintStream///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -3216,16 +3520,31 @@
             {
               "name": "s",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "PrintWriter",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "java.io/PrintWriter///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintWriter",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintWriter///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "PrintWriter",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "java.io/PrintWriter///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -3256,16 +3575,31 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Throwable",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Throwable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -3308,16 +3642,31 @@
             {
               "name": "exception",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "Throwable",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -3425,16 +3774,31 @@
           "setter": null,
           "mappedTo": null,
           "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "String",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/String///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "String",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/String///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "String",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/String///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -3462,33 +3826,95 @@
           "setter": null,
           "mappedTo": null,
           "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Array",
-                "typeArguments": [
-                  {
-                    "kind": "type",
-                    "type": {
-                      "kind": "classLike",
-                      "qualifiers": [
-                        {
-                          "name": "Throwable",
-                          "typeArguments": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
                         }
-                      ],
-                      "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                      "isMarkedNullable": false,
-                      "annotations": []
-                    },
-                    "variance": "INVARIANT"
-                  }
-                ]
-              }
-            ],
-            "classLikeId": "kotlin/Array///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "Throwable",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "OUT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -3516,33 +3942,95 @@
           "setter": null,
           "mappedTo": null,
           "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Array",
-                "typeArguments": [
-                  {
-                    "kind": "type",
-                    "type": {
-                      "kind": "classLike",
-                      "qualifiers": [
-                        {
-                          "name": "StackTraceElement",
-                          "typeArguments": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
                         }
-                      ],
-                      "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
-                      "isMarkedNullable": false,
-                      "annotations": []
-                    },
-                    "variance": "INVARIANT"
-                  }
-                ]
-              }
-            ],
-            "classLikeId": "kotlin/Array///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Array",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "StackTraceElement",
+                              "typeArguments": []
+                            }
+                          ],
+                          "classLikeId": "java.lang/StackTraceElement///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "OUT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Array///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
           "extensionReceiver": null,
@@ -3565,16 +4053,31 @@
             {
               "name": "message",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "String",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/String///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "String",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/String///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
@@ -3586,16 +4089,31 @@
             {
               "name": "cause",
               "type": {
-                "kind": "classLike",
-                "qualifiers": [
-                  {
-                    "name": "Throwable",
-                    "typeArguments": []
-                  }
-                ],
-                "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Throwable",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Throwable///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
