@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
 import org.jetbrains.kotlin.cli.jvm.compiler.JvmModuleMappings
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
@@ -46,6 +47,13 @@ class JvmClasspathIndexes(
 
     private val nioRootEntryFactory = NioRootEntryFactory(jarArchives, rootRegistry)
 
+    /**
+     * Whether the roots are added to the PSI Java view only on its first request (see [PsiClasspathRoots] for what that means for the
+     * project's library scope): with NIO entries and FastJar, so that jars read through NIO entries are not opened through the VFS
+     * as well.
+     */
+    val defersPsiClasspath: Boolean = useNioEntries && jarArchives != null
+
     val rootEntryFactory: JvmRootEntryFactory = if (useNioEntries) nioRootEntryFactory else rootRegistry.vfsEntries
 
     val moduleMappings = JvmModuleMappings(languageVersionSettings, rootEntryFactory)
@@ -56,4 +64,7 @@ class JvmClasspathIndexes(
         if (classFinderIndex !== javaFileManagerIndex) classFinderIndex.addIndex(JvmDependenciesIndexImpl(roots, nioRootEntryFactory))
         return index
     }
+
+    fun createPsiClasspathRoots(addToPsiClasspath: (VirtualFile) -> Unit): PsiClasspathRoots =
+        PsiClasspathRoots(defersPsiClasspath) { rootId -> rootRegistry.findVirtualFile(rootId)?.let(addToPsiClasspath) }
 }
