@@ -34,8 +34,10 @@ interface MultiMap<K, out V, out C : Collection<V>> : Iterable<Map.Entry<K, C>> 
     operator fun contains(key: K): Boolean
     val keys: Set<K>
     val values: Collection<V>
+    val size: Int
 
     override operator fun iterator(): Iterator<Map.Entry<K, C>>
+    fun asMap(): Map<K, C>
 }
 
 interface MutableMultiMap<K, V, C : Collection<V>> : MultiMap<K, V, C> {
@@ -52,6 +54,8 @@ interface MutableMultiMap<K, V, C : Collection<V>> : MultiMap<K, V, C> {
 
 abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> : MutableMultiMap<K, V, C> {
     private val map: MutableMap<K, MC> = mutableMapOf()
+    final override var size = 0
+        private set
     protected abstract fun createContainer(): MC
     protected abstract fun createEmptyContainer(): C
 
@@ -79,12 +83,16 @@ abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> 
 
     override fun put(key: K, value: V) {
         val container = map.getOrPut(key) { createContainer() }
-        container.add(value)
+        if (container.add(value)) {
+            size++
+        }
     }
 
     override fun remove(key: K, value: V) {
         val collection = map[key] ?: return
-        collection.remove(value)
+        if (collection.remove(value)) {
+            size--
+        }
         if (collection.isEmpty()) {
             map.remove(key)
         }
@@ -97,11 +105,17 @@ abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> 
 
     override fun clear() {
         map.clear()
+        size = 0
     }
 
     override fun iterator(): Iterator<Map.Entry<K, C>> {
         @Suppress("UNCHECKED_CAST")
         return map.iterator() as Iterator<Map.Entry<K, C>>
+    }
+
+    override fun asMap(): Map<K, C> {
+        @Suppress("UNCHECKED_CAST")
+        return map as Map<K, C>
     }
 }
 

@@ -56,7 +56,7 @@ internal class CompilerReferenceIndexCollector(
     fun write(metadataVersion: MetadataVersion) {
         directory.createDirectories()
         val serializer = CriDataSerializerImpl()
-        val lookupData = serializer.serializeLookups(lookupTracker.lookups.toHashMap(), BasicFileToPathConverter)
+        val lookupData = serializer.serializeLookups(lookupTracker.lookups.asMap(), BasicFileToPathConverter)
         val subtypes = collectSubtypes(metadataVersion)
         directory.resolve(LOOKUPS_FILENAME).toFile().appendBytes(lookupData.lookups)
         directory.resolve(FILE_IDS_TO_PATHS_FILENAME).toFile().appendBytes(lookupData.fileIdsToPaths)

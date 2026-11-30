@@ -17,15 +17,17 @@
 package org.jetbrains.kotlin.incremental
 
 import com.intellij.openapi.diagnostic.Logger
-import com.intellij.util.containers.MultiMap
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.components.Position
 import org.jetbrains.kotlin.incremental.components.ScopeKind
 import org.jetbrains.kotlin.incremental.storage.*
+import org.jetbrains.kotlin.utils.ListMultiMap
 import org.jetbrains.kotlin.utils.Printer
+import org.jetbrains.kotlin.utils.SetMultiMap
 import org.jetbrains.kotlin.utils.createStringInterner
 import org.jetbrains.kotlin.utils.keysToMap
+import org.jetbrains.kotlin.utils.setMultiMapOf
 import java.io.File
 import java.io.IOException
 import java.util.*
@@ -113,10 +115,10 @@ open class LookupStorage(
     }
 
     @Synchronized
-    fun addAll(lookups: MultiMap<LookupSymbol, String>, allPaths: Set<String>) {
+    fun addAll(lookups: SetMultiMap<LookupSymbol, String>, allPaths: Set<String>) {
         val pathToId = allPaths.sorted().keysToMap { addFileIfNeeded(File(it)) }
 
-        for (lookupSymbol in lookups.keySet().sorted()) {
+        for (lookupSymbol in lookups.keys.sorted()) {
             val key = LookupSymbolKey(lookupSymbol.name, lookupSymbol.scope)
             val paths = lookups[lookupSymbol]
             val fileIds = paths.mapTo(TreeSet()) { pathToId[it]!! }
@@ -233,7 +235,7 @@ open class LookupStorage(
 }
 
 class LookupTrackerImpl(private val delegate: LookupTracker) : LookupTracker {
-    val lookups = MultiMap.createSet<LookupSymbol, String>()
+    val lookups: SetMultiMap<LookupSymbol, String> = setMultiMapOf()
     val pathInterner = createStringInterner()
     private val interner = createStringInterner()
 
@@ -263,7 +265,7 @@ class LookupTrackerImpl(private val delegate: LookupTracker) : LookupTracker {
 
         val lookupChanged = nameChanged || fqNameChanged || filePathChanged
         if (lookupChanged) {
-            lookups.putValue(LookupSymbol(prevName, prevScopeFqName), prevFilePath)
+            lookups.put(LookupSymbol(prevName, prevScopeFqName), prevFilePath)
         }
         if (lookupChanged || prevPosition != position || prevScopeKind != scopeKind) {
             prevPosition = position
