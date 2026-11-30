@@ -22,7 +22,6 @@ import org.jetbrains.kotlin.gradle.targets.web.npm.shared.CompilationNpmDependen
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinNpmDependencyReportTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmDependencyReportFiles
 import org.jetbrains.kotlin.gradle.util.*
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.assertEquals
@@ -278,7 +277,6 @@ class SharedNpmSubprojectTest {
     }
 
     @Test
-    @Disabled("will be fixed by KT-91337")
     fun `collecting the npm dependencies of a test compilation does not compile main`() {
         val project = buildProjectWithMPP {
             kotlin { js { nodejs() } }
