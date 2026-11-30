@@ -16,7 +16,6 @@
 
 package org.jetbrains.kotlin.codegen.optimization.boxing
 
-import com.intellij.openapi.util.Pair
 import org.jetbrains.kotlin.codegen.inline.insnOpcodeText
 import org.jetbrains.kotlin.codegen.inline.insnText
 import org.jetbrains.kotlin.codegen.intrinsics.IntrinsicMethods
@@ -294,10 +293,10 @@ class RedundantBoxingMethodTransformer(private val inlineClassUnboxer: InlineCla
         value: BoxedValueDescriptor,
         castWithType: Pair<AbstractInsnNode, Type>
     ) {
-        val castInsn = castWithType.getFirst()
+        val castInsn = castWithType.first
         val castInsnsListener = MethodNode(Opcodes.API_VERSION)
         InstructionAdapter(castInsnsListener)
-            .cast(value.unboxedType, castWithType.getSecond())
+            .cast(value.unboxedType, castWithType.second)
 
 
         for (insn in castInsnsListener.instructions.toArray()) {
