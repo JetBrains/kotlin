@@ -66,6 +66,7 @@ import kotlin.script.experimental.host.ScriptingHostConfiguration
 import kotlin.script.experimental.host.configurationDependencies
 import kotlin.script.experimental.jvm.JvmDependency
 import kotlin.script.experimental.jvm.util.classpathFromClass
+import org.jetbrains.kotlin.syntax.PsiSourcesToPathsMapper
 
 /**
  * The file annotations collector for the legacy PSI-based refinement entry points, which are called outside any FIR session.
@@ -249,9 +250,12 @@ fun SourceCode.convertToFirViaPsi(
 ): FirFile {
     val ktFile = (this as? KtFileScriptSource)?.ktFile
         ?: error("Expecting a PSI-based script source, got ${this::class.simpleName}")
+    val sourcesToPathsMapper = session.sourcesToPathsMapper
+    require(sourcesToPathsMapper is PsiSourcesToPathsMapper) {
+        "The session must be created for PSI, but its mapper is `${sourcesToPathsMapper::class.simpleName}`"
+    }
     val builder = PsiRawFirBuilder(session, session.kotlinScopeProvider)
     return builder.buildFirFile(ktFile).also { firFile ->
         (session.firProvider as FirProviderImpl).recordFile(firFile)
-        session.sourcesToPathsMapper.registerFileSource(firFile.source!!, locationId ?: name!!)
     }
 }
