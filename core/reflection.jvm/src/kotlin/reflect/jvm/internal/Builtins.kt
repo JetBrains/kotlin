@@ -145,6 +145,7 @@ internal fun createEnumEntriesKmProperty(klass: MemberContainer<*>): KmProperty 
     @OptIn(ExperimentalCompanionBlocks::class)
     isCompanionBlockMember = true
 
+    getter.visibility = Visibility.PUBLIC
     getterSignature = JvmMethodSignature("getEntries", "()Lkotlin/enums/EnumEntries;")
 }
 
