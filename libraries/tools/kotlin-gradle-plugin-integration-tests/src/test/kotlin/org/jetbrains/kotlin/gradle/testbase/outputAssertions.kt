@@ -282,6 +282,7 @@ fun BuildResult.extractNativeCompilerTaskArguments(
     taskPath: String
 ): String {
     val taskOutput = getOutputForTask(taskPath, LogLevel.INFO)
+    extractBuildToolsApiCompilerArguments(taskOutput)?.let { return it.joinToString("\n") }
     return taskOutput.substringAfter("Arguments = [\n").substringBefore("]\n")
 }
 
