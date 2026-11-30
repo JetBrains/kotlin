@@ -13,13 +13,13 @@ import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.fir.analysis.checkers.typeParameterSymbols
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtTypeConstraint
@@ -50,7 +50,7 @@ internal class KaFirDanglingTypeParameterSymbol private constructor(
     )
 
     constructor(symbol: FirTypeParameterSymbol, session: KaFirSession) : this(
-        backingPsi = symbol.source.psi as? KtSimpleNameExpression,
+        backingPsi = symbol.source?.psi as? KtSimpleNameExpression,
         lazyFirSymbol = lazyOf(symbol),
         analysisSession = session,
     )
@@ -62,7 +62,7 @@ internal class KaFirDanglingTypeParameterSymbol private constructor(
         get() = entryPointImplementation { null }
 
     override val anchorPsi: PsiElement?
-        get() = entryPointImplementation { backingPsi ?: firSymbol.source.psi }
+        get() = entryPointImplementation { backingPsi ?: firSymbol.source?.psi }
 
     override val name: Name
         get() = entryPointImplementation { backingPsi?.getReferencedNameAsName() ?: firSymbol.name }

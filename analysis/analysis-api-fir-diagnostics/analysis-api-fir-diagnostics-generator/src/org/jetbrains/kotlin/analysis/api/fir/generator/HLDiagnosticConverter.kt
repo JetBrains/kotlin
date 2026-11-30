@@ -221,15 +221,14 @@ internal object FirToKtConversionCreator {
             KtExpression::class.createType(nullable = true),
             importsToAdd = listOf(
                 "org.jetbrains.kotlin.psi.KtExpression",
-                "org.jetbrains.kotlin.psi"
+                "org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi"
             )
         ),
         KtSourceElement::class to HLFunctionCallConversion(
-            "({0} as? KtPsiSourceElement)?.psi",
+            "{0}?.psi",
             PsiElement::class.createType(nullable = true),
             importsToAdd = listOf(
-                "org.jetbrains.kotlin.psi",
-                "org.jetbrains.kotlin.KtPsiSourceElement"
+                "org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi"
             )
         ),
         ConeKotlinType::class to HLFunctionCallConversion(
@@ -361,7 +360,7 @@ internal object FirToKtConversionCreator {
             KtExpression::class.createType(),
             importsToAdd = listOf(
                 "org.jetbrains.kotlin.psi.KtExpression",
-                "org.jetbrains.kotlin.psi"
+                "org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi"
             )
         ),
         FirExpression::class to HLFunctionCallConversion(
@@ -369,7 +368,7 @@ internal object FirToKtConversionCreator {
             KtExpression::class.createType(),
             importsToAdd = listOf(
                 "org.jetbrains.kotlin.psi.KtExpression",
-                "org.jetbrains.kotlin.psi"
+                "org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi"
             )
         ),
         // ------------------ other ------------------
@@ -383,11 +382,10 @@ internal object FirToKtConversionCreator {
             KaType::class.createType()
         ),
         KtSourceElement::class to HLFunctionCallConversion(
-            "({0} as KtPsiSourceElement).psi",
+            "{0}.psi",
             PsiElement::class.createType(),
             importsToAdd = listOf(
-                "org.jetbrains.kotlin.psi",
-                "org.jetbrains.kotlin.KtPsiSourceElement"
+                "org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi"
             )
         ),
         WhenMissingCase::class to HLFunctionCallConversion(

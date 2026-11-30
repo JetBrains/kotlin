@@ -9,6 +9,7 @@ import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.DuplicatedFirSourceElementsException
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.isErrorElement
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.builder.toFirOperationOrNull
@@ -280,7 +281,7 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
          */
         private fun KtSourceElement.isSourceForCompoundAccess(fir: FirElement): Boolean {
             val psi = psi
-            val parentPsi = psi?.parent
+            val parentPsi = psi.parent
             if (kind !is KtFakeSourceElementKind.DesugaredAugmentedAssign && kind !is KtFakeSourceElementKind.DesugaredIncrementOrDecrement) {
                 return false
             }
@@ -345,7 +346,7 @@ internal open class FirElementsRecorder : FirVisitor<Unit, MutableMap<KtElement,
          * the source will be `KtTokens.PLUSEQ`, which can be transformed to `plusAssign`.
          */
         private fun FirElement.getFallbackCompoundCalleeName(): Name? {
-            val psi = source.psi as? KtOperationExpression ?: return null
+            val psi = source?.psi as? KtOperationExpression ?: return null
             val operationReference = psi.operationReference
             return operationReference.getAssignmentOperationName() ?: operationReference.getReferencedNameAsName()
         }
