@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.FirCallableSignature
+import org.jetbrains.kotlin.analysis.utils.printer.prettyPrint
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.scopes.FirScope
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
+import java.lang.reflect.Modifier
 import kotlin.reflect.KClass
 
 internal inline fun <reified D : FirCallableDeclaration> FirScope.findDeclarationWithSignature(
@@ -119,4 +121,21 @@ internal fun <T> T.createNestedClassLikeSymbolPointer(expectedClass: KClass<T>):
     )
 
     return KaFirClassLikeSymbolPointer(classId, expectedClass, this)
+}
+
+internal fun KaSymbolPointer<*>.renderSymbolPointerToString(): String = prettyPrint {
+    append(this@renderSymbolPointerToString::class.qualifiedName)
+    append("(")
+    val fields = javaClass.declaredFields.filter { !Modifier.isStatic(it.modifiers) && !it.isSynthetic }
+    printCollection(fields) { field ->
+        append(field.name)
+        append(": ")
+        try {
+            field.isAccessible = true
+            append(field.get(this@renderSymbolPointerToString).toString())
+        } catch (_: Exception) {
+            append("ERROR_RENDERING_FIELD")
+        }
+    }
+    append(")")
 }

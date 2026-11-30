@@ -5,11 +5,9 @@
 
 package org.jetbrains.kotlin.analysis.api.symbols.pointers
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
-import org.jetbrains.kotlin.analysis.api.utils.renderAsDataClassToString
 
 /**
  * [KaSymbolPointer] allows to point to a [KaSymbol] and later retrieve it in another [KaSession]. A pointer is necessary because
@@ -33,8 +31,5 @@ public abstract class KaSymbolPointer<out S : KaSymbol> {
      */
     public open fun pointsToTheSameSymbolAs(other: KaSymbolPointer<KaSymbol>): Boolean = this === other
 
-    override fun toString(): String {
-        @OptIn(KaExperimentalApi::class)
-        return renderAsDataClassToString()
-    }
+    abstract override fun toString(): String
 }

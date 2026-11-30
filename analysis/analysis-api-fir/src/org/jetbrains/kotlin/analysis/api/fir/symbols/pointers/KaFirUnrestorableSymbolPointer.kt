@@ -11,4 +11,6 @@ import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 
 internal class KaFirUnrestorableSymbolPointer<T : KaSymbol>() : KaSymbolPointer<T>() {
     override fun restoreSymbol(analysisSession: KaSession): T? = null
+
+    override fun toString(): String = renderSymbolPointerToString()
 }
