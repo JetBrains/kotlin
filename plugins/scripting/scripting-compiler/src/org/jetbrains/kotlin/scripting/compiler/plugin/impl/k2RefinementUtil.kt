@@ -25,6 +25,9 @@ import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 import kotlin.script.experimental.jvm.jvm
 import kotlin.script.experimental.jvm.updateClasspath
 import kotlin.script.experimental.jvm.util.toClassPathOrEmpty
+import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
+import org.jetbrains.kotlin.syntax.ParseTreeKind
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 
 /**
  * [explicit] is the host's actual configuration, so it wins over the one from [configuration],
@@ -51,6 +54,13 @@ internal typealias AnnotationResolutionSessionProvider = (SourceCode, ScriptComp
 
 internal fun SourceCode.defaultFirConverter(): SourceCode.(FirSession, BaseDiagnosticsCollector) -> FirFile =
     if (this is KtFileScriptSource) SourceCode::convertToFirViaPsi else SourceCode::convertToFirViaLightTree
+
+/**
+ * The parse tree kind of the FIR that [defaultFirConverter] builds for the script.
+ * The session in which the script is converted must be created for this kind.
+ */
+internal fun SourceCode.defaultParseTreeKind(): ParseTreeKind =
+    if (this is KtFileScriptSource) PsiParseTreeKind else LightTreeParseTreeKind
 
 /**
  * Runs all refinement stages; the annotations are resolved in the session from [getAnnotationSession]. The accepted annotations that
