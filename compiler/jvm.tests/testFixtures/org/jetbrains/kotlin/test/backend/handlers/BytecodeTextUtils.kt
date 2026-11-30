@@ -6,11 +6,9 @@
 package org.jetbrains.kotlin.test.backend.handlers
 
 import org.jetbrains.kotlin.test.Assertions
-import java.util.regex.Matcher
-import java.util.regex.Pattern
 
-private val AT_OUTPUT_FILE_PATTERN = Pattern.compile("^\\s*//\\s*@(.*):$")
-private val EXPECTED_OCCURRENCES_PATTERN = Pattern.compile("^\\s*//\\s*(\\d+)\\s*(.*)$")
+private val AT_OUTPUT_FILE_PATTERN = Regex("^\\s*//\\s*@(.*):$")
+private val EXPECTED_OCCURRENCES_PATTERN = Regex("^\\s*//\\s*(\\d+)\\s*(.*)$")
 private const val JVM_IR_TEMPLATES = "// JVM_IR_TEMPLATES"
 private const val JVM_IR_TEMPLATES_WITH_INLINE_SCOPES = "// JVM_IR_TEMPLATES_WITH_INLINE_SCOPES"
 
@@ -40,9 +38,9 @@ internal fun readExpectedOccurrences(lines: List<String>): List<OccurrenceInfo> 
             line.contains(JVM_IR_TEMPLATES) -> inlineScopesNumbersEnabled = false
         }
 
-        val matcher = EXPECTED_OCCURRENCES_PATTERN.matcher(line)
-        if (matcher.matches()) {
-            result.add(parseOccurrenceInfo(matcher, inlineScopesNumbersEnabled))
+        val match = EXPECTED_OCCURRENCES_PATTERN.find(line)
+        if (match != null) {
+            result.add(parseOccurrenceInfo(match, inlineScopesNumbersEnabled))
         }
     }
 
@@ -63,9 +61,9 @@ internal fun readExpectedOccurrencesForMultiFileTest(
             line.contains(JVM_IR_TEMPLATES) -> inlineScopesNumbersEnabled = false
         }
 
-        val atOutputFileMatcher = AT_OUTPUT_FILE_PATTERN.matcher(line)
-        if (atOutputFileMatcher.matches()) {
-            val outputFileName = atOutputFileMatcher.group(1)
+        val atOutputFileMatch = AT_OUTPUT_FILE_PATTERN.find(line)
+        if (atOutputFileMatch != null) {
+            val outputFileName = atOutputFileMatch.groupValues[1]
             if (withGeneratedFile.containsKey(outputFileName)) {
                 throw AssertionError("${fileName}: Expected occurrences for output file $outputFileName were already provided")
             }
@@ -73,17 +71,17 @@ internal fun readExpectedOccurrencesForMultiFileTest(
             withGeneratedFile[outputFileName] = currentOccurrenceInfos
         }
 
-        val expectedOccurrencesMatcher = EXPECTED_OCCURRENCES_PATTERN.matcher(line)
-        if (expectedOccurrencesMatcher.matches()) {
-            val occurrenceInfo = parseOccurrenceInfo(expectedOccurrencesMatcher, inlineScopesNumbersEnabled)
+        val expectedOccurrencesMatch = EXPECTED_OCCURRENCES_PATTERN.find(line)
+        if (expectedOccurrencesMatch != null) {
+            val occurrenceInfo = parseOccurrenceInfo(expectedOccurrencesMatch, inlineScopesNumbersEnabled)
             currentOccurrenceInfos.add(occurrenceInfo)
         }
     }
 }
 
-private fun parseOccurrenceInfo(matcher: Matcher, inlineScopesNumbersEnabled: Boolean): OccurrenceInfo {
-    val numberOfOccurrences = Integer.parseInt(matcher.group(1))
-    val needle = matcher.group(2)
+private fun parseOccurrenceInfo(match: MatchResult, inlineScopesNumbersEnabled: Boolean): OccurrenceInfo {
+    val numberOfOccurrences = Integer.parseInt(match.groupValues[1])
+    val needle = match.groupValues[2]
     return OccurrenceInfo(numberOfOccurrences, needle, inlineScopesNumbersEnabled)
 }
 
