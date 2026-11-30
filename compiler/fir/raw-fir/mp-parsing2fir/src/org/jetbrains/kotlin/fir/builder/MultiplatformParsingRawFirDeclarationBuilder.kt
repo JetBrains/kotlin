@@ -18,11 +18,12 @@ import org.jetbrains.kotlin.fir.lightTree.converter.TreeRawFirDeclarationBuilder
 import org.jetbrains.kotlin.fir.lightTree.converter.TreeRawFirExpressionBuilderProxy
 import org.jetbrains.kotlin.fir.scopes.FirScopeProvider
 import org.jetbrains.kotlin.kmp.tree.LightNode
+import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 
 class MultiplatformParsingRawFirDeclarationBuilder(
     session: FirSession,
     baseScopeProvider: FirScopeProvider,
-    tree: KotlinLightTreeStructure,
+    tree: LightSyntaxTree,
     context: Context<LightNode> = Context(),
 ) : AbstractMultiplatformParsingRawFirBuilder(session, tree, context) {
 
