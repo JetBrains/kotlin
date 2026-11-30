@@ -7,7 +7,8 @@ package org.jetbrains.kotlin.util
 
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.psi
+import org.jetbrains.kotlin.PsiSpecificApi
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.utils.exceptions.shouldIjPlatformExceptionBeRethrown
 
 val Throwable.classNameAndMessage get() = "${this::class.qualifiedName}: $message"
@@ -41,7 +42,7 @@ class FileAnalysisException(
 fun Throwable.wrapIntoFileAnalysisExceptionIfNeeded(
     filePath: String?,
     fileSource: KtSourceElement?,
-    isInsideFile: (KtSourceElement) -> Boolean,
+    parseTreeKind: ParseTreeKind,
     linesMapping: (Int) -> Pair<Int, Int>?,
 ) = when {
     filePath == null || fileSource == null -> when (this) {
@@ -50,7 +51,7 @@ fun Throwable.wrapIntoFileAnalysisExceptionIfNeeded(
     }
     this is SourceCodeAnalysisException -> when {
         fileSource == source -> FileAnalysisException(filePath, cause)
-        !isInsideFile(source) -> reportFileMismatch(source, fileSource, cause)
+        !with(parseTreeKind) { source.isInsideFile(fileSource) } -> reportFileMismatch(source, fileSource, parseTreeKind, cause)
         else -> FileAnalysisException(filePath, cause, linesMapping(source.startOffset))
     }
     shouldIjPlatformExceptionBeRethrown(this) -> this
@@ -59,14 +60,18 @@ fun Throwable.wrapIntoFileAnalysisExceptionIfNeeded(
     else -> FileAnalysisException(filePath, this)
 }
 
-private fun reportFileMismatch(source: KtSourceElement, fileSource: KtSourceElement, cause: Throwable): Throwable {
-    val thisPsi = source.psi
-    val otherPsi = fileSource.psi
+@OptIn(PsiSpecificApi::class)
+private fun reportFileMismatch(
+    source: KtSourceElement,
+    fileSource: KtSourceElement,
+    parseTreeKind: ParseTreeKind,
+    cause: Throwable
+): Throwable {
+    val actualPath = with(parseTreeKind) { source.psiContainingFilePath }
+    val expectedPath = with(parseTreeKind) { fileSource.psiContainingFilePath }
     val comparison = "This:\n\n${source.text.asQuote}\n\n...is not present in"
 
-    val expectedFileMessage = if (thisPsi != null && otherPsi != null) {
-        val actualPath = thisPsi.containingFile.virtualFile.path
-        val expectedPath = otherPsi.containingFile.virtualFile.path
+    val expectedFileMessage = if (actualPath != null && expectedPath != null) {
         "$expectedPath, but rather in $actualPath"
     } else {
         "...${fileSource.text.asQuote}"

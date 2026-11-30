@@ -8,8 +8,8 @@ package org.jetbrains.kotlin.fir.backend.utils
 import com.intellij.psi.PsiCompiledElement
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.declarations.*
@@ -89,7 +89,7 @@ internal inline fun <T : IrElement> KtSourceElement?.convertWithOffsets(
     val endOffset: Int
 
     if (
-        isCompiledElement(psi) ||
+        isCompiledElement((this as? KtPsiSourceElement)?.psi) ||
         this?.kind is KtFakeSourceElementKind.DataClassGeneratedMembers ||
         this?.kind == KtFakeSourceElementKind.ImplicitThisReceiverExpression ||
         this?.kind == KtFakeSourceElementKind.ImplicitContextParameterArgument

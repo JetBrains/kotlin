@@ -668,11 +668,12 @@ private fun convertJavaConstructorToFir(
         symbol = constructorSymbol
         status = methodStatus
         // TODO get rid of dependency on PSI KT-63046
+        val psi = (source as? KtPsiSourceElement)?.psi
         isPrimary = javaConstructor == null
-                || source?.psi.let { it is PsiMethod && JavaPsiRecordUtil.isCanonicalConstructor(it) }
-                // For non-PSI (java-direct) sources `source?.psi` is null, so detect the canonical
+                || psi.let { it is PsiMethod && JavaPsiRecordUtil.isCanonicalConstructor(it) }
+                // For non-PSI (java-direct) sources `psi` is null, so detect the canonical
                 // record constructor structurally instead of via PSI.
-                || (source?.psi == null && javaClass.isRecord && isCanonicalRecordConstructorForSource(javaConstructor, javaClass))
+                || (psi == null && javaClass.isRecord && isCanonicalRecordConstructorForSource(javaConstructor, javaClass))
         returnTypeRef = buildResolvedTypeRef {
             coneType = classSymbol.defaultType()
         }

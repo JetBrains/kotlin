@@ -5,11 +5,14 @@
 
 package org.jetbrains.kotlin.syntax
 
-import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.PsiSpecificApi
 
 class PsiSourcesToPathsMapper : SourcesToPathsMapper() {
     override fun getSourceFilePath(sourceElement: KtSourceElement): String? {
-        return (sourceElement as KtPsiSourceElement).psi.containingFile?.virtualFile?.path
+        with(PsiParseTreeKind) {
+            @OptIn(PsiSpecificApi::class)
+            return sourceElement.psiContainingFilePath
+        }
     }
 }
