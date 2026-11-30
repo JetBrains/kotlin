@@ -1,4 +1,19 @@
 fragment main
+fun plain(): Unit [sample//plain/#/PointingToDeclaration/].annotations:
+[]
+
+constructor(text: String, number: Int) [sample/Label/Label/#kotlin.String#kotlin.Int/PointingToDeclaration/].annotations:
+[]
+
+val text: String [sample/Label/text/#/PointingToDeclaration/].annotations:
+[]
+
+val number: Int [sample/Label/number/#/PointingToDeclaration/].annotations:
+[]
+
+annotation class Label [sample/Label///PointingToDeclaration/].annotations:
+[]
+
 constructor() [sample/Annotated/Annotated/#/PointingToDeclaration/].annotations:
 [
   {
@@ -46,6 +61,9 @@ fun annotated(): Unit [sample/Annotated/annotated/#/PointingToDeclaration/].anno
     }
   }
 ]
+
+fun plain(): Unit [sample/Annotated/plain/#/PointingToDeclaration/].annotations:
+[]
 
 val property: String [sample/Annotated/property/#/PointingToDeclaration/].annotations:
 [
@@ -104,6 +122,9 @@ fun setAccessors(value: String): Unit [sample/Annotated/setAccessors/#kotlin.Str
   }
 ]
 
+var accessors: String [sample/Annotated/accessors/#/PointingToDeclaration/].annotations:
+[]
+
 class Annotated [sample/Annotated///PointingToDeclaration/].annotations:
 [
   {
@@ -140,6 +161,9 @@ constructor(value: String) [sample/PackageLabel/PackageLabel/#kotlin.String/Poin
   }
 ]
 
+val value: String [sample/PackageLabel/value/#/PointingToDeclaration/].annotations:
+[]
+
 annotation class PackageLabel [sample/PackageLabel///PointingToDeclaration/].annotations:
 [
   {
@@ -172,6 +196,9 @@ fun annotated(): Unit [sample/AnnotatedJava/annotated/#/PointingToDeclaration/].
     "arguments": {}
   }
 ]
+
+fun plain(): Unit [sample/AnnotatedJava/plain/#/PointingToDeclaration/].annotations:
+[]
 
 class AnnotatedJava [sample/AnnotatedJava///PointingToDeclaration/].annotations:
 [
@@ -245,3 +272,7 @@ package <root> [package:////PointingToDeclaration/].annotations:
     }
   }
 ]
+
+module annotations [////PointingToDeclaration/].annotations:
+[]
+

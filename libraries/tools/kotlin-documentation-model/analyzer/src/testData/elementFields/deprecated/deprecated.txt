@@ -1,4 +1,7 @@
 fragment main
+fun plain(): Unit [sample//plain/#/PointingToDeclaration/].deprecated:
+null
+
 constructor() [sample/OldClass/OldClass/#/PointingToDeclaration/].deprecated:
 {
   "since": null,
@@ -34,6 +37,9 @@ fun setAccessors(value: String): Unit [sample/OldClass/setAccessors/#kotlin.Stri
   "replaceWith": null
 }
 
+var accessors: String [sample/OldClass/accessors/#/PointingToDeclaration/].deprecated:
+null
+
 class OldClass [sample/OldClass///PointingToDeclaration/].deprecated:
 {
   "since": null,
@@ -46,6 +52,12 @@ class OldClass [sample/OldClass///PointingToDeclaration/].deprecated:
     }
   }
 }
+
+constructor() [sample/NewClass/NewClass/#/PointingToDeclaration/].deprecated:
+null
+
+class NewClass [sample/NewClass///PointingToDeclaration/].deprecated:
+null
 
 constructor() [sample/OldJava/OldJava/#/PointingToDeclaration/].deprecated:
 {
@@ -61,6 +73,9 @@ fun oldMethod(): Unit [sample/OldJava/oldMethod/#/PointingToDeclaration/].deprec
   "replaceWith": null
 }
 
+fun plain(): Unit [sample/OldJava/plain/#/PointingToDeclaration/].deprecated:
+null
+
 class OldJava [sample/OldJava///PointingToDeclaration/].deprecated:
 {
   "since": null,
@@ -74,4 +89,10 @@ typealias OldAlias = String [sample/OldAlias///PointingToDeclaration/].deprecate
   "level": "WARNING",
   "replaceWith": null
 }
+
+package sample [sample////PointingToDeclaration/].deprecated:
+null
+
+module deprecated [////PointingToDeclaration/].deprecated:
+null
 
