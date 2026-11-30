@@ -5,20 +5,11 @@ fun transform(value: T): T [sample/First/transform/#TypeParam(bounds=[kotlin.Any
 val text: T [sample/First/text/#/PointingToDeclaration/].overridens:
 []
 
-interface First [sample/First///PointingToDeclaration/].overridens:
-null
-
 fun transform(value: String): String [sample/Second/transform/#kotlin.String/PointingToDeclaration/].overridens:
 []
 
 val text: String [sample/Second/text/#/PointingToDeclaration/].overridens:
 []
-
-interface Second [sample/Second///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/Base/Base/#/PointingToDeclaration/].overridens:
-null
 
 fun transform(value: String): String [sample/Base/transform/#kotlin.String/PointingToDeclaration/].overridens:
 [
@@ -43,22 +34,10 @@ var text: String [sample/Base/text/#/PointingToDeclaration/].overridens:
   "sample/Second/text/#/PointingToDeclaration/"
 ]
 
-class Base [sample/Base///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/Child/Child/#/PointingToDeclaration/].overridens:
-null
-
 fun transform(value: String): String [sample/Child/transform/#kotlin.String/PointingToDeclaration/].overridens:
 [
   "sample/Base/transform/#kotlin.String/PointingToDeclaration/"
 ]
-
-KdInheritedMember [sample/Child/toString/#/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Child/plain/#/PointingToDeclaration/].overridens:
-null
 
 fun setText(value: String): Unit [sample/Child/setText/#kotlin.String/PointingToDeclaration/].overridens:
 []
@@ -68,100 +47,28 @@ var text: String [sample/Child/text/#/PointingToDeclaration/].overridens:
   "sample/Base/text/#/PointingToDeclaration/"
 ]
 
-class Child [sample/Child///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/Inherited/Inherited/#/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Inherited/transform/#kotlin.String/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Inherited/toString/#/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Inherited/plain/#/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Inherited/text/#/PointingToDeclaration/].overridens:
-null
-
-class Inherited [sample/Inherited///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/Text/Text/#/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Text/get/#kotlin.Int/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Text/subSequence/#kotlin.Int#kotlin.Int/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Text/isEmpty/#/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Text/chars/#/PointingToDeclaration/].overridens:
-null
-
-KdInheritedMember [sample/Text/codePoints/#/PointingToDeclaration/].overridens:
-null
-
 val length: Int [sample/Text/length/#/PointingToDeclaration/].overridens:
 [
   "kotlin/CharSequence/length/#/PointingToDeclaration/"
 ]
-
-class Text [sample/Text///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/KotlinChild/KotlinChild/#/PointingToDeclaration/].overridens:
-null
 
 fun transform(value: String): String [sample/KotlinChild/transform/#kotlin.String/PointingToDeclaration/].overridens:
 [
   "sample/JavaBase/transform/#T/PointingToDeclaration/"
 ]
 
-class KotlinChild [sample/KotlinChild///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/JavaBase/JavaBase/#/PointingToDeclaration/].overridens:
-null
-
 fun transform(value: T): T [sample/JavaBase/transform/#T/PointingToDeclaration/].overridens:
 []
-
-class JavaBase [sample/JavaBase///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/JavaChild/JavaChild/#/PointingToDeclaration/].overridens:
-null
 
 fun transform(value: String): String [sample/JavaChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
 [
   "sample/JavaBase/transform/#T/PointingToDeclaration/"
 ]
 
-class JavaChild [sample/JavaChild///PointingToDeclaration/].overridens:
-null
-
-constructor() [sample/JavaGrandChild/JavaGrandChild/#/PointingToDeclaration/].overridens:
-null
-
 fun transform(value: String): String [sample/JavaGrandChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
 [
   "sample/JavaChild/transform/#java.lang.String/PointingToDeclaration/"
 ]
-
-class JavaGrandChild [sample/JavaGrandChild///PointingToDeclaration/].overridens:
-null
-
-package sample [sample////PointingToDeclaration/].overridens:
-null
-
-module overridens [////PointingToDeclaration/].overridens:
-null
 
 embeddedElements: fun get(index: Int): Char [kotlin/CharSequence/get/#kotlin.Int/PointingToDeclaration/].overridens:
 []
@@ -181,24 +88,12 @@ embeddedElements: fun codePoints(): IntStream [kotlin/CharSequence/codePoints/#/
 embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].overridens:
 []
 
-embeddedElements: KdInheritedMember [kotlin/CharSequence/equals/#kotlin.Any?/PointingToDeclaration/].overridens:
-null
-
 embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].overridens:
 []
-
-embeddedElements: KdInheritedMember [kotlin/CharSequence/hashCode/#/PointingToDeclaration/].overridens:
-null
 
 embeddedElements: fun toString(): String [kotlin/Any/toString/#/PointingToDeclaration/].overridens:
 []
 
-embeddedElements: KdInheritedMember [kotlin/CharSequence/toString/#/PointingToDeclaration/].overridens:
-null
-
 embeddedElements: val length: Int [kotlin/CharSequence/length/#/PointingToDeclaration/].overridens:
 []
-
-embeddedElements: interface CharSequence [kotlin/CharSequence///PointingToDeclaration/].overridens:
-null
 
