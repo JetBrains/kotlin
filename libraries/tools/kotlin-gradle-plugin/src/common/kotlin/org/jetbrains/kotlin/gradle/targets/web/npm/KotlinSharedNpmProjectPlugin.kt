@@ -19,9 +19,13 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCo
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.registerIfAbsent
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallSharedNpmProjectTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.addSharedNpmProjectsFromRegistry
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.createNpmDependenciesReportResolver
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmSharedDependenciesConfigurationName
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import javax.inject.Inject
@@ -91,11 +95,15 @@ internal constructor(
         val installSharedNpmProjectTaskName = lowerCamelCaseName("kotlin", platform.platformName, "installSharedNpmProject")
 
         project.registerTask<KotlinInstallSharedNpmProjectTask>(installSharedNpmProjectTaskName) { task ->
-            // The toolchain service is selected lazily: selecting it may report diagnostics,
-            // which require the Kotlin plugin variant, applied by the subprojects, not by this plugin.
-            val nodeJsToolchainService = registerIfAbsent(project)
-            task.nodeJsToolchainService.convention(nodeJsToolchainService)
-            task.usesService(nodeJsToolchainService)
+            // When the Kotlin plugin is applied to this project too, it has already set the toolchain service
+            // of every UsesNodeJsToolchainService task, and disallowed changing it.
+            if (!task.nodeJsToolchainService.isPresent) {
+                // The toolchain service is selected lazily: selecting it may report diagnostics,
+                // which require the Kotlin plugin variant, applied by the subprojects, not by this plugin.
+                val nodeJsToolchainService = registerIfAbsent(project)
+                task.nodeJsToolchainService.convention(nodeJsToolchainService)
+                task.usesService(nodeJsToolchainService)
+            }
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
             task.manifestDirectory.convention(setupSharedNpmProjectTask.flatMap { it.outputDirectory })
             task.lockFile.from(layout.projectDirectory.file(storedLockFilePath))

@@ -7,9 +7,12 @@ package org.jetbrains.kotlin.gradle.targets.web.npm
 
 import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallSharedNpmProjectTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSharedNpmProjectsRegistry
 import org.jetbrains.kotlin.gradle.util.buildProject
@@ -129,7 +132,6 @@ class SharedNpmManagerProjectTest {
             val installTask = root.tasks.getByName(
                 lowerCamelCaseName("kotlin", platformName, "installSharedNpmProject")
             ) as KotlinInstallSharedNpmProjectTask
-            val setupTask = root.tasks.getByName(setupTaskName) as KotlinSetupSharedNpmProjectTask
 
             assertEquals(
                 setOf(setupTaskName),
@@ -167,6 +169,27 @@ class SharedNpmManagerProjectTest {
             root.tasks.withType(KotlinInstallSharedNpmProjectTask::class.java).names
                 .filter { it.contains("wasi", ignoreCase = true) },
         )
+    }
+
+    @Test
+    @OptIn(ExperimentalNodeJsToolchainDsl::class)
+    fun `install tasks can be configured when the root project applies the Kotlin plugin`() {
+        val root = buildProjectWithMPP(
+            projectBuilder = {
+                withName("root")
+            }
+        )
+        root.kotlin {
+            js { nodejs() }
+        }
+        root.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
+
+        for (platformName in listOf("js", "wasmJs")) {
+            val installTask = root.tasks.getByName(
+                lowerCamelCaseName("kotlin", platformName, "installSharedNpmProject")
+            ) as KotlinInstallSharedNpmProjectTask
+            assertEquals(true, installTask.nodeJsToolchainService.isPresent)
+        }
     }
 }
 
