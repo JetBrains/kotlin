@@ -353,6 +353,21 @@ deliberately seals nothing — the honest precedent is SBCL's
 full-call world, where 5–10× over specialized code was always
 the norm.
 
+**THE SUITE RESULT (2026-11-30): the ratio is UNIFORM across every
+compose path.** The harness now runs eight in-wasm loops — one per
+path: state read 5.4×, state write 6.5×, snapshot transaction 6.7×,
+tiny recomposition 6.2×, invalidation 6.3×, wide recomposition
+(10 remembers + a CompositionLocal) 7.6×, group-toggle
+recomposition (key() groups created/disposed per frame) 7.8×,
+composition lifecycle (create+apply+dispose) 7.9×. No outliers: the
+per-op tax compounds to the same ~6–8× whether the operation is
+one state read or a full composition lifecycle — confirmation that
+the gap is the distributed encoding, not any one path (and a
+negative-space check: the purely-read path is the mildest, the
+structurally-heaviest ones the worst). Wide recomposition is also
+CHEAPER than the tiny one in both arms (fixed per-frame
+recomposer/frame-clock overhead dominates small compositions).
+
 ## Operational notes
 
 - After `./gradlew dist`: delete the IC caches AND the cached stdlib
