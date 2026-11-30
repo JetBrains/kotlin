@@ -61,7 +61,7 @@ fun splitArgumentString(arguments: String) = splitHonorQuotes(arguments, ' ').ma
     if (it.startsWith('"')) StringUtilsKt.unescapeChar(StringUtilsKt.unquoteString(it), '"') else it
 }
 
-private fun splitHonorQuotes(s: String, separator: Char): List<String> {
+internal fun splitHonorQuotes(s: String, separator: Char): List<String> {
     val result = mutableListOf<String>()
     val builder = StringBuilder(s.length)
     var quote = 0.toChar()
