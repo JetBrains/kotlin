@@ -354,6 +354,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleLegacyRenderingTestGenerated ex
     }
 
     @Test
+    @TestMetadata("expectClassMembers.kt")
+    public void testExpectClassMembers() {
+      run("expectClassMembers.kt");
+    }
+
+    @Test
     @TestMetadata("expectConstructors.kt")
     public void testExpectConstructors() {
       run("expectConstructors.kt");
