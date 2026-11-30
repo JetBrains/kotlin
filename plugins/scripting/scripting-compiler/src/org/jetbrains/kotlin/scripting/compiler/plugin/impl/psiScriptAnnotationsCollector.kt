@@ -7,8 +7,10 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFileManager
-import com.intellij.util.io.URLUtil
+import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.cli.create
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchiveCache
 import org.jetbrains.kotlin.cli.jvm.compiler.JvmPackagePartProvider
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
@@ -17,6 +19,9 @@ import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndexImpl
 import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
+import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
+import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.languageVersionSettings
@@ -38,6 +43,7 @@ import org.jetbrains.kotlin.fir.session.sourcesToPathsMapper
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import org.jetbrains.kotlin.load.java.JavaClassFinder
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
 import org.jetbrains.kotlin.load.java.structure.JavaClass
@@ -73,9 +79,11 @@ import kotlin.script.experimental.jvm.util.classpathFromClass
  * The annotations are resolved by [collectAndResolveScriptAnnotationsViaFir] in a dedicated "dummy" FIR session, since building FIR for
  * the script requires refined configuration.
  *
- * The session sees the classpath of the regular compilation supplied by the host via [getRegularClasspath], which expected to contain
- * the dependencies of the script and host configurations, and the classpath roots of the accepted annotation classes. The session is
- * created for every call, and only if the script has annotations that could be accepted by its `onAnnotations` refinement handlers.
+ * The session sees the classpath of the regular compilation supplied by the host via [getRegularClasspath], which is expected to contain
+ * the dependencies of the script and host configurations, and the classpath roots of the accepted annotation classes. Roots are read by
+ * location, through an archive cache of the collector's own: the IDE has no application-wide one, and clearing it after each call
+ * releases the jars instead of keeping them mapped. The session is created only if the script has annotations that could be accepted
+ * by its `onAnnotations` refinement handlers.
  *
  * This code runs inside the IDE, which ships `:compiler:cli-base` but not `:compiler:cli`: nothing from `:compiler:cli`
  * (e.g. `VfsBasedProjectEnvironment`, `KotlinCoreEnvironment`, the CLI diagnostics reporters) may be used on this path.
@@ -83,6 +91,11 @@ import kotlin.script.experimental.jvm.util.classpathFromClass
 class PsiScriptAnnotationsCollector(
     private val getRegularClasspath: (KtFile) -> List<File> = { emptyList() },
 ) {
+
+    /** Called with the path of each classpath root that is opened through the VFS; for tests of code that must not touch the VFS. */
+    @set:TestOnly
+    @Volatile
+    var onRootFileRequested: ((Path) -> Unit)? = null
 
     fun collectAnnotations(
         scriptFile: KtFile,
@@ -95,17 +108,22 @@ class PsiScriptAnnotationsCollector(
             hostConfiguration.withCompilationConfigurationProvider(SingleScriptCompilationConfigurationProvider(compilationConfiguration))
         val scriptHostConfiguration = effectiveHostConfiguration(baseHostConfiguration, compilationConfiguration)
         val classpath = classpathFor(getRegularClasspath(scriptFile), compilationConfiguration, scriptHostConfiguration)
-        val getAnnotationSession: AnnotationResolutionSessionProvider = { _, _ ->
-            createAnnotationResolutionSession(classpath, scriptHostConfiguration)
+        val jarArchives = FastJarFileSystem.createArchiveCacheIfUnmappingPossible()
+        try {
+            val getAnnotationSession: AnnotationResolutionSessionProvider = { _, _ ->
+                createAnnotationResolutionSession(classpath, scriptHostConfiguration, jarArchives, onRootFileRequested)
+            }
+            return collectAndResolveScriptAnnotationsViaFir(
+                KtFileScriptSource(scriptFile),
+                compilationConfiguration,
+                baseHostConfiguration,
+                getAnnotationSession,
+                convertToFir = SourceCode::convertToFirViaPsi,
+                reportInvalidAnnotations = true,
+            )
+        } finally {
+            jarArchives?.clear()
         }
-        return collectAndResolveScriptAnnotationsViaFir(
-            KtFileScriptSource(scriptFile),
-            compilationConfiguration,
-            baseHostConfiguration,
-            getAnnotationSession,
-            convertToFir = SourceCode::convertToFirViaPsi,
-            reportInvalidAnnotations = true,
-        )
     }
 }
 
@@ -131,13 +149,15 @@ private fun classpathFor(
     val annotationsClasspath = loadAcceptedAnnotationClasses(compilationConfiguration, hostConfiguration) { _, _ -> }
         .flatMap { classpathFromClass(it).orEmpty() }
     return (regularClasspath + configurationClasspath + annotationsClasspath)
-        .map { it.toPath().normalize().toAbsolutePath() }
+        .map { it.toPath().toAbsoluteRootPath() }
         .distinct()
 }
 
 private fun createAnnotationResolutionSession(
     classpath: List<Path>,
     hostConfiguration: ScriptingHostConfiguration,
+    jarArchives: JarArchiveCache?,
+    onRootFileRequested: ((Path) -> Unit)?,
 ): FirSession {
     // The annotations are resolved from the PSI of the script (`KtFileScriptSource`), KT-91411
     val configuration = CompilerConfiguration.create(parseTreeKind = PsiParseTreeKind).apply {
@@ -148,20 +168,21 @@ private fun createAnnotationResolutionSession(
     val jarFileSystem = fileManager.getFileSystem(StandardFileSystems.JAR_PROTOCOL)
     val localFileSystem = fileManager.getFileSystem(StandardFileSystems.FILE_PROTOCOL)
     val rootRegistry = JavaRootRegistry()
+    // An archive that cannot be opened is a root without entries, as on the compiler's classpath.
     val roots = classpath.mapNotNull { path ->
-        val file = path.toFile()
-        val id = JvmClasspathRootId.of(path).id
-        when {
-            file.isDirectory -> localFileSystem?.findFileByPath(id)
-            file.isFile -> jarFileSystem?.findFileByPath(id + URLUtil.JAR_SEPARATOR)
-            else -> null
+        val location = JvmRootLocation.ofLocalRoot(path, fileIsArchive = true) ?: return@mapNotNull null
+        val id = rootRegistry.register(JvmClasspathRootId.of(path), location) {
+            onRootFileRequested?.invoke(path)
+            location.findVirtualFile(localFileSystem, jarFileSystem)
         }
-    }.map { rootRegistry.javaRoot(it, JavaRoot.RootType.BINARY) }
+        JavaRoot(id, JavaRoot.RootType.BINARY)
+    }
+    val rootEntries = NioRootEntryFactory(jarArchives, rootRegistry)
     val librariesClasspath = JvmClasspath.Roots(roots.map { it.id })
     val projectEnvironment = AnnotationResolutionProjectEnvironment(
-        JvmDependenciesIndexImpl(roots, rootRegistry.vfsEntries),
+        JvmDependenciesIndexImpl(roots, rootEntries),
     ) { classpath ->
-        JvmPackagePartProvider(configuration.languageVersionSettings, rootRegistry.vfsEntries, classpath)
+        JvmPackagePartProvider(configuration.languageVersionSettings, rootEntries, classpath)
             .apply { addRoots(roots, configuration) }
     }
     val sessionFactoryContext = FirJvmSessionFactory.Context(
