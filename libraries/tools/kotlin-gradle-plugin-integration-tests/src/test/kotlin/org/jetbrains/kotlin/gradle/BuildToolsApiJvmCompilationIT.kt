@@ -113,10 +113,10 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
             gradleVersion,
             buildOptions = defaultBuildOptions.copy(warningMode = WarningMode.Fail),
         ) {
-            kotlinSourcesDir().resolve("helloWorld.kt").writeText("fun f() = fffffffffffffffff")
+            writeUnresolvedReference()
             buildAndFail("assemble", forwardBuildOutput = true) {
                 assertOutputContainsExactlyTimes(
-                    Regex("\ne: file://.*/src/main/kotlin/helloWorld.kt:1:11 Unresolved reference 'fffffffffffffffff'."),
+                    Regex("\ne: file://.*/src/main/kotlin/helloWorld.kt:1:11 Unresolved reference '$UNRESOLVED_REFERENCE'."),
                     1
                 )
             }
@@ -163,15 +163,63 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
     @GradleTest
     @DisplayName("Unsupported compiler flag with a compiler that logs argument errors fails with a version hint")
     fun compileWithUnsupportedFlagAndCompilerLoggingArgumentErrors(gradleVersion: GradleVersion) =
-        testUnsupportedFlagWithPinnedCompiler(gradleVersion, TestVersions.Kotlin.STABLE_RELEASE, KotlinCompilerExecutionStrategy.DAEMON)
+        testUnsupportedFlagWithPinnedCompiler(gradleVersion, COMPILER_BEFORE_2_5_0, KotlinCompilerExecutionStrategy.DAEMON)
+
+    @GradleWithCompilerVersionTest
+    @CompilerVersions(versions = [COMPILER_BEFORE_2_5_0])
+    @DisplayName("Unknown flag with pinned pre-2.5.0 compiler: version hint")
+    fun unknownFlagWithPinnedCompilerHasVersionHint(gradleVersion: GradleVersion, compilerVersion: String) {
+        project("simpleProject", gradleVersion, compilerVersion = compilerVersion) {
+            addFreeCompilerArg(UNKNOWN_FLAG)
+            writeUnresolvedReference()
+            buildAndFail("compileKotlin") {
+                assertUnresolvedReferenceError()
+                assertUnsupportedFlagWarning(UNKNOWN_FLAG)
+                assertUnsupportedFlagVersionHint(UNKNOWN_FLAG, compilerVersion)
+            }
+        }
+    }
+
+    @GradleWithCompilerVersionTest
+    @CompilerVersions(versions = [THROWING_COMPILER])
+    @DisplayName("Flag newer than pinned compiler: local type aliases get version hint")
+    fun localTypeAliasesFlagWithOlderCompilerHasVersionHint(gradleVersion: GradleVersion, compilerVersion: String) {
+        project("simpleProject", gradleVersion, compilerVersion = compilerVersion) {
+            addFreeCompilerArg(LOCAL_TYPE_ALIASES_FLAG)
+            kotlinSourcesDir().resolve("helloWorld.kt").writeText("fun f() { typealias T = String }")
+            buildAndFail("compileKotlin") {
+                assertOutputContains("Local type aliases are unsupported")
+                assertUnsupportedFlagWarning(LOCAL_TYPE_ALIASES_FLAG)
+                assertUnsupportedFlagVersionHint(LOCAL_TYPE_ALIASES_FLAG, compilerVersion)
+            }
+        }
+    }
 
     @GradleTest
-    @DisplayName("Source error with a compiler that logs argument errors is not reported as rejected compiler arguments")
-    fun compileErrorWithCompilerLoggingArgumentErrors(gradleVersion: GradleVersion) {
-        project("simpleProject", gradleVersion, compilerVersion = TestVersions.Kotlin.STABLE_RELEASE) {
-            kotlinSourcesDir().resolve("helloWorld.kt").writeText("fun f() = fffffffffffffffff")
+    @DisplayName("Unknown flag with default compiler: warning, no hint")
+    fun unknownFlagWithDefaultCompilerHasNoVersionHint(gradleVersion: GradleVersion) {
+        project("simpleProject", gradleVersion) {
+            addFreeCompilerArg(UNKNOWN_FLAG)
+            writeUnresolvedReference()
             buildAndFail("compileKotlin") {
-                assertOutputContains("Unresolved reference 'fffffffffffffffff'")
+                assertUnresolvedReferenceError()
+                assertUnsupportedFlagWarning(UNKNOWN_FLAG)
+                assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsIgnored)
+            }
+        }
+    }
+
+    @GradleWithCompilerVersionTest
+    @CompilerVersions(versions = [THROWING_COMPILER, COMPILER_BEFORE_2_5_0])
+    @DisplayName("Known flag with pinned compiler: no warning, no hint")
+    fun knownFlagWithPinnedCompilerHasNoWarningOrVersionHint(gradleVersion: GradleVersion, compilerVersion: String) {
+        project("simpleProject", gradleVersion, compilerVersion = compilerVersion) {
+            addFreeCompilerArg("-Xno-call-assertions")
+            writeUnresolvedReference()
+            buildAndFail("compileKotlin") {
+                assertUnresolvedReferenceError()
+                assertOutputDoesNotContain(UNSUPPORTED_FLAG_WARNING)
+                assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsIgnored)
                 assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsRejected)
             }
         }
@@ -181,7 +229,7 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
     @DisplayName("Unsupported compiler flag with the compiler matching KGP has no version hint")
     fun compileWithUnsupportedFlagAndDefaultCompilerVersion(gradleVersion: GradleVersion) {
         project("simpleProject", gradleVersion) {
-            buildGradle.append("kotlin { compilerOptions.freeCompilerArgs.add(\"-no-such-flag\") }")
+            addFreeCompilerArg("-no-such-flag")
             buildAndFail("compileKotlin") {
                 assertOutputContains("Invalid argument: '-no-such-flag'.")
                 assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsRejected)
@@ -202,7 +250,7 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
             stacktraceMode = null,
         )
         project("simpleProject", gradleVersion, buildOptions = buildOptions, compilerVersion = compilerVersion) {
-            buildGradle.append("kotlin { compilerOptions.freeCompilerArgs.add(\"-no-such-flag\") }")
+            addFreeCompilerArg("-no-such-flag")
             buildAndFail("compileKotlin") {
                 assertHasDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsRejected)
                 assertNoDiagnostic(KotlinToolingDiagnostics.KotlinCompilationInDaemonHasFailed)
@@ -212,6 +260,28 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
                 assertOutputContains("This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin ${buildOptions.kotlinVersion}.")
             }
         }
+    }
+
+    private fun TestProject.addFreeCompilerArg(argument: String) {
+        buildGradle.append("kotlin { compilerOptions.freeCompilerArgs.add(\"$argument\") }")
+    }
+
+    private fun TestProject.writeUnresolvedReference() {
+        kotlinSourcesDir().resolve("helloWorld.kt").writeText("fun f() = $UNRESOLVED_REFERENCE")
+    }
+
+    private fun BuildResult.assertUnresolvedReferenceError() {
+        assertOutputContains("Unresolved reference '$UNRESOLVED_REFERENCE'")
+    }
+
+    private fun BuildResult.assertUnsupportedFlagWarning(flag: String) {
+        assertOutputContains("$UNSUPPORTED_FLAG_WARNING: '$flag'.")
+    }
+
+    private fun BuildResult.assertUnsupportedFlagVersionHint(flag: String, compilerVersion: String) {
+        assertHasDiagnostic(KotlinToolingDiagnostics.KotlinCompilerArgumentsIgnored)
+        assertOutputContains("Kotlin compiler ignored unsupported arguments: '$flag'.")
+        assertOutputContains("This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin ${defaultBuildOptions.kotlinVersion}.")
     }
 
     private fun testSimpleProject(gradleVersion: GradleVersion, buildOptions: BuildOptions, assertions: BuildResult.() -> Unit) {
@@ -240,5 +310,15 @@ class BuildToolsApiJvmCompilationIT : KGPBaseTest() {
 }
 
 private const val THROWING_COMPILER = "2.2.21"
+
+private const val COMPILER_BEFORE_2_5_0 = "2.4.20"
+
+private const val UNKNOWN_FLAG = "-Xnot-a-real-flag"
+
+private const val LOCAL_TYPE_ALIASES_FLAG = "-Xlocal-type-aliases"
+
+private const val UNRESOLVED_REFERENCE = "fffffffffffffffff"
+
+private const val UNSUPPORTED_FLAG_WARNING = "Flag is not supported by this version of the compiler"
 
 private const val COMPILER_WITHOUT_IC_EVENT_COLLECTOR = "2.4.20-RC"
