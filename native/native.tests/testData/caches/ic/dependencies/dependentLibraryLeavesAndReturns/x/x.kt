@@ -1,3 +1,7 @@
 package x
 
-fun xv() = y.yv()
+open class X : y.Y() {
+    open fun own(): String = "x"
+}
+
+fun xv() = y.yv(X())

@@ -1,3 +1,5 @@
 package y
 
-inline fun yv(): String = "y1"
+open class Y
+
+fun yv(y: Y): String = "y1"

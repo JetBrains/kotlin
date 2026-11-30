@@ -9,7 +9,7 @@ STEP 1:
     dependencies: y
     removed cache: x.kt
 
-// x is back, and its cache is built from scratch, with the new y.yv() inlined.
+// x is back, and its cache is built from scratch, with the vtable of X laid out over the new y.Y.
 STEP 2:
     dependencies: y
     added cache: x.kt
