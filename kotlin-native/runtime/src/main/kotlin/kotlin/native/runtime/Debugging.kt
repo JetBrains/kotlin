@@ -118,8 +118,17 @@ public object Debugging {
      * that the write succeeded. If the process or device runs out of memory before the write
      * finishes, the dump may still be lost.
      *
-     * On Windows, tvOS, and watchOS there is no fork: this writes in-process like [dumpMemory]
-     * and returns an already-completed [AsyncMemoryDump] handle (or `null` if the write failed).
+     * The forked child is the only thread in that process. Stop-the-world does not wait for
+     * threads already in native code, so a C library lock held by one of them (for example
+     * `malloc`) can stall the child inside the write. [AsyncMemoryDump.waitForCompletion] waits
+     * until that child exits and has no timeout: a timeout would only unblock the waiter, and
+     * the dump would still be incomplete.
+     *
+     * tvOS and watchOS sysroots mark `fork` unavailable. iOS declares `fork`, but a sandboxed
+     * device typically rejects it. Windows has no `fork`. If `fork` is unavailable or fails,
+     * this keeps mutators suspended and writes in-process like [dumpMemory], so the caller still
+     * gets a dump, and returns an already-completed [AsyncMemoryDump] handle (or `null` if that
+     * write failed).
      *
      * Returns `null` if the snapshot could not be started, or if the in-process fallback write failed.
      */

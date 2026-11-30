@@ -12,7 +12,8 @@
 #include <new>
 #include <system_error>
 
-// tvOS/watchOS sysroots mark fork(2) unavailable; those targets write in-process like Windows.
+// tvOS/watchOS sysroots mark fork(2) unavailable. iOS declares it, but a sandboxed
+// device may reject the call. Both cases write in-process like Windows.
 #if !KONAN_WINDOWS && !KONAN_TVOS && !KONAN_WATCHOS
 #define KONAN_DUMP_MAY_FORK 1
 #include <errno.h>
@@ -319,9 +320,14 @@ extern "C" RUNTIME_NOTHROW void* Kotlin_native_runtime_Debugging_dumpMemoryAsync
     }
     if (pid > 0) {
         mm::ResumeThreads();
+        // Mutators can allocate again. Drop the GC lock before waiting for the child:
+        // the inline reaper blocks until the write finishes, and holding gcLock across
+        // that wait would stall the GC while the heap keeps growing.
+        mainGCLock.unlock();
         try {
             // Reap the writer so it cannot linger as a zombie, and publish its exit status to the handle.
-            ScopedThread(ScopedThread::attributes().name("Memory dump waitpid"), [pid, state]() {
+            // Linux thread names are at most 15 characters plus a NUL.
+            ScopedThread(ScopedThread::attributes().name("dump reaper"), [pid, state]() {
                 bool ok = waitForDumpChild(pid);
                 {
                     std::lock_guard lock(state->mutex);
