@@ -73,6 +73,8 @@ fun findSharedVariableBoxClass(primitiveType: PrimitiveType?): PreSerializationK
  */
 interface PreSerializationSymbols {
     val throwUninitializedPropertyAccessException: IrSimpleFunctionSymbol
+    val throwInitializedPropertyAssignmentException: IrSimpleFunctionSymbol
+    val getUninitializedSentinelObject: IrSimpleFunctionSymbol
 
     val syntheticConstructorMarker: IrClassSymbol
     val coroutineContextGetter: IrSimpleFunctionSymbol
@@ -96,14 +98,20 @@ interface PreSerializationKlibSymbols : PreSerializationSymbols {
         override val syntheticConstructorMarker: IrClassSymbol = ClassIds.SyntheticConstructorMarker.classSymbol()
         override val throwUninitializedPropertyAccessException: IrSimpleFunctionSymbol
                 by CallableIds.throwUninitializedPropertyAccessException.functionSymbol()
+        override val throwInitializedPropertyAssignmentException: IrSimpleFunctionSymbol
+                by CallableIds.throwInitializedPropertyAssignmentException.functionSymbol()
+        override val getUninitializedSentinelObject: IrSimpleFunctionSymbol
+                by CallableIds.getUninitializedSentinelObject.functionSymbol { !it.isExpect }
     }
 
     companion object {
         const val THROW_UNINITIALIZED_PROPERTY_ACCESS_NAME = "throwUninitializedPropertyAccessException"
+        const val THROW_INITIALIZED_PROPERTY_ASSIGNMENT_NAME = "throwInitializedPropertyAssignmentException"
         const val GET_COROUTINE_CONTEXT_NAME = "getCoroutineContext"
         const val COROUTINE_CONTEXT_NAME = "coroutineContext"
 
         private val kotlinInternalPackageFqn = FqName.fromSegments(listOf("kotlin", "internal"))
+        private val kotlinPropertiesInternalPackageFqn = FqName.fromSegments(listOf("kotlin", "properties", "internal"))
         private val String.internalCallableId: CallableId
             get() = CallableId(kotlinInternalPackageFqn, Name.identifier(this))
 
@@ -113,6 +121,9 @@ interface PreSerializationKlibSymbols : PreSerializationSymbols {
 
         private object CallableIds {
             val throwUninitializedPropertyAccessException = THROW_UNINITIALIZED_PROPERTY_ACCESS_NAME.internalCallableId
+            val throwInitializedPropertyAssignmentException = THROW_INITIALIZED_PROPERTY_ASSIGNMENT_NAME.internalCallableId
+            val getUninitializedSentinelObject =
+                CallableId(kotlinPropertiesInternalPackageFqn, Name.identifier("getUninitializedSentinelObject"))
         }
     }
 }
