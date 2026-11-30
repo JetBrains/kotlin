@@ -8,29 +8,19 @@ package org.jetbrains.kotlin.gradle.unitTests
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer.Severity
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer.SourceLocation
 import org.jetbrains.kotlin.compilerRunner.btapi.ProblemsApiCompilerMessageRenderer
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
 import java.io.File
 import kotlin.test.*
 
 class ProblemsApiCompilerMessageRendererTest {
 
-    private data class RecordedCall(
-        val severity: Severity,
-        val message: String,
-        val location: SourceLocation?,
-        val diagnosticId: String?,
-    )
-
     private class RecordingCompilerDiagnosticsProblemsReporter : CompilerDiagnosticsProblemsReporter {
-        val calls = mutableListOf<RecordedCall>()
+        val batches = mutableListOf<List<CompilerDiagnostic>>()
+        val calls get() = batches.flatten()
 
-        override fun reportCompilerMessage(
-            severity: Severity,
-            message: String,
-            location: SourceLocation?,
-            diagnosticId: String?,
-        ) {
-            calls.add(RecordedCall(severity, message, location, diagnosticId))
+        override fun reportCompilerMessages(diagnostics: Collection<CompilerDiagnostic>) {
+            batches.add(diagnostics.toList())
         }
     }
 
@@ -168,5 +158,33 @@ class ProblemsApiCompilerMessageRendererTest {
 
         assertEquals(1, reporter.calls.size)
         assertNull(reporter.calls.single().diagnosticId)
+    }
+
+    // KT-89618
+    @Test
+    fun `replay reports all diagnostics in a single batch`() {
+        val reporter = RecordingCompilerDiagnosticsProblemsReporter()
+        val renderer = ProblemsApiCompilerMessageRenderer()
+
+        renderer.render(Severity.ERROR, "warnings found and -Werror specified", null)
+        renderer.render(Severity.WARNING, "deprecated", null)
+        renderer.render(Severity.ERROR, "second error", null)
+        renderer.replayTo(reporter)
+
+        assertEquals(1, reporter.batches.size)
+        assertEquals(
+            listOf("warnings found and -Werror specified", "deprecated", "second error"),
+            reporter.batches.single().map { it.message }
+        )
+    }
+
+    @Test
+    fun `replay without buffered diagnostics does not call reporter`() {
+        val reporter = RecordingCompilerDiagnosticsProblemsReporter()
+        val renderer = ProblemsApiCompilerMessageRenderer()
+
+        renderer.replayTo(reporter)
+
+        assertTrue(reporter.batches.isEmpty())
     }
 }

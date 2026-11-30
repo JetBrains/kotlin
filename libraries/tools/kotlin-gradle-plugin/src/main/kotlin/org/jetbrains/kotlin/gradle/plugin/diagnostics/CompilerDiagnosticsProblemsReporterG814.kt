@@ -20,7 +20,11 @@ internal abstract class CompilerDiagnosticsProblemsReporterG814 @Inject construc
 ) : CompilerDiagnosticsProblemsReporter {
     private val logger: Logger = Logging.getLogger(this.javaClass)
 
-    override fun reportCompilerMessage(
+    override fun reportCompilerMessages(diagnostics: Collection<CompilerDiagnostic>) {
+        diagnostics.forEach { reportCompilerMessage(it.severity, it.message, it.location, it.diagnosticId) }
+    }
+
+    private fun reportCompilerMessage(
         severity: CompilerMessageRenderer.Severity,
         message: String,
         location: CompilerMessageRenderer.SourceLocation?,
