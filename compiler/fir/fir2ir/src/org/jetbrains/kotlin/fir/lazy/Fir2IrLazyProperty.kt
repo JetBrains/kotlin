@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.fir.lazy
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.PropertyDescriptor
+import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.descriptors.isAnnotationClass
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.PropertySymbols
@@ -60,7 +61,12 @@ class Fir2IrLazyProperty(
         classifierStorage.preCacheTypeParameters(fir)
     }
 
-    override var annotations: List<IrAnnotation> by createLazyAnnotations()
+    override var annotations: List<IrAnnotation> by when {
+        fir.setter == null && fir.isLateinitVal -> createLazyAnnotations {
+            it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER && it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER
+        }
+        else -> createLazyAnnotations()
+    }
 
     @ObsoleteDescriptorBasedAPI
     override val descriptor: PropertyDescriptor
@@ -288,7 +294,11 @@ class Fir2IrLazyProperty(
                     name = valueParameter?.name?.takeUnless { firAccessor is FirDefaultPropertySetter },
                     isCrossinline = valueParameter?.isCrossinline == true,
                     isNoinline = valueParameter?.isNoinline == true
-                )
+                ).also {
+                    if (firAccessor == null && fir.isLateinitVal) {
+                        annotationGenerator.generateForSetterParameterWithoutFirDeclaration(it, fir)
+                    }
+                }
             }
         }
 
