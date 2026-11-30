@@ -324,10 +324,10 @@ public interface KaTypeBuilderWithAnnotations : KaTypeBuilder {
 }
 
 /**
- * A builder of type arguments for a single class type qualifier.
+ * A builder of type arguments for a single class type qualifier, shared by [KaClassTypeBuilder] and [KaTypeQualifierBuilder].
  *
  * @see KaClassTypeBuilder
- * @see KaClassTypeBuilder.outerClasses
+ * @see KaTypeQualifierBuilder
  */
 @KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
@@ -373,6 +373,15 @@ public interface KaTypeArgumentsBuilder : KaTypeCreator {
      */
     public fun typeArguments(arguments: () -> Iterable<KaTypeProjection>)
 }
+
+/**
+ * A builder for an outer [qualifier][KaClassType.qualifiers] of a class type. Only the type arguments of the qualifier can be registered.
+ *
+ * @see KaClassTypeBuilder.outerClasses
+ */
+@KaExperimentalApi
+@SubclassOptInRequired(KaImplementationDetail::class)
+public interface KaTypeQualifierBuilder : KaTypeArgumentsBuilder
 
 /**
  * A builder for [KaClassType].
@@ -428,7 +437,7 @@ public interface KaClassTypeBuilder : KaTypeBuilderWithAnnotations, KaTypeArgume
      * }
      * ```
      */
-    public fun outerClasses(init: KaTypeArgumentsBuilder.(index: Int, symbol: KaClassLikeSymbol) -> Unit)
+    public fun outerClasses(init: KaTypeQualifierBuilder.(index: Int, symbol: KaClassLikeSymbol) -> Unit)
 }
 
 /**

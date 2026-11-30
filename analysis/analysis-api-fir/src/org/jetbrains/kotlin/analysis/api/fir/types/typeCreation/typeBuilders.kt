@@ -68,6 +68,9 @@ internal class KaFirTypeArgumentsBuilder(typeCreatorDelegate: KaTypeCreator) : K
     override fun typeArgument(argument: () -> KaTypeProjection) = typeArgument(argument())
 }
 
+internal class KaFirTypeQualifierBuilder(typeCreatorDelegate: KaTypeCreator) : KaTypeQualifierBuilder,
+    KaTypeArgumentsBuilder by KaFirTypeArgumentsBuilder(typeCreatorDelegate)
+
 /**
  * @param outerClassSymbolsProvider Provides the symbols of all outer qualifiers of the built class type, ordered from the outermost
  * one inwards. It is only invoked on the first [outerClasses] call, as computing the qualifiers is unnecessary otherwise.
@@ -78,7 +81,7 @@ internal class KaFirClassTypeBuilder(
 ) : KaClassTypeBuilder, KaFirTypeBuilderWithAnnotations(),
     KaTypeArgumentsBuilder by KaFirTypeArgumentsBuilder(typeCreatorDelegate) {
     private val outerQualifierBuilders = lazy(LazyThreadSafetyMode.NONE) {
-        outerClassSymbolsProvider().map { symbol -> symbol to KaFirTypeArgumentsBuilder(typeCreatorDelegate) }
+        outerClassSymbolsProvider().map { symbol -> symbol to KaFirTypeQualifierBuilder(typeCreatorDelegate) }
     }
 
     override var isMarkedNullable: Boolean = false
@@ -99,7 +102,7 @@ internal class KaFirClassTypeBuilder(
             if (outerQualifierBuilders.isInitialized()) outerQualifierBuilders.value.map { [_, builder] -> builder.typeArguments } else null
         }
 
-    override fun outerClasses(init: KaTypeArgumentsBuilder.(index: Int, symbol: KaClassLikeSymbol) -> Unit) = withValidityAssertion {
+    override fun outerClasses(init: KaTypeQualifierBuilder.(index: Int, symbol: KaClassLikeSymbol) -> Unit) = withValidityAssertion {
         outerQualifierBuilders.value.forEachIndexed { index, [symbol, builder] ->
             builder.init(index, symbol)
         }
