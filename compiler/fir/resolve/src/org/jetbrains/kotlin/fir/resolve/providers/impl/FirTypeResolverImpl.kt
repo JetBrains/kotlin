@@ -41,7 +41,7 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
 @ThreadSafeMutableState
-class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
+class FirTypeResolverImpl(override val session: FirSession) : FirTypeResolver(), SessionHolder {
     private val aliasedTypeExpansionGloballyDisabled: Boolean =
         !session.languageVersionSettings.getFlag(AnalysisFlags.expandTypeAliasesInTypeResolution)
 
@@ -590,7 +590,7 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
 
         return when {
             aliasedTypeExpansionGloballyDisabled -> unexpandedType
-            else -> unexpandedType.fullyExpandedType(session)
+            else -> unexpandedType.fullyExpandedType()
         }
     }
 
