@@ -80,4 +80,6 @@ internal abstract class KaFirCachedSymbolPointer<out S : KaSymbol>(originalSymbo
 
     context(session: KaSession)
     protected abstract fun restoreIfNotCached(): S?
+
+    final override fun toString(): String = renderSymbolPointerToString()
 }
