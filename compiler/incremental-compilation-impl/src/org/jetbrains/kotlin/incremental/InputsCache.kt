@@ -16,7 +16,6 @@
 
 package org.jetbrains.kotlin.incremental
 
-import com.intellij.util.containers.MultiMap
 import org.jetbrains.kotlin.build.GeneratedFile
 import org.jetbrains.kotlin.build.report.debug
 import org.jetbrains.kotlin.incremental.snapshots.ConfigurationInputsMap
@@ -24,6 +23,7 @@ import org.jetbrains.kotlin.incremental.snapshots.FileSnapshotMap
 import org.jetbrains.kotlin.incremental.snapshots.LibrarySetSnapshotMap
 import org.jetbrains.kotlin.incremental.storage.BasicMapsOwner
 import org.jetbrains.kotlin.incremental.storage.SourceToOutputFilesMap
+import org.jetbrains.kotlin.utils.listMultiMapOf
 import java.io.File
 
 class InputsCache(
@@ -59,15 +59,15 @@ class InputsCache(
     // generatedFiles can contain multiple entries with the same source file
     // for example Kapt3 IC will generate a .java stub and .class stub for each source file
     fun registerOutputForSourceFiles(generatedFiles: List<GeneratedFile>) {
-        val sourceToOutput = MultiMap.createLinked<File, File>()
+        val sourceToOutput = listMultiMapOf<File, File>()
 
         for (generatedFile in generatedFiles) {
             for (source in generatedFile.sourceFiles) {
-                sourceToOutput.putValue(source, generatedFile.outputFile)
+                sourceToOutput.put(source, generatedFile.outputFile)
             }
         }
 
-        for ([source, outputs] in sourceToOutput.entrySet()) {
+        for ([source, outputs] in sourceToOutput) {
             sourceToOutputMap[source] = outputs.toSet()
         }
     }

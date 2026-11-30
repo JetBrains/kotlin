@@ -36,6 +36,7 @@ interface MultiMap<K, out V, out C : Collection<V>> : Iterable<Map.Entry<K, C>> 
     val values: Collection<V>
 
     override operator fun iterator(): Iterator<Map.Entry<K, C>>
+    fun asMap(): Map<K, C>
 }
 
 interface MutableMultiMap<K, V, C : Collection<V>> : MultiMap<K, V, C> {
@@ -103,6 +104,11 @@ abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> 
         @Suppress("UNCHECKED_CAST")
         return map.iterator() as Iterator<Map.Entry<K, C>>
     }
+
+    override fun asMap(): Map<K, C> {
+        @Suppress("UNCHECKED_CAST")
+        return map as Map<K, C>
+    }
 }
 
 class SetMultiMap<K, V> : BaseMultiMap<K, V, Set<V>, MutableSet<V>>() {
@@ -112,6 +118,24 @@ class SetMultiMap<K, V> : BaseMultiMap<K, V, Set<V>, MutableSet<V>>() {
 
     override fun createEmptyContainer(): Set<V> {
         return emptySet()
+    }
+}
+
+class SmartSetMultiMap<K, V> : BaseMultiMap<K, V, Set<V>, MutableSet<V>>() {
+    override fun createContainer(): MutableSet<V> {
+        return SmartSet.create()
+    }
+
+    override fun createEmptyContainer(): Set<V> {
+        return emptySet()
+    }
+
+    override fun remove(key: K, value: V) {
+        error("SmartSetMultiMap does not support remove operation")
+    }
+
+    override fun removeKey(key: K): Set<V> {
+        error("SmartSetMultiMap does not support remove operation")
     }
 }
 
@@ -126,6 +150,7 @@ class ListMultiMap<K, V> : BaseMultiMap<K, V, List<V>, MutableList<V>>() {
 }
 
 fun <K, V> setMultiMapOf(): SetMultiMap<K, V> = SetMultiMap()
+fun <K, V> smartSetMultiMapOf(): SmartSetMultiMap<K, V> = SmartSetMultiMap()
 fun <K, V> listMultiMapOf(): ListMultiMap<K, V> = ListMultiMap()
 
 operator fun <K, V> MutableMultiMap<K, V, *>.plusAssign(map: Map<K, Collection<V>>) {

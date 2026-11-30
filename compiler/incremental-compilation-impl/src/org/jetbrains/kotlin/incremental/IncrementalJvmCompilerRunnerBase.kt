@@ -315,7 +315,7 @@ abstract class IncrementalJvmCompilerRunnerBase(
         }
 
         val lookupTracker = services[LookupTracker::class.java] as LookupTrackerImpl
-        val lookupData = serializer.serializeLookups(lookupTracker.lookups.toHashMap(), sourceFilesPathConverter)
+        val lookupData = serializer.serializeLookups(lookupTracker.lookups.asMap(), sourceFilesPathConverter)
         // TODO KT-82000 Find better approach for generating CRI data with IC instead of appending new data
         // TODO write better tests for this case
         lookupsFile.appendBytes(lookupData.lookups)
@@ -325,6 +325,6 @@ abstract class IncrementalJvmCompilerRunnerBase(
         subtypesFile.appendBytes(serializer.serializeSubtypes(subtypes))
 
         reporter.info { "Compiler Reference Index data saved to ${lookupsFile.path}, ${fileIdsToPathsFile.path}, ${subtypesFile.path}" }
-        reporter.debug { "Lookups stored: ${lookupTracker.lookups.size()}, subtypes stored: ${subtypes.size}" }
+        reporter.debug { "Lookups stored: ${lookupTracker.lookups.keys.size}, subtypes stored: ${subtypes.size}" }
     }
 }
