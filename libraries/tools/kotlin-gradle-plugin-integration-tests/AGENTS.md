@@ -31,6 +31,12 @@ Integration tests for the Kotlin Gradle Plugin using Gradle TestKit.
 ./gradlew :kotlin-gradle-plugin-integration-tests:kgpJvmTests --tests "org.jetbrains.kotlin.gradle.SomeIT"
 ```
 
+If `kotlin.test.gradle.it.hide.extra.tasks=true` is set (e.g. in `local.properties`), the tasks above are not registered. Use the `test` task instead; it runs all tests, so filter with `--tests`:
+
+```bash
+./gradlew :kotlin-gradle-plugin-integration-tests:test --tests "org.jetbrains.kotlin.gradle.SomeIT"
+```
+
 ## Writing Tests
 
 ### Base Class and Tags
