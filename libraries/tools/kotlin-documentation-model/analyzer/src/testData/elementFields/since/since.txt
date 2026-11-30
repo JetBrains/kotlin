@@ -1,6 +1,15 @@
 fragment main
+fun plain(): Unit [sample//plain/#/PointingToDeclaration/].since:
+null
+
+constructor() [sample/Introduced/Introduced/#/PointingToDeclaration/].since:
+null
+
 fun introducedFunction(): Unit [sample/Introduced/introducedFunction/#/PointingToDeclaration/].since:
 "1.3"
+
+fun plain(): Unit [sample/Introduced/plain/#/PointingToDeclaration/].since:
+null
 
 fun getIntroducedProperty(): String [sample/Introduced/getIntroducedProperty/#/PointingToDeclaration/].since:
 "release-three"
@@ -17,8 +26,18 @@ constructor() [sample/IntroducedJava/IntroducedJava/#/PointingToDeclaration/].si
 fun introducedMethod(): Unit [sample/IntroducedJava/introducedMethod/#/PointingToDeclaration/].since:
 "java-three"
 
+fun plain(): Unit [sample/IntroducedJava/plain/#/PointingToDeclaration/].since:
+null
+
 class IntroducedJava [sample/IntroducedJava///PointingToDeclaration/].since:
 "java-one"
 
 typealias IntroducedAlias = String [sample/IntroducedAlias///PointingToDeclaration/].since:
 "release-four"
+
+package sample [sample////PointingToDeclaration/].since:
+null
+
+module since [////PointingToDeclaration/].since:
+null
+
