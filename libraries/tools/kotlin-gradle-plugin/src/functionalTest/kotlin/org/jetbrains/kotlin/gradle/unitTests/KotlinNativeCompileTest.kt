@@ -28,8 +28,8 @@ import kotlin.test.assertTrue
 class KotlinNativeCompileTest {
 
     @Test
-    fun `KotlinNativeCompile runs via the Build Tools API when it is enabled by the property, and KotlinNativeLink does not`() {
-        val project = buildNativeProject(nativeVersion = { getKotlinPluginVersion() }, runViaBuildToolsApi = "true") {
+    fun `KotlinNativeCompile runs via the Build Tools API by default, and KotlinNativeLink does not`() {
+        val project = buildNativeProject(nativeVersion = { getKotlinPluginVersion() }) {
             kotlin {
                 linuxX64 { binaries.executable() }
             }
@@ -41,8 +41,8 @@ class KotlinNativeCompileTest {
     }
 
     @Test
-    fun `KotlinNativeCompile does not run via the Build Tools API by default`() {
-        val project = buildNativeProject(nativeVersion = { getKotlinPluginVersion() })
+    fun `KotlinNativeCompile does not run via the Build Tools API when it is disabled by the property`() {
+        val project = buildNativeProject(nativeVersion = { getKotlinPluginVersion() }, runViaBuildToolsApi = "false")
 
         assertFalse(project.compileTask.runViaBuildToolsApi.get())
         project.assertNoDiagnostics(KotlinToolingDiagnostics.KotlinNativeBuildToolsApiCompilationFallback)

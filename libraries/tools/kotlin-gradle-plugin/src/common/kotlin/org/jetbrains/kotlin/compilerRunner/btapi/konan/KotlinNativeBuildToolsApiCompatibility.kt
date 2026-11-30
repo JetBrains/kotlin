@@ -30,7 +30,7 @@ internal sealed interface KotlinNativeDistributionCompatibility {
 
 /**
  * Whether the K/N klib compilation runs via the Build Tools API:
- * the `kotlin.native.runViaBuildToolsApi` property, unless the Kotlin/Native distribution is incompatible.
+ * the `kotlin.native.runViaBuildToolsApi` property (enabled by default), unless the Kotlin/Native distribution is incompatible.
  */
 internal val Project.runKotlinNativeCompilerViaBuildToolsApi: Provider<Boolean>
     get() = kotlinPropertiesProvider.runKotlinNativeCompilerViaBuildToolsApi

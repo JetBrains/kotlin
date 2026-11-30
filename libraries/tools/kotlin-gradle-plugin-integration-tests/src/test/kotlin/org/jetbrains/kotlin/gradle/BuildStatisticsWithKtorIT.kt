@@ -17,8 +17,7 @@ import kotlinx.coroutines.runBlocking
 import org.gradle.api.logging.LogLevel
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.build.report.metrics.NATIVE_IN_EXECUTOR
-import org.jetbrains.kotlin.build.report.metrics.NATIVE_IN_PROCESS
-import org.jetbrains.kotlin.build.report.metrics.RUN_ENTRY_POINT
+import org.jetbrains.kotlin.build.report.metrics.RUN_COMPILATION
 import org.jetbrains.kotlin.build.report.statistics.BuildDataType
 import org.jetbrains.kotlin.build.report.statistics.BuildFinishStatisticsData
 import org.jetbrains.kotlin.build.report.statistics.StatTag
@@ -353,12 +352,7 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
 
                     assertContains(
                         taskReport.getBuildTimesMetrics().keys,
-                        NATIVE_IN_PROCESS,
-                        "Assertion failed for task \"$task\""
-                    )
-                    assertContains(
-                        taskReport.getBuildTimesMetrics().keys,
-                        RUN_ENTRY_POINT,
+                        RUN_COMPILATION,
                         "Assertion failed for task \"$task\""
                     )
                     assertEquals(

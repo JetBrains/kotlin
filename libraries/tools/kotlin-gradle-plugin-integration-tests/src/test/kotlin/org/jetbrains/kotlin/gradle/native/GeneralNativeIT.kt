@@ -917,18 +917,10 @@ class GeneralNativeIT : KGPBaseTest() {
                 .resolve("B.kt")
             fileWithSpacesInPath.writeText("fun foo() = 42")
 
-            val expectedEscapeQuotedPath =
-                fileWithSpacesInPath.absolutePathString()
-                    .replace("\\", "\\\\")
-                    .replace("\"", "\\\"")
-                    .let { "\"$it\"" }
-
             build(
                 "compileKotlin${nativeHostTargetName.capitalize()}",
             ) {
-                extractNativeTasksCommandLineArgumentsFromOutput(":compileKotlin${nativeHostTargetName.capitalize()}") {
-                    assertCommandLineArgumentsContain(expectedEscapeQuotedPath)
-                }
+                assertCompilerArgument(":compileKotlin${nativeHostTargetName.capitalize()}", fileWithSpacesInPath.absolutePathString())
             }
         }
     }

@@ -492,11 +492,11 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = booleanProvider(KOTLIN_METADATA_RUN_COMPILER_VIA_BUILD_TOOLS_API).orElse(true)
 
     /**
-     * The value of `kotlin.native.runViaBuildToolsApi`, `false` if it isn't set.
+     * The value of `kotlin.native.runViaBuildToolsApi`, `true` if it isn't set.
      * See [org.jetbrains.kotlin.compilerRunner.btapi.konan.runKotlinNativeCompilerViaBuildToolsApi] for the effective value.
      */
     val runKotlinNativeCompilerViaBuildToolsApi: Provider<Boolean>
-        get() = booleanProvider(KOTLIN_NATIVE_RUN_COMPILER_VIA_BUILD_TOOLS_API).orElse(false)
+        get() = booleanProvider(KOTLIN_NATIVE_RUN_COMPILER_VIA_BUILD_TOOLS_API).orElse(true)
 
     val generateCompilerRefIndex: Provider<Boolean>
         get() = booleanProvider(KOTLIN_GENERATE_COMPILER_REF_INDEX).orElse(true)

@@ -92,6 +92,13 @@ fun extractNativeToolSettings(
         settings.drop(1).map { it.trim() }.takeWhile { it != "]" }
 }
 
+/**
+ * The summary of a Kotlin compilation failure printed for Xcode in the end of the build.
+ * Depending on the Gradle version, it is either a generic message, or the first compiler error.
+ */
+internal val xcodeCompilationFailureSummaryRegex =
+    Regex("""^\s*error: (Compilation error\. See log for more details|Syntax error: Expecting a top level declaration)""", RegexOption.MULTILINE)
+
 internal object MPPNativeTargets {
     val current = when (HostManager.host) {
         KonanTarget.LINUX_X64 -> "linux64"
