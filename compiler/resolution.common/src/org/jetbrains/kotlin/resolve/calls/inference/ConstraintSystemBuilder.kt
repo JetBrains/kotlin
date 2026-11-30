@@ -111,12 +111,17 @@ private fun ConstraintSystemBuilder.addConstraintIfCompatible(
     position: ConstraintPosition,
     kind: ConstraintKind
 ): Boolean = runTransaction {
-    if (!hasContradiction) {
-        when (kind) {
-            ConstraintKind.LOWER -> addSubtypeConstraint(lowerType, upperType, position)
-            ConstraintKind.UPPER -> addSubtypeConstraint(upperType, lowerType, position)
-            ConstraintKind.EQUALITY -> addEqualityConstraint(lowerType, upperType, position)
-        }
+    // If there's a contradiction, then there's already a diagnostic that delivers it,
+    // so this early return avoids additional diagnostics caused by checks which would otherwise
+    // be considered compatible but which return `false` because of the already existing `hasContradiction`.
+    if (hasContradiction) {
+        return@runTransaction true
+    }
+
+    when (kind) {
+        ConstraintKind.LOWER -> addSubtypeConstraint(lowerType, upperType, position)
+        ConstraintKind.UPPER -> addSubtypeConstraint(upperType, lowerType, position)
+        ConstraintKind.EQUALITY -> addEqualityConstraint(lowerType, upperType, position)
     }
     !hasContradiction
 }
