@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipEntryDescription
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -21,7 +22,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.nio.ByteBuffer
 import java.nio.file.Path
+import java.nio.file.Paths
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.jar.Attributes
@@ -128,6 +131,41 @@ class JarArchiveCacheTest {
         }
         archives.closeOpenArchives()
         assertEquals("a0", archives[jars[0]].read("p/A.txt"))
+    }
+
+    @Test
+    fun closingAndClearingUnmapTheOpenArchives() {
+        val unmap = unsafeUnmapper()
+        assumeTrue(unmap != null, "Unsafe.invokeCleaner is not available on this JVM")
+        var unmapped = 0
+        // Really unmaps, so that the jar is not kept mapped until GC, which would keep `TempDir` from deleting it on Windows.
+        val cache = JarArchiveCache(unmapBuffer = { unmapped++; unmap!!(this) }) { _, e -> throw e }
+        val path = jar("lib.jar", mapOf("p/A.txt" to "a")).path
+        val archive = cache[path]
+
+        assertEquals("a", archive.read("p/A.txt"))
+        assertTrue(cache.isOpen(Paths.get(path)))
+        val unmappedBeforeClose = unmapped
+        cache.closeOpenArchives()
+        assertFalse(cache.isOpen(Paths.get(path)))
+        assertTrue(unmapped > unmappedBeforeClose, "closing the open archives unmaps their buffers")
+
+        assertEquals("a", archive.read("p/A.txt"), "the archive is reopened on the next read")
+        val unmappedBeforeClear = unmapped
+        cache.clear()
+        assertTrue(unmapped > unmappedBeforeClear, "clearing the cache unmaps the buffers of the open archives")
+    }
+
+    /** Unmaps a buffer as FastJar does on JDK 9+, or `null` if `Unsafe.invokeCleaner` is not accessible. */
+    private fun unsafeUnmapper(): ((ByteBuffer) -> Unit)? {
+        try {
+            val unsafeClass = Class.forName("sun.misc.Unsafe")
+            val invokeCleaner = unsafeClass.getMethod("invokeCleaner", ByteBuffer::class.java)
+            val theUnsafe = unsafeClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
+            return { buffer -> invokeCleaner.invoke(theUnsafe, buffer) }
+        } catch (_: Exception) {
+            return null
+        }
     }
 
     @Test
