@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.ir.backend.js.checkers.declarations
 
-import com.intellij.util.containers.without
 import org.jetbrains.kotlin.backend.common.checkers.CommonKlibDiagnosticContext
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.backend.js.checkers.*
@@ -15,6 +14,7 @@ import org.jetbrains.kotlin.ir.declarations.name
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.getConstArgument
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.utils.addToStdlib.without
 
 object JsKlibFileClashChecker : JsKlibModuleChecker<IrModuleFragment> {
     private val jsFileNameFqn = FqName("kotlin.js.JsFileName")
