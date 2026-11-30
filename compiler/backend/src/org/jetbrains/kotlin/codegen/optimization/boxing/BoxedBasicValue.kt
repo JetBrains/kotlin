@@ -16,7 +16,6 @@
 
 package org.jetbrains.kotlin.codegen.optimization.boxing
 
-import com.intellij.openapi.util.Pair
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.AsmUtil.isBoxedPrimitiveType
 import org.jetbrains.kotlin.codegen.optimization.common.StrictBasicValue
@@ -104,7 +103,7 @@ class BoxedValueDescriptor(
     fun isFromProgressionIterator() = progressionIterator != null
 
     fun addUnboxingWithCastTo(insn: AbstractInsnNode, type: Type) {
-        unboxingWithCastInsns.add(Pair.create(insn, type))
+        unboxingWithCastInsns.add(insn to type)
     }
 
     fun getUnboxingWithCastInsns(): Set<Pair<AbstractInsnNode, Type>> =
