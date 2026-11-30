@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosti
 import org.jetbrains.kotlin.gradle.plugin.internal.BuildIdService
 import org.jetbrains.kotlin.gradle.tasks.GradleCompileTaskProvider
 import org.jetbrains.kotlin.gradle.tasks.TaskOutputsBackup
+import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolParallelismProbe
 import org.jetbrains.kotlin.statistics.metrics.StatisticsValuesConsumer
 import java.io.File
 
@@ -36,6 +37,7 @@ internal class GradleBuildToolsApiCompilerRunner(
     private val buildSessionService: Provider<BuildSessionService>,
     fusMetricsConsumer: Provider<StatisticsValuesConsumer>,
     private val useXcodeMessageStyle: Provider<Boolean>? = null,
+    private val parallelismProbe: Provider<out KotlinNativeToolParallelismProbe>? = null,
 ) : GradleCompilerRunner(taskProvider, jdkToolsJar, compilerExecutionSettings, buildMetrics, fusMetricsConsumer) {
 
 
@@ -55,6 +57,7 @@ internal class GradleBuildToolsApiCompilerRunner(
             params.compilerDiagnosticsProblemsReporterFactory.set(taskProvider.compilerDiagnosticsProblemsReporterFactory)
             params.warningModeIsAll.set(taskProvider.warningModeIsAll)
             useXcodeMessageStyle?.let { params.useXcodeMessageStyle.set(it) }
+            parallelismProbe?.let { params.parallelismProbe.set(it) }
             if (taskOutputsBackup != null) {
                 params.taskOutputsToRestore.set(taskOutputsBackup.outputsToRestore)
                 params.snapshotsDir.set(taskOutputsBackup.snapshotsDir)

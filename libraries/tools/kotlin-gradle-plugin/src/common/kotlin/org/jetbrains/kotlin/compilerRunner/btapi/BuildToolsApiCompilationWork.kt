@@ -59,6 +59,7 @@ import org.jetbrains.kotlin.gradle.report.TaskExecutionInfo
 import org.jetbrains.kotlin.gradle.report.TaskExecutionResult
 import org.jetbrains.kotlin.gradle.report.collectIcTags
 import org.jetbrains.kotlin.gradle.tasks.*
+import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolParallelismProbe
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.io.File
 import java.nio.file.Files
@@ -86,6 +87,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         val compilerDiagnosticsProblemsReporterFactory: Property<CompilerDiagnosticsProblemsReporter.Factory>
         val warningModeIsAll: Property<Boolean>
         val useXcodeMessageStyle: Property<Boolean>
+        val parallelismProbe: Property<KotlinNativeToolParallelismProbe>
     }
 
     private val workArguments
@@ -189,6 +191,16 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
     }
 
     override fun execute() {
+        val parallelismProbe = parameters.parallelismProbe.orNull
+        try {
+            parallelismProbe?.workerStarted()
+            compile()
+        } finally {
+            parallelismProbe?.workerFinished()
+        }
+    }
+
+    private fun compile() {
         metrics.addTimeMetric(START_WORKER_EXECUTION)
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
         val buildSession = obtainBuildSession()
