@@ -65,6 +65,7 @@ class KdJsonTest {
             mappedTo = null,
             returnType = KdClassLikeType(emptyList(), KdElementId("kotlin/Unit"), isMarkedNullable = false, annotations = emptyList()),
             typeParameters = emptyList(),
+            extensionReceiver = null,
             valueParameters = listOf(
                 KdValueParameter(
                     name = "x",
@@ -77,7 +78,6 @@ class KdJsonTest {
                     annotations = emptyList(),
                 ),
             ),
-            extensionReceiverParameter = null,
             contextParameters = emptyList(),
             overridens = emptyList(),
             visibility = KdVisibility.PUBLIC,
@@ -103,7 +103,7 @@ class KdJsonTest {
             mappedTo = null,
             type = KdClassLikeType(emptyList(), KdElementId("kotlin/Int"), isMarkedNullable = false, annotations = emptyList()),
             typeParameters = emptyList(),
-            extensionReceiverParameter = null,
+            extensionReceiver = null,
             contextParameters = emptyList(),
             overridens = emptyList(),
             visibility = KdVisibility.PUBLIC,
