@@ -1245,6 +1245,12 @@
                         }
                     ]
                 },
+                "since": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
                 "annotations": {
                     "type": "array",
                     "items": {
@@ -1262,6 +1268,7 @@
                 "isCrossinline",
                 "isVararg",
                 "defaultValueExpression",
+                "since",
                 "annotations"
             ],
             "additionalProperties": false
