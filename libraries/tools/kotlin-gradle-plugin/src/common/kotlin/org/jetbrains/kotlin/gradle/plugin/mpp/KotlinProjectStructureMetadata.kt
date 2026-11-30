@@ -13,12 +13,7 @@ import org.jetbrains.kotlin.gradle.targets.metadata.getPublishedPlatformCompilat
 import org.jetbrains.kotlin.gradle.targets.metadata.isNativeSourceSet
 import org.jetbrains.kotlin.gradle.targets.native.internal.CInteropCommonizerCompositeMetadataJarBundling.cinteropMetadataDirectoryPath
 import org.jetbrains.kotlin.gradle.utils.*
-import org.w3c.dom.Document
-import org.w3c.dom.Element
-import org.w3c.dom.Node
-import org.w3c.dom.NodeList
 import java.io.Serializable
-import javax.xml.parsers.DocumentBuilderFactory
 
 // FIXME support module classifiers for PM2.0 or drop this class in favor of KotlinModuleIdentifier
 @kotlinx.serialization.Serializable
@@ -182,60 +177,6 @@ private fun buildKotlinProjectStructureMetadata(extension: KotlinMultiplatformEx
     )
 }
 
-internal fun <Serializer> KotlinProjectStructureMetadata.serialize(
-    serializer: Serializer,
-    node: Serializer.(name: String, Serializer.() -> Unit) -> Unit,
-    multiNodes: Serializer.(name: String, Serializer.() -> Unit) -> Unit,
-    multiNodesItem: Serializer.(name: String, Serializer.() -> Unit) -> Unit,
-    value: Serializer.(key: String, value: String) -> Unit,
-    multiValue: Serializer.(name: String, values: List<String>) -> Unit,
-) = with(serializer) {
-    node(ROOT_NODE_NAME) {
-        value(FORMAT_VERSION_NODE_NAME, formatVersion)
-
-        value(PUBLISHED_AS_ROOT_NAME, isPublishedAsRoot.toString())
-
-        multiNodes(VARIANTS_NODE_NAME) {
-            sourceSetNamesByVariantName.forEach { (variantName, sourceSets) ->
-                multiNodesItem(VARIANT_NODE_NAME) {
-                    value(NAME_NODE_NAME, variantName)
-                    multiValue(SOURCE_SET_NODE_NAME, sourceSets.toList())
-                }
-            }
-        }
-
-        multiNodes(SOURCE_SETS_NODE_NAME) {
-            for (sourceSet in sourceSetNames) {
-                multiNodesItem(SOURCE_SET_NODE_NAME) {
-                    value(NAME_NODE_NAME, sourceSet)
-                    multiValue(DEPENDS_ON_NODE_NAME, sourceSetsDependsOnRelation[sourceSet].orEmpty().toList())
-                    multiValue(MODULE_DEPENDENCY_NODE_NAME, sourceSetModuleDependencies[sourceSet].orEmpty().map { moduleDependency ->
-                        moduleDependency.groupId + ":" + moduleDependency.moduleId
-                    })
-                    sourceSetCInteropMetadataDirectory[sourceSet]?.let { cinteropMetadataDirectory ->
-                        value(SOURCE_SET_CINTEROP_METADATA_NODE_NAME, cinteropMetadataDirectory)
-                    }
-                    sourceSetBinaryLayout[sourceSet]?.let { binaryLayout ->
-                        value(BINARY_LAYOUT_NODE_NAME, binaryLayout.name)
-                    }
-                    if (sourceSet in hostSpecificSourceSets) {
-                        value(HOST_SPECIFIC_NODE_NAME, "true")
-                    }
-                }
-            }
-        }
-    }
-}
-
-internal fun KotlinProjectStructureMetadata.toXmlDocument(): Document {
-    return DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument().apply {
-        val node: Node.(String, Node.() -> Unit) -> Unit = { name, content -> appendChild(createElement(name).apply(content)) }
-        val textNode: Node.(String, String) -> Unit =
-            { name, value -> appendChild(createElement(name).apply { appendChild(createTextNode(value)) }) }
-        serialize(this as Node, node, node, node, textNode, { name, values -> for (v in values) textNode(name, v) })
-    }
-}
-
 internal fun KotlinProjectStructureMetadata.toJson(): String {
     return KotlinProjectStructureMetadataJson(
         projectStructure = ProjectStructureNodeJson(
@@ -269,8 +210,6 @@ internal fun parseModuleDependencyIdentifier(moduleDependency: String): ModuleDe
     }
     return ModuleDependencyIdentifier(parts[0], parts[1])
 }
-
-private val NodeList.elements: Iterable<Element> get() = (0 until length).map { this@elements.item(it) }.filterIsInstance<Element>()
 
 internal fun parseKotlinSourceSetMetadataFromJson(string: String): KotlinProjectStructureMetadata {
     val projectStructure = decodeKotlinProjectStructureMetadataJson(string).projectStructure
@@ -310,101 +249,3 @@ internal fun parseKotlinSourceSetMetadataFromJson(string: String): KotlinProject
         formatVersion = projectStructure.formatVersion,
     )
 }
-
-internal fun parseKotlinSourceSetMetadataFromXml(document: Document): KotlinProjectStructureMetadata {
-    val nodeNamed: Element.(String) -> Element? = { name -> getElementsByTagName(name).elements.singleOrNull() }
-    val valueNamed: Element.(String) -> String? =
-        { name -> getElementsByTagName(name).run { if (length > 0) item(0).textContent else null } }
-    val multiObjects: Element.(String) -> Iterable<Element> = { name -> nodeNamed(name)?.childNodes?.elements ?: emptyList() }
-    val multiValues: Element.(String) -> Iterable<String> = { name -> getElementsByTagName(name).elements.map { it.textContent } }
-
-    return parseKotlinSourceSetMetadata(
-        { document.getElementsByTagName(ROOT_NODE_NAME).elements.single() },
-        valueNamed,
-        multiObjects,
-        multiValues
-    )
-}
-
-internal fun <ParsingContext> parseKotlinSourceSetMetadata(
-    getRoot: () -> ParsingContext,
-    valueNamed: ParsingContext.(key: String) -> String?,
-    multiObjects: ParsingContext.(named: String) -> Iterable<ParsingContext>,
-    multiValues: ParsingContext.(named: String) -> Iterable<String>,
-): KotlinProjectStructureMetadata {
-    val projectStructureNode = getRoot()
-
-    val formatVersion = checkNotNull(projectStructureNode.valueNamed(FORMAT_VERSION_NODE_NAME))
-    val variantsNode = projectStructureNode.multiObjects(VARIANTS_NODE_NAME)
-
-    val isPublishedAsRoot = projectStructureNode.valueNamed(PUBLISHED_AS_ROOT_NAME)?.toBoolean() ?: false
-    val sourceSetsByVariant = mutableMapOf<String, Set<String>>()
-
-    variantsNode.forEach { variantNode ->
-        val variantName = requireNotNull(variantNode.valueNamed(NAME_NODE_NAME))
-        val sourceSets = variantNode.multiValues(SOURCE_SET_NODE_NAME).toSet()
-
-        sourceSetsByVariant[variantName] = sourceSets
-    }
-
-    val sourceSetDependsOnRelation = mutableMapOf<String, Set<String>>()
-    val sourceSetModuleDependencies = mutableMapOf<String, Set<ModuleDependencyIdentifier>>()
-    val sourceSetBinaryLayout = mutableMapOf<String, SourceSetMetadataLayout>()
-    val sourceSetCInteropMetadataDirectory = mutableMapOf<String, String>()
-    val hostSpecificSourceSets = mutableSetOf<String>()
-    val sourceSetNames = mutableSetOf<String>()
-
-    val sourceSetsNode = projectStructureNode.multiObjects(SOURCE_SETS_NODE_NAME)
-
-    sourceSetsNode.forEach { sourceSetNode ->
-        val sourceSetName = checkNotNull(sourceSetNode.valueNamed(NAME_NODE_NAME))
-        sourceSetNames.add(sourceSetName)
-
-        val dependsOn = sourceSetNode.multiValues(DEPENDS_ON_NODE_NAME).toSet()
-        val moduleDependencies = sourceSetNode.multiValues(MODULE_DEPENDENCY_NODE_NAME).mapTo(mutableSetOf()) {
-            val (groupId, moduleId) = it.split(":")
-            ModuleDependencyIdentifier(groupId, moduleId)
-        }
-
-        sourceSetNode.valueNamed(SOURCE_SET_CINTEROP_METADATA_NODE_NAME)?.let { cinteropMetadataDirectory ->
-            sourceSetCInteropMetadataDirectory[sourceSetName] = cinteropMetadataDirectory
-        }
-
-        sourceSetNode.valueNamed(HOST_SPECIFIC_NODE_NAME)
-            ?.let { if (it.toBoolean()) hostSpecificSourceSets.add(sourceSetName) }
-
-        sourceSetNode.valueNamed(BINARY_LAYOUT_NODE_NAME)
-            ?.let { SourceSetMetadataLayout.byName(it) }
-            ?.let { sourceSetBinaryLayout[sourceSetName] = it }
-
-        sourceSetDependsOnRelation[sourceSetName] = dependsOn
-        sourceSetModuleDependencies[sourceSetName] = moduleDependencies
-    }
-
-    return KotlinProjectStructureMetadata(
-        sourceSetNamesByVariantName = sourceSetsByVariant,
-        sourceSetsDependsOnRelation = sourceSetDependsOnRelation,
-        sourceSetBinaryLayout = sourceSetBinaryLayout,
-        sourceSetModuleDependencies = sourceSetModuleDependencies,
-        sourceSetCInteropMetadataDirectory = sourceSetCInteropMetadataDirectory,
-        hostSpecificSourceSets = hostSpecificSourceSets,
-        isPublishedAsRoot = isPublishedAsRoot,
-        sourceSetNames = sourceSetNames,
-        formatVersion = formatVersion
-    )
-}
-
-
-private const val ROOT_NODE_NAME = "projectStructure"
-private const val PUBLISHED_AS_ROOT_NAME = "isPublishedAsRoot"
-private const val FORMAT_VERSION_NODE_NAME = "formatVersion"
-private const val VARIANTS_NODE_NAME = "variants"
-private const val VARIANT_NODE_NAME = "variant"
-private const val NAME_NODE_NAME = "name"
-private const val SOURCE_SETS_NODE_NAME = "sourceSets"
-private const val SOURCE_SET_NODE_NAME = "sourceSet"
-private const val SOURCE_SET_CINTEROP_METADATA_NODE_NAME = "sourceSetCInteropMetadataDirectory"
-private const val DEPENDS_ON_NODE_NAME = "dependsOn"
-private const val MODULE_DEPENDENCY_NODE_NAME = "moduleDependency"
-private const val BINARY_LAYOUT_NODE_NAME = "binaryLayout"
-private const val HOST_SPECIFIC_NODE_NAME = "hostSpecific"
