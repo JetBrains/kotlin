@@ -16,7 +16,6 @@
 
 package org.jetbrains.kotlin.codegen.optimization.fixStack
 
-import com.intellij.util.containers.Stack
 import org.jetbrains.kotlin.codegen.inline.insnText
 import org.jetbrains.kotlin.codegen.inline.isAfterInlineMarker
 import org.jetbrains.kotlin.codegen.inline.isBeforeInlineMarker
@@ -96,7 +95,7 @@ internal class FixStackAnalyzer(
     }
 
     inner class FixStackFrame(nLocals: Int, nStack: Int) : Frame<FixStackValue>(nLocals, nStack) {
-        private val extraStack = Stack<FixStackValue>()
+        private val extraStack = ArrayDeque<FixStackValue>()
 
         override fun init(src: Frame<out FixStackValue>): Frame<FixStackValue> {
             extraStack.clear()
@@ -152,7 +151,7 @@ internal class FixStackAnalyzer(
 
         override fun pop(): FixStackValue =
             if (extraStack.isNotEmpty()) {
-                extraStack.pop()
+                extraStack.removeLast()
             } else {
                 super.pop()
             }

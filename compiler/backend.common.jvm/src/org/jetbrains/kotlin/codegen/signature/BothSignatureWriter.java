@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.codegen.signature;
 
-import com.intellij.util.containers.Stack;
+import kotlin.collections.ArrayDeque;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.name.Name;
@@ -46,18 +46,18 @@ public class BothSignatureWriter extends JvmSignatureWriter {
         ;
     }
 
-    private final Stack<SignatureVisitor> visitors = new Stack<>();
+    private final ArrayDeque<SignatureVisitor> visitors = new ArrayDeque<>();
 
     private void push(SignatureVisitor visitor) {
-        visitors.push(visitor);
+        visitors.addLast(visitor);
     }
 
     private void pop() {
-        visitors.pop();
+        visitors.removeLast();
     }
 
     private SignatureVisitor signatureVisitor() {
-        return !visitors.isEmpty() ? visitors.peek() : signatureVisitor;
+        return !visitors.isEmpty() ? visitors.last() : signatureVisitor;
     }
 
     /**
