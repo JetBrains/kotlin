@@ -33,24 +33,23 @@ public fun JvmCompilationOperation.Builder.jpsManagedIcConfigurationBuilder(
     incrementalCompilationComponents: CompilerIncrementalCompilationComponents,
 ): JvmJpsManagedIncrementalCompilationConfiguration.Builder {
     // The builder may be a compatibility wrapper loaded by the API classloader; unwrap it to reach the implementation
-    val base: JvmCompilationOperation.Builder? = try {
-        javaClass.getDeclaredField("base").also { it.isAccessible = true }.get(this) as JvmCompilationOperation.Builder
+    val base = try {
+        javaClass.getDeclaredField("base").also { it.isAccessible = true }.get(this)
     } catch (_: NoSuchFieldException) {
         null
     }
 
-    if (base != null) {
+    if (base is JvmCompilationOperation.Builder) {
         return base.jpsManagedIcConfigurationBuilder(incrementalCompilationComponents)
     }
 
+    // Before 2.3.20 the wrapper adapts an implementation operation, not a builder
+    val implementation = base ?: this
     return try {
-        javaClass.classLoader.loadClass("org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl")
+        implementation.javaClass.classLoader.loadClass("org.jetbrains.kotlin.buildtools.internal.jps.JvmJpsManagedIncrementalCompilationConfigurationImpl")
             .getConstructor(CompilerIncrementalCompilationComponents::class.java)
             .newInstance(incrementalCompilationComponents) as JvmJpsManagedIncrementalCompilationConfiguration.Builder
-    } catch (e: ClassNotFoundException) {
-        throw IllegalStateException(
-            "The classpath contains no implementation for ${JvmJpsManagedIncrementalCompilationConfiguration.Builder::class.qualifiedName}",
-            e,
-        )
+    } catch (_: ClassNotFoundException) {
+        throw IllegalStateException("Only available starting from Kotlin compiler 2.5.0")
     }
 }
