@@ -76,6 +76,30 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
         }
     }
 
+    @MavenTest
+    @DisplayName("KT-91851: legacy compilerPlugins/pluginOptions syntax keeps working")
+    fun testLegacyPluginSyntax(mavenVersion: TestVersions.Maven) {
+        testProject("test-legacy-compiler-plugins", mavenVersion) {
+            build(
+                "package",
+                "-X",
+                expectedToFail = false
+            ) {
+                assertPluginApplied("all-open")
+                assertPluginApplied("spring")
+                assertPluginApplied("no-arg")
+                assertPluginApplied("jpa")
+                assertPluginApplied("sam-with-receiver")
+                assertPluginApplied("lombok")
+                assertPluginApplied("power-assert")
+                assertPluginApplied("kotlinx-serialization")
+                assertPluginApplied("kotlin-dataframe")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.allopen:annotation=test.AllOpen")
+                assertTestsPassed(1)
+            }
+        }
+    }
+
     // TODO(KT-91998): the no-arg registrar is not discoverable from the shaded kotlin-maven-noarg jar,
     //  because the jar-with-dependencies assembly overwrites its META-INF/services file with the allopen
     //  one, so with the wrapper jar as the only -Xplugin entry the plugin is silently not applied.

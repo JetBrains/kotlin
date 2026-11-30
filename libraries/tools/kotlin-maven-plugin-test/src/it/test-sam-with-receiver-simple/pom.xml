@@ -61,13 +61,9 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>sam-with-receiver</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>sam-with-receiver:annotation=lib.SamWithReceiver</option>
-                    </pluginOptions>
+                    <sam-with-receiver>
+                        <annotation>lib.SamWithReceiver</annotation>
+                    </sam-with-receiver>
                 </configuration>
 
             </plugin>

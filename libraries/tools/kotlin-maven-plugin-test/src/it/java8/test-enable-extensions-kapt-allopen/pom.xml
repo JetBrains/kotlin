@@ -54,12 +54,9 @@
                         <arg>-Xskip-metadata-version-check</arg>
                         <arg>-Xskip-prerelease-check</arg>
                     </args>
-                    <compilerPlugins>
-                        <plugin>all-open</plugin>
-                    </compilerPlugins>
-                    <pluginOptions>
-                        <option>all-open:annotation=coffee.AllOpen</option>
-                    </pluginOptions>
+                    <all-open>
+                        <annotation>coffee.AllOpen</annotation>
+                    </all-open>
                     <annotationProcessorPaths>
                         <annotationProcessorPath>
                             <groupId>org.jetbrains.kotlin</groupId>

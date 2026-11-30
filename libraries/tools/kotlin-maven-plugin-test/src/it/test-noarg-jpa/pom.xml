@@ -65,9 +65,7 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>jpa</plugin>
-                    </compilerPlugins>
+                    <jpa/>
                 </configuration>
 
             </plugin>

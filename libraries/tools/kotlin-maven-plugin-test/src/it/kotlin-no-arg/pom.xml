@@ -68,13 +68,9 @@
           </execution>
         </executions>
         <configuration>
-          <compilerPlugins>
-            <plugin>no-arg</plugin>
-          </compilerPlugins>
-
-          <pluginOptions>
-            <option>no-arg:annotation=com.my.Annotation</option>
-          </pluginOptions>
+          <no-arg>
+            <annotation>com.my.Annotation</annotation>
+          </no-arg>
         </configuration>
 
       </plugin>

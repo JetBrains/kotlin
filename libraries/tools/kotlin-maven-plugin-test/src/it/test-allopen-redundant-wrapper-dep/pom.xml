@@ -31,13 +31,9 @@
                 <extensions>true</extensions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>all-open</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>all-open:annotation=test.AllOpen</option>
-                    </pluginOptions>
+                    <all-open>
+                        <annotation>test.AllOpen</annotation>
+                    </all-open>
                 </configuration>
 
                 <!-- Redundant on purpose: the wrapper is already provided by the plugin itself (KT-91851) -->

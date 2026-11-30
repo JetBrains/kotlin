@@ -33,9 +33,7 @@
                 <!-- Apply a compiler plugin. The wrapper artifact is provided by the plugin itself, so this module
                      shares the same classrealm as the other modules -->
                 <configuration>
-                    <compilerPlugins>
-                       <plugin>all-open</plugin>
-                    </compilerPlugins>
+                    <all-open/>
                 </configuration>
 
             </plugin>

@@ -21,6 +21,7 @@ import org.apache.maven.project.MavenProject;
 import org.apache.maven.repository.RepositorySystem;
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.component.repository.exception.ComponentLookupException;
+import org.codehaus.plexus.util.xml.Xpp3Dom;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.cli.common.CLICompiler;
@@ -33,6 +34,15 @@ import org.jetbrains.kotlin.com.intellij.openapi.util.io.FileUtil;
 import org.jetbrains.kotlin.com.intellij.util.ArrayUtil;
 import org.jetbrains.kotlin.config.KotlinCompilerVersion;
 import org.jetbrains.kotlin.config.Services;
+import org.jetbrains.kotlin.test.AllOpenSettings;
+import org.jetbrains.kotlin.test.DataFrameSettings;
+import org.jetbrains.kotlin.test.JpaSettings;
+import org.jetbrains.kotlin.test.LombokSettings;
+import org.jetbrains.kotlin.test.NoArgSettings;
+import org.jetbrains.kotlin.test.PowerAssertSettings;
+import org.jetbrains.kotlin.test.SamWithReceiverSettings;
+import org.jetbrains.kotlin.test.SerializationSettings;
+import org.jetbrains.kotlin.test.SpringSettings;
 
 import java.io.File;
 import java.lang.reflect.Field;
@@ -75,6 +85,42 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
      */
     @Parameter
     private List<String> pluginOptions;
+
+    @Parameter(alias = "all-open")
+    @Nullable
+    private AllOpenSettings allOpen;
+
+    @Parameter
+    @Nullable
+    private SpringSettings spring;
+
+    @Parameter(alias = "no-arg")
+    @Nullable
+    private NoArgSettings noArg;
+
+    @Parameter
+    @Nullable
+    private JpaSettings jpa;
+
+    @Parameter(alias = "sam-with-receiver")
+    @Nullable
+    private SamWithReceiverSettings samWithReceiver;
+
+    @Parameter
+    @Nullable
+    private LombokSettings lombok;
+
+    @Parameter(alias = "power-assert")
+    @Nullable
+    private PowerAssertSettings powerAssert;
+
+    @Parameter(alias = "kotlinx-serialization")
+    @Nullable
+    private SerializationSettings kotlinxSerialization;
+
+    @Parameter(alias = "kotlin-dataframe")
+    @Nullable
+    private DataFrameSettings dataFrame;
 
     protected List<String> getSourceFilePaths() {
         List<String> sourceFilePaths = new ArrayList<>();
@@ -314,10 +360,12 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
     @NotNull
     private Map<String, KotlinMavenPluginExtension> loadCompilerPlugins() throws PluginNotFoundException {
-        if (compilerPlugins == null) return Collections.emptyMap();
+        Set<String> requestedPluginNames = new LinkedHashSet<>(orEmpty(compilerPlugins));
+        requestedPluginNames.addAll(getRequestedExtensionTags());
+        if (requestedPluginNames.isEmpty()) return Collections.emptyMap();
 
         Map<String, KotlinMavenPluginExtension> loadedPlugins = new HashMap<>();
-        for (String pluginName : compilerPlugins) {
+        for (String pluginName : requestedPluginNames) {
             getLog().debug("Looking for plugin " + pluginName);
             try {
                 KotlinMavenPluginExtension extension = container.lookup(KotlinMavenPluginExtension.class, pluginName);
@@ -367,6 +415,8 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
                 }
             }
         }
+
+        pluginOptions.addAll(getConfiguredSettingsOptions(plugins));
 
         if (this.pluginOptions != null) {
             pluginOptions.addAll(parseUserProvidedPluginOptions(this.pluginOptions, plugins));
@@ -422,6 +472,80 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         }
 
         return pluginOptions;
+    }
+
+    /**
+     * Names of the configuration tags (and Plexus component hints) of the first-party compiler plugin
+     * extensions bundled with the plugin.
+     */
+    private static final Set<String> EXTENSION_CONFIG_TAGS = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(
+            AllOpenSettings.TAG_NAME, SpringSettings.TAG_NAME, NoArgSettings.TAG_NAME, JpaSettings.TAG_NAME,
+            SamWithReceiverSettings.TAG_NAME, LombokSettings.TAG_NAME, PowerAssertSettings.TAG_NAME,
+            SerializationSettings.TAG_NAME, DataFrameSettings.TAG_NAME
+    )));
+
+    /**
+     * Returns the extension tags present in the given mojo configuration, e.g. {@code <all-open/>}.
+     */
+    @NotNull
+    static Set<String> getConfiguredExtensionTags(@Nullable Xpp3Dom configuration) {
+        if (configuration == null) return Collections.emptySet();
+
+        Set<String> tags = new LinkedHashSet<>();
+        for (Xpp3Dom child : configuration.getChildren()) {
+            if (EXTENSION_CONFIG_TAGS.contains(child.getName())) {
+                tags.add(child.getName());
+            }
+        }
+        return tags;
+    }
+
+    /**
+     * Extension tags the user asked for, either via a settings tag in the configuration
+     * (also when the tag is empty, e.g. {@code <spring/>}), or via a populated settings bean.
+     */
+    @NotNull
+    private Set<String> getRequestedExtensionTags() {
+        Set<String> tags = new LinkedHashSet<>(getConfiguredExtensionTags(
+                mojoExecution == null ? null : mojoExecution.getConfiguration()));
+
+        for (Map.Entry<String, CompilerPluginSettings> entry : getSettingsBeans().entrySet()) {
+            if (entry.getValue() != null) {
+                tags.add(entry.getKey());
+            }
+        }
+        return tags;
+    }
+
+    @NotNull
+    private Map<String, CompilerPluginSettings> getSettingsBeans() {
+        Map<String, CompilerPluginSettings> beans = new LinkedHashMap<>();
+        if (allOpen != null) beans.put(allOpen.getTagName(), allOpen);
+        if (spring != null) beans.put(spring.getTagName(), spring);
+        if (noArg != null) beans.put(noArg.getTagName(), noArg);
+        if (jpa != null) beans.put(jpa.getTagName(), jpa);
+        if (samWithReceiver != null) beans.put(samWithReceiver.getTagName(), samWithReceiver);
+        if (lombok != null) beans.put(lombok.getTagName(), lombok);
+        if (powerAssert != null) beans.put(powerAssert.getTagName(), powerAssert);
+        if (kotlinxSerialization != null) beans.put(kotlinxSerialization.getTagName(), kotlinxSerialization);
+        if (dataFrame != null) beans.put(dataFrame.getTagName(), dataFrame);
+        return beans;
+    }
+
+    @NotNull
+    private List<PluginOption> getConfiguredSettingsOptions(@NotNull Map<String, KotlinMavenPluginExtension> plugins) {
+        List<PluginOption> options = new ArrayList<>();
+
+        for (Map.Entry<String, CompilerPluginSettings> entry : getSettingsBeans().entrySet()) {
+            @Nullable CompilerPluginSettings settings = entry.getValue();
+            if (settings == null) continue;
+
+            KotlinMavenPluginExtension extension = plugins.get(entry.getKey());
+            if (extension == null) continue;
+
+            options.addAll(settings.toPluginOptions(extension));
+        }
+        return options;
     }
 
     @NotNull
@@ -535,4 +659,5 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
         return in;
     }
+
 }

@@ -65,9 +65,7 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>spring</plugin>
-                    </compilerPlugins>
+                    <spring/>
                 </configuration>
 
             </plugin>

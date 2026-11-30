@@ -42,9 +42,7 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>all-open</plugin>
-                    </compilerPlugins>
+                    <all-open/>
                 </configuration>
 
             </plugin>

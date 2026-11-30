@@ -66,13 +66,9 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>power-assert</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>power-assert:function=kotlin.assert</option>
-                    </pluginOptions>
+                    <power-assert>
+                        <function>kotlin.assert</function>
+                    </power-assert>
                 </configuration>
 
             </plugin>
