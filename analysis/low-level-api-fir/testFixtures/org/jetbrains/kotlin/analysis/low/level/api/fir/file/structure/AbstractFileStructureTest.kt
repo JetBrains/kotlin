@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.LLSour
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.fir.psi
-import org.jetbrains.kotlin.fir.util.listMultimapOf
+import org.jetbrains.kotlin.utils.listMultiMapOf
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.forEachDescendantOfType
@@ -34,7 +34,7 @@ abstract class AbstractFileStructureTest : AbstractAnalysisApiBasedTest() {
         val allStructureElements = fileStructure.getAllStructureElements(mainFile)
         val elementsToStructureElementMap = allStructureElements.associateBy { it.declaration.psi }
         val elementToComments = elementsToStructureElementMap.entries.fold(
-            initial = listMultimapOf<PsiElement, String>()
+            initial = listMultiMapOf<PsiElement, String>()
         ) { map, [anchorElement, structureElement] ->
             val specialKey: PsiElement? = when (anchorElement) {
                 is KtClassOrObject -> anchorElement.body?.lBrace

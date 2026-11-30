@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirImplementationDetail
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanionBlockMember
 import org.jetbrains.kotlin.fir.declarations.utils.isCopiedDelegatedProperty
 import org.jetbrains.kotlin.fir.expressions.*
@@ -24,11 +23,11 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.util.ListMultimap
-import org.jetbrains.kotlin.fir.util.listMultimapOf
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
+import org.jetbrains.kotlin.utils.ListMultiMap
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
+import org.jetbrains.kotlin.utils.listMultiMapOf
 
 data class FirAnonymousFunctionReturnExpressionInfo(
     val expression: FirExpression,
@@ -48,7 +47,7 @@ class ControlFlowGraphBuilder private constructor(
     private val exitTargetsForReturn: MutableMap<FirFunctionSymbol<*>, FunctionExitNode>,
     private val enterToLocalClassesMembers: MutableMap<FirBasedSymbol<*>, Pair<CFGNode<*>, EdgeKind>>,
 
-    private val nonDirectJumps: ListMultimap<CFGNode<*>, JumpNode>, //return jumps via finally blocks, target -> jumps
+    private val nonDirectJumps: ListMultiMap<CFGNode<*>, JumpNode>, //return jumps via finally blocks, target -> jumps
 
     private val argumentListSplitNodes: Stack<SplitPostponedLambdasNode?>,
     private val postponedAnonymousFunctionNodes: MutableMap<FirFunctionSymbol<*>, Pair<CFGNode<*>, PostponedLambdaExitNode?>>,
@@ -82,7 +81,7 @@ class ControlFlowGraphBuilder private constructor(
         lastNodes = stackOf(),
         exitTargetsForReturn = mutableMapOf(),
         enterToLocalClassesMembers = mutableMapOf(),
-        nonDirectJumps = listMultimapOf(),
+        nonDirectJumps = listMultiMapOf(),
         argumentListSplitNodes = stackOf(),
         postponedAnonymousFunctionNodes = mutableMapOf(),
         anonymousFunctionCaptureNodes = mutableMapOf(),
@@ -117,7 +116,7 @@ class ControlFlowGraphBuilder private constructor(
             enterToLocalClassesMembers = enterToLocalClassesMembers.mapValuesTo(mutableMapOf()) { [_, value] ->
                 Pair(copier[value.first], value.second)
             },
-            nonDirectJumps = listMultimapOf<CFGNode<*>, JumpNode>().also { newNonDirectJumps ->
+            nonDirectJumps = listMultiMapOf<CFGNode<*>, JumpNode>().also { newNonDirectJumps ->
                 for ([node, jumps] in nonDirectJumps) {
                     newNonDirectJumps.putAll(copier[node], jumps.map(copier::get))
                 }
