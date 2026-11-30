@@ -16,14 +16,17 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.util.concurrent.ConcurrentHashMap
 
+private fun reportInvalidArchive(path: Path, e: Exception) {
+    // copying the behavior of ArchiveHandler (and therefore ZipHandler)
+    // TODO: consider propagating to compiler error or warning, but take into account that both javac and K1 simply ignore invalid jars
+    //  in such cases
+    System.err.println("WARN: Error while reading zip file: $path: $e")
+    e.printStackTrace(System.err)
+}
+
 class FastJarFileSystem private constructor(unmapBuffer: MappedByteBuffer.() -> Unit) : DeprecatedVirtualFileSystem() {
 
-    val archives = JarArchiveCache(unmapBuffer) { path, e ->
-        // copying the behavior of ArchiveHandler (and therefore ZipHandler)
-        // TODO: consider propagating to compiler error or warning, but take into account that both javac and K1 simply ignore invalid jars in such cases
-        System.err.println("WARN: Error while reading zip file: $path: $e")
-        e.printStackTrace(System.err)
-    }
+    val archives = JarArchiveCache(unmapBuffer, ::reportInvalidArchive)
 
     private val myHandlers = ConcurrentHashMap<String, FastJarHandler>()
 
@@ -75,6 +78,13 @@ class FastJarFileSystem private constructor(unmapBuffer: MappedByteBuffer.() -> 
             val cleanerCallBack = prepareCleanerCallback() ?: return null
             return FastJarFileSystem(cleanerCallBack)
         }
+
+        /**
+         * A cache of parsed archives of its own, for code that reads jars by NIO outside the application's file system, e.g. in the IDE;
+         * `null` where mapped buffers cannot be unmapped, as for [createIfUnmappingPossible]. The owner clears it.
+         */
+        fun createArchiveCacheIfUnmappingPossible(): JarArchiveCache? =
+            prepareCleanerCallback()?.let { JarArchiveCache(it, ::reportInvalidArchive) }
     }
 }
 

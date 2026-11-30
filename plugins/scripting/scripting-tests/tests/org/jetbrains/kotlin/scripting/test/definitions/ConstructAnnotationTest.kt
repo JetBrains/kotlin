@@ -47,6 +47,9 @@ private const val testDataPath = "plugins/scripting/scripting-tests/testData/def
 @Retention(AnnotationRetention.SOURCE)
 annotation class TestAnnotation(vararg val options: String)
 
+// an annotation argument for the scripts, resolved from the classpath through the package-part mapping of the compilation
+const val testAnnotationConstOption = "optionFromConstant"
+
 @Target(AnnotationTarget.FILE)
 @Repeatable
 @Retention(AnnotationRetention.SOURCE)

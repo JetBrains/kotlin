@@ -12,6 +12,7 @@ import com.intellij.util.io.URLUtil.JAR_SEPARATOR
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtVirtualFile
 import org.jetbrains.kotlin.cli.jvm.modules.CtSymDirectoryContainer
+import java.nio.file.Files
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -74,6 +75,18 @@ sealed class JvmRootLocation {
             return CtSym(parts, container.packages, container.skipPackageCheck)
         }
 
+        /**
+         * The location of the local root at [path], an absolute path (see `toAbsoluteRootPath`): a directory, an archive if
+         * [fileIsArchive] and it is a regular file, otherwise a file that is a root itself; `null` if nothing exists at [path]. The archive
+         * is not opened.
+         */
+        fun ofLocalRoot(path: Path, fileIsArchive: Boolean): JvmRootLocation? = when {
+            fileIsArchive && Files.isRegularFile(path) -> ArchiveDirectory(path, "")
+            Files.isDirectory(path) -> LocalDirectory(path)
+            Files.exists(path) -> LocalFile(path)
+            else -> null
+        }
+
         private val VirtualFile.isInArchiveOnDisk: Boolean
             get() = fileSystem.let { it is FastJarFileSystem || it is CoreJarFileSystem }
 
@@ -87,10 +100,13 @@ sealed class JvmRootLocation {
     }
 }
 
-/** The [VirtualFile] of a local or archive location, or `null` for the locations which only exist with their [VirtualFile]. */
-fun JvmRootLocation.findVirtualFile(localFileSystem: VirtualFileSystem, jarFileSystem: VirtualFileSystem): VirtualFile? = when (this) {
-    is JvmRootLocation.LocalDirectory -> localFileSystem.findFileByPath(path.toString())
-    is JvmRootLocation.LocalFile -> localFileSystem.findFileByPath(path.toString())
-    is JvmRootLocation.ArchiveDirectory -> jarFileSystem.findFileByPath("$archive$JAR_SEPARATOR$pathInArchive")
+/**
+ * The [VirtualFile] of a local or archive location, or `null` for the locations which only exist with their [VirtualFile]. A `null` file
+ * system, e.g. when there is no application, finds nothing.
+ */
+fun JvmRootLocation.findVirtualFile(localFileSystem: VirtualFileSystem?, jarFileSystem: VirtualFileSystem?): VirtualFile? = when (this) {
+    is JvmRootLocation.LocalDirectory -> localFileSystem?.findFileByPath(path.toString())
+    is JvmRootLocation.LocalFile -> localFileSystem?.findFileByPath(path.toString())
+    is JvmRootLocation.ArchiveDirectory -> jarFileSystem?.findFileByPath("$archive$JAR_SEPARATOR$pathInArchive")
     is JvmRootLocation.JrtModule, is JvmRootLocation.CtSym, JvmRootLocation.VirtualOnly -> null
 }

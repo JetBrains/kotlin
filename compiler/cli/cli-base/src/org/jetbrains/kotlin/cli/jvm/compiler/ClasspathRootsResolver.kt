@@ -61,7 +61,6 @@ import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
 import org.jetbrains.kotlin.resolve.jvm.modules.KOTLIN_STDLIB_MODULE_NAME
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
 import java.util.jar.Attributes
 import java.util.jar.Manifest
 import kotlin.LazyThreadSafetyMode.NONE
@@ -180,14 +179,9 @@ class ClasspathRootsResolver(
      */
     private fun registerLocalRoot(file: File, rootDescription: String, fileIsArchive: Boolean): JvmClasspathRootId? {
         val path = file.toPath().toAbsoluteRootPath()
-        val location = when {
-            fileIsArchive && Files.isRegularFile(path) -> JvmRootLocation.ArchiveDirectory(path, "")
-            Files.isDirectory(path) -> JvmRootLocation.LocalDirectory(path)
-            Files.exists(path) -> JvmRootLocation.LocalFile(path)
-            else -> {
-                configuration.report(ROOTS_RESOLUTION_WARNING, "$rootDescription points to a non-existent location: $file")
-                return null
-            }
+        val location = JvmRootLocation.ofLocalRoot(path, fileIsArchive) ?: run {
+            configuration.report(ROOTS_RESOLUTION_WARNING, "$rootDescription points to a non-existent location: $file")
+            return null
         }
         return rootRegistry.register(JvmClasspathRootId.of(path), location) { locationToVirtualFile(location) }
     }
