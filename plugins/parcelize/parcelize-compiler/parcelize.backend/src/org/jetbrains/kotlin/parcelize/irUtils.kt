@@ -232,7 +232,7 @@ fun IrTypeArgument.upperBound(builtIns: IrBuiltIns): IrType =
 
 fun IrClass.typeParameterMapping(instantiation: IrType): Map<IrTypeParameterSymbol, IrType> = buildMap {
     (instantiation as? IrSimpleType)?.arguments?.forEachZipped(typeParameters) { arg, parameter ->
-        put(parameter.symbol, arg.upperBoundOrNull() ?: parameter.representativeUpperBound)
+        put(parameter.symbol, arg.upperBoundOrNull() ?: parameter.representativeUpperBound.eraseTypeParameters())
     }
 }
 
