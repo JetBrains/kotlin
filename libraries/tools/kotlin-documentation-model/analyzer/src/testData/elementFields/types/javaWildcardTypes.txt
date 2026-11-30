@@ -1,121 +1,283 @@
 fragment main
-var unbounded: MutableList<*> [example/JavaTypes/unbounded/#/PointingToDeclaration/].type:
+var unbounded: MutableList<*>..List<*>? [example/JavaTypes/unbounded/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "MutableList",
-      "typeArguments": [
-        {
-          "kind": "star"
-        }
-      ]
-    }
-  ],
-  "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "star"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "List",
+        "typeArguments": [
+          {
+            "kind": "star"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
-var upperBound: MutableList<out T> [example/JavaTypes/upperBound/#/PointingToDeclaration/].type:
+var upperBound: MutableList<out T..T?>..List<out T..T?>? [example/JavaTypes/upperBound/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "MutableList",
-      "typeArguments": [
-        {
-          "kind": "type",
-          "type": {
-            "kind": "typeParameter",
-            "name": "T",
-            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
-          },
-          "variance": "OUT"
-        }
-      ]
-    }
-  ],
-  "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
-}
-
-var lowerBound: MutableList<in String> [example/JavaTypes/lowerBound/#/PointingToDeclaration/].type:
-{
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "MutableList",
-      "typeArguments": [
-        {
-          "kind": "type",
-          "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "String",
-                "typeArguments": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "typeParameter",
+                "name": "T",
+                "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "typeParameter",
+                "name": "T",
+                "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
               }
-            ],
-            "classLikeId": "kotlin/String///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
-          },
-          "variance": "IN"
-        }
-      ]
-    }
-  ],
-  "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+            },
+            "variance": "OUT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "List",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "typeParameter",
+                "name": "T",
+                "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "typeParameter",
+                "name": "T",
+                "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "OUT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
-var raw: MutableList<Any?> [example/JavaTypes/raw/#/PointingToDeclaration/].type:
+var lowerBound: MutableList<in String..String?>..MutableList<in String..String?>? [example/JavaTypes/lowerBound/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "MutableList",
-      "typeArguments": [
-        {
-          "kind": "type",
-          "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Any",
-                "typeArguments": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
               }
-            ],
-            "classLikeId": "kotlin/Any///PointingToDeclaration/",
-            "isMarkedNullable": true,
-            "annotations": []
-          },
-          "variance": "INVARIANT"
-        }
-      ]
-    }
-  ],
-  "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+            },
+            "variance": "IN"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "IN"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+var raw: MutableList<Any?>..List<*>? [example/JavaTypes/raw/#/PointingToDeclaration/].type:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Any",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "kotlin/Any///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "List",
+        "typeArguments": [
+          {
+            "kind": "star"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 class JavaTypes [example/JavaTypes///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Any",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Any///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Any",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Any",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 

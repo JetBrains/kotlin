@@ -13,18 +13,33 @@ var primitive: Int [example/JavaTypes/primitive/#/PointingToDeclaration/].type:
   "annotations": []
 }
 
-var boxed: Int [example/JavaTypes/boxed/#/PointingToDeclaration/].type:
+var boxed: Int..Int? [example/JavaTypes/boxed/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Int",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Int///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Int",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Int///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Int",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Int///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 var primitiveBoolean: Boolean [example/JavaTypes/primitiveBoolean/#/PointingToDeclaration/].type:
@@ -41,18 +56,33 @@ var primitiveBoolean: Boolean [example/JavaTypes/primitiveBoolean/#/PointingToDe
   "annotations": []
 }
 
-var boxedBoolean: Boolean [example/JavaTypes/boxedBoolean/#/PointingToDeclaration/].type:
+var boxedBoolean: Boolean..Boolean? [example/JavaTypes/boxedBoolean/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Boolean",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Boolean///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Boolean",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Boolean///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Boolean",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Boolean///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 var primitiveByte: Byte [example/JavaTypes/primitiveByte/#/PointingToDeclaration/].type:
@@ -69,18 +99,33 @@ var primitiveByte: Byte [example/JavaTypes/primitiveByte/#/PointingToDeclaration
   "annotations": []
 }
 
-var boxedByte: Byte [example/JavaTypes/boxedByte/#/PointingToDeclaration/].type:
+var boxedByte: Byte..Byte? [example/JavaTypes/boxedByte/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Byte",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Byte///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Byte",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Byte///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Byte",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Byte///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 var primitiveShort: Short [example/JavaTypes/primitiveShort/#/PointingToDeclaration/].type:
@@ -97,18 +142,33 @@ var primitiveShort: Short [example/JavaTypes/primitiveShort/#/PointingToDeclarat
   "annotations": []
 }
 
-var boxedShort: Short [example/JavaTypes/boxedShort/#/PointingToDeclaration/].type:
+var boxedShort: Short..Short? [example/JavaTypes/boxedShort/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Short",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Short///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Short",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Short///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Short",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Short///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 var primitiveLong: Long [example/JavaTypes/primitiveLong/#/PointingToDeclaration/].type:
@@ -125,18 +185,33 @@ var primitiveLong: Long [example/JavaTypes/primitiveLong/#/PointingToDeclaration
   "annotations": []
 }
 
-var boxedLong: Long [example/JavaTypes/boxedLong/#/PointingToDeclaration/].type:
+var boxedLong: Long..Long? [example/JavaTypes/boxedLong/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Long",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Long///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Long",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Long///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Long",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Long///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 var primitiveChar: Char [example/JavaTypes/primitiveChar/#/PointingToDeclaration/].type:
@@ -153,18 +228,33 @@ var primitiveChar: Char [example/JavaTypes/primitiveChar/#/PointingToDeclaration
   "annotations": []
 }
 
-var boxedChar: Char [example/JavaTypes/boxedChar/#/PointingToDeclaration/].type:
+var boxedChar: Char..Char? [example/JavaTypes/boxedChar/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Char",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Char///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Char",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Char///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Char",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Char///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 var primitiveFloat: Float [example/JavaTypes/primitiveFloat/#/PointingToDeclaration/].type:
@@ -181,18 +271,33 @@ var primitiveFloat: Float [example/JavaTypes/primitiveFloat/#/PointingToDeclarat
   "annotations": []
 }
 
-var boxedFloat: Float [example/JavaTypes/boxedFloat/#/PointingToDeclaration/].type:
+var boxedFloat: Float..Float? [example/JavaTypes/boxedFloat/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Float",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Float///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Float",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Float///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Float",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Float///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
 var primitiveDouble: Double [example/JavaTypes/primitiveDouble/#/PointingToDeclaration/].type:
@@ -209,45 +314,90 @@ var primitiveDouble: Double [example/JavaTypes/primitiveDouble/#/PointingToDecla
   "annotations": []
 }
 
-var boxedDouble: Double [example/JavaTypes/boxedDouble/#/PointingToDeclaration/].type:
+var boxedDouble: Double..Double? [example/JavaTypes/boxedDouble/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Double",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/Double///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Double",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Double///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Double",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Double///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
-var boxedVoid: Void [example/JavaTypes/boxedVoid/#/PointingToDeclaration/].type:
+var boxedVoid: Void..Void? [example/JavaTypes/boxedVoid/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Void",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "java.lang/Void///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Void",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "java.lang/Void///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Void",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "java.lang/Void///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
-var reference: String [example/JavaTypes/reference/#/PointingToDeclaration/].type:
+var reference: String..String? [example/JavaTypes/reference/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "String",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 

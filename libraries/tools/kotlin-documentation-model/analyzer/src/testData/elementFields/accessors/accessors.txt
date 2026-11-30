@@ -60,13 +60,14 @@ val readOnly: Int [sample/JavaBean/readOnly/#/PointingToDeclaration/].getter:
   "functionId": "sample/JavaBean/getReadOnly/#/PointingToDeclaration/"
 }
 
-var name: String [sample/JavaBean/name/#/PointingToDeclaration/].getter:
+var name: String..String? [sample/JavaBean/name/#/PointingToDeclaration/].getter:
 {
   "kind": "synthetic",
   "functionId": "sample/JavaBean/getName/#/PointingToDeclaration/"
 }
-var name: String [sample/JavaBean/name/#/PointingToDeclaration/].setter:
+var name: String..String? [sample/JavaBean/name/#/PointingToDeclaration/].setter:
 {
   "kind": "synthetic",
   "functionId": "sample/JavaBean/setName/#java.lang.String/PointingToDeclaration/"
 }
+

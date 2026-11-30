@@ -56,10 +56,10 @@ internal fun <C : AnnotationTarget> PropertyContainer<C>.annotationsIn(sourceSet
 
 // region Types
 
-// TODO KT-91717 [FlexibleType] is not present in Documentable model
 internal fun Bound.toKdType(sourceSet: DokkaSourceSet): KdType = when (this) {
     is Nullable -> inner.toKdType(sourceSet).withNullable(true)
     is DefinitelyNonNullable -> KdDefinitelyNotNullType(inner.toKdType(sourceSet))
+    is FlexibleType -> KdFlexibleType(lowerBound.toKdType(sourceSet), upperBound.toKdType(sourceSet))
     is TypeParameter -> KdTypeParameterType(
         name = name,
         containerElementId = dri.copy(target = PointingToDeclaration).toKdElementId(),

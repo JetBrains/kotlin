@@ -917,6 +917,12 @@ internal data class Nullable(val inner: Bound) : Bound()
  */
 internal data class DefinitelyNonNullable(val inner: Bound) : Bound()
 
+/**
+ * A flexible (platform) type coming from Java, e.g. `String!` (`String..String?`)
+ * or `(Mutable)List<String!>!` (`MutableList<String!>..List<String!>?`).
+ */
+internal data class FlexibleType(val lowerBound: Bound, val upperBound: Bound) : Bound()
+
 internal sealed class Variance<out T : Bound> : Projection() {
     abstract val inner: T
 }
