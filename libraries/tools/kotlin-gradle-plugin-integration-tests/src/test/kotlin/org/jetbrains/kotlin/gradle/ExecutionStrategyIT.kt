@@ -244,10 +244,19 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
                 // ensure warnings are properly parsed
                 if (gradleVersion == GradleVersion.version(TestVersions.Gradle.G_8_14)) {
                     assertOutputContains("w: ${mainKt.toRealPath().toUri()}:9:5 'constructor(): A' is deprecated. deprecated for test")
-                } else {
+                } else if (gradleVersion <= GradleVersion.version(TestVersions.Gradle.G_9_8)) {
                     assertOutputContains(
                         """
                         Problem found: Kotlin compiler: DEPRECATION (id: kotlin:compiler:warning:DEPRECATION)
+                          Kotlin compiler warning
+                            'constructor(): A' is deprecated. deprecated for test.
+                            Location: ${mainKt.toRealPath().absolutePathString().normalizePath()}
+                        """.trimIndent().normalizeLineEndings()
+                    )
+                } else {
+                    assertOutputContains(
+                        """
+                        Problem found: Kotlin compiler: DEPRECATION (id: DEPRECATION, in kotlin > compiler:warning)
                           Kotlin compiler warning
                             'constructor(): A' is deprecated. deprecated for test.
                             Location: ${mainKt.toRealPath().absolutePathString().normalizePath()}
