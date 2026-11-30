@@ -20,6 +20,7 @@
 package org.jetbrains.kotlin.powerassert.diagram
 
 import org.jetbrains.kotlin.ir.IrElement
+import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.evaluation.wasInlined
 import org.jetbrains.kotlin.ir.expressions.*
@@ -153,6 +154,11 @@ fun <T> buildTree(
             private val whenSubjects = mutableListOf<IrVariableSymbol>()
 
             private fun IrFunctionExpression.isInlineParameter(): Boolean {
+                if (this === expression && parameter is IrValueParameter) {
+                    // If this is the tree expression, can check the parameter for inline directly.
+                    return parameter.isInlineParameter()
+                }
+
                 val call = calls.lastOrNull() ?: return false
                 val index = call.arguments.indexOf(this)
                 val parameter = call.symbol.owner.parameters.getOrNull(index) ?: return false

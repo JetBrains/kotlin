@@ -1,0 +1,186 @@
+@JvmSynthetic
+inline fun inplace0$powerassert(block: Function0<String>, $explanation: Function0<CallExplanation>): String {
+  val prefix: String = block.invoke()
+  return prefix.plus(other = "\n").plus(other = { // BLOCK
+    val tmp_0: String? = { // BLOCK
+      val tmp_1: CallExplanation? = $explanation.invoke()
+      when {
+        EQEQ(arg0 = tmp_1, arg1 = null) -> null
+        else -> toDefaultMessage(/* <this> = tmp_1 /*as CallExplanation */ */)
+      }
+    }
+    when {
+      EQEQ(arg0 = tmp_0, arg1 = null) -> "FAIL"
+      else -> tmp_0
+    }
+  })
+}
+
+@JvmSynthetic
+inline fun inplace1$powerassert(value: Any, block: Function0<String>, $explanation: Function0<CallExplanation>): String {
+  val prefix: String = block.invoke()
+  return prefix.plus(other = "\n").plus(other = { // BLOCK
+    val tmp_2: String? = { // BLOCK
+      val tmp_3: CallExplanation? = $explanation.invoke()
+      when {
+        EQEQ(arg0 = tmp_3, arg1 = null) -> null
+        else -> toDefaultMessage(/* <this> = tmp_3 /*as CallExplanation */ */)
+      }
+    }
+    when {
+      EQEQ(arg0 = tmp_2, arg1 = null) -> "FAIL"
+      else -> tmp_2
+    }
+  })
+}
+
+@JvmSynthetic
+inline fun inplace2$powerassert(value1: Any, value2: Any, block: Function0<String>, $explanation: Function0<CallExplanation>): String {
+  val prefix: String = block.invoke()
+  return prefix.plus(other = "\n").plus(other = { // BLOCK
+    val tmp_4: String? = { // BLOCK
+      val tmp_5: CallExplanation? = $explanation.invoke()
+      when {
+        EQEQ(arg0 = tmp_5, arg1 = null) -> null
+        else -> toDefaultMessage(/* <this> = tmp_5 /*as CallExplanation */ */)
+      }
+    }
+    when {
+      EQEQ(arg0 = tmp_4, arg1 = null) -> "FAIL"
+      else -> tmp_4
+    }
+  })
+}
+
+fun box(): String {
+  return runAllOutput(tests = [to<String, KFunction0<String>>(/* <this> = "test1", */ that = KFunction0<String>(
+    /* bound = */ [],
+    /* invoke = */    local fun(): String {
+      return test1()
+    }
+  )
+), to<String, KFunction0<String>>(/* <this> = "test2", */ that = KFunction0<String>(
+    /* bound = */ [],
+    /* invoke = */    local fun(): String {
+      return test2()
+    }
+  )
+), to<String, KFunction0<String>>(/* <this> = "test3", */ that = KFunction0<String>(
+    /* bound = */ [],
+    /* invoke = */    local fun(): String {
+      return test3()
+    }
+  )
+)])
+}
+
+@PowerAssert
+inline fun inplace0(block: Function0<String>): String {
+  val prefix: String = block.invoke()
+  return prefix.plus(other = "\n").plus(other = { // BLOCK
+    val tmp_6: String? = { // BLOCK
+      val tmp_7: CallExplanation? = null
+      when {
+        EQEQ(arg0 = tmp_7, arg1 = null) -> null
+        else -> toDefaultMessage(/* <this> = tmp_7 /*as CallExplanation */ */)
+      }
+    }
+    when {
+      EQEQ(arg0 = tmp_6, arg1 = null) -> "FAIL"
+      else -> tmp_6
+    }
+  })
+}
+
+@PowerAssert
+inline fun inplace1(value: Any, block: Function0<String>): String {
+  val prefix: String = block.invoke()
+  return prefix.plus(other = "\n").plus(other = { // BLOCK
+    val tmp_8: String? = { // BLOCK
+      val tmp_9: CallExplanation? = null
+      when {
+        EQEQ(arg0 = tmp_9, arg1 = null) -> null
+        else -> toDefaultMessage(/* <this> = tmp_9 /*as CallExplanation */ */)
+      }
+    }
+    when {
+      EQEQ(arg0 = tmp_8, arg1 = null) -> "FAIL"
+      else -> tmp_8
+    }
+  })
+}
+
+@PowerAssert
+inline fun inplace2(value1: Any, value2: Any, block: Function0<String>): String {
+  val prefix: String = block.invoke()
+  return prefix.plus(other = "\n").plus(other = { // BLOCK
+    val tmp_10: String? = { // BLOCK
+      val tmp_11: CallExplanation? = null
+      when {
+        EQEQ(arg0 = tmp_11, arg1 = null) -> null
+        else -> toDefaultMessage(/* <this> = tmp_11 /*as CallExplanation */ */)
+      }
+    }
+    when {
+      EQEQ(arg0 = tmp_10, arg1 = null) -> "FAIL"
+      else -> tmp_10
+    }
+  })
+}
+
+suspend fun suspendId(value: String): String {
+  return value
+}
+
+fun test1(): String {
+  val x: String = "hello"
+  return runBlocking<String>(block = local suspend fun <anonymous>(): String {
+    return inplace0$powerassert(block = local fun <anonymous>(): String {
+      return suspendId(value = x)
+    }
+, $explanation = local fun <anonymous>(): CallExplanation {
+      return CallExplanation(offset = 893, source = "        inplace0 {\n            suspendId(x)\n        }", arguments = listOf<Argument>(elements = [null]))
+    }
+)
+  }
+)
+}
+
+fun test2(): String {
+  val x: String = "hello"
+  return runBlocking<String>(block = local suspend fun <anonymous>(): String {
+    return { // BLOCK
+      val tmp0_Explain: String = x
+      inplace1$powerassert(value = tmp0_Explain, block = local fun <anonymous>(): String {
+        return suspendId(value = x)
+      }
+, $explanation = local fun <anonymous>(): CallExplanation {
+        return CallExplanation(offset = 1023, source = "        inplace1(x) {\n            suspendId(x)\n        }", arguments = listOf<Argument>(elements = [Argument(startOffset = 17, endOffset = 18, kind = Kind.VALUE, expressions = listOf<Expression>(elements = [ValueExpression(startOffset = 17, endOffset = 18, displayOffset = 17, value = tmp0_Explain)])), null]))
+      }
+)
+    }
+  }
+)
+}
+
+fun test3(): String {
+  val x: String = "hello"
+  val y: String = "world"
+  return runBlocking<String>(block = local suspend fun <anonymous>(): String {
+    return { // BLOCK
+      val tmp0_Explain: String = x
+      { // BLOCK
+        val tmp1_Explain: String = y
+        inplace2$powerassert(value1 = tmp0_Explain, value2 = tmp1_Explain, block = local fun <anonymous>(): String {
+          return suspendId(value = y)
+        }
+, $explanation = local fun <anonymous>(): CallExplanation {
+          return CallExplanation(offset = 1176, source = "        inplace2(x, y) {\n            suspendId(y)\n        }", arguments = listOf<Argument>(elements = [Argument(startOffset = 17, endOffset = 18, kind = Kind.VALUE, expressions = listOf<Expression>(elements = [ValueExpression(startOffset = 17, endOffset = 18, displayOffset = 17, value = tmp0_Explain)])), Argument(startOffset = 20, endOffset = 21, kind = Kind.VALUE, expressions = listOf<Expression>(elements = [ValueExpression(startOffset = 20, endOffset = 21, displayOffset = 20, value = tmp1_Explain)])), null]))
+        }
+)
+      }
+    }
+  }
+)
+}
+
