@@ -11,16 +11,26 @@ import org.apache.maven.artifact.resolver.ArtifactResolutionRequest;
 import org.apache.maven.artifact.resolver.ArtifactResolutionResult;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
+import org.apache.maven.model.Plugin;
 import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.BuildPluginManager;
+import org.apache.maven.plugin.InvalidPluginDescriptorException;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.MojoNotFoundException;
+import org.apache.maven.plugin.PluginConfigurationException;
+import org.apache.maven.plugin.PluginDescriptorParsingException;
+import org.apache.maven.plugin.PluginManagerException;
+import org.apache.maven.plugin.PluginResolutionException;
+import org.apache.maven.plugin.descriptor.MojoDescriptor;
 import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.repository.RepositorySystem;
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.component.repository.exception.ComponentLookupException;
+import org.codehaus.plexus.util.xml.Xpp3Dom;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.cli.common.CLICompiler;
@@ -41,6 +51,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static org.jetbrains.kotlin.maven.KotlinCompilerPluginDependencies.ALL_OPEN;
 import static org.jetbrains.kotlin.maven.Util.joinArrays;
 
 public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> extends AbstractMojo {
@@ -49,6 +60,9 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
     @Component
     private MojoExecution mojoExecution;
+
+    @Component
+    private BuildPluginManager buildPluginManager;
 
     @Component
     protected RepositorySystem system;
@@ -161,6 +175,7 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     public List<String> args;
 
     private final static Pattern OPTION_PATTERN = Pattern.compile("([^:]+):([^=]+)=(.*)");
+    private static final String ACTUALLY_EXECUTE_FLAG = "kotlinDelegatedExecution";
 
     static {
         if (System.getProperty("kotlin.compiler.X.enable.idea.logger") != null) {
@@ -170,6 +185,12 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
+        Xpp3Dom configuration = mojoExecution.getConfiguration();
+        if (configuration == null || configuration.getAttribute(ACTUALLY_EXECUTE_FLAG) == null) {
+            executeWithCompilerPluginDependencies(configuration);
+            return;
+        }
+
         getLog().debug("Kotlin version " + KotlinCompilerVersion.VERSION +
                 " (JRE " + System.getProperty("java.runtime.version") + ")");
 
@@ -192,6 +213,30 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
         if (exitCode != ExitCode.OK) {
             messageCollector.throwKotlinCompilerException();
+        }
+    }
+
+    private void executeWithCompilerPluginDependencies(@Nullable Xpp3Dom configuration) throws MojoExecutionException, MojoFailureException {
+        Set<String> wrapperIds = KotlinCompilerPluginDependencies.artifactIds(orEmpty(compilerPlugins).stream());
+        Plugin pluginWithPatchedClasspath = mojoExecution.getPlugin().clone();
+        KotlinCompilerPluginDependencies.addMissing(pluginWithPatchedClasspath.getDependencies(), wrapperIds, mojoExecution.getVersion());
+
+        // Without this, with <extensions>true, Maven reuses the existing classloader for the build plugin because the fix for MNG-5742
+        pluginWithPatchedClasspath.setExtensions(false);
+        String goal = mojoExecution.getGoal();
+        getLog().debug("Delegating Kotlin goal " + goal + " with compiler plugin dependencies " + wrapperIds);
+        try {
+            MojoDescriptor descriptor = buildPluginManager.getMojoDescriptor(
+                    pluginWithPatchedClasspath, goal, project.getRemotePluginRepositories(), session.getRepositorySession());
+            MojoExecution delegate = new MojoExecution(descriptor, mojoExecution.getExecutionId(), mojoExecution.getSource());
+            delegate.setLifecyclePhase(mojoExecution.getLifecyclePhase());
+            Xpp3Dom configurationToExecute = configuration == null ? new Xpp3Dom("configuration") : new Xpp3Dom(configuration);
+            configurationToExecute.setAttribute(ACTUALLY_EXECUTE_FLAG, "true");
+            delegate.setConfiguration(configurationToExecute);
+            buildPluginManager.executeMojo(session, delegate);
+        } catch (org.apache.maven.plugin.PluginNotFoundException | PluginResolutionException | PluginDescriptorParsingException |
+                 InvalidPluginDescriptorException | MojoNotFoundException | PluginConfigurationException | PluginManagerException e) {
+            throw new MojoExecutionException("Could not execute Kotlin goal " + goal + " with its compiler plugin dependencies", e);
         }
     }
 
@@ -303,7 +348,7 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
                 loadedPlugins.put(pluginName, extension);
                 if ("jpa".equals(pluginName)) {
                     // "jpa" compiler plugin should also apply 'all-open' plugin
-                    loadedPlugins.put("all-open", container.lookup(KotlinMavenPluginExtension.class, "all-open"));
+                    loadedPlugins.put(ALL_OPEN, container.lookup(KotlinMavenPluginExtension.class, ALL_OPEN));
                 }
                 getLog().debug("Got plugin instance " + pluginName + " of type " + extension.getClass().getName());
             } catch (ComponentLookupException e) {

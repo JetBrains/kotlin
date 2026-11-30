@@ -18,8 +18,11 @@ import org.codehaus.plexus.util.xml.Xpp3Dom;
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Stream;
 
 public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipant implements LogEnabled {
     private static final String KOTLIN_MAVEN_PLUGIN_GROUP_ID = "org.jetbrains.kotlin";
@@ -46,10 +49,29 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
     public void afterProjectsRead(MavenSession session) {
         for (MavenProject project : session.getProjects()) {
             Plugin kotlinMavenPlugin = getKotlinMavenPlugin(project);
-            if (kotlinMavenPlugin != null && isExtensionsEnabled(kotlinMavenPlugin) && isSmartDefaultsEnabled(project)) {
+            if (kotlinMavenPlugin == null || !isExtensionsEnabled(kotlinMavenPlugin)) {
+                continue;
+            }
+            if (isSmartDefaultsEnabled(project)) {
                 configureSmartDefaults(project, kotlinMavenPlugin);
             }
+            declareCompilerPluginDependencies(kotlinMavenPlugin);
         }
+    }
+
+    private static void declareCompilerPluginDependencies(Plugin kotlinMavenPlugin) {
+        String version = kotlinMavenPlugin.getVersion();
+        // Mapping from compiler plugin id -> artifacts
+        Set<String> artifactIds = KotlinCompilerPluginDependencies.artifactIds(Stream.concat(
+                compilerPluginNames(kotlinMavenPlugin.getConfiguration()),
+                kotlinMavenPlugin.getExecutions().stream().flatMap(execution -> compilerPluginNames(execution.getConfiguration()))));
+        // Make the adapters visible to Maven goals such as dependency:go-offline.
+        KotlinCompilerPluginDependencies.addMissing(kotlinMavenPlugin.getDependencies(), artifactIds, version);
+    }
+
+    private static Stream<String> compilerPluginNames(Object configuration) {
+        Xpp3Dom compilerPlugins = configuration instanceof Xpp3Dom ? ((Xpp3Dom) configuration).getChild("compilerPlugins") : null;
+        return compilerPlugins == null ? Stream.empty() : Arrays.stream(compilerPlugins.getChildren()).map(Xpp3Dom::getValue);
     }
 
     private boolean isSmartDefaultsEnabled(MavenProject project) {
