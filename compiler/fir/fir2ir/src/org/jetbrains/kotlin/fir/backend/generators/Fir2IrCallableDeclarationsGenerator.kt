@@ -257,7 +257,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                 visibility = c.visibilityConverter.convertToDescriptorVisibility(property.visibility),
                 modality = property.modality!!,
                 symbol = symbols.propertySymbol,
-                isVar = property.isVar,
+                isVar = property.isVar || property.isLateinitVal,
                 isConst = property.isConst,
                 isLateinit = property.isLateInit,
                 isDelegated = property.delegate != null,
@@ -307,7 +307,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                                 symbols.backingFieldSymbol!!,
                                 c.visibilityConverter.convertToDescriptorVisibility(property.fieldVisibility),
                                 property.name,
-                                property.isVal,
+                                property.isVal && !property.isLateinitVal,
                                 initializer,
                                 typeToUse,
                             ).also { field ->
@@ -346,6 +346,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                                     delegate != null -> IrDeclarationOrigin.DELEGATED_PROPERTY_ACCESSOR
                                     origin == IrDeclarationOrigin.FAKE_OVERRIDE -> origin
                                     origin == IrDeclarationOrigin.DELEGATED_MEMBER -> origin
+                                    property.isLateinitVal -> IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR
                                     getter == null || getter is FirDefaultPropertyGetter -> IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR
                                     else -> origin
                                 },
@@ -355,7 +356,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                             )
                         }
                     }
-                    if (property.isVar && symbols.setterSymbol != null) {
+                    if ((property.isVar || property.isLateinitVal) && symbols.setterSymbol != null) {
                         this.setter = setter.convertWithOffsets(startOffset, endOffset) { startOffset, endOffset ->
                             createIrPropertyAccessor(
                                 setter, property, this, symbols.setterSymbol, type, irParent, true,
@@ -363,6 +364,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                                     delegate != null -> IrDeclarationOrigin.DELEGATED_PROPERTY_ACCESSOR
                                     origin == IrDeclarationOrigin.FAKE_OVERRIDE -> origin
                                     origin == IrDeclarationOrigin.DELEGATED_MEMBER -> origin
+                                    property.isLateinitVal -> IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR
                                     setter is FirDefaultPropertySetter -> IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR
                                     else -> origin
                                 },
@@ -478,7 +480,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                 setParent(irParent)
                 declareParameters(
                     propertyAccessor, irParent, dispatchReceiverType,
-                    isStatic = irParent !is IrClass || propertyAccessor?.isStatic == true, forSetter = isSetter,
+                    isStatic = irParent !is IrClass || (propertyAccessor?.isStatic ?: property.isStatic), forSetter = isSetter,
                     parentProperty = property,
                 )
             }

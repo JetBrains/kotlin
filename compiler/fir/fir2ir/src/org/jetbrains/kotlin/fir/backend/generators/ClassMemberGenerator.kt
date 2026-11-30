@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.backend.*
 import org.jetbrains.kotlin.fir.backend.utils.convertWithOffsets
+import org.jetbrains.kotlin.fir.backend.utils.isLateinitVal
 import org.jetbrains.kotlin.fir.backend.utils.unwrapCallRepresentative
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.*
@@ -295,11 +296,11 @@ internal class ClassMemberGenerator(
             irProperty.getter!!.body = IrSyntheticBodyImpl(irProperty.startOffset, irProperty.endOffset, kind)
         }
 
-        if (property.isVar) {
+        if (property.isVar || property.isLateinitVal) {
             irProperty.setter?.setPropertyAccessorContent(
                 property.setter, irProperty,
                 fieldType = irProperty.backingField?.type?.takeIf { property.hasExplicitBackingField } ?: propertyType,
-                isDefault = property.setter is FirDefaultPropertySetter
+                isDefault = property.setter is FirDefaultPropertySetter || (property.setter == null && property.isLateinitVal)
             )
         }
         annotationGenerator.generate(irProperty, property)

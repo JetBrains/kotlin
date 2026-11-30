@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fileClasses.JvmFileClassUtil
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.backend.generators.isExternalParent
 import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
+import org.jetbrains.kotlin.fir.backend.utils.isLateinitVal
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.synthetic.FirSyntheticProperty
 import org.jetbrains.kotlin.fir.declarations.utils.*
@@ -599,7 +600,7 @@ class Fir2IrDeclarationStorage(
         val isJavaOrigin = property.origin is FirDeclarationOrigin.Java
         val propertySymbol = IrPropertySymbolImpl()
         val getterSymbol = runIf(!isJavaOrigin) { createFunctionSymbol() }
-        val setterSymbol = runIf(!isJavaOrigin && property.isVar) { createFunctionSymbol() }
+        val setterSymbol = runIf(!isJavaOrigin && (property.isVar || property.isLateinitVal)) { createFunctionSymbol() }
 
         val backingFieldSymbol = runIf(property.delegate != null || extensions.hasBackingField(property, session)) {
             createFieldSymbol()
@@ -624,7 +625,7 @@ class Fir2IrDeclarationStorage(
             IrFunctionFakeOverrideSymbol(it, containingClassSymbol, idSignature = null)
         }
 
-        val setterSymbol = runIf(property.isVar) {
+        val setterSymbol = runIf(property.isVar || property.isLateinitVal) {
             val setterIsVisible = property.setter?.let { setter ->
                 fakeOverrideOwnerLookupTag?.toClassSymbol()?.fir?.let { containingClass ->
                     setter.isVisibleInClass(containingClass)
