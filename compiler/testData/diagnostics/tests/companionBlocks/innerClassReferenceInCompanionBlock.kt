@@ -76,16 +76,26 @@ class Outer18 { fun o() = 1; fun m() = object { inner class I { <!ILLEGAL_COMPAN
 class Outer19 { fun o() = 1; fun m() { class L { <!ILLEGAL_COMPANION_BLOCK!>companion<!> { fun f() = <!UNRESOLVED_REFERENCE!>o<!>() } } } }   // ERR, crash in lowering: No dispatch receiver parameter for FUN f [companion]
 fun g(): Int { val v = 1; class L { <!ILLEGAL_COMPANION_BLOCK!>companion<!> { fun f() = v } }; return L.f() }    // ERR, same lowering crash, also on JS and Wasm
 
-// must keep compiling (OK)
-class Outer20<T> { inner class Inner {}; companion { val p: Outer20<String>.Inner? = null; fun f() = Outer20<String>().Inner() } }
-class Outer21<T> { inner class Inner {}; companion { val p: Outer21<*>.Inner? = null } }
-class Outer22<T> { inner class Inner {}; companion { fun <S> f(o: Outer22<S>): Outer22<S>.Inner = o.Inner() } }
-class Outer23<T> { inner class Inner {}; companion { val k = Inner::class } }
-class Outer24<T> { class Nested {}; companion { val p: Nested? = null; fun f() = Nested() } }
-class Outer25 { inner class Inner {}; companion { val p: Inner? = null; fun f(o: Outer25) = o.Inner() } }
-class Outer26 { companion { fun s() = "OK" }; inner class Inner { companion { fun f() = s() } } }      // Outer.Inner.f() == "OK"
+open class Outer20<T> {
+    inner class Inner;
 
-class Outer27 {
+    companion {
+        fun foo() {
+            class Local : Outer20<<!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>>()
+        }
+    }
+}
+
+// must keep compiling (OK)
+class Outer30<T> { inner class Inner {}; companion { val p: Outer30<String>.Inner? = null; fun f() = Outer30<String>().Inner() } }
+class Outer31<T> { inner class Inner {}; companion { val p: Outer31<*>.Inner? = null } }
+class Outer32<T> { inner class Inner {}; companion { fun <S> f(o: Outer32<S>): Outer32<S>.Inner = o.Inner() } }
+class Outer33<T> { inner class Inner {}; companion { val k = Inner::class } }
+class Outer34<T> { class Nested {}; companion { val p: Nested? = null; fun f() = Nested() } }
+class Outer35 { inner class Inner {}; companion { val p: Inner? = null; fun f(o: Outer35) = o.Inner() } }
+class Outer36 { companion { fun s() = "OK" }; inner class Inner { companion { fun f() = s() } } }      // Outer.Inner.f() == "OK"
+
+class Outer37 {
     companion {
         fun local() {
             class Outer<T> {
@@ -97,12 +107,12 @@ class Outer27 {
 }
 
 // nice to have
-open class Outer28<T> {
+open class Outer38<T> {
     inner class Inner()
     companion {
         fun foo() {
-            class U : Outer28<String>() {
-                val p: <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!> = Inner()
+            class U : Outer38<String>() {
+                val p: Inner = Inner()
             }
         }
     }
