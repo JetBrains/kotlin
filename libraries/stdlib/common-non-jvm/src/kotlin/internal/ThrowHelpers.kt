@@ -13,6 +13,12 @@ internal fun throwUninitializedPropertyAccessException(name: String): Nothing =
     throw UninitializedPropertyAccessException("lateinit property $name has not been initialized")
 
 @PublishedApi
+@SinceKotlin("2.5")
+@UsedFromCompilerGeneratedCode
+internal fun throwInitializedPropertyAssignmentException(name: String): Nothing =
+    throw InitializedPropertyAssignmentException("lateinit property $name has already been initialized")
+
+@PublishedApi
 @SinceKotlin("2.3")
 @UsedFromCompilerGeneratedCode
 internal fun throwUnsupportedOperationException(message: String): Nothing =
