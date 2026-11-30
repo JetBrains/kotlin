@@ -1,18 +1,33 @@
 fragment main
-fun varargs(values: String): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].valueParameters[0].type:
+fun varargs(values: String..String?): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].valueParameters[0].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "String",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/String///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
-fun varargs(values: String): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].returnType:
+fun varargs(values: String..String?): Unit [example/JavaTypes/varargs/#java.lang.String.../PointingToDeclaration/].returnType:
 {
   "kind": "classLike",
   "qualifiers": [
@@ -26,65 +41,253 @@ fun varargs(values: String): Unit [example/JavaTypes/varargs/#java.lang.String..
   "annotations": []
 }
 
-var primitiveArray: IntArray [example/JavaTypes/primitiveArray/#/PointingToDeclaration/].type:
+var primitiveArray: IntArray..IntArray? [example/JavaTypes/primitiveArray/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "IntArray",
-      "typeArguments": []
-    }
-  ],
-  "classLikeId": "kotlin/IntArray///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "IntArray",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/IntArray///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "IntArray",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/IntArray///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 
-var referenceArray: Array<Array<String>> [example/JavaTypes/referenceArray/#/PointingToDeclaration/].type:
+var referenceArray: Array<Array<String..String?>..Array<out String..String?>?>..Array<out Array<String..String?>..Array<out String..String?>?>? [example/JavaTypes/referenceArray/#/PointingToDeclaration/].type:
 {
-  "kind": "classLike",
-  "qualifiers": [
-    {
-      "name": "Array",
-      "typeArguments": [
-        {
-          "kind": "type",
-          "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Array",
-                "typeArguments": [
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Array",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
                   {
-                    "kind": "type",
-                    "type": {
-                      "kind": "classLike",
-                      "qualifiers": [
-                        {
-                          "name": "String",
-                          "typeArguments": []
-                        }
-                      ],
-                      "classLikeId": "kotlin/String///PointingToDeclaration/",
-                      "isMarkedNullable": false,
-                      "annotations": []
-                    },
-                    "variance": "INVARIANT"
+                    "name": "Array",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "INVARIANT"
+                      }
+                    ]
                   }
-                ]
+                ],
+                "classLikeId": "kotlin/Array///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Array",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "OUT"
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin/Array///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
               }
-            ],
-            "classLikeId": "kotlin/Array///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
-          },
-          "variance": "INVARIANT"
-        }
-      ]
-    }
-  ],
-  "classLikeId": "kotlin/Array///PointingToDeclaration/",
-  "isMarkedNullable": false,
-  "annotations": []
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin/Array///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Array",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Array",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "INVARIANT"
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin/Array///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Array",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "classLike",
+                            "qualifiers": [
+                              {
+                                "name": "String",
+                                "typeArguments": []
+                              }
+                            ],
+                            "classLikeId": "kotlin/String///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "OUT"
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin/Array///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "OUT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin/Array///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
 }
 

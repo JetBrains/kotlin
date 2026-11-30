@@ -10,6 +10,7 @@ import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.utilities.cast
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.AbstractModelTest
+import utils.lowerBoundIfFlexible
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -111,7 +112,7 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
         ) {
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
-                    val annotations = (generics.first().bounds.first() as GenericTypeConstructor)
+                    val annotations = (generics.first().bounds.first().lowerBoundIfFlexible as GenericTypeConstructor)
                         .extra[Annotations]?.directAnnotations?.flatMap { it.value }
                     val driOfHello = DRI("java", "Hello")
                     val annotationsValues = annotations?.flatMap { it.params.values }?.map { it.toString() }?.toList()
@@ -140,8 +141,8 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
                     val paramAnnotations = parameters.first()
-                        .type.cast<GenericTypeConstructor>()
-                        .projections.first().cast<Invariance<TypeParameter>>().inner
+                        .type.lowerBoundIfFlexible.cast<GenericTypeConstructor>()
+                        .projections.first().cast<Invariance<*>>().inner.lowerBoundIfFlexible.cast<TypeParameter>()
                         .annotations()
                         .values
                         .flatten()
@@ -170,8 +171,8 @@ class JavaAnnotationsForParametersTest : AbstractModelTest("/src/main/kotlin/jav
             with((this / "java" / "Test").cast<DClass>()) {
                 with((this / "foo").cast<DFunction>()) {
                     val paramAnnotations = parameters.first()
-                        .type.cast<GenericTypeConstructor>()
-                        .projections.first().cast<Invariance<TypeParameter>>().inner
+                        .type.lowerBoundIfFlexible.cast<GenericTypeConstructor>()
+                        .projections.first().cast<Invariance<*>>().inner.lowerBoundIfFlexible.cast<TypeParameter>()
                         .annotations()
 
                     assertTrue(paramAnnotations.isEmpty())

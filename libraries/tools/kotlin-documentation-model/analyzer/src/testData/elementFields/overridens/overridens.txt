@@ -57,15 +57,15 @@ fun transform(value: String): String [sample/KotlinChild/transform/#kotlin.Strin
   "sample/JavaBase/transform/#T/PointingToDeclaration/"
 ]
 
-fun transform(value: T): T [sample/JavaBase/transform/#T/PointingToDeclaration/].overridens:
+fun transform(value: T..T?): T..T? [sample/JavaBase/transform/#T/PointingToDeclaration/].overridens:
 []
 
-fun transform(value: String): String [sample/JavaChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
+fun transform(value: String..String?): String..String? [sample/JavaChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
 [
   "sample/JavaBase/transform/#T/PointingToDeclaration/"
 ]
 
-fun transform(value: String): String [sample/JavaGrandChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
+fun transform(value: String..String?): String..String? [sample/JavaGrandChild/transform/#java.lang.String/PointingToDeclaration/].overridens:
 [
   "sample/JavaChild/transform/#java.lang.String/PointingToDeclaration/"
 ]
@@ -79,10 +79,10 @@ embeddedElements: fun subSequence(startIndex: Int, endIndex: Int): CharSequence 
 embeddedElements: fun isEmpty(): Boolean [kotlin/CharSequence/isEmpty/#/PointingToDeclaration/].overridens:
 []
 
-embeddedElements: fun chars(): IntStream [kotlin/CharSequence/chars/#/PointingToDeclaration/].overridens:
+embeddedElements: fun chars(): IntStream..IntStream? [kotlin/CharSequence/chars/#/PointingToDeclaration/].overridens:
 []
 
-embeddedElements: fun codePoints(): IntStream [kotlin/CharSequence/codePoints/#/PointingToDeclaration/].overridens:
+embeddedElements: fun codePoints(): IntStream..IntStream? [kotlin/CharSequence/codePoints/#/PointingToDeclaration/].overridens:
 []
 
 embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].overridens:

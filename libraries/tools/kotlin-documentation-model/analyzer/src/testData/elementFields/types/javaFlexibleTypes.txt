@@ -1,0 +1,793 @@
+fragment main
+fun inferredPlatform(): String..String? [example//inferredPlatform/#/PointingToDeclaration/].returnType:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+fun inferredPlatformList(): MutableList<String..String?>..List<String..String?>? [example//inferredPlatformList/#/PointingToDeclaration/].returnType:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "List",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+fun platformString(): String..String? [example/JavaTypes/platformString/#/companion/PointingToDeclaration/].returnType:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+fun platformList(): MutableList<String..String?>..List<String..String?>? [example/JavaTypes/platformList/#/companion/PointingToDeclaration/].returnType:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "List",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+var platform: String..String? [example/JavaTypes/platform/#/PointingToDeclaration/].type:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "String",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/String///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+var collection: MutableList<String..String?>..List<String..String?>? [example/JavaTypes/collection/#/PointingToDeclaration/].type:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableList",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "List",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+var nested: MutableMap<String..String?, MutableList<T..T?>..List<T..T?>?>..Map<String..String?, MutableList<T..T?>..List<T..T?>?>? [example/JavaTypes/nested/#/PointingToDeclaration/].type:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "MutableMap",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          },
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "MutableList",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "INVARIANT"
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "List",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "INVARIANT"
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/MutableMap///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Map",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          },
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "MutableList",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "INVARIANT"
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin.collections/MutableList///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "List",
+                    "typeArguments": [
+                      {
+                        "kind": "type",
+                        "type": {
+                          "kind": "flexible",
+                          "lowerBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "upperBound": {
+                            "kind": "typeParameter",
+                            "name": "T",
+                            "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+                            "isMarkedNullable": true,
+                            "annotations": []
+                          }
+                        },
+                        "variance": "INVARIANT"
+                      }
+                    ]
+                  }
+                ],
+                "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin.collections/Map///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+var array: Array<String..String?>..Array<out String..String?>? [example/JavaTypes/array/#/PointingToDeclaration/].type:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Array",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "INVARIANT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin/Array///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Array",
+        "typeArguments": [
+          {
+            "kind": "type",
+            "type": {
+              "kind": "flexible",
+              "lowerBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "upperBound": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              }
+            },
+            "variance": "OUT"
+          }
+        ]
+      }
+    ],
+    "classLikeId": "kotlin/Array///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+var typeParameter: T..T? [example/JavaTypes/typeParameter/#/PointingToDeclaration/].type:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "typeParameter",
+    "name": "T",
+    "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "typeParameter",
+    "name": "T",
+    "containerElementId": "example/JavaTypes///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
+var notNull: String [example/JavaTypes/notNull/#/PointingToDeclaration/].type:
+{
+  "kind": "classLike",
+  "qualifiers": [
+    {
+      "name": "String",
+      "typeArguments": []
+    }
+  ],
+  "classLikeId": "kotlin/String///PointingToDeclaration/",
+  "isMarkedNullable": false,
+  "annotations": []
+}
+
+var nullable: String? [example/JavaTypes/nullable/#/PointingToDeclaration/].type:
+{
+  "kind": "classLike",
+  "qualifiers": [
+    {
+      "name": "String",
+      "typeArguments": []
+    }
+  ],
+  "classLikeId": "kotlin/String///PointingToDeclaration/",
+  "isMarkedNullable": true,
+  "annotations": []
+}
+
+var primitive: Int [example/JavaTypes/primitive/#/PointingToDeclaration/].type:
+{
+  "kind": "classLike",
+  "qualifiers": [
+    {
+      "name": "Int",
+      "typeArguments": []
+    }
+  ],
+  "classLikeId": "kotlin/Int///PointingToDeclaration/",
+  "isMarkedNullable": false,
+  "annotations": []
+}
+
+class JavaTypes [example/JavaTypes///PointingToDeclaration/].typeParameters[0].upperBounds[0]:
+{
+  "kind": "flexible",
+  "lowerBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Any",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+    "isMarkedNullable": false,
+    "annotations": []
+  },
+  "upperBound": {
+    "kind": "classLike",
+    "qualifiers": [
+      {
+        "name": "Any",
+        "typeArguments": []
+      }
+    ],
+    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+    "isMarkedNullable": true,
+    "annotations": []
+  }
+}
+
