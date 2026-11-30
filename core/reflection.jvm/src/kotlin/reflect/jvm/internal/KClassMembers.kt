@@ -431,6 +431,7 @@ internal fun MemberContainer<*>.getAdditionalFunctions(): List<ReflectKFunction>
     for (property in kmClass.properties) {
         getterLikeNames += property.name
         getterLikeNames += JvmAbi.getterName(property.name)
+        getBuiltinSpecialPropertyGetterName(property.name, this)?.let(getterLikeNames::add)
         setterLikeNames += JvmAbi.setterName(property.name)
     }
 
