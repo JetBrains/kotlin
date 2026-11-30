@@ -17,21 +17,23 @@ import org.jetbrains.kotlin.util.PerformanceManager
 import java.io.InputStream
 
 /**
- * Finds the [VirtualFile]s of classes in [index], applying [filter] during index traversal.
+ * Finds classes and their [VirtualFile]s with [classFiles], which must read an index with VFS entries.
  *
  * Compiler code should use [JvmIndexKotlinClassFinder] instead.
  *
  * TODO(KT-90203): drop this finder once the Analysis API adapters read handles.
  */
-class CliVirtualFileFinder @VirtualFileBasedApi constructor(
-    index: JvmDependenciesIndex,
-    accepts: (VirtualFile) -> Boolean,
-    enableSearchInCtSym: Boolean,
+class CliVirtualFileFinder(
+    private val classFiles: JvmIndexKotlinClassFinder,
     perfManager: PerformanceManager?,
 ) : VirtualFileFinder(perfManager) {
-    @OptIn(VirtualFileBasedApi::class)
-    private val classFiles =
-        JvmIndexKotlinClassFinder(index, { accepts(it.virtualFile) }, enableSearchInCtSym, perfManager)
+    @VirtualFileBasedApi
+    constructor(
+        index: JvmDependenciesIndex,
+        accepts: (VirtualFile) -> Boolean,
+        enableSearchInCtSym: Boolean,
+        perfManager: PerformanceManager?,
+    ) : this(JvmIndexKotlinClassFinder(index, { accepts(it.virtualFile) }, enableSearchInCtSym, perfManager), perfManager)
 
     // The two `VirtualFile` lookups stay for the Analysis API and the IDE.
     override fun findVirtualFileWithHeader(classId: ClassId): VirtualFile? =
