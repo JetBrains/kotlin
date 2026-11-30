@@ -15,8 +15,7 @@ Golden tests analyze Kotlin and Java fixtures and compare the resulting model, o
 | Directory | Generated test class | Expected output |
 | --- | --- | --- |
 | `projects` | `ProjectsGoldenTestGenerated` | Complete bundle (`.kdm.json`) and declaration signatures grouped by fragment (`.signatures.txt`). |
-| `elementFields/types` | `KdmTypesGoldenTestGenerated` | Every outermost type in each element, printed as its path and a text dump of all its fields (`.txt`). |
-| `elementFields/<field>` | `AnnotationsGoldenTestGenerated`, `DeprecatedGoldenTestGenerated`, `SinceGoldenTestGenerated`, `ThrowsGoldenTestGenerated`, `OverridensGoldenTestGenerated` | One field (`annotations`, `deprecated`, `since`, `throws`, or `overridens`) from every element (`.txt`). |
+| `elementFields/<field>` | `TypesGoldenTestGenerated`, `AnnotationsGoldenTestGenerated`, `DeprecatedGoldenTestGenerated`, `SinceGoldenTestGenerated`, `ThrowsGoldenTestGenerated`, `OverridensGoldenTestGenerated` | One field (`*type`, `annotations`, `deprecated`, `since`, `throws`, or `overridens`) from every element (`.txt`). |
 | `roundTrip` | `KdmKotlinSourceRoundTripTestGenerated` | The input source itself: canonical declarations are reconstructed from the model and compared with the fixture. |
 
 Fixtures use the shared compiler module extractor for `// MODULE:` and `// FILE:` directives, with a KDM-specific `// PLATFORM:` directive (defaulting to JVM). The third module dependency group, `// MODULE: jvm()()(common)`, maps to source-set `dependsOn` relationships. They can include Kotlin and Java sources, package and module descriptors, and multiplatform source-set dependencies. Round-trip fixtures use canonical declaration-only Kotlin source; bodies, imports, comments, and original formatting are outside their scope.
