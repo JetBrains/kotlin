@@ -21,4 +21,7 @@ internal enum class BtaToolchain {
     WASM_LINKING,
 
     METADATA,
+
+    /** Native klib compilation stage. Covers both the platform klibs and the shared native metadata klibs. */
+    NATIVE_COMPILATION,
 }

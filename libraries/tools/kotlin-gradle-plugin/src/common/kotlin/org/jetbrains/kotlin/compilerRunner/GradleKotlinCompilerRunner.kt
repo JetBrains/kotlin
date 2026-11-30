@@ -179,6 +179,18 @@ internal open class GradleCompilerRunner(
         return runCompilerAsync(KotlinCompilerClass.METADATA, args, environment)
     }
 
+    /**
+     * Compiler might be executed asynchronously. Do not do anything requiring end of compilation after this function is called.
+     *
+     * Supported only via the Build Tools API.
+     */
+    fun runNativeCompilerAsync(
+        args: K2NativeCompilerArguments,
+        environment: GradleCompilerEnvironment,
+    ): WorkQueue? {
+        return runCompilerAsync(KotlinCompilerClass.NATIVE, args, environment)
+    }
+
     private fun runCompilerAsync(
         compilerClassName: String,
         compilerArgs: CommonCompilerArguments,
@@ -258,6 +270,7 @@ internal open class GradleCompilerRunner(
             else BtaToolchain.WASM_LINKING
         }
         KotlinCompilerClass.METADATA -> BtaToolchain.METADATA
+        KotlinCompilerClass.NATIVE -> BtaToolchain.NATIVE_COMPILATION
         else -> null
     }
 

@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.buildtools.api.UnsupportedToolchainException
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEvent
@@ -38,6 +39,7 @@ import org.jetbrains.kotlin.compilerRunner.btapi.js.JsKlibIncrementalConfigurati
 import org.jetbrains.kotlin.compilerRunner.btapi.js.JsLinkingBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.JvmBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.jvm.JvmIncrementalConfigurationStrategy
+import org.jetbrains.kotlin.compilerRunner.btapi.konan.NativeKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.metadata.MetadataKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.wasm.WasmKlibBuildOperationFactory
 import org.jetbrains.kotlin.compilerRunner.btapi.wasm.WasmKlibIncrementalConfigurationStrategy
@@ -440,6 +442,15 @@ private fun createRunner(
             generateCompilerRefIndex,
             safeIcEventCollector,
         )
+        BtaToolchain.NATIVE_COMPILATION -> BtaCompilerRunner(
+            metrics,
+            NativeKlibBuildOperationFactory(compilerArgs),
+            IncrementalConfigurationStrategy.Default,
+            daemonJvmArgs,
+            compilerArgumentsLogLevel,
+            generateCompilerRefIndex,
+            safeIcEventCollector,
+        )
     }
 }
 
@@ -473,5 +484,6 @@ private val Class<out KotlinToolchains.Toolchain>.platformName: String
         JsPlatformToolchain::class.java -> "Kotlin/JS"
         WasmPlatformToolchain::class.java -> "Kotlin/Wasm"
         KotlinMetadataPlatformToolchain::class.java -> "Kotlin metadata"
+        NativePlatformToolchain::class.java -> "Kotlin/Native"
         else -> simpleName
     }
