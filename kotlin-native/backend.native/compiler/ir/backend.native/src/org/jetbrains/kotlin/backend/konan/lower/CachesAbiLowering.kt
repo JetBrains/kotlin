@@ -20,9 +20,7 @@ import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.IrGetField
 import org.jetbrains.kotlin.ir.irAttribute
-import org.jetbrains.kotlin.ir.symbols.impl.IrSimpleFunctionSymbolImpl
 import org.jetbrains.kotlin.ir.types.IrTypeSubstitutor
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.util.*
@@ -31,7 +29,6 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 import kotlin.collections.plus
 
-private var IrField.topLevelFieldAccessor: IrSimpleFunction? by irAttribute(copyByDefault = false)
 private var IrSimpleFunction.fakeOverrideAccessor: IrSimpleFunction? by irAttribute(copyByDefault = false)
 
 private val IrSimpleFunction.isPrivateOrBelongsToPrivateClass: Boolean
@@ -64,20 +61,6 @@ internal val INTERNAL_ABI_ORIGIN = IrDeclarationOriginImpl("INTERNAL_ABI")
  * and we have to explicitly add an external declaration.
  */
 internal class CachesAbiSupport(private val irFactory: IrFactory) {
-    // This is workaround for KT-68797, should be dropped in KT-68916
-    fun getTopLevelFieldAccessor(irField: IrField): IrSimpleFunction {
-        require(irField.isTopLevel)
-        return irField::topLevelFieldAccessor.getOrSetIfNull {
-            irFactory.buildFun {
-                name = getMangledNameFor("${irField.name}_get", irField.parent)
-                origin = INTERNAL_ABI_ORIGIN
-                returnType = irField.type
-            }.apply {
-                parent = irField.parent
-            }
-        }
-    }
-
     fun getFakeOverrideAccessor(irFunction: IrSimpleFunction): IrSimpleFunction {
         return irFunction::fakeOverrideAccessor.getOrSetIfNull {
             val owner = irFunction.correspondingPropertySymbol?.owner?.parent ?: irFunction.parent
@@ -121,10 +104,8 @@ internal class CachesAbiSupport(private val irFactory: IrFactory) {
     /**
      * Generate name for declaration that will be a part of internal ABI.
      */
-    private fun getMangledNameFor(declarationName: String, parent: IrDeclarationParent): Name {
-        val prefix = (parent as? IrFile)?.path ?: parent.fqNameForIrSerialization
-        return "$prefix.$declarationName".synthesizedName
-    }
+    private fun getMangledNameFor(declarationName: String, parent: IrClass): Name =
+            "${parent.fqNameForIrSerialization}.$declarationName".synthesizedName
 }
 
 /**
@@ -176,21 +157,6 @@ internal class ExportCachesAbiVisitor(val context: NativeLoweringContext) : File
                 addedFunctions.add(accessor)
             }
         }
-
-        // This is workaround for KT-68797, should be dropped in KT-68916
-        override fun visitField(declaration: IrField) {
-            declaration.acceptChildrenVoid(this)
-
-            if (!declaration.isTopLevel || DescriptorVisibilities.isPrivate(declaration.visibility)) return
-
-            val getter = cachesAbiSupport.getTopLevelFieldAccessor(declaration)
-            context.createIrBuilder(getter.symbol).apply {
-                getter.body = irBlockBody {
-                    +irReturn(irGetField(null, declaration))
-                }
-            }
-            addedFunctions.add(getter)
-        }
     }
 }
 
@@ -201,7 +167,6 @@ internal class ImportCachesAbiTransformer(val generationState: NativeGenerationS
 
     private inner class Transformer(val irFile: IrFile) : IrElementTransformerVoid() {
         private val cachesAbiSupport = generationState.cachesAbiSupport
-        private val dependenciesTracker = generationState.dependenciesTracker
 
         override fun visitCall(expression: IrCall): IrExpression {
             expression.transformChildrenVoid(this)
@@ -217,31 +182,6 @@ internal class ImportCachesAbiTransformer(val generationState: NativeGenerationS
             if (accessor.fileOrNull == irFile || generationState.llvmModuleSpecification.containsDeclaration(callee))
                 return expression
             return irCall(expression, accessor)
-        }
-
-        // This is workaround for KT-68797, should be dropped in KT-68916
-        override fun visitGetField(expression: IrGetField): IrExpression {
-            expression.transformChildrenVoid(this)
-
-            val field = expression.symbol.owner
-
-            // Actual scope for builder is the current function that we don't have access to. So we put a new symbol as scope here,
-            // but it will not affect the result because we are not creating any declarations here.
-            fun createIrBuilder() = generationState.irBuiltIns.createIrBuilder(
-                    IrSimpleFunctionSymbolImpl(), expression.startOffset, expression.endOffset
-            )
-
-            return when {
-                generationState.llvmModuleSpecification.containsDeclaration(field) -> expression
-
-                field.isTopLevel -> {
-                    val accessor = cachesAbiSupport.getTopLevelFieldAccessor(field)
-                    dependenciesTracker.add(field)
-                    createIrBuilder().irCall(accessor)
-                }
-
-                else -> expression
-            }
         }
     }
 }
