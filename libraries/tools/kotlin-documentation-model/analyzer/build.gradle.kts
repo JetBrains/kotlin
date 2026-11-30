@@ -71,6 +71,7 @@ dependencies {
     runtimeOnly(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
 
     implementation(project(":compiler:cli-base"))
+    implementation(project(":core:language.targets.common"))
     implementation(project(":core:language.targets.jvm"))
     implementation(project(":js:js.config"))
     implementation(project(":native:native.config"))
@@ -85,6 +86,7 @@ dependencies {
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
     testFixturesImplementation(testFixtures(project(":compiler:test-infrastructure")))
+    testFixturesImplementation(project(":core:language.targets.common"))
     testImplementation(intellijCore())
     testImplementation(libs.junit.jupiter.params)
 }

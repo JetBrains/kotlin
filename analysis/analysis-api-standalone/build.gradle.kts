@@ -25,6 +25,7 @@ dependencies {
     testFixturesApi(testFixtures(project(":analysis:low-level-api-fir")))
     testFixturesApi(testFixtures(project(":compiler:psi:psi-api")))
     testFixturesImplementation(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
+    testImplementation(project(":core:language.targets.common"))
 
     testFixturesApi(kotlinTest("junit5"))
     testCompileOnly(toolsJarApi())

@@ -39,6 +39,7 @@ dependencies {
     implementation(project(":wasm:wasm.config"))
     testFixturesApi(project(":analysis:analysis-api-fir"))
     testFixturesImplementation(project(":analysis:analysis-internal-utils"))
+    testFixturesImplementation(project(":core:language.targets.common"))
     testFixturesImplementation(project(":native:native.config"))
 
     implementation(project(":compiler:frontend.common"))
@@ -76,6 +77,7 @@ dependencies {
     testFixturesApi(testFixtures(project(":plugins:plugin-sandbox")))
 
     testImplementation(testFixtures(project(":compiler:psi:psi-api")))
+    testImplementation(project(":core:language.targets.common"))
     testImplementation(libs.lincheck)
     testImplementation(libs.junit.jupiter.params)
 

@@ -11,6 +11,7 @@ dependencies {
     testFixturesApi(project(":compiler:cli-metadata"))
     testFixturesApi(project(":native:native.config"))
     testFixturesImplementation(project(":core:descriptors"))
+    testFixturesImplementation(project(":core:language.targets.common"))
     testFixturesImplementation(project(":core:language.targets.jvm"))
     testFixturesImplementation(project(":compiler:config.jvm"))
     testFixturesImplementation(project(":js:js.config"))

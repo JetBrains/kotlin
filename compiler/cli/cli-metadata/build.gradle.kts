@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":compiler:util"))
     implementation(project(":compiler:cli"))
     implementation(project(":compiler:config.jvm"))
+    implementation(project(":core:language.targets.common"))
     implementation(project(":core:descriptors"))
     implementation(project(":core:descriptors.jvm"))
     implementation(project(":compiler:ir.backend.common"))
