@@ -74,8 +74,8 @@ import kotlin.io.path.invariantSeparatorsPathString
  *  classpath index is built from the roots computed here, so the lookup fails if it runs while the roots are computed.
  * @param outputDirectory The identity of the output directory, which is a root of the compiled source module if it is also on the
  *  classpath or module path.
- * @param rootEntries The entries through which `module-info` files and manifests of the roots are read; the explicit modules keep the
- *  [VirtualFile]s of their descriptors.
+ * @param rootEntries The entries through which `module-info` files and manifests of the roots are read; the explicit binary modules
+ *  find the [VirtualFile]s of their descriptors only on request.
  */
 class ClasspathRootsResolver(
     private val configuration: CompilerConfiguration,
@@ -329,10 +329,17 @@ class ClasspathRootsResolver(
         )
 
         if (moduleInfoEntry != null) {
-            val moduleInfoFile = rootRegistry.virtualFile(root).findFileByRelativePath(moduleInfoEntry.relativePath) ?: return null
-            val moduleInfo =
-                readJavaModuleInfo(moduleInfoEntry.entry.toHandle(javaRoot), findClassOnClasspathAfterRoots) ?: return null
-            return JavaModule.Explicit(moduleInfo, listOf(JavaModule.Root(root, isBinary = true)), moduleInfoFile)
+            val handle = moduleInfoEntry.entry.toHandle(javaRoot)
+            val moduleInfo = readJavaModuleInfo(handle, findClassOnClasspathAfterRoots) ?: return null
+            return JavaModule.Explicit(
+                moduleInfo,
+                listOf(JavaModule.Root(root, isBinary = true)),
+                {
+                    rootRegistry.virtualFile(root).findFileByRelativePath(moduleInfoEntry.relativePath)
+                        ?: error("No virtual file for ${moduleInfoEntry.relativePath} in ${handle.pathForDiagnostics}")
+                },
+                isSourceModule = false,
+            )
         }
 
         // Only .jar files can be automatic modules
