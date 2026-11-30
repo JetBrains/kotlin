@@ -118,7 +118,7 @@ abstract class AbstractAnnotationsGoldenTest : AbstractElementDumpGoldenTest<Lis
     serializer = ListSerializer(KdAnnotation.serializer()),
     fieldName = "annotations",
 ) {
-    override fun DumpScope<List<KdAnnotation>>.element(element: KdElement) = put(
+    override fun DumpScope<List<KdAnnotation>>.element(element: KdElement): Unit = put(
         when (element) {
             is KdModule -> element.annotations
             is KdPackage -> element.annotations
@@ -127,7 +127,7 @@ abstract class AbstractAnnotationsGoldenTest : AbstractElementDumpGoldenTest<Lis
             is KdProperty -> element.annotations
             is KdConstructor -> element.annotations
             is KdTypealias -> element.annotations
-            is KdRefinedElement, is KdInheritedMember -> null
+            is KdRefinedElement, is KdInheritedMember -> return
         }
     )
 
@@ -141,14 +141,14 @@ abstract class AbstractDeprecatedGoldenTest : AbstractElementDumpGoldenTest<KdDe
     serializer = KdDeprecated.serializer(),
     fieldName = "deprecated",
 ) {
-    override fun DumpScope<KdDeprecated>.element(element: KdElement) = put(
+    override fun DumpScope<KdDeprecated>.element(element: KdElement): Unit = put(
         when (element) {
             is KdClass -> element.deprecated
             is KdFunction -> element.deprecated
             is KdProperty -> element.deprecated
             is KdConstructor -> element.deprecated
             is KdTypealias -> element.deprecated
-            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> null
+            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> return
         }
     )
 }
@@ -157,14 +157,14 @@ abstract class AbstractSinceGoldenTest : AbstractElementDumpGoldenTest<String>(
     serializer = String.serializer(),
     fieldName = "since",
 ) {
-    override fun DumpScope<String>.element(element: KdElement) = put(
+    override fun DumpScope<String>.element(element: KdElement): Unit = put(
         when (element) {
             is KdClass -> element.since
             is KdFunction -> element.since
             is KdProperty -> element.since
             is KdConstructor -> element.since
             is KdTypealias -> element.since
-            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> null
+            is KdModule, is KdPackage, is KdRefinedElement, is KdInheritedMember -> return
         }
     )
 
@@ -175,12 +175,12 @@ abstract class AbstractThrowsGoldenTest : AbstractElementDumpGoldenTest<List<KdT
     serializer = ListSerializer(KdThrows.serializer()),
     fieldName = "throws",
 ) {
-    override fun DumpScope<List<KdThrows>>.element(element: KdElement) = put(
+    override fun DumpScope<List<KdThrows>>.element(element: KdElement): Unit = put(
         when (element) {
             is KdFunction -> element.throws
             is KdProperty -> element.throws
             is KdConstructor -> element.throws
-            is KdModule, is KdPackage, is KdClass, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> null
+            is KdModule, is KdPackage, is KdClass, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> return
         }
     )
 }
@@ -189,11 +189,11 @@ abstract class AbstractOverridensGoldenTest : AbstractElementDumpGoldenTest<List
     serializer = ListSerializer(KdElementId.serializer()),
     fieldName = "overridens",
 ) {
-    override fun DumpScope<List<KdElementId>>.element(element: KdElement) = put(
+    override fun DumpScope<List<KdElementId>>.element(element: KdElement): Unit = put(
         when (element) {
             is KdFunction -> element.overridens
             is KdProperty -> element.overridens
-            is KdModule, is KdPackage, is KdClass, is KdConstructor, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> null
+            is KdModule, is KdPackage, is KdClass, is KdConstructor, is KdTypealias, is KdRefinedElement, is KdInheritedMember -> return
         }
     )
 }
