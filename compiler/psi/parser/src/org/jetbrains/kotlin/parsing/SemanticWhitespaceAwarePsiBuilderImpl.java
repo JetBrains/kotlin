@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.lexer.KtTokens;
 
 import static org.jetbrains.kotlin.lexer.KtTokens.*;
 
-public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter implements SemanticWhitespaceAwarePsiBuilder {
+/*package*/ class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter implements SemanticWhitespaceAwarePsiBuilder {
     private final TokenSet complexTokens = TokenSet.create(SAFE_ACCESS, ERROR_SAFE_ACCESS, ELVIS, EXCLEXCL);
     private final Stack<Boolean> joinComplexTokens = new Stack<>();
 

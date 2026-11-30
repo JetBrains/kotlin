@@ -42,7 +42,7 @@ fun hasUnsignedLongNumericLiteralSuffix(text: String): Boolean {
 /**
  * Checks whether the [text] representation of a number literal has a float number suffix.
  */
-fun hasFloatNumericLiteralSuffix(text: String): Boolean {
+private fun hasFloatNumericLiteralSuffix(text: String): Boolean {
     return text.endsWith('f') || text.endsWith('F')
 }
 

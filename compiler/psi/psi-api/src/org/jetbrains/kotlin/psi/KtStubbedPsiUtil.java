@@ -60,7 +60,7 @@ public final class KtStubbedPsiUtil {
      */
     @Nullable
     @SuppressWarnings("unchecked")
-    public static <T extends KtElement> T getPsiOrStubParent(
+    private static <T extends KtElement> T getPsiOrStubParent(
             @NotNull PsiElement element,
             @NotNull Class<T> declarationClass,
             boolean strict
@@ -83,7 +83,7 @@ public final class KtStubbedPsiUtil {
      * typed array used to collect the matching children.
      */
     @Nullable
-    public static <T extends KtElement> T getStubOrPsiChild(
+    /*package*/ static <T extends KtElement> T getStubOrPsiChild(
             @NotNull KtElementImplStub<?> element,
             @NotNull TokenSet types,
             @NotNull ArrayFactory<T> factory

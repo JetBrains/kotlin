@@ -18,7 +18,7 @@ package org.jetbrains.kotlin.parsing;
 
 import com.intellij.psi.tree.IElementType;
 
-public interface TokenStreamPattern {
+/*package*/ interface TokenStreamPattern {
     /**
      * Called on each token
      *

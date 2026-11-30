@@ -430,7 +430,7 @@ fun KtPsiFactory.buildDestructuringDeclaration(build: BuilderByPattern<KtDestruc
 /**
  * Creates a [BuilderByPattern], runs [build] on it, and produces the element via [factory]. Backs the `KtPsiFactory.build*` entry points.
  */
-fun <TElement> buildByPattern(factory: (String, Array<out Any>) -> TElement, build: BuilderByPattern<TElement>.() -> Unit): TElement {
+internal fun <TElement> buildByPattern(factory: (String, Array<out Any>) -> TElement, build: BuilderByPattern<TElement>.() -> Unit): TElement {
     val builder = BuilderByPattern<TElement>()
     builder.build()
     return builder.create(factory)

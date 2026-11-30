@@ -21,7 +21,7 @@ import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.lexer.KtTokens
 
-object PrecedingCommentsBinder : WhitespacesAndCommentsBinder {
+internal object PrecedingCommentsBinder : WhitespacesAndCommentsBinder {
     override fun getEdgePosition(
         tokens: List<IElementType>, atStreamEdge: Boolean, getter: WhitespacesAndCommentsBinder.TokenTextGetter
     ): Int {
@@ -53,7 +53,7 @@ object PrecedingCommentsBinder : WhitespacesAndCommentsBinder {
     }
 }
 
-object PrecedingDocCommentsBinder : WhitespacesAndCommentsBinder {
+internal object PrecedingDocCommentsBinder : WhitespacesAndCommentsBinder {
     override fun getEdgePosition(
         tokens: List<IElementType>, atStreamEdge: Boolean, getter: WhitespacesAndCommentsBinder.TokenTextGetter
     ): Int {
@@ -68,7 +68,7 @@ object PrecedingDocCommentsBinder : WhitespacesAndCommentsBinder {
 }
 
 // Binds comments on the same line
-object TrailingCommentsBinder : WhitespacesAndCommentsBinder {
+internal object TrailingCommentsBinder : WhitespacesAndCommentsBinder {
     override fun getEdgePosition(
         tokens: List<IElementType>, atStreamEdge: Boolean, getter: WhitespacesAndCommentsBinder.TokenTextGetter
     ): Int {
@@ -107,12 +107,12 @@ private class AllCommentsBinder(val isTrailing: Boolean) : WhitespacesAndComment
 }
 
 @JvmField
-val PRECEDING_ALL_COMMENTS_BINDER: WhitespacesAndCommentsBinder = AllCommentsBinder(false)
+internal val PRECEDING_ALL_COMMENTS_BINDER: WhitespacesAndCommentsBinder = AllCommentsBinder(false)
 
 @JvmField
-val TRAILING_ALL_COMMENTS_BINDER: WhitespacesAndCommentsBinder = AllCommentsBinder(true)
+internal val TRAILING_ALL_COMMENTS_BINDER: WhitespacesAndCommentsBinder = AllCommentsBinder(true)
 
-object DoNotBindAnything : WhitespacesAndCommentsBinder {
+internal object DoNotBindAnything : WhitespacesAndCommentsBinder {
     override fun getEdgePosition(
         tokens: List<IElementType>, atStreamEdge: Boolean, getter: WhitespacesAndCommentsBinder.TokenTextGetter
     ): Int {
@@ -120,7 +120,7 @@ object DoNotBindAnything : WhitespacesAndCommentsBinder {
     }
 }
 
-object BindFirstShebangWithWhitespaceOnly : WhitespacesAndCommentsBinder {
+internal object BindFirstShebangWithWhitespaceOnly : WhitespacesAndCommentsBinder {
     override fun getEdgePosition(
         tokens: List<IElementType>, atStreamEdge: Boolean, getter: WhitespacesAndCommentsBinder.TokenTextGetter
     ): Int {
@@ -132,7 +132,7 @@ object BindFirstShebangWithWhitespaceOnly : WhitespacesAndCommentsBinder {
     }
 }
 
-class BindAll(val isTrailing: Boolean) : WhitespacesAndCommentsBinder {
+internal class BindAll(val isTrailing: Boolean) : WhitespacesAndCommentsBinder {
     override fun getEdgePosition(
         tokens: List<IElementType>, atStreamEdge: Boolean, getter: WhitespacesAndCommentsBinder.TokenTextGetter
     ): Int {
@@ -141,7 +141,7 @@ class BindAll(val isTrailing: Boolean) : WhitespacesAndCommentsBinder {
 }
 
 @JvmField
-val PRECEDING_ALL_BINDER: WhitespacesAndCommentsBinder = BindAll(false)
+internal val PRECEDING_ALL_BINDER: WhitespacesAndCommentsBinder = BindAll(false)
 
 @JvmField
-val TRAILING_ALL_BINDER: WhitespacesAndCommentsBinder = BindAll(true)
+internal val TRAILING_ALL_BINDER: WhitespacesAndCommentsBinder = BindAll(true)

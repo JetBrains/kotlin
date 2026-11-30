@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.parsing;
 
-public class LastBefore extends AbstractTokenStreamPattern {
+/*package*/ class LastBefore extends AbstractTokenStreamPattern {
     private final boolean dontStopRightAfterOccurrence;
     private final TokenStreamPredicate lookFor;
     private final TokenStreamPredicate stopAt;

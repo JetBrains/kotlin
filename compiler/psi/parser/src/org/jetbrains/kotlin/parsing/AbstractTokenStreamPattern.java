@@ -18,7 +18,7 @@ package org.jetbrains.kotlin.parsing;
 
 import com.intellij.psi.tree.IElementType;
 
-public abstract class AbstractTokenStreamPattern implements TokenStreamPattern {
+/*package*/ abstract class AbstractTokenStreamPattern implements TokenStreamPattern {
 
     protected int lastOccurrence = -1;
 

@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.parsing;
 
-public abstract class AbstractTokenStreamPredicate implements TokenStreamPredicate {
+/*package*/ abstract class AbstractTokenStreamPredicate implements TokenStreamPredicate {
 
     @Override
     public TokenStreamPredicate or(TokenStreamPredicate other) {

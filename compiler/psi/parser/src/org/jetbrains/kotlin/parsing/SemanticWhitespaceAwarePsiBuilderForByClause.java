@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.parsing;
 
-public class SemanticWhitespaceAwarePsiBuilderForByClause extends SemanticWhitespaceAwarePsiBuilderAdapter {
+/*package*/ class SemanticWhitespaceAwarePsiBuilderForByClause extends SemanticWhitespaceAwarePsiBuilderAdapter {
 
     private int stackSize = 0;
 

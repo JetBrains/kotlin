@@ -823,7 +823,7 @@ fun ASTNode.leaves(forward: Boolean = true): Sequence<ASTNode> {
 }
 
 /** Returns the nearest PSI element for this node, walking up to a parent node if this node has no PSI of its own. */
-fun ASTNode.closestPsiElement(): PsiElement? {
+internal fun ASTNode.closestPsiElement(): PsiElement? {
     var node = this
     while (node.psi == null) {
         node = node.treeParent

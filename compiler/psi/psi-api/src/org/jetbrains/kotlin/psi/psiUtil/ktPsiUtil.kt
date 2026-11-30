@@ -278,7 +278,7 @@ fun KtExpression.getAnnotationEntries(): List<KtAnnotationEntry> {
 }
 
 /** Collects the annotation entries of this container, reading from the stub when available and falling back to the PSI. */
-fun KtAnnotationsContainer.collectAnnotationEntriesFromStubOrPsi(): List<KtAnnotationEntry> {
+internal fun KtAnnotationsContainer.collectAnnotationEntriesFromStubOrPsi(): List<KtAnnotationEntry> {
     return when (this) {
         is StubBasedPsiElementBase<*> -> stub?.collectAnnotationEntriesFromStubElement() ?: collectAnnotationEntriesFromPsi()
         else -> collectAnnotationEntriesFromPsi()
@@ -379,7 +379,7 @@ fun KtDeclarationWithBody.isLegacyContractPresentPsiCheck(): Boolean {
  * This check returns `true` for both `declaredContract` and `sameNameOnly`: it recognizes the first call by its PSI shape and name without
  * resolving which `contract` function is called.
  */
-fun KtNamedFunction.isContractPresentPsiCheck(isAllowedOnMembers: Boolean): Boolean {
+internal fun KtNamedFunction.isContractPresentPsiCheck(isAllowedOnMembers: Boolean): Boolean {
     val contractAllowedHere =
         (isAllowedOnMembers || isTopLevel) &&
                 hasBlockBody() &&
@@ -1105,12 +1105,12 @@ fun PsiElement.isTopLevelKtOrJavaMember(): Boolean {
 }
 
 /** Returns this declaration's name, substituting the "no name provided" special name for a missing or special name. */
-fun KtNamedDeclaration.safeNameForLazyResolve(): Name {
+private fun KtNamedDeclaration.safeNameForLazyResolve(): Name {
     return nameAsName.safeNameForLazyResolve()
 }
 
 /** Returns this name, or the "no name provided" special name if it is `null` or special. */
-fun Name?.safeNameForLazyResolve(): Name = this?.takeUnless(Name::isSpecial) ?: SpecialNames.NO_NAME_PROVIDED
+private fun Name?.safeNameForLazyResolve(): Name = this?.takeUnless(Name::isSpecial) ?: SpecialNames.NO_NAME_PROVIDED
 
 /**
  * Returns this declaration's fully qualified name using the safe name for lazy resolution, or `null` if unavailable.
@@ -1196,7 +1196,7 @@ fun KtExpression.topParenthesizedParentOrMe(): KtExpression {
 }
 
 /** Returns the trailing comma immediately before [closingElement] (a closing bracket/parenthesis), or `null`. */
-fun getTrailingCommaByClosingElement(closingElement: PsiElement?): PsiElement? {
+internal fun getTrailingCommaByClosingElement(closingElement: PsiElement?): PsiElement? {
     val elementBeforeClosingElement =
         closingElement?.getPrevSiblingIgnoringWhitespaceAndComments() ?: return null
 
@@ -1204,7 +1204,7 @@ fun getTrailingCommaByClosingElement(closingElement: PsiElement?): PsiElement? {
 }
 
 /** Returns the trailing comma at the end of [elementList] (skipping a trailing comment), or `null` if there is none. */
-fun getTrailingCommaByElementsList(elementList: PsiElement?): PsiElement? {
+internal fun getTrailingCommaByElementsList(elementList: PsiElement?): PsiElement? {
     val lastChild = elementList?.lastChild?.let { if (it !is PsiComment) it else it.getPrevSiblingIgnoringWhitespaceAndComments() }
     return lastChild?.takeIf { it.node.elementType == KtTokens.COMMA }
 }

@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.parsing;
 
-public class FirstBefore extends AbstractTokenStreamPattern {
+/*package*/ class FirstBefore extends AbstractTokenStreamPattern {
     private final TokenStreamPredicate lookFor;
     private final TokenStreamPredicate stopAt;
 

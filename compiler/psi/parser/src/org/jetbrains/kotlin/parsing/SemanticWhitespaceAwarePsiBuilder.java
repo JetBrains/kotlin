@@ -20,7 +20,7 @@ import com.intellij.lang.PsiBuilder;
 import com.intellij.psi.tree.IElementType;
 import org.jetbrains.annotations.NotNull;
 
-public interface SemanticWhitespaceAwarePsiBuilder extends PsiBuilder {
+/*package*/ interface SemanticWhitespaceAwarePsiBuilder extends PsiBuilder {
     // TODO: comments go to wrong place when an empty element is created, see IElementType.isLeftBound()
 
     boolean newlineBeforeCurrentToken();

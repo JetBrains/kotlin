@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.parsing;
 
-public interface TokenStreamPredicate {
+/*package*/ interface TokenStreamPredicate {
     boolean matching(boolean topLevel);
 
     TokenStreamPredicate or(TokenStreamPredicate other);

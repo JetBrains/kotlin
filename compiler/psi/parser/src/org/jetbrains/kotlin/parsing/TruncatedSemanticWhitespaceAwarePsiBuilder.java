@@ -18,7 +18,7 @@ package org.jetbrains.kotlin.parsing;
 
 import com.intellij.psi.tree.IElementType;
 
-public class TruncatedSemanticWhitespaceAwarePsiBuilder extends SemanticWhitespaceAwarePsiBuilderAdapter {
+/*package*/ class TruncatedSemanticWhitespaceAwarePsiBuilder extends SemanticWhitespaceAwarePsiBuilderAdapter {
 
     private final int myEOFPosition;
 

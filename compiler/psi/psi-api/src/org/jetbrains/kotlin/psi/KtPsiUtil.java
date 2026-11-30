@@ -66,7 +66,7 @@ public class KtPsiUtil {
     }
 
     /** Dispatches each direct {@link KtElement} child of the given {@code element} to the {@code visitor}. */
-    public static <D> void visitChildren(@NotNull KtElement element, @NotNull KtVisitor<Void, D> visitor, D data) {
+    /*package*/ static <D> void visitChildren(@NotNull KtElement element, @NotNull KtVisitor<Void, D> visitor, D data) {
         PsiElement child = element.getFirstChild();
         while (child != null) {
             if (child instanceof KtElement) {
@@ -187,7 +187,7 @@ public class KtPsiUtil {
 
     /** Like {@link #unquoteIdentifier}, but also handles a leading {@code $} field-reference prefix. */
     @NotNull
-    public static String unquoteIdentifierOrFieldReference(@NotNull String quoted) {
+    /*package*/ static String unquoteIdentifierOrFieldReference(@NotNull String quoted) {
         if (quoted.indexOf('`') < 0) {
             return quoted;
         }
@@ -265,7 +265,7 @@ public class KtPsiUtil {
 
     /** Returns the last (rightmost) simple-name reference of the given qualified {@code importedReference}, or {@code null}. */
     @Nullable
-    public static KtSimpleNameExpression getLastReference(@NotNull KtExpression importedReference) {
+    /*package*/ static KtSimpleNameExpression getLastReference(@NotNull KtExpression importedReference) {
         KtElement selector = KtPsiUtilKt.getQualifiedElementSelector(importedReference);
         return selector instanceof KtSimpleNameExpression ? (KtSimpleNameExpression) selector : null;
     }
@@ -310,7 +310,7 @@ public class KtPsiUtil {
 
     /** Returns the script this declaration is a top-level member of, or {@code null} if it is not in a script. */
     @Nullable
-    public static KtScript getScript(@NotNull KtDeclaration namedDeclaration) {
+    private static KtScript getScript(@NotNull KtDeclaration namedDeclaration) {
         PsiElement parent = namedDeclaration.getParent();
         if (parent != null && parent.getParent() instanceof KtScript) {
             return (KtScript) parent.getParent();
@@ -530,7 +530,7 @@ public class KtPsiUtil {
      */
     @Deprecated
     @SuppressWarnings({"WeakerAccess", "DeprecatedIsStillUsed"})
-    public static final int MAX_PRIORITY = CollectionsKt.count(BinaryOperationPrecedence.getEntries()) + 3;
+    private static final int MAX_PRIORITY = CollectionsKt.count(BinaryOperationPrecedence.getEntries()) + 3;
 
     /**
      * @return priority (that opposed to precedence) of the passed <tt>expression</tt>
@@ -800,7 +800,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code expression} is a safe cast ({@code as?}). */
-    public static boolean isSafeCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
+    private static boolean isSafeCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
         return expression.getOperationReference().getReferencedNameElementType() == KtTokens.AS_SAFE;
     }
 
@@ -841,7 +841,7 @@ public class KtPsiUtil {
 
     /** Returns the previous leaf before {@code element}, skipping whitespace and comments, or {@code null}. */
     @Nullable
-    public static PsiElement prevLeafIgnoringWhitespaceAndComments(@NotNull PsiElement element) {
+    private static PsiElement prevLeafIgnoringWhitespaceAndComments(@NotNull PsiElement element) {
         PsiElement prev = PsiTreeUtil.prevLeaf(element, true);
         while (prev != null && KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(prev.getNode().getElementType())) {
             prev = PsiTreeUtil.prevLeaf(prev, true);
@@ -1321,7 +1321,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code binaryExpression} is a {@code !in} (not-in) membership check. */
-    public static boolean isNotInOperation(@NotNull KtBinaryExpression binaryExpression) {
+    private static boolean isNotInOperation(@NotNull KtBinaryExpression binaryExpression) {
         return (binaryExpression.getOperationToken() == KtTokens.NOT_IN);
     }
 
