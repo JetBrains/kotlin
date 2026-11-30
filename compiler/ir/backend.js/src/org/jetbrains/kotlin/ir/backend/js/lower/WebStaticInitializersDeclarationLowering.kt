@@ -200,8 +200,8 @@ abstract class WebStaticInitializersDeclarationLowering : FileLoweringPass {
         when (it) {
             is IrEnumEntry -> it.correspondingField?.isStatic == true
             is IrField -> it.isStatic && it.origin != IrDeclarationOrigin.FIELD_FOR_OBJECT_INSTANCE &&
-                    it.correspondingPropertySymbol?.owner?.isLateinit == false
-            is IrProperty -> it.backingField?.isStatic == true && !it.isLateinit
+                    it.correspondingPropertySymbol?.owner?.let { property -> !property.isLateinit || it.initializer != null } == true
+            is IrProperty -> it.backingField?.isStatic == true && (!it.isLateinit || it.backingField?.initializer != null)
             // A companion object is initialized together with its container, so the container needs
             // a static_init as soon as the companion has anything observable to initialize. Otherwise, we omit it to
             // not blow up the bundle size.

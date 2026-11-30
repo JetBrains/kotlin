@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.isPrimitiveType
@@ -42,12 +43,14 @@ open class LateinitLowering(
     private val uninitializedPropertyAccessExceptionThrower: UninitializedPropertyAccessExceptionThrower,
 ) : FileLoweringPass, IrElementTransformerVoid() {
     private val visitedLateinitVariables = mutableSetOf<IrVariable>()
+    private val staticLateinitVals = mutableListOf<IrProperty>()
 
     constructor(loweringContext: LoweringContext) :
             this(loweringContext, UninitializedPropertyAccessExceptionThrower(loweringContext.symbols))
 
     override fun lower(irFile: IrFile) {
         irFile.transformChildrenVoid(this)
+        moveStaticLateinitValsBeforeOtherDeclarations()
     }
 
     fun lower(irBody: IrBody) {
@@ -57,16 +60,114 @@ open class LateinitLowering(
     override fun visitProperty(declaration: IrProperty): IrStatement {
         if (declaration.isRealLateinit()) {
             val backingField = declaration.backingField!!
-            if (!backingField.type.isMarkedNullable()) {
-                transformLateinitBackingField(backingField, declaration)
-                declaration.getter?.let {
-                    transformGetter(backingField, it)
+            when (declaration.getter?.origin) {
+                IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR -> lowerLateinitVal(declaration, backingField)
+                IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR -> {}
+                else -> if (!backingField.type.isMarkedNullable()) {
+                    transformLateinitBackingField(backingField, declaration)
+                    declaration.getter?.let {
+                        transformGetter(backingField, it)
+                    }
                 }
             }
         }
 
         declaration.transformChildrenVoid()
         return declaration
+    }
+
+    private fun lowerLateinitVal(property: IrProperty, backingField: IrField) {
+        val getter = property.getter ?: return
+        val propertyType = backingField.type
+        backingField.type = loweringContext.irBuiltIns.anyNType
+        initializeWithSentinel(property, backingField)
+
+        getter.origin = IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR
+        transformLateinitValGetter(backingField, getter, propertyType)
+        val setter = property.setter ?: return
+        setter.origin = IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR
+        transformLateinitValSetter(backingField, setter)
+    }
+
+    private fun initializeWithSentinel(property: IrProperty, backingField: IrField) {
+        if (loweringContext.symbols.unassignedBackingFieldValueGetter != null) return
+        val irClass = backingField.parent as? IrClass
+        if (irClass == null || backingField.isStatic) {
+            val builder = loweringContext.createIrBuilder(backingField.symbol, backingField.startOffset, backingField.endOffset)
+            backingField.initializer = loweringContext.irFactory.createExpressionBody(builder.irLateinitValSentinel())
+            staticLateinitVals += property
+            return
+        }
+        for (constructor in irClass.constructors) {
+            val body = constructor.body as? IrBlockBody ?: continue
+            if (body.statements.any { it is IrDelegatingConstructorCall && it.symbol.owner.parent == irClass }) continue
+            val builder = loweringContext.createIrBuilder(constructor.symbol, constructor.startOffset, constructor.endOffset)
+            body.statements.add(
+                0,
+                builder.irSetField(builder.irGet(irClass.thisReceiver!!), backingField, builder.irLateinitValSentinel()),
+            )
+        }
+    }
+
+    private fun moveStaticLateinitValsBeforeOtherDeclarations() {
+        for ([container, properties] in staticLateinitVals.groupBy { it.parent as IrDeclarationContainer }) {
+            container.declarations.removeAll(properties)
+            container.declarations.addAll(0, properties)
+        }
+        staticLateinitVals.clear()
+    }
+
+    private fun transformLateinitValGetter(backingField: IrField, getter: IrSimpleFunction, propertyType: IrType) {
+        val startOffset = getter.startOffset
+        val endOffset = getter.endOffset
+        getter.body = loweringContext.irFactory.createBlockBody(startOffset, endOffset) {
+            loweringContext.createIrBuilder(getter.symbol, startOffset, endOffset).run {
+                val value = scope.createTemporaryVariable(
+                    irGetField(getter.dispatchReceiverParameter?.let { irGet(it) }, backingField),
+                    inventUniqueName = false,
+                )
+                value.parent = getter
+                statements.add(value)
+                statements.add(
+                    irIfThenElse(
+                        context.irBuiltIns.nothingType,
+                        irEqeqeq(irGet(value), irLateinitValSentinel()),
+                        throwUninitializedPropertyAccessException(backingField.name.asString()),
+                        irReturn(irImplicitCast(irGet(value), propertyType)),
+                    )
+                )
+            }
+        }
+    }
+
+    private fun transformLateinitValSetter(backingField: IrField, setter: IrSimpleFunction) {
+        val startOffset = setter.startOffset
+        val endOffset = setter.endOffset
+        val newValue = setter.parameters.single { it.kind == IrParameterKind.Regular }
+        setter.body = loweringContext.irFactory.createBlockBody(startOffset, endOffset) {
+            loweringContext.createIrBuilder(setter.symbol, startOffset, endOffset).run {
+                val receiver = setter.dispatchReceiverParameter
+                statements.add(
+                    irIfThenElse(
+                        context.irBuiltIns.unitType,
+                        irEqeqeq(irGetField(receiver?.let { irGet(it) }, backingField), irLateinitValSentinel()),
+                        irSetField(receiver?.let { irGet(it) }, backingField, irGet(newValue)),
+                        irCall(loweringContext.symbols.throwInitializedPropertyAssignmentException).apply {
+                            arguments[0] = irString(backingField.name.asString())
+                        },
+                    )
+                )
+            }
+        }
+    }
+
+    private fun IrBuilderWithScope.irLateinitValSentinel(): IrExpression {
+        val unassignedBackingFieldValueGetter = loweringContext.symbols.unassignedBackingFieldValueGetter
+        return if (unassignedBackingFieldValueGetter != null) {
+            irCall(unassignedBackingFieldValueGetter)
+        } else {
+            irGetObject(loweringContext.symbols.lateinitValSentinel)
+        }
     }
 
     override fun visitVariable(declaration: IrVariable): IrStatement {
