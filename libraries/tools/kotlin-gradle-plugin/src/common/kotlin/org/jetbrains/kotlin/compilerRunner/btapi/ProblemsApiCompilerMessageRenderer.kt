@@ -7,6 +7,9 @@ package org.jetbrains.kotlin.compilerRunner.btapi
 
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRendererWithDiagnosticId
+import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
+import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
+import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
 import java.io.File
@@ -26,6 +29,10 @@ import java.util.concurrent.ConcurrentLinkedQueue
  */
 internal class ProblemsApiCompilerMessageRenderer(
     private val suppressLogForProblemsApi: Boolean = false,
+    /**
+     * Renders messages in the format recognized by Xcode. Such messages are never suppressed, as Xcode parses them from the build log.
+     */
+    private val useXcodeMessageStyle: Boolean = false,
 ) : CompilerMessageRendererWithDiagnosticId {
     private val bufferedDiagnostics = ConcurrentLinkedQueue<CompilerDiagnostic>()
 
@@ -55,6 +62,14 @@ internal class ProblemsApiCompilerMessageRenderer(
         diagnosticId: String?,
     ): String {
         bufferedDiagnostics.add(CompilerDiagnostic(severity, message, location, diagnosticId))
+
+        if (useXcodeMessageStyle) {
+            return MessageRenderer.XCODE_STYLE.render(
+                severity.toCompilerMessageSeverity(),
+                message,
+                location?.let { CompilerMessageLocation.create(it.path, it.line, it.column, it.lineContent) },
+            )
+        }
 
         // When --warning-mode=all is active, Gradle's ConsoleProblemEmitter renders Problems API entries
         // as "Problem found:" blocks in the console. Returning an empty string here avoids duplicating
@@ -91,4 +106,11 @@ internal class ProblemsApiCompilerMessageRenderer(
         }
         if (diagnostics.isNotEmpty()) problemsReporter.reportCompilerMessages(diagnostics)
     }
+}
+
+private fun CompilerMessageRenderer.Severity.toCompilerMessageSeverity(): CompilerMessageSeverity = when (this) {
+    CompilerMessageRenderer.Severity.ERROR -> CompilerMessageSeverity.ERROR
+    CompilerMessageRenderer.Severity.WARNING -> CompilerMessageSeverity.WARNING
+    CompilerMessageRenderer.Severity.INFO -> CompilerMessageSeverity.INFO
+    CompilerMessageRenderer.Severity.DEBUG -> CompilerMessageSeverity.LOGGING
 }
