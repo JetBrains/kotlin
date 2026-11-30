@@ -7,16 +7,10 @@ package org.jetbrains.kotlin.compilerRunner.btapi
 
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRendererWithDiagnosticId
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
-
-private data class BufferedDiagnostic(
-    val severity: CompilerMessageRenderer.Severity,
-    val message: String,
-    val location: CompilerMessageRenderer.SourceLocation?,
-    val diagnosticId: String?,
-)
 
 /**
  * Collects compiler diagnostics emitted by the Build Tools API and replays them to the Gradle Problems API later.
@@ -33,7 +27,7 @@ private data class BufferedDiagnostic(
 internal class ProblemsApiCompilerMessageRenderer(
     private val suppressLogForProblemsApi: Boolean = false,
 ) : CompilerMessageRendererWithDiagnosticId {
-    private val bufferedDiagnostics = ConcurrentLinkedQueue<BufferedDiagnostic>()
+    private val bufferedDiagnostics = ConcurrentLinkedQueue<CompilerDiagnostic>()
 
     /**
      * Changes for all already received diagnostics error severity to warning.
@@ -60,7 +54,7 @@ internal class ProblemsApiCompilerMessageRenderer(
         location: CompilerMessageRenderer.SourceLocation?,
         diagnosticId: String?,
     ): String {
-        bufferedDiagnostics.add(BufferedDiagnostic(severity, message, location, diagnosticId))
+        bufferedDiagnostics.add(CompilerDiagnostic(severity, message, location, diagnosticId))
 
         // When --warning-mode=all is active, Gradle's ConsoleProblemEmitter renders Problems API entries
         // as "Problem found:" blocks in the console. Returning an empty string here avoids duplicating
@@ -84,10 +78,17 @@ internal class ProblemsApiCompilerMessageRenderer(
         }
     }
 
+    /**
+     * Drains all buffered diagnostics and reports them to [problemsReporter] as a single batch.
+     *
+     * May throw if the buffered diagnostics contain errors.
+     */
     fun replayTo(problemsReporter: CompilerDiagnosticsProblemsReporter) {
-        while (true) {
-            val diagnostic = bufferedDiagnostics.poll() ?: break
-            problemsReporter.reportCompilerMessage(diagnostic.severity, diagnostic.message, diagnostic.location, diagnostic.diagnosticId)
+        val diagnostics = buildList {
+            while (true) {
+                add(bufferedDiagnostics.poll() ?: break)
+            }
         }
+        if (diagnostics.isNotEmpty()) problemsReporter.reportCompilerMessages(diagnostics)
     }
 }
