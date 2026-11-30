@@ -6182,6 +6182,12 @@ public class FirIdeNormalAnalysisLibrarySourceModuleResolveSingleByPsiTestGenera
     public void testTypeAliasRHS() {
       run("TypeAliasRHS.kt");
     }
+
+    @Test
+    @TestMetadata("TypeAliasToPrimitiveInVarargPosition.kt")
+    public void testTypeAliasToPrimitiveInVarargPosition() {
+      run("TypeAliasToPrimitiveInVarargPosition.kt");
+    }
   }
 
   @Nested
