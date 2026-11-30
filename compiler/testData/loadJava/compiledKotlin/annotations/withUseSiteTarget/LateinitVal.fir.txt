@@ -1,0 +1,29 @@
+public final annotation class A : R|kotlin/Annotation| {
+    public final val value: R|kotlin/String|
+        public get(): R|kotlin/String|
+
+    public constructor(value: R|kotlin/String|): R|test/A|
+
+}
+
+public final annotation class B : R|kotlin/Annotation| {
+    public final val value: R|kotlin/Array<kotlin/String>|
+        public get(): R|kotlin/Array<kotlin/String>|
+
+    public constructor(value: R|kotlin/Array<kotlin/String>|): R|test/B|
+
+}
+
+public final class C : R|kotlin/Any| {
+    @PROPERTY:R|test/A|(value = String(property)) public final lateinit val propertyAndSetter: R|kotlin/String|
+        public get(): R|kotlin/String|
+
+    @PROPERTY:R|test/A|(value = String(property)) public final lateinit val propertyAndSetterParameter: R|kotlin/String|
+        public get(): R|kotlin/String|
+
+    public final lateinit val noAnnotations: R|kotlin/String|
+        public get(): R|kotlin/String|
+
+    public constructor(): R|test/C|
+
+}

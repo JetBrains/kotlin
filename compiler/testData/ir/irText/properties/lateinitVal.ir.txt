@@ -1,0 +1,280 @@
+FILE fqName:<root> fileName:/lateinitVal.kt
+  CLASS ANNOTATION_CLASS name:OnParameter modality:OPEN visibility:public superTypes:[kotlin.Annotation]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OnParameter
+    CONSTRUCTOR visibility:public returnType:<root>.OnParameter [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS ANNOTATION_CLASS name:OnParameter modality:OPEN visibility:public superTypes:[kotlin.Annotation]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Annotation
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Annotation
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Annotation
+  CLASS ANNOTATION_CLASS name:OnSetter modality:OPEN visibility:public superTypes:[kotlin.Annotation]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OnSetter
+    CONSTRUCTOR visibility:public returnType:<root>.OnSetter [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS ANNOTATION_CLASS name:OnSetter modality:OPEN visibility:public superTypes:[kotlin.Annotation]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Annotation
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Annotation
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Annotation
+  CLASS CLASS name:Base modality:OPEN visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Base
+    CONSTRUCTOR visibility:public returnType:<root>.Base [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Base modality:OPEN visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:assign visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+      BLOCK_BODY
+        CALL 'public open fun <set-value> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Base' type=kotlin.Unit origin=EQ
+          ARG <this>: GET_VAR '<this>: <root>.Base declared in <root>.Base.assign' type=<root>.Base origin=IMPLICIT_ARGUMENT
+          ARG <set-?>: CONST String type=kotlin.String value="assigned"
+        CALL 'private final fun <set-restricted> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Base' type=kotlin.Unit origin=EQ
+          ARG <this>: GET_VAR '<this>: <root>.Base declared in <root>.Base.assign' type=<root>.Base origin=IMPLICIT_ARGUMENT
+          ARG <set-?>: CONST String type=kotlin.String value="assigned"
+    PROPERTY name:annotated visibility:public modality:FINAL [lateinit,var]
+      FIELD PROPERTY_BACKING_FIELD name:annotated type:kotlin.String visibility:private
+      FUN LATEINIT_VAL_ACCESSOR name:<get-annotated> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY name:annotated visibility:public modality:FINAL [lateinit,var]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-annotated> (): kotlin.String declared in <root>.Base'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:annotated type:kotlin.String visibility:private' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Base declared in <root>.Base.<get-annotated>' type=<root>.Base origin=null
+      FUN LATEINIT_VAL_ACCESSOR name:<set-annotated> visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          annotations:
+            OnParameter
+        annotations:
+          OnSetter
+        correspondingProperty: PROPERTY name:annotated visibility:public modality:FINAL [lateinit,var]
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:annotated type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Base declared in <root>.Base.<set-annotated>' type=<root>.Base origin=null
+            value: GET_VAR '<set-?>: kotlin.String declared in <root>.Base.<set-annotated>' type=kotlin.String origin=null
+    PROPERTY name:restricted visibility:public modality:FINAL [lateinit,var]
+      FIELD PROPERTY_BACKING_FIELD name:restricted type:kotlin.String visibility:private
+      FUN LATEINIT_VAL_ACCESSOR name:<get-restricted> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY name:restricted visibility:public modality:FINAL [lateinit,var]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-restricted> (): kotlin.String declared in <root>.Base'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:restricted type:kotlin.String visibility:private' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Base declared in <root>.Base.<get-restricted>' type=<root>.Base origin=null
+      FUN LATEINIT_VAL_ACCESSOR name:<set-restricted> visibility:private modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+        correspondingProperty: PROPERTY name:restricted visibility:public modality:FINAL [lateinit,var]
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:restricted type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Base declared in <root>.Base.<set-restricted>' type=<root>.Base origin=null
+            value: GET_VAR '<set-?>: kotlin.String declared in <root>.Base.<set-restricted>' type=kotlin.String origin=null
+    PROPERTY name:value visibility:public modality:OPEN [lateinit,var]
+      FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.String visibility:private
+      FUN LATEINIT_VAL_ACCESSOR name:<get-value> visibility:public modality:OPEN returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY name:value visibility:public modality:OPEN [lateinit,var]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun <get-value> (): kotlin.String declared in <root>.Base'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.String visibility:private' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Base declared in <root>.Base.<get-value>' type=<root>.Base origin=null
+      FUN LATEINIT_VAL_ACCESSOR name:<set-value> visibility:public modality:OPEN returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+        correspondingProperty: PROPERTY name:value visibility:public modality:OPEN [lateinit,var]
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Base declared in <root>.Base.<set-value>' type=<root>.Base origin=null
+            value: GET_VAR '<set-?>: kotlin.String declared in <root>.Base.<set-value>' type=kotlin.String origin=null
+  CLASS CLASS name:Inherits modality:FINAL visibility:public superTypes:[<root>.Base]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Inherits
+    CONSTRUCTOR visibility:public returnType:<root>.Inherits [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Base'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Inherits modality:FINAL visibility:public superTypes:[<root>.Base]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:assign visibility:public modality:FINAL returnType:kotlin.Unit [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+      overridden:
+        public final fun assign (): kotlin.Unit declared in <root>.Base
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Base
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Base
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Base
+    PROPERTY FAKE_OVERRIDE name:annotated visibility:public modality:FINAL [lateinit,fake_override,var]
+      overridden:
+        public final annotated: kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<get-annotated> visibility:public modality:FINAL returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:annotated visibility:public modality:FINAL [lateinit,fake_override,var]
+        overridden:
+          public final fun <get-annotated> (): kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<set-annotated> visibility:public modality:FINAL returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          annotations:
+            OnParameter
+        annotations:
+          OnSetter
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:annotated visibility:public modality:FINAL [lateinit,fake_override,var]
+        overridden:
+          public final fun <set-annotated> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Base
+    PROPERTY FAKE_OVERRIDE name:restricted visibility:public modality:FINAL [lateinit,fake_override,var]
+      overridden:
+        public final restricted: kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<get-restricted> visibility:public modality:FINAL returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:restricted visibility:public modality:FINAL [lateinit,fake_override,var]
+        overridden:
+          public final fun <get-restricted> (): kotlin.String declared in <root>.Base
+    PROPERTY FAKE_OVERRIDE name:value visibility:public modality:OPEN [lateinit,fake_override,var]
+      overridden:
+        public open value: kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<get-value> visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:value visibility:public modality:OPEN [lateinit,fake_override,var]
+        overridden:
+          public open fun <get-value> (): kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<set-value> visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:value visibility:public modality:OPEN [lateinit,fake_override,var]
+        overridden:
+          public open fun <set-value> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Base
+  CLASS CLASS name:Overrides modality:FINAL visibility:public superTypes:[<root>.Base]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Overrides
+    PROPERTY name:value visibility:public modality:OPEN [var]
+      overridden:
+        public open value: kotlin.String declared in <root>.Base
+      FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.String visibility:private
+        EXPRESSION_BODY
+          CONST String type=kotlin.String value="var"
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:OPEN returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Overrides
+        correspondingProperty: PROPERTY name:value visibility:public modality:OPEN [var]
+        overridden:
+          public open fun <get-value> (): kotlin.String declared in <root>.Base
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun <get-value> (): kotlin.String declared in <root>.Overrides'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.String visibility:private' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Overrides declared in <root>.Overrides.<get-value>' type=<root>.Overrides origin=null
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<set-value> visibility:public modality:OPEN returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Overrides
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+        correspondingProperty: PROPERTY name:value visibility:public modality:OPEN [var]
+        overridden:
+          public open fun <set-value> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Base
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Overrides declared in <root>.Overrides.<set-value>' type=<root>.Overrides origin=null
+            value: GET_VAR '<set-?>: kotlin.String declared in <root>.Overrides.<set-value>' type=kotlin.String origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.Overrides [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Base'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Overrides modality:FINAL visibility:public superTypes:[<root>.Base]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:assign visibility:public modality:FINAL returnType:kotlin.Unit [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+      overridden:
+        public final fun assign (): kotlin.Unit declared in <root>.Base
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Base
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Base
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Base
+    PROPERTY FAKE_OVERRIDE name:annotated visibility:public modality:FINAL [lateinit,fake_override,var]
+      overridden:
+        public final annotated: kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<get-annotated> visibility:public modality:FINAL returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:annotated visibility:public modality:FINAL [lateinit,fake_override,var]
+        overridden:
+          public final fun <get-annotated> (): kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<set-annotated> visibility:public modality:FINAL returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          annotations:
+            OnParameter
+        annotations:
+          OnSetter
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:annotated visibility:public modality:FINAL [lateinit,fake_override,var]
+        overridden:
+          public final fun <set-annotated> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Base
+    PROPERTY FAKE_OVERRIDE name:restricted visibility:public modality:FINAL [lateinit,fake_override,var]
+      overridden:
+        public final restricted: kotlin.String declared in <root>.Base
+      FUN FAKE_OVERRIDE name:<get-restricted> visibility:public modality:FINAL returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Base
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:restricted visibility:public modality:FINAL [lateinit,fake_override,var]
+        overridden:
+          public final fun <get-restricted> (): kotlin.String declared in <root>.Base
+  FUN name:assignThroughBase visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:base index:0 type:<root>.Base
+    BLOCK_BODY
+      CALL 'public open fun <set-value> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Base' type=kotlin.Unit origin=EQ
+        ARG <this>: GET_VAR 'base: <root>.Base declared in <root>.assignThroughBase' type=<root>.Base origin=null
+        ARG <set-?>: CONST String type=kotlin.String value="through base"
+      CALL 'public final fun <set-topLevel> (<set-?>: kotlin.Int?): kotlin.Unit declared in <root>' type=kotlin.Unit origin=EQ
+        ARG <set-?>: CONST Null type=kotlin.Nothing? value=null
+  PROPERTY name:topLevel visibility:public modality:FINAL [lateinit,var]
+    FIELD PROPERTY_BACKING_FIELD name:topLevel type:kotlin.Int? visibility:private [static]
+    FUN LATEINIT_VAL_ACCESSOR name:<get-topLevel> visibility:public modality:FINAL returnType:kotlin.Int?
+      correspondingProperty: PROPERTY name:topLevel visibility:public modality:FINAL [lateinit,var]
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun <get-topLevel> (): kotlin.Int? declared in <root>'
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:topLevel type:kotlin.Int? visibility:private [static]' type=kotlin.Int? origin=null
+    FUN LATEINIT_VAL_ACCESSOR name:<set-topLevel> visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:Regular name:<set-?> index:0 type:kotlin.Int?
+      correspondingProperty: PROPERTY name:topLevel visibility:public modality:FINAL [lateinit,var]
+      BLOCK_BODY
+        SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:topLevel type:kotlin.Int? visibility:private [static]' type=kotlin.Unit origin=null
+          value: GET_VAR '<set-?>: kotlin.Int? declared in <root>.<set-topLevel>' type=kotlin.Int? origin=null
