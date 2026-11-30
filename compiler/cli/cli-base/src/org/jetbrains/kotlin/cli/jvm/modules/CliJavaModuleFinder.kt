@@ -120,8 +120,10 @@ class CliJavaModuleFinder(
         val module = findUnpatchedModule(moduleName) ?: return null
         val moduleRoots = roots + module.moduleRoots
         val patched = when (module) {
-            is JavaModule.Explicit ->
-                JavaModule.Explicit(module.moduleInfo, moduleRoots, module.moduleInfoFile, module.isJdkModuleFromCtSym, hasPatchedSources)
+            is JavaModule.Explicit -> JavaModule.Explicit(
+                module.moduleInfo, moduleRoots, { module.moduleInfoFile }, isSourceModule = hasPatchedSources || module.isSourceModule,
+                module.isJdkModuleFromCtSym,
+            )
             is JavaModule.Automatic -> JavaModule.Automatic(module.name, moduleRoots, hasPatchedSources)
             else -> error("Unknown module: $module (${module.javaClass})")
         }
