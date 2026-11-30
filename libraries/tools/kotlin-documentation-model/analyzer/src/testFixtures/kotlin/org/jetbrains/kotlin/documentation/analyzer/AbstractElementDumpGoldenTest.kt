@@ -198,7 +198,7 @@ abstract class AbstractOverridensGoldenTest : AbstractElementDumpGoldenTest<List
     )
 }
 
-abstract class AbstractKdmTypesGoldenTest : AbstractElementDumpGoldenTest<KdType>(
+abstract class AbstractTypesGoldenTest : AbstractElementDumpGoldenTest<KdType>(
     serializer = KdType.serializer(),
     fieldName = "type",
 ) {
