@@ -3,7 +3,7 @@
 
 class C<T> {
     inner class Inner
-    typealias TA = <!TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS!>Inner<!>
+    typealias TA = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, inner, nullableType, typeAliasDeclaration, typeParameter */

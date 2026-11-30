@@ -31,7 +31,7 @@ open class GenericTAOwner<TO> {
 
     inner class Inner
 
-    typealias WrongInnerTA = <!TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS!>Inner<!>
+    typealias WrongInnerTA = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>
     typealias WrongInnerTA2 = GenericTAOwner<<!UNRESOLVED_REFERENCE!>TO<!>>.Inner
 
     typealias InnerTA = GenericTAOwner<Int>.Inner
@@ -51,7 +51,7 @@ open class GenericTAOwner<TO> {
 
     inner class InnerGeneric<TI>
 
-    typealias WrongInnerGenericTA<T> = <!TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS!>InnerGeneric<T><!>
+    typealias WrongInnerGenericTA<T> = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>InnerGeneric<T><!>
     typealias WrongInnerGenericTA2<T> = GenericTAOwner<<!UNRESOLVED_REFERENCE!>TO<!>>.InnerGeneric<T>
     typealias InnerGenericTA<T> = GenericTAOwner<T>.InnerGeneric<Int>
 
@@ -62,11 +62,11 @@ open class GenericTAOwner<TO> {
     fun <T>test71(): GenericTAOwner<T>.InnerGeneric<TO> = GenericTAOwner<T>().InnerGenericTA2<T>()
     fun test72(): InnerGeneric<TO> = InnerGenericTA2()
 
-    typealias TAtoClassThatHasInnerInTypeArgument = <!TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS!>Generic<Inner><!>
-    typealias TAtoClassThatHasTAtoInnerInTypeArgument = <!TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS!>Generic<WrongInnerTA><!>
+    typealias TAtoClassThatHasInnerInTypeArgument = Generic<<!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>>
+    typealias TAtoClassThatHasTAtoInnerInTypeArgument = Generic<WrongInnerTA>
     typealias TAWithExplicitParameterInTypeArgument = Generic<GenericTAOwner<<!UNRESOLVED_REFERENCE!>TO<!>>.Inner>
     typealias TAWithNonCapturingParameterInTypeArgument<K> = Generic<GenericTAOwner<K>.Inner>
-    typealias TAtoInnerAndInnerInTypeArgument<L> = <!TYPEALIAS_EXPANSION_CAPTURES_OUTER_TYPE_PARAMETERS("'TO' defined in 'TAInGeneric.GenericTAOwner'")!>InnerGeneric<InnerGeneric<L>><!>
+    typealias TAtoInnerAndInnerInTypeArgument<L> = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>InnerGeneric<<!OUTER_CLASS_ARGUMENTS_REQUIRED!>InnerGeneric<L><!>><!>
 }
 
 typealias GenericTAOwnerInnerTA = GenericTAOwner<Int>.Inner
