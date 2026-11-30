@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.codegen.inline
 
-import com.intellij.util.ArrayUtil
 import org.jetbrains.kotlin.codegen.*
 import org.jetbrains.kotlin.codegen.coroutines.DEBUG_METADATA_ANNOTATION_ASM_TYPE
 import org.jetbrains.kotlin.codegen.coroutines.isCoroutineSuperClass
@@ -292,7 +291,7 @@ class AnonymousObjectTransformer(
                 return@action
             }
             AsmUtil.writeAnnotationData(
-                av, JvmProtoBufUtil.writeData(newProto, newStringTable), ArrayUtil.toStringArray(newStringTable.strings),
+                av, JvmProtoBufUtil.writeData(newProto, newStringTable), newStringTable.strings.toTypedArray(),
             )
         }
     }
@@ -412,7 +411,7 @@ class AnonymousObjectTransformer(
         //TODO for inline method make public class
         transformationInfo.newConstructorDescriptor = constructorDescriptor
         val constructorVisitor = classBuilder.newMethod(
-            null, constructor!!.access, "<init>", constructorDescriptor, null, ArrayUtil.EMPTY_STRING_ARRAY
+            null, constructor!!.access, "<init>", constructorDescriptor, null, emptyArray<String>()
         )
 
         val newBodyStartLabel = Label()
@@ -440,7 +439,7 @@ class AnonymousObjectTransformer(
             }
         }
 
-        val intermediateMethodNode = MethodNode(constructor!!.access, "<init>", constructorDescriptor, null, ArrayUtil.EMPTY_STRING_ARRAY)
+        val intermediateMethodNode = MethodNode(constructor!!.access, "<init>", constructorDescriptor, null, emptyArray<String>())
         inlineMethodAndUpdateGlobalResult(parentRemapper, intermediateMethodNode, constructor!!, constructorInlineBuilder, true)
         removeFinallyMarkers(intermediateMethodNode)
 
@@ -479,12 +478,12 @@ class AnonymousObjectTransformer(
         return DeferredMethodVisitor(
             MethodNode(
                 original.access, original.name, original.desc, original.signature,
-                ArrayUtil.toStringArray(original.exceptions)
+                original.exceptions.toTypedArray()
             )
         ) {
             builder.newMethod(
                 null, original.access, original.name, original.desc, original.signature,
-                ArrayUtil.toStringArray(original.exceptions)
+                original.exceptions.toTypedArray()
             )
         }
     }

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.codegen.inline.coroutines
 
-import com.intellij.util.ArrayUtil
 import org.jetbrains.kotlin.codegen.ClassBuilder
 import org.jetbrains.kotlin.codegen.asSequence
 import org.jetbrains.kotlin.codegen.coroutines.*
@@ -78,7 +77,7 @@ class CoroutineTransformer(
         return DeferredMethodVisitor(
             MethodNode(
                 node.access, name, node.desc, node.signature,
-                ArrayUtil.toStringArray(node.exceptions)
+                node.exceptions.toTypedArray()
             )
         ) {
             val sourceCompilerForInline = inliningContext.root.sourceCompilerForInline
@@ -109,7 +108,7 @@ class CoroutineTransformer(
         return DeferredMethodVisitor(
             MethodNode(
                 node.access, name, node.desc, node.signature,
-                ArrayUtil.toStringArray(node.exceptions)
+                node.exceptions.toTypedArray()
             )
         ) {
             val sourceCompilerForInline = inliningContext.root.sourceCompilerForInline
@@ -135,7 +134,7 @@ class CoroutineTransformer(
     }
 
     private fun createNewMethodFrom(node: MethodNode, name: String): MethodVisitor {
-        return classBuilder.newMethod(null, node.access, name, node.desc, node.signature, ArrayUtil.toStringArray(node.exceptions))
+        return classBuilder.newMethod(null, node.access, name, node.desc, node.signature, node.exceptions.toTypedArray())
     }
 
     fun replaceFakesWithReals(node: MethodNode) {
