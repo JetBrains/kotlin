@@ -448,8 +448,9 @@ private fun checkCopyIsNotNestedDanglingFile(copyModule: KaDanglingFileModule, c
     if (originalModule is KaDanglingFileModule) {
         errorWithAttachment(
             "Nested dangling files are not supported (see KT-86321): the original file of this dangling file copy is itself" +
-                    " a dangling file. Create the copy from a non-dangling file, or create a new dangling file with an explicit" +
-                    " context module ('KtFile.contextModule') instead of a copy."
+                    " a dangling file. To analyze copies of a dangling file, mark the dangling file with 'TRANSPARENT_COPY_ORIGIN_KEY':" +
+                    " its copies are then analyzed as independent dangling files in the same context as the dangling file." +
+                    " Otherwise, create the copy from a non-dangling file."
         ) {
             withKaModuleEntry("copyModule", copyModule)
             withKaModuleEntry("contextModule", contextModule)
