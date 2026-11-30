@@ -348,6 +348,7 @@ data class BuildOptions(
             arguments.add("-Pkotlin.js.runViaBuildToolsApi=$runViaBuildToolsApi")
             arguments.add("-Pkotlin.wasm.runViaBuildToolsApi=$runViaBuildToolsApi")
             arguments.add("-Pkotlin.metadata.runViaBuildToolsApi=$runViaBuildToolsApi")
+            arguments.add("-Pkotlin.native.runViaBuildToolsApi=$runViaBuildToolsApi")
         }
 
         if (showDiagnosticsStacktrace != null) {

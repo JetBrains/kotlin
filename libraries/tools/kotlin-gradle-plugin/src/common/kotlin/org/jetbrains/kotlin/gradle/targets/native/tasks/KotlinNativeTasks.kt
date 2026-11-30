@@ -28,25 +28,36 @@ import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
 import org.jetbrains.kotlin.commonizer.KonanDistribution
 import org.jetbrains.kotlin.commonizer.platformLibsDir
 import org.jetbrains.kotlin.compilerRunner.ArgumentUtils
+import org.jetbrains.kotlin.compilerRunner.CompilerExecutionSettings
+import org.jetbrains.kotlin.compilerRunner.GradleCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerArgumentsLogLevel
+import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.compilerRunner.addBuildMetricsForTaskAction
+import org.jetbrains.kotlin.compilerRunner.btapi.GradleBuildToolsApiCompilerRunner
+import org.jetbrains.kotlin.compilerRunner.btapi.UsesBuildSessionService
 import org.jetbrains.kotlin.gradle.dsl.*
+import org.jetbrains.kotlin.gradle.incremental.IncrementalModuleInfoProvider
 import org.jetbrains.kotlin.gradle.internal.UsesClassLoadersCachingBuildService
 import org.jetbrains.kotlin.gradle.internal.isInIdeaSync
 import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
 import org.jetbrains.kotlin.gradle.internal.tasks.ProducesKlib
+import org.jetbrains.kotlin.gradle.logging.GradleErrorMessageCollector
+import org.jetbrains.kotlin.gradle.logging.GradlePrintingMessageCollector
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilationInfo
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.create
+import org.jetbrains.kotlin.gradle.plugin.UsesBuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.filterAndReportUnsupportedKotlinArchiveLibraries
+import org.jetbrains.kotlin.gradle.plugin.internal.UsesBuildIdProviderService
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.useXcodeMessageStyle
 import org.jetbrains.kotlin.gradle.plugin.statistics.CompilerArgumentMetrics
 import org.jetbrains.kotlin.gradle.plugin.statistics.UsesBuildFusService
 import org.jetbrains.kotlin.gradle.plugin.tcs
 import org.jetbrains.kotlin.gradle.report.GradleBuildMetricsReporter
+import org.jetbrains.kotlin.gradle.report.ReportingSettings
 import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
 import org.jetbrains.kotlin.gradle.targets.native.UsesKonanPropertiesBuildService
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CInteropWorkAction
@@ -266,6 +277,9 @@ internal constructor(
     UsesKotlinNativeToolParallelismProbe,
     UsesClassLoadersCachingBuildService,
     UsesKonanPropertiesBuildService,
+    UsesBuildFinishedListenerService,
+    UsesBuildIdProviderService,
+    UsesBuildSessionService,
     UsesKotlinToolingDiagnostics {
 
     @get:Input
@@ -359,6 +373,16 @@ internal constructor(
             buildFusService,
             simpleKotlinNativeVersion
         )
+
+    @get:Inject
+    internal abstract val workerExecutor: WorkerExecutor
+
+    private val gradleCompileTaskProvider: GradleCompileTaskProvider = objectFactory.newInstance(
+        this,
+        project,
+        // K/N klib compilation is never incremental, so the incremental module info is not needed
+        objectFactory.property<IncrementalModuleInfoProvider>(),
+    )
 
     // endregion.
 
@@ -486,7 +510,11 @@ internal constructor(
         ) {
             val arguments = createCompilerArguments()
             outputFile.get().parentFile.mkdirs()
-            compileViaNativeToolRunner(arguments, buildMetrics)
+            if (runViaBuildToolsApi.get()) {
+                compileViaBuildToolsApi(arguments, buildMetrics)
+            } else {
+                compileViaNativeToolRunner(arguments, buildMetrics)
+            }
         }
     }
 
@@ -513,6 +541,57 @@ internal constructor(
             taskPath = path,
             parallelismProbe = kotlinNativeToolParallelismProbe,
         )
+    }
+
+    private fun compileViaBuildToolsApi(
+        arguments: K2NativeCompilerArguments,
+        buildMetrics: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>,
+    ) {
+        buildMetrics.measure(OUT_OF_WORKER_TASK_ACTION) {
+            submitBuildToolsApiCompilation(arguments, buildMetrics)
+        }
+    }
+
+    private fun submitBuildToolsApiCompilation(
+        arguments: K2NativeCompilerArguments,
+        buildMetrics: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>,
+    ) {
+        validateCompilerClasspath()
+        // The compiler is not loaded from the K/N distribution, so it's not able to locate the distribution on its own
+        arguments.kotlinHome = actualNativeHomeDirectory.get().absolutePath
+
+        val messageCollector = GradleErrorMessageCollector(logger, GradlePrintingMessageCollector(logger, arguments.allWarningsAsErrors))
+        val environment = GradleCompilerEnvironment(
+            defaultCompilerClasspath,
+            messageCollector,
+            OutputItemsCollectorImpl(),
+            outputFiles = listOf(outputFile.get()),
+            reportingSettings = buildMetricsService.orNull?.parameters?.reportingSettings?.orNull ?: ReportingSettings(),
+            icEventReport = false,
+            compilerArgumentsLogLevel = kotlinCompilerArgumentsLogLevel.get(),
+            toolingDiagnosticsCollector = toolingDiagnosticsCollector,
+            toolingDiagnosticsContext = toolingDiagnosticsContext,
+        )
+        GradleBuildToolsApiCompilerRunner(
+            gradleCompileTaskProvider,
+            jdkToolsJar = null,
+            CompilerExecutionSettings(
+                daemonJvmArgs = null,
+                // Kotlin daemon is not yet supported for K/N, so `kotlin.compiler.execution.strategy` is not considered here
+                strategy = KotlinCompilerExecutionStrategy.IN_PROCESS,
+                useDaemonFallbackStrategy = false,
+                generateCompilerRefIndex = generateCompilerRefIndex.get(),
+            ),
+            buildMetrics,
+            workerExecutor,
+            classLoadersCachingService,
+            buildFinishedListenerService,
+            buildIdService,
+            buildSessionService,
+            buildFusService.map { it.getFusMetricsConsumer() },
+            useXcodeMessageStyle,
+            kotlinNativeToolParallelismProbe,
+        ).runNativeCompilerAsync(arguments, environment)
     }
 
     private fun resolveLanguageVersion() =

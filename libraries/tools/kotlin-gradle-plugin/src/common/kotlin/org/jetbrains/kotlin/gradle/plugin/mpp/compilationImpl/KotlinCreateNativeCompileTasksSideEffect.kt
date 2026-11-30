@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.SubpluginEnvironment
 import org.jetbrains.kotlin.gradle.plugin.addToAssemble
+import org.jetbrains.kotlin.gradle.plugin.internal.BuildIdService
 import org.jetbrains.kotlin.gradle.plugin.launchInStage
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinMetadataCompilation
@@ -35,6 +36,7 @@ internal val KotlinCreateNativeCompileTasksSideEffect = KotlinCompilationSideEff
     val extension = project.topLevelExtension
     val compilationInfo = KotlinCompilationInfo(compilation)
     val crossCompilationSharedData = compilation.crossCompilationSharedData
+    val buildIdService = BuildIdService.registerIfAbsent(project)
 
     val kotlinNativeCompile = project.registerTask<KotlinNativeCompile>(
         compilation.compileKotlinTaskName,
@@ -58,8 +60,11 @@ internal val KotlinCreateNativeCompileTasksSideEffect = KotlinCompilationSideEff
 
         task.crossCompilationMetadata.setFrom(crossCompilationSharedData.files)
         task.destinationDirectory.set(project.klibOutputDirectory(compilationInfo).dir("klib"))
-        task.runViaBuildToolsApi.value(false).disallowChanges() // K/N is not yet supported
-        task.generateCompilerRefIndex.value(false).disallowChanges() // CRI requires BTA, which is not supported for K/N
+        task.runViaBuildToolsApi
+            .convention(project.kotlinPropertiesProvider.runKotlinNativeCompilerViaBuildToolsApi)
+            .finalizeValueOnRead()
+        task.buildIdService.value(buildIdService).disallowChanges()
+        task.generateCompilerRefIndex.value(false).disallowChanges() // CRI is not supported for K/N
 
         task.explicitApiMode.value(
             project.providers.provider {
