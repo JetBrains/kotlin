@@ -58,6 +58,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             },
             {
@@ -73,6 +74,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
@@ -119,6 +121,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],

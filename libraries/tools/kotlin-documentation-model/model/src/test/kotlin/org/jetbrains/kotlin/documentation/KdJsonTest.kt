@@ -73,6 +73,7 @@ class KdJsonTest {
                     isCrossinline = false,
                     isVararg = false,
                     defaultValueExpression = KdDefaultValueExpression.Defined(KdExpression("8192", emptyList())),
+                    since = null,
                     annotations = emptyList(),
                 ),
             ),
