@@ -106,8 +106,6 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
 
     ::WasmCoroutinesSymbolsResolver,
 
-    ::WasmSafeCallChainFoldingLowering,
-
     ::createConstEvaluationPhase,
     ::createSpecializeSharedVariableBoxesPhase,
     ::RemoveInlineDeclarationsWithReifiedTypeParametersLowering,
@@ -217,6 +215,8 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
 
     ::GenericReturnTypeLowering,
     ::UnitToVoidLowering,
+
+    ::WasmSafeCallChainFoldingLowering,
 
     // Replace builtins before autoboxing
     ::BuiltInsLowering,
