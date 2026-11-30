@@ -33,11 +33,12 @@ fun makeJsIncrementally(
     cachesDir: File,
     sourceRoots: Iterable<File>,
     args: K2JSCompilerArguments,
-    buildHistoryFile: File,
+    buildHistoryFile: File?,
     messageCollector: MessageCollector = MessageCollector.NONE,
     reporter: ICReporter = DoNothingICReporter,
     modulesApiHistory: ModulesApiHistory = EmptyModulesApiHistory,
     providedChangedFiles: ChangedFiles? = null,
+    classpathChanges: ClasspathChanges = ClasspathChanges.NotAvailableForJSCompiler,
 ) {
     val allKotlinFiles = sourceRoots.asSequence().flatMap { it.walk() }
         .filter { it.isFile && it.extension.equals("kt", ignoreCase = true) }.toList()
@@ -48,6 +49,7 @@ fun makeJsIncrementally(
             cachesDir, buildReporter,
             buildHistoryFile = buildHistoryFile,
             modulesApiHistory = modulesApiHistory,
+            classpathChanges = classpathChanges,
         )
         compiler.compile(allKotlinFiles, args, messageCollector, providedChangedFiles ?: ChangedFiles.DeterminableFiles.ToBeComputed)
     }
@@ -71,6 +73,7 @@ class IncrementalJsCompilerRunner(
     icFeatures: IncrementalCompilationFeatures = IncrementalCompilationFeatures.DEFAULT_CONFIGURATION,
     pluginsLoader: PluginsLoader? = null,
     lookupTrackerDelegate: LookupTracker = LookupTracker.DO_NOTHING,
+    classpathChanges: ClasspathChanges = ClasspathChanges.NotAvailableForJSCompiler,
 ) : IncrementalKlibCompilerRunner<CommonJsAndWasmCompilerArguments>(
     workingDir,
     "caches-js",
@@ -80,6 +83,7 @@ class IncrementalJsCompilerRunner(
     icFeatures,
     pluginsLoader,
     lookupTrackerDelegate,
+    classpathChanges,
 ) {
     override fun createCacheManager(
         icContext: IncrementalCompilationContext, args: CommonJsAndWasmCompilerArguments
