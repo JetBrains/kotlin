@@ -154,10 +154,7 @@ abstract class AbstractNativeIncrementalCompilationTest : AbstractNativeSimpleTe
                     compileToLibrary(
                         module.sourceDir,
                         outputDir(moduleName),
-                        freeCompilerArgs = TestCompilerArgs(
-                            // otherwise, it might shadow some problems with inline functions.
-                            listOf("-XXLanguage:-IrIntraModuleInlinerBeforeKlibSerialization") + moduleStep.cliArguments
-                        ),
+                        freeCompilerArgs = TestCompilerArgs(moduleStep.cliArguments),
                         dependencies = moduleStep.dependencies.toCompilationDependencies(),
                     )
                 }
