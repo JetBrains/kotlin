@@ -15,7 +15,8 @@ import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 /**
- * Kotlin/Native targets don't compile through the Build Tools API, so they ignore `kotlin.compilerVersion`.
+ * Only the klib compilation of Kotlin/Native targets runs through the Build Tools API. Linking, cinterop, and the choice of the
+ * Kotlin/Native distribution ignore `kotlin.compilerVersion`.
  * Reports projects where that would leave targets compiled with different Kotlin compiler versions.
  */
 internal object KotlinCompilerVersionTargetsChecker : KotlinGradleProjectChecker {
