@@ -110,8 +110,6 @@ abstract class IrModuleDeserializer(
 
     abstract val klib: KotlinLibrary
 
-    open fun postProcess() {}
-
     /**
      * Schedule deserialization of the top-level declaration with the given signature in the given file.
      */
@@ -252,10 +250,6 @@ class IrModuleDeserializerWithBuiltIns(
 
     override val fileDeserializers: Map<IrFile, IrFileDeserializer>
         get() = delegate.fileDeserializers
-
-    override fun postProcess() {
-        delegate.postProcess()
-    }
 
     internal fun finish(irBuiltIns: IrBuiltIns) {
         if (syntheticFunctionClassGenerator.typeSystem != null) return
