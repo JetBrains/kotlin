@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.fir.symbols.pointers
 
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSyntheticJavaPropertySymbol
@@ -29,6 +30,7 @@ internal class KaFirJavaSyntheticPropertyAccessorFunctionSymbolPointer(
     ownerPointer: KaSymbolPointer<KaDeclarationContainerSymbol>,
     private val propertyName: Name,
     private val isGetter: Boolean,
+    private val isFakeOverride: Boolean,
     originalSymbol: KaNamedFunctionSymbol?,
 ) : KaFirMemberSymbolPointer<KaNamedFunctionSymbol>(ownerPointer, originalSymbol = originalSymbol) {
     context(analysisSession: KaFirSession)
@@ -46,8 +48,8 @@ internal class KaFirJavaSyntheticPropertyAccessorFunctionSymbolPointer(
 
         val symbol = analysisSession.firSymbolBuilder.functionBuilder.buildNamedFunctionSymbol(functionSymbol)
 
-        // The property in the scope of the owner can take the accessor from a superclass, which has another owner
-        return symbol.takeIf { it.isMemberOf(owner) }
+        // The property in the scope of the owner can take the accessor of a superclass, which has another owner, or its fake override
+        return symbol.takeIf { it.isMemberOf(owner) && it.firSymbol.isDeclarationSiteFakeOverride == isFakeOverride }
     }
 
     override fun pointsToTheSameSymbolAs(other: KaSymbolPointer<KaSymbol>): Boolean {
@@ -55,6 +57,7 @@ internal class KaFirJavaSyntheticPropertyAccessorFunctionSymbolPointer(
                 other is KaFirJavaSyntheticPropertyAccessorFunctionSymbolPointer &&
                 other.propertyName == propertyName &&
                 other.isGetter == isGetter &&
+                other.isFakeOverride == isFakeOverride &&
                 hasTheSameOwner(other)
     }
 }
