@@ -165,7 +165,6 @@ abstract class AbstractComposeLowering(
     fun IrType.unboxType(): IrType? {
         val klass = classOrNull?.owner ?: return null
         val representation = klass.inlineClassRepresentation ?: return null
-        require(isInlineClassType())
 
         // TODO: Apply type substitutions
         val underlyingType = representation.underlyingType.unboxInlineClass()
