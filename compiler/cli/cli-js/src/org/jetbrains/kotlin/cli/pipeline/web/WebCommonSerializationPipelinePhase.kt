@@ -54,15 +54,6 @@ object WebCommonSerializationPipelinePhase : PipelinePhase<WebFir2IrPipelineArti
             val firResult = AllModulesFrontendOutput(listOf(output))
 
             firResult.outputs.forEach { (session, scopeSession, fir) ->
-                val serializerExtension = FirKLibSerializerExtension(
-                    session = session,
-                    scopeSession = scopeSession,
-                    firProvider = session.firProvider,
-                    metadataVersion = metadataVersion,
-                    exportKDoc = exportKDoc,
-                    additionalMetadataProvider = null,
-                )
-
                 fir.forEach { firFile ->
                     val sourceFile = firFile.sourceFile?.path?.let { File(it) }
                     if (sourceFile == null) {
@@ -77,7 +68,14 @@ object WebCommonSerializationPipelinePhase : PipelinePhase<WebFir2IrPipelineArti
                         session,
                         scopeSession,
                         actualizedExpectDeclarations = null,
-                        serializerExtension,
+                        FirKLibSerializerExtension(
+                            session = session,
+                            scopeSession = scopeSession,
+                            firProvider = session.firProvider,
+                            metadataVersion = metadataVersion,
+                            exportKDoc = exportKDoc,
+                            additionalMetadataProvider = null,
+                        ),
                         languageVersionSettings,
                     )
 
