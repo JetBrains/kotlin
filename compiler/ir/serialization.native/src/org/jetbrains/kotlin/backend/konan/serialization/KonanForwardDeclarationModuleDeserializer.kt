@@ -62,9 +62,6 @@ internal class KonanForwardDeclarationModuleDeserializer(
         }?.symbol
     }
 
-    override fun contains(idSig: IdSignature): Boolean =
-        idSig is IdSignature.CommonSignature && idSig.packageFqName() in contributedPackageNames
-
     override val contributedPackageNames: Set<FqName> = NativeForwardDeclarationKind.packageFqNameToKind.keys
 
     private fun buildForwardDeclarationClassStub(signature: IdSignature.CommonSignature): IrClass? {
