@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.documentation.analyzer
 
 import org.jetbrains.kotlin.documentation.KdBundle
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.builders.LanguageVersionSettingsBuilder
@@ -116,5 +117,5 @@ internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
             dependsOn = module.dependsOn,
         )
     }
-    return generateDocumentationBundle(moduleName = file.nameWithoutExtension, sourceSets = sourceSets)
+    return generateDocumentationBundle(moduleName = file.nameWithoutExtension, sourceSets = sourceSets, filters = KdFilters(visibilities = KdVisibility.entries.toSet()))
 }
