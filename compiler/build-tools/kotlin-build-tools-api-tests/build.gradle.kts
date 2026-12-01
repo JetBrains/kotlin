@@ -314,7 +314,7 @@ testing {
                 implementation(project(":kotlin-tooling-core"))
                 implementation(project(":compiler:build-tools:kotlin-build-tools-api"))
                 implementation(project(":compiler:arguments"))
-                if (isRegular) {
+                if (isRegular && this@configureSuite.name != "testJps") {
                     if (this@configureSuite.name == "testNative") {
                         addSpecificBuildToolsImpl(extraCompilerClasspath = nativeCompilerClasspath)
                     } else {
