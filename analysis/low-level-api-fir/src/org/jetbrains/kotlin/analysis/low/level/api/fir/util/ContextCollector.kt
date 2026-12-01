@@ -70,6 +70,18 @@ import org.jetbrains.kotlin.util.PrivateForInline
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 
+/**
+ * Computes the resolution context at a position in resolved code: the [FirTowerDataContext] with its scopes and implicit receivers,
+ * the smart casts available there, and the smart cast stability of the expression at the position.
+ *
+ * Body resolution doesn't keep this context in FIR, so [ContextCollector] walks the resolved FIR of the declaration containing the
+ * position and rebuilds the context as the body resolve transformers do. It takes the smart casts from the control flow graph built by
+ * body resolution, and computes their stability by replaying the calls that body resolution makes to
+ * [FirLocalVariableAssignmentAnalyzer]. The result should match what the compiler sees at the position.
+ *
+ * Use [process] with a target element to get the most precise context available for it, or the overload with a filter to collect the
+ * contexts of several elements in one pass.
+ */
 @KaImplementationDetail
 object ContextCollector {
     @KaImplementationDetail
