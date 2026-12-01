@@ -373,6 +373,69 @@ class DifferenceCalculatorForPackageFacade(
     }
 }
 
+/**
+ * Compares the non-private members of several package parts, each with its own name resolver and type table.
+ *
+ * Like [DifferenceCalculatorForPackageFacade], members of one kind are matched by name. So a member that moves to another part is
+ * not reported, and a name declared in several parts is reported if any of its declarations changed.
+ */
+class DifferenceCalculatorForPackageFacades(
+    private val oldData: List<PackagePartProtoData>,
+    private val newData: List<PackagePartProtoData>,
+) : DifferenceCalculator() {
+
+    private val compareObjectCache = HashMap<Pair<ProtoData, ProtoData>, ProtoCompareGenerated>()
+
+    private val memberDiffer = MemberDiffer { old, new ->
+        getCompareObject(old.origin, new.origin).checkEquals(old.proto, new.proto)
+    }
+
+    override fun difference(): Difference {
+        val changedMemberNames = mutableSetOf<String>()
+
+        for (membersResolver in membersResolvers) {
+            val oldMembers = oldData.nonPrivateMembers(membersResolver)
+            val newMembers = newData.nonPrivateMembers(membersResolver)
+
+            if (oldMembers.isEmpty()) {
+                newMembers.mapTo(changedMemberNames) { it.name }
+                continue
+            }
+
+            if (newMembers.isEmpty()) {
+                oldMembers.mapTo(changedMemberNames) { it.name }
+                continue
+            }
+
+            changedMemberNames.addAll(memberDiffer.findChangedNames(oldMembers, newMembers))
+        }
+
+        return Difference(changedMembersNames = changedMemberNames)
+    }
+
+    private fun getCompareObject(old: ProtoData, new: ProtoData): ProtoCompareGenerated =
+        compareObjectCache.getOrPut(old to new) {
+            ProtoCompareGenerated(
+                oldNameResolver = old.nameResolver,
+                newNameResolver = new.nameResolver,
+                oldTypeTable = old.typeTableOrNull,
+                newTypeTable = new.typeTableOrNull
+            )
+        }
+
+    companion object {
+        private val membersResolvers: List<(ProtoBuf.Package) -> List<MessageLite>> = listOf(
+            ProtoBuf.Package::getFunctionList,
+            ProtoBuf.Package::getPropertyList,
+            ProtoBuf.Package::getTypeAliasList
+        )
+
+        private fun List<PackagePartProtoData>.nonPrivateMembers(
+            membersResolver: (ProtoBuf.Package) -> List<MessageLite>,
+        ): List<Member> = flatMap { part -> membersResolver(part.proto).nonPrivateMembers(part) }
+    }
+}
+
 private class Member(val proto: MessageLite, val origin: ProtoData) {
     val name: String = proto.name(origin.nameResolver)
 }
@@ -448,6 +511,12 @@ private val ProtoData.nameResolver: NameResolver
     get() = when (this) {
         is ClassProtoData -> nameResolver
         is PackagePartProtoData -> nameResolver
+    }
+
+private val ProtoData.typeTableOrNull: ProtoBuf.TypeTable?
+    get() = when (this) {
+        is ClassProtoData -> proto.typeTableOrNull
+        is PackagePartProtoData -> proto.typeTableOrNull
     }
 
 internal fun ClassProtoData.getCompanionObjectName(): String? {
