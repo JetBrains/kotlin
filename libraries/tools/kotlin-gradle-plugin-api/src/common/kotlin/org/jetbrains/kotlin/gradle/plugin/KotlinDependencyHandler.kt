@@ -550,7 +550,7 @@ interface KotlinDependencyHandler : HasProject {
      * that are not yet known when the declaration is made:
      * ```
      * kotlin.sourceSets["jsMain"].dependencies {
-     *     npmDev("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
+     *     npmDevDirectory("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
      * }
      * ```
      *
@@ -666,7 +666,7 @@ interface KotlinDependencyHandler : HasProject {
      * that are not yet known when the declaration is made:
      * ```
      * kotlin.sourceSets["jsMain"].dependencies {
-     *     npmOptional("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
+     *     npmOptionalDirectory("is-odd-even", project.layout.buildDirectory.dir("npm/is-odd-even"))
      * }
      * ```
      *
