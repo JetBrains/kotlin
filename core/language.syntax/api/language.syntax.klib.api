@@ -6,6 +6,19 @@
 // - Show declarations: true
 
 // Library unique name: <org.jetbrains.kotlin:language.syntax>
+final value class org.jetbrains.kotlin.syntax/SyntaxIdSet : kotlin.collections/Iterable<kotlin/Int> { // org.jetbrains.kotlin.syntax/SyntaxIdSet|null[0]
+    final fun contains(kotlin/Int): kotlin/Boolean // org.jetbrains.kotlin.syntax/SyntaxIdSet.contains|contains(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // org.jetbrains.kotlin.syntax/SyntaxIdSet.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // org.jetbrains.kotlin.syntax/SyntaxIdSet.hashCode|hashCode(){}[0]
+    final fun iterator(): kotlin.collections/Iterator<kotlin/Int> // org.jetbrains.kotlin.syntax/SyntaxIdSet.iterator|iterator(){}[0]
+    final fun plus(kotlin/Int): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/SyntaxIdSet.plus|plus(kotlin.Int){}[0]
+    final fun toString(): kotlin/String // org.jetbrains.kotlin.syntax/SyntaxIdSet.toString|toString(){}[0]
+
+    final object Companion { // org.jetbrains.kotlin.syntax/SyntaxIdSet.Companion|null[0]
+        final fun of(kotlin/IntArray...): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/SyntaxIdSet.Companion.of|of(kotlin.IntArray...){}[0]
+    }
+}
+
 final object org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds { // org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds|null[0]
     final const val BAD_CHARACTER // org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds.BAD_CHARACTER|{}BAD_CHARACTER[0]
         final fun <get-BAD_CHARACTER>(): kotlin/Int // org.jetbrains.kotlin.syntax/BasicSyntaxElementTypeIds.BAD_CHARACTER.<get-BAD_CHARACTER>|<get-BAD_CHARACTER>(){}[0]
@@ -49,6 +62,19 @@ final object org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds { // org.jetbrains.k
         final fun <get-TAG_NAME>(): kotlin/Int // org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds.TAG_NAME.<get-TAG_NAME>|<get-TAG_NAME>(){}[0]
     final const val TEXT // org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds.TEXT|{}TEXT[0]
         final fun <get-TEXT>(): kotlin/Int // org.jetbrains.kotlin.syntax/KDocSyntaxTokenIds.TEXT.<get-TEXT>|<get-TEXT>(){}[0]
+}
+
+final object org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets { // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets|null[0]
+    final val MODALITY_MODIFIERS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.MODALITY_MODIFIERS|{}MODALITY_MODIFIERS[0]
+        final fun <get-MODALITY_MODIFIERS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.MODALITY_MODIFIERS.<get-MODALITY_MODIFIERS>|<get-MODALITY_MODIFIERS>(){}[0]
+    final val UNWRAPPABLE_TOKEN_TYPES // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.UNWRAPPABLE_TOKEN_TYPES|{}UNWRAPPABLE_TOKEN_TYPES[0]
+        final fun <get-UNWRAPPABLE_TOKEN_TYPES>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.UNWRAPPABLE_TOKEN_TYPES.<get-UNWRAPPABLE_TOKEN_TYPES>|<get-UNWRAPPABLE_TOKEN_TYPES>(){}[0]
+    final val VAL_VAR // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VAL_VAR|{}VAL_VAR[0]
+        final fun <get-VAL_VAR>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VAL_VAR.<get-VAL_VAR>|<get-VAL_VAR>(){}[0]
+    final val VISIBILITY_MODIFIERS // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VISIBILITY_MODIFIERS|{}VISIBILITY_MODIFIERS[0]
+        final fun <get-VISIBILITY_MODIFIERS>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.VISIBILITY_MODIFIERS.<get-VISIBILITY_MODIFIERS>|<get-VISIBILITY_MODIFIERS>(){}[0]
+    final val WHITE_SPACE_OR_COMMENT_BIT_SET // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.WHITE_SPACE_OR_COMMENT_BIT_SET|{}WHITE_SPACE_OR_COMMENT_BIT_SET[0]
+        final fun <get-WHITE_SPACE_OR_COMMENT_BIT_SET>(): org.jetbrains.kotlin.syntax/SyntaxIdSet // org.jetbrains.kotlin.syntax/KotlinSyntaxIdSets.WHITE_SPACE_OR_COMMENT_BIT_SET.<get-WHITE_SPACE_OR_COMMENT_BIT_SET>|<get-WHITE_SPACE_OR_COMMENT_BIT_SET>(){}[0]
 }
 
 final object org.jetbrains.kotlin.syntax/KotlinSyntaxNodeTypeIds { // org.jetbrains.kotlin.syntax/KotlinSyntaxNodeTypeIds|null[0]
