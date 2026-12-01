@@ -70,6 +70,9 @@ import java.rmi.registry.Registry
 import java.rmi.server.UnicastRemoteObject
 import java.util.*
 import java.util.concurrent.ConcurrentSkipListMap
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -1086,17 +1089,17 @@ class CompileServiceImpl(
             val sessionData = session?.data as? CompileSessionData
             sessionData?.runningCompilations?.add(compilationId, disposable)
             val eventManager = EventManagerImpl()
+            val bufferingMessageReporter =
+                BufferingMessageReporter(callbackChannel, serializerFormat, kotlinToolchainsHolder.value.executor)
+            val messageSender = { message: Message ->
+                bufferingMessageReporter.report(message)
+            }
             try {
-                val messageSender = { message: Message ->
-                    callbackChannel.report(
-                        serializerFormat.serialize<Message>(message)
-                    )
-                }
                 val logger = MessageReportingLogger(loggerDebugEnabled, messageSender)
                 buildOperation.afterDeserialization(
                     messageSender,
-                    servicesFacade,
-                    { onCompilationFinishedAction -> eventManager.onCompilationFinished(onCompilationFinishedAction) })
+                    servicesFacade
+                ) { onCompilationFinishedAction -> eventManager.onCompilationFinished(onCompilationFinishedAction) }
 
                 val result = if (sessionData != null) {
                     buildOperation.executeAndSerializeResult(sessionData.buildSessionHolder.buildSession, logger)
@@ -1110,7 +1113,11 @@ class CompileServiceImpl(
                 try {
                     eventManager.fireCompilationFinished()
                 } finally {
-                    sessionData?.runningCompilations?.remove(compilationId)
+                    try {
+                        bufferingMessageReporter.close()
+                    } finally {
+                        sessionData?.runningCompilations?.remove(compilationId)
+                    }
                 }
             }
         }
@@ -1278,6 +1285,9 @@ class CompileServiceImpl(
         state.alive.set(Aliveness.Dying.ordinal)
 
         UnicastRemoteObject.unexportObject(this, true)
+        if (kotlinToolchainsHolder.isInitialized()) {
+            kotlinToolchainsHolder.value.executor.shutdownNow()
+        }
         log.info("Shutdown complete")
         onShutdown()
         log.handlers.forEach { it.flush() }
@@ -1521,10 +1531,62 @@ internal class RemoteLookupTracker(private val servicesFacade: CompilerServicesF
  */
 class KotlinToolchainsHolder(classloader: ClassLoader) {
     val kotlinToolchains: KotlinToolchains = KotlinToolchains.loadImplementation(classloader)
+    val executor: ExecutorService = Executors.newCachedThreadPool()
 
     fun obtainBuildSessionHolder(): BuildSessionHolder {
         return BuildSessionHolder(kotlinToolchains.createBuildSession())
     }
 
     class BuildSessionHolder(val buildSession: KotlinToolchains.BuildSession)
+}
+
+private class BufferingMessageReporter(
+    val callbackChannel: DaemonCallbackChannel,
+    val serializationFormat: SerializationFormat,
+    executor: ExecutorService,
+) {
+    private val messageQueue = LinkedBlockingQueue<Message>()
+
+    @Volatile
+    private var isActive = true
+
+    private val thread = executor.submit {
+        val buffer = ArrayList<Message>(128)
+        while (!executor.isShutdown) {
+            val item: Message = messageQueue.take()
+            buffer.add(item)
+            if (item != Message.EndOfMessagesSentinel) {
+                messageQueue.poll(50, TimeUnit.MILLISECONDS)?.let { buffer.add(it) } // increase the likelihood of batching messages by waiting for some ms
+                messageQueue.drainTo(buffer, 1024)
+            }
+            val [endOfMessagesFound, remainingMessages] = buffer.indexOf(Message.EndOfMessagesSentinel).let {
+                if (it >= 0) {
+                    true to buffer.subList(0, it)
+                } else {
+                    false to buffer
+                }
+            }
+            if (remainingMessages.isNotEmpty()) {
+                callbackChannel.reportBatch(serializationFormat.serialize<List<Message>>(remainingMessages))
+            }
+            buffer.clear()
+            if (endOfMessagesFound) {
+                break
+            }
+        }
+    }
+
+    fun report(message: Message) {
+        if (isActive) {
+            messageQueue.add(message)
+        }
+    }
+
+    fun close() {
+        if (isActive) {
+            isActive = false
+            messageQueue.add(Message.EndOfMessagesSentinel)
+            thread.get()
+        }
+    }
 }

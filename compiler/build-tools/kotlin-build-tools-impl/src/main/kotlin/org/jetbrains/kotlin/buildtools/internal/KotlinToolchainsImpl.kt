@@ -21,12 +21,12 @@ import org.jetbrains.kotlin.buildtools.internal.js.JsPlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.jvm.JvmPlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.konan.NativePlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.metadata.KotlinMetadataPlatformToolchainImpl
-import org.jetbrains.kotlin.buildtools.internal.daemon.ProtoBufFormat
 import org.jetbrains.kotlin.daemon.common.serialization.SerializationFormat
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmPlatformToolchainImpl
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.daemon.common.serialization.SupportsNewDaemonMode
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import java.util.ServiceLoader
 import java.util.concurrent.*
 
 private const val DEFAULT_CLASSLOADERS_CACHE_SIZE = 10
@@ -185,7 +185,7 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
             BtaApiVersion.Before2_4_20
         }
 
-        val serializer: SerializationFormat = ProtoBufFormat()
+        val serializer: SerializationFormat = ServiceLoader.load(SerializationFormat::class.java, KotlinToolchainsImpl::class.java.classLoader).first()
     }
 }
 
