@@ -32,32 +32,6 @@ class PsiSuperFieldsTest : BaseAbstractTest() {
     }
 
     @Test
-    fun `java inheriting java1`() {
-        testInline(
-            """
-            |/src/test/A.java
-            |package test;
-            |public class A {
-            |    private int a = 1;
-            |}
-            |
-            |/src/test/B.java
-            |package test;
-            |public class B extends A {}
-        """.trimIndent(),
-            commonTestConfiguration
-        ) {
-            documentablesMergingStage = { module ->
-                val inheritorProperties = module.packages.single().classlikes.single { it.name == "B" }.properties
-                val property = inheritorProperties.single { it.name == "a" }
-
-                val inheritedFrom = property.extra[InheritedMember]?.inheritedFrom?.values?.single()
-                assertEquals(DRI(packageName = "test", classNames = "A"), inheritedFrom)
-            }
-        }
-    }
-
-    @Test
     fun `java inheriting java`() {
         testInline(
             """
