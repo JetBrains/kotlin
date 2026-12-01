@@ -82,7 +82,9 @@ abstract class IrSimpleType : IrType(), SimpleTypeMarker, TypeArgumentListMarker
     /**
      * Rich errors are approximated as `Any`/`Any?`.
      *
-     * If this type represents an error union, this list must contain the primary type followed by the error variants.
+     * If this type represents an error union, this list must contain the primary type followed by the error variants. The nullability of
+     * the union is determined by the nullability of the primary type.
+     *
      * If this type is not an error union, this is an empty list.
      */
     open val errorUnionElements: List<IrSimpleType> get() = emptyList()

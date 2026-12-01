@@ -264,7 +264,6 @@ class Fir2IrTypeConverter(
                     }
                 irRichErrorType(
                     anyClassifier = builtins.anyClass,
-                    nullability = if (canBeNull(session)) SimpleTypeNullability.MARKED_NULLABLE else SimpleTypeNullability.NOT_SPECIFIED,
                     errorUnionElements = errorUnionElements,
                     annotations = with(annotationGenerator) { annotations.toIrAnnotations() },
                 )

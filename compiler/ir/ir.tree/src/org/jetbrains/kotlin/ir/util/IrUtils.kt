@@ -988,7 +988,6 @@ private fun IrSimpleType.remapTypeParameters(
     if (errorUnionElements.isNotEmpty()) {
         return irRichErrorType(
             anyClassifier = classifier,
-            nullability = nullability,
             errorUnionElements = errorUnionElements.map { it.remapTypeParameters(source, target, srcToDstParameterMap) },
             annotations = annotations,
         )
