@@ -285,6 +285,9 @@ static VTableElement nonRecursiveAnyMemberImpl(KRef obj, const KotlinToObjCMetho
         // `ref` holds a strong reference to obj, no need to place obj onto a stack.
         KRef obj = regularRef.ref();
 
+        BOOL hasRuntimeCreatedType = (obj->type_info()->flags_ & TF_OBJC_DYNAMIC) != 0;
+        RuntimeCheck(hasRuntimeCreatedType == shouldTrapOnSubstitution, "BROKEN");
+
         shouldCache ? AtomicCompareAndSwapAssociatedObject(obj, nullptr, self) : Kotlin_ObjCExport_GetAssociatedObject(obj);
     });
 
