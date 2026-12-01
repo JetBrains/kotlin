@@ -98,7 +98,9 @@ internal object ConeTypeCompatibilityChecker {
             // This is to stay compatible with FE1.0.
             else -> Compatibility.SOFT_INCOMPATIBLE
         }
-        return ctx.getCompatibility(flatMap { it.collectUpperBounds(ctx) }.toSet(), emptySet(), compatibilityUpperBound)
+        // TODO: Handle union types if necessary.
+        val upperBounds = flatMap { it.collectUpperBounds(ctx) }.filterIsInstance<ConeClassLikeType>().toSet()
+        return ctx.getCompatibility(upperBounds, emptySet(), compatibilityUpperBound)
     }
 
     private fun ConeKotlinType.isConcreteType(): Boolean {
@@ -365,7 +367,8 @@ internal object ConeTypeCompatibilityChecker {
                 it.lower += type.collectLowerBounds()
             }
             if (boundTypeArgument.variance.allowsOutPosition) {
-                it.upper += type.collectUpperBounds(ctx)
+                // TODO: Handle union types if necessary.
+                it.upper += type.collectUpperBounds(ctx).filterIsInstance<ConeClassLikeType>()
             }
         }
     }

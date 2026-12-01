@@ -10,12 +10,12 @@ import org.jetbrains.kotlin.fir.types.ConeTypeParameterLookupTag
 import org.jetbrains.kotlin.fir.types.*
 
 /**
- * Collects the upper bounds as [ConeClassLikeType].
+ * Collects the upper bounds as either [ConeClassLikeType] or [ConeUnionType]s.
  */
-fun ConeKotlinType?.collectUpperBounds(typeContext: ConeTypeContext, collectUnions: Boolean = false): Set<ConeClassLikeType> {
+fun ConeKotlinType?.collectUpperBounds(typeContext: ConeTypeContext): Set<ConeKotlinType> {
     if (this == null) return emptySet()
 
-    val upperBounds = mutableSetOf<ConeClassLikeType>()
+    val upperBounds = mutableSetOf<ConeKotlinType>()
     val seen = mutableSetOf<ConeKotlinType>()
     fun collect(type: ConeKotlinType) {
         if (!seen.add(type)) return // Avoid infinite recursion.
@@ -39,10 +39,11 @@ fun ConeKotlinType?.collectUpperBounds(typeContext: ConeTypeContext, collectUnio
             }
             is ConeDefinitelyNotNullType -> collect(type.original)
             is ConeIntersectionType -> type.intersectedTypes.forEach(::collect)
-            is ConeUnionType -> if (collectUnions) {
-                collect(type.primaryType)
-                type.richErrorTypes.forEach { collect(it) }
-            }
+            is ConeUnionType -> upperBounds += ConeTypeUnifier.unify(
+                primaryType = type.primaryType.leastUpperBound(typeContext),
+                richErrorTypes = type.richErrorTypes.map { it.leastUpperBound(typeContext) },
+                attributes, typeContext,
+            )
             is ConeFlexibleType -> collect(type.upperBound)
             is ConeCapturedType -> type.constructor.supertypes?.forEach(::collect)
             is ConeIntegerConstantOperatorType -> upperBounds.add(type.getApproximatedType())
@@ -56,8 +57,9 @@ fun ConeKotlinType?.collectUpperBounds(typeContext: ConeTypeContext, collectUnio
     return upperBounds
 }
 
-fun ConeKotlinType.leastUpperBound(session: FirSession): ConeKotlinType {
-    val upperBounds = collectUpperBounds(session.typeContext).takeIf { it.isNotEmpty() }
-        ?: return StandardTypes.NullableAny
-    return ConeTypeIntersector.intersectTypes(session.typeContext, upperBounds)
+fun ConeKotlinType.leastUpperBound(typeContext: ConeTypeContext): ConeKotlinType {
+    val upperBounds = collectUpperBounds(typeContext).takeIf { it.isNotEmpty() } ?: return StandardTypes.NullableAny
+    return ConeTypeIntersector.intersectTypes(typeContext, upperBounds)
 }
+
+fun ConeKotlinType.leastUpperBound(session: FirSession): ConeKotlinType = leastUpperBound(session.typeContext)

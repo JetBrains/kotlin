@@ -212,10 +212,17 @@ fun ConeSimpleKotlinType.replaceArgumentsWithStarProjectionsOrNull(): ConeSimple
     }
 }
 
-fun ConeClassLikeType.replaceArgumentsWithStarProjections(): ConeClassLikeType {
-    if (typeArguments.isEmpty()) return this
-    val newArguments = Array(typeArguments.size) { ConeStarProjection }
-    return withArguments(newArguments)
+fun ConeKotlinType.replaceArgumentsWithStarProjections(): ConeSimpleKotlinType = when (this) {
+    is ConeClassLikeType -> when {
+        typeArguments.isEmpty() -> this
+        else -> withArguments(Array(typeArguments.size) { ConeStarProjection })
+    }
+    is ConeUnionType -> @OptIn(DelicateUnionConstructor::class) ConeUnionType(
+        primaryType.replaceArgumentsWithStarProjections(),
+        richErrorTypes.map { it.replaceArgumentsWithStarProjections() },
+        attributes,
+    )
+    else -> error("Must never happen.")
 }
 
 fun ConeKotlinType.renderForDebugging(): String {

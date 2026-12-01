@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRefsOwner
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
+import org.jetbrains.kotlin.fir.types.ConeUnionType
 import org.jetbrains.kotlin.fir.types.typeContext
 
 /**
@@ -28,8 +29,13 @@ object FirMissingDependencySupertypeInDeclarationsChecker : FirBasicDeclarationC
 
         if (declaration is FirTypeParameterRefsOwner) {
             for (typeParameter in declaration.typeParameters) {
-                for (upperBound in typeParameter.toConeType().collectUpperBounds(context.session.typeContext, collectUnions = true)) {
-                    checkMissingDependencySuperTypes(upperBound, typeParameter.source)
+                for (upperBound in typeParameter.toConeType().collectUpperBounds(context.session.typeContext)) {
+                    @Suppress("SuspiciousWhenOverConeKotlinType")
+                    val typesToCheck = when (upperBound) {
+                        is ConeUnionType -> upperBound.richErrorTypes + upperBound.primaryType
+                        else -> listOf(upperBound)
+                    }
+                    typesToCheck.forEach { checkMissingDependencySuperTypes(it, typeParameter.source) }
                 }
             }
         }
