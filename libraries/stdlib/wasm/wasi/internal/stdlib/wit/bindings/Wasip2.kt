@@ -53,7 +53,7 @@ companion object Import : stdlib.wit.bindings.Error {
         val ptr = /* RETURN_ADDRESS_ALLOC(size_wasm32=(2*4), align=4)*/ allocator.allocate((2*4)).address.toInt()
         __wasm_import_toDebugString(handle, ptr)
         return stdlib.wit.bindings.runtime.STRING_FROM_MEM((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt()).also{
-          componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt(), 0)
+          val _ = componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt(), 0)
         }
       }
       // </editor-fold>
@@ -120,7 +120,7 @@ companion object Import : stdlib.wit.bindings.Poll {
         list.add((base + 0).ptr.loadInt().toUInt())
       }
       return list.also{
-        componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * 4, 0)
+        val _ = componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * 4, 0)
       }
     }
     // </editor-fold>
@@ -268,7 +268,7 @@ companion object Import : stdlib.wit.bindings.Streams {
           }
 
           kotlin.Result.success<kotlin.collections.List<kotlin.UByte>>(list.also{
-            componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * 1, 0)
+            val _ = componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * 1, 0)
           })
         } else {
           // VariantLift START.
@@ -310,7 +310,7 @@ companion object Import : stdlib.wit.bindings.Streams {
           }
 
           kotlin.Result.success<kotlin.collections.List<kotlin.UByte>>(list.also{
-            componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * 1, 0)
+            val _ = componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * 1, 0)
           })
         } else {
           // VariantLift START.
@@ -869,7 +869,7 @@ companion object Import : stdlib.wit.bindings.Random {
         list.add((base + 0).ptr.loadUByte().toInt().toUByte())
       }
       return list.also{
-        componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * 1, 0)
+        val _ = componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * 1, 0)
       }
     }
     // </editor-fold>
@@ -948,7 +948,7 @@ companion object Import : stdlib.wit.bindings.Insecure {
         list.add((base + 0).ptr.loadUByte().toInt().toUByte())
       }
       return list.also{
-        componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * 1, 0)
+        val _ = componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * 1, 0)
       }
     }
     // </editor-fold>
@@ -1276,15 +1276,15 @@ companion object Import : stdlib.wit.bindings.Environment {
         
         list.add(kotlin.Pair<kotlin.String, kotlin.String>(
         stdlib.wit.bindings.runtime.STRING_FROM_MEM((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt()).also{
-          componentModelRealloc((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt(), 0)
+          val _ = componentModelRealloc((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt(), 0)
         },
         stdlib.wit.bindings.runtime.STRING_FROM_MEM((base + (2*4)).ptr.loadInt(), (base + (3*4)).ptr.loadInt()).also{
-          componentModelRealloc((base + (2*4)).ptr.loadInt(), (base + (3*4)).ptr.loadInt(), 0)
+          val _ = componentModelRealloc((base + (2*4)).ptr.loadInt(), (base + (3*4)).ptr.loadInt(), 0)
         },
         ))
       }
       return list.also{
-        componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * (4*4), 0)
+        val _ = componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * (4*4), 0)
       }
     }
     // </editor-fold>
@@ -1303,11 +1303,11 @@ companion object Import : stdlib.wit.bindings.Environment {
         val base = ((ptr + 0).ptr.loadInt()) + (i * (2*4))
         
         list.add(stdlib.wit.bindings.runtime.STRING_FROM_MEM((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt()).also{
-          componentModelRealloc((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt(), 0)
+          val _ = componentModelRealloc((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt(), 0)
         })
       }
       return list.also{
-        componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * (2*4), 0)
+        val _ = componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * (2*4), 0)
       }
     }
     // </editor-fold>
@@ -1324,7 +1324,7 @@ companion object Import : stdlib.wit.bindings.Environment {
       // OptionLift start
       val option = if ((ptr + 0).ptr.loadUByte().toInt()== 1) {
         stdlib.wit.bindings.runtime.STRING_FROM_MEM((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt()).also{
-          componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt(), 0)
+          val _ = componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt(), 0)
         }
       } else {
         null
@@ -1715,7 +1715,7 @@ companion object Import : stdlib.wit.bindings.Types {
     SOCKET,
   }
 
-  value class DescriptorFlags internal constructor(val _value: kotlin.Long) {
+  inline value class DescriptorFlags internal constructor(val _value: kotlin.Long) {
     constructor(
     read: kotlin.Boolean = false,write: kotlin.Boolean = false,fileIntegritySync: kotlin.Boolean = false,dataIntegritySync: kotlin.Boolean = false,requestedWriteSync: kotlin.Boolean = false,mutateDirectory: kotlin.Boolean = false,
     ) : this(0L or (if (read) (1L shl 0) else 0L) or (if (write) (1L shl 1) else 0L) or (if (fileIntegritySync) (1L shl 2) else 0L) or (if (dataIntegritySync) (1L shl 3) else 0L) or (if (requestedWriteSync) (1L shl 4) else 0L) or (if (mutateDirectory) (1L shl 5) else 0L))
@@ -1727,14 +1727,14 @@ companion object Import : stdlib.wit.bindings.Types {
     val mutateDirectory: kotlin.Boolean get() = (_value and (1L shl 5)) != 0L
   }
 
-  value class PathFlags internal constructor(val _value: kotlin.Long) {
+  inline value class PathFlags internal constructor(val _value: kotlin.Long) {
     constructor(
     symlinkFollow: kotlin.Boolean = false,
     ) : this(0L or (if (symlinkFollow) (1L shl 0) else 0L))
     val symlinkFollow: kotlin.Boolean get() = (_value and (1L shl 0)) != 0L
   }
 
-  value class OpenFlags internal constructor(val _value: kotlin.Long) {
+  inline value class OpenFlags internal constructor(val _value: kotlin.Long) {
     constructor(
     create: kotlin.Boolean = false,directory: kotlin.Boolean = false,exclusive: kotlin.Boolean = false,truncate: kotlin.Boolean = false,
     ) : this(0L or (if (create) (1L shl 0) else 0L) or (if (directory) (1L shl 1) else 0L) or (if (exclusive) (1L shl 2) else 0L) or (if (truncate) (1L shl 3) else 0L))
@@ -2023,7 +2023,7 @@ companion object Import : stdlib.wit.bindings.Types {
 
           kotlin.Result.success<kotlin.Pair<kotlin.collections.List<kotlin.UByte>, kotlin.Boolean>>(kotlin.Pair<kotlin.collections.List<kotlin.UByte>, kotlin.Boolean>(
           list.also{
-            componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * 1, 0)
+            val _ = componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * 1, 0)
           },
           ((ptr + (3*4)).ptr.loadUByte().toInt() != 0),
           ))
@@ -2350,7 +2350,7 @@ companion object Import : stdlib.wit.bindings.Types {
         __wasm_import_readlinkAt(handle, ptr, len, ptr0)
         val result = if ((ptr0 + 0).ptr.loadUByte().toInt()== 0) {
           kotlin.Result.success<kotlin.String>(stdlib.wit.bindings.runtime.STRING_FROM_MEM((ptr0 + 4).ptr.loadInt(), (ptr0 + (2*4)).ptr.loadInt()).also{
-            componentModelRealloc((ptr0 + 4).ptr.loadInt(), (ptr0 + (2*4)).ptr.loadInt(), 0)
+            val _ = componentModelRealloc((ptr0 + 4).ptr.loadInt(), (ptr0 + (2*4)).ptr.loadInt(), 0)
           })
         } else {
           kotlin.Result.failure<kotlin.String>(stdlib.wit.bindings.runtime.ComponentException(stdlib.wit.bindings.Types.ErrorCode.values()[(ptr0 + 4).ptr.loadUByte().toInt()]))
@@ -2521,7 +2521,7 @@ companion object Import : stdlib.wit.bindings.Types {
             stdlib.wit.bindings.Types.DirectoryEntry(
             stdlib.wit.bindings.Types.DescriptorType.values()[(ptr + (2*4)).ptr.loadUByte().toInt()],
             stdlib.wit.bindings.runtime.STRING_FROM_MEM((ptr + (3*4)).ptr.loadInt(), (ptr + (4*4)).ptr.loadInt()).also{
-              componentModelRealloc((ptr + (3*4)).ptr.loadInt(), (ptr + (4*4)).ptr.loadInt(), 0)
+              val _ = componentModelRealloc((ptr + (3*4)).ptr.loadInt(), (ptr + (4*4)).ptr.loadInt(), 0)
             },
             )
           } else {
@@ -2570,12 +2570,12 @@ companion object Import : stdlib.wit.bindings.Preopens {
         list.add(kotlin.Pair<stdlib.wit.bindings.Types.Descriptor, kotlin.String>(
         resource,
         stdlib.wit.bindings.runtime.STRING_FROM_MEM((base + 4).ptr.loadInt(), (base + (2*4)).ptr.loadInt()).also{
-          componentModelRealloc((base + 4).ptr.loadInt(), (base + (2*4)).ptr.loadInt(), 0)
+          val _ = componentModelRealloc((base + 4).ptr.loadInt(), (base + (2*4)).ptr.loadInt(), 0)
         },
         ))
       }
       return list.also{
-        componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * (3*4), 0)
+        val _ = componentModelRealloc((ptr + 0).ptr.loadInt(), (ptr + 4).ptr.loadInt() * (3*4), 0)
       }
     }
     // </editor-fold>
@@ -3184,14 +3184,14 @@ companion object Import : stdlib.wit.bindings.Udp {
 
             list0.add(stdlib.wit.bindings.Udp.IncomingDatagram(
             list.also{
-              componentModelRealloc((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt() * 1, 0)
+              val _ = componentModelRealloc((base + 0).ptr.loadInt(), (base + 4).ptr.loadInt() * 1, 0)
             },
             variant,
             ))
           }
 
           kotlin.Result.success<kotlin.collections.List<stdlib.wit.bindings.Udp.IncomingDatagram>>(list0.also{
-            componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * (32+2*4), 0)
+            val _ = componentModelRealloc((ptr + 4).ptr.loadInt(), (ptr + (2*4)).ptr.loadInt() * (32+2*4), 0)
           })
         } else {
           kotlin.Result.failure<kotlin.collections.List<stdlib.wit.bindings.Udp.IncomingDatagram>>(stdlib.wit.bindings.runtime.ComponentException(stdlib.wit.bindings.Network.ErrorCode.values()[(ptr + 4).ptr.loadUByte().toInt()]))
