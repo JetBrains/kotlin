@@ -118,8 +118,14 @@ public fun weird_B_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPoin
 }
 
 @ExportedBridge("weird_B_throws")
-public fun weird_B_throws(self: kotlin.native.internal.NativePtr): Boolean {
+public fun weird_B_throws(self: kotlin.native.internal.NativePtr, _out_error: kotlinx.cinterop.COpaquePointerVar): Boolean {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as weird.B
-    __self.throws()
-    return true
+    val ___out_error = _out_error
+    try {
+        __self.throws()
+        return true
+    } catch (error: Throwable) {
+        ___out_error.value = StableRef.create(error).asCPointer()
+        return false
+    }
 }

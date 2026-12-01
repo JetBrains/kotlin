@@ -58,6 +58,10 @@ public val KaAnnotated.throwsAnnotation: Throws?
         Throws()
     }
 
+context(session: KaSession)
+public val KaFunctionSymbol.hasEffectiveThrows: Boolean
+    get() = throwsAnnotation != null || allOverriddenSymbols.any { it.throwsAnnotation != null }
+
 private val ObjCNameClassId = ClassId.topLevel(FqName("kotlin.native.ObjCName"))
 
 public class ObjCNameAnnotation(
