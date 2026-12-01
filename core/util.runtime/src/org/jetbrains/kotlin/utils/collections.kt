@@ -91,17 +91,15 @@ fun <T> ArrayList<T>.compact(): List<T> =
 
 
 /**
- * The same as [org.jetbrains.kotlin.utils.compact] extension function, but it could be used with the
- * immutable list type (without [java.util.ArrayList.trimToSize] for the collections with more than 1 element)
- * @see org.jetbrains.kotlin.utils.compact
+ * [org.jetbrains.kotlin.utils.compact] for read-only lists.
+ * Effectively deduplicates spare array capacity to reduce the memory footprint
  */
 fun <T> List<T>.compactIfPossible(): List<T> =
+    // Note: used everywhere, performance/footprint sensitive
     when (size) {
-        0 -> emptyList()
-        1 -> listOf(first())
-        else -> apply {
-            if (this is ArrayList<*>) trimToSize()
-        }
+        0 -> emptyList() // ArrayList() -> EmptyList
+        1 -> listOf(first()) // ArrayList().add(1) ~ underlying array of len 10 -> SingletonList
+        else -> this // not a precise copy deliberately, see #10328
     }
 
 fun <T> List<T>.indexOfFirst(startFrom: Int, predicate: (T) -> Boolean): Int {
