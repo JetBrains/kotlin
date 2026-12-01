@@ -14,6 +14,10 @@ FILE: companionAddSealedSupertype.ll.kt
         }
 
         public final companion object Companion : R|kotlin/Any|, R|Base| {
+            private constructor(): R|Implicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
         }
 
     }
