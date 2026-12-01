@@ -6,8 +6,7 @@
 package org.jetbrains.kotlin.fir
 
 import org.jetbrains.kotlin.fir.util.ConeTypeRegistry
-import org.jetbrains.kotlin.util.AttributeArrayOwner
-import org.jetbrains.kotlin.util.TypeRegistry
+import org.jetbrains.kotlin.util.ImmutableAttributeArrayOwner
 import kotlin.reflect.KClass
 
 abstract class FirModuleCapability {
@@ -16,7 +15,7 @@ abstract class FirModuleCapability {
 
 class FirModuleCapabilities private constructor(
     capabilities: List<FirModuleCapability>
-) : AttributeArrayOwner<FirModuleCapability, FirModuleCapability>() {
+) : ImmutableAttributeArrayOwner<FirModuleCapability, FirModuleCapability>(Companion, capabilities, FirModuleCapability::key) {
 
     companion object : ConeTypeRegistry<FirModuleCapability, FirModuleCapability>() {
 
@@ -30,14 +29,4 @@ class FirModuleCapabilities private constructor(
             }
         }
     }
-
-    init {
-        for (capability in capabilities) {
-            registerComponent(capability.key, capability)
-        }
-    }
-
-
-    override val typeRegistry: TypeRegistry<FirModuleCapability, FirModuleCapability>
-        get() = Companion
 }
