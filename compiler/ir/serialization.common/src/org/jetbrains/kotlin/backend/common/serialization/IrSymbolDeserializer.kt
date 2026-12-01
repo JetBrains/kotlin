@@ -28,7 +28,7 @@ class IrSymbolDeserializer(
     private val deserializePublicSymbolWithOwnerInUnknownFile: (IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol
 ) {
     /** The deserialized symbols of declarations belonging only to the current file, [libraryFile]. */
-    val deserializedSymbolsWithOwnersInCurrentFile: Map<IdSignature, IrSymbol>
+    val deserializedSymbolsWithOwnersInCurrentFile: Map<SignatureAndKind, IrSymbol>
         field = hashMapOf()
 
     val symbolCache: Map<BinarySymbolData, IrSymbol>
@@ -36,8 +36,9 @@ class IrSymbolDeserializer(
 
     /** Deserializes a symbol known to belong to the current file, [libraryFile]. */
     fun deserializeSymbolWithOwnerInCurrentFile(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol {
-        return deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signature) {
-            referenceDeserializedSymbol(symbolKind, signature)
+        val signatureAndKind = signature and symbolKind
+        return deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
+            referenceDeserializedSymbol(signatureAndKind)
         }
     }
 
@@ -68,18 +69,19 @@ class IrSymbolDeserializer(
     }
 
     private fun deserializeSymbolWithOwnerMaybeInOtherFile(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol {
+        val signatureAndKind = signature and symbolKind
         return if (signature.canBeReferencedFromOtherFiles) {
             deserializePublicSymbolWithOwnerInUnknownFile(signature, symbolKind)
         } else {
-            deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signature) {
-                referenceDeserializedSymbol(symbolKind, signature)
+            deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
+                referenceDeserializedSymbol(signatureAndKind)
             }
         }
     }
 
-    private fun referenceDeserializedSymbol(symbolKind: BinarySymbolData.SymbolKind, signature: IdSignature): IrSymbol {
-        val referencedSymbol = referenceDeserializedSymbol(symbolTable, fileSymbol, symbolKind, signature)
-        val postProcessedSymbol = deserializedSymbolPostProcessor(referencedSymbol, signature, fileSymbol)
+    private fun referenceDeserializedSymbol(signatureAndKind: SignatureAndKind): IrSymbol {
+        val referencedSymbol = referenceDeserializedSymbol(symbolTable, signatureAndKind, fileSymbol)
+        val postProcessedSymbol = deserializedSymbolPostProcessor(referencedSymbol, signatureAndKind.signature, fileSymbol)
         return postProcessedSymbol
     }
 
