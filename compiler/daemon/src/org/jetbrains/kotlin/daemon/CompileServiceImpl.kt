@@ -1107,8 +1107,11 @@ class CompileServiceImpl(
                 }
                 CompileService.CallResult.Good(result)
             } finally {
-                eventManager.fireCompilationFinished()
-                sessionData?.runningCompilations?.remove(compilationId)
+                try {
+                    eventManager.fireCompilationFinished()
+                } finally {
+                    sessionData?.runningCompilations?.remove(compilationId)
+                }
             }
         }
     }
