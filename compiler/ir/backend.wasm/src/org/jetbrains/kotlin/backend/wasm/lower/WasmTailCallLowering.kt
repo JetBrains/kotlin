@@ -33,16 +33,21 @@ val WASM_TAIL_CALL by IrStatementOriginImpl
 internal class WasmTailCallLowering(context: WasmBackendContext) : BodyLoweringPass {
     private val enabled = context.emitTailCalls
     private val unitGetInstance by lazy { context.findUnitGetInstanceFunction().symbol }
+    private val consumeAnyIntoVoid = context.wasmSymbols.consumeAnyIntoVoid
 
     override fun lower(irBody: IrBody, container: IrDeclaration) {
         if (!enabled) return
         val irFunction = container as? IrFunction ?: return
         if (irFunction is IrConstructor) return
-        markTailCalls(irFunction, unitGetInstance)
+        markTailCalls(irFunction, unitGetInstance, consumeAnyIntoVoid)
     }
 }
 
-private fun markTailCalls(irFunction: IrFunction, unitGetInstance: IrSimpleFunctionSymbol) {
+private fun markTailCalls(
+    irFunction: IrFunction,
+    unitGetInstance: IrSimpleFunctionSymbol,
+    consumeAnyIntoVoid: IrSimpleFunctionSymbol,
+) {
     val isUnitReturn = irFunction.returnType.isUnit()
 
     // Returning from a returnable block which is itself in tail position is the same as returning from the function.
@@ -104,7 +109,20 @@ private fun markTailCalls(irFunction: IrFunction, unitGetInstance: IrSimpleFunct
             }
         }
 
+        // Functions with Unit type return nothing in Wasm.
+        // `IMPLICIT_COERCION_TO_UNIT` survives `UnitToVoidLowering` and `WasmTypeOperatorLowering`,
+        // e.g. around an inlined `run { unitCall() }` used as the last statement.
+        override fun visitTypeOperator(expression: IrTypeOperatorCall, data: Boolean) {
+            val isDiscardedValue = isUnitReturn && expression.operator == IrTypeOperator.IMPLICIT_COERCION_TO_UNIT
+            expression.argument.accept(this, data && isDiscardedValue)
+        }
+
         override fun visitCall(expression: IrCall, data: Boolean) {
+            if (expression.symbol == consumeAnyIntoVoid) {
+                // `consumeAnyIntoVoid` is a `drop` produced by `UnitToVoidLowering`, see `visitTypeOperator`.
+                expression.acceptChildren(this, data && isUnitReturn)
+                return
+            }
             expression.acceptChildren(this, false)
             // unitGetInstance gets ignored in BodyGenerator
             if (data && expression.symbol != unitGetInstance) {
