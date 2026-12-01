@@ -6,6 +6,7 @@ package org.jetbrains.dokka
 
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import java.io.File
 
 internal data class DokkaConfigurationImpl(
@@ -20,6 +21,7 @@ internal data class DokkaConfigurationImpl(
     override val suppressObviousFunctions: Boolean = DokkaDefaults.suppressObviousFunctions,
     override val includes: Set<File> = emptySet(),
     override val disposeGlobalAnalysisServices: Boolean = true,
+    override val filters: KdAnalyzerFilters = KdAnalyzerFilters(),
 ) : DokkaConfiguration
 
 internal data class PluginConfigurationImpl(

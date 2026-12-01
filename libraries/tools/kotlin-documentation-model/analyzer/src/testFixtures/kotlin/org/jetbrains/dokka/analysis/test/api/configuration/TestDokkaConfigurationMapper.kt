@@ -9,6 +9,7 @@ import org.jetbrains.dokka.DokkaSourceSetID
 import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.analysis.test.api.util.mapToSet
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import java.io.File
 
 /**
@@ -76,6 +77,9 @@ internal fun TestDokkaConfiguration.toDokkaConfiguration(projectDir: File): Dokk
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
         override val disposeGlobalAnalysisServices: Boolean
             get() = false
+
+        override val filters: KdAnalyzerFilters
+            get() = KdAnalyzerFilters(visibilities = KdVisibility.entries.toSet())
     }
 }
 

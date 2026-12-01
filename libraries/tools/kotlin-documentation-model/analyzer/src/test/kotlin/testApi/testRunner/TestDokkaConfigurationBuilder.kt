@@ -13,6 +13,7 @@ import org.jetbrains.dokka.model.doc.DocumentationNode
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import java.io.File
 
 internal fun dokkaConfiguration(block: TestDokkaConfigurationBuilder.() -> Unit): DokkaConfigurationImpl =
@@ -53,7 +54,8 @@ internal class TestDokkaConfigurationBuilder {
         failOnWarning = failOnWarning,
         suppressObviousFunctions = suppressObviousFunctions,
         includes = includes.toSet(),
-        disposeGlobalAnalysisServices = false
+        disposeGlobalAnalysisServices = false,
+        filters = KdAnalyzerFilters(visibilities = KdVisibility.entries.toSet()),
     )
 
     public fun sourceSets(block: SourceSetsBuilder.() -> Unit) {
