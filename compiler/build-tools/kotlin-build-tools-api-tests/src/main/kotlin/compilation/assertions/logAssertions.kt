@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.BaseScenarioMo
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.ScenarioModule
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 
-// TODO: KT-85024 — the daemon forwards IC messages as plain build report lines, so they always land on the DEBUG level
+// KT-85024 — the daemon forwards IC messages as plain build report lines, so they always land on the DEBUG level
 fun Project.expectedLogLevelForRebuildReason(strategyConfig: CompilerExecutionStrategyConfiguration): LogLevel =
     if (strategyConfig.second is ExecutionPolicy.WithDaemon
         && KotlinToolingVersion(kotlinToolchain.getCompilerVersion()) < KotlinToolingVersion("2.5.20-SNAPSHOT")
