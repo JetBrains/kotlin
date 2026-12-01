@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.nativecacheinvalidator
 
-import org.jetbrains.kotlin.backend.konan.CachedLibraries
+import org.jetbrains.kotlin.backend.konan.cache.CachedLibraries
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadata
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadataSerializer
 import org.jetbrains.kotlin.backend.konan.util.compilerFingerprint

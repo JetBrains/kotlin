@@ -6,8 +6,8 @@
 package org.jetbrains.kotlin.backend.konan.driver.utilities
 
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
-import org.jetbrains.kotlin.backend.konan.CacheSupport
-import org.jetbrains.kotlin.backend.konan.CachedLibraries
+import org.jetbrains.kotlin.backend.konan.cache.CacheSupport
+import org.jetbrains.kotlin.backend.konan.cache.CachedLibraries
 import org.jetbrains.kotlin.backend.konan.NativeSecondStageCompilationConfig
 import org.jetbrains.kotlin.backend.konan.serialization.PartialCacheInfo
 import org.jetbrains.kotlin.konan.TempFiles

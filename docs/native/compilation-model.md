@@ -153,13 +153,13 @@ project dependencies to separate chunks of native code, storing them under
 compiler invocations.
 
 The entry point to this machinery can be found 
-[here](../../kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/CacheBuilder.kt).
+[here](../../kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/cache/CacheBuilder.kt).
 
 ### Cache format
 
 Such chunks of native code are represented as static libraries (`.a` files).
 They are augmented with 
-[additional meta-information](../../kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/CacheStorage.kt)
+[additional meta-information](../../kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/cache/CacheStorage.kt)
 (stored as separate files), for example, class field layouts.
 
 Without compiler caches, such information is typically deduced from the Kotlin
@@ -234,7 +234,7 @@ In fact, incremental compilation is implemented with the help of
 "per-file caches" under the hood.
 
 The entry point to this machinery can be found
-[here](../../kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/CacheBuilder.kt),
+[here](../../kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/cache/CacheBuilder.kt),
 same as the compiler caches.
 
 # Interoperability
