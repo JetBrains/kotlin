@@ -43,6 +43,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CfgInternals
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ClassExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.computeEffectiveStability
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.smartCastedType
@@ -495,7 +496,7 @@ private class ContextCollectorVisitor(
                 return map[element]
             }
             is ControlFlowGraphData.Incomplete -> {
-                return data.nodes.firstOrNull { isAcceptedControlFlowNode(it) && it.fir === element }
+                return data.nodes.firstOrNull { isAcceptedControlFlowNode(it) && it.contextElement === element }
             }
         }
     }
@@ -508,9 +509,8 @@ private class ContextCollectorVisitor(
     ): Map<FirElement, CFGNode<*>> = HashMap<FirElement, CFGNode<*>>().apply {
         for (node in flow.nodes) {
             if (isAcceptedControlFlowNode(node)) {
-                val fir = node.fir
                 // We are interested only in the first one
-                putIfAbsent(fir, node)
+                putIfAbsent(node.contextElement, node)
             }
         }
     }.ifEmpty(::emptyMap)
@@ -1540,6 +1540,18 @@ private class ContextCollectorVisitor(
  */
 private val FirPropertyAccessor.providesPropertyType: Boolean
     get() = isGetter && propertySymbol.fir.initializer == null && !propertySymbol.hasExplicitReturnType
+
+/**
+ * The element whose context comes from this node.
+ *
+ * The compiler resolves the callee of a call after its receivers and arguments, so the context of the callee comes from the node that
+ * enters the call. The call itself starts with the node that enters its arguments.
+ */
+private val CFGNode<*>.contextElement: FirElement
+    get() = when (this) {
+        is FunctionCallEnterNode -> (fir as? FirResolvable)?.calleeReference ?: fir
+        else -> fir
+    }
 
 /**
  * Returns the lambda passed as this argument, also one that the compiler converts to a SAM interface or another function type.
