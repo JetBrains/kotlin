@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("DEPRECATION")
-
 package org.jetbrains.kotlin.gradle.tasks
 
 import org.gradle.api.internal.tasks.testing.TestExecuter
@@ -15,7 +13,6 @@ import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.testing.AbstractTestTask
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
-import org.jetbrains.kotlin.gradle.internal.testing.KotlinTestRunnerListener
 import org.jetbrains.kotlin.gradle.internal.testing.TCServiceMessagesTestExecutor
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import javax.inject.Inject
@@ -48,8 +45,9 @@ internal constructor(
     @Internal
     var ignoreRunFailures: Boolean = false
 
+    @Suppress("DEPRECATION")
     @Deprecated("No longer used. Scheduled for removal in Kotlin 2.6.20.")
-    fun addRunListener(listener: KotlinTestRunnerListener) = Unit
+    fun addRunListener(listener: org.jetbrains.kotlin.gradle.internal.testing.KotlinTestRunnerListener) = Unit
 
     private val ignoreTcsmOverflow = PropertiesProvider(project).ignoreTcsmOverflow
 
