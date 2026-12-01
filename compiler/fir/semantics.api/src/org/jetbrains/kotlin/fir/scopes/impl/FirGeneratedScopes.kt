@@ -17,7 +17,8 @@ import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.buildPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
+import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.expressions.FirEmptyArgumentList
@@ -439,7 +440,7 @@ private fun generateCompanionObjectForPlugins(
 
         classKind = ClassKind.OBJECT
         val visibility = if (owner.isLocal) Visibilities.Local else Visibilities.Public
-        status = FirResolvedDeclarationStatusImpl(
+        status = FirResolvedClassLikeDeclarationStatusImpl(
             visibility,
             Modality.FINAL,
             visibility.toEffectiveVisibility(owner, forClass = true)
@@ -483,7 +484,7 @@ private fun generateCompanionObjectConstructorForPlugins(owner: FirClassSymbol<*
 
         returnTypeRef = owner.defaultType().toFirResolvedTypeRef()
         val visibility = Visibilities.Private
-        status = FirResolvedDeclarationStatusImpl(
+        status = FirResolvedCallableDeclarationStatusImpl(
             visibility,
             FINAL,
             visibility.toEffectiveVisibility(owner, forClass = true)
