@@ -15,10 +15,12 @@ import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.Param
 import org.jetbrains.dokka.model.doc.See
 import org.jetbrains.dokka.model.doc.Text
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.assertContains
 import utils.assertNotNull
+import utils.javaVisibilities
 import utils.name
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,12 +34,7 @@ class JavaTest : BaseAbstractTest() {
                 sourceRoots = listOf("src/")
                 analysisPlatform = Platform.jvm.toString()
                 classpath += jvmStdlibPath!!
-                documentedVisibilities = setOf(
-                    DokkaConfiguration.Visibility.PUBLIC,
-                    DokkaConfiguration.Visibility.PRIVATE,
-                    DokkaConfiguration.Visibility.PROTECTED,
-                    DokkaConfiguration.Visibility.PACKAGE,
-                )
+                documentedVisibilities = KdVisibility.javaVisibilities
             }
         }
     }

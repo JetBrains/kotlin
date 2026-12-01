@@ -5,6 +5,7 @@
 package org.jetbrains.dokka
 
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
+import org.jetbrains.kotlin.documentation.KdVisibility
 import java.io.File
 
 internal data class DokkaConfigurationImpl(
@@ -46,7 +47,7 @@ internal data class DokkaSourceSetImpl(
     override val apiVersion: String? = null,
     override val suppressedFiles: Set<File> = emptySet(),
     override val analysisPlatform: Platform = DokkaDefaults.analysisPlatform,
-    override val documentedVisibilities: Set<DokkaConfiguration.Visibility> = DokkaDefaults.documentedVisibilities,
+    override val documentedVisibilities: Set<KdVisibility> = DokkaDefaults.documentedVisibilities,
     override val suppressAnnotatedWith: Set<String> = DokkaDefaults.suppressAnnotatedWith,
 ) : DokkaSourceSet {
 
@@ -71,5 +72,5 @@ internal data class PackageOptionsImpl(
     override val reportUndocumented: Boolean?,
     override val skipDeprecated: Boolean,
     override val suppress: Boolean,
-    override val documentedVisibilities: Set<DokkaConfiguration.Visibility>, // TODO add default to DokkaDefaults.documentedVisibilities
+    override val documentedVisibilities: Set<KdVisibility>, // TODO add default to DokkaDefaults.documentedVisibilities
 ) : DokkaConfiguration.PackageOptions

@@ -9,6 +9,7 @@ import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.transformers.documentation.PreMergeDocumentableTransformer
+import org.jetbrains.kotlin.documentation.KdVisibility
 
 internal class DocumentableVisibilityFilterTransformer(
     val context: DokkaContext
@@ -26,21 +27,7 @@ internal class DocumentableVisibilityFilterTransformer(
         val packageOptions: List<DokkaConfiguration.PackageOptions>,
         val globalOptions: DokkaSourceSet
     ) {
-        fun Visibility.isAllowedInPackage(packageName: String?) = when (this) {
-            is JavaVisibility.Public,
-            is KotlinVisibility.Public -> isAllowedInPackage(packageName, DokkaConfiguration.Visibility.PUBLIC)
-
-            is JavaVisibility.Private,
-            is KotlinVisibility.Private -> isAllowedInPackage(packageName, DokkaConfiguration.Visibility.PRIVATE)
-
-            is JavaVisibility.Protected,
-            is KotlinVisibility.Protected -> isAllowedInPackage(packageName, DokkaConfiguration.Visibility.PROTECTED)
-
-            is KotlinVisibility.Internal -> isAllowedInPackage(packageName, DokkaConfiguration.Visibility.INTERNAL)
-            is JavaVisibility.Default -> isAllowedInPackage(packageName, DokkaConfiguration.Visibility.PACKAGE)
-        }
-
-        private fun isAllowedInPackage(packageName: String?, visibility: DokkaConfiguration.Visibility): Boolean {
+        private fun isAllowedInPackage(packageName: String?, visibility: KdVisibility): Boolean {
             val packageOpts = packageName.takeIf { it != null }?.let { name ->
                 packageOptions.firstOrNull { Regex(it.matchingRegex).matches(name) }
             }
@@ -55,7 +42,7 @@ internal class DocumentableVisibilityFilterTransformer(
         }
 
         fun processModule(original: DModule) =
-            filterPackages(original.packages).let { (modified, packages) ->
+            filterPackages(original.packages).let { [modified, packages] ->
                 if (!modified) original
                 else
                     DModule(
@@ -72,19 +59,19 @@ internal class DocumentableVisibilityFilterTransformer(
             var packagesListChanged = false
             val filteredPackages = packages.map {
                 var modified = false
-                val functions = filterFunctions(it.functions).let { (listModified, list) ->
+                val functions = filterFunctions(it.functions).let { [listModified, list] ->
                     modified = modified || listModified
                     list
                 }
-                val properties = filterProperties(it.properties).let { (listModified, list) ->
+                val properties = filterProperties(it.properties).let { [listModified, list] ->
                     modified = modified || listModified
                     list
                 }
-                val classlikes = filterClasslikes(it.classlikes).let { (listModified, list) ->
+                val classlikes = filterClasslikes(it.classlikes).let { [listModified, list] ->
                     modified = modified || listModified
                     list
                 }
-                val typeAliases = filterTypeAliases(it.typealiases).let { (listModified, list) ->
+                val typeAliases = filterTypeAliases(it.typealiases).let { [listModified, list] ->
                     modified = modified || listModified
                     list
                 }
@@ -118,14 +105,14 @@ internal class DocumentableVisibilityFilterTransformer(
         @Suppress("UNUSED_PARAMETER")
         private fun <T> alwaysNoModify(a: T, sourceSets: Set<DokkaSourceSet>) = false to a
 
-        private fun WithVisibility.visibilityForPlatform(data: DokkaSourceSet): Visibility? = visibility[data]
+        private fun WithVisibility.visibilityForPlatform(data: DokkaSourceSet): KdVisibility? = visibility[data]
 
         private fun <T> T.filterPlatforms(
             additionalCondition: (T, DokkaSourceSet) -> Boolean = ::alwaysTrue,
             alternativeCondition: (T, DokkaSourceSet) -> Boolean = ::alwaysFalse
         ) where T : Documentable, T : WithVisibility =
             sourceSets.filter { d ->
-                visibilityForPlatform(d)?.isAllowedInPackage(dri.packageName) == true &&
+                visibilityForPlatform(d)?.let { isAllowedInPackage(dri.packageName, it) } == true &&
                         additionalCondition(this, d) ||
                         alternativeCondition(this, d)
             }.toSet()
@@ -141,7 +128,7 @@ internal class DocumentableVisibilityFilterTransformer(
                 val filteredPlatforms = t.filterPlatforms(additionalCondition, alternativeCondition)
                 when (filteredPlatforms.size) {
                     t.visibility.size -> {
-                        val (wasChanged, element) = modify(t, filteredPlatforms)
+                        val [wasChanged, element] = modify(t, filteredPlatforms)
                         changed = changed || wasChanged
                         element
                     }
@@ -178,8 +165,8 @@ internal class DocumentableVisibilityFilterTransformer(
             }
 
         private fun hasVisibleAccessorsForPlatform(property: DProperty, data: DokkaSourceSet) =
-            property.getter?.visibilityForPlatform(data)?.isAllowedInPackage(property.dri.packageName) == true ||
-                    property.setter?.visibilityForPlatform(data)?.isAllowedInPackage(property.dri.packageName) == true
+            property.getter?.visibilityForPlatform(data)?.let { isAllowedInPackage(property.dri.packageName, it) } == true ||
+                    property.setter?.visibilityForPlatform(data)?.let { isAllowedInPackage(property.dri.packageName, it) } == true
 
         private fun filterProperties(
             properties: List<DProperty>,
@@ -267,33 +254,33 @@ internal class DocumentableVisibilityFilterTransformer(
                     } else {
                         var modified = sourceSets.size != filteredPlatforms.size
                         val functions =
-                            filterFunctions(functions) { _, data -> data in filteredPlatforms }.let { (listModified, list) ->
+                            filterFunctions(functions) { _, data -> data in filteredPlatforms }.let { [listModified, list] ->
                                 modified = modified || listModified
                                 list
                             }
                         val properties =
-                            filterProperties(properties) { _, data -> data in filteredPlatforms }.let { (listModified, list) ->
+                            filterProperties(properties) { _, data -> data in filteredPlatforms }.let { [listModified, list] ->
                                 modified = modified || listModified
                                 list
                             }
                         val classlikes =
-                            filterClasslikes(classlikes) { _, data -> data in filteredPlatforms }.let { (listModified, list) ->
+                            filterClasslikes(classlikes) { _, data -> data in filteredPlatforms }.let { [listModified, list] ->
                                 modified = modified || listModified
                                 list
                             }
                         val typealiases =
                             filterTypeAliases((this as? WithTypealiases)?.typealiases.orEmpty()) { _, data -> data in filteredPlatforms }
-                                .let { (listModified, list) ->
+                                .let { [listModified, list] ->
                                     modified = modified || listModified
                                     list
                                 }
                         val companion =
-                            if (this is WithCompanion) filterClasslikes(listOfNotNull(companion)) { _, data -> data in filteredPlatforms }.let { (listModified, list) ->
+                            if (this is WithCompanion) filterClasslikes(listOfNotNull(companion)) { _, data -> data in filteredPlatforms }.let { [listModified, list] ->
                                 modified = modified || listModified
                                 list.firstOrNull() as DObject?
                             } else null
                         val constructors = if (this is WithConstructors)
-                            filterFunctions(constructors) { _, data -> data in filteredPlatforms }.let { (listModified, list) ->
+                            filterFunctions(constructors) { _, data -> data in filteredPlatforms }.let { [listModified, list] ->
                                 modified = modified || listModified
                                 list
                             } else emptyList()
@@ -303,7 +290,7 @@ internal class DocumentableVisibilityFilterTransformer(
                             if (this is DEnum) filterEnumEntries(
                                 entries,
                                 filteredPlatforms
-                            ).let { (listModified, list) ->
+                            ).let { [listModified, list] ->
                                 modified = modified || listModified
                                 list
                             } else emptyList()

@@ -12,6 +12,7 @@ import org.jetbrains.dokka.model.doc.Description
 import org.jetbrains.dokka.model.doc.DocumentationNode
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.properties.PropertyContainer
+import org.jetbrains.kotlin.documentation.KdVisibility
 import java.io.File
 
 internal fun dokkaConfiguration(block: TestDokkaConfigurationBuilder.() -> Unit): DokkaConfigurationImpl =
@@ -91,7 +92,7 @@ internal class DokkaSourceSetBuilder(
     public var dependentSourceSets: Set<DokkaSourceSetID> = emptySet(),
     public var samples: List<String> = emptyList(),
     public var includes: List<String> = emptyList(),
-    public var documentedVisibilities: Set<DokkaConfiguration.Visibility> = DokkaDefaults.documentedVisibilities,
+    public var documentedVisibilities: Set<KdVisibility> = DokkaDefaults.documentedVisibilities,
     public var reportUndocumented: Boolean = false,
     public var skipEmptyPackages: Boolean = false,
     public var skipDeprecated: Boolean = false,
