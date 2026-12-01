@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.buildtools.tests.compilation.model
 
 import org.jetbrains.kotlin.buildtools.api.*
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
+import org.jetbrains.kotlin.buildtools.tests.compilation.connectToDebugServer
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.Scenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jsScenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jvmScenario
@@ -26,6 +27,10 @@ import org.junit.jupiter.params.support.ParameterDeclarations
 import java.net.URL
 import java.util.*
 import java.util.stream.Stream
+import kotlin.io.path.Path
+import kotlin.io.path.absolute
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
 
 class BtaV2StrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
     override fun provideArguments(parameters: ParameterDeclarations, context: ExtensionContext): Stream<out Arguments> {
@@ -41,7 +46,14 @@ class BtaV2StrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
                     kotlinToolchains to kotlinToolchains.createInProcessExecutionPolicy()
                 ), named(
                     "[v2][${kotlinToolchains.getCompilerVersion()}][daemon]",
-                    kotlinToolchains to kotlinToolchains.daemonExecutionPolicyBuilder().build()
+                    kotlinToolchains to kotlinToolchains.daemonExecutionPolicy {
+                        if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) >= KotlinToolingVersion(2, 5, 20, "snapshot")) {
+                            val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
+                            this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
+                                "Duser.dir=${newUserDir.absolute()}"
+                            )
+                        }
+                    }
                 )
             )
 
@@ -90,7 +102,22 @@ class DefaultStrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider
                         named(
                             "${namedArgument.name}[daemon]"
                         ) {
-                            namedArgument.payload().let { it to it.daemonExecutionPolicy() }
+                            namedArgument.payload().let {
+                                it to it.daemonExecutionPolicy {
+                                    if (KotlinToolingVersion(it.getCompilerVersion()) >= KotlinToolingVersion(
+                                            2,
+                                            5,
+                                            20,
+                                            "snapshot"
+                                        )
+                                    ) {
+                                        val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
+                                        this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
+                                            "Duser.dir=${newUserDir.absolute()}"
+                                        )
+                                    }
+                                }
+                            }
                         }
                     } else null
                 )

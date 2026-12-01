@@ -61,7 +61,7 @@ class WasmProject(
 
 fun BaseCompilationTest.wasmProject(kotlinToolchain: KotlinToolchains, strategyConfig: ExecutionPolicy, action: WasmProject.() -> Unit) {
     kotlinToolchain.assumeWasmIsSupported()
-    WasmProject(kotlinToolchain, strategyConfig, workingDirectory).use { project ->
+    WasmProject(kotlinToolchain, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig)).use { project ->
         project.action()
     }
 }
