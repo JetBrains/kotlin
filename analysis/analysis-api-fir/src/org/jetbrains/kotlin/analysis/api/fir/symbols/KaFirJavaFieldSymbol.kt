@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForD
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirJavaFieldSymbolPointer
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createOwnerPointer
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.isDeclarationSiteFakeOverride
 import org.jetbrains.kotlin.analysis.api.symbols.KaJavaFieldSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolVisibility
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
@@ -43,7 +44,13 @@ internal class KaFirJavaFieldSymbol(
     override val isCompanion: Boolean get() = entryPointImplementation { firSymbol.isStatic }
 
     override fun createPointer(): KaSymbolPointer<KaJavaFieldSymbol> = entryPointImplementation {
-        KaFirJavaFieldSymbolPointer(createOwnerPointer(), name, firSymbol.isStatic, this)
+        KaFirJavaFieldSymbolPointer(
+            ownerPointer = createOwnerPointer(),
+            fieldName = name,
+            isStatic = firSymbol.isStatic,
+            isFakeOverride = firSymbol.isDeclarationSiteFakeOverride,
+            originalSymbol = this,
+        )
     }
 
     override fun equals(other: Any?): Boolean = symbolEquals(other)

@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.fir.symbols.pointers
 
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.fir.utils.isJavaFieldOrFakeOverrideOfJavaField
 import org.jetbrains.kotlin.analysis.api.symbols.KaJavaFieldSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
@@ -21,6 +22,7 @@ internal class KaFirJavaFieldSymbolPointer(
     ownerPointer: KaSymbolPointer<KaDeclarationContainerSymbol>,
     private val fieldName: Name,
     isStatic: Boolean,
+    private val isFakeOverride: Boolean,
     originalSymbol: KaJavaFieldSymbol?,
 ) : KaFirMemberSymbolPointer<KaJavaFieldSymbol>(ownerPointer, isStatic, originalSymbol) {
     context(analysisSession: KaFirSession)
@@ -35,12 +37,13 @@ internal class KaFirJavaFieldSymbolPointer(
 
         val symbol = analysisSession.firSymbolBuilder.variableBuilder.buildFieldSymbol(javaField.symbol)
 
-        // The scope of the owner also has the fields of its superclasses, which have other owners
-        return symbol.takeIf { it.isMemberOf(owner) }
+        // The scope of the owner also has the fields of its superclasses, which have other owners or are fake overrides
+        return symbol.takeIf { it.isMemberOf(owner) && it.firSymbol.isDeclarationSiteFakeOverride == isFakeOverride }
     }
 
     override fun pointsToTheSameSymbolAs(other: KaSymbolPointer<KaSymbol>): Boolean = this === other ||
             other is KaFirJavaFieldSymbolPointer &&
             other.fieldName == fieldName &&
+            other.isFakeOverride == isFakeOverride &&
             hasTheSameOwner(other)
 }
