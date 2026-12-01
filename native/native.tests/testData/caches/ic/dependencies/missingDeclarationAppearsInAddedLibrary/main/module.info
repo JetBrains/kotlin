@@ -1,0 +1,10 @@
+STEP 0:
+    dependencies: lib1
+    modifications:
+        U : main.kt -> main.kt
+    arguments: -Xpartial-linkage-loglevel=warning
+
+STEP 1:
+    dependencies: lib1, lib2
+    modifications:
+        U : main.1.kt -> main.kt
