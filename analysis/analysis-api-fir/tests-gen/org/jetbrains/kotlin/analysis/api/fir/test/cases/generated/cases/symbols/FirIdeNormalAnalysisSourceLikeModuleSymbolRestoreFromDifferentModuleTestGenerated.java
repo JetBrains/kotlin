@@ -75,9 +75,21 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolRestoreFromDifferentModul
   }
 
   @Test
+  @TestMetadata("deletedOverridingJavaGetterOfGenericSuperclass.kt")
+  public void testDeletedOverridingJavaGetterOfGenericSuperclass() {
+    run("deletedOverridingJavaGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
   @TestMetadata("deletedOverridingJavaSetter.kt")
   public void testDeletedOverridingJavaSetter() {
     run("deletedOverridingJavaSetter.kt");
+  }
+
+  @Test
+  @TestMetadata("deletedOverridingJavaSetterOfGenericSuperclass.kt")
+  public void testDeletedOverridingJavaSetterOfGenericSuperclass() {
+    run("deletedOverridingJavaSetterOfGenericSuperclass.kt");
   }
 
   @Test
@@ -87,9 +99,27 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolRestoreFromDifferentModul
   }
 
   @Test
+  @TestMetadata("hidingJavaFieldOfGenericSuperclass.kt")
+  public void testHidingJavaFieldOfGenericSuperclass() {
+    run("hidingJavaFieldOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaOverriddenSyntheticPropertyWithAddedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaOverriddenSyntheticPropertyWithAddedOverridingGetterOfGenericSuperclass() {
+    run("javaOverriddenSyntheticPropertyWithAddedOverridingGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
   @TestMetadata("javaOverriddenSyntheticPropertyWithDeletedOverridingGetter.kt")
   public void testJavaOverriddenSyntheticPropertyWithDeletedOverridingGetter() {
     run("javaOverriddenSyntheticPropertyWithDeletedOverridingGetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaOverriddenSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaOverriddenSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass() {
+    run("javaOverriddenSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt");
   }
 
   @Test
@@ -105,9 +135,21 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolRestoreFromDifferentModul
   }
 
   @Test
+  @TestMetadata("javaSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt");
+  }
+
+  @Test
   @TestMetadata("javaSyntheticPropertyWithDeletedOverridingSetter.kt")
   public void testJavaSyntheticPropertyWithDeletedOverridingSetter() {
     run("javaSyntheticPropertyWithDeletedOverridingSetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithDeletedOverridingSetterOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithDeletedOverridingSetterOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithDeletedOverridingSetterOfGenericSuperclass.kt");
   }
 
   @Test
@@ -120,6 +162,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolRestoreFromDifferentModul
   @TestMetadata("javaSyntheticPropertyWithOverridingSetter.kt")
   public void testJavaSyntheticPropertyWithOverridingSetter() {
     run("javaSyntheticPropertyWithOverridingSetter.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticReadOnlyPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt")
+  public void testJavaSyntheticReadOnlyPropertyWithDeletedOverridingGetterOfGenericSuperclass() {
+    run("javaSyntheticReadOnlyPropertyWithDeletedOverridingGetterOfGenericSuperclass.kt");
   }
 
   @Test

@@ -453,6 +453,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   }
 
   @Test
+  @TestMetadata("javaSyntheticPropertyFromGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyFromGenericSuperclass() {
+    run("javaSyntheticPropertyFromGenericSuperclass.kt");
+  }
+
+  @Test
   @TestMetadata("javaSyntheticPropertyWithAccessorsFromUnrelatedInterfaces.kt")
   public void testJavaSyntheticPropertyWithAccessorsFromUnrelatedInterfaces() {
     run("javaSyntheticPropertyWithAccessorsFromUnrelatedInterfaces.kt");
@@ -465,6 +471,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   }
 
   @Test
+  @TestMetadata("javaSyntheticPropertyWithGetterOverrideOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithGetterOverrideOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithGetterOverrideOfGenericSuperclass.kt");
+  }
+
+  @Test
   @TestMetadata("javaSyntheticPropertyWithSetterInImplementingClass.kt")
   public void testJavaSyntheticPropertyWithSetterInImplementingClass() {
     run("javaSyntheticPropertyWithSetterInImplementingClass.kt");
@@ -474,6 +486,24 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   @TestMetadata("javaSyntheticPropertyWithSetterOverride.kt")
   public void testJavaSyntheticPropertyWithSetterOverride() {
     run("javaSyntheticPropertyWithSetterOverride.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithSetterOverrideOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithSetterOverrideOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithSetterOverrideOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticProperty_intersectionOverride.kt")
+  public void testJavaSyntheticProperty_intersectionOverride() {
+    run("javaSyntheticProperty_intersectionOverride.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticProperty_substitutionOverride.kt")
+  public void testJavaSyntheticProperty_substitutionOverride() {
+    run("javaSyntheticProperty_substitutionOverride.kt");
   }
 
   @Test
