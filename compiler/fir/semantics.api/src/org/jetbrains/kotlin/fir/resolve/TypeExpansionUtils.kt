@@ -191,7 +191,7 @@ private fun ConeUnionType.fullyExpandedUnionType(
 
     if (!isAnyComponentExpanded) return this
 
-    val unifiedType = ConeTypeUnifier.unify(expandedPrimary, expandedRichErrorTypes, attributes, useSiteSession.typeContext)
+    val unifiedType = ConeTypeUnionizer.unionize(expandedPrimary, expandedRichErrorTypes, attributes, useSiteSession.typeContext)
     // Cast should be safe as the only way the result of `unify` is not a `ConeSimpleKotlinType`
     // is when passing `Nothing` and a single flexible error component to `unify` which shouldn't ever happen.
     return unifiedType as ConeSimpleKotlinType
@@ -314,7 +314,7 @@ private fun mapTypeAliasArguments(
 private fun ConeKotlinType.withoutArgumentsForBareTypeAlias(typeContext: ConeTypeContext): ConeKotlinType {
     if (this is ConeClassLikeType) return lookupTag.constructClassType(isMarkedNullable = isMarkedNullable)
     if (this !is ConeUnionType) return this
-    return ConeTypeUnifier.unify(
+    return ConeTypeUnionizer.unionize(
         primaryType.withoutArgumentsForBareTypeAlias(typeContext),
         richErrorTypes.map { it.withoutArgumentsForBareTypeAlias(typeContext) },
         attributes,

@@ -9,20 +9,20 @@ import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.resolve.isBoundedByRichError
 
-object ConeTypeUnifier {
-    fun unify(
+object ConeTypeUnionizer {
+    fun unionize(
         primaryType: ConeKotlinType,
         richErrorTypes: List<ConeKotlinType>,
         attributes: ConeAttributes,
         typeContext: ConeTypeContext,
     ): ConeKotlinType {
         return when (primaryType) {
-            is ConeRigidType -> unify(primaryType, richErrorTypes, attributes, typeContext)
-            is ConeFlexibleType -> unify(primaryType, richErrorTypes, attributes, typeContext)
+            is ConeRigidType -> unionize(primaryType, richErrorTypes, attributes, typeContext)
+            is ConeFlexibleType -> unionize(primaryType, richErrorTypes, attributes, typeContext)
         }
     }
 
-    private fun unify(
+    private fun unionize(
         primaryType: ConeFlexibleType,
         richErrorTypes: List<ConeKotlinType>,
         attributes: ConeAttributes,
@@ -34,13 +34,13 @@ object ConeTypeUnifier {
             check(upperBound is ConeUnionType) { "Lower bound is a union type but upper bound isn't: $primaryType" }
             val flexiblePrimaryType =
                 coneFlexibleOrSimpleType(typeContext, lowerBound.primaryType, upperBound.primaryType, primaryType.isTrivial)
-            return unify(flexiblePrimaryType, lowerBound.richErrorTypes, attributes, typeContext)
+            return unionize(flexiblePrimaryType, lowerBound.richErrorTypes, attributes, typeContext)
         }
 
         return unifyWithoutFlatteningPrimary(primaryType, attributes, richErrorTypes)
     }
 
-    private fun unify(
+    private fun unionize(
         primaryType: ConeRigidType,
         richErrorTypes: List<ConeKotlinType>,
         attributes: ConeAttributes,
@@ -50,7 +50,7 @@ object ConeTypeUnifier {
 
         if (primaryType is ConeUnionType) {
             val filteredAttributes = primaryType.attributes.removeIf { it is ConeAttributeWithConeType }
-            return unify(
+            return unionize(
                 primaryType.primaryType.withAttributes(filteredAttributes),
                 primaryType.richErrorTypes.map { it.withAttributes(filteredAttributes) } + richErrorTypes,
                 attributes,
@@ -61,7 +61,7 @@ object ConeTypeUnifier {
         if (primaryType.isMarkedNullable) {
             val nonNullablePrimary = primaryType.withNullability(false, typeContext)
             if (nonNullablePrimary.isBoundedByRichError(typeContext.session)) {
-                return unify(StandardTypes.NullableNothing, [nonNullablePrimary] + richErrorTypes, attributes, typeContext)
+                return unionize(StandardTypes.NullableNothing, [nonNullablePrimary] + richErrorTypes, attributes, typeContext)
             }
         }
 
