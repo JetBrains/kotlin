@@ -1,0 +1,36 @@
+FILE: companionAddMissingSupertype.kt
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(classId = String(sandbox.Missing) [evaluated = String(sandbox.Missing)]) public final class Implicit : R|kotlin/Any| {
+        public constructor(): R|Implicit| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|sandbox.Missing| {
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(classId = String(sandbox.Missing) [evaluated = String(sandbox.Missing)]) public final class Explicit : R|kotlin/Any| {
+        public constructor(): R|Explicit| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|sandbox.Missing| {
+            private constructor(): R|Explicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(classId = String(sandbox.Missing) [evaluated = String(sandbox.Missing)]) public final class Named : R|kotlin/Any| {
+        public constructor(): R|Named| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Static : R|kotlin/Any|, R|sandbox.Missing| {
+            private constructor(): R|Named.Static| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
