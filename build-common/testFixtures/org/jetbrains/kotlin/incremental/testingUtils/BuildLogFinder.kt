@@ -36,9 +36,6 @@ data class BuildLogFinder(
         private const val GRADLE_FIR_LOG = "gradle-fir-build.log"
         const val JPS_LOG = "jps-build.log"
         private const val SIMPLE_LOG = "build.log"
-
-        fun isJpsLogFile(file: File): Boolean =
-            file.name in arrayOf(SIMPLE_LOG, JS_JPS_LOG, DATA_CONTAINER_LOG)
     }
 
     fun findBuildLog(dir: File): File? {

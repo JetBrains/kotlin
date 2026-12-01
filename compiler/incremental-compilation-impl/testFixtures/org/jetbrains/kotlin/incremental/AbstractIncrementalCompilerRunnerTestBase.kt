@@ -24,7 +24,6 @@ import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.incremental.testingUtils.*
 import org.jetbrains.kotlin.incremental.utils.TestCompilationResult
 import org.jetbrains.kotlin.test.InTextDirectivesUtils
-import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -170,12 +169,8 @@ abstract class AbstractIncrementalCompilerRunnerTestBase<Args : CommonCompilerAr
         }
 
         if (expectedSBWithoutErrors.toString() != actualSBWithoutErrors.toString()) {
-            if (BuildLogFinder.isJpsLogFile(buildLogFile)) {
-                // JPS logs should be updated carefully, because standalone logs are a bit different (no removed classes, iterations, etc)
-                Assertions.assertEquals(expectedSB.toString(), actualSB.toString())
-            } else {
-                KtUsefulTestCase.assertSameLinesWithFile(buildLogFile.absolutePath, actualSB.toString(), false)
-            }
+            // The log file may contain lines that this runner does not print, so the steps read from it are compared, not its text
+            Assertions.assertEquals(expectedSB.toString(), actualSB.toString())
         }
 
         rebuildAndCompareOutput(sourceRoots, testDir, buildLogSteps, outDir, lastExitCode, lastCachesDump)
