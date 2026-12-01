@@ -1666,6 +1666,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     }
 
     @Test
+    @TestMetadata("calleeOfCastReceiver.kt")
+    public void testCalleeOfCastReceiver() {
+      run("calleeOfCastReceiver.kt");
+    }
+
+    @Test
     @TestMetadata("collectionLiteral.kt")
     public void testCollectionLiteral() {
       run("collectionLiteral.kt");
@@ -1723,6 +1729,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     @TestMetadata("extensionReceiver.kt")
     public void testExtensionReceiver() {
       run("extensionReceiver.kt");
+    }
+
+    @Test
+    @TestMetadata("incrementInCapturingLambda.kt")
+    public void testIncrementInCapturingLambda() {
+      run("incrementInCapturingLambda.kt");
     }
 
     @Test
@@ -1913,6 +1925,18 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
       }
 
       @Test
+      @TestMetadata("expressionInNestedCallLambda.kt")
+      public void testExpressionInNestedCallLambda() {
+        run("expressionInNestedCallLambda.kt");
+      }
+
+      @Test
+      @TestMetadata("expressionInNestedCallLambdaWithInferredParameter.kt")
+      public void testExpressionInNestedCallLambdaWithInferredParameter() {
+        run("expressionInNestedCallLambdaWithInferredParameter.kt");
+      }
+
+      @Test
       @TestMetadata("expressionInVarargLambdaArgument.kt")
       public void testExpressionInVarargLambdaArgument() {
         run("expressionInVarargLambdaArgument.kt");
@@ -1967,6 +1991,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
       }
 
       @Test
+      @TestMetadata("lambdaInNestedCallInGenericLambdaResult.kt")
+      public void testLambdaInNestedCallInGenericLambdaResult() {
+        run("lambdaInNestedCallInGenericLambdaResult.kt");
+      }
+
+      @Test
       @TestMetadata("lambdaInNestedCallInIfBranchArgument.kt")
       public void testLambdaInNestedCallInIfBranchArgument() {
         run("lambdaInNestedCallInIfBranchArgument.kt");
@@ -2009,6 +2039,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
       }
 
       @Test
+      @TestMetadata("lambdaInNestedCallInLambdaResult.kt")
+      public void testLambdaInNestedCallInLambdaResult() {
+        run("lambdaInNestedCallInLambdaResult.kt");
+      }
+
+      @Test
       @TestMetadata("lambdaInNestedCallInLocalClassSuperCallArgument.kt")
       public void testLambdaInNestedCallInLocalClassSuperCallArgument() {
         run("lambdaInNestedCallInLocalClassSuperCallArgument.kt");
@@ -2045,9 +2081,21 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
       }
 
       @Test
+      @TestMetadata("lambdaInNestedCallInSamConvertedArgument.kt")
+      public void testLambdaInNestedCallInSamConvertedArgument() {
+        run("lambdaInNestedCallInSamConvertedArgument.kt");
+      }
+
+      @Test
       @TestMetadata("lambdaInNestedCallInSpreadArgument.kt")
       public void testLambdaInNestedCallInSpreadArgument() {
         run("lambdaInNestedCallInSpreadArgument.kt");
+      }
+
+      @Test
+      @TestMetadata("lambdaInNestedCallInSuspendConvertedArgument.kt")
+      public void testLambdaInNestedCallInSuspendConvertedArgument() {
+        run("lambdaInNestedCallInSuspendConvertedArgument.kt");
       }
 
       @Test
