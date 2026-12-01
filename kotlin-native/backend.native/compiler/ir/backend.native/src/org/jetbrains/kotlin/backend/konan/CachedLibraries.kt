@@ -173,6 +173,22 @@ class CachedLibraries(
             fun getFileDependencies(file: String) =
                     perFileBitcodeDependencies[file] ?: error("File $file is not found in cache $path")
 
+            private val perFileIrDependencies by lazy {
+                existingFileDirs.associate {
+                    val file = it.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(IR_DEPENDENCIES_FILE_NAME)
+                    val irDependencies = when {
+                        file.exists() -> IrDependenciesSerializer.deserialize(file.readBytes())
+                        else -> IrDependencies.EMPTY
+                    }
+
+                    it.name to irDependencies
+                }
+            }
+
+            /** What the IR of the cached [file] depended on at the moment its cache was built. */
+            internal fun getFileIrDependencies(file: String): IrDependencies =
+                    perFileIrDependencies[file] ?: error("File $file is not found in cache $path")
+
             fun getFileBinaryPath(file: String) =
                     Path(path).resolve(file).resolve(PER_FILE_CACHE_BINARY_LEVEL_DIR_NAME).resolve(getArtifactName(target, file, kind.toCompilerOutputKind())).let {
                         require(it.exists()) { "File $file is not found in cache $path" }
@@ -368,5 +384,6 @@ class CachedLibraries(
         const val OBJC_ADAPTERS_FILE_NAME = "objc_adapters"
         const val PARTIAL_LINKAGE_ISSUES_FILE_NAME = "pl_issues"
         const val CLASS_HIERARCHY_FILE_NAME = "class_hierarchy"
+        const val IR_DEPENDENCIES_FILE_NAME = "ir_deps"
     }
 }

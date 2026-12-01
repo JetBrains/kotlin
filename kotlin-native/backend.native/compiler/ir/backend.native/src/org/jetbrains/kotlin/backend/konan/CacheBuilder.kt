@@ -302,7 +302,7 @@ class CacheBuilder(
         val removedFiles = mutableListOf<LibraryFile>()
         val addedFiles = mutableListOf<LibraryFile>()
         val reversedPerFileDependencies = mutableMapOf<LibraryFile, MutableList<LibraryFile>>()
-        val reversedWholeLibraryDependencies = mutableMapOf<KotlinLibrary, MutableList<LibraryFile>>()
+        val librariesWithTrackedFiles = icedLibraries.filterTo(mutableSetOf()) { !it.isCInteropLibrary() }
         // The libraries from [needFullRebuild] are analyzed as well, even though all of their files are rebuilt anyway:
         // their dependents are not necessarily rebuilt (a stale per-file cache goes to [needFullRebuild] alone), so the changed
         // and removed files of such a library have to start the dirty-file walk below just like those of any other cached library.
@@ -332,25 +332,29 @@ class CacheBuilder(
                     val actualContentHash = SerializedIrFileFingerprint(library, fileIndex).fileFingerprint
                     // Missing metadata (a cache produced by a compiler older than 2.2.20) means the file has to be rebuilt.
                     val previousContentHash = cache.getMetadataOrNull(cachedFile)?.hash
+                    // The code of a file depends on everything its IR references, even if nothing of that is used directly,
+                    // hence the dirty files are found by the IR dependencies. The bitcode dependencies of a cache (they tell
+                    // whose symbols the cached code uses, which is what the system linker needs) aren't looked at - they are
+                    // a subset of the IR ones (some of the dependencies might get optimized away by the time codegen is run).
+                    // The only exception is stdlib, but it's shipped along with the compiler and all the caches would be rendered
+                    // stale in that case anyway.
+                    val irDependencies = cache.getFileIrDependencies(cachedFile)
                     // A recorded dependency on a library that is not among the resolved libraries anymore
                     // (e.g. the module was removed from the project after the cache had been built, KT-61644)
-                    // also means the file has to be rebuilt (the cache references a missing library which would lead
+                    // means the file has to be rebuilt (the cache references a missing library which would lead
                     // to a linkage error otherwise); there is nothing to propagate through such an edge.
-                    val [knownDependencies, removedDependencies] = cache.getFileDependencies(cachedFile)
-                            .partition { it.libName in uniqueNameToLibrary }
-                    if (previousContentHash != actualContentHash || removedDependencies.isNotEmpty())
+                    val [knownIrDependencies, removedIrDependencies] = irDependencies.referencedFiles
+                            .partition { it.libraryName in uniqueNameToLibrary }
+                    if (previousContentHash != actualContentHash || removedIrDependencies.isNotEmpty())
                         changedFiles.add(libraryFile)
 
-                    for (dependency in knownDependencies) {
-                        val dependentLibrary = uniqueNameToLibrary[dependency.libName]!!
-                        when (val kind = dependency.kind) {
-                            is DependenciesTracker.DependencyKind.WholeModule ->
-                                reversedWholeLibraryDependencies.getOrPut(dependentLibrary) { mutableListOf() }.add(libraryFile)
-                            is DependenciesTracker.DependencyKind.CertainFiles ->
-                                kind.files.forEach {
-                                    reversedPerFileDependencies.getOrPut(LibraryFile(dependentLibrary, it.fileId)) { mutableListOf() }.add(libraryFile)
-                                }
-                        }
+                    for ((val libraryName, val fileId) in knownIrDependencies) {
+                        val dependency = uniqueNameToLibrary[libraryName]!!
+                        // Most of the dependencies are usually on stdlib and external libraries, which are never walked through.
+                        if (dependency !in librariesWithTrackedFiles) continue
+                        reversedPerFileDependencies
+                                .getOrPut(LibraryFile(dependency, fileId)) { mutableListOf() }
+                                .add(libraryFile)
                     }
                 }
             }

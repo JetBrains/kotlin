@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.backend.konan.serialization.ClassInfoSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ClassHierarchySerializer
 import org.jetbrains.kotlin.backend.konan.serialization.EagerInitializedPropertySerializer
 import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionBodyReferenceSerializer
+import org.jetbrains.kotlin.backend.konan.serialization.IrDependenciesSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ObjCAdapterSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.PartialLinkageIssuesSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.RawValGettersSerializer
@@ -87,6 +88,7 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         }
         saveInlineFunctionBodies()
         saveCacheBitcodeDependencies()
+        saveIrDependencies()
         saveClassInfos()
         saveEagerInitializedProperties()
         saveRawValGetters()
@@ -104,6 +106,21 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
     private fun saveCacheBitcodeDependencies() {
         outputFiles.bitcodeDependenciesFile!!.writeLines(
                 DependenciesSerializer.serialize(generationState.dependenciesTracker.immediateBitcodeDependencies))
+    }
+
+    private fun saveIrDependencies() {
+        val irDependencies = generationState.context.irDependencies
+        check(generationState.config.producePerFileCache xor (irDependencies == null)) {
+            "The IR dependencies must be built only for per-file caches"
+        }
+        if (irDependencies == null) return
+
+        val cacheInfo = generationState.cacheInfo!!
+        // A per-file cache is always built out of a single file, whatever has been requested to be cached (see TopLevelPhases.kt)
+        val filePath = (cacheInfo.strategy as CacheDeserializationStrategy.SingleFile).filePath
+        outputFiles.irDependenciesFile!!.writeBytes(
+                IrDependenciesSerializer.serialize(irDependencies.of(cacheInfo.klib, filePath))
+        )
     }
 
     private fun saveInlineFunctionBodies() {
@@ -137,7 +154,8 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
      * An issue may only be stored in the cache of a file that is rebuilt by every change which could resolve that
      * issue - otherwise the issue would outlive the problem it reports. Hence:
      * - An issue reported for one of the files being cached is stored in the cache of that very file. Whatever
-     *   fixes such an issue - an edit of the file itself or of a declaration it references - makes that file dirty.
+     *   fixes such an issue - an edit of the file itself or of a declaration it references - makes that file dirty:
+     *   the references are recorded before the partial linkage patches the IR, see [saveIrDependencies].
      * - An issue reported for anything else (e.g. for an inline function of a dependency, whose body is
      *   deserialized lazily, or for a missing declaration) is stored only if this compilation caches a single cache unit,
      *   which is then the only code that could have triggered the issue. When several files are cached at once,

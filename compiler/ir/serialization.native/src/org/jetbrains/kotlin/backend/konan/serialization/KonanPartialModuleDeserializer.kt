@@ -35,6 +35,9 @@ class KonanPartialModuleDeserializer(
     fun getFileDeserializationState(fileSignature: IdSignature) =
         moduleReversedFileIndex[fileSignature] ?: error("No file deserializer for ${fileSignature.render()}")
 
+    /** The file declaring the top-level declaration with the given [topLevelSignature], if any. */
+    fun findFileDeclaring(topLevelSignature: IdSignature): IrFile? = moduleReversedFileIndex[topLevelSignature]?.file
+
     private val fileReferenceToFileDeserializationState by lazy {
         fileDeserializationStates.associateBy { SerializedFileReference(it.file.packageFqName.asString(), it.file.path) }
     }

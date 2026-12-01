@@ -1,0 +1,11 @@
+STEP 0:
+    dependencies: base, user
+    modifications:
+        U : main.kt -> main.kt
+
+STEP 1:
+    dependencies: base, user
+    arguments: -Xpartial-linkage-loglevel=warning
+
+STEP 2:
+    dependencies: base, user
