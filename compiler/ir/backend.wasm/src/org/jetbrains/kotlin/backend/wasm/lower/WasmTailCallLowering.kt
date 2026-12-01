@@ -20,7 +20,7 @@ val WASM_TAIL_CALL by IrStatementOriginImpl
 
 /**
  * Marks every [IrCall] in tail position with [WASM_TAIL_CALL] origin so that
- * [BodyGenerator][org.jetbrains.kotlin.backend.wasm.ir2wasm.codegenGenerators.BodyGenerator]
+ * [BodyGenerator][org.jetbrains.kotlin.backend.wasm.ir2wasm.BodyGenerator]
  * can emit `return_call` / `return_call_ref` without re-analysing the IR.
  *
  * Must run after all lowerings that may wrap calls in blocks, try-catch, or
