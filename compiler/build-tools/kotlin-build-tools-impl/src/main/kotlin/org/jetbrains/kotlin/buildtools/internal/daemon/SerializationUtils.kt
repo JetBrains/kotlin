@@ -158,8 +158,8 @@ private sealed interface SourcesChangesSurrogate {
     @Serializable
     @SerialName("Known")
     class Known(
-        val modifiedFiles: List<String>,
-        val removedFiles: List<String>,
+        val modifiedFiles: List<Path>,
+        val removedFiles: List<Path>,
     ) : SourcesChangesSurrogate
 }
 
@@ -171,8 +171,8 @@ internal object SourcesChangesSerializer : KSerializer<SourcesChanges> {
             is Unknown -> SourcesChangesSurrogate.Unknown
             is ToBeCalculated -> SourcesChangesSurrogate.ToBeCalculated
             is Known -> SourcesChangesSurrogate.Known(
-                value.modifiedFiles.map { it.absolutePath },
-                value.removedFiles.map { it.absolutePath }
+                value.modifiedFiles.map { it.toPath() },
+                value.removedFiles.map { it.toPath() }
             )
         }
         encoder.encodeSerializableValue(SourcesChangesSurrogate.serializer(), surrogate)
@@ -183,8 +183,8 @@ internal object SourcesChangesSerializer : KSerializer<SourcesChanges> {
             is SourcesChangesSurrogate.Unknown -> Unknown
             is SourcesChangesSurrogate.ToBeCalculated -> ToBeCalculated
             is SourcesChangesSurrogate.Known -> Known(
-                surrogate.modifiedFiles.map(::File),
-                surrogate.removedFiles.map(::File)
+                surrogate.modifiedFiles.map(Path::toFile),
+                surrogate.removedFiles.map(Path::toFile)
             )
         }
     }
