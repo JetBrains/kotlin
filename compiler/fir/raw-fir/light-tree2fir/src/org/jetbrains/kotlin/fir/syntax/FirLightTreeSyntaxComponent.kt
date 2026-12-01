@@ -64,7 +64,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         depth: Int,
         reverse: Boolean,
         isTargetType: SyntaxIdPredicate,
-        processChild: (KtSourceElement) -> Boolean,
+        processChild: (KtLightSourceElement) -> Boolean,
     ) {
         val source = unwrap()
         val tree = source.treeStructure
@@ -102,7 +102,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         return FirModifierList(modifiers, annotationSources)
     }
 
-    override fun KtSourceElement.findContextParameterListSources(): List<KtSourceElement> {
+    override fun KtSourceElement.findContextParameterListSources(): List<KtLightSourceElement> {
         val source = unwrap()
         val tree = source.treeStructure
         return tree.findChildByType(source.lighterASTNode, KtNodeTypes.MODIFIER_LIST)
@@ -111,7 +111,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
             .orEmpty()
     }
 
-    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): KtSourceElement? {
+    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): KtLightSourceElement? {
         fun LighterASTNode.findContextParameterList(tree: FlyweightCapableTreeStructure<LighterASTNode>): LighterASTNode? {
             return when (tokenType) {
                 KtNodeTypes.TYPE_REFERENCE, KtNodeTypes.NULLABLE_TYPE ->
@@ -126,7 +126,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         return source.lighterASTNode.findContextParameterList(tree)?.toKtLightSourceElement(tree)
     }
 
-    override fun KtSourceElement.findDefaultValueSource(): KtSourceElement? {
+    override fun KtSourceElement.findDefaultValueSource(): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         var defaultValueOffset = source.startOffset
@@ -144,13 +144,13 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         return null
     }
 
-    override fun KtSourceElement.findValOrVarKeywordSource(): KtSourceElement? {
+    override fun KtSourceElement.findValOrVarKeywordSource(): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         return tree.valOrVarKeyword(source.lighterASTNode)?.toKtLightSourceElement(tree)
     }
 
-    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KtSourceElement? {
+    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         return when {
@@ -159,7 +159,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         }?.toKtLightSourceElement(tree)
     }
 
-    override fun KtSourceElement.findSelectorOfQualifiedSource(): KtSourceElement? {
+    override fun KtSourceElement.findSelectorOfQualifiedSource(): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         val selector = tree.selector(source.lighterASTNode)
@@ -172,13 +172,13 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         }
     }
 
-    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KtSourceElement? {
+    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         return tree.getParent(source.lighterASTNode)?.toKtLightSourceElement(tree, newKind)
     }
 
-    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KtSourceElement? {
+    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         return tree.findChildByType(source.lighterASTNode, KtNodeTypes.OPERATION_REFERENCE)?.toKtLightSourceElement(tree, newKind)
@@ -189,7 +189,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         return source.lighterASTNode.getAssignmentLhsIfUnwrappable(source.treeStructure) != null
     }
 
-    override fun KtSourceElement.findParameterNameSource(name: Name): KtSourceElement? {
+    override fun KtSourceElement.findParameterNameSource(name: Name): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         val node = source.lighterASTNode.getChildren(tree).find {
@@ -321,14 +321,14 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
                 || tokenType == KtNodeTypes.ELSE
                 || tokenType == KtNodeTypes.THEN
 
-    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KtSourceElement? {
+    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KtLightSourceElement? {
         val source = unwrap()
         val tree = source.treeStructure
         val parent = tree.getParent(source.lighterASTNode) ?: return null
         return runIf(parent.tokenType == KtNodeTypes.DELEGATED_SUPER_TYPE_ENTRY) { parent.toKtLightSourceElement(tree) }
     }
 
-    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KtSourceElement, operation: SyntaxId) -> Unit) {
+    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KtLightSourceElement, operation: SyntaxId) -> Unit) {
         val source = unwrap()
         val tree = source.treeStructure
         val offset = source.startOffset - source.lighterASTNode.startOffset
@@ -369,7 +369,7 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
         return unwrap.startOffset + comments.sumOf { it.textLength }
     }
 
-    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KtSourceElement> {
+    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KtLightSourceElement> {
         val source = unwrap()
         val tree = source.treeStructure
         val typeArgumentNode = typeArgument.unwrap().lighterASTNode
@@ -390,10 +390,10 @@ object FirLightTreeSyntaxComponent : FirSyntaxComponent<KtLightSourceElement>() 
      * Always `null`: `KotlinLightParser.checkOrReportSyntaxErrors` already walks the whole tree in document order right after parsing
      * and reports the problem.
      */
-    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KtSourceElement? = null
+    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KtLightSourceElement? = null
 
     /**
      * See [findProhibitedLiteralPrefixSource].
      */
-    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KtSourceElement? = null
+    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KtLightSourceElement? = null
 }

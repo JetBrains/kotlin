@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.NoMutableState
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.KmpParseTreeKind
+import org.jetbrains.kotlin.syntax.KmpSourceElement
 import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.syntax.SyntaxId
 
@@ -18,12 +19,12 @@ import org.jetbrains.kotlin.syntax.SyntaxId
  * Must not depend on the IntelliJ platform.
  */
 @NoMutableState
-object FirKmpSyntaxComponent : FirSyntaxComponent<Any>() {
+object FirKmpSyntaxComponent : FirSyntaxComponent<KmpSourceElement>() {
     override val parseTreeKind: ParseTreeKind
         get() = KmpParseTreeKind
 
-    override fun KtSourceElement.unwrap(): Any {
-        notYetImplemented()
+    override fun KtSourceElement.unwrap(): KmpSourceElement {
+        return this as? KmpSourceElement ?: unwrapError(this)
     }
 
     override val SyntaxId.name: String
@@ -33,7 +34,7 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<Any>() {
         depth: Int,
         reverse: Boolean,
         isTargetType: SyntaxIdPredicate,
-        processChild: (KtSourceElement) -> Boolean,
+        processChild: (KmpSourceElement) -> Boolean,
     ) {
         notYetImplemented()
     }
@@ -42,35 +43,35 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<Any>() {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findContextParameterListSources(): List<KtSourceElement> {
+    override fun KtSourceElement.findContextParameterListSources(): List<KmpSourceElement> {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): KtSourceElement? {
+    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): KmpSourceElement? {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findDefaultValueSource(): KtSourceElement? {
+    override fun KtSourceElement.findDefaultValueSource(): KmpSourceElement? {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findValOrVarKeywordSource(): KtSourceElement? {
+    override fun KtSourceElement.findValOrVarKeywordSource(): KmpSourceElement? {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KtSourceElement? {
+    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KmpSourceElement? {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findSelectorOfQualifiedSource(): KtSourceElement? {
+    override fun KtSourceElement.findSelectorOfQualifiedSource(): KmpSourceElement? {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KtSourceElement? {
+    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KmpSourceElement? {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KtSourceElement? {
+    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KmpSourceElement? {
         notYetImplemented()
     }
 
@@ -78,7 +79,7 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<Any>() {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findParameterNameSource(name: Name): KtSourceElement? {
+    override fun KtSourceElement.findParameterNameSource(name: Name): KmpSourceElement? {
         notYetImplemented()
     }
 
@@ -122,11 +123,11 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<Any>() {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KtSourceElement? {
+    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KmpSourceElement? {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KtSourceElement, operation: SyntaxId) -> Unit) {
+    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KmpSourceElement, operation: SyntaxId) -> Unit) {
         notYetImplemented()
     }
 
@@ -138,13 +139,13 @@ object FirKmpSyntaxComponent : FirSyntaxComponent<Any>() {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KtSourceElement> {
+    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KmpSourceElement> {
         notYetImplemented()
     }
 
-    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KtSourceElement? = null
+    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KmpSourceElement? = null
 
-    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KtSourceElement? = null
+    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KmpSourceElement? = null
 
     private fun notYetImplemented(): Nothing = TODO("Not yet implemented: KT-91322")
 }
