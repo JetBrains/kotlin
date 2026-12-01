@@ -258,6 +258,31 @@ class FirSamResolver(
         }.symbol
     }
 
+    /**
+     * ```
+     * class MyClass<T1, ...Tn>
+     * typealias MyClassAlias<K1, ...Km> = MyClass<F1(K1, ...Km), ...Fn(K1, ...Km)>
+     *
+     * fun interface Sam<S1, ...Sx> { ... }
+     * typealias SamAlias<P1, ...Pz> = Sam<G1(P1, ...Pz), ...Gx(P1, ...Pz)>
+     *
+     * fun useSite() {
+     *     MyClassAlias<...>()
+     *     SamAlias { ... }
+     * }
+     * ```
+     * Unlike `MyClass`, `Sam` does not really have a constructor: it's an interface, and it only has
+     * one member which is its only function.
+     *
+     * Use sites of a normal `constructor(): MyClass<T1, ...Tn>` call look like `MyClass<T1, ...Tn>()`,
+     * so a typealiased call `TA<K1, ...Km>()` needs to know how the map `F` to call the constructor.
+     *
+     * Use sites of typealiased SAM interfaces are modeled in FIR using synthetic constructor-like functions
+     * which are supposed to accept the exact same parameters `P1, ...Pz` as the typealias itself and roughly
+     * look like: `fun <P1, ...Pz> samConstructor(): Sam<G1(P1, ...Pz), ...Gx(P1, ...Pz)>`.
+     * Calling them does not require knowing the substitution, which is why the [typeAliasConstructorInfo]
+     * has `substitutor = null`.
+     */
     fun buildSamConstructorForTypeAlias(typeAliasSymbol: FirTypeAliasSymbol): FirNamedFunctionSymbol? {
         val type = typeAliasSymbol.resolvedExpandedTypeRef.coneTypeSafe<ConeClassLikeType>()?.fullyExpandedClassLikeType()
             ?: return null

@@ -232,8 +232,8 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
 
         val toFreshVariables = substitutorByMap(freshTypeVariables.associate { it.typeParameterSymbol to it.defaultType }, context.session)
             .let {
-                // TODO(KT-92053): missed typealias-to-SAM constructor
-                val typeAliasConstructorSubstitutor = (declaration as? FirConstructor)?.typeAliasConstructorInfo?.substitutor
+                /** See [org.jetbrains.kotlin.fir.resolve.FirSamResolver.buildSamConstructorForTypeAlias] */
+                val typeAliasConstructorSubstitutor = (declaration as? FirFunction)?.typeAliasConstructorInfo?.substitutor
                 if (typeAliasConstructorSubstitutor != null) {
                     ChainedSubstitutor(typeAliasConstructorSubstitutor, it)
                 } else {
