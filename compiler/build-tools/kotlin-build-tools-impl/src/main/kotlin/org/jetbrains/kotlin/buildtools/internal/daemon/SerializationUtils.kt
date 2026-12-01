@@ -132,8 +132,7 @@ internal sealed interface CompilerMessageSourceLocationSurrogate {
     }
 }
 
-// *** Jvm IC serialization ***
-
+// region Jvm IC
 @Serializer(forClass = AccessibleClassSnapshot::class)
 public object AccessibleClassSnapshotSerializer
 
@@ -266,7 +265,9 @@ internal object JvmSnapshotBasedIncrementalCompilationConfigurationImplSerialize
         }
     }
 }
+// endregion
 
+// region IC events
 internal object IcEventSerializer : KSerializer<IcEvent> {
     override val descriptor: SerialDescriptor = IcEventSurrogate.serializer().descriptor
 
@@ -357,10 +358,9 @@ internal sealed interface IcEventSurrogate {
         )
     }
 }
+// endregion
 
-
-// JS IC
-
+// region JS IC
 @Serializable
 private class JsIncrementalModuleSurrogate(
     val name: String,
@@ -394,9 +394,9 @@ internal object JsIncrementalModuleSerializer :
         )
     }
 }
+// endregion
 
-// Wasm IC
-
+// region Wasm IC
 @Serializable
 private class WasmIncrementalModuleSurrogate(
     val name: String,
@@ -430,10 +430,9 @@ internal object WasmIncrementalModuleSerializer :
         )
     }
 }
+// endregion
 
-
-// BaseCompilationOperation
-
+// region BaseCompilationOperation
 internal object CompilationResultSerializer : KSerializer<CompilationResult> {
     override val descriptor = PrimitiveSerialDescriptor("CompilationResult", PrimitiveKind.STRING)
 
@@ -441,3 +440,4 @@ internal object CompilationResultSerializer : KSerializer<CompilationResult> {
 
     override fun deserialize(decoder: Decoder): CompilationResult = CompilationResult.valueOf(decoder.decodeString())
 }
+// endregion
