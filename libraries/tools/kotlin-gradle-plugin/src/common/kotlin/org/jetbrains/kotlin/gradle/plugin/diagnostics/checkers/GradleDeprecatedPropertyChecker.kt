@@ -125,8 +125,8 @@ internal object GradleDeprecatedPropertyChecker : KotlinGradleProjectChecker {
             propertyName = KOTLIN_TESTS_INDIVIDUAL_TASK_REPORTS,
             details = "Individual test tasks always fail the build on their own failures, " +
                     "and aggregated test tasks are report-only, so this property no longer has any effect. " +
-                    "See https://kotl.in/KT-91779 for details.",
-        ), // since 2.5.20
+                    "See https://youtrack.jetbrains.com/issue/KT-91779 for details.",
+        ), // since 2.6.0
     )
 
     private val errorDeprecatedProperties: List<DeprecatedProperty> = listOf(
