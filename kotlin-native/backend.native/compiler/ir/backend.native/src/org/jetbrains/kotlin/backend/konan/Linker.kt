@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.backend.konan
 
+import org.jetbrains.kotlin.backend.konan.cache.ResolvedCacheBinaries
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.serialization.PartialCacheInfo
 import org.jetbrains.kotlin.backend.konan.util.toObsoleteKind
@@ -81,11 +82,11 @@ internal class Linker(
     private val debug = config.debug || config.lightDebug
 
     fun linkCommands(
-            outputFile: String,
-            objectFiles: List<ObjectFile>,
-            dependenciesTrackingResult: DependenciesTrackingResult,
-            caches: ResolvedCacheBinaries,
-            extraLinkerFlags: List<String> = emptyList()
+        outputFile: String,
+        objectFiles: List<ObjectFile>,
+        dependenciesTrackingResult: DependenciesTrackingResult,
+        caches: ResolvedCacheBinaries,
+        extraLinkerFlags: List<String> = emptyList()
     ): List<Command> {
         val nativeDependencies = dependenciesTrackingResult.nativeDependenciesToLink
 
@@ -146,12 +147,12 @@ internal class Linker(
     }
 
     private fun runLinker(
-            outputFile: String,
-            objectFiles: List<ObjectFile>,
-            includedBinaries: List<String>,
-            libraryProvidedLinkerFlags: List<String>,
-            extraLinkerFlags: List<String>,
-            caches: ResolvedCacheBinaries,
+        outputFile: String,
+        objectFiles: List<ObjectFile>,
+        includedBinaries: List<String>,
+        libraryProvidedLinkerFlags: List<String>,
+        extraLinkerFlags: List<String>,
+        caches: ResolvedCacheBinaries,
     ): List<Command> {
 
         val [executablePath, produceKindFlags] = resolveExecutableTarget(outputFile).also {

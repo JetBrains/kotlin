@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.konan
 
 import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageLogger
+import org.jetbrains.kotlin.backend.konan.cache.CachedLibraries
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedPartialLinkageIssue
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.parseTreeKind

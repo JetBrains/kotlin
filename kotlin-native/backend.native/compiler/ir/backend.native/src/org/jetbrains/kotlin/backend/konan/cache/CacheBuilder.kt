@@ -1,9 +1,9 @@
 /*
- * Copyright 2010-2022 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.backend.konan
+package org.jetbrains.kotlin.backend.konan.cache
 
 import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromKlibWithIndices
@@ -11,6 +11,12 @@ import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromRegularKlib
 import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
 import org.jetbrains.kotlin.backend.common.serialization.SerializedIrFileFingerprint
 import org.jetbrains.kotlin.backend.common.serialization.SerializedKlibFingerprint
+import org.jetbrains.kotlin.backend.konan.CompilationSpawner
+import org.jetbrains.kotlin.backend.konan.DependenciesTracker
+import org.jetbrains.kotlin.backend.konan.NativeSecondStageCompilationConfig
+import org.jetbrains.kotlin.backend.konan.TestRunnerKind
+import org.jetbrains.kotlin.backend.konan.isFinalBinary
+import org.jetbrains.kotlin.backend.konan.setupCommonOptionsForCaches
 import org.jetbrains.kotlin.backend.konan.util.compilerFingerprint
 import org.jetbrains.kotlin.backend.konan.util.reportCompilationErrorAndThrow
 import org.jetbrains.kotlin.cli.reportLog
@@ -20,8 +26,6 @@ import org.jetbrains.kotlin.config.CompilerConfigurationKey
 import org.jetbrains.kotlin.konan.config.*
 import org.jetbrains.kotlin.konan.library.isExplicitlySpecifiedByUserInCLIArgument
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
-import org.jetbrains.kotlin.konan.target.CompilerOutputKind
-import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.konan.target.isFullCache
 import org.jetbrains.kotlin.library.KotlinLibrary
@@ -35,6 +39,7 @@ import kotlin.io.path.absolutePathString
 import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.io.withExclusiveFileLock
 import org.jetbrains.kotlin.konan.config.NativeConfigurationKeys.DEBUG_PREFIX_MAP
+import kotlin.collections.plusAssign
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.absolute
 import kotlin.io.path.createDirectories
@@ -61,8 +66,8 @@ internal val CACHE_BATCH = CompilerConfigurationKey.create<Map<String, CacheBatc
 
 // TODO: deleteRecursively might throw an exception!
 class CacheBuilder(
-        val config: NativeSecondStageCompilationConfig,
-        val compilationSpawner: CompilationSpawner
+    val config: NativeSecondStageCompilationConfig,
+    val compilationSpawner: CompilationSpawner
 ) {
     private val configuration = config.configuration
     private val autoCacheableFrom = configuration[NativeConfigurationKeys.AUTO_CACHEABLE_FROM]!!.map { Path(Path(it).canonicalPathString()) }
@@ -155,8 +160,8 @@ class CacheBuilder(
     // Returns a human-readable reason if the cache of an IC'ed library cannot be reused, or null if it is up to date.
     private fun staleCacheReason(library: KotlinLibrary, cache: CachedLibraries.Cache): String? {
         val metadata = when (cache) {
-            is CachedLibraries.Cache.Monolithic -> cache.getMetadataOrNull() // A cinterop library.
-            is CachedLibraries.Cache.PerFile -> {
+            is Monolithic -> cache.getMetadataOrNull() // A cinterop library.
+            is PerFile -> {
                 // All files of a per-file cache are produced against the same compiler and dependencies,
                 // so any file's metadata identifies the fingerprints of the whole cache.
                 val anyCachedFile = Path(cache.path).listDirectoryEntries().firstOrNull()?.name ?: return null
@@ -172,7 +177,7 @@ class CacheBuilder(
                 "was produced against different dependencies"
             metadata.newCompanionInitialization != library.newCompanionInitializationEnabled ->
                 "was produced with a different companion initialization order"
-            cache is CachedLibraries.Cache.Monolithic
+            cache is Monolithic
                     && metadata.hash != SerializedKlibFingerprint(library.path.toFile()).klibFingerprint ->
                 "does not match the current content of the library"
             else -> null
@@ -211,7 +216,7 @@ class CacheBuilder(
         // Note: The libraries should be in the reverse topo-order here!
         config.klibDag.librariesReverseTopoSorted.forEach { library ->
             // For MinGW target avoid compiling caches for anything except stdlib.
-            if (config.target == KonanTarget.MINGW_X64 && !library.isNativeStdlib) {
+            if (config.target == MINGW_X64 && !library.isNativeStdlib) {
                 return@forEach
             }
             val isSubjectOfIC = library.isSubjectOfIC
@@ -275,7 +280,7 @@ class CacheBuilder(
 
         // Unlike per-file caches, which are rebuilt in place file by file, a stale monolithic cache is deleted
         // and then rebuilt from scratch.
-        val [staleMonolithicCaches, stalePerFileCaches] = staleCaches.partition { it.second is CachedLibraries.Cache.Monolithic }
+        val [staleMonolithicCaches, stalePerFileCaches] = staleCaches.partition { it.second is Monolithic }
         staleMonolithicCaches.forEach { [library, cache] ->
             Path(cache.rootDirectory).deleteRecursively()
             caches.remove(library)
@@ -308,7 +313,7 @@ class CacheBuilder(
         // and removed files of such a library have to start the dirty-file walk below just like those of any other cached library.
         for (library in icedLibraries) {
             val cache = caches[library] ?: continue
-            if (cache !is CachedLibraries.Cache.PerFile) {
+            if (cache !is PerFile) {
                 require(library.isCInteropLibrary())
                 continue
             }
@@ -470,7 +475,7 @@ class CacheBuilder(
         val candidates = libraries.filter {
             it.isCachedPerFile
                     && (it !in caches || it in needFullRebuild || it in dirtyFilesToCache)
-                    && (generateTestRunner == TestRunnerKind.NONE || it.canonicalPath.pathString !in includedLibraries)
+                    && (generateTestRunner == NONE || it.canonicalPath.pathString !in includedLibraries)
         }
         if (candidates.size < 2) return null // No benefit from batching build.
         val candidatesSet = candidates.toSet()
@@ -826,7 +831,7 @@ class CacheBuilder(
             compilationSpawner.spawn(config.additionalCacheFlags /* TODO: Some way to put them directly to CompilerConfiguration? */) {
                 config.configuration.konanHome?.let { konanHome = it }
                 setupCommonOptionsForCaches(config)
-                konanProducedArtifactKind = CompilerOutputKind.STATIC_CACHE
+                konanProducedArtifactKind = STATIC_CACHE
                 // CHECK_DEPENDENCIES is computed based on outputKind, which is overwritten in the line above
                 // So we have to change CHECK_DEPENDENCIES accordingly, otherwise they might not be downloaded (see KT-67547)
                 checkDependencies = true

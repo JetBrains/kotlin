@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.konan.driver.phases
 import org.jetbrains.kotlin.backend.common.phaser.createSimpleNamedCompilerPhase
 import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.Linker
+import org.jetbrains.kotlin.backend.konan.cache.ResolvedCacheBinaries
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.serialization.PartialCacheInfo
 import org.jetbrains.kotlin.konan.TempFiles
@@ -15,15 +16,15 @@ import org.jetbrains.kotlin.konan.target.LinkerOutputKind
 import java.io.File
 
 internal data class LinkerPhaseInput(
-        val outputFile: String,
-        val outputKind: LinkerOutputKind,
-        val objectFiles: List<ObjectFile>,
-        val dependenciesTrackingResult: DependenciesTrackingResult,
-        val outputFiles: OutputFiles,
-        val tempFiles: TempFiles,
-        val resolvedCacheBinaries: ResolvedCacheBinaries,
-        val cacheInfo: PartialCacheInfo?,
-        val extraLinkerFlags: List<String> = emptyList()
+    val outputFile: String,
+    val outputKind: LinkerOutputKind,
+    val objectFiles: List<ObjectFile>,
+    val dependenciesTrackingResult: DependenciesTrackingResult,
+    val outputFiles: OutputFiles,
+    val tempFiles: TempFiles,
+    val resolvedCacheBinaries: ResolvedCacheBinaries,
+    val cacheInfo: PartialCacheInfo?,
+    val extraLinkerFlags: List<String> = emptyList()
 )
 
 internal val LinkerPhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, LinkerPhaseInput>(
@@ -47,9 +48,9 @@ internal val LinkerPhase = createSimpleNamedCompilerPhase<NativeBackendPhaseCont
 }
 
 internal data class PreLinkCachesInput(
-        val objectFiles: List<File>,
-        val caches: ResolvedCacheBinaries,
-        val outputObjectFile: File,
+    val objectFiles: List<File>,
+    val caches: ResolvedCacheBinaries,
+    val outputObjectFile: File,
 )
 
 internal val PreLinkCachesPhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, PreLinkCachesInput>(
