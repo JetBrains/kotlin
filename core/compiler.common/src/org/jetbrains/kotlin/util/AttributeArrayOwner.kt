@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.util
 
+import java.util.concurrent.atomic.AtomicReferenceFieldUpdater
 import kotlin.reflect.KClass
 
 /**
@@ -15,13 +16,21 @@ import kotlin.reflect.KClass
  * The attributes are stored in an [ImmutableArrayMap], which is replaced on every write ([registerComponent]/[removeComponent]). Unlike
  * components in [ComponentArrayOwner], attributes can be removed.
  *
- * Read access is thread **safe**, also concurrently with writes: a reader always sees a consistent snapshot of the attributes, because
- * the map itself is never changed.
+ * ### Thread safety
  *
- * Write access is thread **unsafe**: concurrent writes may lose each other's updates, even for different attributes, because each write
- * replaces the whole map. Also, there is no guarantee that other threads see a write without additional synchronization.
+ * Reads and writes are thread safe and linearizable:
+ *
+ * - A reader always sees a consistent snapshot of the attributes, because the map itself is never changed, and the map field is
+ *   volatile, so a reader sees every write that has completed before.
+ * - Concurrent writes never lose each other's updates: each write replaces the map with a compare-and-set and retries if another write
+ *   came first. If two concurrent writes change the same attribute, the write which is applied last wins.
+ *
+ * This only guarantees the consistency of the attribute map. Whether an attribute which is written after the owner has been published has
+ * the expected value for a reader (e.g., whether it has been computed yet) remains up to the protocol of the attribute, such as resolve
+ * phases or locks.
  */
 abstract class AttributeArrayOwner<K : Any, T : Any> : AbstractMutableArrayMapOwner<K, T> {
+    @Volatile
     private var map: ImmutableArrayMap<T>
 
     final override val arrayMap: ArrayMap<T>
@@ -41,11 +50,30 @@ abstract class AttributeArrayOwner<K : Any, T : Any> : AbstractMutableArrayMapOw
 
     final override fun registerComponent(keyQualifiedName: String, value: T) {
         val id = typeRegistry.getId(keyQualifiedName)
-        map = map.plus(id, value)
+        update { it.plus(id, value) }
     }
 
     protected fun removeComponent(tClass: KClass<out K>) {
         val id = typeRegistry.getId(tClass)
-        map = map.minus(id)
+        update { it.minus(id) }
+    }
+
+    /**
+     * Atomically replaces the map with the result of [transform]. [transform] may be called multiple times if other writes interfere.
+     */
+    private inline fun update(transform: (ImmutableArrayMap<T>) -> ImmutableArrayMap<T>) {
+        while (true) {
+            val oldMap = map
+            val newMap = transform(oldMap)
+            if (newMap === oldMap || mapUpdater.compareAndSet(this, oldMap, newMap)) return
+        }
+    }
+
+    private companion object {
+        private val mapUpdater = AtomicReferenceFieldUpdater.newUpdater(
+            AttributeArrayOwner::class.java,
+            ImmutableArrayMap::class.java,
+            "map",
+        )
     }
 }
