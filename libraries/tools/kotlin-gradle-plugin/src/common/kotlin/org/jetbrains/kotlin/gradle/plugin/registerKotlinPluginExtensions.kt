@@ -226,6 +226,7 @@ internal fun Project.registerKotlinPluginExtensions() {
             register(project, SwiftExportDslDeprecationChecker)
             register(project, CinteropCrossCompilationChecker)
             register(project, NativeBinaryConfigurationChecker)
+            register(project, KotlinNativeMaxWorkersChecker)
             register(project, KotlinCompilerVersionTargetsChecker)
         }
     }

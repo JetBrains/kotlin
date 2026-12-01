@@ -6,11 +6,20 @@
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.DefaultTask
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InvalidKotlinNativeMaxWorkers
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
+import org.jetbrains.kotlin.gradle.util.assertContainsDiagnostic
 import org.jetbrains.kotlin.gradle.util.buildProject
+import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
+import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
 import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
+import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import org.jetbrains.kotlin.internal.compilerRunner.native.registerKotlinNativeParallelismLimitService
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertSame
 
 class KotlinNativeToolParallelismLimitServiceTest {
@@ -46,5 +55,28 @@ class KotlinNativeToolParallelismLimitServiceTest {
 
         assertEquals(2, project.maxParallelUsagesOf<FirstTask>())
         assertEquals(6, project.maxParallelUsagesOf<SecondTask>())
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "kotlin.native.compileMaxWorkers, 0",
+        "kotlin.native.linkMaxWorkers, 0",
+        "kotlin.native.linkMaxWorkers, -1",
+        "kotlin.native.linkMaxWorkers, abc",
+        "kotlin.native.commonizeCInteropMaxWorkers, 0",
+    )
+    fun `max workers Gradle property reports an invalid value`(propertyName: String, value: String) {
+        val project = buildProjectWithMPP(preApplyCode = { propertiesExtension.set(propertyName, value) })
+        project.evaluate()
+
+        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.gradleProperty(propertyName, value))
+    }
+
+    @Test
+    fun `invalid max workers Gradle property registers no limit service`() {
+        val project = buildProjectWithMPP(preApplyCode = { propertiesExtension.set("kotlin.native.linkMaxWorkers", "0") })
+        project.evaluate()
+
+        assertFalse(project.isParallelismLimitServiceRegistered<KotlinNativeLink>())
     }
 }

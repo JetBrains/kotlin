@@ -75,6 +75,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.utils.NativeCompilerDownloader
 import org.jetbrains.kotlin.gradle.utils.localProperties
 import org.jetbrains.kotlin.internal.KgpBuildConstants
+import org.jetbrains.kotlin.internal.compilerRunner.native.toNativeMaxWorkersOrNull
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toUpperCaseAsciiOnly
 import org.jetbrains.kotlin.util.prefixIfNot
@@ -428,13 +429,16 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = this.property(PropertyNames.KOTLIN_NATIVE_PARALLEL_THREADS).orNull?.toInt()
 
     val nativeCompileMaxWorkers: Int?
-        get() = this.property(PropertyNames.KOTLIN_NATIVE_COMPILE_MAX_WORKERS).orNull?.toIntOrNull()
+        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_COMPILE_MAX_WORKERS)
 
     val nativeLinkMaxWorkers: Int?
-        get() = this.property(PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS).orNull?.toIntOrNull()
+        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS)
 
     val nativeCommonizeCInteropMaxWorkers: Int?
-        get() = this.property(PropertyNames.KOTLIN_NATIVE_COMMONIZE_CINTEROP_MAX_WORKERS).orNull?.toIntOrNull()
+        get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_COMMONIZE_CINTEROP_MAX_WORKERS)
+
+    private fun nativeMaxWorkers(propertyName: String): Int? =
+        this.property(propertyName).orNull?.toNativeMaxWorkersOrNull()
 
     val nativeEnableReleaseBinaryCache: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_NATIVE_ENABLE_RELEASE_BINARY_CACHE) ?: false
