@@ -9,7 +9,6 @@ import com.intellij.psi.*
 import com.intellij.psi.impl.ElementBase
 import org.jetbrains.kotlin.light.classes.symbol.annotations.SymbolLightLazyAnnotation
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightMethodBase
-import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightNoArgConstructor
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightMemberModifierList
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -345,9 +344,6 @@ private fun createLightElementsVisitor(
             // `com.intellij.psi.impl.PsiImplUtil.isDeprecated`
             if (qualifiedName in DEPRECATED_ANNOTATIONS && psiModifierListOwner is PsiDocCommentOwner) {
                 val isDeprecated = when {
-                    // KT-92256: the no-arg overload of a constructor should be deprecated too
-                    psiModifierListOwner is SymbolLightNoArgConstructor -> false
-
                     // KT-92257: a declaration with `@java.lang.Deprecated` alone should be deprecated too
                     annotation is SymbolLightLazyAnnotation && !owner.hasAnnotation(KOTLIN_DEPRECATED) -> false
 
