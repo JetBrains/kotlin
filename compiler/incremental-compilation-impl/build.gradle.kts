@@ -67,7 +67,6 @@ projectTests {
 
     testGenerator("org.jetbrains.kotlin.incremental.TestGeneratorForICTestsKt")
     testData(project.isolated, "testData")
-    testData(project(":jps:jps-plugin").isolated, "testData")
     withJsRuntime()
     withJvmStdlibAndReflect()
     withMockJdkAnnotationsJar()
