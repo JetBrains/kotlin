@@ -455,6 +455,7 @@ if (!project.kotlinBuildProperties.hideExtraTestTasksInGradleIntegrationTests.ge
         testClassesDirs = sourceSets["test"].output.classesDirs
         useJUnitPlatform {
             excludeTags(JunitTag.DaemonsKGP.name)
+            useJUnitPlatform { excludeTags("nightly") }
         }
 
         applyIntegrationTestConfiguration()
