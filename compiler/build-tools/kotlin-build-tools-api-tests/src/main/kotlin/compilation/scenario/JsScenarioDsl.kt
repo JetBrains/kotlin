@@ -28,7 +28,7 @@ fun BaseCompilationTest.jsScenario(
     action: Scenario<JsKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>.() -> Unit,
 ) {
     kotlinToolchains.assumeJsIsSupported()
-    action(JsScenarioDsl(JsProject(kotlinToolchains, strategyConfig, workingDirectory, icMode = icMode), strategyConfig, kotlinToolchains))
+    action(JsScenarioDsl(JsProject(kotlinToolchains, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig), icMode = icMode), strategyConfig, kotlinToolchains))
 }
 
 fun BaseCompilationTest.jsScenario(

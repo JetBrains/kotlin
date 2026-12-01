@@ -28,7 +28,7 @@ fun BaseCompilationTest.wasmScenario(
     action: Scenario<WasmKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>.() -> Unit,
 ) {
     kotlinToolchains.assumeWasmIsSupported()
-    action(WasmScenarioDsl(WasmProject(kotlinToolchains, strategyConfig, workingDirectory, icMode), strategyConfig, kotlinToolchains))
+    action(WasmScenarioDsl(WasmProject(kotlinToolchains, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig), icMode), strategyConfig, kotlinToolchains))
 }
 
 fun BaseCompilationTest.wasmScenario(
