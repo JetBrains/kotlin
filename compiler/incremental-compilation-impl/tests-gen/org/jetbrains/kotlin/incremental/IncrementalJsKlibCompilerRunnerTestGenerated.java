@@ -911,7 +911,7 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
 
     @Test
     public void testAllFilesPresentInClassHierarchyAffectedAbstractIncrementalJsKlibCompilerRunnerTest() {
-      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/classHierarchyAffected"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), false);
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/classHierarchyAffected"), Pattern.compile("^([^.]+)$"), null, false);
     }
 
     @Test
@@ -1189,7 +1189,7 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
 
     @Test
     public void testAllFilesPresentInJsAbstractIncrementalJsKlibCompilerRunnerTest() {
-      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js"), Pattern.compile("^([^.]+)$"), null, true);
     }
 
     @Test
@@ -1208,7 +1208,7 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
 
       @Test
       public void testAllFilesPresentInFriendsModuleDisabled() {
-        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/friendsModuleDisabled"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/friendsModuleDisabled"), Pattern.compile("^([^.]+)$"), null, true);
       }
 
       @Test
@@ -1227,7 +1227,7 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
 
         @Test
         public void testAllFilesPresentInInternalInlineFunctionIsChanged() {
-          KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/friendsModuleDisabled/internalInlineFunctionIsChanged"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
+          KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/friendsModuleDisabled/internalInlineFunctionIsChanged"), Pattern.compile("^([^.]+)$"), null, true);
         }
       }
     }
@@ -1242,7 +1242,7 @@ public class IncrementalJsKlibCompilerRunnerTestGenerated extends AbstractIncrem
 
       @Test
       public void testAllFilesPresentInInlineFunctionLocalDeclarationChanges() {
-        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/inlineFunctionLocalDeclarationChanges"), Pattern.compile("^([^.]+)$"), Pattern.compile("(^addNullableAnnotation$)|(^renameFileWithFunctionOverloadAndCreateConflict$)|(^changeMethodToPropertyInInheritance$)"), true);
+        KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/incremental-compilation-impl/testData/incremental/js/inlineFunctionLocalDeclarationChanges"), Pattern.compile("^([^.]+)$"), null, true);
       }
     }
   }
