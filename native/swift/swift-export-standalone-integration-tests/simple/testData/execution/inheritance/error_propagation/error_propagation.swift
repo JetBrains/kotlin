@@ -29,6 +29,27 @@ func swiftReverseThrowSurfacesToKotlin() throws {
 }
 
 @Test
+func swiftOverrideOfInheritedThrowsSurfacesToKotlin() throws {
+    // KT-92014: `InheritedThrower.mightThrow` omits `@Throws`, inheriting it from `Thrower.mightThrow`.
+    // A Swift override of it is still throwing, and its error must reach a Kotlin caller.
+    class SwiftThrowing: InheritedThrower {
+        override func mightThrow(prefix: String) throws -> String {
+            throw MySwiftError.boom("swift-boom:" + prefix)
+        }
+    }
+    #expect(callMightThrowCatching(t: SwiftThrowing(), prefix: "p").contains("swift-boom:p"))
+
+    // A Kotlin exception from the inherited-`@Throws` `super` call comes back to Kotlin unchanged.
+    class SwiftSuper: InheritedThrower {
+        override func mightThrow(prefix: String) throws -> String {
+            "swift>" + (try super.mightThrow(prefix: prefix))
+        }
+    }
+    #expect(callMightThrowCatching(t: SwiftSuper(), prefix: "p") == "ok:swift>p-inherited-ok")
+    #expect(callMightThrowCatching(t: SwiftSuper(), prefix: "fail") == "kotlin-exception:inherited-boom")
+}
+
+@Test
 func kotlinExceptionRoundTripsThroughSwiftOverride() throws {
     // A Swift override calls `super` (a @Throws Kotlin method that
     // throws). Letting it propagate, the Kotlin caller must receive the ORIGINAL Kotlin exception —

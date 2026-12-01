@@ -73,9 +73,11 @@ extension ExportedKotlinPackages.weird {
         public func foo() -> Swift.Void {
             return { weird_B_foo(self.__externalRCRef()); return () }()
         }
-        @_nonoverride
-        public func `throws`() -> Swift.Void {
-            return { weird_B_throws(self.__externalRCRef()); return () }()
+        public override func `throws`() throws -> Swift.Void {
+            var _out_error: UnsafeMutableRawPointer? = nil
+            let _result = weird_B_throws(self.__externalRCRef(), &_out_error)
+            try KotlinRuntimeSupport.raiseKotlinError(_out_error)
+            return { _result; return () }()
         }
     }
 }

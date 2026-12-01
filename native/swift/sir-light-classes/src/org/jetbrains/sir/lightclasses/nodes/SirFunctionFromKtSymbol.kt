@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.BridgeFunctionProx
 import org.jetbrains.kotlin.sir.providers.source.KotlinSource
 import org.jetbrains.kotlin.sir.providers.utils.allRequiredOptIns
 import org.jetbrains.kotlin.sir.providers.utils.resolveUpperBound
-import org.jetbrains.kotlin.sir.providers.utils.throwsAnnotation
+import org.jetbrains.kotlin.sir.providers.utils.hasEffectiveThrows
 import org.jetbrains.kotlin.sir.util.isUnavailable
 import org.jetbrains.kotlin.sir.util.replaceOrAddPropagatedUnavailability
 import org.jetbrains.kotlin.sir.util.unavailableTypes
@@ -105,7 +105,9 @@ internal open class SirFunctionFromKtSymbol(
         }
     }
 
-    override val errorType: SirType get() = if (ktSymbol.throwsAnnotation != null || isAsync) SirType.any else SirType.never
+    override val errorType: SirType by lazyWithSessions {
+        if (ktSymbol.hasEffectiveThrows || isAsync) SirType.any else SirType.never
+    }
 
     override val isAsync: Boolean get() = ktSymbol.isSuspend
 
