@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.test.directives.model.ComposedDirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.DirectiveApplicability
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
+import org.jetbrains.kotlin.test.directives.model.StringDirective
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.directives.model.singleOrZeroValue
 import org.jetbrains.kotlin.test.services.JUnit5Assertions
@@ -33,6 +34,14 @@ import org.jetbrains.kotlin.test.services.impl.RegisteredDirectivesParser
 import java.io.File
 
 /**
+ * Wrapper class for test data parsed from a single test data source file.
+ */
+internal data class TestData(
+    val testDataModules: List<TestDataModule>,
+    val visibilities: Set<KdVisibility>,
+)
+
+/**
  * A single parsed `// MODULE:` block of a test data file, corresponding 1:1 to a [KdAnalyzerSourceSet].
  */
 internal data class TestDataModule(
@@ -47,10 +56,15 @@ private object KdmTestDirectives : SimpleDirectivesContainer() {
         description = "Platform of the documentation analyzer source set (JVM by default).",
         applicability = DirectiveApplicability.Module,
     )
+
+    val VISIBILITIES: StringDirective by stringDirective(
+        description = "Set of visibilities to include in the documentation analyzer source set.",
+        applicability = DirectiveApplicability.Global,
+    )
 }
 
 /** Adapts the shared compiler fixture format to documentation analyzer source sets. */
-internal fun parseTestDataModules(testDataFile: File): List<TestDataModule> {
+internal fun parseTestData(testDataFile: File): TestData {
     // parseModuleStructureWithoutService() omits KotlinTestInfo, but dependency lookup may request it
     // while computing escaped names even when escaping is disabled (e.g. intermediateSourceSet.kt).
     // Create the services locally so we can supply that metadata without changing the shared extractor.
@@ -83,28 +97,41 @@ internal fun parseTestDataModules(testDataFile: File): List<TestDataModule> {
         testDataFile.canonicalPath,
         ComposedDirectivesContainer(ModuleStructureDirectives, LanguageSettingsDirectives, KdmTestDirectives),
     )
-    return structure.modules.map { module ->
-        TestDataModule(
-            name = module.name,
-            platform = module.directives.singleOrZeroValue(KdmTestDirectives.PLATFORM) ?: KdAnalyzerPlatform.JVM,
-            dependsOn = module.dependsOnDependencies.mapTo(linkedSetOf()) { it.dependencyModule.name },
-            files = module.files.associate { file ->
-                // The shared extractor retains fixture headers and pads files to their original line numbers.
-                // KDM round-trip tests need only the source following those headers.
-                val lines = file.originalContent.lines()
-                val headerEnd = lines.indexOfLast {
-                    RegisteredDirectivesParser.parseDirective(it)?.name in setOf("MODULE", "PLATFORM", "FILE")
-                }
-                file.relativePath to lines.drop(headerEnd + 1).joinToString("\n")
-            },
-        )
+
+    val visibilities = when {
+        structure.allDirectives.contains(KdmTestDirectives.VISIBILITIES) -> {
+            structure.allDirectives[KdmTestDirectives.VISIBILITIES].map {
+                KdVisibility.valueOf(it.uppercase())
+            }.toSet()
+        }
+        else -> setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
     }
+    return TestData(
+        testDataModules = structure.modules.map { module ->
+            TestDataModule(
+                name = module.name,
+                platform = module.directives.singleOrZeroValue(KdmTestDirectives.PLATFORM) ?: KdAnalyzerPlatform.JVM,
+                dependsOn = module.dependsOnDependencies.mapTo(linkedSetOf()) { it.dependencyModule.name },
+                files = module.files.associate { file ->
+                    // The shared extractor retains fixture headers and pads files to their original line numbers.
+                    // KDM round-trip tests need only the source following those headers.
+                    val lines = file.originalContent.lines()
+                    val headerEnd = lines.indexOfLast {
+                        RegisteredDirectivesParser.parseDirective(it)?.name in setOf("MODULE", "PLATFORM", "FILE")
+                    }
+                    file.relativePath to lines.drop(headerEnd + 1).joinToString("\n")
+                },
+            )
+        },
+        visibilities = visibilities
+    )
 }
 
 
 /** Materializes the modules parsed from [file] on disk and runs [generateDocumentationBundle] over them. */
 internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
-    val sourceSets = parseTestDataModules(file).map { module ->
+    (val testDataModules, val visibilities) = parseTestData(file)
+    val sourceSets = testDataModules.map { module ->
         val root = createTempSourceRoot()
         for ([path, content] in module.files) {
             File(root, path).apply { parentFile.mkdirs() }.writeText(content)
@@ -117,5 +144,9 @@ internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
             dependsOn = module.dependsOn,
         )
     }
-    return generateDocumentationBundle(moduleName = file.nameWithoutExtension, sourceSets = sourceSets, filters = KdFilters(visibilities = KdVisibility.entries.toSet()))
+    return generateDocumentationBundle(
+        moduleName = file.nameWithoutExtension,
+        sourceSets = sourceSets,
+        filters = KdFilters(visibilities = visibilities)
+    )
 }

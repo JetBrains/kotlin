@@ -5,4 +5,3 @@ wasmJsMain:
   fun toJsArray(values: List<Int>): JsArray<JsNumber> (declared)
   interface WasmJsOptions : JsAny (declared)
     abstract external val title: String (declared)
-    var _hashCode: Int (external)
