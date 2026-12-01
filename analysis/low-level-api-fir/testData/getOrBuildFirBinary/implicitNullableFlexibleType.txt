@@ -1,0 +1,7 @@
+KT element: KtNamedFunction
+KT element text:
+public final fun functionWithNullableFlexibleImplicitType(javaClass: JavaClass?): kotlin.collections.MutableList<kotlin.String /* platform type */> /* platform type */? { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] fun functionWithNullableFlexibleImplicitType([ResolvedTo(BODY_RESOLVE)] javaClass: R|JavaClass?|): R|ft<kotlin/collections/MutableList<kotlin/String!>?, kotlin/collections/List<kotlin/String!>?>|
