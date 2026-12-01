@@ -84,7 +84,9 @@ internal fun <T> PhaseEngine<NativeBackendPhaseContext>.linkKlibs(
                 frontendOutput.klibModuleDescriptors,
                 frontendOutput.forwardDeclarationsModule,
         )
-        val output = psiToIrEngine.runAndMeasurePhase(LinkKlibsPhase, linkKlibsInput)
+        val output = psiToIrContext.performanceManager.tryMeasureDynamicPhaseTime(LinkKlibsPhase.name, PhaseType.IrLinking) {
+            psiToIrEngine.runPhase(LinkKlibsPhase, linkKlibsInput)
+        }
         output.irModulesToCompile.forEach { module ->
             psiToIrEngine.runSpecialBackendChecks(module, output.irBuiltIns, output.symbols)
         }
