@@ -438,3 +438,17 @@ extension Equatable {
         (other as? Self).map { self == $0 } ?? false
     }
 }
+
+@Test
+func testNothingReturningSuspendFunctionThrows() async throws {
+    do {
+        try await throwNothingImmediately(message: "Immediately")
+    } catch {
+        #expect(String(describing: error).contains("Immediately"))
+    }
+    do {
+        try await throwNothingAfter(delay: 33, message: "After")
+    } catch {
+        #expect(String(describing: error).contains("After"))
+    }
+}

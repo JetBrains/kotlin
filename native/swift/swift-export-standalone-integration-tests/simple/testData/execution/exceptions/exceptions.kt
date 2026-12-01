@@ -18,3 +18,11 @@ class NonConstructible {
         error("fatal – $value")
     }
 }
+
+class SampleException(message: String) : Exception(message)
+
+@Throws(SampleException::class)
+fun throwingNothingCustom(value: String): Nothing = throw SampleException("custom – $value")
+
+@Throws(IllegalStateException::class)
+fun throwingNothingStdlib(value: String): Nothing = throw IllegalStateException("stdlib – $value")

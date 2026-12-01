@@ -910,7 +910,7 @@ private fun BridgeFunctionDescriptor.cDeclaration(bridgeName: String = cBridgeNa
             append(')')
         })
     )
-    if (returnTypeBridge.swiftType.isNever) append(" __attribute((noreturn))")
+    if (returnTypeBridge.swiftType.isNever && errorParameter == null) append(" __attribute((noreturn))")
     append(";")
 }
 
