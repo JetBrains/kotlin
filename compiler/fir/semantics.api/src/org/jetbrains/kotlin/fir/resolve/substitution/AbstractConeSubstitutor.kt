@@ -131,9 +131,9 @@ abstract class AbstractConeSubstitutor(protected val typeContext: ConeTypeContex
                 StandardTypes.nothing(fullyExpandedPrimaryType.isMarkedNullable)
             }
 
-            ConeTypeUnifier.unify(nothingPossiblyNullable, adjustedRichErrorTypes, attributes, typeContext)
+            ConeTypeUnionizer.unionize(nothingPossiblyNullable, adjustedRichErrorTypes, attributes, typeContext)
         } else {
-            ConeTypeUnifier.unify(fullyExpandedPrimaryType, substitutedRichErrorTypes, attributes, typeContext)
+            ConeTypeUnionizer.unionize(fullyExpandedPrimaryType, substitutedRichErrorTypes, attributes, typeContext)
         }
     }
 
