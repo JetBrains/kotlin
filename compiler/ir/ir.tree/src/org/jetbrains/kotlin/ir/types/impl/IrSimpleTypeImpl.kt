@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.types.model.CaptureStatus
 import org.jetbrains.kotlin.utils.compactIfPossible
+import org.jetbrains.kotlin.utils.memoryOptimizedMapIndexed
 
 abstract class IrAbstractSimpleType(
     final override val classifier: IrClassifierSymbol,
@@ -66,12 +67,19 @@ private class IrSimpleTypeImpl(
 }
 
 private class IrSimpleTypeRichErrorImpl(
-    anyClassifier: IrClassifierSymbol,
-    nullability: SimpleTypeNullability,
+    override val classifier: IrClassifierSymbol,
     override val errorUnionElements: List<IrSimpleType>,
     override val annotations: List<IrAnnotation>,
-) : IrAbstractSimpleType(anyClassifier, nullability) {
+) : IrSimpleType() {
     override val arguments: List<IrTypeArgument> get() = emptyList()
+
+    override val nullability: SimpleTypeNullability
+        get() = errorUnionElements.first().deriveUnionTypeNullabilityFromPrimary()
+
+    override fun equals(other: Any?): Boolean =
+        other is IrSimpleTypeRichErrorImpl && errorUnionElements == other.errorUnionElements
+
+    override fun hashCode(): Int = errorUnionElements.hashCode()
 }
 
 private class IrSimpleTypeOnlyClassifierImpl(
@@ -141,14 +149,12 @@ fun IrSimpleTypeImpl(
 
 fun irRichErrorType(
     anyClassifier: IrClassifierSymbol,
-    nullability: SimpleTypeNullability,
     errorUnionElements: List<IrSimpleType>,
     annotations: List<IrAnnotation>,
 ): IrSimpleType {
     require(errorUnionElements.size > 1)
     return IrSimpleTypeRichErrorImpl(
         anyClassifier,
-        nullability,
         errorUnionElements,
         annotations,
     )
@@ -208,10 +214,15 @@ fun IrSimpleTypeBuilder.buildSimpleType(): IrSimpleType =
         check(errorUnionElements.size > 1) {
             "There must be more than one error union element"
         }
+        val newErrorUnionElements =
+            if (nullability != NOT_SPECIFIED && nullability != errorUnionElements.first().deriveUnionTypeNullabilityFromPrimary()) {
+                errorUnionElements.memoryOptimizedMapIndexed { i, it -> if (i == 0) it.withNullability(nullability == MARKED_NULLABLE) else it }
+            } else {
+                errorUnionElements.compactIfPossible()
+            }
         irRichErrorType(
             anyClassifier = classifier ?: error("Classifier not provided"),
-            nullability = nullability,
-            errorUnionElements = errorUnionElements.compactIfPossible(),
+            errorUnionElements = newErrorUnionElements,
             annotations = annotations.compactIfPossible()
         )
     } else {
@@ -266,3 +277,6 @@ fun makeTypeIntersection(types: Collection<IrType>): IrType =
         if (size == 1) return single()
         else firstOrNull { !(it.isAny() || it.isNullableAny()) } ?: first { it.isAny() }
     }
+
+private fun IrSimpleType.deriveUnionTypeNullabilityFromPrimary(): SimpleTypeNullability =
+    if (canBeNull()) MARKED_NULLABLE else NOT_SPECIFIED

@@ -31,7 +31,6 @@ class DeepCopyTypeRemapper(
 
             type.errorUnionElements.isNotEmpty() -> irRichErrorType(
                 anyClassifier = newClassifier,
-                nullability = type.nullability,
                 errorUnionElements = errorUnionElements ?: type.errorUnionElements,
                 annotations = type.annotations.memoryOptimizedMap { it.transform(deepCopy, null) as IrAnnotation },
             )
