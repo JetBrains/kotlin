@@ -138,6 +138,91 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
     }
 
     @Test
+    fun `should document inherited package private member from same package`() {
+        val configuration = dokkaConfiguration {
+            sourceSets {
+                sourceSet {
+                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
+                    sourceRoots = listOf("src/")
+                }
+            }
+        }
+
+        testInline(
+            """
+            |/src/main/java/example/Base.java
+            |package example;
+            |
+            |public class Base<T> {
+            |    void packagePrivateFunction() { }
+            |    void packagePrivateGenericFunction(T value) { }
+            |}
+            |
+            |/src/main/java/example/Derived.java
+            |package example;
+            |
+            |public class Derived extends Base<String> {
+            |    public void publicFunction() { }
+            |}
+            |
+        """.trimMargin(),
+            configuration
+        ) {
+            preMergeDocumentablesTransformationStage = { modules ->
+                val derived = modules.first().packages.first().classlikes
+                    .filterIsInstance<DClass>()
+                    .single { it.name == "Derived" }
+
+                assertEquals(
+                    setOf("packagePrivateFunction", "packagePrivateGenericFunction", "publicFunction"),
+                    derived.functions.map { it.name }.toSet()
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `should not document inherited package private member from another package`() {
+        val configuration = dokkaConfiguration {
+            sourceSets {
+                sourceSet {
+                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
+                    sourceRoots = listOf("src/")
+                }
+            }
+        }
+
+        testInline(
+            """
+            |/src/main/java/other/Base.java
+            |package other;
+            |
+            |public class Base<T> {
+            |    void packagePrivateFunction() { }
+            |    void packagePrivateGenericFunction(T value) { }
+            |}
+            |
+            |/src/main/java/example/Derived.java
+            |package example;
+            |
+            |public class Derived extends Base<String> {
+            |    public void publicFunction() { }
+            |}
+            |
+        """.trimMargin(),
+            configuration
+        ) {
+            preMergeDocumentablesTransformationStage = { modules ->
+                val derived = modules.first().packages.single { it.name == "example" }.classlikes
+                    .filterIsInstance<DClass>()
+                    .single { it.name == "Derived" }
+
+                assertEquals(listOf("publicFunction"), derived.functions.map { it.name })
+            }
+        }
+    }
+
+    @Test
     fun `should include all visibilities`() {
         testVisibility(
             """

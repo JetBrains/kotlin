@@ -121,11 +121,3 @@ internal val KdVisibility.Companion.javaVisibilities: Set<KdVisibility>
         KdVisibility.PACKAGE_PROTECTED,
         KdVisibility.PACKAGE_PRIVATE,
     )
-
-internal val KdVisibility.Companion.kotlinVisibilities: Set<KdVisibility>
-    get() = setOf(
-        KdVisibility.PUBLIC,
-        KdVisibility.PRIVATE,
-        KdVisibility.PROTECTED,
-        KdVisibility.INTERNAL,
-    )
