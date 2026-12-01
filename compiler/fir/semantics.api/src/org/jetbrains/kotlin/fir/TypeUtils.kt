@@ -55,3 +55,9 @@ fun ConeKotlinType?.collectUpperBounds(typeContext: ConeTypeContext, collectUnio
     collect(this)
     return upperBounds
 }
+
+fun ConeKotlinType.leastUpperBound(session: FirSession): ConeKotlinType {
+    val upperBounds = collectUpperBounds(session.typeContext).takeIf { it.isNotEmpty() }
+        ?: return StandardTypes.NullableAny
+    return ConeTypeIntersector.intersectTypes(session.typeContext, upperBounds)
+}

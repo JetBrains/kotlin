@@ -974,12 +974,6 @@ fun FirElement.isLhsOfAssignment(): Boolean {
     return lastQualified is FirVariableAssignment && lastQualified.lValue == this
 }
 
-fun ConeKotlinType.leastUpperBound(session: FirSession): ConeKotlinType {
-    val upperBounds = collectUpperBounds(session.typeContext).takeIf { it.isNotEmpty() }
-        ?: return StandardTypes.NullableAny
-    return ConeTypeIntersector.intersectTypes(session.typeContext, upperBounds)
-}
-
 fun ConeKotlinType.fullyExpandedClassId(session: FirSession): ClassId? {
     return fullyExpandedType(session).classId
 }
