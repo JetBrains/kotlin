@@ -974,8 +974,10 @@ private class ContextCollectorVisitor(
                     processList(constructor.valueParameters)
                 }
 
-                context.forConstructorBody(constructor, holder.session) {
-                    withLocalVariableHolder(onEnter = { enterFunction(constructor) }, onExit = { exitFunction() }) {
+                withLocalVariableHolder(onEnter = { enterFunction(constructor) }, onExit = { exitFunction() }) {
+                    process(constructor.delegatedConstructor)
+
+                    context.forConstructorBody(constructor, holder.session) {
                         processList(constructor.valueParameters)
 
                         dumpContext(constructor, ContextKind.BODY)
@@ -983,10 +985,7 @@ private class ContextCollectorVisitor(
                     }
                 }
 
-                onActive {
-                    process(constructor.delegatedConstructor)
-                    process(constructor.contractDescription)
-                }
+                process(constructor.contractDescription)
             }
         }
     }
