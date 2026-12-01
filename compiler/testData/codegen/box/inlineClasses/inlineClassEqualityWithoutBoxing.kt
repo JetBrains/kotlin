@@ -88,6 +88,34 @@ fun select(first: Boolean, a: OverUShort, b: OverUShort): OverUShort {
     return result
 }
 
+// Positive control for the checks above: here boxing, unboxing and `equals` calls must happen, so if codegen changes how they look,
+// this function fails instead of the negative checks above silently passing.
+// CHECK-LABEL: define ptr @"kfun:#boxedControl(Single;Outer;kotlin.UShort;OverUShort;OuterOverUShort){}kotlin.String"
+// CHECK-DAG: <Single-box>
+// CHECK-DAG: <Outer-box>
+// CHECK-DAG: <UShort-box>
+// CHECK-DAG: <OverUShort-box>
+// CHECK-DAG: <OuterOverUShort-box>
+// CHECK-DAG: <Single-unbox>
+// CHECK-DAG: #equals(kotlin.Any?){}kotlin.Boolean
+// CHECK-LABEL: epilogue:
+// CHECK_CALLED_IN_SCOPE: scope=boxedControl function=equals
+// CHECK_NEW_COUNT: function=boxedControl count=5 TARGET_BACKENDS=JS_IR
+// WASM_CHECK_INSTRUCTION_IN_FUNCTION: instruction=struct.new inFunction=boxedControl
+fun boxedControl(single: Single, outer: Outer, uShort: UShort, overUShort: OverUShort, outerOverUShort: OuterOverUShort): String {
+    val boxedSingle: Any = single
+    val boxedOuter: Any = outer
+    val boxedUShort: Any = uShort
+    val boxedOverUShort: Any = overUShort
+    val boxedOuterOverUShort: Any = outerOverUShort
+
+    if (!single.equals(boxedSingle)) return "Fail 14"
+    if ((boxedSingle as Single).x != single.x) return "Fail 15"
+    if (boxedOuter == boxedUShort) return "Fail 16"
+    if (boxedOverUShort == boxedOuterOverUShort) return "Fail 17"
+    return "OK"
+}
+
 // CHECK-LABEL: define ptr @"kfun:#box(){}kotlin.String"
 fun box(): String {
     val result = testOverInt()
@@ -100,5 +128,8 @@ fun box(): String {
     if (wrapAndUnwrap(42u) != 42u.toUShort()) return "Fail 11"
     if (select(true, OverUShort(1u), OverUShort(2u)) != OverUShort(1u)) return "Fail 12"
     if (select(false, OverUShort(1u), OverUShort(2u)) != OverUShort(2u)) return "Fail 13"
+
+    val resultBoxed = boxedControl(Single(1), Outer(Single(1)), 1u, OverUShort(1u), OuterOverUShort(OverUShort(1u)))
+    if (resultBoxed != "OK") return resultBoxed
     return "OK"
 }
