@@ -297,10 +297,9 @@ class LLStandaloneFirElementByPsiElementChooser : LLFirElementByPsiElementChoose
 
             // NOTE: Flexible types can occur not only as implicit return types,
             // but also as implicit parameter types, for example in setters with implicit types
-            is ConeFlexibleType -> {
-                // since Kotlin decompiler always "renders" flexible types as their lower bound, we can do the same here
-                lowerBound.renderTypeAsKotlinType()
-            }
+            // Since the Kotlin decompiler always renders flexible types as their lower bounds, we can do the same here. The lower bound
+            // is rendered with its own nullability, so it's returned as is.
+            is ConeFlexibleType -> return lowerBound.renderTypeAsKotlinType()
 
             else -> errorWithFirSpecificEntries("Type should not be present in Kotlin declaration", coneType = this)
         }
