@@ -13,6 +13,7 @@ Cleaning output files:
   out/production/module/UsageKt.class
 End of files
 Compiling files:
+  src/notUsage.kt
   src/usage.kt
 End of files
 Exit code: OK

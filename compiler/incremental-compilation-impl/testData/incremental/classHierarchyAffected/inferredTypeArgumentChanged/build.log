@@ -2,19 +2,23 @@
 
 Cleaning output files:
   out/production/module/B.class
-  out/production/module/META-INF/module.kotlin_module
 End of files
 Compiling files:
   src/B.kt
 End of files
-Exit code: OK
+Marked as dirty by Kotlin:
+  src/C.kt
+  src/getListOfB.kt
+  src/getListOfC.kt
+  src/useListOfAWithListOfB.kt
+  src/useListOfAWithListOfC.kt
+Exit code: ADDITIONAL_PASS_REQUIRED
 ------------------------------------------
 Cleaning output files:
   out/production/module/C.class
   out/production/module/GetListOfBKt.class
   out/production/module/GetListOfCKt.class
   out/production/module/META-INF/module.kotlin_module
-  out/production/module/UseListOfAKt.class
   out/production/module/UseListOfAWithListOfBKt.class
   out/production/module/UseListOfAWithListOfCKt.class
 End of files
@@ -22,7 +26,6 @@ Compiling files:
   src/C.kt
   src/getListOfB.kt
   src/getListOfC.kt
-  src/useListOfA.kt
   src/useListOfAWithListOfB.kt
   src/useListOfAWithListOfC.kt
 End of files
@@ -42,7 +45,6 @@ Compiling files:
   src/C.kt
   src/getListOfB.kt
   src/getListOfC.kt
-  src/useListOfA.kt
   src/useListOfAWithListOfB.kt
   src/useListOfAWithListOfC.kt
 End of files
