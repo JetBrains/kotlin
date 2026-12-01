@@ -3066,13 +3066,14 @@ open class PsiRawFirBuilder(
                 tryBlock = expression.tryBlock.toFirBlock()
                 finallyBlock = expression.finallyBlock?.finalExpression?.toFirBlock()
                 for (clause in expression.catchClauses) {
-                    val parameter = clause.catchParameter?.let { ktParameter ->
+                    val ktParameter = clause.catchParameter ?: continue
+                    catches += buildCatch {
                         val name = convertValueParameterName(
                             ktParameter.nameAsSafeName,
                             ValueParameterDeclaration.CATCH
                         ) { ktParameter.nameIdentifier?.node?.text }
 
-                        buildProperty {
+                        parameter = buildProperty {
                             val parameterSource = ktParameter.toFirSourceElement()
                             source = parameterSource
                             moduleData = baseModuleData
@@ -3092,10 +3093,8 @@ open class PsiRawFirBuilder(
                         }.also {
                             it.isCatchParameter = true
                         }
-                    } ?: continue
-                    catches += buildCatch {
                         source = clause.toFirSourceElement()
-                        this.parameter = parameter
+                        invalidDefaultValue = ktParameter.defaultValue?.toFirExpression("Incorrect catch parameter default value")
                         block = clause.catchBody.toFirBlock()
                     }
                 }

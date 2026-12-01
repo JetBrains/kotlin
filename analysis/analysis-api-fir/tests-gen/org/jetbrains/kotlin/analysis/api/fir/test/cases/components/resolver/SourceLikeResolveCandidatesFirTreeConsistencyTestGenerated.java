@@ -7600,6 +7600,12 @@ public class SourceLikeResolveCandidatesFirTreeConsistencyTestGenerated extends 
     }
 
     @Test
+    @TestMetadata("catchParameterDefaultValue.kt")
+    public void testCatchParameterDefaultValue() {
+      run("catchParameterDefaultValue.kt");
+    }
+
+    @Test
     @TestMetadata("ClassNameBeforeDot.kt")
     public void testClassNameBeforeDot() {
       run("ClassNameBeforeDot.kt");

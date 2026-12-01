@@ -167,6 +167,11 @@ class FirControlFlowStatementsResolveTransformer(transformer: FirAbstractBodyRes
         dataFlowAnalyzer.enterCatchClause(catch)
         catch.parameter.transformReturnTypeRef(transformer, ResolutionMode.ContextIndependent)
         return context.forBlock(session) {
+            if (catch.invalidDefaultValue != null) {
+                dataFlowAnalyzer.withDetachedExpression {
+                    catch.transformInvalidDefaultValue(transformer, ResolutionMode.ContextIndependent)
+                }
+            }
             catch.transformParameter(transformer, ResolutionMode.ContextIndependent)
             catch.transformBlock(transformer, ResolutionMode.ContextDependent)
         }.also { dataFlowAnalyzer.exitCatchClause(it) }

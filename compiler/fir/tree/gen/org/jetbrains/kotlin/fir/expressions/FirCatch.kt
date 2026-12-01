@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitor
  */
 abstract class FirCatch : FirPureAbstractElement(), FirElement {
     abstract override val source: KtSourceElement?
+    abstract val invalidDefaultValue: FirExpression?
     abstract val parameter: FirProperty
     abstract val block: FirBlock
 
@@ -29,6 +30,8 @@ abstract class FirCatch : FirPureAbstractElement(), FirElement {
     @Suppress("UNCHECKED_CAST")
     override fun <E : FirElement, D> transform(transformer: FirTransformer<D>, data: D): E =
         transformer.transformCatch(this, data) as E
+
+    abstract fun <D> transformInvalidDefaultValue(transformer: FirTransformer<D>, data: D): FirCatch
 
     abstract fun <D> transformParameter(transformer: FirTransformer<D>, data: D): FirCatch
 

@@ -14,24 +14,33 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.expressions.FirCatch
+import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.visitors.FirTransformer
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 
 internal class FirCatchImpl(
     override val source: KtSourceElement?,
+    override var invalidDefaultValue: FirExpression?,
     override var parameter: FirProperty,
     override var block: FirBlock,
 ) : FirCatch() {
 
     override fun <R, D> acceptChildren(visitor: FirVisitor<R, D>, data: D) {
+        invalidDefaultValue?.accept(visitor, data)
         parameter.accept(visitor, data)
         block.accept(visitor, data)
     }
 
     override fun <D> transformChildren(transformer: FirTransformer<D>, data: D): FirCatchImpl {
+        transformInvalidDefaultValue(transformer, data)
         transformParameter(transformer, data)
         transformBlock(transformer, data)
         transformOtherChildren(transformer, data)
+        return this
+    }
+
+    override fun <D> transformInvalidDefaultValue(transformer: FirTransformer<D>, data: D): FirCatchImpl {
+        invalidDefaultValue = invalidDefaultValue?.transform(transformer, data)
         return this
     }
 

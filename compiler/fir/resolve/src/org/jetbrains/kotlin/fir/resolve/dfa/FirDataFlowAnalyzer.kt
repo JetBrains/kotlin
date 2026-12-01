@@ -119,6 +119,20 @@ class DataFlowAnalyzerContext private constructor(
     var variableAssignmentAnalyzer: FirLocalVariableAssignmentAnalyzer = variableAssignmentAnalyzer
         private set
 
+    @OptIn(CfgInternals::class)
+    internal fun <T> withDetachedGraph(action: () -> T): T {
+        val outerGraph = graphBuilder
+        val outerAssignments = variableAssignmentAnalyzer
+        graphBuilder = ControlFlowGraphBuilder()
+        variableAssignmentAnalyzer = FirLocalVariableAssignmentAnalyzer()
+        return try {
+            action()
+        } finally {
+            graphBuilder = outerGraph
+            variableAssignmentAnalyzer = outerAssignments
+        }
+    }
+
     fun newAssignmentIndex(): Int {
         return assignmentCounter++
     }
@@ -1136,6 +1150,25 @@ abstract class FirDataFlowAnalyzer(
 
     fun exitTryMainBlock() {
         graphBuilder.exitTryMainBlock().mergeIncomingFlow()
+    }
+
+    internal fun <T> withDetachedExpression(action: () -> T): T {
+        val incomingFlow = graphBuilder.lastNodeOrNull?.flow
+        return try {
+            // A separate builder keeps jumps and assignments out of the surrounding graph.
+            context.withDetachedGraph {
+                val entry = graphBuilder.enterFakeExpression()
+                if (incomingFlow == null) {
+                    entry.mergeIncomingFlow()
+                } else {
+                    entry.flow = incomingFlow
+                    resetSmartCastPosition()
+                }
+                action()
+            }
+        } finally {
+            resetSmartCastPosition()
+        }
     }
 
     fun enterCatchClause(catch: FirCatch) {

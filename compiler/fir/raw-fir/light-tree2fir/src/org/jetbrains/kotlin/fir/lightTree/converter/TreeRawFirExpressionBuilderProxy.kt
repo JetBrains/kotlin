@@ -1518,6 +1518,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
             for ([parameter, block, clauseSource] in catchClauses) {
                 if (parameter == null) continue
                 catches += buildCatch {
+                    invalidDefaultValue = parameter.defaultValue
                     this.parameter = buildProperty {
                         source = parameter.source
                         moduleData = baseModuleData
