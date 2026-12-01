@@ -161,6 +161,12 @@ public class SymbolLightClassesByPsiForLibraryTestGenerated extends AbstractSymb
   }
 
   @Test
+  @TestMetadata("deprecatedHiddenConstructorWithDefaultValues.kt")
+  public void testDeprecatedHiddenConstructorWithDefaultValues() {
+    run("deprecatedHiddenConstructorWithDefaultValues.kt");
+  }
+
+  @Test
   @TestMetadata("deprecatedHiddenProperty_accessors.kt")
   public void testDeprecatedHiddenProperty_accessors() {
     run("deprecatedHiddenProperty_accessors.kt");
@@ -284,6 +290,12 @@ public class SymbolLightClassesByPsiForLibraryTestGenerated extends AbstractSymb
   @TestMetadata("interfaceWithOnlyPrivateImplementationsWithSettingDisable.kt")
   public void testInterfaceWithOnlyPrivateImplementationsWithSettingDisable() {
     run("interfaceWithOnlyPrivateImplementationsWithSettingDisable.kt");
+  }
+
+  @Test
+  @TestMetadata("javaLangDeprecated.kt")
+  public void testJavaLangDeprecated() {
+    run("javaLangDeprecated.kt");
   }
 
   @Test
