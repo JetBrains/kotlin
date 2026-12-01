@@ -5,9 +5,11 @@
 
 package org.jetbrains.kotlin.gradle.native
 
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.runProcess
 import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
@@ -21,6 +23,7 @@ import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.deleteIfExists
+import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 
 @NativeGradlePluginTests
@@ -139,6 +142,76 @@ class CinteropIT : KGPBaseTest() {
 
             build(":cinteropCinteropNative") {
                 assertTasksUpToDate(":cinteropCinteropNative")
+            }
+        }
+    }
+
+    @DisplayName("KT-92210: cinterop reruns when the .apinotes file of an imported module changes")
+    @GradleTest
+    @OsCondition(supportedOn = [OS.MAC], enabledOnCI = [OS.MAC])
+    @MustRunOnChangesInNative
+    fun cinteropApiNotesUTDChecks(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                val projectDir = project.layout.projectDirectory
+                val defFile = projectDir.file("SwiftNameLib.def")
+                // cinterop doesn't find module headers through a relative -I
+                defFile.asFile.writeText(
+                    """
+                    language = Objective-C
+                    modules = SwiftNameLib
+                    apiNotesSwiftName = true
+                    compilerOpts = -I${projectDir.dir("include").asFile.path}
+                    """.trimIndent()
+                )
+                project.applyMultiplatform {
+                    macosArm64().compilations.getByName("main").cinterops.create("SwiftNameLib") {
+                        it.definitionFile.set(defFile)
+                    }
+                }
+            }
+
+            val includeDir = projectPath.resolve("include").createDirectories()
+            includeDir.resolve("module.modulemap").writeText(
+                """
+                module SwiftNameLib {
+                    header "SwiftNameLib.h"
+                }
+                """.trimIndent()
+            )
+            includeDir.resolve("SwiftNameLib.h").writeText(
+                """
+                #import <Foundation/Foundation.h>
+
+                @interface NotesOnly : NSObject
+                @end
+                """.trimIndent()
+            )
+            val apiNotes = includeDir.resolve("SwiftNameLib.apinotes")
+            apiNotes.writeText(
+                """
+                Name: SwiftNameLib
+                Classes:
+                - Name: NotesOnly
+                  SwiftName: OldSwiftName
+                """.trimIndent()
+            )
+
+            val cinteropTask = ":cinteropSwiftNameLibMacosArm64"
+            build(cinteropTask) {
+                assertTasksExecuted(cinteropTask)
+            }
+
+            apiNotes.replaceText("OldSwiftName", "NewSwiftName")
+            build(cinteropTask) {
+                assertTasksExecuted(cinteropTask)
+            }
+
+            build(cinteropTask) {
+                assertTasksUpToDate(cinteropTask)
             }
         }
     }
