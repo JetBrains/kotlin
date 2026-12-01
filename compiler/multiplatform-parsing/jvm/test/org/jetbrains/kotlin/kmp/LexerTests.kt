@@ -22,8 +22,8 @@ class LexerTests : AbstractRecognizerTests<IElementType, SyntaxElementType, Test
             org.jetbrains.kotlin.lexer.KtTokens.EOF
             org.jetbrains.kotlin.kdoc.lexer.KDocTokens.START
 
-            org.jetbrains.kotlin.kmp.lexer.KtTokens.EOF
-            org.jetbrains.kotlin.kmp.lexer.KDocTokens.START
+            KotlinSyntaxElementTypes.EOF
+            KotlinSyntaxElementTypes.KDOC_START
         }
     }
 

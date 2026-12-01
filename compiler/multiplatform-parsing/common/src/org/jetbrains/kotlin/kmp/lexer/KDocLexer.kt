@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.kmp.lexer
 
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import com.intellij.platform.syntax.lexer.Lexer
@@ -19,16 +20,16 @@ class KDocLexer : MergingLexerAdapter(
     KDOC_TOKENS
 ) {
     companion object {
-        val KDOC_TOKENS = syntaxElementTypeSetOf(KDocTokens.TEXT, KDocTokens.CODE_BLOCK_TEXT, SyntaxTokenTypes.WHITE_SPACE)
+        val KDOC_TOKENS = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.KDOC_TEXT, KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT, SyntaxTokenTypes.WHITE_SPACE)
     }
 
     override fun merge(tokenType: SyntaxElementType, lexer: Lexer): SyntaxElementType {
         val nextTokenType = lexer.getTokenType()
         val nextTokenText = lexer.getTokenText()
-        if (tokenType == KDocTokens.CODE_BLOCK_TEXT && nextTokenType == KDocTokens.TEXT && nextTokenText.isValidCodeFence()) {
+        if (tokenType == KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT && nextTokenType == KotlinSyntaxElementTypes.KDOC_TEXT && nextTokenText.isValidCodeFence()) {
             lexer.advance()
-            return KDocTokens.TEXT // Don't treat the trailing line as a part of a code block
-        } else if (tokenType == KDocTokens.CODE_BLOCK_TEXT || tokenType == KDocTokens.CODE_SPAN_TEXT || tokenType == KDocTokens.TEXT || tokenType == BasicElementTypes.WHITE_SPACE) {
+            return KotlinSyntaxElementTypes.KDOC_TEXT // Don't treat the trailing line as a part of a code block
+        } else if (tokenType == KotlinSyntaxElementTypes.KDOC_CODE_BLOCK_TEXT || tokenType == KotlinSyntaxElementTypes.KDOC_CODE_SPAN_TEXT || tokenType == KotlinSyntaxElementTypes.KDOC_TEXT || tokenType == KotlinSyntaxElementTypes.WHITE_SPACE) {
             while (tokenType == lexer.getTokenType()) {
                 lexer.advance()
             }

@@ -14,16 +14,17 @@ import com.intellij.platform.syntax.parser.prepareProduction
 import com.intellij.platform.syntax.tree.SyntaxNode
 import com.intellij.platform.syntax.tree.findFirstChild
 import com.intellij.platform.syntax.util.parser.SyntaxBuilderUtil
-import org.jetbrains.kotlin.kmp.lexer.BasicElementTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.lexer.KotlinLexer
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
 import org.jetbrains.kotlin.kmp.parser.utils.KotlinParsing
 import org.jetbrains.kotlin.kmp.parser.utils.SemanticWhitespaceAwareSyntaxBuilderImpl
 
-// Element types from `KtNodeTypes` are accessed only inside functions because these objects are initialized during `KtNodeTypes` initialization.
+// Element types from `KotlinSyntaxElementTypes` are accessed only inside functions
+// because these objects are initialized during `KotlinSyntaxElementTypes` initialization.
 
 /**
- * Parses and reparses collapsed [KtNodeTypes.BLOCK] nodes (bodies of functions, accessors, constructors, `init` blocks, `try` blocks, etc.).
+ * Parses and reparses collapsed [KotlinSyntaxElementTypes.BLOCK] nodes
+ * (bodies of functions, accessors, constructors, `init` blocks, `try` blocks, etc.).
  *
  * It mirrors `org.jetbrains.kotlin.BlockExpressionElementType` from the PSI parser.
  */
@@ -46,7 +47,7 @@ internal object KotlinBlockLazyParser : LazyParser {
      */
     private fun isAllowedParentNode(node: SyntaxNode?): Boolean {
         val type = node?.type ?: return false
-        return type != KtNodeTypes.SCRIPT && type != KtNodeTypes.FUNCTION_LITERAL && type != KtNodeTypes.BLOCK_CODE_FRAGMENT
+        return type != KotlinSyntaxElementTypes.SCRIPT && type != KotlinSyntaxElementTypes.FUNCTION_LITERAL && type != KotlinSyntaxElementTypes.BLOCK_CODE_FRAGMENT
     }
 
     /**
@@ -64,8 +65,8 @@ internal object KotlinBlockLazyParser : LazyParser {
             while (true) {
                 when (currentType()) {
                     null -> return true
-                    KtTokens.ARROW -> return true
-                    BasicElementTypes.WHITE_SPACE -> index++
+                    KotlinSyntaxElementTypes.ARROW -> return true
+                    KotlinSyntaxElementTypes.WHITE_SPACE -> index++
                     else -> return false
                 }
             }
@@ -76,32 +77,32 @@ internal object KotlinBlockLazyParser : LazyParser {
         //   {a, b -> ...}
         //   {(a, b) -> ... }
         //   {[a, b] -> ... }
-        if (currentType() != KtTokens.LBRACE) return false
+        if (currentType() != KotlinSyntaxElementTypes.LBRACE) return false
 
         if (advanceWhitespacesCheckIsEndOrArrow()) return false
 
         val firstType = currentType()
-        if (firstType != KtTokens.COLON &&
-            firstType != KtTokens.IDENTIFIER &&
-            firstType != KtTokens.LPAR &&
-            firstType != KtTokens.LBRACKET
+        if (firstType != KotlinSyntaxElementTypes.COLON &&
+            firstType != KotlinSyntaxElementTypes.IDENTIFIER &&
+            firstType != KotlinSyntaxElementTypes.LPAR &&
+            firstType != KotlinSyntaxElementTypes.LBRACKET
         ) return true
 
         val closingBracket = when (firstType) {
-            KtTokens.LPAR -> KtTokens.RPAR
-            KtTokens.LBRACKET -> KtTokens.RBRACKET
+            KotlinSyntaxElementTypes.LPAR -> KotlinSyntaxElementTypes.RPAR
+            KotlinSyntaxElementTypes.LBRACKET -> KotlinSyntaxElementTypes.RBRACKET
             else -> null
         }
 
         if (advanceWhitespacesCheckIsEndOrArrow()) return false
 
-        val preferParamsToExpressions = currentType() == KtTokens.COMMA || currentType() == KtTokens.COLON
+        val preferParamsToExpressions = currentType() == KotlinSyntaxElementTypes.COMMA || currentType() == KotlinSyntaxElementTypes.COLON
 
         while (true) {
             val type = currentType()
 
-            if (type == KtTokens.LBRACE) return true
-            if (type == KtTokens.RBRACE) return !preferParamsToExpressions
+            if (type == KotlinSyntaxElementTypes.LBRACE) return true
+            if (type == KotlinSyntaxElementTypes.RBRACE) return !preferParamsToExpressions
 
             if (closingBracket != null && type == closingBracket) {
                 return !advanceWhitespacesCheckIsEndOrArrow()
@@ -113,7 +114,7 @@ internal object KotlinBlockLazyParser : LazyParser {
 }
 
 /**
- * Parses and reparses collapsed [KtNodeTypes.LAMBDA_EXPRESSION] nodes.
+ * Parses and reparses collapsed [KotlinSyntaxElementTypes.LAMBDA_EXPRESSION] nodes.
  *
  * It mirrors `org.jetbrains.kotlin.LambdaExpressionElementType` from the PSI parser.
  */
@@ -137,20 +138,20 @@ internal object KotlinLambdaLazyParser : LazyParser {
      * so if it's changed, the parent node should be reparsed.
      */
     private fun wasArrowMovedOrDeleted(oldLambda: SyntaxNode, newTokens: TokenList): Boolean {
-        val functionLiteral = oldLambda.findFirstChild { it.type == KtNodeTypes.FUNCTION_LITERAL } ?: return false
+        val functionLiteral = oldLambda.findFirstChild { it.type == KotlinSyntaxElementTypes.FUNCTION_LITERAL } ?: return false
         // No arrow in the original node
-        val arrow = functionLiteral.findFirstChild { it.type == KtTokens.ARROW } ?: return false
-        return hasTokenMoved(oldLambda, newTokens, arrow.startOffset - oldLambda.startOffset, KtTokens.ARROW)
+        val arrow = functionLiteral.findFirstChild { it.type == KotlinSyntaxElementTypes.ARROW } ?: return false
+        return hasTokenMoved(oldLambda, newTokens, arrow.startOffset - oldLambda.startOffset, KotlinSyntaxElementTypes.ARROW)
     }
 
     /**
      * A comma after the first parameter affects whether parameters are preferred to expressions.
      */
     private fun wasParameterCommaMovedOrDeleted(oldLambda: SyntaxNode, newTokens: TokenList): Boolean {
-        val functionLiteral = oldLambda.findFirstChild { it.type == KtNodeTypes.FUNCTION_LITERAL } ?: return false
-        val parameterList = functionLiteral.findFirstChild { it.type == KtNodeTypes.VALUE_PARAMETER_LIST } ?: return false
-        val comma = parameterList.findFirstChild { it.type == KtTokens.COMMA } ?: return false
-        return hasTokenMoved(oldLambda, newTokens, comma.startOffset - oldLambda.startOffset, KtTokens.COMMA)
+        val functionLiteral = oldLambda.findFirstChild { it.type == KotlinSyntaxElementTypes.FUNCTION_LITERAL } ?: return false
+        val parameterList = functionLiteral.findFirstChild { it.type == KotlinSyntaxElementTypes.VALUE_PARAMETER_LIST } ?: return false
+        val comma = parameterList.findFirstChild { it.type == KotlinSyntaxElementTypes.COMMA } ?: return false
+        return hasTokenMoved(oldLambda, newTokens, comma.startOffset - oldLambda.startOffset, KotlinSyntaxElementTypes.COMMA)
     }
 
     /**
@@ -167,10 +168,10 @@ internal object KotlinLambdaLazyParser : LazyParser {
             val newType = newTokens.getTokenType(newIndex) ?: return true // New text was finished before reaching expected token in old text
 
             if (newType != oldType) {
-                if (newType == BasicElementTypes.WHITE_SPACE) {
+                if (newType == KotlinSyntaxElementTypes.WHITE_SPACE) {
                     newIndex++
                     continue
-                } else if (oldType == BasicElementTypes.WHITE_SPACE) {
+                } else if (oldType == KotlinSyntaxElementTypes.WHITE_SPACE) {
                     oldLexer.advance()
                     continue
                 }
@@ -198,4 +199,4 @@ internal object KotlinLambdaLazyParser : LazyParser {
  */
 @Suppress("DEPRECATION")
 private fun LazyParsingContext.hasBalancedBraces(): Boolean =
-    SyntaxBuilderUtil.hasProperBraceBalance(tokenList, KtTokens.LBRACE, KtTokens.RBRACE, cancellationProvider)
+    SyntaxBuilderUtil.hasProperBraceBalance(tokenList, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, cancellationProvider)
