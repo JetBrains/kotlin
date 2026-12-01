@@ -1,0 +1,15 @@
+STEP 0:
+    dependencies: base
+    modifications:
+        U : holder.kt -> holder.kt
+    added cache: holder.kt
+
+// user is not recompiled, the cache of holder.kt is rebuilt because of the changed ann.kt
+STEP 1:
+    dependencies: base
+    modified cache: holder.kt
+
+// user is not recompiled, the cache of holder.kt is rebuilt because of the changed ann.kt once again
+STEP 2:
+    dependencies: base
+    modified cache: holder.kt

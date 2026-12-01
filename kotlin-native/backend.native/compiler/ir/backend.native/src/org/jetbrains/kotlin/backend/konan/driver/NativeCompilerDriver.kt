@@ -192,6 +192,7 @@ internal class NativeCompilerDriver(private val performanceManager: PerformanceM
             linkKlibsOutput.irLinker,
             linkKlibsOutput.symbols,
             linkKlibsOutput.symbolTable,
+            linkKlibsOutput.irDependencies,
     ).also {
         additionalDataSetter(it)
     }

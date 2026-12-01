@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.*
 import org.jetbrains.kotlin.resolve.CommonCompilerDeserializationConfiguration
 import org.jetbrains.kotlin.serialization.deserialization.DeserializationConfiguration
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.newHashMapWithExpectedSize
 
 internal interface LinkKlibsContext : NativeBackendPhaseContext {
@@ -59,6 +60,7 @@ internal class LinkKlibsOutput(
         val symbolTable: ReferenceSymbolTable,
         val irLinker: KonanIrLinker,
         val irModulesToCompile: List<IrModuleFragment>,
+        val irDependencies: CollectedIrDependencies?,
 ) : KotlinBackendIrHolder {
 
     override val kotlinIr: IrElement
@@ -92,6 +94,11 @@ internal fun LinkKlibsContext.linkKlibs(
     val symbols = BackendNativeSymbols(this, irBuiltIns, config.configuration)
 
     irLinker.drainDeserializationQueue()
+    // Must be done before the partial linkage gets a chance to drop the references it finds unusable.
+    val irDependencies = runIf(config.producePerFileCache) {
+        // Only the per-file caches need them: a monolithic cache is always rebuilt as a whole, with no dirty-file analysis involved.
+        collectIrDependencies(irLinker, config.librariesToCache.keys)
+    }
     irLinker.finalizeIrLinkage(irBuiltIns)
 
     // Drop those platform library modules which remain unused (untouched) during the deserialization.
@@ -133,6 +140,7 @@ internal fun LinkKlibsContext.linkKlibs(
                 symbolTable = symbolTable,
                 irLinker = irLinker,
                 irModulesToCompile = listOf(mainModule),
+                irDependencies = irDependencies,
         )
     } else {
         val [libraryModules, otherModules] = irModulesForLinkKlibsOutput.partition { it.kotlinLibrary in config.librariesToCache }
@@ -144,6 +152,7 @@ internal fun LinkKlibsContext.linkKlibs(
                 symbolTable = symbolTable,
                 irLinker = irLinker,
                 irModulesToCompile = libraryModules,
+                irDependencies = irDependencies,
         )
     }
 }
