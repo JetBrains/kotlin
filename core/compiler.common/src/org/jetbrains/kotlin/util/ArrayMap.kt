@@ -5,94 +5,46 @@
 
 package org.jetbrains.kotlin.util
 
+/**
+ * A map from indices to values. It is used to store key-value pairs for predefined, indexed keys, as the backing storage of an
+ * [AbstractArrayMapOwner]. The indices must be non-negative.
+ *
+ * In contrast to other map implementations, [ArrayMap] offers efficient storage and access for such indexed keys. There are two kinds of
+ * implementations:
+ *
+ * - [DirectAccessArrayMap] stores values in an array which is indexed by each key's index. It is only suitable when key indices are dense
+ *   and many values need to be stored, as the highest-value index determines the size of the backing array. It is used by
+ *   [ComponentArrayOwner].
+ * - [ImmutableArrayMap] stores a few key-value pairs efficiently, even when key indices are sparse. It is used by [AttributeArrayOwner].
+ *
+ * These two variants serve specific use cases and perform better in their domains than an ordinary hash map (in terms of space and time).
+ */
 sealed class ArrayMap<T : Any> : Iterable<T> {
     abstract val size: Int
 
-    abstract operator fun set(index: Int, value: T)
     abstract operator fun get(index: Int): T?
-
-    abstract fun copy(): ArrayMap<T>
-}
-
-internal object EmptyArrayMap : ArrayMap<Nothing>() {
-    override val size: Int
-        get() = 0
-
-    override fun set(index: Int, value: Nothing) {
-        throw IllegalStateException()
-    }
-
-    override fun get(index: Int): Nothing? {
-        return null
-    }
-
-    override fun copy(): ArrayMap<Nothing> = this
-
-    override fun iterator(): Iterator<Nothing> {
-        return object : Iterator<Nothing> {
-            override fun hasNext(): Boolean = false
-
-            override fun next(): Nothing = throw NoSuchElementException()
-        }
-    }
-}
-
-internal class OneElementArrayMap<T : Any>(val value: T, val index: Int) : ArrayMap<T>() {
-    override val size: Int
-        get() = 1
-
-    override fun set(index: Int, value: T) {
-        throw IllegalStateException()
-    }
-
-    override fun get(index: Int): T? {
-        return if (index == this.index) value else null
-    }
-
-    override fun copy(): ArrayMap<T> = OneElementArrayMap(value, index)
-
-    override fun iterator(): Iterator<T> {
-        return object : Iterator<T> {
-            private var notVisited = true
-
-            override fun hasNext(): Boolean {
-                return notVisited
-            }
-
-            override fun next(): T {
-                if (notVisited) {
-                    notVisited = false
-                    return value
-                } else {
-                    throw NoSuchElementException()
-                }
-            }
-        }
-    }
 }
 
 /**
- * An [ArrayMap] which gives direct access to each value: [get] and [set] go straight to the array slot at the key's index, without any
+ * An [ArrayMap] backed by an array which gives direct access to each value. The array is accessed directly by the key's index, without any
  * kind of search.
  *
- * To achieve this, the backing array reserves a slot for every key index up to at least the largest index stored in the map, whether a
- * key is present or not. The array grows as needed when a larger index is set. The map is therefore memory-efficient only when the stored
- * indices are dense, as with the components of a session. For a few sparse indices, most of the array is wasted.
+ * To achieve this, the backing array is sized at least to the largest index stored in the map, regardless of whether values are present in
+ * intermediate slots. The map is therefore memory-efficient only when the stored indices are dense, as with the components of a session.
+ * For a few sparse indices, most of the array is wasted, and [ImmutableArrayMap] should be used instead.
+ *
+ * The map is mutable and not thread safe.
  */
-internal class DirectAccessArrayMap<T : Any> private constructor(
-    private var data: Array<Any?>,
-    initialSize: Int
-) : ArrayMap<T>() {
+internal class DirectAccessArrayMap<T : Any> : ArrayMap<T>() {
     companion object {
         private const val DEFAULT_SIZE = 20
         private const val INCREASE_K = 2
     }
 
-    constructor() : this(arrayOfNulls<Any>(DEFAULT_SIZE), 0)
+    private var data: Array<Any?> = arrayOfNulls(DEFAULT_SIZE)
 
-    override var size: Int = initialSize
+    override var size: Int = 0
         private set
-
 
     private fun ensureCapacity(index: Int) {
         if (data.size > index) return
@@ -103,7 +55,7 @@ internal class DirectAccessArrayMap<T : Any> private constructor(
         data = data.copyOf(newSize)
     }
 
-    override operator fun set(index: Int, value: T) {
+    operator fun set(index: Int, value: T) {
         ensureCapacity(index)
         if (data[index] == null) {
             size++
@@ -115,8 +67,6 @@ internal class DirectAccessArrayMap<T : Any> private constructor(
         @Suppress("UNCHECKED_CAST")
         return data.getOrNull(index) as T?
     }
-
-    override fun copy(): ArrayMap<T> = DirectAccessArrayMap(data.copyOf(), size)
 
     override fun iterator(): Iterator<T> {
         return object : AbstractIterator<T>() {
@@ -135,18 +85,4 @@ internal class DirectAccessArrayMap<T : Any> private constructor(
             }
         }
     }
-
-    fun remove(index: Int) {
-        if (data[index] != null) {
-            size--
-        }
-        data[index] = null
-    }
-
-    fun entries(): List<Entry<T>> {
-        @Suppress("UNCHECKED_CAST")
-        return data.mapIndexedNotNull { index, value -> if (value != null) Entry(index, value as T) else null }
-    }
-
-    data class Entry<T>(override val key: Int, override val value: T) : Map.Entry<Int, T>
 }

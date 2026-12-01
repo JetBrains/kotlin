@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.declarations
 
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.util.ConeTypeRegistry
-import org.jetbrains.kotlin.util.ArrayMap
 import org.jetbrains.kotlin.util.AttributeArrayOwner
 import org.jetbrains.kotlin.util.NullableArrayMapAccessor
 import org.jetbrains.kotlin.util.TypeRegistry
@@ -32,7 +31,7 @@ class FirDeclarationAttributes : AttributeArrayOwner<FirDeclarationDataKey, Any>
         get() = FirDeclarationDataRegistry
 
     constructor() : super()
-    private constructor(arrayMap: ArrayMap<Any>) : super(arrayMap)
+    private constructor(other: FirDeclarationAttributes) : super(other)
 
     internal operator fun set(key: KClass<out FirDeclarationDataKey>, value: Any?) {
         if (value == null) {
@@ -42,7 +41,11 @@ class FirDeclarationAttributes : AttributeArrayOwner<FirDeclarationDataKey, Any>
         }
     }
 
-    fun copy(): FirDeclarationAttributes = FirDeclarationAttributes(arrayMap.copy())
+    /**
+     * Returns attributes with the same content. The copy shares the immutable attribute map with this instance, so later writes to one
+     * instance don't affect the other.
+     */
+    fun copy(): FirDeclarationAttributes = FirDeclarationAttributes(this)
 }
 
 /*
