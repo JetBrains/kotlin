@@ -5,6 +5,7 @@
 package org.jetbrains.dokka
 
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import java.io.File
 import java.io.Serializable
 
@@ -126,6 +127,8 @@ internal interface DokkaConfiguration : Serializable {
      * One such example is unit tests, for which finalization should be disabled.
      */
     val disposeGlobalAnalysisServices: Boolean
+
+    val filters: KdAnalyzerFilters
 
     enum class SerializationFormat : Serializable {
         JSON, XML

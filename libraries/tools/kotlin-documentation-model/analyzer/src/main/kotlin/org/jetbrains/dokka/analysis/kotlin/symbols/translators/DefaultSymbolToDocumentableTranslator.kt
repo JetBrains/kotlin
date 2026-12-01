@@ -48,6 +48,7 @@ import org.jetbrains.kotlin.analysis.api.scopes.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.JvmStandardClassIds
@@ -74,7 +75,8 @@ internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : So
             analysisContext = analysisContext,
             logger = context.logger,
             javadocParser = if (sourceSet.analysisPlatform == Platform.jvm) javadocParser else null,
-            lightMethodChecker = lightMethodChecker
+            lightMethodChecker = lightMethodChecker,
+            filters = context.configuration.filters,
         ).visitModule()
     }
 }
@@ -97,6 +99,7 @@ internal class DokkaSymbolVisitor(
     private val analysisContext: KotlinAnalysis,
     private val logger: DokkaLogger,
     private val javadocParser: JavadocParser? = null,
+    private val filters: KdAnalyzerFilters,
     lightMethodChecker: BreakingAbstractionKotlinLightMethodChecker,
 ) {
     private val psiHelper = PsiHelper(logger, lightMethodChecker)
@@ -116,6 +119,13 @@ internal class DokkaSymbolVisitor(
             else -> false
         }
     }
+
+    private fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbolsByVisibility(isJavaContext: Boolean?): Sequence<T> = filter {
+        it.kdVisibility(isJavaContext ?: it.isJavaSource()) in filters.visibilities
+    }
+
+    private fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbols(isJavaContext: Boolean? = null): Sequence<T> =
+        filterSymbolsByVisibility(isJavaContext)
 
     fun visitModule(): DModule {
         val sourceModule = analysisContext.getModule(sourceSet)
@@ -163,8 +173,8 @@ internal class DokkaSymbolVisitor(
     ): DPackage {
         val dri = getDRIFromPackage(packageSymbol)
         val scope = packageSymbol.packageScope
-        val callables = scope.callables.filterSymbolsInSourceSet(moduleKtFiles, moduleJavaFiles).toList()
-        val classifiers = scope.classifiers.filterSymbolsInSourceSet(moduleKtFiles + ancestorKtFiles, moduleJavaFiles).toList()
+        val callables = scope.callables.filterSymbolsInSourceSet(moduleKtFiles, moduleJavaFiles).filterSymbols().toList()
+        val classifiers = scope.classifiers.filterSymbolsInSourceSet(moduleKtFiles + ancestorKtFiles, moduleJavaFiles).filterSymbols().toList()
 
         val functions = callables.filterIsInstance<KaNamedFunctionSymbol>().map { visitFunctionSymbol(it, dri, isJavaContext = it.isJavaSource()) }
         val properties = callables.filterIsInstance<KaPropertySymbol>().map { visitPropertySymbol(it, dri, isJavaContext = it.isJavaSource()) }
@@ -457,14 +467,13 @@ internal class DokkaSymbolVisitor(
         // getCombinedMemberScope additionally includes a static scope, see [getCombinedMemberScope]
         // e.g. getStaticMemberScope contains `valueOf`, `values` and `entries` members for Enum
         val scope = if (includeStaticScope) namedClassOrObjectSymbol.combinedMemberScope else namedClassOrObjectSymbol.memberScope
-        val constructors = scope.constructors.map { visitConstructorSymbol(it, isJavaContext) }.toList()
-
-        val callables = scope.callables.toList()
+        val constructors = scope.constructors.filterSymbols(isJavaContext).map { visitConstructorSymbol(it, isJavaContext) }.toList()
+        val callables = scope.callables.filterSymbols(isJavaContext).toList()
 
         // Dokka K1 does not show inherited nested and inner classes,
         // so it should show only classifiers (classes and objects) explicitly declared
         val classifiers = when {
-            includeStaticScope -> namedClassOrObjectSymbol.staticMemberScope.classifiers.toList()
+            includeStaticScope -> namedClassOrObjectSymbol.staticMemberScope.classifiers.filterSymbols(isJavaContext).toList()
             else -> emptyList()
         }
 
@@ -472,6 +481,7 @@ internal class DokkaSymbolVisitor(
             namedClassOrObjectSymbol.defaultType.syntheticJavaPropertiesScope?.getCallableSignatures()
                 ?.map { it.symbol }
                 ?.filterIsInstance<KaSyntheticJavaPropertySymbol>()
+                ?.filterSymbols(isJavaContext)
                 ?.toList()
                 .orEmpty()
 
