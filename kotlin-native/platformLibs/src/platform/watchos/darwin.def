@@ -45,7 +45,7 @@ excludedFunctions.watchos_arm64 = _simd_ceil_f4 _simd_ceil_d2 _simd_floor_f4 _si
 
 
 compilerOpts = -D_XOPEN_SOURCE -DSYSCTL_DEF_ENABLED
-linkerOpts = -ldl -lz -lbz2 -lcompression
+linkerOpts = -ldl -lz -lbz2 -lcompression -lresolv
 
 ---
 // AppleTextureEncoder.h is not available for WatchOS simulator

@@ -41,7 +41,7 @@ excludedFunctions = aio_readv aio_writev unw_strerror __tg_promote KERNEL_AUDIT_
 
 
 compilerOpts = -D_XOPEN_SOURCE -DSYSCTL_DEF_ENABLED
-linkerOpts = -ldl -lz -lbz2 -lcompression -late
+linkerOpts = -ldl -lz -lbz2 -lcompression -late -lresolv
 
 ---
 
