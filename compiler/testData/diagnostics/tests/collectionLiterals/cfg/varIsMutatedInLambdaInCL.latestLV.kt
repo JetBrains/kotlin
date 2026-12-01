@@ -2,7 +2,6 @@
 // LANGUAGE: +UnnamedLocalVariables
 // WITH_STDLIB
 // LATEST_LV_DIFFERENCE
-// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92096
 //  ^ suspicious changes in behavior when +EagerLambdaAnalysis
 //  ^ testing collection literals in both versions
 
