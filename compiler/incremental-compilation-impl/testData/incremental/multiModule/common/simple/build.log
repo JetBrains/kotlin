@@ -8,7 +8,11 @@ End of files
 Compiling files:
   module1/src/A.kt
 End of files
-Exit code: OK
+Marked as dirty by Kotlin:
+  module2/src/AChild.kt
+  module2/src/importA.kt
+  module3/src/importAChild.kt
+Exit code: ADDITIONAL_PASS_REQUIRED
 ------------------------------------------
 Exit code: NOTHING_DONE
 ------------------------------------------
@@ -25,7 +29,7 @@ Exit code: ABORT
 ------------------------------------------
 COMPILATION FAILED
 Cannot access 'A': it is private in file
-'public' subclass exposes its 'private-in-file' supertype A
+'public' subclass exposes its 'private' supertype A
 Cannot access 'A': it is private in file
 
 ================ Step #2 =================
@@ -38,7 +42,11 @@ End of files
 Compiling files:
   module1/src/A.kt
 End of files
-Exit code: OK
+Marked as dirty by Kotlin:
+  module2/src/AChild.kt
+  module2/src/importA.kt
+  module3/src/importAChild.kt
+Exit code: ADDITIONAL_PASS_REQUIRED
 ------------------------------------------
 Exit code: NOTHING_DONE
 ------------------------------------------
@@ -54,7 +62,6 @@ Cleaning output files:
   out/production/module3/META-INF/module3.kotlin_module
 End of files
 Compiling files:
-  module3/src/importAChild.kt
 End of files
 Exit code: OK
 ------------------------------------------

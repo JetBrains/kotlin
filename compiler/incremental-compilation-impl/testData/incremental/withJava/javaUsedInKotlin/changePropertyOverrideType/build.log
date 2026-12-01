@@ -14,6 +14,7 @@ Cleaning output files:
 End of files
 Compiling files:
   src/usage.kt
+  src/notUsage.kt
 End of files
 Exit code: OK
 ------------------------------------------

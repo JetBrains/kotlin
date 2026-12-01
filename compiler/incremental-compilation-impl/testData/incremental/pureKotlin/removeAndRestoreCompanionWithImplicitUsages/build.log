@@ -4,6 +4,14 @@ Cleaning output files:
   out/production/module/META-INF/module.kotlin_module
   out/production/module/foo/A$Companion.class
   out/production/module/foo/A.class
+End of files
+Compiling files:
+  src/A.kt
+End of files
+Exit code: OK
+------------------------------------------
+Cleaning output files:
+  out/production/module/META-INF/module.kotlin_module
   out/production/module/use/GetACompanionKt.class
   out/production/module/use/GetACompanionShortKt.class
   out/production/module/use/UseACompanionImplicitlyKt.class
@@ -12,7 +20,6 @@ Cleaning output files:
   out/production/module/use/UseAfooWithImplicitReceiverKt.class
 End of files
 Compiling files:
-  src/A.kt
   src/getACompanion.kt
   src/getACompanionShort.kt
   src/useACompanionImplicitly.kt
@@ -23,11 +30,12 @@ End of files
 Exit code: ABORT
 ------------------------------------------
 COMPILATION FAILED
-Unresolved reference: Companion
-Classifier 'A' does not have a companion object, and thus must be initialized here
 
 ================ Step #2 =================
 
+Cleaning output files:
+  out/production/module/foo/A.class
+End of files
 Compiling files:
   src/A.kt
   src/getACompanion.kt
