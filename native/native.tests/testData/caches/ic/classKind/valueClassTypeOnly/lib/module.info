@@ -8,14 +8,14 @@ STEP 0:
 STEP 1:
     modifications:
         U : v.1.kt -> v.kt
-    modified cache: v.kt
-    unchanged cache: pass.kt, unrelated.kt
+    modified cache: v.kt, pass.kt
+    unchanged cache: unrelated.kt
 
 STEP 2:
     modifications:
         U : v.kt -> v.kt
-    modified cache: v.kt
-    unchanged cache: pass.kt, unrelated.kt
+    modified cache: v.kt, pass.kt
+    unchanged cache: unrelated.kt
 
 STEP 3:
     modifications:

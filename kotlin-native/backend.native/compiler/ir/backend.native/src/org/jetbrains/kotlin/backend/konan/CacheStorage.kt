@@ -53,6 +53,7 @@ private fun NativeGenerationState.generateCacheMetadata(): CacheMetadata {
                         ?: error("Library ${cacheInfo.klib.path} is not found in the cache batch")
             } ?: config.configuration.cachedLibraryDependenciesFingerprint?.let { FingerprintHash.fromString(it) },
             newCompanionInitialization = library.newCompanionInitializationEnabled,
+            hasValueClass = hasValueClass,
     )
 }
 
@@ -86,6 +87,9 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         }
         saveInlineFunctionBodies()
         saveCacheBitcodeDependencies()
+        if (generationState.typeDependencies.isNotEmpty()) {
+            outputFiles.typeDependenciesFile!!.writeLines(DependenciesSerializer.serialize(generationState.typeDependencies))
+        }
         saveClassFields()
         saveEagerInitializedProperties()
         saveTrivialGetters()

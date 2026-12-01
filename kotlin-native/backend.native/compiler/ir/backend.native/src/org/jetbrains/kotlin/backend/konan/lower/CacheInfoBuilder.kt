@@ -7,6 +7,9 @@ package org.jetbrains.kotlin.backend.konan.lower
 
 import org.jetbrains.kotlin.backend.common.serialization.SerializedIrFileFingerprint
 import org.jetbrains.kotlin.backend.common.serialization.SerializedKlibFingerprint
+import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
+import org.jetbrains.kotlin.backend.konan.CacheSupport
+import org.jetbrains.kotlin.backend.konan.DependenciesTracker
 import org.jetbrains.kotlin.backend.konan.KonanFqNames
 import org.jetbrains.kotlin.backend.konan.NativeGenerationState
 import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionSerializer
@@ -24,9 +27,15 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
+import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.ir.visitors.IrTypeVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.library.isNativeStdlib
 
 internal class CacheInfoBuilder(
         private val generationState: NativeGenerationState,
@@ -34,7 +43,9 @@ internal class CacheInfoBuilder(
         private val irModule: IrModuleFragment
 ) {
     fun build() {
-        if (!generationState.config.producePerFileCache)
+        val perFile = generationState.config.producePerFileCache
+        val trackTypeDependencies = perFile && !moduleDeserializer.klib.isNativeStdlib
+        if (!perFile)
             generationState.klibHash = SerializedKlibFingerprint(moduleDeserializer.klib.path.toFile()).klibFingerprint
         irModule.files.forEach { irFile ->
             var hasEagerlyInitializedProperties = false
@@ -45,6 +56,9 @@ internal class CacheInfoBuilder(
                 }
 
                 override fun visitClass(declaration: IrClass) {
+                    if (trackTypeDependencies && declaration.isValue) {
+                        generationState.hasValueClass = true
+                    }
                     declaration.acceptChildrenVoid(this)
 
                     if (!declaration.isInterface && !declaration.isOriginallyLocal
@@ -98,8 +112,34 @@ internal class CacheInfoBuilder(
             if (hasEagerlyInitializedProperties)
                 generationState.eagerInitializedFiles.add(SerializedEagerInitializedFile(SerializedFileReference(irFile)))
 
-            if (generationState.config.producePerFileCache && !irFile.isFunctionInterfaceFile)
+            if (perFile && !irFile.isFunctionInterfaceFile) {
                 generationState.klibHash = SerializedIrFileFingerprint(moduleDeserializer.klib, moduleDeserializer.getKlibFileIndexOf(irFile)).fileFingerprint
+                if (trackTypeDependencies) {
+                    generationState.typeDependencies = collectTypeDependencies(irFile)
+                }
+            }
+        }
+    }
+
+    private fun collectTypeDependencies(irFile: IrFile): List<DependenciesTracker.ResolvedDependency> {
+        val visitedClasses = mutableSetOf<IrClassSymbol>()
+        val referencedFiles = mutableSetOf<IrFile>()
+        irFile.acceptVoid(object : IrTypeVisitorVoid() {
+            override fun visitType(container: IrElement, type: IrType) {
+                val symbol = type.classOrNull ?: return
+                if (!symbol.isBound || !visitedClasses.add(symbol)) return
+                val file = symbol.owner.fileOrNull ?: return
+                if (file !== irFile) referencedFiles.add(file)
+            }
+        })
+
+        // A class can change a function's ABI even when its type generates no reference to the class's symbols.
+        return referencedFiles.groupBy { it.module.kotlinLibrary }.mapNotNull { [library, files] ->
+            if (library == null || library.isNativeStdlib) return@mapNotNull null
+            val dependencies = files.map { file ->
+                DependenciesTracker.FileDependency(CacheSupport.cacheFileId(file.packageFqName.asString(), file.path))
+            }
+            DependenciesTracker.ResolvedDependency.certainFiles(library, dependencies)
         }
     }
 

@@ -72,6 +72,8 @@ internal class NativeGenerationState(
     val outputFile = outputFiles.mainFileName
 
     var klibHash: FingerprintHash = FingerprintHash(Hash128Bits(0U, 0U))
+    var hasValueClass: Boolean = false
+    var typeDependencies: List<DependenciesTracker.ResolvedDependency> = emptyList()
 
     val inlineFunctionBodies = mutableListOf<SerializedInlineFunctionReference>()
     val classFields = mutableListOf<SerializedClassFields>()

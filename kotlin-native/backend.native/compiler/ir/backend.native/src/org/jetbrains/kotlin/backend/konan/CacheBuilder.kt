@@ -9,8 +9,13 @@ import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromKlibWithIndices
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromRegularKlib
 import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
+import org.jetbrains.kotlin.backend.common.serialization.IrKlibBytesSource
+import org.jetbrains.kotlin.backend.common.serialization.IrLibraryFileFromBytes
 import org.jetbrains.kotlin.backend.common.serialization.SerializedIrFileFingerprint
 import org.jetbrains.kotlin.backend.common.serialization.SerializedKlibFingerprint
+import org.jetbrains.kotlin.backend.common.serialization.codedInputStream
+import org.jetbrains.kotlin.backend.common.serialization.encodings.ClassFlags
+import org.jetbrains.kotlin.backend.common.serialization.getSignatureIdsOfTopLevelDeclarations
 import org.jetbrains.kotlin.backend.konan.util.compilerFingerprint
 import org.jetbrains.kotlin.backend.konan.util.reportCompilationErrorAndThrow
 import org.jetbrains.kotlin.cli.reportLog
@@ -25,6 +30,7 @@ import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.konan.target.isFullCache
 import org.jetbrains.kotlin.library.KotlinLibrary
+import org.jetbrains.kotlin.library.components.irOrFail
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.newCompanionInitializationEnabled
@@ -46,6 +52,8 @@ import kotlin.io.path.name
 import kotlin.io.path.pathString
 import kotlin.io.path.writeText
 import kotlin.time.Duration.Companion.milliseconds
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrDeclaration as ProtoDeclaration
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile as ProtoFile
 
 /**
  * Per-library configuration for a [CACHE_BATCH] member: its [dependenciesFingerprint] and the source file paths
@@ -298,10 +306,12 @@ class CacheBuilder(
 
         val libraryFilesWithFqNames = mutableMapOf<KotlinLibrary, List<FileWithFqName>>()
 
-        val changedFiles = mutableListOf<LibraryFile>()
-        val removedFiles = mutableListOf<LibraryFile>()
+        val changedFiles = mutableMapOf<LibraryFile, Int>()
+        val removedFiles = mutableSetOf<LibraryFile>()
         val addedFiles = mutableListOf<LibraryFile>()
+        val filesWithCachedValueClasses = mutableSetOf<LibraryFile>()
         val reversedPerFileDependencies = mutableMapOf<LibraryFile, MutableList<LibraryFile>>()
+        val reversedTypeDependencies = mutableMapOf<LibraryFile, MutableList<LibraryFile>>()
         val reversedWholeLibraryDependencies = mutableMapOf<KotlinLibrary, MutableList<LibraryFile>>()
         // The libraries from [needFullRebuild] are analyzed as well, even though all of their files are rebuilt anyway:
         // their dependents are not necessarily rebuilt (a stale per-file cache goes to [needFullRebuild] alone), so the changed
@@ -331,15 +341,19 @@ class CacheBuilder(
                     actualFiles.remove(cachedFile)
                     val actualContentHash = SerializedIrFileFingerprint(library, fileIndex).fileFingerprint
                     // Missing metadata (a cache produced by a compiler older than 2.2.20) means the file has to be rebuilt.
-                    val previousContentHash = cache.getMetadataOrNull(cachedFile)?.hash
+                    val metadata = cache.getMetadataOrNull(cachedFile)
+                    if (metadata?.hasValueClass == true) filesWithCachedValueClasses.add(libraryFile)
                     // A recorded dependency on a library that is not among the resolved libraries anymore
                     // (e.g. the module was removed from the project after the cache had been built, KT-61644)
                     // also means the file has to be rebuilt (the cache references a missing library which would lead
                     // to a linkage error otherwise); there is nothing to propagate through such an edge.
                     val [knownDependencies, removedDependencies] = cache.getFileDependencies(cachedFile)
                             .partition { it.libName in uniqueNameToLibrary }
-                    if (previousContentHash != actualContentHash || removedDependencies.isNotEmpty())
-                        changedFiles.add(libraryFile)
+                    val [knownTypeDependencies, removedTypeDependencies] = cache.getFileTypeDependencies(cachedFile)
+                            .partition { it.libName in uniqueNameToLibrary }
+                    if (metadata?.hash != actualContentHash || removedDependencies.isNotEmpty() || removedTypeDependencies.isNotEmpty()) {
+                        changedFiles[libraryFile] = fileIndex
+                    }
 
                     for (dependency in knownDependencies) {
                         val dependentLibrary = uniqueNameToLibrary[dependency.libName]!!
@@ -350,6 +364,13 @@ class CacheBuilder(
                                 kind.files.forEach {
                                     reversedPerFileDependencies.getOrPut(LibraryFile(dependentLibrary, it.fileId)) { mutableListOf() }.add(libraryFile)
                                 }
+                        }
+                    }
+                    for (dependency in knownTypeDependencies) {
+                        val dependentLibrary = uniqueNameToLibrary.getValue(dependency.libName)
+                        val files = (dependency.kind as DependenciesTracker.DependencyKind.CertainFiles).files
+                        for (file in files) {
+                            reversedTypeDependencies.getOrPut(LibraryFile(dependentLibrary, file.fileId)) { mutableListOf() }.add(libraryFile)
                         }
                     }
                 }
@@ -370,21 +391,29 @@ class CacheBuilder(
         configuration.reportLog("    REMOVED FILES:")
         removedFiles.forEach { configuration.reportLog("        $it") }
         configuration.reportLog("    CHANGED FILES:")
-        changedFiles.forEach { configuration.reportLog("        $it") }
+        changedFiles.keys.forEach { configuration.reportLog("        $it") }
 
         val dirtyFiles = mutableSetOf<LibraryFile>()
-
         fun dfs(libraryFile: LibraryFile) {
             dirtyFiles += libraryFile
             reversedPerFileDependencies[libraryFile]?.forEach {
                 if (it !in dirtyFiles) dfs(it)
+            }
+            val typeDependents = reversedTypeDependencies[libraryFile] ?: return
+            // A type's representation can change when a value class changes or when one of its own
+            // dependencies changes. Also follow these edges when the referenced file disappears.
+            val fileIndex = changedFiles[libraryFile]
+            if (libraryFile in removedFiles || libraryFile in filesWithCachedValueClasses ||
+                    fileIndex != null && libraryFile.library.hasValueClass(fileIndex)
+            ) {
+                typeDependents.forEach { if (it !in dirtyFiles) dfs(it) }
             }
         }
 
         removedFiles.forEach {
             if (it !in dirtyFiles) dfs(it)
         }
-        changedFiles.forEach {
+        changedFiles.keys.forEach {
             if (it !in dirtyFiles) dfs(it)
         }
         dirtyFiles.addAll(addedFiles)
@@ -904,3 +933,16 @@ class CacheBuilder(
         }
     }
 }
+
+private fun KotlinLibrary.hasValueClass(fileIndex: Int): Boolean {
+    val ir = irOrFail
+    val file = ProtoFile.parseFrom(ir.irFile(fileIndex).codedInputStream, IrLibraryFileFromBytes.extensionRegistryLite)
+    val reader = IrLibraryFileFromBytes(IrKlibBytesSource(ir, fileIndex))
+    return file.getSignatureIdsOfTopLevelDeclarations().any { declarationIndex ->
+        reader.declarationKind(declarationIndex) == ProtoDeclaration.DeclaratorCase.IR_CLASS &&
+                reader.declaration(declarationIndex).hasValueClass()
+    }
+}
+
+private fun ProtoDeclaration.hasValueClass(): Boolean = hasIrClass() &&
+        (ClassFlags.decode(irClass.base.flags).isValue || irClass.declarationList.any { it.hasValueClass() })
