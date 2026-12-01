@@ -2620,6 +2620,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<ConeKotlinType>("selectorReturnType")
             parameter<ConeKotlinType>("mergedErrorType")
         }
+        val DYNAMIC_IN_UNION_TYPE by error<PsiElement>()
     }
 }
 
