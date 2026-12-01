@@ -31,7 +31,6 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterOutAny
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.typeConstructorsBeingExceptions
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.Visibility
 import org.jetbrains.dokka.model.doc.*
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.dokka.plugability.DokkaContext
@@ -48,6 +47,7 @@ import org.jetbrains.kotlin.analysis.api.javaInterop.javaMethodName
 import org.jetbrains.kotlin.analysis.api.scopes.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.*
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.JvmStandardClassIds
@@ -73,7 +73,7 @@ internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : So
             moduleName = context.configuration.moduleName,
             analysisContext = analysisContext,
             logger = context.logger,
-            javadocParser = if(sourceSet.analysisPlatform == Platform.jvm) javadocParser else null,
+            javadocParser = if (sourceSet.analysisPlatform == Platform.jvm) javadocParser else null,
             lightMethodChecker = lightMethodChecker
         ).visitModule()
     }
@@ -217,7 +217,7 @@ internal class DokkaSymbolVisitor(
                 projections = generics.map { it.variantTypeParameter }), // this property can be removed in DTypeAlias
             expectPresentInSet = null,
             underlyingType = toBoundFrom(typeAliasSymbol.expandedType, typeAliasSymbol).toSourceSetDependent(),
-            visibility = getDokkaVisibility(typeAliasSymbol, typeAliasSymbol.isJavaSource()).toSourceSetDependent(),
+            visibility = typeAliasSymbol.kdVisibility(typeAliasSymbol.isJavaSource()).toSourceSetDependent(),
             documentation = getDocumentation(typeAliasSymbol)?.toSourceSetDependent() ?: emptyMap(),
             sourceSets = setOf(sourceSet),
             generics = generics,
@@ -241,7 +241,9 @@ internal class DokkaSymbolVisitor(
         val isActual = namedClassSymbol.isActual
         val documentation = getDocumentation(namedClassSymbol)?.toSourceSetDependent() ?: emptyMap()
 
-        val (constructors, functions, properties, classlikesWithoutCompanion, typeAliases) = getDokkaScopeFrom(namedClassSymbol, dri, isJavaContext = namedClassSymbol.isJavaSource())
+        val (constructors, functions, properties, classlikesWithoutCompanion, typeAliases) = getDokkaScopeFrom(
+            namedClassSymbol, dri, isJavaContext = namedClassSymbol.isJavaSource()
+        )
 
         val companionObject = namedClassSymbol.companionObject?.let {
             visitClassSymbol(
@@ -266,6 +268,8 @@ internal class DokkaSymbolVisitor(
                 .map { with(typeTranslator) { toTypeConstructorWithKindFrom(it, Location(namedClassSymbol)) } }
                 .toList()
                 .toSourceSetDependent()
+
+        val isJavaContext = namedClassSymbol.isJavaSource()
         return@withExceptionCatcher when (namedClassSymbol.classKind) {
             KaClassKind.OBJECT, KaClassKind.COMPANION_OBJECT ->
                 DObject(
@@ -277,7 +281,7 @@ internal class DokkaSymbolVisitor(
                     typealiases = typeAliases,
                     sources = getSource(namedClassSymbol),
                     expectPresentInSet = sourceSet.takeIf { isExpect },
-                    visibility = getDokkaVisibility(namedClassSymbol, namedClassSymbol.isJavaSource()).toSourceSetDependent(),
+                    visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                     supertypes = supertypes,
                     documentation = documentation,
                     sourceSets = setOf(sourceSet),
@@ -301,7 +305,7 @@ internal class DokkaSymbolVisitor(
                 typealiases = typeAliases,
                 sources = getSource(namedClassSymbol),
                 expectPresentInSet = sourceSet.takeIf { isExpect },
-                visibility = getDokkaVisibility(namedClassSymbol, namedClassSymbol.isJavaSource()).toSourceSetDependent(),
+                visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 supertypes = supertypes,
                 generics = generics,
                 documentation = documentation,
@@ -326,7 +330,7 @@ internal class DokkaSymbolVisitor(
                 typealiases = typeAliases,
                 sources = getSource(namedClassSymbol),
                 expectPresentInSet = sourceSet.takeIf { isExpect },
-                visibility = getDokkaVisibility(namedClassSymbol, namedClassSymbol.isJavaSource()).toSourceSetDependent(),
+                visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 supertypes = supertypes,
                 generics = generics,
                 documentation = documentation,
@@ -353,7 +357,7 @@ internal class DokkaSymbolVisitor(
                 sourceSets = setOf(sourceSet),
                 isExpectActual = (isExpect || isActual),
                 companion = companionObject,
-                visibility = getDokkaVisibility(namedClassSymbol, namedClassSymbol.isJavaSource()).toSourceSetDependent(),
+                visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 generics = generics,
                 constructors = constructors,
                 sources = getSource(namedClassSymbol),
@@ -401,7 +405,7 @@ internal class DokkaSymbolVisitor(
                     typealiases = typeAliases,
                     sources = getSource(namedClassSymbol),
                     expectPresentInSet = sourceSet.takeIf { isExpect },
-                    visibility = getDokkaVisibility(namedClassSymbol, namedClassSymbol.isJavaSource()).toSourceSetDependent(),
+                    visibility = namedClassSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                     supertypes = supertypes,
                     documentation = documentation,
                     companion = namedClassSymbol.companionObject?.let {
@@ -452,7 +456,7 @@ internal class DokkaSymbolVisitor(
     ): DokkaScope {
         // getCombinedMemberScope additionally includes a static scope, see [getCombinedMemberScope]
         // e.g. getStaticMemberScope contains `valueOf`, `values` and `entries` members for Enum
-        val scope = if(includeStaticScope) namedClassOrObjectSymbol.combinedMemberScope else namedClassOrObjectSymbol.memberScope
+        val scope = if (includeStaticScope) namedClassOrObjectSymbol.combinedMemberScope else namedClassOrObjectSymbol.memberScope
         val constructors = scope.constructors.map { visitConstructorSymbol(it, isJavaContext) }.toList()
 
         val callables = scope.callables.toList()
@@ -540,7 +544,7 @@ internal class DokkaSymbolVisitor(
         withExceptionCatcher(propertySymbol) {
             val dri = createDRIWithOverridden(propertySymbol).origin
             val inheritedFrom = dri.getInheritedFromDRI(parent)
-            val (isExpect, isActual) = when (propertySymbol) {
+            val [isExpect, isActual] = when (propertySymbol) {
                 is KaKotlinPropertySymbol -> propertySymbol.isExpect to propertySymbol.isActual
                 is KaSyntheticJavaPropertySymbol -> false to false
             }
@@ -570,9 +574,13 @@ internal class DokkaSymbolVisitor(
                 contextParameters = @OptIn(KaExperimentalApi::class) propertySymbol.contextParameters
                     .mapIndexed { index, symbol -> visitContextParameter(index, symbol, dri) },
                 sources = getSource(propertySymbol),
-                getter = if (isJvmField) null else propertySymbol.getter?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
-                setter = if (isJvmField) null else propertySymbol.setter?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
-                visibility = getDokkaVisibility(propertySymbol, isJavaContext).toSourceSetDependent(),
+                getter = if (isJvmField) null else propertySymbol.getter?.let {
+                    visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext)
+                },
+                setter = if (isJvmField) null else propertySymbol.setter?.let {
+                    visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext)
+                },
+                visibility = propertySymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 documentation = getDocumentation(propertySymbol)?.toSourceSetDependent() ?: emptyMap(), // TODO
                 modifier = propertySymbol.getDokkaModality().toSourceSetDependent(),
                 type = toBoundFrom(propertySymbol.returnType, propertySymbol),
@@ -587,12 +595,11 @@ internal class DokkaSymbolVisitor(
                     propertySymbol.getDefaultValue()?.let { DefaultValue(it.toSourceSetDependent()) },
                     inheritedFrom?.let { InheritedMember(it.toSourceSetDependent()) },
                     takeUnless { propertySymbol.isVal }?.let { IsVar },
-                    takeIf { (propertySymbol as? KaKotlinPropertySymbol)?.primaryConstructorParameter != null &&
-                            // a property can be from a constructor of a super class
-                            inheritedFrom == null }?.let {
-
-                        IsAlsoParameter(listOf(sourceSet))
-                    },
+                    takeIf {
+                        (propertySymbol as? KaKotlinPropertySymbol)?.primaryConstructorParameter != null &&
+                                // a property can be from a constructor of a super class
+                                inheritedFrom == null
+                    }?.let { IsAlsoParameter(listOf(sourceSet)) },
                     @OptIn(ExperimentalDokkaApi::class) IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) propertySymbol.isCompanion },
                 )
             )
@@ -622,7 +629,7 @@ internal class DokkaSymbolVisitor(
                 sources = getSource(javaFieldSymbol),
                 getter = null,
                 setter = null,
-                visibility = getDokkaVisibility(javaFieldSymbol, isJavaContext).toSourceSetDependent(),
+                visibility = javaFieldSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 documentation = getDocumentation(javaFieldSymbol)?.toSourceSetDependent() ?: emptyMap(), // TODO
                 modifier = javaFieldSymbol.getDokkaModality().toSourceSetDependent(),
                 type = toBoundFrom(javaFieldSymbol.returnType, javaFieldSymbol),
@@ -697,7 +704,7 @@ internal class DokkaSymbolVisitor(
             },
             expectPresentInSet = null,
             sources = getSource(propertyAccessorSymbol),
-            visibility = getDokkaVisibility(propertyAccessorSymbol, isJavaContext).toSourceSetDependent(),
+            visibility = propertyAccessorSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
             generics = generics,
             documentation = getAccessorSymbolDocumentation(propertyAccessorSymbol)?.toSourceSetDependent() ?: emptyMap(),
             modifier = propertyAccessorSymbol.getDokkaModality().toSourceSetDependent(),
@@ -755,7 +762,7 @@ internal class DokkaSymbolVisitor(
                 .mapIndexed { index, symbol -> visitValueParameter(index, symbol, dri) },
             expectPresentInSet = sourceSet.takeIf { isExpect },
             sources = getSource(constructorSymbol),
-            visibility = getDokkaVisibility(constructorSymbol, isJavaContext).toSourceSetDependent(),
+            visibility = constructorSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
             generics = generics,
             documentation = documentation ?: emptyMap(),
             modifier = KotlinModifier.Empty.toSourceSetDependent(),
@@ -802,7 +809,7 @@ internal class DokkaSymbolVisitor(
                     .mapIndexed { index, symbol -> visitContextParameter(index, symbol, dri) },
                 expectPresentInSet = sourceSet.takeIf { isExpect },
                 sources = getSource(functionSymbol),
-                visibility = getDokkaVisibility(functionSymbol, isJavaContext).toSourceSetDependent(),
+                visibility = functionSymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 generics = generics,
                 documentation = getDocumentation(functionSymbol)?.toSourceSetDependent() ?: emptyMap(),
                 modifier = functionSymbol.getDokkaModality().toSourceSetDependent(),
@@ -857,13 +864,13 @@ internal class DokkaSymbolVisitor(
     ): DParameter {
         return DParameter(
             dri = dri.copy(target = @OptIn(ExperimentalDokkaApi::class) PointingToContextParameters(index)),
-            name = if(contextParameterSymbol.name == UNDERSCORE_FOR_UNUSED_VAR) "_" else contextParameterSymbol.name.asString(),
+            name = if (contextParameterSymbol.name == UNDERSCORE_FOR_UNUSED_VAR) "_" else contextParameterSymbol.name.asString(),
             type = toBoundFrom(contextParameterSymbol.returnType, contextParameterSymbol),
             expectPresentInSet = null,
             documentation = getDocumentation(contextParameterSymbol)?.toSourceSetDependent() ?: emptyMap(),
             sourceSets = setOf(sourceSet),
             extra = PropertyContainer.withAll(
-               getDokkaAnnotationsFrom(contextParameterSymbol)?.toSourceSetDependent()?.toAnnotations(),
+                getDokkaAnnotationsFrom(contextParameterSymbol)?.toSourceSetDependent()?.toAnnotations(),
             )
         )
     }
@@ -892,6 +899,7 @@ internal class DokkaSymbolVisitor(
     private fun getDefaultValue(symbol: KaValueParameterSymbol, parameterIndex: Int): Expression? {
         fun KaValueParameterSymbol.getExplicitDefaultValue(): Expression? =
             if (origin == KaSymbolOrigin.SOURCE) (psi as? KtParameter)?.defaultValue?.toDefaultValueExpression() else null
+
         fun KaDeclarationSymbol.findMatchingParameterWithDefaultValue(): Expression? =
             (this as? KaFunctionSymbol)?.valueParameters?.getOrNull(parameterIndex)?.getExplicitDefaultValue()
 
@@ -1046,7 +1054,7 @@ internal class DokkaSymbolVisitor(
     }
 
     context(_: KaSession)
-    private fun getDocumentation(symbol: KaSymbol) = when(symbol.origin) {
+    private fun getDocumentation(symbol: KaSymbol) = when (symbol.origin) {
         KaSymbolOrigin.SOURCE_MEMBER_GENERATED -> {
             if (symbol.containingSymbol?.isJavaSource() == true)
                 syntheticJavaDocProvider?.let { getGenerateJavaDocDocumentationFrom(symbol, it, sourceSet) }
@@ -1087,7 +1095,7 @@ internal class DokkaSymbolVisitor(
 
     context(_: KaSession)
     private fun getSource(symbol: KaSymbol): SourceSetDependent<DocumentableSource> {
-        val psi = when(symbol) {
+        val psi = when (symbol) {
             // implicit/default accessors have no psi
             is KaPropertyAccessorSymbol -> symbol.containingSymbol?.psi
             else -> symbol.psi
@@ -1111,6 +1119,7 @@ internal class DokkaSymbolVisitor(
     private fun isDokkaOverride(symbol: KaCallableSymbol): Boolean {
         fun KaCallableSymbol.isCompilerOverride() =
             if (this is KaPropertySymbol) isOverride else if (this is KaNamedFunctionSymbol) isOverride else error("Should be property or function but was '${this::class}'")
+
         fun KaSymbol.isFake() = origin == KaSymbolOrigin.SUBSTITUTION_OVERRIDE || origin == KaSymbolOrigin.INTERSECTION_OVERRIDE
 
 
@@ -1129,7 +1138,7 @@ internal class DokkaSymbolVisitor(
          * //...
          * ```
          */
-        return if(symbol.isFake()) {
+        return if (symbol.isFake()) {
             symbol.allOverriddenSymbols.firstOrNull { !it.isFake() }?.isCompilerOverride() ?: false
         } else {
             symbol.isCompilerOverride()
@@ -1168,14 +1177,6 @@ internal class DokkaSymbolVisitor(
         }
     }
 
-    /**
-     * Determines visibility for a symbol based on the documented class context.
-     * [isJavaContext] should reflect whether the **documented class** is a Java source,
-     * not the declaring class. This ensures Java members inherited into Kotlin classes
-     * use Kotlin visibility (matching how Kotlin developers see them).
-     */
-    private fun getDokkaVisibility(symbol: KaDeclarationSymbol, isJavaContext: Boolean): Visibility =
-        symbol.visibility.toDokkaVisibility(isJavaSource = isJavaContext)
     private fun KaValueParameterSymbol.additionalExtras() = listOfNotNull(
         ExtraModifiers.KotlinOnlyModifiers.NoInline.takeIf { isNoinline },
         ExtraModifiers.KotlinOnlyModifiers.CrossInline.takeIf { isCrossinline },
@@ -1237,13 +1238,21 @@ internal class DokkaSymbolVisitor(
         ExtraModifiers.KotlinOnlyModifiers.Fun.takeIf { isFun },
     ).toSet().takeUnless { it.isEmpty() }
 
-    private fun KaSymbolVisibility.toDokkaVisibility(isJavaSource: Boolean = false): Visibility = when (this) {
-        KaSymbolVisibility.PUBLIC -> if (isJavaSource) JavaVisibility.Public else KotlinVisibility.Public
-        KaSymbolVisibility.PROTECTED -> if (isJavaSource) JavaVisibility.Protected else KotlinVisibility.Protected
-        KaSymbolVisibility.INTERNAL -> KotlinVisibility.Internal
-        KaSymbolVisibility.PRIVATE -> if (isJavaSource) JavaVisibility.Private else KotlinVisibility.Private
-        KaSymbolVisibility.PACKAGE_PROTECTED -> if (isJavaSource) JavaVisibility.Protected else KotlinVisibility.Protected
-        KaSymbolVisibility.PACKAGE_PRIVATE -> JavaVisibility.Default
-        KaSymbolVisibility.UNKNOWN, KaSymbolVisibility.LOCAL -> if (isJavaSource) JavaVisibility.Public else KotlinVisibility.Public
+    /**
+     * Determines visibility for a symbol based on the documented class context.
+     * [isJavaContext] should reflect whether the **documented class** is a Java source,
+     * not the declaring class. This ensures Java members inherited into Kotlin classes
+     * use Kotlin visibility (matching how Kotlin developers see them).
+     */
+    private fun KaDeclarationSymbol.kdVisibility(isJavaContext: Boolean = false): KdVisibility = visibility.toKdVisibility(isJavaContext)
+
+    private fun KaSymbolVisibility.toKdVisibility(isJavaContext: Boolean = false): KdVisibility = when (this) {
+        KaSymbolVisibility.PUBLIC -> KdVisibility.PUBLIC
+        KaSymbolVisibility.PROTECTED -> if (isJavaContext) KdVisibility.PACKAGE_PROTECTED else KdVisibility.PROTECTED
+        KaSymbolVisibility.INTERNAL -> KdVisibility.INTERNAL
+        KaSymbolVisibility.PRIVATE -> KdVisibility.PRIVATE
+        KaSymbolVisibility.PACKAGE_PROTECTED -> if (isJavaContext) KdVisibility.PACKAGE_PROTECTED else KdVisibility.PROTECTED
+        KaSymbolVisibility.PACKAGE_PRIVATE -> KdVisibility.PACKAGE_PRIVATE
+        KaSymbolVisibility.UNKNOWN, KaSymbolVisibility.LOCAL -> KdVisibility.PUBLIC
     }
 }

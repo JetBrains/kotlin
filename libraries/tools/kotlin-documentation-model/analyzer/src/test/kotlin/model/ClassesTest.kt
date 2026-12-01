@@ -13,6 +13,7 @@ import org.jetbrains.dokka.links.TypeConstructor
 import org.jetbrains.dokka.links.sureClassNames
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.KotlinModifier.*
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import kotlin.test.assertNull
@@ -47,7 +48,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
                 children counts 4
 
                 with(constructors.firstOrNull().assertNotNull("Constructor")) {
-                    visibility.values allEquals KotlinVisibility.Public
+                    visibility.values allEquals KdVisibility.PUBLIC
                     parameters counts 1
                     with(parameters.firstOrNull().assertNotNull("Constructor parameter")) {
                         name equals "name"
@@ -76,7 +77,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
                 with((this / "fn").cast<DFunction>()) {
                     type.name equals "Unit"
                     parameters counts 0
-                    visibility.values allEquals KotlinVisibility.Public
+                    visibility.values allEquals KdVisibility.PUBLIC
                 }
             }
         }
@@ -161,7 +162,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
         ) {
             with((this / "classes" / "Klass").cast<DClass>()) {
                 name equals "Klass"
-                visibility.values allEquals KotlinVisibility.Public
+                visibility.values allEquals KdVisibility.PUBLIC
                 with(extra[AdditionalModifiers]!!.content.entries.single().value.assertNotNull("Extras")) {
                     this counts 1
                     first() equals ExtraModifiers.KotlinOnlyModifiers.Data
@@ -405,7 +406,7 @@ class ClassesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "class
                 name equals "Klass"
                 with((this / "Companion").cast<DObject>()) {
                     name equals "Companion"
-                    visibility.values allEquals KotlinVisibility.Public
+                    visibility.values allEquals KdVisibility.PUBLIC
 
                     with((this / "fn").cast<DFunction>()) {
                         name equals "fn"
