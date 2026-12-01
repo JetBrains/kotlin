@@ -68,5 +68,5 @@ class KotlinNativeSettingsDslImpl(
         propertyWithConvention(gradlePropertyValue(gradlePropertyName))
 
     private fun gradlePropertyValue(gradlePropertyName: String): Provider<Int> =
-        providers.gradleProperty(gradlePropertyName).map { it.toIntOrNull() }
+        providers.gradleProperty(gradlePropertyName).map { it.toNativeMaxWorkersOrNull() }
 }

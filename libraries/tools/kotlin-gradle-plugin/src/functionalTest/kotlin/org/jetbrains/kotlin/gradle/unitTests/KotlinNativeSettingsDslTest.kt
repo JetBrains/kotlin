@@ -6,13 +6,13 @@
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.Project
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinNativeSettingsDsl
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_COMPILE_MAX_WORKERS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InvalidKotlinNativeMaxWorkers
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
+import org.jetbrains.kotlin.gradle.util.assertContainsDiagnostic
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
 import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
@@ -22,7 +22,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
-@OptIn(ExperimentalKotlinGradlePluginApi::class, InternalKotlinGradlePluginApi::class)
 class KotlinNativeSettingsDslTest {
 
     @Test
@@ -59,6 +58,29 @@ class KotlinNativeSettingsDslTest {
         KotlinNativeSettingsDslImpl(project.objects, project.providers, project.gradle).registerParallelismLimitServices()
 
         assertFalse(project.isParallelismLimitServiceRegistered<KotlinNativeLink>())
+    }
+
+    @Test
+    fun `invalid Gradle properties are reported and not used as the settings DSL convention`() {
+        val project = nativeProject(
+            gradleProperties = mapOf(KOTLIN_NATIVE_COMPILE_MAX_WORKERS to "0", KOTLIN_NATIVE_LINK_MAX_WORKERS to "-1"),
+        )
+
+        assertFalse(project.isParallelismLimitServiceRegistered<KotlinNativeCompile>())
+        assertFalse(project.isParallelismLimitServiceRegistered<KotlinNativeLink>())
+        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.gradleProperty(KOTLIN_NATIVE_COMPILE_MAX_WORKERS, "0"))
+        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.gradleProperty(KOTLIN_NATIVE_LINK_MAX_WORKERS, "-1"))
+    }
+
+    @Test
+    fun `non-positive settings DSL values are reported`() {
+        val project = nativeProject {
+            compileMaxWorkers.set(0)
+            linkMaxWorkers.set(-1)
+        }
+
+        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.settingsDsl("compileMaxWorkers", 0))
+        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.settingsDsl("linkMaxWorkers", -1))
     }
 
     private fun nativeProject(

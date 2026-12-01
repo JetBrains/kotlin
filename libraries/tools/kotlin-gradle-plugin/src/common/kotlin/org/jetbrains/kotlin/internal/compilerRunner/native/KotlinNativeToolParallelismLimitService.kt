@@ -43,6 +43,8 @@ internal fun Gradle.registerKotlinNativeParallelismLimitService(
         spec.maxParallelUsages.set(maxParallelUsages)
     }
 
+internal fun String.toNativeMaxWorkersOrNull(): Int? = toIntOrNull()?.takeIf { it > 0 }
+
 internal fun parallelismLimitServiceName(taskType: Class<out Task>): String =
     "$PARALLELISM_LIMIT_SERVICE_NAME${taskType.simpleName}"
 
