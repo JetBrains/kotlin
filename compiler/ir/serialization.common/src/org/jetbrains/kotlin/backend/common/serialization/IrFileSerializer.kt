@@ -267,24 +267,7 @@ open class IrFileSerializer(
 
     companion object {
         fun protoSymbolKind(symbol: IrSymbol): BinarySymbolData.SymbolKind = when (symbol) {
-            is IrAnonymousInitializerSymbol ->
-                BinarySymbolData.SymbolKind.ANONYMOUS_INIT_SYMBOL
-            is IrClassSymbol ->
-                BinarySymbolData.SymbolKind.CLASS_SYMBOL
-            is IrConstructorSymbol ->
-                BinarySymbolData.SymbolKind.CONSTRUCTOR_SYMBOL
-            is IrTypeParameterSymbol ->
-                BinarySymbolData.SymbolKind.TYPE_PARAMETER_SYMBOL
-            is IrEnumEntrySymbol ->
-                BinarySymbolData.SymbolKind.ENUM_ENTRY_SYMBOL
-            is IrVariableSymbol ->
-                BinarySymbolData.SymbolKind.VARIABLE_SYMBOL
-            is IrValueParameterSymbol ->
-                BinarySymbolData.SymbolKind.VALUE_PARAMETER_SYMBOL
-            is IrSimpleFunctionSymbol ->
-                BinarySymbolData.SymbolKind.FUNCTION_SYMBOL
-            is IrReturnableBlockSymbol ->
-                BinarySymbolData.SymbolKind.RETURNABLE_BLOCK_SYMBOL
+            // TODO(KT-92219): Consider not serializing IR fields with STANDALONE_FIELD_SYMBOL
             is IrFieldSymbol ->
                 // An unbound field symbol can only be referenced by an inline function body deserialized from another KLIB. Such a body
                 // can't access a Kotlin backing field, only its accessors, so the field is a Java field, which is a standalone field.
@@ -295,16 +278,8 @@ open class IrFileSerializer(
                     BinarySymbolData.SymbolKind.STANDALONE_FIELD_SYMBOL
                 else
                     BinarySymbolData.SymbolKind.FIELD_SYMBOL
-            is IrPropertySymbol ->
-                BinarySymbolData.SymbolKind.PROPERTY_SYMBOL
-            is IrLocalDelegatedPropertySymbol ->
-                BinarySymbolData.SymbolKind.LOCAL_DELEGATED_PROPERTY_SYMBOL
-            is IrTypeAliasSymbol ->
-                BinarySymbolData.SymbolKind.TYPEALIAS_SYMBOL
-            is IrFileSymbol ->
-                BinarySymbolData.SymbolKind.FILE_SYMBOL
             else ->
-                TODO("Unexpected symbol kind: $symbol")
+                symbol.kind()
         }
     }
 

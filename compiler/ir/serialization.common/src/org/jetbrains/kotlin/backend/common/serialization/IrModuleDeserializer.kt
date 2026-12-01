@@ -28,6 +28,14 @@ fun IrSymbol.kind(): BinarySymbolData.SymbolKind {
         is IrEnumEntrySymbol -> BinarySymbolData.SymbolKind.ENUM_ENTRY_SYMBOL
         is IrTypeAliasSymbol -> BinarySymbolData.SymbolKind.TYPEALIAS_SYMBOL
         is IrTypeParameterSymbol -> BinarySymbolData.SymbolKind.TYPE_PARAMETER_SYMBOL
+
+        is IrVariableSymbol -> BinarySymbolData.SymbolKind.VARIABLE_SYMBOL
+        is IrValueParameterSymbol -> BinarySymbolData.SymbolKind.VALUE_PARAMETER_SYMBOL
+        is IrReturnableBlockSymbol -> BinarySymbolData.SymbolKind.RETURNABLE_BLOCK_SYMBOL
+        is IrAnonymousInitializerSymbol -> BinarySymbolData.SymbolKind.ANONYMOUS_INIT_SYMBOL
+        is IrLocalDelegatedPropertySymbol -> BinarySymbolData.SymbolKind.LOCAL_DELEGATED_PROPERTY_SYMBOL
+        is IrFileSymbol -> BinarySymbolData.SymbolKind.FILE_SYMBOL
+
         else -> error("Unexpected symbol kind $this")
     }
 }
