@@ -49,6 +49,15 @@ fun main(args: Array<String>) {
                 modelForDirectoryBasedTest("incremental", "classHierarchyAffected", extension = null, recursive = false)
                 modelForDirectoryBasedTest("incremental", "js", extension = null, excludeParentDirs = true)
             }
+
+            testClass<AbstractJvmProtoComparisonTest> {
+                modelForDirectoryBasedTest("comparison", "classSignatureChange", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest("comparison", "classPrivateOnlyChange", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest("comparison", "classMembersOnlyChanged", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest("comparison", "packageMembers", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest("comparison", "unchanged", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest("comparison", "jvmOnly", extension = null, excludeParentDirs = true)
+            }
             //TODO: write a proper multiplatform test runner KT-63183
         }
     }
