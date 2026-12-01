@@ -365,7 +365,7 @@ annotation class DelicateUnionConstructor
  */
 class ConeUnionType @DelicateUnionConstructor constructor(
     val primaryType: ConeKotlinType,
-    val richErrorTypes: List<ConeKotlinType>,
+    val richErrorTypes: Set<ConeKotlinType>,
     override val attributes: ConeAttributes,
 ) : ConeSimpleKotlinType(), ConeTypeConstructorMarker {
     override val typeArguments: Array<out ConeTypeProjection>

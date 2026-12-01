@@ -300,7 +300,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
         return (this as? ConeUnionType)?.primaryType
     }
 
-    override fun TypeConstructorMarker.getRichErrorsOfUnion(): List<KotlinTypeMarker> {
+    override fun TypeConstructorMarker.getRichErrorsOfUnion(): Set<KotlinTypeMarker> {
         return (this as? ConeUnionType)?.richErrorTypes.orEmpty()
     }
 
