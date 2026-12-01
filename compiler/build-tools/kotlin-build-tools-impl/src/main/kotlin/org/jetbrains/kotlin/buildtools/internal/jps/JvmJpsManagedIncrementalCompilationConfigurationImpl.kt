@@ -190,14 +190,20 @@ private object CompilerIncrementalCompilationComponentsPlaceholder : CompilerInc
 @DelicateBuildToolsApi
 @OptIn(InternalBuildToolsApi::class)
 @Serializable
-internal class JvmJpsManagedIncrementalCompilationConfigurationImpl(
-    @Transient
-    override var incrementalCompilationComponents: CompilerIncrementalCompilationComponents = CompilerIncrementalCompilationComponentsPlaceholder,
-) : JvmJpsManagedIncrementalCompilationConfiguration,
+internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private constructor() :
+    JvmJpsManagedIncrementalCompilationConfiguration,
     JvmJpsManagedIncrementalCompilationConfiguration.Builder,
     JvmClientManagedIncrementalCompilationConfiguration,
     DeepCopyable<JvmJpsManagedIncrementalCompilationConfigurationImpl>,
     HasSerializationHooks {
+
+    @Transient
+    override var incrementalCompilationComponents: CompilerIncrementalCompilationComponents =
+        CompilerIncrementalCompilationComponentsPlaceholder
+
+    constructor(incrementalCompilationComponents: CompilerIncrementalCompilationComponents) : this() {
+        this.incrementalCompilationComponents = incrementalCompilationComponents
+    }
 
     private constructor(other: JvmJpsManagedIncrementalCompilationConfigurationImpl) : this(other.incrementalCompilationComponents) {
         lookupTracker = other.lookupTracker
