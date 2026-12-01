@@ -15,6 +15,7 @@ Cleaning output files:
 End of files
 Compiling files:
   src/A.kt
+  src/useAA.kt
   src/useF.kt
   src/useG.kt
 End of files
@@ -28,6 +29,7 @@ Unresolved reference: g
 
 Compiling files:
   src/A.kt
+  src/useAA.kt
   src/useF.kt
   src/useG.kt
 End of files
