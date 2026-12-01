@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.load.kotlin;
 
-import com.intellij.openapi.util.Ref;
 import kotlin.jvm.functions.Function5;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,6 +18,7 @@ import org.jetbrains.kotlin.name.FqName;
 import org.jetbrains.kotlin.name.Name;
 import org.jetbrains.kotlin.resolve.constants.ClassLiteralValue;
 import org.jetbrains.kotlin.resolve.jvm.JvmPrimitiveType;
+import org.jetbrains.kotlin.utils.Ref;
 import org.jetbrains.org.objectweb.asm.*;
 
 import java.util.*;
@@ -113,8 +113,8 @@ public abstract class FileBasedKotlinClass implements KotlinJvmBinaryClass, JvmC
             }
         }, SKIP_CODE | SKIP_DEBUG | SKIP_FRAMES);
 
+        if (!classNameRef.isInitialized()) return null;
         String className = classNameRef.get();
-        if (className == null) return null;
 
         KotlinClassHeader header = readHeaderVisitor.createHeader(metadataVersionFromLanguageVersion);
         if (header == null) return null;

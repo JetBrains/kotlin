@@ -16,13 +16,13 @@
 
 package org.jetbrains.kotlin.android.tests
 
-import com.intellij.openapi.util.Ref
 import org.jetbrains.kotlin.load.kotlin.PackagePartClassUtils
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.sourceFileProvider
+import org.jetbrains.kotlin.utils.Ref
 import java.io.File
 import java.util.regex.Pattern
 
