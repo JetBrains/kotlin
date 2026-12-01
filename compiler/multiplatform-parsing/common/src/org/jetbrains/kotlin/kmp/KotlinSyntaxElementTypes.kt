@@ -190,10 +190,10 @@ object KotlinSyntaxElementTypes {
     val CONSTRUCTOR_KEYWORD: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.CONSTRUCTOR_KEYWORD, "constructor", soft = true, modifier = false)
     val INIT_KEYWORD: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.INIT_KEYWORD, "init", soft = true, modifier = false)
     val CONTEXT_KEYWORD: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.CONTEXT_KEYWORD, "context", soft = true, modifier = false)
+    val CONTRACT_KEYWORD: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.CONTRACT_KEYWORD, "contract", soft = true, modifier = false)
 
     val ABSTRACT_MODIFIER: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.ABSTRACT_MODIFIER, "abstract", soft = true, modifier = true)
     val ENUM_MODIFIER: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.ENUM_MODIFIER, "enum", soft = true, modifier = true)
-    val CONTRACT_MODIFIER: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.CONTRACT_MODIFIER, "contract", soft = true, modifier = true)
     val OPEN_MODIFIER: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.OPEN_MODIFIER, "open", soft = true, modifier = true)
     val INNER_MODIFIER: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.INNER_MODIFIER, "inner", soft = true, modifier = true)
     val OVERRIDE_MODIFIER: SyntaxElementType = registerKeyword(KotlinSyntaxTokenIds.OVERRIDE_MODIFIER, "override", soft = true, modifier = true)
