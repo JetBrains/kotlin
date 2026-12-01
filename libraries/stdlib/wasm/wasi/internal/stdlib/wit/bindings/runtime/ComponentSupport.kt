@@ -24,7 +24,7 @@ internal sealed interface Option<out T> {
 * 0 stands for a handle that does not own a rep in the RepTable.
 * This can either be a newly allocated handle, or one who's ownership was transferred out of the component in a canonical ABI owning-handle lower operation.
 */
-internal value class ResourceHandle(internal val value: Int) {
+internal inline value class ResourceHandle(internal val value: Int) {
   companion object {
     const val DOES_NOT_OWN_REP = 0
   }
