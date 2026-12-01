@@ -57,7 +57,7 @@ fun BaseCompilationTest.metadataProject(
     strategyConfig: ExecutionPolicy,
     action: MetadataProject.() -> Unit,
 ) {
-    MetadataProject(kotlinToolchain, strategyConfig, workingDirectory).use { project ->
+    MetadataProject(kotlinToolchain, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig)).use { project ->
         project.action()
     }
 }
