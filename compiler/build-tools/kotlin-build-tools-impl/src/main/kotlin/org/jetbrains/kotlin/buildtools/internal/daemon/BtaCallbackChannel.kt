@@ -13,16 +13,28 @@ import org.jetbrains.kotlin.daemon.common.serialization.Message
 import org.jetbrains.kotlin.daemon.common.serialization.MessageVisitor
 import org.jetbrains.kotlin.daemon.common.serialization.SerializationFormat
 import org.jetbrains.kotlin.daemon.common.serialization.deserialize
+import org.jetbrains.kotlin.utils.addToStdlib.flatGroupBy
 import java.rmi.server.UnicastRemoteObject
+import kotlin.jvm.java
 
 internal class BtaCallbackChannel(
     val serializer: SerializationFormat,
-    val messageVisitors: List<MessageVisitor>,
+    messageVisitors: List<MessageVisitor>,
     port: Int = SOCKET_ANY_FREE_PORT,
 ) : DaemonCallbackChannel,
     UnicastRemoteObject(port, LoopbackNetworkInterface.clientLoopbackSocketFactory, LoopbackNetworkInterface.serverLoopbackSocketFactory) {
+
+    private val messageVisitors = messageVisitors.flatGroupBy { it.supportedMessageTypes }
+
     override fun report(message: SerializedDataContainer) {
-        val message = serializer.deserialize<Message>(message)
-        messageVisitors.forEach { it.accept(message) }
+        report(serializer.deserialize<Message>(message))
+    }
+
+    override fun reportBatch(messageList: SerializedDataContainer) {
+        serializer.deserialize<List<Message>>(messageList).forEach { report(it) }
+    }
+
+    private fun report(message: Message) {
+        messageVisitors[message::class.java]?.forEach { it.accept(message) }
     }
 }

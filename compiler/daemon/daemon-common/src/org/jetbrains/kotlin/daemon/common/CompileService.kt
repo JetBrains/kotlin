@@ -206,6 +206,12 @@ interface DaemonCallbackChannel : Remote {
      */
     @Throws(RemoteException::class)
     fun report(message: SerializedDataContainer)
+
+    /**
+     * Reports different kind of diagnostic messages from compile daemon to compile daemon clients (jps, gradle, ...)
+     */
+    @Throws(RemoteException::class)
+    fun reportBatch(messageList: SerializedDataContainer)
 }
 
 interface SerializedDataContainer

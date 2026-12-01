@@ -69,7 +69,10 @@ import java.rmi.NoSuchObjectException
 import java.rmi.registry.Registry
 import java.rmi.server.UnicastRemoteObject
 import java.util.*
+import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentSkipListMap
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -1086,32 +1089,48 @@ class CompileServiceImpl(
             val sessionData = session?.data as? CompileSessionData
             sessionData?.runningCompilations?.add(compilationId, disposable)
             val eventManager = EventManagerImpl()
+            val rpcProfiler = if (daemonOptions.reportPerf) WallAndThreadTotalProfiler() else DummyProfiler()
+            val bufferingMessageReporter =
+                BufferingMessageReporter(callbackChannel, serializerFormat, rpcProfiler, kotlinToolchainsHolder.value.executor)
+            val messageSender = { message: Message ->
+                bufferingMessageReporter.report(message)
+            }
+            val logger = MessageReportingLogger(loggerDebugEnabled, messageSender)
             try {
-                val messageSender = { message: Message ->
-                    callbackChannel.report(
-                        serializerFormat.serialize<Message>(message)
-                    )
-                }
-                val logger = MessageReportingLogger(loggerDebugEnabled, messageSender)
-                buildOperation.afterDeserialization(
-                    messageSender,
-                    servicesFacade,
-                    { onCompilationFinishedAction -> eventManager.onCompilationFinished(onCompilationFinishedAction) })
+                checkedCompile(object : DaemonMessageReporter {
+                    override fun report(severity: ReportSeverity, message: String) {
+                        when (severity) {
+                            ReportSeverity.INFO -> logger.info(message)
+                            ReportSeverity.WARNING -> logger.warn(message)
+                            ReportSeverity.ERROR -> logger.error(message)
+                            ReportSeverity.DEBUG -> logger.debug(message)
+                        }
+                    }
+                }, rpcProfiler) {
+                    try {
+                        buildOperation.afterDeserialization(
+                            messageSender,
+                            servicesFacade
+                        ) { onCompilationFinishedAction -> eventManager.onCompilationFinished(onCompilationFinishedAction) }
 
-                val result = if (sessionData != null) {
-                    buildOperation.executeAndSerializeResult(sessionData.buildSessionHolder.buildSession, logger)
-                } else {
-                    kotlinToolchainsHolder.value.kotlinToolchains.createBuildSession().use { buildSession ->
-                        buildOperation.executeAndSerializeResult(buildSession, logger)
+                        val result = if (sessionData != null) {
+                            buildOperation.executeAndSerializeResult(sessionData.buildSessionHolder.buildSession, logger)
+                        } else {
+                            kotlinToolchainsHolder.value.kotlinToolchains.createBuildSession().use { buildSession ->
+                                buildOperation.executeAndSerializeResult(buildSession, logger)
+                            }
+                        }
+                        CompileService.CallResult.Good(result)
+                    } finally {
+                        try {
+                            eventManager.fireCompilationFinished()
+                        } finally {
+                            sessionData?.runningCompilations?.remove(compilationId)
+                        }
                     }
                 }
-                CompileService.CallResult.Good(result)
             } finally {
-                try {
-                    eventManager.fireCompilationFinished()
-                } finally {
-                    sessionData?.runningCompilations?.remove(compilationId)
-                }
+                bufferingMessageReporter.close()
             }
         }
     }
@@ -1278,6 +1297,9 @@ class CompileServiceImpl(
         state.alive.set(Aliveness.Dying.ordinal)
 
         UnicastRemoteObject.unexportObject(this, true)
+        if (kotlinToolchainsHolder.isInitialized()) {
+            kotlinToolchainsHolder.value.executor.shutdownNow()
+        }
         log.info("Shutdown complete")
         onShutdown()
         log.handlers.forEach { it.flush() }
@@ -1521,10 +1543,71 @@ internal class RemoteLookupTracker(private val servicesFacade: CompilerServicesF
  */
 class KotlinToolchainsHolder(classloader: ClassLoader) {
     val kotlinToolchains: KotlinToolchains = KotlinToolchains.loadImplementation(classloader)
+    val executor: ExecutorService = Executors.newCachedThreadPool()
 
     fun obtainBuildSessionHolder(): BuildSessionHolder {
         return BuildSessionHolder(kotlinToolchains.createBuildSession())
     }
 
     class BuildSessionHolder(val buildSession: KotlinToolchains.BuildSession)
+}
+
+private const val CALLBACK_BUFFER_SIZE = 128
+
+private class BufferingMessageReporter(
+    val callbackChannel: DaemonCallbackChannel,
+    val serializationFormat: SerializationFormat,
+    val rpcProfiler: Profiler,
+    executor: ExecutorService,
+) {
+    private val messageQueue = ArrayBlockingQueue<Message>(CALLBACK_BUFFER_SIZE)
+
+    @Volatile
+    private var isActive = true
+
+    private val thread = executor.submit {
+        val buffer = ArrayList<Message>(CALLBACK_BUFFER_SIZE)
+        while (!executor.isShutdown) {
+            val item: Message = messageQueue.take()
+            buffer.add(item)
+            if (item != Message.EndOfMessagesSentinel) {
+                messageQueue.poll(50, TimeUnit.MILLISECONDS)
+                    ?.let { buffer.add(it) } // increase the likelihood of batching messages by waiting for some ms
+                messageQueue.drainTo(buffer)
+            }
+            val [endOfMessagesFound, remainingMessages] = buffer.indexOf(Message.EndOfMessagesSentinel).let {
+                if (it >= 0) {
+                    true to buffer.subList(0, it)
+                } else {
+                    false to buffer
+                }
+            }
+            if (remainingMessages.isNotEmpty()) {
+                rpcProfiler.withMeasure(this) {
+                    callbackChannel.reportBatch(serializationFormat.serialize<List<Message>>(remainingMessages))
+                }
+            }
+            buffer.clear()
+            if (endOfMessagesFound) {
+                break
+            }
+        } finally {
+            isActive = false
+            messageQueue.clear()
+        }
+    }
+
+    fun report(message: Message) {
+        if (isActive) {
+            messageQueue.put(message)
+        }
+    }
+
+    fun close() {
+        if (isActive) {
+            isActive = false
+            messageQueue.put(Message.EndOfMessagesSentinel)
+            thread.get()
+        }
+    }
 }
