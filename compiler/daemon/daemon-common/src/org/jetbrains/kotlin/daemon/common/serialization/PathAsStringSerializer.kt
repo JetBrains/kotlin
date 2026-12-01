@@ -23,7 +23,7 @@ object PathAsStringSerializer : KSerializer<Path> {
 object AbsolutePathAsStringSerializer : KSerializer<Path> {
     override val descriptor = PrimitiveSerialDescriptor("Path", STRING)
 
-    override fun serialize(encoder: Encoder, value: Path) = encoder.encodeString(value.toFile().absolutePath)
+    override fun serialize(encoder: Encoder, value: Path) = encoder.encodeString(value.toFile().absoluteFile.normalize().path)
 
     override fun deserialize(decoder: Decoder): Path = Path(decoder.decodeString())
 }
