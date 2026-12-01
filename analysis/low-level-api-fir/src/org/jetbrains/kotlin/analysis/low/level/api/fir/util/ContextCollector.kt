@@ -309,6 +309,11 @@ private class ContextCollectorVisitor(
 
     private val parents = ArrayList<FirElement>()
 
+    /**
+     * Lambda arguments that [visitArgumentList] visits after the other arguments of their call.
+     */
+    private val lambdaArgumentsToVisitLater = HashSet<FirExpression>()
+
     private val context = BodyResolveContext(
         returnTypeCalculator = ReturnTypeCalculatorForFullBodyResolve.Default,
         dataFlowAnalyzerContext = DataFlowAnalyzerContext(bodyHolder.session),
@@ -700,6 +705,44 @@ private class ContextCollectorVisitor(
             isArgumentCompletedOnItsOwn()
         } else {
             !isCompletedWithParent() || parent.isCompletedOnItsOwn(parentIndex - 1)
+        }
+    }
+
+    /**
+     * Visits the lambda arguments of a function call or a delegated constructor call after its other arguments, in their source order.
+     *
+     * The compiler analyzes lambda arguments only when it completes the call, so when it analyzes the other arguments,
+     * [FirLocalVariableAssignmentAnalyzer] doesn't know the lambdas and their assignments yet. Visiting the arguments in source order
+     * would give smart casts in later arguments a different stability.
+     */
+    override fun visitArgumentList(argumentList: FirArgumentList) {
+        val call = parents.lastOrNull()
+        if (call !is FirFunctionCall && call !is FirDelegatedConstructorCall) {
+            // The compiler resolves the operands of other calls, such as `==`, one by one
+            visitElement(argumentList)
+            return
+        }
+
+        val lambdas = argumentList.lambdaArguments
+
+        lambdaArgumentsToVisitLater += lambdas
+        visitElement(argumentList)
+        lambdas.forEach(lambdaArgumentsToVisitLater::remove)
+
+        withProcessor(argumentList) {
+            processList(lambdas)
+        }
+    }
+
+    override fun visitAnonymousFunctionExpression(anonymousFunctionExpression: FirAnonymousFunctionExpression) {
+        if (anonymousFunctionExpression !in lambdaArgumentsToVisitLater) {
+            super.visitAnonymousFunctionExpression(anonymousFunctionExpression)
+        }
+    }
+
+    override fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression) {
+        if (functionTypeConversionExpression !in lambdaArgumentsToVisitLater) {
+            super.visitFunctionTypeConversionExpression(functionTypeConversionExpression)
         }
     }
 

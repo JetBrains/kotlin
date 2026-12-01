@@ -19,10 +19,10 @@ Tower Data Context:
                 FirLocalPropertySymbol lvar a: R|kotlin/Any?|
     Element 8
         Scope: FirLocalScope
-Expression Stability: STABLE_VALUE
+Expression Stability: CAPTURED_VARIABLE
 Smart Casts:
     FirLocalPropertySymbol lvar a: R|kotlin/Any?|
-    Stability: STABLE_VALUE
+    Stability: CAPTURED_VARIABLE
     Types:
         kotlin.Int
 
