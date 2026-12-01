@@ -99,9 +99,7 @@ fun <T> List<T>.compactIfPossible(): List<T> =
     when (size) {
         0 -> emptyList()
         1 -> listOf(first())
-        else -> apply {
-            if (this is ArrayList<*>) trimToSize()
-        }
+        else -> this
     }
 
 fun <T> List<T>.indexOfFirst(startFrom: Int, predicate: (T) -> Boolean): Int {
