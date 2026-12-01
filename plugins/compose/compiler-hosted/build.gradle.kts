@@ -179,10 +179,6 @@ val runtimeJar = runtimeJar()
 sourcesJar()
 javadocJar()
 
-testDataManager {
-    testPackages.add("androidx.compose.compiler.plugins.kotlin")
-}
-
 projectTests {
     testTask(
         defineJDKEnvVariables = listOf(JdkMajorVersion.JDK_11_0),

@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.analysis.test.data.manager.fakes.FakeManagedTest
 import org.jetbrains.kotlin.analysis.test.data.manager.fakes.runner.FakeRunnerScenario
 import org.jetbrains.kotlin.analysis.test.data.manager.filters.unresolvedTestDataPaths
 import org.junit.platform.engine.Filter
+import org.junit.platform.engine.discovery.DiscoverySelectors
 import org.junit.platform.engine.discovery.PackageNameFilter
 import org.junit.platform.launcher.LauncherDiscoveryRequest
 import org.junit.platform.launcher.TestIdentifier
@@ -33,7 +34,7 @@ internal abstract class AbstractFakeTestIntegrationTest {
         testClassPattern,
         testDataPath?.let(::unresolvedTestDataPaths),
         goldenOnly,
-        testPackages = listOf(FakeManagedTest::class.java.`package`.name),
+        listOf(DiscoverySelectors.selectPackage(FakeManagedTest::class.java.`package`.name)),
         // Executed by `TestDataManagerRunnerIntegrationTest` only
         PackageNameFilter.excludePackageNames(FakeRunnerScenario::class.java.`package`.name),
         *additionalFilters,

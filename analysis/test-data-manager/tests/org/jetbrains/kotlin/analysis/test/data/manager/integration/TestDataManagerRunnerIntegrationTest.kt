@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.platform.engine.discovery.DiscoverySelectors
 import org.junit.platform.launcher.core.LauncherConfig
 import org.junit.platform.launcher.core.LauncherFactory
 import java.io.ByteArrayOutputStream
@@ -67,7 +68,7 @@ internal class TestDataManagerRunnerIntegrationTest {
                 testDataPath = testDataPath,
                 goldenOnly = false,
                 incremental = incremental,
-                testPackages = listOf(FakeRunnerScenario::class.java.`package`.name),
+                selectors = listOf(DiscoverySelectors.selectPackage(FakeRunnerScenario::class.java.`package`.name)),
                 rootDir = tempDir,
                 launcherSession = session,
             )
@@ -375,7 +376,7 @@ internal class TestDataManagerRunnerIntegrationTest {
                 testDataPath = null,
                 goldenOnly = false,
                 incremental = false,
-                testPackages = listOf(FakeConflictingTestABGenerated::class.java.`package`.name),
+                selectors = listOf(DiscoverySelectors.selectPackage(FakeConflictingTestABGenerated::class.java.`package`.name)),
                 launcherSession = session,
             )
         }
