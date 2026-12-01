@@ -317,10 +317,6 @@
           "throws": [],
           "annotations": []
         },
-        "pkg/WasmJsOptions/_hashCode/#/PointingToDeclaration/": {
-          "kind": "inheritedMember",
-          "originalId": "kotlin/Any/_hashCode/#/PointingToDeclaration/"
-        },
         "pkg/WasmJsOptions///PointingToDeclaration/": {
           "kind": "class",
           "name": "WasmJsOptions",
@@ -349,8 +345,7 @@
             }
           ],
           "declarations": [
-            "pkg/WasmJsOptions/title/#/PointingToDeclaration/",
-            "pkg/WasmJsOptions/_hashCode/#/PointingToDeclaration/"
+            "pkg/WasmJsOptions/title/#/PointingToDeclaration/"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -380,43 +375,6 @@
         }
       },
       "embeddedElements": {
-        "kotlin/Any/_hashCode/#/PointingToDeclaration/": {
-          "kind": "property",
-          "name": "_hashCode",
-          "isLateinit": false,
-          "isInline": false,
-          "isCompanion": false,
-          "isExternal": false,
-          "isSuspend": false,
-          "isMutable": true,
-          "isFromPrimaryConstructor": false,
-          "constExpression": null,
-          "getter": null,
-          "setter": null,
-          "mappedTo": null,
-          "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Int",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
-          },
-          "typeParameters": [],
-          "extensionReceiverParameter": null,
-          "contextParameters": [],
-          "overridens": [],
-          "visibility": "INTERNAL",
-          "modality": "FINAL",
-          "since": null,
-          "deprecated": null,
-          "throws": [],
-          "annotations": []
-        },
         "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/": {
           "kind": "function",
           "name": "equals",
@@ -555,10 +513,6 @@
           "kind": "inheritedMember",
           "originalId": "kotlin/Any/toString/#/PointingToDeclaration/"
         },
-        "kotlin.js/JsAny/_hashCode/#/PointingToDeclaration/": {
-          "kind": "inheritedMember",
-          "originalId": "kotlin/Any/_hashCode/#/PointingToDeclaration/"
-        },
         "kotlin.js/JsAny///PointingToDeclaration/": {
           "kind": "class",
           "name": "JsAny",
@@ -576,8 +530,7 @@
           "declarations": [
             "kotlin.js/JsAny/equals/#kotlin.Any?/PointingToDeclaration/",
             "kotlin.js/JsAny/hashCode/#/PointingToDeclaration/",
-            "kotlin.js/JsAny/toString/#/PointingToDeclaration/",
-            "kotlin.js/JsAny/_hashCode/#/PointingToDeclaration/"
+            "kotlin.js/JsAny/toString/#/PointingToDeclaration/"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
