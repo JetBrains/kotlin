@@ -1161,6 +1161,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val ACTUAL_TYPEALIAS_WITH_EXPECT_RICH_ERROR: KtDiagnosticFactory0 = KtDiagnosticFactory0("ACTUAL_TYPEALIAS_WITH_EXPECT_RICH_ERROR", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val TYPEALIAS_TO_UNION_TYPE_AS_QUALIFIER: KtDiagnosticFactory0 = KtDiagnosticFactory0("TYPEALIAS_TO_UNION_TYPE_AS_QUALIFIER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val MERGED_ERRORS_IN_SAFE_CALL: KtDiagnosticFactory3<ConeKotlinType, ConeKotlinType, ConeKotlinType> = KtDiagnosticFactory3("MERGED_ERRORS_IN_SAFE_CALL", WARNING, PositioningStrategyKinds.SELECTOR_BY_QUALIFIED, getRendererFactory())
+    val DYNAMIC_IN_UNION_TYPE: KtDiagnosticFactory0 = KtDiagnosticFactory0("DYNAMIC_IN_UNION_TYPE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = FirErrorsDefaultMessages
 }
