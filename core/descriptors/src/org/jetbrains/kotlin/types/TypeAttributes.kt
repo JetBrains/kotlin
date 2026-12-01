@@ -7,7 +7,7 @@ package org.jetbrains.kotlin.types
 
 import org.jetbrains.kotlin.descriptors.annotations.Annotations
 import org.jetbrains.kotlin.types.model.AnnotationMarker
-import org.jetbrains.kotlin.util.AttributeArrayOwner
+import org.jetbrains.kotlin.util.ImmutableAttributeArrayOwner
 import org.jetbrains.kotlin.util.TypeRegistry
 import org.jetbrains.kotlin.utils.addIfNotNull
 import java.util.concurrent.ConcurrentHashMap
@@ -33,7 +33,9 @@ abstract class TypeAttribute<out T : TypeAttribute<T>> : AnnotationMarker {
     abstract val key: KClass<out T>
 }
 
-class TypeAttributes private constructor(attributes: List<TypeAttribute<*>>) : AttributeArrayOwner<TypeAttribute<*>, TypeAttribute<*>>(),
+class TypeAttributes private constructor(
+    attributes: List<TypeAttribute<*>>,
+) : ImmutableAttributeArrayOwner<TypeAttribute<*>, TypeAttribute<*>>(Companion, attributes, TypeAttribute<*>::key),
     Iterable<TypeAttribute<*>> {
 
     companion object : TypeRegistry<TypeAttribute<*>, TypeAttribute<*>>() {
@@ -63,12 +65,6 @@ class TypeAttributes private constructor(attributes: List<TypeAttribute<*>>) : A
     }
 
     private constructor(attribute: TypeAttribute<*>) : this(listOf(attribute))
-
-    init {
-        for (attribute in attributes) {
-            registerComponent(attribute.key, attribute)
-        }
-    }
 
     fun union(other: TypeAttributes): TypeAttributes {
         return perform(other) { this.union(it) }
@@ -112,10 +108,6 @@ class TypeAttributes private constructor(attributes: List<TypeAttribute<*>>) : A
         }
         return create(attributes)
     }
-
-    override val typeRegistry: TypeRegistry<TypeAttribute<*>, TypeAttribute<*>>
-        get() = Companion
-
 }
 
 fun TypeAttributes.toDefaultAnnotations(): Annotations =

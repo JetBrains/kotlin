@@ -7,8 +7,7 @@ package org.jetbrains.kotlin.fir.types
 
 import org.jetbrains.kotlin.fir.util.ConeTypeRegistry
 import org.jetbrains.kotlin.types.model.AnnotationMarker
-import org.jetbrains.kotlin.util.AttributeArrayOwner
-import org.jetbrains.kotlin.util.TypeRegistry
+import org.jetbrains.kotlin.util.ImmutableAttributeArrayOwner
 import org.jetbrains.kotlin.utils.addIfNotNull
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KClass
@@ -70,7 +69,9 @@ inline fun <T : ConeAttributeWithConeType<T>> ConeAttributeWithConeType<T>.trans
 
 typealias ConeAttributeKey = KClass<out ConeAttribute<*>>
 
-class ConeAttributes private constructor(attributes: List<ConeAttribute<*>>) : AttributeArrayOwner<ConeAttribute<*>, ConeAttribute<*>>(),
+class ConeAttributes private constructor(
+    attributes: List<ConeAttribute<*>>,
+) : ImmutableAttributeArrayOwner<ConeAttribute<*>, ConeAttribute<*>>(Companion, attributes, ConeAttribute<*>::key),
     Iterable<ConeAttribute<*>> {
 
     companion object : ConeTypeRegistry<ConeAttribute<*>, ConeAttribute<*>>() {
@@ -92,12 +93,6 @@ class ConeAttributes private constructor(attributes: List<ConeAttribute<*>>) : A
     }
 
     private constructor(attribute: ConeAttribute<*>) : this(listOf(attribute))
-
-    init {
-        for (attribute in attributes) {
-            registerComponent(attribute.key, attribute)
-        }
-    }
 
     fun union(other: ConeAttributes): ConeAttributes {
         return perform(other) { this.union(it) }
@@ -222,7 +217,4 @@ class ConeAttributes private constructor(attributes: List<ConeAttribute<*>>) : A
 
         return newList?.let(Companion::create)
     }
-
-    override val typeRegistry: TypeRegistry<ConeAttribute<*>, ConeAttribute<*>>
-        get() = Companion
 }
