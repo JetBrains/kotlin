@@ -36,7 +36,7 @@ fun <TP1: OC1, TP2: T2, TP3: OC2> test(
   t4 as OC1
   t2 as T2
   t2 <!CAST_NEVER_SUCCEEDS!>as<!> T5
-  t2 as TP2
+  t2 <!CAST_NEVER_SUCCEEDS!>as<!> TP2
 
   tp1 as FC1
   tp1 as OC1

@@ -70,10 +70,11 @@ object ConeTypeUnifier {
     ): ConeKotlinType {
         require(primaryType !is ConeUnionType) { "Primary type must not be a union type" }
 
-        val flattenedErrorTypes = richErrorTypes.flatMap { it.flattenRecursively() }
+        val flattenedErrorTypes = richErrorTypes.flatMap { it.flattenRecursively() }.filter { !it.isNothingOrNullableNothing }
 
-        if (flattenedErrorTypes.size == 1 && primaryType.isNothing) {
-            return flattenedErrorTypes.single().withAttributes(attributes)
+        when {
+            flattenedErrorTypes.size == 1 && primaryType.isNothing -> return flattenedErrorTypes.single().withAttributes(attributes)
+            flattenedErrorTypes.isEmpty() -> return primaryType.withAttributes(attributes)
         }
 
         val unionType = ConeUnionType(primaryType, flattenedErrorTypes.distinctBy { it.lookupTagIfAny }, attributes)

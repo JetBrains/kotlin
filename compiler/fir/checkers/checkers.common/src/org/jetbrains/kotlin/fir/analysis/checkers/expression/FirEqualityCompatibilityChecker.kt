@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory3
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.*
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -142,6 +143,7 @@ object FirEqualityCompatibilityChecker : FirEqualityOperatorCallChecker(MppCheck
         }
     }
 
+    context(holder: SessionHolder)
     private fun getInapplicabilityFor(l: TypeInfo, r: TypeInfo): Applicability {
         val isNonEmptyIntersectionInK1 = isCaseMissedByK1Intersector(l, r)
         val isOneEnum = l.isEnumClass || r.isEnumClass
@@ -217,17 +219,19 @@ object FirEqualityCompatibilityChecker : FirEqualityOperatorCallChecker(MppCheck
             // See: KT-28252
             areSameTypes && areBothPrimitives -> FirErrors.DEPRECATED_IDENTITY_EQUALS
             // The same reason as above
-            isIdentityComparedWithImplicitBoxing(l, r, context.session) -> FirErrors.IMPLICIT_BOXING_IN_IDENTITY_EQUALS
+            isIdentityComparedWithImplicitBoxing(l, r) -> FirErrors.IMPLICIT_BOXING_IN_IDENTITY_EQUALS
             forceWarning || shouldRelaxDiagnostic -> FirErrors.FORBIDDEN_IDENTITY_EQUALS_WARNING
             else -> FirErrors.FORBIDDEN_IDENTITY_EQUALS
         }
     }
 
-    private fun isIdentityComparedWithImplicitBoxing(l: TypeInfo, r: TypeInfo, session: FirSession): Boolean =
-        arePrimitiveAndNonPrimitiveSupertypeRespectively(l, r, session) || arePrimitiveAndNonPrimitiveSupertypeRespectively(r, l, session)
+    context(context: CheckerContext)
+    private fun isIdentityComparedWithImplicitBoxing(l: TypeInfo, r: TypeInfo): Boolean =
+        arePrimitiveAndNonPrimitiveSupertypeRespectively(l, r) || arePrimitiveAndNonPrimitiveSupertypeRespectively(r, l)
 
-    private fun arePrimitiveAndNonPrimitiveSupertypeRespectively(l: TypeInfo, r: TypeInfo, session: FirSession): Boolean =
-        l.isNotNullPrimitive && !r.isNotNullPrimitive && l.type.isSubtypeOf(r.type, session)
+    context(context: CheckerContext)
+    private fun arePrimitiveAndNonPrimitiveSupertypeRespectively(l: TypeInfo, r: TypeInfo): Boolean =
+        l.isNotNullPrimitive && !r.isNotNullPrimitive && l.type.isSubtypeOf(r.type, context.session)
 
     private fun getSourceLessInapplicabilityDiagnostic(forceWarning: Boolean): KtDiagnosticFactory2<ConeKotlinType, ConeKotlinType> = when {
         forceWarning -> FirErrors.INCOMPATIBLE_TYPES_WARNING

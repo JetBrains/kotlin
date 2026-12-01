@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.analysis.checkers
 
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.collectUpperBounds
@@ -23,40 +24,71 @@ import org.jetbrains.kotlin.fir.scopes.platformClassMapper
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.fir.types.withNullability
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
+import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 
 class TypeInfo(
     val type: ConeKotlinType,
-    val notNullType: ConeKotlinType,
     val directType: ConeKotlinType,
-    val isEnumClass: Boolean,
-    /** [Int], [Long], [Byte], [Short], [Boolean], [Char], [Float], or [Double] */
-    val isPrimitive: Boolean,
-    /** [Int], [Long], [Byte], [Short], [UInt], [ULong], [UByte], [UShort], [Boolean], [Char], [Float], [Double], [String], or [isEnumClass] */
-    val isBuiltin: Boolean,
-    val isFullValueClassOrObject: Boolean,
-    val isInlineValueClass: Boolean,
-    val isAnnotationClass: Boolean,
-    val isDataClassOrObject: Boolean,
-    val isFinal: Boolean,
-    val isClass: Boolean,
     val canHaveSubtypesAccordingToK1: Boolean,
 ) {
-    val isValueClass: Boolean get() = isInlineValueClass || isFullValueClassOrObject
-
-    val isStructuralClass: Boolean get() = isValueClass || isDataClassOrObject || isEnumClass || isAnnotationClass
-
     override fun toString(): String = "$type"
 }
 
+context(holder: SessionHolder)
+val TypeInfo.isEnumClass: Boolean get() = checkStructurally { it.toClassSymbol(holder.session)?.isEnumClass == true }
+
+context(holder: SessionHolder)
+val TypeInfo.isPrimitive: Boolean get() = checkStructurally { it.isPrimitiveOrNullablePrimitive }
+
+context(holder: SessionHolder)
+val TypeInfo.isBuiltin: Boolean get() = checkStructurally { it.toClassSymbol(holder.session)?.isBuiltin == true }
+
+context(holder: SessionHolder)
+val TypeInfo.isFullValueClassOrObject: Boolean
+    get() = checkStructurally {
+        val symbol = it.toClassSymbol(holder.session)
+        symbol is FirRegularClassSymbol &&
+                (symbol.isFullValueClass || symbol.isPlatformValueClass(holder.session) || symbol.isMappedToPlatformValueClass(holder.session))
+    }
+
+context(holder: SessionHolder)
+val TypeInfo.isInlineValueClass: Boolean get() = checkStructurally { it.toRegularClassSymbol(holder.session)?.isInlineClass == true }
+
+context(holder: SessionHolder)
+val TypeInfo.isAnnotationClass: Boolean get() = checkStructurally { it.toClassSymbol(holder.session)?.isAnnotationClass == true }
+
+context(holder: SessionHolder)
+val TypeInfo.isDataClassOrObject: Boolean get() = checkStructurally { it.toClassSymbol(holder.session)?.isData == true }
+
+context(holder: SessionHolder)
+val TypeInfo.isFinal: Boolean
+    get() = type.normalizesToNothing() || checkStructurally { it.toClassSymbol(holder.session)?.isFinalClass == true }
+
+context(holder: SessionHolder)
+val TypeInfo.isClass: Boolean
+    get() = type.normalizesToNothing() || checkStructurally { it.toClassSymbol(holder.session)?.isClass == true }
+
 private val FirClassSymbol<*>.isBuiltin get() = isPrimitiveType() || classId == StandardClassIds.String || isEnumClass
 
+context(holder: SessionHolder)
 internal val TypeInfo.isNullableEnum get() = isEnumClass && type.isMarkedOrFlexiblyNullable
 
+context(holder: SessionHolder)
+val TypeInfo.isValueClass: Boolean
+    get() = isInlineValueClass || isFullValueClassOrObject
+
+context(holder: SessionHolder)
+val TypeInfo.isStructuralClass: Boolean
+    get() = isValueClass || isDataClassOrObject || isEnumClass || isAnnotationClass
+
+context(holder: SessionHolder)
 internal fun TypeInfo.isIdentityLess(session: FirSession): Boolean =
     session.identityLessPlatformDeterminer.isIdentityLess(this) || isValueClass
 
+context(holder: SessionHolder)
 internal val TypeInfo.isNotNullPrimitive get() = isPrimitive && !type.isMarkedOrFlexiblyNullable
 
 private val FirClassSymbol<*>.isFinalClass get() = isClass && isFinal
@@ -72,23 +104,9 @@ fun ConeKotlinType.toTypeInfo(session: FirSession): TypeInfo {
     val bounds = collectUpperBounds(session.typeContext).map { it.replaceArgumentsWithStarProjections() }
     val type = bounds.ifNotEmpty { ConeTypeIntersector.intersectTypes(session.typeContext, this) }?.fullyExpandedType(session)
         ?: StandardTypes.NullableAny
-    val notNullType = type.withNullability(nullable = false, session.typeContext)
-    val boundsSymbols = bounds.mapNotNull { it.toClassSymbol(session) }
 
     return TypeInfo(
-        type, notNullType, directType = this,
-        isEnumClass = boundsSymbols.any { it.isEnumClass },
-        isPrimitive = bounds.any { it.isPrimitiveOrNullablePrimitive },
-        isBuiltin = boundsSymbols.any { it.isBuiltin },
-        isFullValueClassOrObject = boundsSymbols.any { symbol ->
-            symbol is FirRegularClassSymbol &&
-                (symbol.isFullValueClass || symbol.isPlatformValueClass(session) || symbol.isMappedToPlatformValueClass(session))
-        },
-        isInlineValueClass = boundsSymbols.any { (it as? FirRegularClassSymbol)?.isInlineClass == true },
-        isAnnotationClass = boundsSymbols.any { it.isAnnotationClass },
-        isDataClassOrObject = boundsSymbols.any { it.isData },
-        isFinal = boundsSymbols.any { it.isFinalClass },
-        isClass = boundsSymbols.any { it.isClass },
+        type, directType = this,
         // In K1's intersector, `canHaveSubtypes()` is called for `nullabilityStripped`.
         withNullability(nullable = false, session.typeContext).canHaveSubtypesAccordingToK1(session),
     )
@@ -115,7 +133,6 @@ class ArgumentInfo(
     override fun toString(): String = "${argument.source?.text} :: $userType"
 }
 
-@Suppress("RecursivePropertyAccessor")
 private val FirExpression.mostOriginalTypeIfSmartCast: ConeKotlinType
     get() = when (this) {
         is FirSmartCastExpression -> originalExpression.mostOriginalTypeIfSmartCast
@@ -138,41 +155,127 @@ internal fun FirExpression.toArgumentInfo(): ArgumentInfo {
     )
 }
 
+context(context: CheckerContext)
+internal fun shouldReportAsPerRules1(l: TypeInfo, r: TypeInfo): Boolean {
+    if (l.type.isNothingOrNullableNothing || r.type.isNothingOrNullableNothing) return false
+    val combined = ConeTypeIntersector.intersectTypes(context.session.typeContext, listOf(l.type, r.type))
+    return combined.normalizesToNothing()
+}
+
 private fun ConeKotlinType.getCounterpartRelativelyToPlatform(session: FirSession): ConeKotlinType? =
     toKotlinTypeIfPlatform(session) ?: toPlatformTypeIfKotlin(session)
 
-context(context: CheckerContext)
-/**
- * This function de-facto replicates a single-side check from [org.jetbrains.kotlin.types.CastDiagnosticsUtil.isRelated].
- */
-private fun TypeInfo.isSubtypeOf(other: TypeInfo): Boolean {
-    val isDirectSubtype = notNullType.isSubtypeOf(other.notNullType, context.session)
-    val counterpart = other.notNullType.getCounterpartRelativelyToPlatform(context.session)
-    return isDirectSubtype || counterpart?.let { notNullType.isSubtypeOf(it, context.session) } == true
+context(sessionHolder: SessionHolder)
+private fun ConeKotlinType.isSubtypeOf(other: ConeKotlinType): Boolean {
+    val isDirectSubtype = isSubtypeOf(other, sessionHolder.session)
+    val counterpart = other.getCounterpartRelativelyToPlatform(sessionHolder.session)
+    return isDirectSubtype || counterpart?.let { isSubtypeOf(it, sessionHolder.session) } == true
 }
 
-context(context: CheckerContext)
-internal fun areUnrelated(a: TypeInfo, b: TypeInfo): Boolean {
+context(sessionHolder: SessionHolder)
+internal fun areUnrelated(a: ConeKotlinType, b: ConeKotlinType): Boolean {
     return !a.isSubtypeOf(b) && !b.isSubtypeOf(a)
 }
 
-context(context: CheckerContext)
-internal fun areRelated(a: TypeInfo, b: TypeInfo): Boolean = !areUnrelated(a, b)
+context(sessionHolder: SessionHolder)
+private fun ConeKotlinType.makeNotNull(): ConeKotlinType = withNullability(nullable = false, sessionHolder.session.typeContext)
 
 context(context: CheckerContext)
+internal fun areRelated(a: TypeInfo, b: TypeInfo): Boolean = !areUnrelated(a.type.makeNotNull(), b.type.makeNotNull())
+
+@Suppress("SuspiciousWhenOverConeKotlinType")
+context(sessionHolder: SessionHolder)
+fun ConeKotlinType.normalizeByRules1(): ConeKotlinType {
+    fun intersectByRules1(a: ConeKotlinType, b: ConeKotlinType): ConeKotlinType {
+        // `A & B == A.fmap { it & B } == A.fmap { B & it } == A.fmap { B.fmap { b -> b & it } }`
+        val simplifiedA = a.fmap { aType ->
+            b.checkStructurally { bType -> shouldReportAsPerRules1(aType, bType) }.ifTrue { StandardTypes.Nothing } ?: aType
+        }
+        val simplifiedB = b.fmap { bType ->
+            a.checkStructurally { aType -> shouldReportAsPerRules1(aType, bType) }.ifTrue { StandardTypes.Nothing } ?: bType
+        }
+        return ConeTypeIntersector.intersectTypes(sessionHolder.session.typeContext, listOf(simplifiedA, simplifiedB))
+    }
+
+    return when (this) {
+        is ConeIntersectionType -> intersectedTypes.map { it.normalizeByRules1() }
+            .reduce { acc, type -> intersectByRules1(acc, type) }
+        is ConeUnionType -> ConeTypeUnifier.unify(
+            primaryType = primaryType.normalizeByRules1(),
+            richErrorTypes = richErrorTypes.map { it.normalizeByRules1() },
+            attributes, sessionHolder.session.typeContext,
+        )
+        else -> this
+    }
+}
+
 /**
  * See [KT-57779](https://youtrack.jetbrains.com/issue/KT-57779) for more information.
  */
-internal fun shouldReportAsPerRules1(l: TypeInfo, r: TypeInfo): Boolean {
-    val oneIsFinal = l.isFinal || r.isFinal
-    val bothAreConcrete = l.type is ConeClassLikeType && r.type is ConeClassLikeType
-    val bothAreClasses = l.isClass && r.isClass
+context(sessionHolder: SessionHolder)
+private fun shouldReportAsPerRules1(a: ConeKotlinType, b: ConeKotlinType): Boolean {
+    val oneIsFinal = a.toRegularClassSymbol()?.isFinal == true || b.toRegularClassSymbol()?.isFinal == true
+    val bothAreConcrete = a is ConeClassLikeType && b is ConeClassLikeType
+    val bothAreClasses = a.toClassSymbol()?.isClass == true && b.toClassSymbol()?.isClass == true
 
     return when {
-        oneIsFinal -> areUnrelated(l, r)
-        bothAreConcrete && bothAreClasses -> areUnrelated(l, r)
+        oneIsFinal -> areUnrelated(a, b)
+        bothAreConcrete && bothAreClasses -> areUnrelated(a, b)
         else -> false
     }
+}
+
+context(_: SessionHolder)
+private fun TypeInfo.checkStructurally(check: (ConeKotlinType) -> Boolean): Boolean = type.checkStructurally(check)
+
+/**
+ * Generalizes a property of a single [ConeClassLikeType] to intersections and unions.
+ *
+ * Consider, for instance:
+ *
+ * ```
+ * class A
+ * class B
+ * enum class C { ... }
+ * ```
+ *
+ * 1. `A | C isEnum == false`
+ * 1. `(A | C) & (C | B) isEnum == true`
+ */
+context(sessionHolder: SessionHolder)
+private inline fun ConeKotlinType.checkStructurally(crossinline check: (ConeKotlinType) -> Boolean): Boolean =
+    // Ensure Nothing appeared precisely because of the replacement, and it hadn't been there before.
+    !normalizesToNothing() && fmap { if (check(it)) StandardTypes.Nothing else it }.normalizesToNothing()
+
+context(_: SessionHolder)
+private fun ConeKotlinType.normalizesToNothing(): Boolean = normalizeByRules1().isNothingOrNullableNothing
+
+/**
+ * Deeply replaces the components of a structural type.
+ *
+ * The existing [ConeTypeIntersector] and [ConeTypeUnifier] only normalize basic edge cases
+ * of intersections and unions, such as some components being [Nothing].
+ * Instead of complicating their logic, you can use [fmap] to bring "smarter normalization on demand".
+ *
+ * > `A & C == Nothing <=> A.fmap { it & C } == Nothing`:
+ * > 1. `(A | B).fmap { it & C } == (A & C | B & C) == (A | B) & C`
+ * > 1. `(A & B).fmap { it & C } == ((A & C) & (B & C)) == (A & B) & C`
+ */
+@Suppress("SuspiciousWhenOverConeKotlinType")
+context(sessionHolder: SessionHolder)
+private fun ConeKotlinType.fmap(transform: (ConeKotlinType) -> ConeKotlinType): ConeKotlinType = when (this) {
+    is ConeIntersectionType -> ConeTypeIntersector.intersectTypes(
+        context = sessionHolder.session.typeContext,
+        types = intersectedTypes.map { it.fmap(transform) },
+    )
+    is ConeUnionType -> ConeTypeUnifier.unify(
+        // If a specific error union component is absent, no `check` against its
+        // "slot" with `Nothing` is run - why should the primary be different?
+        primaryType = primaryType.takeIf { !it.isNothing }?.let(transform) ?: primaryType,
+        richErrorTypes = richErrorTypes.map(transform),
+        attributes, sessionHolder.session.typeContext,
+    )
+    else -> transform(this)
 }
 
 context(context: CheckerContext)
@@ -180,5 +283,5 @@ internal fun shouldReportWeakEqualityBoundWarning(
     l: TypeInfo, r: TypeInfo,
     lBound: TypeInfo, rBound: TypeInfo,
 ): Boolean {
-    return !l.isSubtypeOf(rBound) && !r.isSubtypeOf(lBound)
+    return !l.type.makeNotNull().isSubtypeOf(rBound.type.makeNotNull()) && !r.type.makeNotNull().isSubtypeOf(lBound.type.makeNotNull())
 }

@@ -39,7 +39,7 @@ fun <E> foo(x: Any, y: Any) : Any {
     y as <!NO_TYPE_ARGUMENTS_ON_RHS!>Outer<!>
 
     y <!CAST_NEVER_SUCCEEDS!>as<!> Outer<*>.Inner
-    y as <!NO_TYPE_ARGUMENTS_ON_RHS!>Outer.Inner<!>
+    y <!CAST_NEVER_SUCCEEDS!>as<!> <!NO_TYPE_ARGUMENTS_ON_RHS!>Outer.Inner<!>
 
     return C()
 }

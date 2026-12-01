@@ -14,8 +14,8 @@ interface I
 fun testCommon(base: Base) {
     if (<!IMPOSSIBLE_IS_CHECK_ERROR!>base is I<!>) {
         val x = <!NO_ELSE_IN_WHEN!>when<!> (base) { // must be an error
-            Base.A -> 1
-            Base.B -> 2
+            <!INCOMPATIBLE_ENUM_COMPARISON!>Base.A<!> -> 1
+            <!INCOMPATIBLE_ENUM_COMPARISON!>Base.B<!> -> 2
         }
     }
 }
@@ -29,9 +29,9 @@ actual enum class Base {
 fun testPlatformGood(base: Base) {
     if (<!IMPOSSIBLE_IS_CHECK_ERROR!>base is I<!>) {
         val x = when (base) { // must be OK
-            Base.A -> 1
-            Base.B -> 2
-            Base.C -> 3
+            <!INCOMPATIBLE_ENUM_COMPARISON!>Base.A<!> -> 1
+            <!INCOMPATIBLE_ENUM_COMPARISON!>Base.B<!> -> 2
+            <!INCOMPATIBLE_ENUM_COMPARISON!>Base.C<!> -> 3
         }
     }
 }
@@ -39,8 +39,8 @@ fun testPlatformGood(base: Base) {
 fun testPlatformBad(base: Base) {
     if (<!IMPOSSIBLE_IS_CHECK_ERROR!>base is I<!>) {
         val x = <!NO_ELSE_IN_WHEN!>when<!> (base) { // must be an error
-            Base.A -> 1
-            Base.B -> 2
+            <!INCOMPATIBLE_ENUM_COMPARISON!>Base.A<!> -> 1
+            <!INCOMPATIBLE_ENUM_COMPARISON!>Base.B<!> -> 2
         }
     }
 }

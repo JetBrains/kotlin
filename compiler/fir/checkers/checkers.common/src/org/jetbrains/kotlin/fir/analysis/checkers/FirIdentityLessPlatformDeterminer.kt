@@ -7,11 +7,14 @@ package org.jetbrains.kotlin.fir.analysis.checkers
 
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.FirSessionComponent
+import org.jetbrains.kotlin.fir.SessionHolder
 
 abstract class FirIdentityLessPlatformDeterminer : FirSessionComponent {
+    context(holder: SessionHolder)
     abstract fun isIdentityLess(typeInfo: TypeInfo): Boolean
 
     object Default : FirIdentityLessPlatformDeterminer() {
+        context(holder: SessionHolder)
         override fun isIdentityLess(typeInfo: TypeInfo): Boolean = typeInfo.isPrimitive
     }
 }

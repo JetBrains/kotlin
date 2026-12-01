@@ -33,8 +33,8 @@ inline fun <reified T> test(x: T?, a: Any) {
 
     a is <!CANNOT_CHECK_FOR_ERASED!>Box<List<T>><!>
     a is <!CANNOT_CHECK_FOR_ERASED!>Array<List<T>><!>
-    a <!UNCHECKED_CAST!>as Box<List<T>><!>
-    a <!UNCHECKED_CAST!>as Array<List<T>><!>
+    a <!CAST_NEVER_SUCCEEDS!>as<!> Box<List<T>>
+    a <!CAST_NEVER_SUCCEEDS!>as<!> Array<List<T>>
 }
 
 fun <T> foo(x: List<T>, y: List<T>?) {

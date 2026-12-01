@@ -30,7 +30,7 @@ fun simpleBooleanExpressionsInGuards(x: Any) {
         <!IMPOSSIBLE_IS_CHECK_WARNING!>is BooleanHolder<!> if x.value -> 4
         <!IMPOSSIBLE_IS_CHECK_WARNING!>is BooleanHolder<!> if !x.value -> 5
         <!IMPOSSIBLE_IS_CHECK_WARNING!>is String<!> if <!CONDITION_TYPE_MISMATCH!>x<!> -> 6
-        <!IMPOSSIBLE_IS_CHECK_WARNING!>is String<!> if x == "" -> 7
+        <!IMPOSSIBLE_IS_CHECK_WARNING!>is String<!> if <!EQUALITY_NOT_APPLICABLE_WARNING!>x == ""<!> -> 7
         is Int if x in 1..10 -> 8
     }
 }

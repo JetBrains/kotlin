@@ -33,8 +33,8 @@ fun useEn2(x: En2) = x
 fun bar(x: Any) {
     if (x is En && <!IMPOSSIBLE_IS_CHECK_WARNING!>x is En2<!>) {
         when (x) {
-            En.A -> useEn(x)
-            En2.D -> useEn2(x)
+            <!INCOMPATIBLE_ENUM_COMPARISON!>En.A<!> -> useEn(x)
+            <!INCOMPATIBLE_ENUM_COMPARISON!>En2.D<!> -> useEn2(x)
             else -> {}
         }
     }

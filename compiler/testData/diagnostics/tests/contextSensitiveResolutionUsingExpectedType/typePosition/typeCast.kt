@@ -32,7 +32,7 @@ fun testUnsafeTypeCast2(i: SealedClass) {
     i <!CAST_NEVER_SUCCEEDS!>as<!> SealedInheritor2
     i.prop2.dec()
 
-    i as <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
+    i <!CAST_NEVER_SUCCEEDS!>as<!> <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
     i.prop1.hashCode()
 }
 
@@ -42,17 +42,17 @@ fun testUnsafeTypeCast(i: SealedClass) {
     i <!CAST_NEVER_SUCCEEDS!>as<!> SealedInheritor2
     i.prop2.dec()
 
-    var v = i as <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
+    var v = i <!CAST_NEVER_SUCCEEDS!>as<!> <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
     v.<!UNRESOLVED_REFERENCE!>prop1<!>.hashCode()
 
-    var v2: SealedClass = i as <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
+    var v2: SealedClass = i <!CAST_NEVER_SUCCEEDS!>as<!> <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
     v2.<!UNRESOLVED_REFERENCE!>prop1<!>.hashCode()
 
-    var v3: <!UNRESOLVED_REFERENCE!>SealedInheritor1<!> = i as <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
+    var v3: <!UNRESOLVED_REFERENCE!>SealedInheritor1<!> = i <!CAST_NEVER_SUCCEEDS!>as<!> <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>
     v3.<!UNRESOLVED_REFERENCE!>prop1<!>.hashCode()
 
-    consume<SealedClass>(i as <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>)
-    consume<SealedClass.SealedInheritor1>(i as <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>)
+    consume<SealedClass>(i <!CAST_NEVER_SUCCEEDS!>as<!> <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>)
+    consume<SealedClass.SealedInheritor1>(i <!CAST_NEVER_SUCCEEDS!>as<!> <!UNRESOLVED_REFERENCE!>SealedInheritor1<!>)
 
 }
 

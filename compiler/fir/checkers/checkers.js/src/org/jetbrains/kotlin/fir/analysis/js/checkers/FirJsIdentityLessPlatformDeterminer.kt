@@ -5,9 +5,11 @@
 
 package org.jetbrains.kotlin.fir.analysis.js.checkers
 
+import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.analysis.checkers.FirIdentityLessPlatformDeterminer
 import org.jetbrains.kotlin.fir.analysis.checkers.TypeInfo
 
 object FirJsIdentityLessPlatformDeterminer : FirIdentityLessPlatformDeterminer() {
+    context(holder: SessionHolder)
     override fun isIdentityLess(typeInfo: TypeInfo): Boolean = false
 }

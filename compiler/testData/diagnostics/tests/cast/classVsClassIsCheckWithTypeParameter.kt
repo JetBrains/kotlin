@@ -28,7 +28,7 @@ fun <T : A<T>> test5(x: T) {
 }
 
 fun <T> test6(x: T) where T : A<T>, T : CharSequence {
-    x is B<*>
+    <!IMPOSSIBLE_IS_CHECK_ERROR!>x is B<*><!>
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, nullableType, starProjection, typeAliasDeclaration,

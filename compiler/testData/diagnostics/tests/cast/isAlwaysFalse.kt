@@ -64,8 +64,8 @@ fun test_5(a: A) {
         <!IMPOSSIBLE_IS_CHECK_ERROR!>!is AS<!> -> {} // always true
         <!IMPOSSIBLE_IS_CHECK_ERROR!>!is BS<!> -> {} // here a may has type AS (by data flow)
 
-        !is AI -> {}
-        !is BI -> {}
+        <!IMPOSSIBLE_IS_CHECK_WARNING!>!is AI<!> -> {}
+        <!IMPOSSIBLE_IS_CHECK_WARNING!>!is BI<!> -> {}
     }
 }
 

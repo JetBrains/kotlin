@@ -11,8 +11,8 @@ fun f(): Unit {
     x <!UNSAFE_OPERATOR_CALL!><<!> 1
     x <!ASSIGNMENT_TYPE_MISMATCH!>+=<!> 1
 
-    x == 1
-    x != 1
+    <!EQUALITY_NOT_APPLICABLE_WARNING!>x == 1<!>
+    <!EQUALITY_NOT_APPLICABLE_WARNING!>x != 1<!>
 
     <!EQUALITY_NOT_APPLICABLE!>A() == 1<!>
 
