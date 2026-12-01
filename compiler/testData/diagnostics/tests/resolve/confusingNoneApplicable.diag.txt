@@ -1,7 +1,7 @@
 /test.kt:11:10: error: None of the following candidates is applicable for expression 'Wrap.createWrap(1, wrapFirstElement = false)':
 
-static fun createWrap(type: Int, wrapFirstElement: Boolean): Unit defined in root package in module <main>
-static fun createWrap(type: String!, wrapFirstElement: Boolean): Unit defined in root package in module <main>:
+'static fun createWrap(type: Int, wrapFirstElement: Boolean): Unit' in package 'root package' of module '<main>'
+'static fun createWrap(type: String!, wrapFirstElement: Boolean): Unit' in package 'root package' of module '<main>':
   Expression '1' of type 'Int' does not conform to value parameter 'type' of type 'String!'.
 
 /test.kt:11:24: error: Named arguments are prohibited for non-Kotlin functions.

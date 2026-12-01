@@ -1,14 +1,14 @@
 /noneApplicableMessage.kt:6:5: error: None of the following candidates is applicable for expression 'println(::unresolved)':
 
-fun println(message: Any?): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Int): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Long): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Byte): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Short): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Char): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Boolean): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Float): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: Double): Unit defined in kotlin.io in module <regular dependencies of main>
-fun println(message: CharArray): Unit defined in kotlin.io in module <regular dependencies of main>
+'fun println(message: Any?): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Int): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Long): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Byte): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Short): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Char): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Boolean): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Float): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: Double): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
+'fun println(message: CharArray): Unit' in package 'kotlin.io' of module '<regular dependencies of main>'
 
 /noneApplicableMessage.kt:6:15: error: Unresolved reference 'unresolved'.

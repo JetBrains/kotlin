@@ -1,7 +1,7 @@
 /contractInDiagnosticRendering.kt:23:5: error: None of the following candidates is applicable for expression 'foo(Any()) {}':
 
-fun foo(s: String, f: () -> Unit): Unit defined in root package in module <main>:
+'fun foo(s: String, f: () -> Unit): Unit' in package 'root package' of module '<main>':
   Expression 'Any()' of type 'Any' does not conform to value parameter 's' of type 'String'.
 
-fun foo(i: Int, f: () -> Unit): Unit defined in root package in module <main>:
+'fun foo(i: Int, f: () -> Unit): Unit' in package 'root package' of module '<main>':
   Expression 'Any()' of type 'Any' does not conform to value parameter 'i' of type 'Int'.
