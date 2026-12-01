@@ -54,7 +54,7 @@ abstract class AttributeArrayOwner<K : Any, T : Any> protected constructor(
                     arrayMap = OneElementArrayMap(value, id)
                     return
                 } else {
-                    val newMap = ArrayMapImpl<T>()
+                    val newMap = DirectAccessArrayMap<T>()
                     newMap[map.index] = map.value
 
                     // the assigned map must have the old value to avoid problems in the concurrent scenario
@@ -90,7 +90,7 @@ abstract class AttributeArrayOwner<K : Any, T : Any> protected constructor(
         when (arrayMap.size) {
             1 -> arrayMap = EmptyArrayMap as ArrayMap<T>
             else -> {
-                val map = arrayMap as ArrayMapImpl<T>
+                val map = arrayMap as DirectAccessArrayMap<T>
                 map.remove(id)
                 if (map.size == 1) {
                     (val index = key, val value) = map.entries().first()

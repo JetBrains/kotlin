@@ -13,7 +13,7 @@ import kotlin.reflect.KClass
  */
 abstract class ComponentArrayOwner<K : Any, V : Any> : AbstractArrayMapOwner<K, V>() {
     final override val arrayMap: ArrayMap<V> =
-        ArrayMapImpl()
+        DirectAccessArrayMap()
 
     final override fun registerComponent(keyQualifiedName: String, value: V) {
         val id = typeRegistry.getId(keyQualifiedName)

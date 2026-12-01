@@ -71,7 +71,15 @@ internal class OneElementArrayMap<T : Any>(val value: T, val index: Int) : Array
     }
 }
 
-internal class ArrayMapImpl<T : Any> private constructor(
+/**
+ * An [ArrayMap] which gives direct access to each value: [get] and [set] go straight to the array slot at the key's index, without any
+ * kind of search.
+ *
+ * To achieve this, the backing array reserves a slot for every key index up to at least the largest index stored in the map, whether a
+ * key is present or not. The array grows as needed when a larger index is set. The map is therefore memory-efficient only when the stored
+ * indices are dense, as with the components of a session. For a few sparse indices, most of the array is wasted.
+ */
+internal class DirectAccessArrayMap<T : Any> private constructor(
     private var data: Array<Any?>,
     initialSize: Int
 ) : ArrayMap<T>() {
@@ -108,7 +116,7 @@ internal class ArrayMapImpl<T : Any> private constructor(
         return data.getOrNull(index) as T?
     }
 
-    override fun copy(): ArrayMap<T> = ArrayMapImpl(data.copyOf(), size)
+    override fun copy(): ArrayMap<T> = DirectAccessArrayMap(data.copyOf(), size)
 
     override fun iterator(): Iterator<T> {
         return object : AbstractIterator<T>() {
