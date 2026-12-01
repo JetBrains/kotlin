@@ -5,11 +5,11 @@
 
 package org.jetbrains.kotlin.documentation.analyzer.internal
 
-import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.DokkaConfigurationImpl
 import org.jetbrains.dokka.DokkaSourceSetID
 import org.jetbrains.dokka.DokkaSourceSetImpl
 import org.jetbrains.dokka.Platform
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerPlatform
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerSourceSet
 
@@ -35,7 +35,7 @@ private fun KdAnalyzerSourceSet.toDokkaSourceSet(scopeId: String): DokkaSourceSe
     sourceRoots = sourceRoots.mapTo(linkedSetOf()) { it.toFile() },
     dependentSourceSets = dependsOn.map { DokkaSourceSetID(scopeId, it) }.toSet(),
     analysisPlatform = platform.toDokkaPlatform(),
-    documentedVisibilities = DokkaConfiguration.Visibility.entries.toSet(), // TODO KT-90416
+    documentedVisibilities = KdVisibility.entries.toSet(), // TODO KT-90416
     skipEmptyPackages = false,
 )
 

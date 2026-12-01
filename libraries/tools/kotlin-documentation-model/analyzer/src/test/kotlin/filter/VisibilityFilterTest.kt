@@ -4,8 +4,6 @@
 
 package filter
 
-import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.DokkaConfiguration.Visibility
 import org.jetbrains.dokka.DokkaDefaults
 import org.jetbrains.dokka.PackageOptionsImpl
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
@@ -13,6 +11,8 @@ import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.model.DEnum
 import org.jetbrains.dokka.model.DModule
 import org.jetbrains.dokka.model.WithTypealiases
+import org.jetbrains.kotlin.documentation.KdVisibility
+import utils.javaVisibilities
 import kotlin.test.*
 
 class VisibilityFilterTest : BaseAbstractTest() {
@@ -57,7 +57,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             |     private fun privateFun() { }
             | }
             """.trimIndent(),
-            visibilities = setOf(Visibility.PUBLIC)
+            visibilities = setOf(KdVisibility.PUBLIC)
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -82,7 +82,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             | private val privateProperty: String = "privateProperty"
             | private fun privateFun() { }
             """.trimIndent(),
-            visibilities = setOf(Visibility.PRIVATE)
+            visibilities = setOf(KdVisibility.PRIVATE)
         ) { module ->
             val pckg = module.first().packages.first()
 
@@ -109,7 +109,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             | internal val internalProperty: String = "privateProperty"
             | internal fun internalFun() { }
             """.trimIndent(),
-            visibilities = setOf(Visibility.INTERNAL)
+            visibilities = setOf(KdVisibility.INTERNAL)
         ) { module ->
             val pckg = module.first().packages.first()
 
@@ -140,7 +140,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             |     private fun privateFun() { }
             | }
             """.trimIndent(),
-            visibilities = setOf(Visibility.PUBLIC, Visibility.PRIVATE)
+            visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -171,7 +171,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             |     internal fun internalFun() { }
             | }
             """.trimIndent(),
-            visibilities = setOf(Visibility.PUBLIC, Visibility.INTERNAL)
+            visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.INTERNAL)
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -202,7 +202,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             |     protected fun protectedFun() { }
             | }
             """.trimIndent(),
-            visibilities = setOf(Visibility.PUBLIC, Visibility.PROTECTED)
+            visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -237,10 +237,10 @@ class VisibilityFilterTest : BaseAbstractTest() {
             | }
             """.trimIndent(),
             visibilities = setOf(
-                Visibility.PUBLIC,
-                Visibility.PRIVATE,
-                Visibility.PROTECTED,
-                Visibility.INTERNAL
+                KdVisibility.PUBLIC,
+                KdVisibility.PRIVATE,
+                KdVisibility.PROTECTED,
+                KdVisibility.INTERNAL
             )
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
@@ -269,7 +269,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
                     perPackageOptions = listOf(
                         PackageOptionsImpl(
                             matchingRegex = "other",
-                            documentedVisibilities = setOf(Visibility.PRIVATE),
+                            documentedVisibilities = setOf(KdVisibility.PRIVATE),
                             reportUndocumented = false,
                             skipDeprecated = false,
                             suppress = false
@@ -305,11 +305,11 @@ class VisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(Visibility.INTERNAL)
+                    documentedVisibilities = setOf(KdVisibility.INTERNAL)
                     perPackageOptions = listOf(
                         PackageOptionsImpl(
                             matchingRegex = "example",
-                            documentedVisibilities = setOf(Visibility.PRIVATE),
+                            documentedVisibilities = setOf(KdVisibility.PRIVATE),
                             reportUndocumented = false,
                             skipDeprecated = false,
                             suppress = false
@@ -345,7 +345,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(Visibility.PUBLIC)
+                    documentedVisibilities = setOf(KdVisibility.PUBLIC)
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
             }
@@ -438,7 +438,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
-                    documentedVisibilities = setOf(Visibility.PRIVATE)
+                    documentedVisibilities = setOf(KdVisibility.PRIVATE)
                 }
             }
         }
@@ -507,7 +507,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
                             false,
                             false,
                             setOf(
-                                DokkaConfiguration.Visibility.PRIVATE,
+                                KdVisibility.PRIVATE,
                             )
                         )
                     )
@@ -541,12 +541,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PRIVATE,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.PACKAGE,
-                    )
+                    documentedVisibilities = KdVisibility.javaVisibilities
                     perPackageOptions = mutableListOf(
                         PackageOptionsImpl(
                             "example",
@@ -586,10 +581,10 @@ class VisibilityFilterTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.PACKAGE,
-                        DokkaConfiguration.Visibility.INTERNAL,
+                        KdVisibility.PUBLIC,
+                        KdVisibility.PROTECTED,
+                        KdVisibility.PACKAGE_PRIVATE,
+                        KdVisibility.INTERNAL,
                     )
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
@@ -618,10 +613,10 @@ class VisibilityFilterTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.PACKAGE,
-                        DokkaConfiguration.Visibility.INTERNAL,
+                        KdVisibility.PUBLIC,
+                        KdVisibility.PROTECTED,
+                        KdVisibility.PACKAGE_PRIVATE,
+                        KdVisibility.INTERNAL,
                     )
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
@@ -651,12 +646,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PRIVATE,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.PACKAGE,
-                    )
+                    documentedVisibilities = KdVisibility.javaVisibilities
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
             }
@@ -697,11 +687,11 @@ class VisibilityFilterTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PRIVATE,
-                        DokkaConfiguration.Visibility.INTERNAL,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.PACKAGE,
+                        KdVisibility.PUBLIC,
+                        KdVisibility.PRIVATE,
+                        KdVisibility.INTERNAL,
+                        KdVisibility.PROTECTED,
+                        KdVisibility.PACKAGE_PRIVATE,
                     )
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                     classpath = listOfNotNull(jvmStdlibPath)
@@ -740,7 +730,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
 
     private fun testVisibility(
         body: String,
-        visibilities: Set<Visibility>,
+        visibilities: Set<KdVisibility>,
         asserts: (List<DModule>) -> Unit
     ) {
         val configuration = dokkaConfiguration {

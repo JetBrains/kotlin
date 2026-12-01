@@ -4,13 +4,13 @@
 
 package superFields
 
-import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.Annotations
 import org.jetbrains.dokka.model.InheritedMember
 import org.jetbrains.dokka.model.IsVar
 import org.jetbrains.dokka.model.isJvmField
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,7 +26,7 @@ class PsiSuperFieldsTest : BaseAbstractTest() {
                 sourceRoots = listOf("src/")
                 analysisPlatform = "jvm"
                 name = "jvm"
-                documentedVisibilities = setOf(DokkaConfiguration.Visibility.PUBLIC, DokkaConfiguration.Visibility.PROTECTED, DokkaConfiguration.Visibility.PRIVATE)
+                documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PRIVATE)
             }
         }
     }

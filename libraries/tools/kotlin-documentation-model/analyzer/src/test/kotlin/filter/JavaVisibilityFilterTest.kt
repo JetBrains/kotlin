@@ -11,9 +11,11 @@ import org.jetbrains.dokka.PackageOptionsImpl
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.model.DModule
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import testApi.testRunner.dokkaConfiguration
+import utils.javaVisibilities
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -59,7 +61,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
             |     private void privateFunction() { }
             | }
             """.trimIndent(),
-            includedVisibility = setOf(DokkaConfiguration.Visibility.PUBLIC, DokkaConfiguration.Visibility.PRIVATE)
+            includedVisibility = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -89,7 +91,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
             |     void packagePrivateFunction() { }
             | }
             """.trimIndent(),
-            includedVisibility = setOf(DokkaConfiguration.Visibility.PUBLIC, DokkaConfiguration.Visibility.PACKAGE)
+            includedVisibility = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -119,7 +121,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
             |     protected void protectedFunction() { }
             | }
             """.trimIndent(),
-            includedVisibility = setOf(DokkaConfiguration.Visibility.PUBLIC, DokkaConfiguration.Visibility.PROTECTED)
+            includedVisibility = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PROTECTED)
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -151,12 +153,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
             |     protected void protectedFunction() { }
             | }
             """.trimIndent(),
-            includedVisibility = setOf(
-                DokkaConfiguration.Visibility.PUBLIC,
-                DokkaConfiguration.Visibility.PRIVATE,
-                DokkaConfiguration.Visibility.PROTECTED,
-                DokkaConfiguration.Visibility.PACKAGE,
-            )
+            includedVisibility = KdVisibility.javaVisibilities
         ) { module ->
             val clazz = module.first().packages.first().classlikes.filterIsInstance<DClass>().first()
             clazz.properties.also {
@@ -176,7 +173,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         }
     }
 
-    private fun testVisibility(body: String, includedVisibility: Set<DokkaConfiguration.Visibility>, asserts: (List<DModule>) -> Unit) {
+    private fun testVisibility(body: String, includedVisibility: Set<KdVisibility>, asserts: (List<DModule>) -> Unit) {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
@@ -241,12 +238,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         internal val globalIncludes = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PRIVATE,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.PACKAGE,
-                    )
+                    documentedVisibilities = KdVisibility.javaVisibilities
                     sourceRoots = listOf("src/")
                 }
             }
@@ -255,12 +247,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         internal val globalIncludesPackageExcludes = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PRIVATE,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.PACKAGE,
-                    )
+                    documentedVisibilities = KdVisibility.javaVisibilities
                     sourceRoots = listOf("src/")
                     perPackageOptions = mutableListOf(
                         PackageOptionsImpl(
@@ -285,12 +272,7 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
                             reportUndocumented = false,
                             skipDeprecated = false,
                             suppress = false,
-                            documentedVisibilities = setOf(
-                                DokkaConfiguration.Visibility.PUBLIC,
-                                DokkaConfiguration.Visibility.PRIVATE,
-                                DokkaConfiguration.Visibility.PROTECTED,
-                                DokkaConfiguration.Visibility.PACKAGE,
-                            )
+                            documentedVisibilities = KdVisibility.javaVisibilities
                         )
                     )
                 }
