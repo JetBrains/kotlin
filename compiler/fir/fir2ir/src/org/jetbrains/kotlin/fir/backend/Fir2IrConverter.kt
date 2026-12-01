@@ -6,51 +6,32 @@
 package org.jetbrains.kotlin.fir.backend
 
 import com.intellij.util.containers.MultiMap
-import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtPsiSourceFileLinesMapping
 import org.jetbrains.kotlin.KtSourceFileLinesMappingFromLineStartOffsets
 import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.*
-import org.jetbrains.kotlin.descriptors.Modality.FINAL
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.backend.generators.addDeclarationToParent
 import org.jetbrains.kotlin.fir.backend.generators.setParent
 import org.jetbrains.kotlin.fir.backend.utils.createFilesWithBuiltinsSyntheticDeclarationsIfNeeded
 import org.jetbrains.kotlin.fir.backend.utils.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.builder.buildConstructor
-import org.jetbrains.kotlin.fir.declarations.builder.buildPrimaryConstructor
-import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.classId
 import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
-import org.jetbrains.kotlin.fir.declarations.utils.isExpect
-import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.declarations.utils.isRichError
 import org.jetbrains.kotlin.fir.declarations.utils.isSynthetic
-import org.jetbrains.kotlin.fir.expressions.FirEmptyArgumentList
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
-import org.jetbrains.kotlin.fir.expressions.builder.buildDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.extensions.declarationGenerators
 import org.jetbrains.kotlin.fir.extensions.extensionService
 import org.jetbrains.kotlin.fir.extensions.generatedMembers
 import org.jetbrains.kotlin.fir.extensions.generatedNestedClassifiers
-import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.toResolvedValueParameterSymbol
-import org.jetbrains.kotlin.fir.resolve.defaultType
-import org.jetbrains.kotlin.fir.resolve.isClassBasedType
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
-import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
-import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
-import org.jetbrains.kotlin.fir.scopes.impl.isCompilerGeneratedCompanion
 import org.jetbrains.kotlin.fir.scopes.processAllFunctions
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.lazyDeclarationResolver
-import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.isNothingOrNullableNothing
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
@@ -72,7 +53,6 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 class Fir2IrConverter(
     private val c: Fir2IrComponents,
@@ -243,10 +223,6 @@ class Fir2IrConverter(
 
         val irConstructor = klass.primaryConstructorIfAny(session)?.let {
             declarationStorage.createAndCacheIrConstructor(it.fir, { irClass }, isLocal = klass.isLocal)
-        } ?: runIf(klass.symbol.isCompilerGeneratedCompanion()) {
-            val fir = generateCompanionObjectConstructorForPlugins(klass.symbol, session)
-                ?: return@runIf null
-            declarationStorage.createAndCacheIrConstructor(fir, { irClass }, isLocal = klass.isLocal)
         }
 
         val delegateFieldToPropertyMap = MultiMap<FirProperty, FirField>()
@@ -643,52 +619,5 @@ class Fir2IrConverter(
 
             return irModuleFragment
         }
-
-        private object GeneratedCompanionConstructorKey : GeneratedDeclarationKey()
-
-        /**
-         * Returns `null` if the superclass of [owner] has no constructor that can be called without arguments.
-         */
-        private fun generateCompanionObjectConstructorForPlugins(owner: FirClassSymbol<*>, session: FirSession): FirConstructor? {
-            val superTypeRef = session.builtinTypes.anyType
-
-            val superConstructorSymbol = superTypeRef.coneType.toRegularClassSymbol(session)
-                ?.declaredMemberScope(session, memberRequiredPhase = null)
-                ?.getDeclaredConstructors()
-                ?.firstOrNull { constructor -> constructor.valueParameterSymbols.all { it.hasDefaultValue } }
-                ?: return null
-
-            return buildPrimaryConstructor {
-                symbol = FirConstructorSymbol(owner.classId)
-                source = owner.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default)
-
-                resolvePhase = FirResolvePhase.BODY_RESOLVE
-                moduleData = session.moduleData
-                origin = GeneratedCompanionConstructorKey.origin
-
-                returnTypeRef = owner.defaultType().toFirResolvedTypeRef()
-                val visibility = Visibilities.Private
-                status = FirResolvedDeclarationStatusImpl(
-                    modality = FINAL,
-                    visibility = visibility,
-                    effectiveVisibility = visibility.toEffectiveVisibility(owner, forClass = true),
-                ).apply {
-                    isExpect = owner.isExpect
-                }
-                isLocal = owner.isLocal
-                delegatedConstructor = buildDelegatedConstructorCall {
-                    constructedTypeRef = superTypeRef
-                    calleeReference = buildResolvedNamedReference {
-                        name = superConstructorSymbol.name
-                        resolvedSymbol = superConstructorSymbol
-                    }
-                    argumentList = FirEmptyArgumentList
-                    isThis = false
-                }
-            }.apply {
-                containingClassForStaticMemberAttr = owner.toLookupTag()
-            }
-        }
-
     }
 }

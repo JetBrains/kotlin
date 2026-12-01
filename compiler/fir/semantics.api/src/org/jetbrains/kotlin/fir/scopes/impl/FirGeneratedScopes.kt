@@ -15,15 +15,22 @@ import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.FirLazyValueWithContext
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.builder.buildPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.builder.buildRegularClass
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
+import org.jetbrains.kotlin.fir.expressions.FirEmptyArgumentList
+import org.jetbrains.kotlin.fir.expressions.builder.buildDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.extensions.*
 import org.jetbrains.kotlin.fir.extensions.impl.pluginTypeResolverFactory
+import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
+import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.DelicateScopeAPI
+import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
 import org.jetbrains.kotlin.fir.scopes.kotlinScopeProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
@@ -237,7 +244,7 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
      * @see FirGeneratedMemberDeclarationsStorage
      */
     internal class CallableStorage(
-        session: FirSession,
+        private val session: FirSession,
         private val classSymbol: FirClassSymbol<*>,
         private val context: CacheContext,
     ) {
@@ -281,8 +288,7 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
 
         private fun generateConstructors(generationContext: MemberGenerationContext): List<FirConstructorSymbol> {
             return if (classSymbol.isCompilerGeneratedCompanion()) {
-                // Generating constructors for shared companion object is not supported.
-                emptyList()
+                listOfNotNull(generateCompanionObjectConstructorForPlugins(classSymbol, session)?.symbol)
             } else {
                 context.extensionsByCallableName[SpecialNames.INIT].orEmpty()
                     .flatMap { it.generateConstructors(generationContext) }
@@ -447,5 +453,54 @@ private fun generateCompanionObjectForPlugins(
         if (owner.isLocal) {
             containingClassForLocalAttr = owner.toLookupTag()
         }
+    }
+}
+
+private object GeneratedCompanionConstructorKey : GeneratedDeclarationKey()
+
+/**
+ * Returns `null` if the superclass of [owner] has no constructor that can be called without arguments.
+ * In this case, a plugin can generate the constructor in IR.
+ * This *should* never happen since the superclass is always `Any`,
+ * which *should* always be available and has a no-arg constructor.
+ */
+private fun generateCompanionObjectConstructorForPlugins(owner: FirClassSymbol<*>, session: FirSession): FirConstructor? {
+    val superTypeRef = session.builtinTypes.anyType
+
+    val superConstructorSymbol = superTypeRef.coneType.toRegularClassSymbol(session)
+        ?.declaredMemberScope(session, memberRequiredPhase = null)
+        ?.getDeclaredConstructors()
+        ?.firstOrNull { constructor -> constructor.valueParameterSymbols.all { it.hasDefaultValue } }
+        ?: return null
+
+    return buildPrimaryConstructor {
+        symbol = FirConstructorSymbol(owner.classId)
+        source = owner.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default)
+
+        resolvePhase = FirResolvePhase.BODY_RESOLVE
+        moduleData = session.moduleData
+        origin = GeneratedCompanionConstructorKey.origin
+
+        returnTypeRef = owner.defaultType().toFirResolvedTypeRef()
+        val visibility = Visibilities.Private
+        status = FirResolvedDeclarationStatusImpl(
+            visibility,
+            FINAL,
+            visibility.toEffectiveVisibility(owner, forClass = true)
+        ).apply {
+            isExpect = owner.isExpect
+        }
+        isLocal = owner.isLocal
+        delegatedConstructor = buildDelegatedConstructorCall {
+            constructedTypeRef = superTypeRef
+            calleeReference = buildResolvedNamedReference {
+                name = superConstructorSymbol.name
+                resolvedSymbol = superConstructorSymbol
+            }
+            argumentList = FirEmptyArgumentList
+            isThis = false
+        }
+    }.apply {
+        containingClassForStaticMemberAttr = owner.toLookupTag()
     }
 }
