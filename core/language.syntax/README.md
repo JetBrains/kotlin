@@ -32,8 +32,7 @@ The element types of every frontend take their IDs from here:
 * Other PSI element types (`org.jetbrains.kotlin.KtNodeTypes` and the language-independent `com.intellij.psi.TokenType`
   ones) don't take an ID in their constructors, so they are mapped to it by `IElementType.syntaxId()` in
   `compiler:psi:psi-frontend-utils`.
-* KMP element types (`org.jetbrains.kotlin.kmp.lexer.BasicElementTypes`, `org.jetbrains.kotlin.kmp.lexer.KtTokens`,
-  `org.jetbrains.kotlin.kmp.parser.KtNodeTypes`, ...) are registered with them.
+* KMP element types (`org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes`) are registered with them.
 
 Syntax checkers, positioning strategies and other utilities should rely on these identifiers rather than on
 frontend-specific element type classes (`IElementType` for PSI and LightTree, `SyntaxElementType` for KMP). This way the

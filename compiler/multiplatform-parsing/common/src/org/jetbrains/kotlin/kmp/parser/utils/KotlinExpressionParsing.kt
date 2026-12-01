@@ -10,39 +10,39 @@ import com.intellij.platform.syntax.SyntaxElementTypeSet
 import com.intellij.platform.syntax.emptySyntaxElementTypeSet
 import com.intellij.platform.syntax.parser.SyntaxTreeBuilder
 import com.intellij.platform.syntax.syntaxElementTypeSetOf
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.AS_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.AS_SAFE
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.BREAK_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.CLASS_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.CONTINUE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.DO_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.ELSE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.FALSE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.FOR_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.FUN_MODIFIER
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.IF_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.INTERFACE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.IN_MODIFIER
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.IS_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.NOT_IN
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.NOT_IS
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.NULL_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.OBJECT_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.PACKAGE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.RETURN_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.SUPER_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.THIS_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.THROW_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.TRUE_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.TRY_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.TYPE_ALIAS_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.VAL_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.VAR_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.WHEN_KEYWORD
-import org.jetbrains.kotlin.kmp.lexer.KtTokens.WHILE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.AS_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.AS_SAFE
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.BREAK_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.CLASS_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.CONTINUE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.DO_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.ELSE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FALSE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FOR_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.FUN_MODIFIER
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.IF_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.INTERFACE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.IN_MODIFIER
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.IS_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.NOT_IN
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.NOT_IS
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.NULL_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.OBJECT_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.PACKAGE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.RETURN_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.SUPER_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.THIS_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.THROW_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.TRUE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.TRY_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.TYPE_ALIAS_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.VAL_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.VAR_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.WHEN_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.WHILE_KEYWORD
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.parser.BinaryOperationPrecedence
-import org.jetbrains.kotlin.kmp.parser.KtNodeTypes
 import org.jetbrains.kotlin.kmp.parser.utils.KotlinParsing.Companion.EXPRESSION_FIRST
 import org.jetbrains.kotlin.kmp.parser.utils.KotlinParsing.Companion.EXPRESSION_FOLLOW
 import org.jetbrains.kotlin.kmp.parser.utils.KotlinParsing.MultiDeclarationMode
@@ -55,7 +55,7 @@ internal open class KotlinExpressionParsing(
 ) : AbstractKotlinParsing(builder, isLazy) {
     companion object {
         private val WHEN_CONDITION_RECOVERY_SET = syntaxElementTypeSetOf(
-            KtTokens.RBRACE,
+            KotlinSyntaxElementTypes.RBRACE,
             IN_MODIFIER,
             NOT_IN,
             IS_KEYWORD,
@@ -63,38 +63,38 @@ internal open class KotlinExpressionParsing(
             ELSE_KEYWORD
         )
         private val WHEN_CONDITION_RECOVERY_SET_WITH_ARROW = syntaxElementTypeSetOf(
-            KtTokens.RBRACE,
+            KotlinSyntaxElementTypes.RBRACE,
             IN_MODIFIER,
             NOT_IN,
             IS_KEYWORD,
             NOT_IS,
             ELSE_KEYWORD,
-            KtTokens.ARROW,
-            KtTokens.DOT
+            KotlinSyntaxElementTypes.ARROW,
+            KotlinSyntaxElementTypes.DOT
         )
 
         private val TOKEN_SET_TO_FOLLOW_AFTER_DESTRUCTURING_DECLARATION_IN_LAMBDA =
-            syntaxElementTypeSetOf(KtTokens.ARROW, KtTokens.COMMA, KtTokens.COLON)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.ARROW, KotlinSyntaxElementTypes.COMMA, KotlinSyntaxElementTypes.COLON)
         private val TOKEN_SET_TO_FOLLOW_AFTER_DESTRUCTURING_DECLARATION_IN_LAMBDA_RECOVERY =
             TOKEN_SET_TO_FOLLOW_AFTER_DESTRUCTURING_DECLARATION_IN_LAMBDA + KotlinParsing.PARAMETER_NAME_RECOVERY_SET
-        private val EQ_RPAR_SET = syntaxElementTypeSetOf(KtTokens.EQ, KtTokens.RPAR)
-        private val ARROW_SET = syntaxElementTypeSetOf(KtTokens.ARROW)
-        private val ARROW_COMMA_SET = syntaxElementTypeSetOf(KtTokens.ARROW, KtTokens.COMMA)
-        private val IN_KEYWORD_R_PAR_COLON_SET = syntaxElementTypeSetOf(IN_MODIFIER, KtTokens.RPAR, KtTokens.COLON)
-        private val IN_KEYWORD_L_BRACE_SET = syntaxElementTypeSetOf(IN_MODIFIER, KtTokens.LBRACE)
+        private val EQ_RPAR_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EQ, KotlinSyntaxElementTypes.RPAR)
+        private val ARROW_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.ARROW)
+        private val ARROW_COMMA_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.ARROW, KotlinSyntaxElementTypes.COMMA)
+        private val IN_KEYWORD_R_PAR_COLON_SET = syntaxElementTypeSetOf(IN_MODIFIER, KotlinSyntaxElementTypes.RPAR, KotlinSyntaxElementTypes.COLON)
+        private val IN_KEYWORD_L_BRACE_SET = syntaxElementTypeSetOf(IN_MODIFIER, KotlinSyntaxElementTypes.LBRACE)
         private val IN_KEYWORD_L_BRACE_RECOVERY_SET = IN_KEYWORD_L_BRACE_SET + KotlinParsing.PARAMETER_NAME_RECOVERY_SET
-        private val COLON_IN_KEYWORD_SET = syntaxElementTypeSetOf(KtTokens.COLON, IN_MODIFIER)
-        private val L_PAR_L_BRACE_R_PAR_SET = syntaxElementTypeSetOf(KtTokens.LPAR, KtTokens.LBRACE, KtTokens.RPAR)
+        private val COLON_IN_KEYWORD_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.COLON, IN_MODIFIER)
+        private val L_PAR_L_BRACE_R_PAR_SET = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LPAR, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RPAR)
         private val IN_KEYWORD_SET = syntaxElementTypeSetOf(IN_MODIFIER)
         private val TRY_CATCH_RECOVERY_TOKEN_SET =
-            syntaxElementTypeSetOf(KtTokens.LBRACE, KtTokens.RBRACE, KtTokens.FINALLY_KEYWORD, KtTokens.CATCH_KEYWORD)
+            syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.FINALLY_KEYWORD, KotlinSyntaxElementTypes.CATCH_KEYWORD)
 
         private val TYPE_ARGUMENT_LIST_STOPPERS = syntaxElementTypeSetOf(
-            KtTokens.INTEGER_LITERAL,
-            KtTokens.FLOAT_LITERAL,
-            KtTokens.CHARACTER_LITERAL,
-            KtTokens.INTERPOLATION_PREFIX,
-            KtTokens.OPEN_QUOTE,
+            KotlinSyntaxElementTypes.INTEGER_LITERAL,
+            KotlinSyntaxElementTypes.FLOAT_LITERAL,
+            KotlinSyntaxElementTypes.CHARACTER_LITERAL,
+            KotlinSyntaxElementTypes.INTERPOLATION_PREFIX,
+            KotlinSyntaxElementTypes.OPEN_QUOTE,
             PACKAGE_KEYWORD,
             AS_KEYWORD,
             TYPE_ALIAS_KEYWORD,
@@ -120,40 +120,40 @@ internal open class KotlinExpressionParsing(
             WHILE_KEYWORD,
             DO_KEYWORD,
             WHEN_KEYWORD,
-            KtTokens.RBRACKET,
-            KtTokens.RBRACE,
-            KtTokens.RPAR,
-            KtTokens.PLUSPLUS,
-            KtTokens.MINUSMINUS,
-            KtTokens.EXCLEXCL,  // MUL,
-            KtTokens.PLUS,
-            KtTokens.MINUS,
-            KtTokens.EXCL,
-            KtTokens.DIV,
-            KtTokens.PERC,
-            KtTokens.LTEQ,  // TODO GTEQ,   foo<bar, baz>=x
-            KtTokens.EQEQEQ,
-            KtTokens.EXCLEQEQEQ,
-            KtTokens.EQEQ,
-            KtTokens.EXCLEQ,
-            KtTokens.ANDAND,
-            KtTokens.OROR,
-            KtTokens.SAFE_ACCESS,
-            KtTokens.ERROR_SAFE_ACCESS,
-            KtTokens.ELVIS,
-            KtTokens.SEMICOLON,
-            KtTokens.RANGE,
-            KtTokens.RANGE_UNTIL,
-            KtTokens.EQ,
-            KtTokens.MULTEQ,
-            KtTokens.DIVEQ,
-            KtTokens.PERCEQ,
-            KtTokens.PLUSEQ,
-            KtTokens.MINUSEQ,
+            KotlinSyntaxElementTypes.RBRACKET,
+            KotlinSyntaxElementTypes.RBRACE,
+            KotlinSyntaxElementTypes.RPAR,
+            KotlinSyntaxElementTypes.PLUSPLUS,
+            KotlinSyntaxElementTypes.MINUSMINUS,
+            KotlinSyntaxElementTypes.EXCLEXCL,  // MUL,
+            KotlinSyntaxElementTypes.PLUS,
+            KotlinSyntaxElementTypes.MINUS,
+            KotlinSyntaxElementTypes.EXCL,
+            KotlinSyntaxElementTypes.DIV,
+            KotlinSyntaxElementTypes.PERC,
+            KotlinSyntaxElementTypes.LTEQ,  // TODO GTEQ,   foo<bar, baz>=x
+            KotlinSyntaxElementTypes.EQEQEQ,
+            KotlinSyntaxElementTypes.EXCLEQEQEQ,
+            KotlinSyntaxElementTypes.EQEQ,
+            KotlinSyntaxElementTypes.EXCLEQ,
+            KotlinSyntaxElementTypes.ANDAND,
+            KotlinSyntaxElementTypes.OROR,
+            KotlinSyntaxElementTypes.SAFE_ACCESS,
+            KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS,
+            KotlinSyntaxElementTypes.ELVIS,
+            KotlinSyntaxElementTypes.SEMICOLON,
+            KotlinSyntaxElementTypes.RANGE,
+            KotlinSyntaxElementTypes.RANGE_UNTIL,
+            KotlinSyntaxElementTypes.EQ,
+            KotlinSyntaxElementTypes.MULTEQ,
+            KotlinSyntaxElementTypes.DIVEQ,
+            KotlinSyntaxElementTypes.PERCEQ,
+            KotlinSyntaxElementTypes.PLUSEQ,
+            KotlinSyntaxElementTypes.MINUSEQ,
             NOT_IN,
             NOT_IS,
-            KtTokens.COLONCOLON,
-            KtTokens.COLON
+            KotlinSyntaxElementTypes.COLONCOLON,
+            KotlinSyntaxElementTypes.COLON
         )
 
         val STATEMENT_FIRST: SyntaxElementTypeSet = EXPRESSION_FIRST +
@@ -165,19 +165,19 @@ internal open class KotlinExpressionParsing(
                     CLASS_KEYWORD,
                     TYPE_ALIAS_KEYWORD
                 ) +
-                KtTokens.MODIFIERS
+                KotlinSyntaxElementTypes.MODIFIERS
 
         private val STATEMENT_NEW_LINE_QUICK_RECOVERY_SET: SyntaxElementTypeSet =
-            STATEMENT_FIRST.intersect(KtTokens.HARD_KEYWORDS_AND_MODIFIERS - IN_MODIFIER) + KtTokens.EOL_OR_SEMICOLON
+            STATEMENT_FIRST.intersect(KotlinSyntaxElementTypes.HARD_KEYWORDS_AND_MODIFIERS - IN_MODIFIER) + KotlinSyntaxElementTypes.EOL_OR_SEMICOLON
 
         private val ALLOW_NEWLINE_OPERATIONS = syntaxElementTypeSetOf(
-            KtTokens.DOT, KtTokens.SAFE_ACCESS, KtTokens.ERROR_SAFE_ACCESS,
-            KtTokens.COLON,
+            KotlinSyntaxElementTypes.DOT, KotlinSyntaxElementTypes.SAFE_ACCESS, KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS,
+            KotlinSyntaxElementTypes.COLON,
             AS_KEYWORD,
             AS_SAFE,
-            KtTokens.ELVIS,  // Can't allow `is` and `!is` because of when entry conditions: IS_KEYWORD, NOT_IS,
-            KtTokens.ANDAND,
-            KtTokens.OROR
+            KotlinSyntaxElementTypes.ELVIS,  // Can't allow `is` and `!is` because of when entry conditions: IS_KEYWORD, NOT_IS,
+            KotlinSyntaxElementTypes.ANDAND,
+            KotlinSyntaxElementTypes.OROR
         )
 
         private fun doneOrDrop(
@@ -195,14 +195,14 @@ internal open class KotlinExpressionParsing(
         // typeArguments? valueArguments : typeArguments : arrayAccess
         val POSTFIX_OPERATIONS =
             syntaxElementTypeSetOf(
-                KtTokens.PLUSPLUS,
-                KtTokens.MINUSMINUS,
-                KtTokens.EXCLEXCL,
-                KtTokens.DOT,
-                KtTokens.SAFE_ACCESS,
-                KtTokens.ERROR_SAFE_ACCESS
+                KotlinSyntaxElementTypes.PLUSPLUS,
+                KotlinSyntaxElementTypes.MINUSMINUS,
+                KotlinSyntaxElementTypes.EXCLEXCL,
+                KotlinSyntaxElementTypes.DOT,
+                KotlinSyntaxElementTypes.SAFE_ACCESS,
+                KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS
             )
-        val PREFIX_OPERATIONS = syntaxElementTypeSetOf(KtTokens.MINUS, KtTokens.PLUS, KtTokens.MINUSMINUS, KtTokens.PLUSPLUS, KtTokens.EXCL)
+        val PREFIX_OPERATIONS = syntaxElementTypeSetOf(KotlinSyntaxElementTypes.MINUS, KotlinSyntaxElementTypes.PLUS, KotlinSyntaxElementTypes.MINUSMINUS, KotlinSyntaxElementTypes.PLUSPLUS, KotlinSyntaxElementTypes.EXCL)
 
         val MIN_BINARY_OPERATION_PRECEDENCE: BinaryOperationPrecedence = BinaryOperationPrecedence.entries.first()
 
@@ -278,18 +278,18 @@ internal open class KotlinExpressionParsing(
                 break
             }
 
-            if (nextPrecedence == BinaryOperationPrecedence.INFIX && KtTokens.SOFT_KEYWORDS_AND_MODIFIERS.contains(operation)) {
+            if (nextPrecedence == BinaryOperationPrecedence.INFIX && KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS.contains(operation)) {
                 // Remap soft keywords and modifiers that are treated as infix functions since there is no mutating `atSetWithRemap` call
-                builder.remapCurrentToken(KtTokens.IDENTIFIER)
+                builder.remapCurrentToken(KotlinSyntaxElementTypes.IDENTIFIER)
             }
 
             parseOperationReference()
 
-            val resultType: SyntaxElementType = when (KtTokens.getElementTypeId(operation)) {
+            val resultType: SyntaxElementType = when (operation.syntaxId) {
                 KotlinSyntaxTokenIds.AS_KEYWORD, KotlinSyntaxTokenIds.AS_SAFE -> {
                     kotlinParsing.parseTypeRefWithoutIntersectionsOrUnions()
                     minPrecedence = BinaryOperationPrecedence.AS
-                    KtNodeTypes.BINARY_WITH_TYPE
+                    KotlinSyntaxElementTypes.BINARY_WITH_TYPE
                 }
                 KotlinSyntaxTokenIds.IS_KEYWORD, KotlinSyntaxTokenIds.NOT_IS -> {
                     kotlinParsing.parseTypeRefWithoutIntersectionsOrUnions()
@@ -297,12 +297,12 @@ internal open class KotlinExpressionParsing(
                     // To prevent parsing of more prioritized operations next to `is` (for instance, INFIX, RANGE, and others),
                     // use the `minPrecedence` in addition to `maxPrecedence`.
                     minPrecedence = BinaryOperationPrecedence.IN_OR_IS
-                    KtNodeTypes.IS_EXPRESSION
+                    KotlinSyntaxElementTypes.IS_EXPRESSION
                 }
                 else -> {
                     // Parse operations with higher priorities greedily.
                     minPrecedence = parseBinaryExpression(nextPrecedence.higherPriority)
-                    KtNodeTypes.BINARY_EXPRESSION
+                    KotlinSyntaxElementTypes.BINARY_EXPRESSION
                 }
             }
 
@@ -322,19 +322,19 @@ internal open class KotlinExpressionParsing(
         val expression = mark()
         parseLabelDefinition()
         parsePrefixExpression()
-        expression.done(KtNodeTypes.LABELED_EXPRESSION)
+        expression.done(KotlinSyntaxElementTypes.LABELED_EXPRESSION)
     }
 
     /*
      * operation? prefixExpression
      */
     private fun parsePrefixExpression() {
-        if (at(KtTokens.AT)) {
+        if (at(KotlinSyntaxElementTypes.AT)) {
             if (!parseLocalDeclaration(rollbackIfDefinitelyNotExpression = false, isScriptTopLevel = false)) {
                 val expression = mark()
                 kotlinParsing.parseAnnotations(KotlinParsing.AnnotationParsingMode.DEFAULT)
                 parsePrefixExpression()
-                expression.done(KtNodeTypes.ANNOTATED_EXPRESSION)
+                expression.done(KotlinSyntaxElementTypes.ANNOTATED_EXPRESSION)
             }
         } else {
             builder.disableJoiningComplexTokens()
@@ -349,7 +349,7 @@ internal open class KotlinExpressionParsing(
                 builder.restoreJoiningComplexTokensState()
 
                 parsePrefixExpression()
-                expression.done(KtNodeTypes.PREFIX_EXPRESSION)
+                expression.done(KotlinSyntaxElementTypes.PREFIX_EXPRESSION)
             } else {
                 builder.restoreJoiningComplexTokensState()
                 parsePostfixExpression()
@@ -363,20 +363,20 @@ internal open class KotlinExpressionParsing(
      *   ;
      */
     private fun parseDoubleColonSuffix(expression: SyntaxTreeBuilder.Marker): Boolean {
-        if (!at(KtTokens.COLONCOLON)) return false
+        if (!at(KotlinSyntaxElementTypes.COLONCOLON)) return false
 
         advance() // COLONCOLON
 
         if (at(CLASS_KEYWORD)) {
             advance() // CLASS_KEYWORD
 
-            expression.done(KtNodeTypes.CLASS_LITERAL_EXPRESSION)
+            expression.done(KotlinSyntaxElementTypes.CLASS_LITERAL_EXPRESSION)
             return true
         }
 
         parseSimpleNameExpression()
 
-        if (at(KtTokens.LT)) {
+        if (at(KotlinSyntaxElementTypes.LT)) {
             val typeArgumentList = mark()
             if (kotlinParsing.tryParseTypeArgumentList(TYPE_ARGUMENT_LIST_STOPPERS)) {
                 typeArgumentList.error("Type arguments are not allowed")
@@ -385,21 +385,21 @@ internal open class KotlinExpressionParsing(
             }
         }
 
-        if (at(KtTokens.LPAR) && !builder.newlineBeforeCurrentToken()) {
+        if (at(KotlinSyntaxElementTypes.LPAR) && !builder.newlineBeforeCurrentToken()) {
             val lpar = mark()
             parseCallSuffix()
             lpar.error("This syntax is reserved for future use; to call a reference, enclose it in parentheses: (foo::bar)(args)")
         }
 
-        expression.done(KtNodeTypes.CALLABLE_REFERENCE_EXPRESSION)
+        expression.done(KotlinSyntaxElementTypes.CALLABLE_REFERENCE_EXPRESSION)
         return true
     }
 
     private fun skipQuestionMarksBeforeDoubleColon() {
-        if (at(KtTokens.QUEST)) {
+        if (at(KotlinSyntaxElementTypes.QUEST)) {
             var k = 1
-            while (lookahead(k) === KtTokens.QUEST) k++
-            if (lookahead(k) === KtTokens.COLONCOLON) {
+            while (lookahead(k) === KotlinSyntaxElementTypes.QUEST) k++
+            if (lookahead(k) === KotlinSyntaxElementTypes.COLONCOLON) {
                 while (k > 0) {
                     advance() // QUEST
                     k--
@@ -424,21 +424,21 @@ internal open class KotlinExpressionParsing(
     private fun parsePostfixExpression() {
         var expression = mark()
 
-        var firstExpressionParsed = if (at(KtTokens.COLONCOLON)) parseDoubleColonSuffix(mark()) else parseAtomicExpression()
+        var firstExpressionParsed = if (at(KotlinSyntaxElementTypes.COLONCOLON)) parseDoubleColonSuffix(mark()) else parseAtomicExpression()
 
         while (true) {
             if (interruptedWithNewLine()) {
                 break
-            } else if (at(KtTokens.LBRACKET)) {
+            } else if (at(KotlinSyntaxElementTypes.LBRACKET)) {
                 parseArrayAccess()
-                expression.done(KtNodeTypes.ARRAY_ACCESS_EXPRESSION)
+                expression.done(KotlinSyntaxElementTypes.ARRAY_ACCESS_EXPRESSION)
             } else if (parseCallSuffix()) {
-                expression.done(KtNodeTypes.CALL_EXPRESSION)
-            } else if (at(KtTokens.DOT) || at(KtTokens.SAFE_ACCESS) || at(KtTokens.ERROR_SAFE_ACCESS)) {
+                expression.done(KotlinSyntaxElementTypes.CALL_EXPRESSION)
+            } else if (at(KotlinSyntaxElementTypes.DOT) || at(KotlinSyntaxElementTypes.SAFE_ACCESS) || at(KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS)) {
                 val expressionType = when {
-                    at(KtTokens.DOT) -> KtNodeTypes.DOT_QUALIFIED_EXPRESSION
-                    at(KtTokens.ERROR_SAFE_ACCESS) -> KtNodeTypes.ERROR_SAFE_ACCESS_EXPRESSION
-                    else -> KtNodeTypes.SAFE_ACCESS_EXPRESSION
+                    at(KotlinSyntaxElementTypes.DOT) -> KotlinSyntaxElementTypes.DOT_QUALIFIED_EXPRESSION
+                    at(KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS) -> KotlinSyntaxElementTypes.ERROR_SAFE_ACCESS_EXPRESSION
+                    else -> KotlinSyntaxElementTypes.SAFE_ACCESS_EXPRESSION
                 }
                 advance() // DOT or SAFE_ACCESS
 
@@ -454,7 +454,7 @@ internal open class KotlinExpressionParsing(
                 expression.done(expressionType)
             } else if (atSetWithRemap(POSTFIX_OPERATIONS)) {
                 parseOperationReference()
-                expression.done(KtNodeTypes.POSTFIX_EXPRESSION)
+                expression.done(KotlinSyntaxElementTypes.POSTFIX_EXPRESSION)
             } else {
                 skipQuestionMarksBeforeDoubleColon()
                 if (!parseDoubleColonSuffix(expression)) {
@@ -482,8 +482,8 @@ internal open class KotlinExpressionParsing(
                 KotlinSyntaxTokenIds.LT -> {
                     val typeArgumentList = mark()
                     if (kotlinParsing.tryParseTypeArgumentList(TYPE_ARGUMENT_LIST_STOPPERS)) {
-                        typeArgumentList.done(KtNodeTypes.TYPE_ARGUMENT_LIST)
-                        if (!builder.newlineBeforeCurrentToken() && at(KtTokens.LPAR)) parseValueArgumentList()
+                        typeArgumentList.done(KotlinSyntaxElementTypes.TYPE_ARGUMENT_LIST)
+                        if (!builder.newlineBeforeCurrentToken() && at(KotlinSyntaxElementTypes.LPAR)) parseValueArgumentList()
                         parseCallWithClosure()
                     } else {
                         typeArgumentList.rollbackTo()
@@ -506,7 +506,7 @@ internal open class KotlinExpressionParsing(
         val mark = mark()
         parseAtomicExpression()
         if (!builder.newlineBeforeCurrentToken() && parseCallSuffix()) {
-            mark.done(KtNodeTypes.CALL_EXPRESSION)
+            mark.done(KotlinSyntaxElementTypes.CALL_EXPRESSION)
         } else {
             mark.drop()
         }
@@ -515,7 +515,7 @@ internal open class KotlinExpressionParsing(
     private fun parseOperationReference() {
         val operationReference = mark()
         advance() // operation
-        operationReference.done(KtNodeTypes.OPERATION_REFERENCE)
+        operationReference.done(KotlinSyntaxElementTypes.OPERATION_REFERENCE)
     }
 
     /*
@@ -532,7 +532,7 @@ internal open class KotlinExpressionParsing(
                 break
             }
 
-            argument.done(KtNodeTypes.LAMBDA_ARGUMENT)
+            argument.done(KotlinSyntaxElementTypes.LAMBDA_ARGUMENT)
             success = true
         }
 
@@ -554,21 +554,21 @@ internal open class KotlinExpressionParsing(
             parseLabelDefinition()
         }
 
-        if (!at(KtTokens.LBRACE)) {
+        if (!at(KotlinSyntaxElementTypes.LBRACE)) {
             annotated.rollbackTo()
             return false
         }
 
         parseFunctionLiteral(preferBlock, collapse = true)
 
-        doneOrDrop(labeled, KtNodeTypes.LABELED_EXPRESSION, wasLabel)
-        doneOrDrop(annotated, KtNodeTypes.ANNOTATED_EXPRESSION, wereAnnotations)
+        doneOrDrop(labeled, KotlinSyntaxElementTypes.LABELED_EXPRESSION, wasLabel)
+        doneOrDrop(annotated, KotlinSyntaxElementTypes.ANNOTATED_EXPRESSION, wereAnnotations)
 
         return true
     }
 
     val isAtLabelDefinitionOrMissingIdentifier: Boolean
-        get() = (atWithRemap(KtTokens.IDENTIFIER) && builder.rawLookup(1) === KtTokens.AT) || at(KtTokens.AT)
+        get() = (atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) && builder.rawLookup(1) === KotlinSyntaxElementTypes.AT) || at(KotlinSyntaxElementTypes.AT)
 
     /*
     * atomicExpression
@@ -598,8 +598,8 @@ internal open class KotlinExpressionParsing(
             KotlinSyntaxTokenIds.OBJECT_KEYWORD -> parseObjectLiteral()
             KotlinSyntaxTokenIds.THROW_KEYWORD -> parseThrow()
             KotlinSyntaxTokenIds.RETURN_KEYWORD -> parseReturn()
-            KotlinSyntaxTokenIds.CONTINUE_KEYWORD -> parseJump(KtNodeTypes.CONTINUE)
-            KotlinSyntaxTokenIds.BREAK_KEYWORD -> parseJump(KtNodeTypes.BREAK)
+            KotlinSyntaxTokenIds.CONTINUE_KEYWORD -> parseJump(KotlinSyntaxElementTypes.CONTINUE)
+            KotlinSyntaxTokenIds.BREAK_KEYWORD -> parseJump(KotlinSyntaxElementTypes.BREAK)
             KotlinSyntaxTokenIds.IF_KEYWORD -> parseIf()
             KotlinSyntaxTokenIds.WHEN_KEYWORD -> parseWhen()
             KotlinSyntaxTokenIds.TRY_KEYWORD -> parseTry()
@@ -608,11 +608,11 @@ internal open class KotlinExpressionParsing(
             KotlinSyntaxTokenIds.DO_KEYWORD -> parseDoWhile()
             KotlinSyntaxTokenIds.IDENTIFIER -> {
                 // Try to parse an anonymous function with context parameters
-                if (atWithRemap(KtTokens.CONTEXT_KEYWORD) && lookahead(1) === KtTokens.LPAR) {
+                if (atWithRemap(KotlinSyntaxElementTypes.CONTEXT_KEYWORD) && lookahead(1) === KotlinSyntaxElementTypes.LPAR) {
                     if (parseLocalDeclaration(rollbackIfDefinitelyNotExpression = true, isScriptTopLevel = false)) {
                         return true
                     } else {
-                        atWithRemap(KtTokens.IDENTIFIER)
+                        atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)
                     }
                 }
 
@@ -624,11 +624,11 @@ internal open class KotlinExpressionParsing(
                 -> parseStringTemplate()
             KotlinSyntaxTokenIds.TRUE_KEYWORD,
             KotlinSyntaxTokenIds.FALSE_KEYWORD,
-                -> parseOneTokenExpression(KtNodeTypes.BOOLEAN_CONSTANT)
-            KotlinSyntaxTokenIds.INTEGER_LITERAL -> parseOneTokenExpression(KtNodeTypes.INTEGER_CONSTANT)
-            KotlinSyntaxTokenIds.CHARACTER_LITERAL -> parseOneTokenExpression(KtNodeTypes.CHARACTER_CONSTANT)
-            KotlinSyntaxTokenIds.FLOAT_LITERAL -> parseOneTokenExpression(KtNodeTypes.FLOAT_CONSTANT)
-            KotlinSyntaxTokenIds.NULL_KEYWORD -> parseOneTokenExpression(KtNodeTypes.NULL)
+                -> parseOneTokenExpression(KotlinSyntaxElementTypes.BOOLEAN_CONSTANT)
+            KotlinSyntaxTokenIds.INTEGER_LITERAL -> parseOneTokenExpression(KotlinSyntaxElementTypes.INTEGER_CONSTANT)
+            KotlinSyntaxTokenIds.CHARACTER_LITERAL -> parseOneTokenExpression(KotlinSyntaxElementTypes.CHARACTER_CONSTANT)
+            KotlinSyntaxTokenIds.FLOAT_LITERAL -> parseOneTokenExpression(KotlinSyntaxElementTypes.FLOAT_CONSTANT)
+            KotlinSyntaxTokenIds.NULL_KEYWORD -> parseOneTokenExpression(KotlinSyntaxElementTypes.NULL)
             KotlinSyntaxTokenIds.CLASS_KEYWORD,
             KotlinSyntaxTokenIds.INTERFACE_KEYWORD,
             KotlinSyntaxTokenIds.FUN_MODIFIER,
@@ -649,7 +649,7 @@ internal open class KotlinExpressionParsing(
 
         if (!ok) {
             // TODO: better recovery if FIRST(element) did not match
-            errorWithRecovery("Expecting an element", EXPRESSION_FOLLOW + syntaxElementTypeSetOf(KtTokens.LONG_TEMPLATE_ENTRY_END))
+            errorWithRecovery("Expecting an element", EXPRESSION_FOLLOW + syntaxElementTypeSetOf(KotlinSyntaxElementTypes.LONG_TEMPLATE_ENTRY_END))
         }
 
         return ok
@@ -661,32 +661,32 @@ internal open class KotlinExpressionParsing(
      *   ;
      */
     private fun parseStringTemplate() {
-        require(at(KtTokens.INTERPOLATION_PREFIX) || at(KtTokens.OPEN_QUOTE))
+        require(at(KotlinSyntaxElementTypes.INTERPOLATION_PREFIX) || at(KotlinSyntaxElementTypes.OPEN_QUOTE))
 
         val template = mark()
 
-        if (at(KtTokens.INTERPOLATION_PREFIX)) {
+        if (at(KotlinSyntaxElementTypes.INTERPOLATION_PREFIX)) {
             val mark = mark()
             advance() // INTERPOLATION_PREFIX
-            mark.done(KtNodeTypes.STRING_INTERPOLATION_PREFIX);
+            mark.done(KotlinSyntaxElementTypes.STRING_INTERPOLATION_PREFIX);
         }
 
-        require(at(KtTokens.OPEN_QUOTE))
+        require(at(KotlinSyntaxElementTypes.OPEN_QUOTE))
         advance() // OPEN_QUOTE
 
         while (!eof()) {
-            if (at(KtTokens.CLOSING_QUOTE) || at(KtTokens.DANGLING_NEWLINE)) {
+            if (at(KotlinSyntaxElementTypes.CLOSING_QUOTE) || at(KotlinSyntaxElementTypes.DANGLING_NEWLINE)) {
                 break
             }
             parseStringTemplateElement()
         }
 
-        if (at(KtTokens.DANGLING_NEWLINE)) {
+        if (at(KotlinSyntaxElementTypes.DANGLING_NEWLINE)) {
             errorAndAdvance("Expecting '\"'")
         } else {
-            expect(KtTokens.CLOSING_QUOTE, "Expecting '\"'")
+            expect(KotlinSyntaxElementTypes.CLOSING_QUOTE, "Expecting '\"'")
         }
-        template.done(KtNodeTypes.STRING_TEMPLATE)
+        template.done(KotlinSyntaxElementTypes.STRING_TEMPLATE)
     }
 
     /*
@@ -706,12 +706,12 @@ internal open class KotlinExpressionParsing(
             KotlinSyntaxTokenIds.REGULAR_STRING_PART -> {
                 val mark = mark()
                 advance() // REGULAR_STRING_PART
-                mark.done(KtNodeTypes.LITERAL_STRING_TEMPLATE_ENTRY)
+                mark.done(KotlinSyntaxElementTypes.LITERAL_STRING_TEMPLATE_ENTRY)
             }
             KotlinSyntaxTokenIds.ESCAPE_SEQUENCE -> {
                 val mark = mark()
                 advance() // ESCAPE_SEQUENCE
-                mark.done(KtNodeTypes.ESCAPE_STRING_TEMPLATE_ENTRY)
+                mark.done(KotlinSyntaxElementTypes.ESCAPE_STRING_TEMPLATE_ENTRY)
             }
             KotlinSyntaxTokenIds.SHORT_TEMPLATE_ENTRY_START -> {
                 val entry = mark()
@@ -721,21 +721,21 @@ internal open class KotlinExpressionParsing(
                     val thisExpression = mark()
                     val reference = mark()
                     advance() // THIS_KEYWORD
-                    reference.done(KtNodeTypes.REFERENCE_EXPRESSION)
-                    thisExpression.done(KtNodeTypes.THIS_EXPRESSION)
+                    reference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
+                    thisExpression.done(KotlinSyntaxElementTypes.THIS_EXPRESSION)
                 } else {
-                    val keyword = KtTokens.getHardKeywordOrModifier(builder.tokenText)
+                    val keyword = KotlinSyntaxElementTypes.getHardKeywordOrModifier(builder.tokenText)
                     if (keyword != null) {
                         builder.remapCurrentToken(keyword)
                         errorAndAdvance("Keyword cannot be used as a reference")
                     } else {
                         val reference = mark()
                         expectIdentifierWithRemap("Expecting a name")
-                        reference.done(KtNodeTypes.REFERENCE_EXPRESSION)
+                        reference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
                     }
                 }
 
-                entry.done(KtNodeTypes.SHORT_STRING_TEMPLATE_ENTRY)
+                entry.done(KotlinSyntaxElementTypes.SHORT_STRING_TEMPLATE_ENTRY)
             }
             KotlinSyntaxTokenIds.LONG_TEMPLATE_ENTRY_START -> {
                 val longTemplateEntry = mark()
@@ -747,7 +747,7 @@ internal open class KotlinExpressionParsing(
 
                     parseExpression()
 
-                    if (at(KtTokens.LONG_TEMPLATE_ENTRY_END)) {
+                    if (at(KotlinSyntaxElementTypes.LONG_TEMPLATE_ENTRY_END)) {
                         advance()
                         break
                     } else {
@@ -759,7 +759,7 @@ internal open class KotlinExpressionParsing(
                     }
                 }
 
-                longTemplateEntry.done(KtNodeTypes.LONG_STRING_TEMPLATE_ENTRY)
+                longTemplateEntry.done(KotlinSyntaxElementTypes.LONG_STRING_TEMPLATE_ENTRY)
             }
             else -> {
                 errorAndAdvance("Unexpected token in a string template")
@@ -783,7 +783,7 @@ internal open class KotlinExpressionParsing(
 
         // Parse condition
         builder.disableNewlines()
-        if (at(KtTokens.LPAR)) {
+        if (at(KotlinSyntaxElementTypes.LPAR)) {
             builder.advanceLexer() // Skip LPAR
 
             val atWhenStart = mark()
@@ -798,22 +798,22 @@ internal open class KotlinExpressionParsing(
                 parseExpression()
             }
 
-            expect(KtTokens.RPAR, "Expecting ')'")
+            expect(KotlinSyntaxElementTypes.RPAR, "Expecting ')'")
         }
         builder.restoreNewlinesState()
 
         // Parse when block
         builder.enableNewlines()
-        if (expect(KtTokens.LBRACE, "Expecting '{'")) {
-            while (!eof() && !at(KtTokens.RBRACE)) {
+        if (expect(KotlinSyntaxElementTypes.LBRACE, "Expecting '{'")) {
+            while (!eof() && !at(KotlinSyntaxElementTypes.RBRACE)) {
                 parseWhenEntry()
             }
 
-            expect(KtTokens.RBRACE, "Expecting '}'")
+            expect(KotlinSyntaxElementTypes.RBRACE, "Expecting '}'")
         }
         builder.restoreNewlinesState()
 
-        whenMark.done(KtNodeTypes.WHEN)
+        whenMark.done(KotlinSyntaxElementTypes.WHEN)
     }
 
     /*
@@ -831,14 +831,14 @@ internal open class KotlinExpressionParsing(
 
             parseWhenEntryGuardOrSuggest()
 
-            if (!at(KtTokens.ARROW)) {
+            if (!at(KotlinSyntaxElementTypes.ARROW)) {
                 errorUntil(
                     "Expecting '->'",
-                    syntaxElementTypeSetOf(KtTokens.ARROW, KtTokens.LBRACE, KtTokens.RBRACE, KtTokens.EOL_OR_SEMICOLON)
+                    syntaxElementTypeSetOf(KotlinSyntaxElementTypes.ARROW, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.EOL_OR_SEMICOLON)
                 )
             }
 
-            if (at(KtTokens.ARROW)) {
+            if (at(KotlinSyntaxElementTypes.ARROW)) {
                 advance() // ARROW
 
                 if (atSetWithRemap(WHEN_CONDITION_RECOVERY_SET)) {
@@ -846,7 +846,7 @@ internal open class KotlinExpressionParsing(
                 } else {
                     parseControlStructureBody()
                 }
-            } else if (at(KtTokens.LBRACE)) { // no arrow, probably it's simply missing
+            } else if (at(KotlinSyntaxElementTypes.LBRACE)) { // no arrow, probably it's simply missing
                 parseControlStructureBody()
             } else if (!atSetWithRemap(WHEN_CONDITION_RECOVERY_SET)) {
                 errorAndAdvance("Expecting '->'")
@@ -855,7 +855,7 @@ internal open class KotlinExpressionParsing(
             parseWhenEntryNotElse()
         }
 
-        entry.done(KtNodeTypes.WHEN_ENTRY)
+        entry.done(KotlinSyntaxElementTypes.WHEN_ENTRY)
         consumeIfSemicolon()
     }
 
@@ -864,18 +864,18 @@ internal open class KotlinExpressionParsing(
      */
     private fun parseWhenEntryNotElse() {
         while (true) {
-            while (at(KtTokens.COMMA)) errorAndAdvance("Expecting a when-condition")
+            while (at(KotlinSyntaxElementTypes.COMMA)) errorAndAdvance("Expecting a when-condition")
             parseWhenCondition()
-            if (!at(KtTokens.COMMA)) break
+            if (!at(KotlinSyntaxElementTypes.COMMA)) break
             advance() // COMMA
-            if (at(KtTokens.ARROW)) {
+            if (at(KotlinSyntaxElementTypes.ARROW)) {
                 break
             }
         }
 
         parseWhenEntryGuardOrSuggest()
 
-        expect(KtTokens.ARROW, "Expecting '->'", WHEN_CONDITION_RECOVERY_SET)
+        expect(KotlinSyntaxElementTypes.ARROW, "Expecting '->'", WHEN_CONDITION_RECOVERY_SET)
         if (atSetWithRemap(WHEN_CONDITION_RECOVERY_SET)) {
             error("Expecting an element")
         } else {
@@ -900,14 +900,14 @@ internal open class KotlinExpressionParsing(
                 -> {
                 val mark = mark()
                 advance() // IN_KEYWORD or NOT_IN
-                mark.done(KtNodeTypes.OPERATION_REFERENCE)
+                mark.done(KotlinSyntaxElementTypes.OPERATION_REFERENCE)
 
                 if (atSetWithRemap(WHEN_CONDITION_RECOVERY_SET_WITH_ARROW)) {
                     error("Expecting an element")
                 } else {
                     parseExpression()
                 }
-                condition.done(KtNodeTypes.WHEN_CONDITION_IN_RANGE)
+                condition.done(KotlinSyntaxElementTypes.WHEN_CONDITION_IN_RANGE)
             }
             KotlinSyntaxTokenIds.IS_KEYWORD,
             KotlinSyntaxTokenIds.NOT_IS,
@@ -919,7 +919,7 @@ internal open class KotlinExpressionParsing(
                 } else {
                     kotlinParsing.parseTypeRef()
                 }
-                condition.done(KtNodeTypes.WHEN_CONDITION_IS_PATTERN)
+                condition.done(KotlinSyntaxElementTypes.WHEN_CONDITION_IS_PATTERN)
             }
             KotlinSyntaxTokenIds.RBRACE,
             KotlinSyntaxTokenIds.ELSE_KEYWORD,
@@ -927,11 +927,11 @@ internal open class KotlinExpressionParsing(
             KotlinSyntaxTokenIds.DOT,
                 -> {
                 error("Expecting an expression, is-condition or in-condition")
-                condition.done(KtNodeTypes.WHEN_CONDITION_EXPRESSION)
+                condition.done(KotlinSyntaxElementTypes.WHEN_CONDITION_EXPRESSION)
             }
             else -> {
                 parseExpression()
-                condition.done(KtNodeTypes.WHEN_CONDITION_EXPRESSION)
+                condition.done(KotlinSyntaxElementTypes.WHEN_CONDITION_EXPRESSION)
             }
         }
         builder.restoreNewlinesState()
@@ -943,7 +943,7 @@ internal open class KotlinExpressionParsing(
                 errorUntil(
                     "Unexpected '&&', use 'if' to introduce additional conditions; see https://kotl.in/guards-in-when",
                     syntaxElementTypeSetOf(
-                        KtTokens.LBRACE, KtTokens.RBRACE, KtTokens.ARROW
+                        KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE, KotlinSyntaxElementTypes.ARROW
                     )
                 )
             }
@@ -964,7 +964,7 @@ internal open class KotlinExpressionParsing(
         val guard = mark()
         advance() // IF_KEYWORD
         parseExpression()
-        guard.done(KtNodeTypes.WHEN_ENTRY_GUARD)
+        guard.done(KotlinSyntaxElementTypes.WHEN_ENTRY_GUARD)
     }
 
     /*
@@ -973,7 +973,7 @@ internal open class KotlinExpressionParsing(
      *   ;
      */
     private fun parseArrayAccess() {
-        parseAsCollectionLiteralExpression(KtNodeTypes.INDICES, false, "Expecting an index element")
+        parseAsCollectionLiteralExpression(KotlinSyntaxElementTypes.INDICES, false, "Expecting an index element")
     }
 
     /*
@@ -982,24 +982,24 @@ internal open class KotlinExpressionParsing(
      *   ;
      */
     private fun parseCollectionLiteralExpression() {
-        parseAsCollectionLiteralExpression(KtNodeTypes.COLLECTION_LITERAL_EXPRESSION, true, "Expecting an element")
+        parseAsCollectionLiteralExpression(KotlinSyntaxElementTypes.COLLECTION_LITERAL_EXPRESSION, true, "Expecting an element")
     }
 
     private fun parseAsCollectionLiteralExpression(nodeType: SyntaxElementType, canBeEmpty: Boolean, missingElementErrorMessage: String) {
-        require(at(KtTokens.LBRACKET))
+        require(at(KotlinSyntaxElementTypes.LBRACKET))
 
         val innerExpressions = mark()
 
         builder.disableNewlines()
         advance() // LBRACKET
 
-        if (!canBeEmpty && at(KtTokens.RBRACKET)) {
+        if (!canBeEmpty && at(KotlinSyntaxElementTypes.RBRACKET)) {
             error(missingElementErrorMessage)
         } else {
             parseInnerExpressions(missingElementErrorMessage)
         }
 
-        expect(KtTokens.RBRACKET, "Expecting ']'")
+        expect(KotlinSyntaxElementTypes.RBRACKET, "Expecting ']'")
         builder.restoreNewlinesState()
 
         innerExpressions.done(nodeType)
@@ -1007,12 +1007,12 @@ internal open class KotlinExpressionParsing(
 
     private fun parseInnerExpressions(missingElementErrorMessage: String) {
         while (true) {
-            if (at(KtTokens.RBRACKET)) {
+            if (at(KotlinSyntaxElementTypes.RBRACKET)) {
                 break
             }
             parseExpression(missingElementErrorMessage)
 
-            if (!at(KtTokens.COMMA)) {
+            if (!at(KotlinSyntaxElementTypes.COMMA)) {
                 break
             }
             advance() // COMMA
@@ -1020,7 +1020,7 @@ internal open class KotlinExpressionParsing(
     }
 
     fun parseContractDescriptionBlock() {
-        require(atWithRemap(KtTokens.CONTRACT_MODIFIER))
+        require(atWithRemap(KotlinSyntaxElementTypes.CONTRACT_MODIFIER))
 
         advance() // CONTRACT_KEYWORD
 
@@ -1030,28 +1030,28 @@ internal open class KotlinExpressionParsing(
     private fun parseContractEffectList() {
         val block = mark()
 
-        expect(KtTokens.LBRACKET, "Expecting '['")
+        expect(KotlinSyntaxElementTypes.LBRACKET, "Expecting '['")
         builder.enableNewlines()
 
         parseContractEffects()
 
-        expect(KtTokens.RBRACKET, "Expecting ']'")
+        expect(KotlinSyntaxElementTypes.RBRACKET, "Expecting ']'")
         builder.restoreNewlinesState()
 
-        block.done(KtNodeTypes.CONTRACT_EFFECT_LIST)
+        block.done(KotlinSyntaxElementTypes.CONTRACT_EFFECT_LIST)
     }
 
     private fun parseContractEffects() {
         while (true) {
-            if (at(KtTokens.COMMA)) errorAndAdvance("Expecting a contract effect")
-            if (at(KtTokens.RBRACKET)) {
+            if (at(KotlinSyntaxElementTypes.COMMA)) errorAndAdvance("Expecting a contract effect")
+            if (at(KotlinSyntaxElementTypes.RBRACKET)) {
                 break
             }
             val effect = mark()
             parseExpression()
-            effect.done(KtNodeTypes.CONTRACT_EFFECT)
+            effect.done(KotlinSyntaxElementTypes.CONTRACT_EFFECT)
 
-            if (!at(KtTokens.COMMA)) break
+            if (!at(KotlinSyntaxElementTypes.COMMA)) break
             advance() // COMMA
         }
     }
@@ -1062,7 +1062,7 @@ internal open class KotlinExpressionParsing(
     fun parseSimpleNameExpression() {
         val simpleName = mark()
         expectIdentifierWithRemap("Expecting an identifier")
-        simpleName.done(KtNodeTypes.REFERENCE_EXPRESSION)
+        simpleName.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
     }
 
     /*
@@ -1079,7 +1079,7 @@ internal open class KotlinExpressionParsing(
             // we do not attach preceding comments (non-doc) to local variables because they are likely commenting a few statements below
             closeDeclarationWithCommentBinders(
                 decl, declType,
-                declType !== KtNodeTypes.PROPERTY && declType !== KtNodeTypes.DESTRUCTURING_DECLARATION
+                declType !== KotlinSyntaxElementTypes.PROPERTY && declType !== KotlinSyntaxElementTypes.DESTRUCTURING_DECLARATION
             )
             return true
         } else {
@@ -1104,7 +1104,7 @@ internal open class KotlinExpressionParsing(
      * Please update [org.jetbrains.kotlin.kmp.parser.KotlinBlockLazyParser.isReparseableBlock] if any changes occurs!
      */
     fun parseFunctionLiteral(preferBlock: Boolean, collapse: Boolean) {
-        require(at(KtTokens.LBRACE))
+        require(at(KotlinSyntaxElementTypes.LBRACE))
 
         val literalExpression = mark()
 
@@ -1118,7 +1118,7 @@ internal open class KotlinExpressionParsing(
         when (tokenId) {
             KotlinSyntaxTokenIds.ARROW -> {
                 //   { -> ...}
-                mark().done(KtNodeTypes.VALUE_PARAMETER_LIST)
+                mark().done(KotlinSyntaxElementTypes.VALUE_PARAMETER_LIST)
                 advance() // ARROW
                 paramsFound = true
             }
@@ -1129,7 +1129,7 @@ internal open class KotlinExpressionParsing(
                 //   {(a, b) -> ... }
                 val rollbackMarker = mark()
                 val nextToken = lookahead(1)
-                val preferParamsToExpressions = (nextToken === KtTokens.COMMA || nextToken === KtTokens.COLON)
+                val preferParamsToExpressions = (nextToken === KotlinSyntaxElementTypes.COMMA || nextToken === KotlinSyntaxElementTypes.COLON)
                 parseFunctionLiteralParameterList()
 
                 paramsFound = rollbackOrDropArrow(rollbackMarker, preferParamsToExpressions)
@@ -1139,8 +1139,8 @@ internal open class KotlinExpressionParsing(
         if (!paramsFound && preferBlock) {
             literal.drop()
             parseStatements()
-            expect(KtTokens.RBRACE, "Expecting '}'")
-            literalExpression.done(KtNodeTypes.BLOCK)
+            expect(KotlinSyntaxElementTypes.RBRACE, "Expecting '}'")
+            literalExpression.done(KotlinSyntaxElementTypes.BLOCK)
             builder.restoreNewlinesState()
 
             return
@@ -1148,31 +1148,31 @@ internal open class KotlinExpressionParsing(
 
         if (collapse && isLazy) {
             kotlinParsing.advanceBalancedBlock()
-            literal.done(KtNodeTypes.FUNCTION_LITERAL)
-            literalExpression.collapse(KtNodeTypes.LAMBDA_EXPRESSION)
+            literal.done(KotlinSyntaxElementTypes.FUNCTION_LITERAL)
+            literalExpression.collapse(KotlinSyntaxElementTypes.LAMBDA_EXPRESSION)
         } else {
             val body = mark()
             parseStatements()
 
-            body.done(KtNodeTypes.BLOCK)
+            body.done(KotlinSyntaxElementTypes.BLOCK)
             body.setCustomEdgeTokenBinders(PRECEDING_ALL_COMMENTS_BINDER, TRAILING_ALL_COMMENTS_BINDER)
 
-            expect(KtTokens.RBRACE, "Expecting '}'")
-            literal.done(KtNodeTypes.FUNCTION_LITERAL)
-            literalExpression.done(KtNodeTypes.LAMBDA_EXPRESSION)
+            expect(KotlinSyntaxElementTypes.RBRACE, "Expecting '}'")
+            literal.done(KotlinSyntaxElementTypes.FUNCTION_LITERAL)
+            literalExpression.done(KotlinSyntaxElementTypes.LAMBDA_EXPRESSION)
         }
 
         builder.restoreNewlinesState()
     }
 
     private fun rollbackOrDropArrow(rollbackMarker: SyntaxTreeBuilder.Marker, preferParamsToExpressions: Boolean): Boolean {
-        if (at(KtTokens.ARROW)) {
+        if (at(KotlinSyntaxElementTypes.ARROW)) {
             advance() // dropAt
             rollbackMarker.drop()
             return true
-        } else if (preferParamsToExpressions && at(KtTokens.RBRACE)) {
+        } else if (preferParamsToExpressions && at(KotlinSyntaxElementTypes.RBRACE)) {
             rollbackMarker.drop()
-            expect(KtTokens.ARROW, "An -> is expected")
+            expect(KotlinSyntaxElementTypes.ARROW, "An -> is expected")
             return true
         }
 
@@ -1191,7 +1191,7 @@ internal open class KotlinExpressionParsing(
         val parameterList = mark()
 
         while (!eof()) {
-            if (at(KtTokens.ARROW)) {
+            if (at(KotlinSyntaxElementTypes.ARROW)) {
                 break
             }
             val parameter = mark()
@@ -1208,18 +1208,18 @@ internal open class KotlinExpressionParsing(
                         // No var in lambda parameter destructuring
                         if(lookahead(1) == VAL_KEYWORD) MultiDeclarationMode.FullValOnly else MultiDeclarationMode.Short,
                     )
-                    destructuringDeclaration.done(KtNodeTypes.DESTRUCTURING_DECLARATION)
+                    destructuringDeclaration.done(KotlinSyntaxElementTypes.DESTRUCTURING_DECLARATION)
                 }
                 else -> {
                     expectIdentifierWithRemap("Expecting parameter name", ARROW_SET)
                 }
             }
 
-            if (at(KtTokens.COLON)) {
+            if (at(KotlinSyntaxElementTypes.COLON)) {
                 advance() // COLON
                 kotlinParsing.parseTypeRef(ARROW_COMMA_SET)
             }
-            parameter.done(KtNodeTypes.VALUE_PARAMETER)
+            parameter.done(KotlinSyntaxElementTypes.VALUE_PARAMETER)
 
             when (tokenId) {
                 KotlinSyntaxTokenIds.ARROW -> {
@@ -1235,7 +1235,7 @@ internal open class KotlinExpressionParsing(
             }
         }
 
-        parameterList.done(KtNodeTypes.VALUE_PARAMETER_LIST)
+        parameterList.done(KotlinSyntaxElementTypes.VALUE_PARAMETER_LIST)
     }
 
     /*
@@ -1243,11 +1243,11 @@ internal open class KotlinExpressionParsing(
      *   : SEMI* statement{SEMI+} SEMI*
      */
     fun parseStatements(isScriptTopLevel: Boolean = false) {
-        while (at(KtTokens.SEMICOLON)) {
+        while (at(KotlinSyntaxElementTypes.SEMICOLON)) {
             advance()
         }
 
-        while (!eof() && !at(KtTokens.RBRACE)) {
+        while (!eof() && !at(KotlinSyntaxElementTypes.RBRACE)) {
             if (!atSetWithRemap(STATEMENT_FIRST)) {
                 errorAndAdvance("Expecting an element")
             }
@@ -1258,7 +1258,7 @@ internal open class KotlinExpressionParsing(
 
             when (tokenId) {
                 KotlinSyntaxTokenIds.SEMICOLON -> {
-                    while (at(KtTokens.SEMICOLON)) {
+                    while (at(KotlinSyntaxElementTypes.SEMICOLON)) {
                         advance()
                     }
                 }
@@ -1274,7 +1274,7 @@ internal open class KotlinExpressionParsing(
                         } else {
                             errorUntil(
                                 severalStatementsError,
-                                syntaxElementTypeSetOf(KtTokens.EOL_OR_SEMICOLON, KtTokens.LBRACE, KtTokens.RBRACE)
+                                syntaxElementTypeSetOf(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON, KotlinSyntaxElementTypes.LBRACE, KotlinSyntaxElementTypes.RBRACE)
                             )
                         }
                     }
@@ -1296,7 +1296,7 @@ internal open class KotlinExpressionParsing(
             } else if (isScriptTopLevel) {
                 val scriptInitializer = mark()
                 parseBlockLevelExpression()
-                scriptInitializer.done(KtNodeTypes.SCRIPT_INITIALIZER)
+                scriptInitializer.done(KotlinSyntaxElementTypes.SCRIPT_INITIALIZER)
             } else {
                 parseBlockLevelExpression()
             }
@@ -1309,7 +1309,7 @@ internal open class KotlinExpressionParsing(
      *  ;
      */
     fun parseBlockLevelExpression() {
-        if (at(KtTokens.AT)) {
+        if (at(KotlinSyntaxElementTypes.AT)) {
             val expression = mark()
             kotlinParsing.parseAnnotations(KotlinParsing.AnnotationParsingMode.DEFAULT)
 
@@ -1320,7 +1320,7 @@ internal open class KotlinExpressionParsing(
             }
 
             parseBlockLevelExpression()
-            expression.done(KtNodeTypes.ANNOTATED_EXPRESSION)
+            expression.done(KotlinSyntaxElementTypes.ANNOTATED_EXPRESSION)
             return
         }
 
@@ -1358,7 +1358,7 @@ internal open class KotlinExpressionParsing(
             //   }
             // }
             val lookahead = lookahead(1)
-            if (lookahead === KtTokens.COLON || lookahead === KtTokens.LBRACE) {
+            if (lookahead === KotlinSyntaxElementTypes.COLON || lookahead === KotlinSyntaxElementTypes.LBRACE) {
                 return null
             }
         }
@@ -1389,7 +1389,7 @@ internal open class KotlinExpressionParsing(
             parseCondition()
         }
 
-        loop.done(KtNodeTypes.DO_WHILE)
+        loop.done(KotlinSyntaxElementTypes.DO_WHILE)
     }
 
     /*
@@ -1408,7 +1408,7 @@ internal open class KotlinExpressionParsing(
 
         parseLoopBody()
 
-        loop.done(KtNodeTypes.WHILE)
+        loop.done(KotlinSyntaxElementTypes.WHILE)
     }
 
     /*
@@ -1425,10 +1425,10 @@ internal open class KotlinExpressionParsing(
 
         advance() // FOR_KEYWORD
 
-        if (expect(KtTokens.LPAR, "Expecting '(' to open a loop range", EXPRESSION_FIRST)) {
+        if (expect(KotlinSyntaxElementTypes.LPAR, "Expecting '(' to open a loop range", EXPRESSION_FIRST)) {
             builder.disableNewlines()
 
-            if (!at(KtTokens.RPAR)) {
+            if (!at(KotlinSyntaxElementTypes.RPAR)) {
                 val parameter = mark()
 
                 if (!at(IN_MODIFIER)) {
@@ -1439,7 +1439,7 @@ internal open class KotlinExpressionParsing(
                     advance()
                 }
 
-                if (at(KtTokens.LPAR) || at(KtTokens.LBRACKET)) {
+                if (at(KotlinSyntaxElementTypes.LPAR) || at(KotlinSyntaxElementTypes.LBRACKET)) {
                     val destructuringDeclaration = mark()
                     kotlinParsing.parseMultiDeclarationEntry(
                         IN_KEYWORD_L_BRACE_SET,
@@ -1447,27 +1447,27 @@ internal open class KotlinExpressionParsing(
                         // No var in destructured loop parameter
                         if (lookahead(1) == VAL_KEYWORD) MultiDeclarationMode.FullValOnly else MultiDeclarationMode.Short,
                     )
-                    destructuringDeclaration.done(KtNodeTypes.DESTRUCTURING_DECLARATION)
+                    destructuringDeclaration.done(KotlinSyntaxElementTypes.DESTRUCTURING_DECLARATION)
                 } else {
                     expectIdentifierWithRemap("Expecting a variable name", COLON_IN_KEYWORD_SET)
 
-                    if (at(KtTokens.COLON)) {
+                    if (at(KotlinSyntaxElementTypes.COLON)) {
                         advance() // COLON
                         kotlinParsing.parseTypeRef(IN_KEYWORD_SET)
                     }
                 }
-                parameter.done(KtNodeTypes.VALUE_PARAMETER)
+                parameter.done(KotlinSyntaxElementTypes.VALUE_PARAMETER)
 
                 if (expect(IN_MODIFIER, "Expecting 'in'", L_PAR_L_BRACE_R_PAR_SET)) {
                     val range = mark()
                     parseExpression()
-                    range.done(KtNodeTypes.LOOP_RANGE)
+                    range.done(KotlinSyntaxElementTypes.LOOP_RANGE)
                 }
             } else {
                 error("Expecting a variable name")
             }
 
-            if (at(KtTokens.RPAR)) {
+            if (at(KotlinSyntaxElementTypes.RPAR)) {
                 advance() // expectation
             } else {
                 error("Expecting ')'")
@@ -1478,7 +1478,7 @@ internal open class KotlinExpressionParsing(
 
         parseLoopBody()
 
-        loop.done(KtNodeTypes.FOR)
+        loop.done(KotlinSyntaxElementTypes.FOR)
     }
 
     private fun parseControlStructureBody() {
@@ -1492,10 +1492,10 @@ internal open class KotlinExpressionParsing(
      */
     private fun parseLoopBody() {
         val body = mark()
-        if (!at(KtTokens.SEMICOLON)) {
+        if (!at(KotlinSyntaxElementTypes.SEMICOLON)) {
             parseControlStructureBody()
         }
-        body.done(KtNodeTypes.BODY)
+        body.done(KotlinSyntaxElementTypes.BODY)
     }
 
     /*
@@ -1520,7 +1520,7 @@ internal open class KotlinExpressionParsing(
         kotlinParsing.parseBlock()
 
         var catchOrFinally = false
-        while (atWithRemap(KtTokens.CATCH_KEYWORD)) {
+        while (atWithRemap(KotlinSyntaxElementTypes.CATCH_KEYWORD)) {
             catchOrFinally = true
             val catchBlock = mark()
             advance() // CATCH_KEYWORD
@@ -1529,28 +1529,28 @@ internal open class KotlinExpressionParsing(
                 error("Expecting exception variable declaration")
             } else {
                 val parameters = mark()
-                expect(KtTokens.LPAR, "Expecting '('", TRY_CATCH_RECOVERY_TOKEN_SET)
+                expect(KotlinSyntaxElementTypes.LPAR, "Expecting '('", TRY_CATCH_RECOVERY_TOKEN_SET)
                 if (!atSetWithRemap(TRY_CATCH_RECOVERY_TOKEN_SET)) {
                     kotlinParsing.parseValueParameter(typeRequired = true)
-                    if (at(KtTokens.COMMA)) {
+                    if (at(KotlinSyntaxElementTypes.COMMA)) {
                         advance() // trailing comma
                     }
-                    expect(KtTokens.RPAR, "Expecting ')'", TRY_CATCH_RECOVERY_TOKEN_SET)
+                    expect(KotlinSyntaxElementTypes.RPAR, "Expecting ')'", TRY_CATCH_RECOVERY_TOKEN_SET)
                 } else {
                     error("Expecting exception variable declaration")
                 }
-                parameters.done(KtNodeTypes.VALUE_PARAMETER_LIST)
+                parameters.done(KotlinSyntaxElementTypes.VALUE_PARAMETER_LIST)
             }
 
-            if (at(KtTokens.LBRACE)) {
+            if (at(KotlinSyntaxElementTypes.LBRACE)) {
                 kotlinParsing.parseBlock()
             } else {
                 error("Expecting a block: { ... }")
             }
-            catchBlock.done(KtNodeTypes.CATCH)
+            catchBlock.done(KotlinSyntaxElementTypes.CATCH)
         }
 
-        if (atWithRemap(KtTokens.FINALLY_KEYWORD)) {
+        if (atWithRemap(KotlinSyntaxElementTypes.FINALLY_KEYWORD)) {
             catchOrFinally = true
             val finallyBlock = mark()
 
@@ -1558,14 +1558,14 @@ internal open class KotlinExpressionParsing(
 
             kotlinParsing.parseBlock()
 
-            finallyBlock.done(KtNodeTypes.FINALLY)
+            finallyBlock.done(KotlinSyntaxElementTypes.FINALLY)
         }
 
         if (!catchOrFinally) {
             error("Expecting 'catch' or 'finally'")
         }
 
-        tryExpression.done(KtNodeTypes.TRY)
+        tryExpression.done(KotlinSyntaxElementTypes.TRY)
     }
 
     /*
@@ -1583,26 +1583,26 @@ internal open class KotlinExpressionParsing(
         parseCondition()
 
         val thenBranch = mark()
-        if (!at(ELSE_KEYWORD) && !at(KtTokens.SEMICOLON)) {
+        if (!at(ELSE_KEYWORD) && !at(KotlinSyntaxElementTypes.SEMICOLON)) {
             parseControlStructureBody()
         }
-        if (at(KtTokens.SEMICOLON) && lookahead(1) === ELSE_KEYWORD) {
+        if (at(KotlinSyntaxElementTypes.SEMICOLON) && lookahead(1) === ELSE_KEYWORD) {
             advance() // SEMICOLON
         }
-        thenBranch.done(KtNodeTypes.THEN)
+        thenBranch.done(KotlinSyntaxElementTypes.THEN)
 
         // lookahead for arrow is needed to prevent capturing of whenEntry like "else -> "
-        if (at(ELSE_KEYWORD) && lookahead(1) !== KtTokens.ARROW) {
+        if (at(ELSE_KEYWORD) && lookahead(1) !== KotlinSyntaxElementTypes.ARROW) {
             advance() // ELSE_KEYWORD
 
             val elseBranch = mark()
-            if (!at(KtTokens.SEMICOLON)) {
+            if (!at(KotlinSyntaxElementTypes.SEMICOLON)) {
                 parseControlStructureBody()
             }
-            elseBranch.done(KtNodeTypes.ELSE)
+            elseBranch.done(KotlinSyntaxElementTypes.ELSE)
         }
 
-        marker.done(KtNodeTypes.IF)
+        marker.done(KotlinSyntaxElementTypes.IF)
     }
 
     /*
@@ -1611,11 +1611,11 @@ internal open class KotlinExpressionParsing(
     private fun parseCondition() {
         builder.disableNewlines()
 
-        if (expect(KtTokens.LPAR, "Expecting a condition in parentheses '(...)'", EXPRESSION_FIRST)) {
+        if (expect(KotlinSyntaxElementTypes.LPAR, "Expecting a condition in parentheses '(...)'", EXPRESSION_FIRST)) {
             val condition = mark()
             parseExpression()
-            condition.done(KtNodeTypes.CONDITION)
-            expect(KtTokens.RPAR, "Expecting ')")
+            condition.done(KotlinSyntaxElementTypes.CONDITION)
+            expect(KotlinSyntaxElementTypes.RPAR, "Expecting ')")
         }
 
         builder.restoreNewlinesState()
@@ -1649,17 +1649,17 @@ internal open class KotlinExpressionParsing(
 
         parseLabelReferenceWithNoWhitespace()
 
-        if (atSetWithRemap(EXPRESSION_FIRST) && !at(KtTokens.EOL_OR_SEMICOLON)) parseExpression()
+        if (atSetWithRemap(EXPRESSION_FIRST) && !at(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON)) parseExpression()
 
-        returnExpression.done(KtNodeTypes.RETURN)
+        returnExpression.done(KotlinSyntaxElementTypes.RETURN)
     }
 
     /*
      * labelReference?
      */
     private fun parseLabelReferenceWithNoWhitespace() {
-        if (at(KtTokens.AT) && !builder.newlineBeforeCurrentToken()) {
-            if (KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(-1))) {
+        if (at(KotlinSyntaxElementTypes.AT) && !builder.newlineBeforeCurrentToken()) {
+            if (KotlinSyntaxElementTypes.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(-1))) {
                 error("There should be no space or comments before '@' in label reference")
             }
             parseLabelReference()
@@ -1675,7 +1675,7 @@ internal open class KotlinExpressionParsing(
         val labelWrap = mark()
         val mark = mark()
 
-        if (at(KtTokens.AT)) {
+        if (at(KotlinSyntaxElementTypes.AT)) {
             errorAndAdvance("Expecting identifier before '@' in label definition")
             labelWrap.drop()
             mark.drop()
@@ -1685,22 +1685,22 @@ internal open class KotlinExpressionParsing(
         advance() // IDENTIFIER
         advance() // AT
 
-        mark.done(KtNodeTypes.LABEL)
+        mark.done(KotlinSyntaxElementTypes.LABEL)
 
-        labelWrap.done(KtNodeTypes.LABEL_QUALIFIER)
+        labelWrap.done(KotlinSyntaxElementTypes.LABEL_QUALIFIER)
     }
 
     /*
      * "@" IDENTIFIER
      */
     private fun parseLabelReference() {
-        require(at(KtTokens.AT))
+        require(at(KotlinSyntaxElementTypes.AT))
 
         val labelWrap = mark()
 
         val mark = mark()
 
-        if (builder.rawLookup(1) !== KtTokens.IDENTIFIER) {
+        if (builder.rawLookup(1) !== KotlinSyntaxElementTypes.IDENTIFIER) {
             errorAndAdvance("Label must be named") // AT
             labelWrap.drop()
             mark.drop()
@@ -1710,9 +1710,9 @@ internal open class KotlinExpressionParsing(
         advance() // AT
         advance() // IDENTIFIER
 
-        mark.done(KtNodeTypes.LABEL)
+        mark.done(KotlinSyntaxElementTypes.LABEL)
 
-        labelWrap.done(KtNodeTypes.LABEL_QUALIFIER)
+        labelWrap.done(KotlinSyntaxElementTypes.LABEL_QUALIFIER)
     }
 
     /*
@@ -1727,29 +1727,29 @@ internal open class KotlinExpressionParsing(
 
         parseExpression()
 
-        marker.done(KtNodeTypes.THROW)
+        marker.done(KotlinSyntaxElementTypes.THROW)
     }
 
     /*
      * "(" expression ")"
      */
     private fun parseParenthesizedExpression() {
-        require(at(KtTokens.LPAR))
+        require(at(KotlinSyntaxElementTypes.LPAR))
 
         val mark = mark()
 
         builder.disableNewlines()
         advance() // LPAR
-        if (at(KtTokens.RPAR)) {
+        if (at(KotlinSyntaxElementTypes.RPAR)) {
             error("Expecting an expression")
         } else {
             parseExpression()
         }
 
-        expect(KtTokens.RPAR, "Expecting ')'")
+        expect(KotlinSyntaxElementTypes.RPAR, "Expecting ')'")
         builder.restoreNewlinesState()
 
-        mark.done(KtNodeTypes.PARENTHESIZED)
+        mark.done(KotlinSyntaxElementTypes.PARENTHESIZED)
     }
 
     /*
@@ -1761,11 +1761,11 @@ internal open class KotlinExpressionParsing(
 
         val thisReference = mark()
         advance() // THIS_KEYWORD
-        thisReference.done(KtNodeTypes.REFERENCE_EXPRESSION)
+        thisReference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
 
         parseLabelReferenceWithNoWhitespace()
 
-        mark.done(KtNodeTypes.THIS_EXPRESSION)
+        mark.done(KotlinSyntaxElementTypes.THIS_EXPRESSION)
     }
 
     /*
@@ -1777,9 +1777,9 @@ internal open class KotlinExpressionParsing(
 
         val superReference = mark()
         advance() // SUPER_KEYWORD
-        superReference.done(KtNodeTypes.REFERENCE_EXPRESSION)
+        superReference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
 
-        if (at(KtTokens.LT)) {
+        if (at(KotlinSyntaxElementTypes.LT)) {
             // This may be "super < foo" or "super<foo>", thus the backtracking
             val supertype = mark()
 
@@ -1788,7 +1788,7 @@ internal open class KotlinExpressionParsing(
 
             kotlinParsing.parseTypeRef()
 
-            if (at(KtTokens.GT)) {
+            if (at(KotlinSyntaxElementTypes.GT)) {
                 advance() // GT
                 supertype.drop()
             } else {
@@ -1798,7 +1798,7 @@ internal open class KotlinExpressionParsing(
         }
         parseLabelReferenceWithNoWhitespace()
 
-        mark.done(KtNodeTypes.SUPER_EXPRESSION)
+        mark.done(KotlinSyntaxElementTypes.SUPER_EXPRESSION)
     }
 
     /*
@@ -1811,14 +1811,14 @@ internal open class KotlinExpressionParsing(
 
         builder.disableNewlines()
 
-        if (expect(KtTokens.LPAR, "Expecting an argument list", EXPRESSION_FOLLOW)) {
-            if (!at(KtTokens.RPAR)) {
+        if (expect(KotlinSyntaxElementTypes.LPAR, "Expecting an argument list", EXPRESSION_FOLLOW)) {
+            if (!at(KotlinSyntaxElementTypes.RPAR)) {
                 while (true) {
                     parseValueArgument()
-                    if (at(KtTokens.COLON) && lookahead(1) === KtTokens.IDENTIFIER) {
+                    if (at(KotlinSyntaxElementTypes.COLON) && lookahead(1) === KotlinSyntaxElementTypes.IDENTIFIER) {
                         errorAndAdvance("Unexpected type specification", 2)
                     }
-                    if (!at(KtTokens.COMMA)) {
+                    if (!at(KotlinSyntaxElementTypes.COMMA)) {
                         if (atSetWithRemap(EXPRESSION_FIRST)) {
                             error("Expecting ','")
                             continue
@@ -1827,18 +1827,18 @@ internal open class KotlinExpressionParsing(
                         }
                     }
                     advance() // COMMA
-                    if (at(KtTokens.RPAR)) {
+                    if (at(KotlinSyntaxElementTypes.RPAR)) {
                         break
                     }
                 }
             }
 
-            expect(KtTokens.RPAR, "Expecting ')'", EXPRESSION_FOLLOW)
+            expect(KotlinSyntaxElementTypes.RPAR, "Expecting ')'", EXPRESSION_FOLLOW)
         }
 
         builder.restoreNewlinesState()
 
-        list.done(KtNodeTypes.VALUE_ARGUMENT_LIST)
+        list.done(KotlinSyntaxElementTypes.VALUE_ARGUMENT_LIST)
     }
 
     /*
@@ -1846,19 +1846,19 @@ internal open class KotlinExpressionParsing(
      */
     private fun parseValueArgument() {
         val argument = mark()
-        if (atWithRemap(KtTokens.IDENTIFIER) && lookahead(1) === KtTokens.EQ) {
+        if (atWithRemap(KotlinSyntaxElementTypes.IDENTIFIER) && lookahead(1) === KotlinSyntaxElementTypes.EQ) {
             val argName = mark()
             val reference = mark()
             advance() // IDENTIFIER
-            reference.done(KtNodeTypes.REFERENCE_EXPRESSION)
-            argName.done(KtNodeTypes.VALUE_ARGUMENT_NAME)
+            reference.done(KotlinSyntaxElementTypes.REFERENCE_EXPRESSION)
+            argName.done(KotlinSyntaxElementTypes.VALUE_ARGUMENT_NAME)
             advance() // EQ
         }
-        if (at(KtTokens.MUL)) {
+        if (at(KotlinSyntaxElementTypes.MUL)) {
             advance() // MUL
         }
         parseExpression("Expecting an argument")
-        argument.done(KtNodeTypes.VALUE_ARGUMENT)
+        argument.done(KotlinSyntaxElementTypes.VALUE_ARGUMENT)
     }
 
     /*
@@ -1872,8 +1872,8 @@ internal open class KotlinExpressionParsing(
         kotlinParsing.parseObject(
             KotlinParsing.NameParsingMode.PROHIBITED, optionalBody = false, KotlinParsing.DeclarationParsingMode.MEMBER_OR_TOPLEVEL
         )
-        declaration.done(KtNodeTypes.OBJECT_DECLARATION)
-        literal.done(KtNodeTypes.OBJECT_LITERAL)
+        declaration.done(KotlinSyntaxElementTypes.OBJECT_DECLARATION)
+        literal.done(KotlinSyntaxElementTypes.OBJECT_LITERAL)
     }
 
     private fun parseOneTokenExpression(type: SyntaxElementType) {

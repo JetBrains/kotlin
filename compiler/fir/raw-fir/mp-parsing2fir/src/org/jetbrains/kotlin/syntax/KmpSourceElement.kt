@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceElementKind
 import org.jetbrains.kotlin.KtSourceElementOffsetStrategy
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 
@@ -27,7 +28,7 @@ class KmpSourceElement(
     override val kind: KtSourceElementKind = KtRealSourceElementKind,
 ) : KtSourceElement() {
     override val syntaxId: SyntaxId
-        get() = TODO("KT-91322")
+        get() = tree.getType(node).syntaxId
 
     override fun getElementTextInContextForDebug(): String = text.toString()
 

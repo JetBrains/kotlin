@@ -10,7 +10,6 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.extensions.ExtensionPointName
 import com.intellij.platform.syntax.*
-import com.intellij.platform.syntax.element.SyntaxTokenTypes
 import com.intellij.platform.syntax.lexer.TokenList
 import com.intellij.platform.syntax.lexer.performLexing
 import com.intellij.platform.syntax.parseLazyNode
@@ -24,10 +23,9 @@ import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.kmp.lexer.KotlinLexer
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.isNodeType
 import org.jetbrains.kotlin.kmp.parser.KotlinParser
-import org.jetbrains.kotlin.kmp.parser.KtNodeTypes
-import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.tooling.core.withClosure
 
 /**
@@ -60,7 +58,7 @@ class LazyTestParser(disposable: Disposable) : AbstractTestParser<SyntaxNode>(Pa
         private val whitespaceOrCommentBindingPolicy = KotlinParser(isScript = false, isLazy = true).whitespaceOrCommentBindingPolicy
 
         private fun createBuilder(text: CharSequence, tokens: TokenList, startOffset: Int) =
-            SyntaxTreeBuilderFactory.builder(text, tokens, KtTokens.WHITESPACES, KtTokens.COMMENTS)
+            SyntaxTreeBuilderFactory.builder(text, tokens, KotlinSyntaxElementTypes.WHITESPACES, KotlinSyntaxElementTypes.COMMENTS)
                 .withWhitespaceOrCommentBindingPolicy(whitespaceOrCommentBindingPolicy)
                 .withStartOffset(startOffset)
                 .build()
@@ -101,8 +99,8 @@ class LazyTestParser(disposable: Disposable) : AbstractTestParser<SyntaxNode>(Pa
                 parser.parse(builder)
                 onParsed(builder)
             },
-            whitespaces = KtTokens.WHITESPACES,
-            comments = KtTokens.COMMENTS,
+            whitespaces = KotlinSyntaxElementTypes.WHITESPACES,
+            comments = KotlinSyntaxElementTypes.COMMENTS,
             documentLanguage = kotlinLanguage,
             languageProvider = { emptySequence() },
             cancellationProvider = noCancellation,
@@ -141,8 +139,8 @@ class LazyTestParser(disposable: Disposable) : AbstractTestParser<SyntaxNode>(Pa
                 text = newNodeText,
                 lexerFactory = ::KotlinLexer,
                 parser = { builder -> parseLazyNode(LazyParsingContext(node, builder.tokens, builder, noCancellation)) },
-                whitespaces = KtTokens.WHITESPACES,
-                comments = KtTokens.COMMENTS,
+                whitespaces = KotlinSyntaxElementTypes.WHITESPACES,
+                comments = KotlinSyntaxElementTypes.COMMENTS,
                 documentLanguage = kotlinLanguage,
                 languageProvider = { emptySequence() },
                 cancellationProvider = noCancellation,
@@ -185,7 +183,7 @@ private fun TestSyntaxElement<SyntaxNode>.shift(delta: Int): TestParseNode<Synta
 fun SyntaxNode.toTestParseNode(shift: Int = 0): TestParseNode<SyntaxNode> {
     val nodes = withClosure { node ->
         // LightTree and PSI builders ignore empty leaf tokens by default (for instance, `DANGLING_NEWLINE`)
-        node.children().filter { it.startOffset != it.endOffset || it.isMarker() }.asIterable()
+        node.children().filter { it.startOffset != it.endOffset || it.type.isNodeType() }.asIterable()
     }
 
     // The BFS order of `nodes` guarantees that parents are visited before their children and siblings are visited in order
@@ -202,6 +200,3 @@ fun SyntaxNode.toTestParseNode(shift: Int = 0): TestParseNode<SyntaxNode> {
     }
     return root
 }
-
-private fun SyntaxNode.isMarker(): Boolean =
-    type == SyntaxTokenTypes.ERROR_ELEMENT || KtNodeTypes.getElementTypeId(type) != BasicSyntaxElementTypeIds.NO_ID

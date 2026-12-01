@@ -8,7 +8,8 @@ package org.jetbrains.kotlin.kmp.parser.utils
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.SyntaxElementTypeSet
 import com.intellij.platform.syntax.parser.SyntaxTreeBuilder
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.utils.Stack
 import org.jetbrains.kotlin.syntax.SyntaxId
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
@@ -45,7 +46,7 @@ internal abstract class AbstractKotlinParsing(
         get() {
             var index = 1
             val currentOffset = builder.currentOffset
-            while (index <= currentOffset && KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(-index))) {
+            while (index <= currentOffset && KotlinSyntaxElementTypes.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(builder.rawLookup(-index))) {
                 index++
             }
             return builder.rawLookup(-index)
@@ -65,7 +66,7 @@ internal abstract class AbstractKotlinParsing(
             return true
         }
 
-        if (expectation === KtTokens.IDENTIFIER && "`" == builder.tokenText) {
+        if (expectation === KotlinSyntaxElementTypes.IDENTIFIER && "`" == builder.tokenText) {
             advance()
         }
 
@@ -75,7 +76,7 @@ internal abstract class AbstractKotlinParsing(
     }
 
     protected fun expectIdentifierWithRemap(message: String, recoverySet: SyntaxElementTypeSet? = null): Boolean {
-        if (expectWithRemap(KtTokens.IDENTIFIER)) {
+        if (expectWithRemap(KotlinSyntaxElementTypes.IDENTIFIER)) {
             return true
         }
 
@@ -90,7 +91,7 @@ internal abstract class AbstractKotlinParsing(
             return true
         }
 
-        if (expectation === KtTokens.IDENTIFIER && "`" == builder.tokenText) {
+        if (expectation === KotlinSyntaxElementTypes.IDENTIFIER && "`" == builder.tokenText) {
             advance()
         }
 
@@ -100,9 +101,9 @@ internal abstract class AbstractKotlinParsing(
     protected fun errorWithRecovery(message: String, recoverySet: SyntaxElementTypeSet?) {
         val tt = tt()
         if (recoverySet == null ||
-            recoverySet.contains(tt) || tt === KtTokens.LBRACE || tt === KtTokens.RBRACE ||
-            (recoverySet.contains(KtTokens.EOL_OR_SEMICOLON) &&
-                    (eof() || tt === KtTokens.SEMICOLON || builder.newlineBeforeCurrentToken()))
+            recoverySet.contains(tt) || tt === KotlinSyntaxElementTypes.LBRACE || tt === KotlinSyntaxElementTypes.RBRACE ||
+            (recoverySet.contains(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON) &&
+                    (eof() || tt === KotlinSyntaxElementTypes.SEMICOLON || builder.newlineBeforeCurrentToken()))
         ) {
             error(message)
         } else {
@@ -132,7 +133,7 @@ internal abstract class AbstractKotlinParsing(
     }
 
     protected val tokenId: SyntaxId
-        get() = KtTokens.getElementTypeId(tt())
+        get() = tt().syntaxId
 
     protected fun tt(): SyntaxElementType? {
         return builder.tokenType
@@ -144,9 +145,9 @@ internal abstract class AbstractKotlinParsing(
     protected fun atWithRemap(expectation: SyntaxElementType): Boolean {
         if (atInternal(expectation)) return true
         val tokenType = tt()
-        if (tokenType === KtTokens.IDENTIFIER) {
-            if (DEBUG_MODE && expectation !in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS) {
-                error("Expectation is '${expectation}' but should be '${KtTokens.IDENTIFIER}' or soft keyword(modifier). Use '${::at.name}' call instead.")
+        if (tokenType === KotlinSyntaxElementTypes.IDENTIFIER) {
+            if (DEBUG_MODE && expectation !in KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS) {
+                error("Expectation is '${expectation}' but should be '${KotlinSyntaxElementTypes.IDENTIFIER}' or soft keyword(modifier). Use '${::at.name}' call instead.")
             }
 
             if (expectation.toString() == builder.tokenText) {
@@ -154,13 +155,13 @@ internal abstract class AbstractKotlinParsing(
                 return true
             }
         }
-        if (expectation === KtTokens.IDENTIFIER) {
-            if (tokenType in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS) {
-                builder.remapCurrentToken(KtTokens.IDENTIFIER)
+        if (expectation === KotlinSyntaxElementTypes.IDENTIFIER) {
+            if (tokenType in KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS) {
+                builder.remapCurrentToken(KotlinSyntaxElementTypes.IDENTIFIER)
                 return true
             }
-        } else if (DEBUG_MODE && expectation !in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS) {
-            error("Expectation is '${expectation}' but should be '${KtTokens.IDENTIFIER}' or soft keyword(modifier). Use '${::at.name}' call instead.")
+        } else if (DEBUG_MODE && expectation !in KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS) {
+            error("Expectation is '${expectation}' but should be '${KotlinSyntaxElementTypes.IDENTIFIER}' or soft keyword(modifier). Use '${::at.name}' call instead.")
         }
         return false
     }
@@ -169,7 +170,7 @@ internal abstract class AbstractKotlinParsing(
      * Side-effect-free version of at()
      */
     protected fun at(expectation: SyntaxElementType): Boolean {
-        if (DEBUG_MODE && (expectation == KtTokens.IDENTIFIER || expectation in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS)) {
+        if (DEBUG_MODE && (expectation == KotlinSyntaxElementTypes.IDENTIFIER || expectation in KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS)) {
             error("Expectation is '${expectation}' but should be hard keyword or token. Use '${::atWithRemap.name}' call instead.")
         }
         return atInternal(expectation)
@@ -178,9 +179,9 @@ internal abstract class AbstractKotlinParsing(
     private fun atInternal(expectation: SyntaxElementType): Boolean {
         val token = tt()
         if (token === expectation) return true
-        if (expectation === KtTokens.EOL_OR_SEMICOLON) {
+        if (expectation === KotlinSyntaxElementTypes.EOL_OR_SEMICOLON) {
             if (eof()) return true
-            if (token === KtTokens.SEMICOLON) return true
+            if (token === KotlinSyntaxElementTypes.SEMICOLON) return true
             if (builder.newlineBeforeCurrentToken()) return true
         }
         return false
@@ -189,16 +190,16 @@ internal abstract class AbstractKotlinParsing(
     protected fun atSetWithRemap(set: SyntaxElementTypeSet): Boolean {
         if (atSet(set)) return true
         val tokenType = tt()
-        if (tokenType === KtTokens.IDENTIFIER) {
-            val softKeywordToken = builder.tokenText?.let { KtTokens.SOFT_KEYWORDS_AND_MODIFIERS_MAP[it] }
+        if (tokenType === KotlinSyntaxElementTypes.IDENTIFIER) {
+            val softKeywordToken = builder.tokenText?.let { KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS_MAP[it] }
             if (softKeywordToken?.let { set.contains(it) } == true) {
                 builder.remapCurrentToken(softKeywordToken)
                 return true
             }
         } else {
             // We know at this point that `set` does not contain `token`
-            if (set.contains(KtTokens.IDENTIFIER) && tokenType in KtTokens.SOFT_KEYWORDS_AND_MODIFIERS) {
-                builder.remapCurrentToken(KtTokens.IDENTIFIER)
+            if (set.contains(KotlinSyntaxElementTypes.IDENTIFIER) && tokenType in KotlinSyntaxElementTypes.SOFT_KEYWORDS_AND_MODIFIERS) {
+                builder.remapCurrentToken(KotlinSyntaxElementTypes.IDENTIFIER)
                 return true
             }
         }
@@ -211,9 +212,9 @@ internal abstract class AbstractKotlinParsing(
     protected fun atSet(set: SyntaxElementTypeSet): Boolean {
         val token = tt()
         if (set.contains(token)) return true
-        if (set.contains(KtTokens.EOL_OR_SEMICOLON)) {
+        if (set.contains(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON)) {
             if (eof()) return true
-            if (token === KtTokens.SEMICOLON) return true
+            if (token === KotlinSyntaxElementTypes.SEMICOLON) return true
             if (builder.newlineBeforeCurrentToken()) return true
         }
         return false
@@ -233,7 +234,7 @@ internal abstract class AbstractKotlinParsing(
     }
 
     protected fun consumeIfSemicolon(): Boolean {
-        return if (at(KtTokens.SEMICOLON)) {
+        return if (at(KotlinSyntaxElementTypes.SEMICOLON)) {
             advance() // token
             true
         } else {
@@ -243,15 +244,15 @@ internal abstract class AbstractKotlinParsing(
 
     // TODO: Migrate to predicates
     protected fun skipUntil(elementTypeSet: SyntaxElementTypeSet) {
-        val stopAtEolOrSemi = elementTypeSet.contains(KtTokens.EOL_OR_SEMICOLON)
-        while (!eof() && !elementTypeSet.contains(tt()) && !(stopAtEolOrSemi && at(KtTokens.EOL_OR_SEMICOLON))) {
+        val stopAtEolOrSemi = elementTypeSet.contains(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON)
+        while (!eof() && !elementTypeSet.contains(tt()) && !(stopAtEolOrSemi && at(KotlinSyntaxElementTypes.EOL_OR_SEMICOLON))) {
             advance()
         }
     }
 
     protected fun errorUntil(message: String, elementTypeSet: SyntaxElementTypeSet) {
-        require(elementTypeSet.contains(KtTokens.LBRACE)) { "Cannot include LBRACE into error element!" }
-        require(elementTypeSet.contains(KtTokens.RBRACE)) { "Cannot include RBRACE into error element!" }
+        require(elementTypeSet.contains(KotlinSyntaxElementTypes.LBRACE)) { "Cannot include LBRACE into error element!" }
+        require(elementTypeSet.contains(KotlinSyntaxElementTypes.RBRACE)) { "Cannot include RBRACE into error element!" }
         val error = mark()
         skipUntil(elementTypeSet)
         error.error(message)
@@ -299,24 +300,24 @@ internal abstract class AbstractKotlinParsing(
             when (this.tokenId) {
                 KotlinSyntaxTokenIds.LPAR -> {
                     openParentheses++
-                    opens.push(KtTokens.LPAR)
+                    opens.push(KotlinSyntaxElementTypes.LPAR)
                 }
                 KotlinSyntaxTokenIds.LT -> {
                     openAngleBrackets++
-                    opens.push(KtTokens.LT)
+                    opens.push(KotlinSyntaxElementTypes.LT)
                 }
                 KotlinSyntaxTokenIds.LBRACE -> {
                     openBraces++
-                    opens.push(KtTokens.LBRACE)
+                    opens.push(KotlinSyntaxElementTypes.LBRACE)
                 }
                 KotlinSyntaxTokenIds.LBRACKET -> {
                     openBrackets++
-                    opens.push(KtTokens.LBRACKET)
+                    opens.push(KotlinSyntaxElementTypes.LBRACKET)
                 }
                 KotlinSyntaxTokenIds.RPAR -> {
                     openParentheses--
-                    if (opens.isEmpty() || opens.pop() !== KtTokens.LPAR) {
-                        if (pattern.handleUnmatchedClosing(KtTokens.RPAR)) {
+                    if (opens.isEmpty() || opens.pop() !== KotlinSyntaxElementTypes.LPAR) {
+                        if (pattern.handleUnmatchedClosing(KotlinSyntaxElementTypes.RPAR)) {
                             break
                         }
                     }
