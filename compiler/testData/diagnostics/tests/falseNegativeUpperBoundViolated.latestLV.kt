@@ -30,8 +30,8 @@ fun main() {
 
     SamContainer<<!UPPER_BOUND_VIOLATED!>Alpha<!>, BetaKey> <!ARGUMENT_TYPE_MISMATCH!>{ }<!>
     SamContainer<<!UPPER_BOUND_VIOLATED!>Alpha<!>, <!UPPER_BOUND_VIOLATED!>String<!>> <!ARGUMENT_TYPE_MISMATCH!>{ }<!>
-    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, BetaKey> { }
-    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, <!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>String<!>> { }
+    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, BetaKey> <!ARGUMENT_TYPE_MISMATCH!>{ }<!>
+    SamTA<<!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>Alpha<!>, <!UPPER_BOUND_VIOLATED_IN_TYPEALIAS_EXPANSION!>String<!>> <!ARGUMENT_TYPE_MISMATCH!>{ }<!>
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, interfaceDeclaration, sealed, typeConstraint,

@@ -1,5 +1,7 @@
+// LANGUAGE_FEATURE_TOGGLED_IDENTICAL
 // RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: -ReportUpperBoundViolatedWithSamTypealiasedConstructors
+// LANGUAGE_FEATURE_TOGGLED: ProperlyUnwrapTypealiasedSamConstructorsWhenBuildingFreshVariables
 // FIR_DUMP
 // FILE: A.kt
 package a
@@ -27,7 +29,6 @@ fun interface SamBox<B> {
 typealias SamAlias<K> = SamBox<K>
 
 val a = Alias<Any>()
-// TODO(KT-92053): currently, resolves to a.SamAlias
 val sa = SamAlias<Any> { }
 
 /* GENERATED_FIR_TAGS: classDeclaration, nullableType, propertyDeclaration, typeAliasDeclaration,
