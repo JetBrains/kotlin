@@ -1,6 +1,3 @@
-// IGNORE_STANDALONE
-// KT-91917
-// `LLStandaloneFirElementByPsiElementChooser` doesn't match nullable flexible types
 // MAIN_FILE_NAME: KotlinClass
 // DECLARATION_TYPE: org.jetbrains.kotlin.psi.KtNamedFunction
 // FILE: JavaClass.java
