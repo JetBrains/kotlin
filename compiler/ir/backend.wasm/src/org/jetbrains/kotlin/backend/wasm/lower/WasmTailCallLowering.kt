@@ -11,9 +11,12 @@ import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.backend.js.utils.findUnitGetInstanceFunction
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrReturnTargetSymbol
 import org.jetbrains.kotlin.ir.types.isClassWithFqName
 import org.jetbrains.kotlin.ir.types.isUnit
+import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
 import org.jetbrains.kotlin.wasm.config.wasmEnableTailCalls
 
@@ -30,16 +33,17 @@ val WASM_TAIL_CALL by IrStatementOriginImpl
  */
 internal class WasmTailCallLowering(context: WasmBackendContext) : BodyLoweringPass {
     private val enabled = context.configuration.wasmEnableTailCalls
+    private val unitGetInstance by lazy { context.findUnitGetInstanceFunction().symbol }
 
     override fun lower(irBody: IrBody, container: IrDeclaration) {
         if (!enabled) return
         val irFunction = container as? IrFunction ?: return
         if (irFunction is IrConstructor) return
-        markTailCalls(irFunction)
+        markTailCalls(irFunction, unitGetInstance)
     }
 }
 
-private fun markTailCalls(irFunction: IrFunction) {
+private fun markTailCalls(irFunction: IrFunction, unitGetInstance: IrSimpleFunctionSymbol) {
     val isUnitReturn = irFunction.returnType.isUnit()
 
     // Returning from a returnable block which is itself in tail position is the same as returning from the function.
@@ -84,8 +88,15 @@ private fun markTailCalls(irFunction: IrFunction) {
             }
         }
 
-        private fun IrExpression.isUnitRead(): Boolean =
-            this is IrGetObjectValue && symbol.isClassWithFqName(StandardNames.FqNames.unit)
+        private fun IrExpression.isUnitRead(): Boolean = when (this) {
+            is IrGetObjectValue -> symbol.isClassWithFqName(StandardNames.FqNames.unit)
+            is IrCall -> symbol == unitGetInstance
+            is IrGetField -> {
+                val field = symbol.owner
+                field.origin == IrDeclarationOrigin.FIELD_FOR_OBJECT_INSTANCE && field.type.makeNotNull().isUnit()
+            }
+            else -> false
+        }
 
         override fun visitWhen(expression: IrWhen, data: Boolean) {
             expression.branches.forEach {
@@ -96,7 +107,8 @@ private fun markTailCalls(irFunction: IrFunction) {
 
         override fun visitCall(expression: IrCall, data: Boolean) {
             expression.acceptChildren(this, false)
-            if (data) {
+            // unitGetInstance gets ignored in BodyGenerator
+            if (data && expression.symbol != unitGetInstance) {
                 expression.origin = WASM_TAIL_CALL
             }
         }

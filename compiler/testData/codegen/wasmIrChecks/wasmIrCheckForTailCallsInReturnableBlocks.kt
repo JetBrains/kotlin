@@ -10,10 +10,16 @@
 // WASM_COUNT_INSTRUCTION_IN_FUNCTION: instruction=return_call inFunction=viaInlineWithReturn count=2
 // WASM_CHECK_INSTRUCTION_IN_FUNCTION: instruction=return_call inFunction=viaNestedInline
 
+// In a Unit-returning function, a statement followed by `return Unit` to a tail return target is a tail statement.
+// WASM_CHECK_INSTRUCTION_IN_FUNCTION: instruction=return_call inFunction=unitStmtThenReturn
+// WASM_CHECK_INSTRUCTION_IN_FUNCTION: instruction=return_call inFunction=viaUnitInlineWithReturn
+
 // Calls which are not in tail position must stay plain calls.
 // WASM_CHECK_INSTRUCTION_NOT_IN_FUNCTION: instruction=return_call inFunction=notTailAlso
 // WASM_CHECK_INSTRUCTION_NOT_IN_FUNCTION: instruction=return_call inFunction=notTailAfter
 // WASM_CHECK_INSTRUCTION_NOT_IN_FUNCTION: instruction=return_call inFunction=notTailInTry
+// Only `otherUnit()` is a tail call here, `unitCallee()` must be executed before it.
+// WASM_COUNT_INSTRUCTION_IN_FUNCTION: instruction=return_call inFunction=unitStmtThenReturnCall count=1
 
 class Node(val next: Node?, val value: Int)
 
@@ -21,6 +27,9 @@ var counter = 0
 
 fun Node.callee(): Node? = next
 fun Node.other(): Node? = this
+
+fun unitCallee() { counter++ }
+fun otherUnit() { counter += 10 }
 
 inline fun inl(n: Node): Node? = n.callee()
 
@@ -31,11 +40,23 @@ inline fun inlWithReturn(n: Node): Node? {
 
 inline fun outerInl(n: Node): Node? = inl(n)
 
+inline fun unitInlineWithReturn() {
+    unitCallee()
+    return
+}
+
 fun viaInline(n: Node): Node? = inl(n)
 
 fun viaInlineWithReturn(n: Node): Node? = inlWithReturn(n)
 
 fun viaNestedInline(n: Node): Node? = outerInl(n)
+
+fun unitStmtThenReturn() {
+    unitCallee()
+    return
+}
+
+fun viaUnitInlineWithReturn() = unitInlineWithReturn()
 
 fun notTailAlso(n: Node): Node? = inl(n).also { counter++ }
 
@@ -51,6 +72,11 @@ fun notTailInTry(n: Node): Node? = try {
     null
 }
 
+fun unitStmtThenReturnCall() {
+    unitCallee()
+    return otherUnit()
+}
+
 fun box(): String {
     val last = Node(null, 0)
     val n = Node(last, 1)
@@ -61,9 +87,19 @@ fun box(): String {
     if (viaNestedInline(n) !== last) return "FAIL viaNestedInline"
 
     counter = 0
+    unitStmtThenReturn()
+    if (counter != 1) return "FAIL unitStmtThenReturn: $counter"
+    viaUnitInlineWithReturn()
+    if (counter != 2) return "FAIL viaUnitInlineWithReturn: $counter"
+
+    counter = 0
     if (notTailAlso(n) !== last || counter != 1) return "FAIL notTailAlso: $counter"
     if (notTailAfter(n) !== last || counter != 2) return "FAIL notTailAfter: $counter"
     if (notTailInTry(n) !== last) return "FAIL notTailInTry"
+
+    counter = 0
+    unitStmtThenReturnCall()
+    if (counter != 11) return "FAIL unitStmtThenReturnCall: $counter"
 
     return "OK"
 }
