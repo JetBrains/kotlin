@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.util.compile
 import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.DisplayName
 import java.nio.file.Path
+import kotlin.io.path.absolute
 import kotlin.io.path.absolutePathString
 
 /**
@@ -288,7 +289,7 @@ private fun kmpFragmentsConfiguration(useMetadataOnIncrementalClasspath: Boolean
 
     val fragments = fragmentHierarchy.filter { it in sourcesByFragment }
     val fragmentSources = fragments.flatMap { fragment ->
-        sourcesByFragment.getValue(fragment).map { "$fragment:${it.absolutePathString()}" }
+        sourcesByFragment.getValue(fragment).map { "$fragment:${it.absolute().normalize().absolutePathString()}" }
     }
     val fragmentRefines = fragments.zipWithNext { parent, child -> "$child:$parent" }
 

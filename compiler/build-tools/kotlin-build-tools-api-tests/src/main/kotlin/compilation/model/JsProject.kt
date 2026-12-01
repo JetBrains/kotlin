@@ -73,7 +73,7 @@ fun BaseCompilationTest.jsProject(
     action: JsProject.() -> Unit,
 ) {
     kotlinToolchain.assumeJsIsSupported()
-    JsProject(kotlinToolchain, strategyConfig, workingDirectory, useRichDtsGenerator).use { project ->
+    JsProject(kotlinToolchain, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig), useRichDtsGenerator).use { project ->
         project.action()
     }
 }
