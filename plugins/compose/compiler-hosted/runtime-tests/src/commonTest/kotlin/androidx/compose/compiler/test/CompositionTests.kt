@@ -652,6 +652,46 @@ class CompositionTests {
         assertEquals("w", constResult)
         assertEquals("false:false:w", nonConstResult)
     }
+
+    private class InitBlockLocalHolder(label: String) {
+        val content: @Composable () -> Unit
+
+        init {
+            val local = label
+            content = { Text(local) }
+        }
+    }
+
+    private class InitializerLocalHolder(label: String) {
+        val content: @Composable () -> Unit = when (val local = label) {
+            else -> { { Text(local) } }
+        }
+    }
+
+    private val topLevelInitializerLocalContent: @Composable () -> Unit = when (val local = "t") {
+        else -> { { Text(local) } }
+    }
+
+    // Regression test for KT-92190
+    // Composable lambda reading a local of an `init` block or a property initializer captures it, so
+    // it must not be moved into ComposableSingletons, where the local is out of scope
+    @Test
+    fun composableLambdaReadsLocalOfInitializer() = compositionTest {
+        compose {
+            InitBlockLocalHolder("a").content()
+            InitBlockLocalHolder("b").content()
+            InitializerLocalHolder("c").content()
+            InitializerLocalHolder("d").content()
+            topLevelInitializerLocalContent()
+        }
+        validate {
+            Text("a")
+            Text("b")
+            Text("c")
+            Text("d")
+            Text("t")
+        }
+    }
 }
 
 @Composable
