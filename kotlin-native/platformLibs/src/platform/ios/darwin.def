@@ -44,7 +44,7 @@ excludedFunctions.ios_x64 = task_register_hardened_exception_handler thread_adop
 excludedFunctions.ios_simulator_arm64 = task_register_hardened_exception_handler thread_adopt_exception_handler
 
 compilerOpts = -D_XOPEN_SOURCE -DSYSCTL_DEF_ENABLED
-linkerOpts = -ldl -lz -lbz2 -lcompression -late
+linkerOpts = -ldl -lz -lbz2 -lcompression -late -lresolv
 
 ---
 
