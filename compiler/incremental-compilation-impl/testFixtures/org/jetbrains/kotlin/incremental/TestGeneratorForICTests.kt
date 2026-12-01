@@ -27,14 +27,14 @@ fun main(args: Array<String>) {
                 modelForDirectoryBasedTest("incremental/multiModule", "common", extension = null, excludeParentDirs = true)
             }
 
-            // TODO: https://youtrack.jetbrains.com/issue/KT-61602/JS-K2-ICL-Fix-muted-tests
             testClass<AbstractIncrementalJsKlibCompilerRunnerTest> {
-                // IC of sealed interfaces are not supported in JS
                 modelForDirectoryBasedTest(
                     "incremental", "pureKotlin", extension = null, recursive = false,
-                    // TODO: 'fileWithConstantRemoved' should be fixed in https://youtrack.jetbrains.com/issue/KT-58824
                     excludedPattern = listOf(
-                        "^(sealed.*|fileWithConstantRemoved|propertyRedeclaration|funRedeclaration|funVsConstructorOverloadConflict|bridgeWithThrows)",
+                        "(^sealedClassesAddInheritor$)", // KT-92078: JS does not recompile the sealed parent
+                        "(^sealedClassesWithExpectActual$)", // 'expect' and 'actual' are in the same module, and K2 does not compile that
+                        "(^bridgeWithThrows$)", // JVM only: uses java.io.IOException
+                        "(^unwrapJvmFieldInJvmNameFromObject$)", // JVM only: uses @JvmName and @JvmField
                         "(^changeTypealiasTypeWithHierarchy$)", // KT-89851: the klib IC cache does not track typealiases
                         "(^changeTopLevelTypeAlias$)", // KT-89851: the klib IC cache does not track typealiases
                         ExcludePattern.JPS_ONLY,
@@ -42,7 +42,7 @@ fun main(args: Array<String>) {
                 )
                 modelForDirectoryBasedTest(
                     "incremental", "classHierarchyAffected", extension = null, recursive = false,
-                    excludedPattern = listOf("secondaryConstructorAdded", ExcludePattern.JPS_ONLY).joinToString("|")
+                    excludedPattern = ExcludePattern.JPS_ONLY
                 )
                 modelForDirectoryBasedTest(
                     "incremental", "js", extension = null, excludeParentDirs = true,
@@ -144,19 +144,15 @@ private object IncrementalTestsGeneratorUtil {
 }
 
 private object ExcludePattern {
-    private const val MEMBER_ALIAS = "(^removeMemberTypeAlias)|(^addMemberTypeAlias)"
-
     private const val ALL_EXPECT = "(^.*Expect.*)"
 
     val JPS_ONLY = listOf(
         "(^addNullableAnnotation$)", // KT-89329
         "(^renameFileWithFunctionOverloadAndCreateConflict$)", // KT-89565
-        "(^unwrapJvmFieldInJvmNameFromObject$)", // KT-89352
         "(^changeMethodToPropertyInInheritance$)" // KT-11196
     ).joinToString("|")
 
     val forK2 = listOf(
         ALL_EXPECT, // KT-63125 - Partially related to single-module expect-actual tests, but regexp is really wide
-        MEMBER_ALIAS, // KT-55195 - Invalid for K2
     ).joinToString("|")
 }
