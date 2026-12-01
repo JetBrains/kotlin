@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.symbols.IrReturnTargetSymbol
 import org.jetbrains.kotlin.ir.types.isClassWithFqName
 import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
@@ -41,6 +42,9 @@ internal class WasmTailCallLowering(context: WasmBackendContext) : BodyLoweringP
 private fun markTailCalls(irFunction: IrFunction) {
     val isUnitReturn = irFunction.returnType.isUnit()
 
+    // Returning from a returnable block which is itself in tail position is the same as returning from the function.
+    val tailReturnTargets = hashSetOf<IrReturnTargetSymbol>(irFunction.symbol)
+
     val visitor = object : IrVisitor<Unit, Boolean>() {
         override fun visitElement(element: IrElement, data: Boolean) {
             element.acceptChildren(this, false)
@@ -50,7 +54,7 @@ private fun markTailCalls(irFunction: IrFunction) {
         override fun visitTry(aTry: IrTry, data: Boolean) {}
 
         override fun visitReturn(expression: IrReturn, data: Boolean) {
-            val isTail = expression.returnTargetSymbol == irFunction.symbol
+            val isTail = expression.returnTargetSymbol in tailReturnTargets
             expression.value.accept(this, isTail)
         }
 
@@ -60,8 +64,12 @@ private fun markTailCalls(irFunction: IrFunction) {
         override fun visitBlockBody(body: IrBlockBody, data: Boolean) =
             visitStatementContainer(body, data)
 
-        override fun visitContainerExpression(expression: IrContainerExpression, data: Boolean) =
+        override fun visitContainerExpression(expression: IrContainerExpression, data: Boolean) {
+            if (data && expression is IrReturnableBlock) {
+                tailReturnTargets += expression.symbol
+            }
             visitStatementContainer(expression, data)
+        }
 
         private fun visitStatementContainer(container: IrStatementContainer, data: Boolean) {
             container.statements.forEachIndexed { index, irStatement ->
@@ -69,7 +77,7 @@ private fun markTailCalls(irFunction: IrFunction) {
                     data
                 } else {
                     isUnitReturn && container.statements[index + 1].let {
-                        it is IrReturn && it.returnTargetSymbol == irFunction.symbol && it.value.isUnitRead()
+                        it is IrReturn && it.returnTargetSymbol in tailReturnTargets && it.value.isUnitRead()
                     }
                 }
                 irStatement.accept(this, isTailStatement)
