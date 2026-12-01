@@ -3,6 +3,7 @@ plugins {
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("gradle-plugin-compiler-dependency-configuration")
+    id("test-inputs-check")
 }
 
 dependencies {
@@ -12,9 +13,14 @@ dependencies {
     api(project(":core:language.targets"))
     api(kotlinStdlib())
     api(project(":kotlin-annotations-jvm"))
+    testImplementation(kotlin("test-junit5"))
 }
 
 sourceSets {
     "main" { projectDefault() }
-    "test" {}
+    "test" { projectDefault() }
+}
+
+projectTests {
+    testTask()
 }

@@ -8,95 +8,43 @@ package org.jetbrains.kotlin.util
 import kotlin.reflect.KClass
 
 /**
- * Write access ([registerComponent]/[removeComponent]) is thread **unsafe**.
- * Read access is thread **safe** only if there is no concurrent [removeComponent].
+ * An [AbstractArrayMapOwner] for classes with many instances, like the attributes of FIR declarations or cone types, which usually hold
+ * only a few attributes with sparse indices.
  *
- * [AttributeArrayOwner] based on different implementations of [ArrayMap] and switches them
- *   depending on array map fullness
- * [AttributeArrayOwner] can be used in classes with many instances,
- *   like user data for Fir elements or attributes for cone types
+ * The attributes are stored in an [ImmutableArrayMap], which is replaced on every write ([registerComponent]/[removeComponent]). Unlike
+ * components in [ComponentArrayOwner], attributes can be removed.
  *
- * Note that you can remove attributes from [AttributeArrayOwner] despite
- *   from components in [ComponentArrayOwner]
+ * Read access is thread **safe**, also concurrently with writes: a reader always sees a consistent snapshot of the attributes, because
+ * the map itself is never changed.
+ *
+ * Write access is thread **unsafe**: concurrent writes may lose each other's updates, even for different attributes, because each write
+ * replaces the whole map. Also, there is no guarantee that other threads see a write without additional synchronization.
  */
-abstract class AttributeArrayOwner<K : Any, T : Any> protected constructor(
-    arrayMap: ArrayMap<T>,
-) : AbstractArrayMapOwner<K, T>() {
-    final override var arrayMap: ArrayMap<T> = arrayMap
-        private set
+abstract class AttributeArrayOwner<K : Any, T : Any> : AbstractArrayMapOwner<K, T> {
+    private var map: ImmutableArrayMap<T>
 
-    @Suppress("UNCHECKED_CAST")
-    constructor() : this(EmptyArrayMap as ArrayMap<T>)
+    final override val arrayMap: ArrayMap<T>
+        get() = map
+
+    constructor() {
+        map = ImmutableArrayMap.empty()
+    }
+
+    /**
+     * Creates an owner with the same attributes as [other]. The owners share the immutable map, so later writes to one owner don't
+     * affect the other.
+     */
+    protected constructor(other: AttributeArrayOwner<K, T>) {
+        map = other.map
+    }
 
     final override fun registerComponent(keyQualifiedName: String, value: T) {
         val id = typeRegistry.getId(keyQualifiedName)
-        when (arrayMap.size) {
-            0 -> {
-                val map = arrayMap
-                if (map !is EmptyArrayMap) {
-                    throw IllegalStateException(buildDiagnosticMessage(map, expectedSize = 0, expectedImplementation = "EmptyArrayMap"))
-                }
-                arrayMap = OneElementArrayMap(value, id)
-                return
-            }
-
-            1 -> {
-                val mapSnapshot = arrayMap
-                val map = try {
-                    mapSnapshot as OneElementArrayMap<T>
-                } catch (e: ClassCastException) {
-                    throw IllegalStateException(
-                        buildDiagnosticMessage(mapSnapshot, expectedSize = 1, expectedImplementation = "OneElementArrayMap"),
-                        /*cause=*/e
-                    )
-                }
-                if (map.index == id) {
-                    arrayMap = OneElementArrayMap(value, id)
-                    return
-                } else {
-                    val newMap = DirectAccessArrayMap<T>()
-                    newMap[map.index] = map.value
-
-                    // the assigned map must have the old value to avoid problems in the concurrent scenario
-                    arrayMap = newMap
-                }
-            }
-        }
-
-        arrayMap[id] = value
-    }
-
-    private fun buildDiagnosticMessage(map: ArrayMap<T>, expectedSize: Int, expectedImplementation: String): String {
-        return buildString {
-            appendLine("Race condition happened, the size of ArrayMap is $expectedSize but it isn't an `$expectedImplementation`")
-            appendLine("Type: ${map::class.java}")
-            val content = buildString {
-                val services = typeRegistry.allValuesThreadUnsafeForRendering()
-                appendLine("[")
-                map.forEachIndexed { index, value ->
-                    val service = services.entries.firstOrNull { it.value == index }
-                    appendLine("  $service[$index]: $value")
-                }
-                appendLine("]")
-            }
-            appendLine("Content: $content")
-        }
+        map = map.plus(id, value)
     }
 
     protected fun removeComponent(tClass: KClass<out K>) {
         val id = typeRegistry.getId(tClass)
-        if (arrayMap[id] == null) return
-        @Suppress("UNCHECKED_CAST")
-        when (arrayMap.size) {
-            1 -> arrayMap = EmptyArrayMap as ArrayMap<T>
-            else -> {
-                val map = arrayMap as DirectAccessArrayMap<T>
-                map.remove(id)
-                if (map.size == 1) {
-                    (val index = key, val value) = map.entries().first()
-                    arrayMap = OneElementArrayMap(value, index)
-                }
-            }
-        }
+        map = map.minus(id)
     }
 }
