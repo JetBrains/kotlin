@@ -122,7 +122,7 @@ object FirDiagnosticRenderers {
                 val packageName = if (symbol.packageFqName().isRoot) "root package" else symbol.packageFqName().render()
                 val moduleName = symbol.moduleData.name
 
-                "'$elementRender' in package '$packageName' of module '$moduleName'"
+                "$elementRender - in package '$packageName' of module '$moduleName'"
             }
             is FirTypeParameterSymbol -> symbol.name.asString()
             else -> ""
