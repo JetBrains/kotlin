@@ -1,0 +1,16 @@
+STEP 0:
+    modifications:
+        U : ann.kt -> ann.kt
+    added cache: ann.kt
+
+// ann.1.kt: Ann(x: Int) -> Ann(x: String)
+STEP 1:
+    modifications:
+        U : ann.1.kt -> ann.kt
+    modified cache: ann.kt
+
+// ann.kt: Ann(x: String) -> Ann(x: Int)
+STEP 2:
+    modifications:
+        U : ann.kt -> ann.kt
+    modified cache: ann.kt

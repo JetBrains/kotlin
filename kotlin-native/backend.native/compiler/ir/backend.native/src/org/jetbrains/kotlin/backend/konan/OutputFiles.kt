@@ -86,6 +86,8 @@ class OutputFiles(val outputName: String, target: KonanTarget, val produce: Comp
 
     val classHierarchyFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.CLASS_HIERARCHY_FILE_NAME)
 
+    val irDependenciesFile = tempCacheDirectory?.cacheIrPart()?.resolve(CachedLibraries.IR_DEPENDENCIES_FILE_NAME)
+
     private fun String.fullOutputName() = prefixBaseNameIfNeeded(prefix).suffixIfNeeded(suffix)
 
     private fun String.prefixBaseNameIfNeeded(prefix: String) =

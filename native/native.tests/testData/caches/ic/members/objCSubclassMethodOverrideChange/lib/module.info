@@ -7,18 +7,17 @@ STEP 0:
         U : file3.kt -> file3.kt
     added cache: file1.kt, file2.kt, file3.kt
 
+// file2.kt and file3.kt reference KotlinSubclassOfNSObject, so they are rebuilt whenever file1.kt changes.
 STEP 1:
     dependencies: cinterop
     arguments: -opt-in=kotlinx.cinterop.ExperimentalForeignApi
     modifications:
         U : file1.1.kt -> file1.kt
-    modified cache: file1.kt, file2.kt
-    unchanged cache: file3.kt
+    modified cache: file1.kt, file2.kt, file3.kt
 
 STEP 2:
     dependencies: cinterop
     arguments: -opt-in=kotlinx.cinterop.ExperimentalForeignApi
     modifications:
         U : file1.kt -> file1.kt
-    modified cache: file1.kt
-    unchanged cache: file2.kt, file3.kt
+    modified cache: file1.kt, file2.kt, file3.kt

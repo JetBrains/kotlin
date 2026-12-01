@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromRegularKlib
 import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
 import org.jetbrains.kotlin.backend.common.serialization.SerializedIrFileFingerprint
 import org.jetbrains.kotlin.backend.common.serialization.SerializedKlibFingerprint
+import org.jetbrains.kotlin.backend.konan.serialization.IdSignaturesExtractorFromCInteropKlib
 import org.jetbrains.kotlin.backend.konan.util.compilerFingerprint
 import org.jetbrains.kotlin.backend.konan.util.reportCompilationErrorAndThrow
 import org.jetbrains.kotlin.cli.reportLog
@@ -28,6 +29,7 @@ import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.newCompanionInitializationEnabled
+import org.jetbrains.kotlin.library.packageFqName
 import org.jetbrains.kotlin.library.uniqueName
 import java.nio.file.Path
 import kotlin.io.path.Path
@@ -301,8 +303,9 @@ class CacheBuilder(
         val changedFiles = mutableListOf<LibraryFile>()
         val removedFiles = mutableListOf<LibraryFile>()
         val addedFiles = mutableListOf<LibraryFile>()
+        // The files referencing a declaration which was missing at the moment their caches were built and is declared by now.
+        val filesWithResolvedSignatures = mutableListOf<LibraryFile>()
         val reversedPerFileDependencies = mutableMapOf<LibraryFile, MutableList<LibraryFile>>()
-        val reversedWholeLibraryDependencies = mutableMapOf<KotlinLibrary, MutableList<LibraryFile>>()
         // The libraries from [needFullRebuild] are analyzed as well, even though all of their files are rebuilt anyway:
         // their dependents are not necessarily rebuilt (a stale per-file cache goes to [needFullRebuild] alone), so the changed
         // and removed files of such a library have to start the dirty-file walk below just like those of any other cached library.
@@ -332,25 +335,29 @@ class CacheBuilder(
                     val actualContentHash = SerializedIrFileFingerprint(library, fileIndex).fileFingerprint
                     // Missing metadata (a cache produced by a compiler older than 2.2.20) means the file has to be rebuilt.
                     val previousContentHash = cache.getMetadataOrNull(cachedFile)?.hash
+                    // The code of a file depends on everything its IR references, even if nothing of that is used directly,
+                    // hence the dirty files are found by the IR dependencies. The bitcode dependencies of a cache (they tell
+                    // whose symbols the cached code uses, which is what the system linker needs) aren't looked at cause they
+                    // are a subset of the IR ones (some of the dependencies might get optimized away by the time codegen is run).
+                    val irDependencies = cache.getFileIrDependencies(cachedFile)
                     // A recorded dependency on a library that is not among the resolved libraries anymore
                     // (e.g. the module was removed from the project after the cache had been built, KT-61644)
-                    // also means the file has to be rebuilt (the cache references a missing library which would lead
+                    // means the file has to be rebuilt (the cache references a missing library which would lead
                     // to a linkage error otherwise); there is nothing to propagate through such an edge.
-                    val [knownDependencies, removedDependencies] = cache.getFileDependencies(cachedFile)
-                            .partition { it.libName in uniqueNameToLibrary }
-                    if (previousContentHash != actualContentHash || removedDependencies.isNotEmpty())
+                    val [knownIrDependencies, removedIrDependencies] = irDependencies.referencedFiles
+                            .partition { it.libraryName in uniqueNameToLibrary }
+                    // A declaration which was missing at the moment the cache was built could have appeared since then
+                    // in a file the cached one has no dependency on (e.g., in a library added to the compilation).
+                    val hasResolvedSignatures = irDependencies.unresolvedSignatures.any { isDeclaredByLinkedLibraries(it) }
+                    if (hasResolvedSignatures)
+                        filesWithResolvedSignatures.add(libraryFile)
+                    if (previousContentHash != actualContentHash || removedIrDependencies.isNotEmpty() || hasResolvedSignatures)
                         changedFiles.add(libraryFile)
 
-                    for (dependency in knownDependencies) {
-                        val dependentLibrary = uniqueNameToLibrary[dependency.libName]!!
-                        when (val kind = dependency.kind) {
-                            is DependenciesTracker.DependencyKind.WholeModule ->
-                                reversedWholeLibraryDependencies.getOrPut(dependentLibrary) { mutableListOf() }.add(libraryFile)
-                            is DependenciesTracker.DependencyKind.CertainFiles ->
-                                kind.files.forEach {
-                                    reversedPerFileDependencies.getOrPut(LibraryFile(dependentLibrary, it.fileId)) { mutableListOf() }.add(libraryFile)
-                                }
-                        }
+                    for ((val libraryName, val fileId) in knownIrDependencies) {
+                        reversedPerFileDependencies
+                                .getOrPut(LibraryFile(uniqueNameToLibrary[libraryName]!!, fileId)) { mutableListOf() }
+                                .add(libraryFile)
                     }
                 }
             }
@@ -371,6 +378,8 @@ class CacheBuilder(
         removedFiles.forEach { configuration.reportLog("        $it") }
         configuration.reportLog("    CHANGED FILES:")
         changedFiles.forEach { configuration.reportLog("        $it") }
+        configuration.reportLog("    FILES WITH RESOLVED SIGNATURES:")
+        filesWithResolvedSignatures.forEach { configuration.reportLog("        $it") }
 
         val dirtyFiles = mutableSetOf<LibraryFile>()
 
@@ -587,13 +596,30 @@ class CacheBuilder(
         return groups.map { it.libraries }
     }
 
-    /**
-     * The signatures of the library's top-level declarations that might clash across libraries.
-     */
-    private fun KotlinLibrary.getTopLevelNonPrivateSignatures(): Set<IdSignature> =
-            IdSignaturesExtractorFromKlibWithIndices(this, IdSignaturesExtractorFromRegularKlib(this))
-                    .extractOnlyTopLevelPublicSignatures() // Internal are also included in the result.
-                    .declaredSignatures
+    /** The signatures of the library's top-level declarations that might clash across libraries. */
+    private fun KotlinLibrary.getTopLevelNonPrivateSignatures(): Set<IdSignature> {
+        val extractor = when {
+            isCInteropLibrary() -> IdSignaturesExtractorFromCInteropKlib(this)
+            else -> IdSignaturesExtractorFromRegularKlib(this)
+        }
+
+        return IdSignaturesExtractorFromKlibWithIndices(this, extractor)
+                .extractOnlyTopLevelPublicSignatures() // Internal are also included in the result.
+                .declaredSignatures
+    }
+
+    private val topLevelSignaturesOfLinkedLibraries = mutableMapOf<KotlinLibrary, Set<IdSignature>>()
+
+    private fun getTopLevelSignaturesOf(library: KotlinLibrary) =
+            topLevelSignaturesOfLinkedLibraries.getOrPut(library) { library.getTopLevelNonPrivateSignatures() }
+
+    /** Whether any of the libraries being linked declares the top-level declaration with the given signature. */
+    private fun isDeclaredByLinkedLibraries(topLevelSignature: IdSignature.CommonSignature): Boolean =
+            config.klibDag.librariesReverseTopoSorted.any { library ->
+                // A C-interop library declares the only package, so there is no need to load the signatures of the others.
+                (!library.isCInteropLibrary() || library.packageFqName == topLevelSignature.packageFqName)
+                        && topLevelSignature in getTopLevelSignaturesOf(library)
+            }
 
     /**
      * Builds the per-file caches of [batch] (whole libraries or only the files in [dirtyFilesToCache]) in a single

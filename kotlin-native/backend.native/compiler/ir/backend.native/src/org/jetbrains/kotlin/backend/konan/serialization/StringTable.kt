@@ -21,8 +21,16 @@ internal class ByteArrayStream(val buf: ByteArray) {
         return buffer.getInt()
     }
 
+    fun readLong(): Long {
+        return buffer.getLong()
+    }
+
     fun writeInt(value: Int) {
         buffer.putInt(value)
+    }
+
+    fun writeLong(value: Long) {
+        buffer.putLong(value)
     }
 
     fun readString(length: Int): String {
