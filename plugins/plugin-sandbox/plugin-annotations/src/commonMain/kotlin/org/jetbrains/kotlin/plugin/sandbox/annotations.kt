@@ -31,8 +31,13 @@ annotation class NestedClassAndMaterializeMember
 annotation class MyInterfaceSupertype
 annotation class CompanionWithFoo
 
+/** Request a companion object be generated with the specified super types. */
 @Target(AnnotationTarget.CLASS)
-annotation class WithCompanion(vararg val supertypes: KClass<*>)
+annotation class WithCompanion(vararg val supertypes: KClass<*>, val classId: String = "")
+
+/** Force generate a companion object as a nested classifier. */
+@Target(AnnotationTarget.CLASS)
+annotation class ForceCompanion
 
 annotation class MySerializable
 annotation class CoreSerializer

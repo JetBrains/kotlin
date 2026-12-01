@@ -340,40 +340,33 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
                 }
             }
 
-            if (name == DEFAULT_NAME_FOR_COMPANION_OBJECT) {
+            if (name == DEFAULT_NAME_FOR_COMPANION_OBJECT && needsCompanionObject) {
                 if (generatedClasses.isNotEmpty()) {
-                    // TODO(KT-?) Produce warning in test infrastructure when generateNestedClassLikeDeclaration returns a companion object.
-                    error("!")
+                    val needsCompanionFqns = context.extensionsByNeedsCompanion.values.flatten()
+                        .joinToString("\n") { "- ${it.toExtensionFqn()}" }
+                    val generatedCompanionFqns = generatedClasses
+                        .joinToString("\n") { "- ${it.fir.ownerGenerator.toExtensionFqn()}" }
+
+                    error(
+                        """
+                        Some plugins requested a companion object for '${classSymbol.classId}' with 'needsCompanionObject()':
+                        $needsCompanionFqns
+                        
+                        While other plugins generated one with 'generateNestedClassLikeDeclaration()':
+                        $generatedCompanionFqns
+                        
+                        These strategies conflict and cannot be used together on the same class.
+                        """.trimIndent()
+                    )
                 }
 
-                if (needsCompanionObject) {
-                    if (generatedClasses.isNotEmpty()) {
-                        val needsCompanionFqns = context.extensionsByNeedsCompanion.values.flatten()
-                            .joinToString("\n") { "- ${it.toExtensionFqn()}" }
-                        val generatedCompanionFqns = generatedClasses
-                            .joinToString("\n") { "- ${it.fir.ownerGenerator.toExtensionFqn()}" }
-
-                        error(
-                            """
-                            Some plugins requested a companion object for ${classSymbol.classId} with 'needsCompanionObject()':
-                            $needsCompanionFqns
-                            
-                            While other plugins generated one with 'generateNestedClassLikeDeclaration()':
-                            $generatedCompanionFqns
-                            
-                            These strategies conflict and cannot be used together on the same class.
-                            """.trimIndent()
-                        )
-                    }
-
-                    // No need to check if class already contains a "Companion" named classifier which conflicts with a default companion object.
-                    // This will be reported as an error by 'FirConflictsDeclarationChecker'.
-                    return generateCompanionObjectForPlugins(
-                        owner = classSymbol,
-                        keys = context.extensionsByNeedsCompanion.keys,
-                        session = session
-                    ).symbol
-                }
+                // No need to check if class already contains a "Companion" named classifier which conflicts with a default companion object.
+                // This will be reported as an error by 'FirConflictsDeclarationChecker'.
+                return generateCompanionObjectForPlugins(
+                    owner = classSymbol,
+                    keys = context.extensionsByNeedsCompanion.keys,
+                    session = session
+                ).symbol
             }
 
             val generatedClass = when (generatedClasses.size) {

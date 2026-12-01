@@ -13,7 +13,10 @@ import org.jetbrains.kotlin.fir.extensions.*
 import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
 import org.jetbrains.kotlin.fir.references.impl.FirSimpleNamedReference
 import org.jetbrains.kotlin.fir.resolve.getContainingDeclaration
+import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.hasResolvedType
@@ -49,9 +52,21 @@ class WithCompanionSupertypeGenerator(session: FirSession) : FirSupertypeGenerat
         val owner = findAnnotatedOwner(classLikeDeclaration) ?: return emptyList()
         val annotation = owner.getCompilerRequiredAnnotationByClassId(annotationClassId) ?: return emptyList()
         val argument = (annotation as? FirAnnotationCall)?.argumentList?.arguments ?: return emptyList()
-        return argument.flatMap { it.unwrapAndFlattenArgument(flattenArrays = true) }
-            .filterIsInstance<FirGetClassCall>()
-            .map { it.getTargetType(typeResolver) }
+        val arguments = argument.flatMap { it.unwrapAndFlattenArgument(flattenArrays = true) }
+        return buildList {
+            for (argument in arguments) {
+                when (argument) {
+                    is FirGetClassCall -> {
+                        add(argument.getTargetType(typeResolver))
+                    }
+
+                    is FirLiteralExpression -> {
+                        val value = argument.value as? String ?: continue
+                        add(ClassId.fromString(value).toConeClassLikeType())
+                    }
+                }
+            }
+        }
     }
 
     private fun findAnnotatedOwner(declaration: FirClassLikeDeclaration): FirClassSymbol<*>? {
@@ -77,5 +92,13 @@ class WithCompanionSupertypeGenerator(session: FirSession) : FirSupertypeGenerat
             }
             visitQualifiers(argument)
         }
+    }
+
+    private fun ClassId.toConeClassLikeType(): ConeClassLikeType {
+        return ConeClassLikeTypeImpl(
+            lookupTag = ConeClassLikeLookupTagImpl(this),
+            typeArguments = emptyArray(),
+            isMarkedNullable = false
+        )
     }
 }
