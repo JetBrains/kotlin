@@ -8,8 +8,9 @@ package org.jetbrains.kotlin.util
 import kotlin.reflect.KClass
 
 /**
- * An [AbstractArrayMapOwner] for classes with many instances, like the attributes of FIR declarations or cone types, which usually hold
- * only a few attributes with sparse indices.
+ * An [AbstractArrayMapOwner] for mutable attributes in classes with many instances, like the attributes of FIR declarations, which usually
+ * hold only a few attributes with sparse indices. Attributes which never change after construction should use
+ * [ImmutableAttributeArrayOwner] instead.
  *
  * The attributes are stored in an [ImmutableArrayMap], which is replaced on every write ([registerComponent]/[removeComponent]). Unlike
  * components in [ComponentArrayOwner], attributes can be removed.
@@ -20,7 +21,7 @@ import kotlin.reflect.KClass
  * Write access is thread **unsafe**: concurrent writes may lose each other's updates, even for different attributes, because each write
  * replaces the whole map. Also, there is no guarantee that other threads see a write without additional synchronization.
  */
-abstract class AttributeArrayOwner<K : Any, T : Any> : AbstractArrayMapOwner<K, T> {
+abstract class AttributeArrayOwner<K : Any, T : Any> : AbstractMutableArrayMapOwner<K, T> {
     private var map: ImmutableArrayMap<T>
 
     final override val arrayMap: ArrayMap<T>

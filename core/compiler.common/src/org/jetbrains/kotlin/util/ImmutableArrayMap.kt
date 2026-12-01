@@ -81,6 +81,18 @@ internal sealed class ImmutableArrayMap<T : Any> : ArrayMap<T>() {
     companion object {
         @Suppress("UNCHECKED_CAST")
         fun <T : Any> empty(): ImmutableArrayMap<T> = EmptyImmutableArrayMap as ImmutableArrayMap<T>
+
+        /**
+         * Creates a map which contains each of the [values] at the index returned by [indexOf]. If two values have the same index, the later
+         * one wins.
+         */
+        inline fun <T : Any> of(values: List<T>, indexOf: (T) -> Int): ImmutableArrayMap<T> {
+            var map = empty<T>()
+            for (value in values) {
+                map = map.plus(indexOf(value), value)
+            }
+            return map
+        }
     }
 }
 
