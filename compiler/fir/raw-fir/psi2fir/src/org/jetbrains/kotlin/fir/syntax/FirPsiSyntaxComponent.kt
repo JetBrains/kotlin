@@ -63,7 +63,7 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         depth: Int,
         reverse: Boolean,
         isTargetType: SyntaxIdPredicate,
-        processChild: (KtSourceElement) -> Boolean,
+        processChild: (KtPsiSourceElement) -> Boolean,
     ) {
         forEachChildMatching(
             unwrap().psi, depth, reverse, isTargetType,
@@ -100,11 +100,11 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         return FirModifierList(modifiers, annotationSources)
     }
 
-    override fun KtSourceElement.findContextParameterListSources(): List<KtSourceElement> {
+    override fun KtSourceElement.findContextParameterListSources(): List<KtPsiSourceElement> {
         return unwrap().psi.getChildOfType<KtModifierList>()?.contextParameterLists?.map { it.toKtPsiSourceElement() }.orEmpty()
     }
 
-    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): KtSourceElement? {
+    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): KtPsiSourceElement? {
         fun PsiElement.findContextParameterList(): KtContextParameterList? {
             return when (this) {
                 is KtTypeReference -> typeElement?.findContextParameterList()
@@ -117,30 +117,30 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         return unwrap().psi.findContextParameterList()?.toKtPsiSourceElement()
     }
 
-    override fun KtSourceElement.findDefaultValueSource(): KtSourceElement? {
+    override fun KtSourceElement.findDefaultValueSource(): KtPsiSourceElement? {
         return (unwrap().psi as? KtParameter)?.defaultValue?.toKtPsiSourceElement()
     }
 
-    override fun KtSourceElement.findValOrVarKeywordSource(): KtSourceElement? {
+    override fun KtSourceElement.findValOrVarKeywordSource(): KtPsiSourceElement? {
         // Not `KtValVarKeywordOwner.valOrVarKeyword`: for a destructuring declaration entry, it returns the keyword of the whole declaration
         return unwrap().psi.node?.findChildByType(KtTokens.VAL_VAR)?.psi?.toKtPsiSourceElement()
     }
 
-    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KtSourceElement? {
+    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KtPsiSourceElement? {
         return unwrap().psi.getExplicitReceiverOfDotQualified()?.toKtPsiSourceElement()
     }
 
-    override fun KtSourceElement.findSelectorOfQualifiedSource(): KtSourceElement? {
+    override fun KtSourceElement.findSelectorOfQualifiedSource(): KtPsiSourceElement? {
         val source = unwrap()
         val selectorExpression = (source.psi as? KtQualifiedExpression)?.selectorExpression
         return selectorExpression?.let { KtRealPsiSourceElement(it) }
     }
 
-    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KtSourceElement? {
+    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KtPsiSourceElement? {
         return unwrap().psi.parent?.toKtPsiSourceElement(newKind)
     }
 
-    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KtSourceElement? {
+    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KtPsiSourceElement? {
         return (unwrap().psi as? KtOperationExpression)?.operationReference?.toKtPsiSourceElement(newKind)
     }
 
@@ -148,7 +148,7 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         return unwrap().psi.getAssignmentLhsIfUnwrappable() != null
     }
 
-    override fun KtSourceElement.findParameterNameSource(name: Name): KtSourceElement? {
+    override fun KtSourceElement.findParameterNameSource(name: Name): KtPsiSourceElement? {
         return unwrap().psi.findDescendantOfType<KtParameter> { it.nameAsName == name }?.nameIdentifier?.toKtPsiSourceElement()
     }
 
@@ -221,11 +221,11 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         return isStatementContainer(parent)
     }
 
-    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KtSourceElement? {
+    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KtPsiSourceElement? {
         return (unwrap().psi.parent as? KtDelegatedSuperTypeEntry)?.toKtPsiSourceElement()
     }
 
-    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KtSourceElement, operation: SyntaxId) -> Unit) {
+    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KtPsiSourceElement, operation: SyntaxId) -> Unit) {
         val whenExpression = unwrap().psi as? KtWhenExpression ?: return
         if (whenExpression.subjectExpression == null && whenExpression.subjectVariable == null) return
         for (entry in whenExpression.entries) {
@@ -257,7 +257,7 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
         return unwrap().psi.startOffsetSkippingComments
     }
 
-    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KtSourceElement> {
+    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KtPsiSourceElement> {
         val typeReference = (typeArgument.unwrap().psi as? KtTypeProjection)?.typeReference ?: return emptyList()
         if (!typeReference.isPlaceholder) return emptyList()
         return typeReference.annotationEntries.map { it.toKtPsiSourceElement() }
@@ -267,19 +267,19 @@ object FirPsiSyntaxComponent : FirSyntaxComponent<KtPsiSourceElement>() {
      * Reaches the neighbors of the literal with [prevLeaf], which climbs the tree back up once per literal (KT-88399).
      * Its cost is unclear, but the PSI path is not performance-critical, so it is acceptable here.
      */
-    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KtSourceElement? {
+    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KtPsiSourceElement? {
         return findProhibitedLiteralAffix { it.prevLeaf() }
     }
 
     /**
      * See [findProhibitedLiteralPrefixSource].
      */
-    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KtSourceElement? {
+    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KtPsiSourceElement? {
         return findProhibitedLiteralAffix { it.nextLeaf() }
     }
 
     @OptIn(KtImplementationDetail::class)
-    private inline fun KtSourceElement.findProhibitedLiteralAffix(getAffix: (PsiElement) -> PsiElement?): KtSourceElement? {
+    private inline fun KtSourceElement.findProhibitedLiteralAffix(getAffix: (PsiElement) -> PsiElement?): KtPsiSourceElement? {
         val psi = unwrap().psi
         if (psi.node?.elementType !in KtLiteralPrefixAndSuffix.relevantLiteralTypes) return null
         val affix = getAffix(psi) ?: return null
