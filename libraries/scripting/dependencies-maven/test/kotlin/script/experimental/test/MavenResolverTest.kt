@@ -193,7 +193,7 @@ class MavenResolverTest : ResolversTestBase() {
         assertEquals(
             "ArtifactResolutionException: The following artifacts could not be resolved: com.jetbrains:fake-space-sdk:pom:1.0-dev (absent): " +
                     "Could not transfer artifact com.jetbrains:fake-space-sdk:pom:1.0-dev from/to https___packages.jetbrains.team_maven_p_crl_maven_ (https://packages.jetbrains.team/maven/p/crl/maven/): " +
-                    "status code: 401, reason phrase: Unauthorized (401)",
+                    "HTTP Status: 401",
             diagnostic.message
         )
         assertNotNull(diagnostic.exception)
