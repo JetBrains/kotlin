@@ -1,0 +1,19 @@
+STEP 0:
+    modifications:
+        U : other.kt -> other.kt
+        U : target.kt -> target.kt
+    added cache: other.kt, target.kt
+
+// Target is removed along with its file
+STEP 1:
+    modifications:
+        D : target.kt
+    removed cache: target.kt
+    unchanged cache: other.kt
+
+// Target is back, but in another file
+STEP 2:
+    modifications:
+        U : target.kt -> newTarget.kt
+    added cache: newTarget.kt
+    unchanged cache: other.kt

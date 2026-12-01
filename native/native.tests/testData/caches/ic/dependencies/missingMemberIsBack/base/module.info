@@ -1,0 +1,16 @@
+STEP 0:
+    modifications:
+        U : target.kt -> target.kt
+    added cache: target.kt
+
+// target.1.kt: answer() is removed
+STEP 1:
+    modifications:
+        U : target.1.kt -> target.kt
+    modified cache: target.kt
+
+// target.kt: answer() is back
+STEP 2:
+    modifications:
+        U : target.kt -> target.kt
+    modified cache: target.kt

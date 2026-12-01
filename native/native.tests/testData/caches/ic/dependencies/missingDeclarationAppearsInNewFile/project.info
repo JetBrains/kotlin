@@ -1,0 +1,25 @@
+// DISABLE_NATIVE: targetFamily=MINGW
+
+// A declaration referenced by a cached file is missing at the moment the cache is built,
+// and then appears in a file the cached one has no dependency on.
+// base <- user <- main. probe.kt calls the constructor of base.Target.
+//
+// STEP 1 removes target.kt declaring Target, while user is not recompiled (its source would not
+// compile against the new base). The cache of probe.kt is rebuilt with the call replaced with
+// a linkage error, and the detected issue is stored in the cache. This step links with partial
+// linkage warnings allowed.
+//
+// STEP 2 brings Target back in a new file. Nothing leads from that file to probe.kt, but its cache
+// must be rebuilt nevertheless: it remembers that Target was missing. Otherwise the obsolete issue
+// would be replayed as an error, while the clean link of the same klibs succeeds.
+
+MODULES: base, user, main
+
+STEP 0:
+    libs: base, user, main
+
+STEP 1:
+    libs: base, main
+
+STEP 2:
+    libs: base, main
