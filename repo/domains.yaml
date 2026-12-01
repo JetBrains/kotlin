@@ -58,7 +58,6 @@ Frontend:
     - "compiler/resolution.common.js"
     - "compiler/serialization.common"
     - "compiler/tests-java8"
-    - "compiler/tests-spec"
     - "core/language.syntax"
   mustRunAllTestsOnChangesIn:
     - CoreLibs

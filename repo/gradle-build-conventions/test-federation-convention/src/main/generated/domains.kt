@@ -37,7 +37,7 @@ internal object CompilerInfrastructureDomainInfo : DomainInfo {
 
 internal object FrontendDomainInfo : DomainInfo {
     override val domain = Domain.Frontend
-    override val include: List<String> = listOf("compiler/fir", "compiler/frontend.common", "compiler/frontend.common.jvm", "compiler/frontend.common-psi", "compiler/java-direct", "compiler/multiplatform-parsing", "compiler/psi/parser", "compiler/resolution.common", "compiler/resolution.common.jvm", "compiler/resolution.common.js", "compiler/serialization.common", "compiler/tests-java8", "compiler/tests-spec", "core/language.syntax")
+    override val include: List<String> = listOf("compiler/fir", "compiler/frontend.common", "compiler/frontend.common.jvm", "compiler/frontend.common-psi", "compiler/java-direct", "compiler/multiplatform-parsing", "compiler/psi/parser", "compiler/resolution.common", "compiler/resolution.common.jvm", "compiler/resolution.common.js", "compiler/serialization.common", "compiler/tests-java8", "core/language.syntax")
     override val exclude: List<String> = listOf()
     override val mustRunAllTestsOnChangesIn: List<DomainInfo> by lazy { listOf(CoreLibsDomainInfo, CompilerInfrastructureDomainInfo) }
     override val team: String = "Kotlin Frontend"

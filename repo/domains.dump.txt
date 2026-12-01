@@ -73,7 +73,6 @@ Frontend:
  - compiler/resolution.common.jvm
  - compiler/serialization.common
  - compiler/tests-java8
- - compiler/tests-spec
  - core/language.syntax
 
 CommonBackend:
