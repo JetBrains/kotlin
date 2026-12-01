@@ -211,44 +211,6 @@ class KonanInteropModuleDeserializer(
         return null
     }
 
-    override fun contains(idSig: IdSignature): Boolean {
-        if (!idSig.isInteropSignature()) {
-            return false
-        }
-
-        val commonSignature = ((idSig as? IdSignature.AccessorSignature)?.propertySignature ?: idSig)
-                as? IdSignature.CommonSignature ?: return false
-        val topLevelSignature = commonSignature.topLevelSignature() as IdSignature.CommonSignature
-        val packageFqName = topLevelSignature.packageFqName()
-        if (packageFqName != definedPackageFqName) {
-            return false
-        }
-
-        // First, check for the presence of a top-level class. We assume that if it exists, all its members should also exist.
-        // Note: Along classes, C-interop Klibs also define type aliases. However, all types in IR and metadata already provide their
-        // expanded representation, and type aliases are not otherwise useful in IR, so there is no need to deserialize them.
-        val topLevelName = FqName(topLevelSignature.declarationFqName)
-        val topLevelClassId = MetadataDeclarationId(BinarySymbolData.SymbolKind.CLASS_SYMBOL, packageFqName, topLevelName)
-        if (topLevelClassId in metadataReader.getDeclaredDeclarationIds()) {
-            return true
-        }
-
-        if (FqName(commonSignature.declarationFqName).isOneSegmentFQN()) {
-            // If no top-level class is found for a given FQ name, there may also exist such a top-level function or property.
-            // Unfortunately, for them, there is no quick way to tell if an interop Klib contains one with a given signature, because
-            // metadata does not store IdSignatures. It's necessary to invoke the actual deserialization, which will compute the signatures
-            // on the fly, then match against the requested one.
-            // Note: The following check will return a false positive if the symbol for a given function or property is already bound.
-            // If this would indeed happen, it's most likely because the symbol was deserialized by another instance of
-            // KonanInteropModuleDeserializer, most likely by its contains() method. At this time we don't consider it a problem,
-            // because we usually stop on the first module deserializer to return true, and don't call contains() afterwards.
-            @OptIn(IrLinkerInternalApi::class)
-            return findAndEnqueueSymbolOrNull(idSig and FUNCTION_SYMBOL) != null ||
-                    findAndEnqueueSymbolOrNull(idSig and PROPERTY_SYMBOL) != null
-        }
-        return false
-    }
-
     override fun deserializeReachableDeclarations() {
         // Unless full deserialization is requested, declarations are deserialized on demand, in `tryDeserializeIrSymbol()`.
         if (!isFullDeserializationRequested) return

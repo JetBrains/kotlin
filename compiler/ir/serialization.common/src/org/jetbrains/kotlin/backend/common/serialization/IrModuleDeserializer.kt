@@ -106,8 +106,6 @@ abstract class IrModuleDeserializer(
     @IrLinkerInternalApi
     abstract fun findAndEnqueueSymbolOrNull(signatureAndKind: SignatureAndKind): IrSymbol?
 
-    abstract operator fun contains(idSig: IdSignature): Boolean
-
     abstract val klib: KotlinLibrary
 
     /**
@@ -181,9 +179,6 @@ class IrModuleDeserializerWithBuiltIns(
         symbol.signatureAndKind to symbol
     }
 
-    // TODO(KT-91417): Drop this legacy map after completely migrating to signature+symbolKind addressing scheme.
-    private val legacyIrBuiltInsMap: Map<IdSignature, IrSymbol> = irBuiltInsMap.mapKeys { it.key.signature }
-
     override val contributedPackageNames: Set<FqName> = buildSet {
         this += syntheticProvider.operatorsPackageFragment.packageFqName
         delegate.contributedPackageNames?.let { addAll(it) }
@@ -208,13 +203,6 @@ class IrModuleDeserializerWithBuiltIns(
         }
 
         return delegate.findAndEnqueueSymbolOrNull(signatureAndKind)
-    }
-
-    override operator fun contains(idSig: IdSignature): Boolean {
-        val topLevel = idSig.topLevelSignature()
-        if (topLevel in legacyIrBuiltInsMap) return true
-
-        return checkIsFunctionInterface(topLevel) || idSig in delegate
     }
 
     override fun deserializeReachableDeclarations() {
