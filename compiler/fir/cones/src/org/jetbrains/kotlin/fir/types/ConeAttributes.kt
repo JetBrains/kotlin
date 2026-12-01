@@ -143,6 +143,13 @@ class ConeAttributes private constructor(attributes: List<ConeAttribute<*>>) : A
         return create(attributes)
     }
 
+    fun removeIf(f: (ConeAttribute<*>) -> Boolean): ConeAttributes {
+        if (isEmpty()) return this
+        val attributes = arrayMap.filterNot(f)
+        if (attributes.size == arrayMap.size) return this
+        return create(attributes)
+    }
+
     fun filterNecessaryToKeep(): ConeAttributes {
         return if (all { it.keepInInferredDeclarationType }) this
         else create(filter { it.keepInInferredDeclarationType })

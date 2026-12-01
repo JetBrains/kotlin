@@ -49,7 +49,13 @@ object ConeTypeUnifier {
         if (richErrorTypes.isEmpty()) return primaryType.withAttributes(attributes)
 
         if (primaryType is ConeUnionType) {
-            return unify(primaryType.primaryType, primaryType.richErrorTypes + richErrorTypes, attributes, typeContext)
+            val filteredAttributes = primaryType.attributes.removeIf { it is ConeAttributeWithConeType }
+            return unify(
+                primaryType.primaryType.withAttributes(filteredAttributes),
+                primaryType.richErrorTypes.map { it.withAttributes(filteredAttributes) } + richErrorTypes,
+                attributes,
+                typeContext
+            )
         }
 
         if (primaryType.isMarkedNullable) {
@@ -95,7 +101,8 @@ object ConeTypeUnifier {
                 }
                 return [ConeErrorType(diagnostic, delegatedType = this)]
             }
-            richErrorTypes.flatMap { it.flattenRecursively() }
+            val filteredAttributes = attributes.removeIf { it is ConeAttributeWithConeType }
+            richErrorTypes.flatMap { it.withAttributes(filteredAttributes).flattenRecursively() }
         } else {
             [this]
         }
