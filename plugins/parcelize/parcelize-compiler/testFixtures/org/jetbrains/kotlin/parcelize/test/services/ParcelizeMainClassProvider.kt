@@ -19,6 +19,17 @@ class ParcelizeMainClassProvider(testServices: TestServices) : JvmBoxMainClassPr
             "robolectric.offline",
             "robolectric.dependency.dir"
         )
+
+        /**
+         * Every box test runs in its own short-lived JVM, and many of them run concurrently. Such a JVM spends most of
+         * its life loading and running Robolectric bootstrap code once, so the C2 compiler, the parallel GC and their
+         * per-JVM thread pools are pure overhead which only competes for CPU with the other test JVMs.
+         */
+        private val jvmOptions = listOf(
+            "-XX:TieredStopAtLevel=1",
+            "-XX:CICompilerCount=1",
+            "-XX:+UseSerialGC",
+        )
     }
 
     override fun getMainClassNameAndAdditionalArguments(module: TestModule): List<String> {
@@ -29,6 +40,7 @@ class ParcelizeMainClassProvider(testServices: TestServices) : JvmBoxMainClassPr
             .toTypedArray()
 
         return listOfNotNull(
+            *jvmOptions.toTypedArray(),
             *robolectricProperties,
             JUnitCore::class.java.name,
             JUNIT_GENERATED_TEST_CLASS_FQNAME
