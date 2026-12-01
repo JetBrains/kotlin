@@ -133,6 +133,17 @@ internal open class DefaultKotlinDependencyHandler @Inject constructor(
             dependencyType = KotlinNpmDependency.DependencyType.NORMAL,
         )
 
+    override fun npmDirectory(
+        name: String,
+        directory: Provider<Directory>,
+    ) {
+        npmDependenciesCollector.add(
+            name = name,
+            directory = directory,
+            dependencyType = KotlinNpmDependency.DependencyType.NORMAL,
+        )
+    }
+
     @Suppress("OVERRIDE_DEPRECATION")
     override fun npm(
         directory: File,
