@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.daemon.common.serialization
 
-public interface MessageVisitor {
-    public fun accept(message: Message): Boolean
+interface MessageVisitor {
+    fun accept(message: Message): Boolean
+    val supportedMessageTypes: Set<Class<out Message>>
 }
