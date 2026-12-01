@@ -1870,6 +1870,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     }
 
     @Test
+    @TestMetadata("receiverOfPrivateMember.kt")
+    public void testReceiverOfPrivateMember() {
+      run("receiverOfPrivateMember.kt");
+    }
+
+    @Test
     @TestMetadata("require.kt")
     public void testRequire() {
       run("require.kt");

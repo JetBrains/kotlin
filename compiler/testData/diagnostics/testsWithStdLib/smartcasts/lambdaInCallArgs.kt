@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92096
 fun foo(x: Int, y: Any?, z: Int) {}
 
 fun myRun(block: () -> Unit): Any? {
