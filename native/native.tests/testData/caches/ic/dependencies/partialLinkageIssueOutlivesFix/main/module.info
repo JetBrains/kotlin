@@ -2,17 +2,17 @@
 // cache build must record the issue.
 
 STEP 0:
-    dependencies: user
+    dependencies: base, user
     modifications:
         U : main.kt -> main.kt
 
 STEP 1:
-    dependencies: user
+    dependencies: base, user
     modifications:
         U : main.1.kt -> main.kt
     arguments: -Xpartial-linkage-loglevel=warning
 
 STEP 2:
-    dependencies: user
+    dependencies: base, user
     modifications:
         U : main.kt -> main.kt
