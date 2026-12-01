@@ -54,7 +54,7 @@ class JvmProject(
 }
 
 fun BaseCompilationTest.jvmProject(kotlinToolchain: KotlinToolchains, strategyConfig: ExecutionPolicy, action: JvmProject.() -> Unit) {
-    JvmProject(kotlinToolchain, strategyConfig, workingDirectory).use { project ->
+    JvmProject(kotlinToolchain, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig)).use { project ->
         project.action()
     }
 }
