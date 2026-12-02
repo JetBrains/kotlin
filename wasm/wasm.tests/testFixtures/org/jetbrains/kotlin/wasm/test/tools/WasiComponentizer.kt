@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap
  * The steps are the same as in KGP's WasmComponentizeTask (KT-87723)
  *
  * Differences from KGP:
- *  - TODO(KT-89754): A [WitProject] can name the world to embed, because the WIT of the standard library declares more than one 
+ *  - TODO(KT-89754): A [WitProject] can name the world to embed.
  *  - TODO(TODO create ticket): There is no WASI preview 1 adapter. If a `wasi_snapshot_preview1` import is left, `component new` fails.
  *
  * TODO(TODO create ticket): share the implementation with `WasmComponentizeTask`.
@@ -29,18 +29,17 @@ internal object WasiComponentizer {
     private const val EMBED_DIRECTORY_NAME = "embed"
     private const val COMPONENT_DIRECTORY_NAME = "component"
 
-    private const val STDLIB_IMPORTS_WORLD = "kotlin-stdlib:wasip2/wasip2-imports"
+    private const val STDLIB_WORLD = "kotlin-stdlib:wasip2/wasip2"
     private const val ENTRY_POINTS_PACKAGE = "kotlin-test:wasi-entry-points@1.0.0"
 
     private val wasmTools: ExternalTool by lazy {
         ExternalTool(System.getProperty("wasm.tools.path") ?: error("The system property `wasm.tools.path` is not set"))
     }
 
-    /** Test binaries have no `main`, so the componentizer embeds only the imports world of the standard library. */
     private val stdlibImports: WitProject by lazy {
         val directory = System.getProperty("kotlin.wasm.wasi.stdlib.wit.dir")
             ?: error("The system property `kotlin.wasm.wasi.stdlib.wit.dir` is not set")
-        WitProject(File(directory), STDLIB_IMPORTS_WORLD)
+        WitProject(File(directory), STDLIB_WORLD)
     }
 
     private val entryPointProjects = ConcurrentHashMap<String, WitProject>()
