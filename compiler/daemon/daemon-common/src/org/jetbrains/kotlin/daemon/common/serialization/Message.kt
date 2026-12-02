@@ -70,10 +70,19 @@ sealed class Message {
     object Logger {
         @Serializable
         data class LogLine(
-            val level: String,
+            val level: LogLevel,
             val logLine: String,
             val throwable: ByteArray? = null
-        ) : Message()
+        ) : Message() {
+            enum class LogLevel {
+                ERROR,
+                WARN,
+                LIFECYCLE,
+                INFO,
+                DEBUG,
+                ;
+            }
+        }
     }
 
     object FileMappingTracker {
