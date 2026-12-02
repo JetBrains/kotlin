@@ -74,10 +74,10 @@ object FirLateinitIntrinsicApplicabilityChecker : FirQualifiedAccessExpressionCh
         }
     }
 
-    context(context: CheckerContext)
     /**
      * Returns the containing class or file if the property is top-level.
      */
+    context(context: CheckerContext)
     private fun FirVariableSymbol<*>.containingClassOrFile(
     ): FirBasedSymbol<*>? {
         return getContainingClassSymbol()

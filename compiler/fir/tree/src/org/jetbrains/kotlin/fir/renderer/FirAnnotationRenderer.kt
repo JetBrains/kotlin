@@ -72,7 +72,7 @@ open class FirAnnotationRenderer {
         }
     }
 
-    open protected fun renderUseSiteTarget(it: AnnotationUseSiteTarget) {
+    protected open fun renderUseSiteTarget(it: AnnotationUseSiteTarget) {
         printer.print(it.name)
     }
 }

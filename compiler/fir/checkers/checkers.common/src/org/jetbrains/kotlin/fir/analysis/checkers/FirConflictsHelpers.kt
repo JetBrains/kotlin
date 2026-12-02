@@ -592,8 +592,8 @@ private fun FirDeclarationOverloadabilityHelper.getConflictStateWithContextParam
     }
 }
 
-context(context: CheckerContext, reporter: DiagnosticReporter)
 /** Checks for redeclarations of value and type parameters, and local variables. */
+context(context: CheckerContext, reporter: DiagnosticReporter)
 fun checkForLocalRedeclarations(elements: List<FirElement>) {
     if (elements.size <= 1) return
 
