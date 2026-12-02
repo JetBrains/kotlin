@@ -31,7 +31,12 @@ private const val DUMP_TASK_ARGUMENT = "-Pkotlin.internal.dumpKotlinImportModels
 class KotlinImportModelsDumpIT : KGPBaseTest() {
     @GradleTest
     fun `dump writes golden-comparable models without compiling`(gradleVersion: GradleVersion) {
-        project(projectName = "simpleProject", gradleVersion = gradleVersion) {
+        // The CRI flag defaults to !isCiBuild(), so the dump pins it to keep the goldens stable
+        project(
+            projectName = "simpleProject",
+            gradleVersion = gradleVersion,
+            buildOptions = defaultBuildOptions.copy(generateCompilerRefIndex = false),
+        ) {
             build(DUMP_TASK, DUMP_TASK_ARGUMENT) {
                 assertTasksExecuted(":$DUMP_TASK")
                 // The dump needs nothing else built

@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.importmodels.internal.protobuf.com.google.protobuf.T
 import org.jetbrains.kotlin.importmodels.proto.KotlinImportModels
 import org.jetbrains.kotlin.importmodels.proto.Result
 import java.nio.file.Path
+import java.security.MessageDigest
 import javax.inject.Inject
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -66,8 +67,9 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
             val resultBytes = producer.serveRequest(request.modelId, request.parameters)
             val resultText = TextFormat.printer().usingTypeRegistry(textFormatRegistry)
                 .printToString(Result.parseFrom(resultBytes))
-            write(outputRoot.resolve("${request.modelId}.bin")) { it.writeBytes(resultBytes) }
-            write(outputRoot.resolve("${request.modelId}.txt")) { it.writeText(resultText) }
+            val fileKey = importModelRequestFileKey(request.modelId, request.parameters)
+            write(outputRoot.resolve("$fileKey.bin")) { it.writeBytes(resultBytes) }
+            write(outputRoot.resolve("$fileKey.txt")) { it.writeText(resultText) }
         }
     }
 
@@ -78,3 +80,22 @@ internal abstract class KotlinImportModelsDumpTask : DefaultTask() {
         throw GradleException("Failed to write the Kotlin import model dump '${file.fileName}'", e)
     }
 }
+
+/**
+ * File-safe key of one request: the model id, with the request's parameter bytes as a hex
+ * suffix when it has any, or their digest when the hex would not fit a file name. The dump
+ * names its files by the key and the golden harness looks them up by it, so several requests
+ * of one model id stay distinct without either side reading the parameters' contents.
+ */
+@OptIn(ExperimentalStdlibApi::class)
+internal fun importModelRequestFileKey(modelId: String, parameters: ByteArray?): String {
+    if (parameters == null || parameters.isEmpty()) return modelId
+    // A long parameter list exceeds the file name limit, so its key falls back to a digest
+    val hex = parameters.toHexString()
+    return if (hex.length <= KEY_MAX_HEX_LENGTH) "$modelId-$hex"
+    else "$modelId-${MessageDigest.getInstance("SHA-256").digest(parameters).toHexString().take(DIGEST_LENGTH)}"
+}
+
+// File names stay under the common 255-byte component limit even with a long model id
+private const val KEY_MAX_HEX_LENGTH = 180
+private const val DIGEST_LENGTH = 32

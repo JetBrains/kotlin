@@ -1,0 +1,35 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel] {
+    id: "compilationUnit"
+    parameters {
+      compilation_unit_id {
+        value: ":|:|jvm|deploy"
+      }
+    }
+    name: "deploy"
+    platform: PLATFORM_JVM
+    purpose: COMPILATION_PURPOSE_UNSPECIFIED
+    outputs {
+      path: "build/classes/kotlin/deploy"
+      kind: OUTPUT_KIND_CLASSES
+    }
+    source_roots {
+      path: "src/deploy/java"
+      kind: SOURCE_ROOT_KIND_SOURCE
+      is_pure_kotlin: false
+    }
+    source_roots {
+      path: "src/deploy/kotlin"
+      kind: SOURCE_ROOT_KIND_SOURCE
+      is_pure_kotlin: true
+    }
+    source_roots {
+      path: "src/deploy/resources"
+      kind: SOURCE_ROOT_KIND_RESOURCE
+      is_pure_kotlin: false
+    }
+    compiler_version {
+      classifier: "COMPILER_VERSION"
+    }
+  }
+}

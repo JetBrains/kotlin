@@ -14,6 +14,7 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -41,6 +42,31 @@ class KotlinImportModelsDumpTaskTest {
         val task = project.tasks.findByName("dumpKotlinImportModels")
         assertNotNull(task)
         assertEquals("ide", task.group)
+    }
+
+    @OptIn(ExperimentalStdlibApi::class)
+    @Test
+    fun `long parameter keys fall back to a bounded digest`() {
+        // The hex key holds to its boundary: ninety parameter bytes hex-encode into the last
+        // key that stays hex, and one byte more falls back to the digest, distinct per
+        // parameters
+        val boundaryParameters = ByteArray(90)
+        val boundaryKey = importModelRequestFileKey("compilationUnit", boundaryParameters)
+        assertEquals("compilationUnit-${boundaryParameters.toHexString()}", boundaryKey)
+
+        val overBoundaryParameters = ByteArray(91) { it.toByte() }
+        val otherOverBoundaryParameters = ByteArray(91) { (it + 1).toByte() }
+        assertEquals(
+            "compilationUnit-58d29459b2130a2e151252d408b95e6d",
+            importModelRequestFileKey("compilationUnit", overBoundaryParameters),
+        )
+        assertNotEquals(
+            importModelRequestFileKey("compilationUnit", overBoundaryParameters),
+            importModelRequestFileKey("compilationUnit", otherOverBoundaryParameters),
+        )
+        assertEquals("compilationUnit", importModelRequestFileKey("compilationUnit", null))
+        // Empty parameter bytes count as absent, so the key carries no suffix for them
+        assertEquals("compilationUnit", importModelRequestFileKey("compilationUnit", ByteArray(0)))
     }
 
     @Test
