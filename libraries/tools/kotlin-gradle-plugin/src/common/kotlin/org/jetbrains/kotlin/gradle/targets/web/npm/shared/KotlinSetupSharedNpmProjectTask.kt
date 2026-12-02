@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosti
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
 import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
 import org.jetbrains.kotlin.gradle.targets.js.npm.fixSemver
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.SHARED_NPM_PACKAGES_DIRECTORY
 import java.io.File
 
 /**
@@ -66,7 +67,7 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
         }
 
         val outputDirectory = sharedNpmProjectDirectory.get().asFile
-        val packagesDirectory = outputDirectory.resolve(PACKAGES)
+        val packagesDirectory = outputDirectory.resolve(SHARED_NPM_PACKAGES_DIRECTORY)
 
         val workspaceVersion = fixSemver(rootPackageVersion.get())
         val workspaceNames = reports.values.filterNotNull()
@@ -82,7 +83,7 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
 
         PackageJson(rootPackageName.get(), rootPackageVersion.get()).apply {
             private = true
-            workspaces = workspaceNames.map { "$PACKAGES/$it" }
+            workspaces = workspaceNames.map { "$SHARED_NPM_PACKAGES_DIRECTORY/$it" }
         }.saveTo(outputDirectory.resolve(NpmProject.PACKAGE_JSON))
     }
 
@@ -97,8 +98,6 @@ private fun NpmDependencyReport.toPackageJson(version: String) = PackageJson(com
     it.optionalDependencies.putAll(optionalDependencies)
 }
 
-private const val PACKAGES = "packages"
-
 /** All package.json files of the shared npm project in this directory, see [KotlinSetupSharedNpmProjectTask.packageJsonFiles]. */
 internal fun DirectoryProperty.sharedNpmProjectPackageJsonFiles(): FileTree =
-    asFileTree.matching { it.include(NpmProject.PACKAGE_JSON, "$PACKAGES/*/${NpmProject.PACKAGE_JSON}") }
+    asFileTree.matching { it.include(NpmProject.PACKAGE_JSON, "$SHARED_NPM_PACKAGES_DIRECTORY/*/${NpmProject.PACKAGE_JSON}") }

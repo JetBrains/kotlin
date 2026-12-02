@@ -24,14 +24,10 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.registerIfAbsent
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallNpmDependenciesTask
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.addSharedNpmProjectsFromRegistry
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.createNpmDependenciesReportResolver
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmSharedDependenciesConfigurationName
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import javax.inject.Inject
@@ -123,7 +119,7 @@ internal constructor(
             KotlinWebPlatformType.WasmJS -> "${LockCopyTask.KOTLIN_JS_STORE}/wasm/${LockCopyTask.PACKAGE_LOCK}"
         }
 
-        val platformNpmInstallTask = project.registerTask<KotlinInstallNpmDependenciesTask>(
+        val platformNpmInstallTask: TaskProvider<KotlinInstallNpmDependenciesTask> = project.registerTask<KotlinInstallNpmDependenciesTask>(
             installNpmDependenciesTaskName(platform)
         ) { task ->
             // When the Kotlin plugin is applied to this project too, it has already set the toolchain service
@@ -155,6 +151,15 @@ internal constructor(
         npmInstallLifecycleTask?.configure { it.dependsOn(platformNpmInstallTask) }
 
         setupPackageLockTasks(project, platform, platformNpmInstallTask, upgradePackageLockLifecycleTask)
+
+        createSharedNpmProjectElements(
+            project = project,
+            platform = platform,
+            installDirectory = platformNpmInstallTask.flatMap { it.sharedNpmProjectDirectory },
+            lockFile = platformNpmInstallTask.flatMap { it.lockFileOutput },
+            npmInstallTask = platformNpmInstallTask,
+        )
+        project.registerAsCollectorProject(platform)
     }
 
     /**
@@ -210,6 +215,12 @@ internal constructor(
 
     internal companion object {
         internal const val KOTLIN_NPM_TASK_GROUP = "kotlin npm"
+
+        /**
+         * The name of the subdir within the shared npm project.
+         * The dir contains npm workspaces (one workspace for each subproject's compilation.
+         */
+        internal const val SHARED_NPM_PACKAGES_DIRECTORY = "packages"
 
         internal fun installNpmDependenciesTaskName(platform: KotlinWebPlatformType): String =
             lowerCamelCaseName("kotlinInstall", platform.platformName, "npmDependencies")
