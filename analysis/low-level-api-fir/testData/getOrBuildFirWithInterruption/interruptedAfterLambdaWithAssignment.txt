@@ -86,7 +86,7 @@ FILE: [ResolvedTo(IMPORTS)] interruptedAfterLambdaWithAssignment.kt
         )
         R|<local>/a| = Int(42)
         R|<local>/a|
-        R|/takeInt<Inapplicable(UNSTABLE_SMARTCAST): /takeInt>#|(R|<local>/a|)
+        R|/takeInt|(R|<local>/a|)
         R|/later|(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> kotlin/Unit] later@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
             R|<local>/a| = String(str)
         }

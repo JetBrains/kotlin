@@ -77,7 +77,7 @@ FILE: [ResolvedTo(IMPORTS)] interruptedAfterAssignment.kt
         R|<local>/a| = Int(43)
         R|/consume<Inapplicable(INAPPLICABLE): /consume>#|(R|<local>/foo|.R|broken/lib/Foo.result|)
         R|/later|(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> kotlin/Unit] later@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
-            R|/takeInt|(R|<local>/a|)
+            R|/takeInt<Inapplicable(UNSTABLE_SMARTCAST): /takeInt>#|(R|<local>/a|)
         }
         )
         R|<local>/a| = String(str)
