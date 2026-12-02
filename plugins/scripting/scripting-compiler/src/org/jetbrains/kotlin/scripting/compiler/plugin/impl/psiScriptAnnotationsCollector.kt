@@ -53,6 +53,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.SingleScriptCo
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.withCompilationConfigurationProvider
 import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
+import org.jetbrains.kotlin.syntax.PsiSourcesToPathsMapper
 import java.io.File
 import java.nio.file.Path
 import kotlin.script.experimental.api.ResultWithDiagnostics
@@ -249,9 +250,12 @@ fun SourceCode.convertToFirViaPsi(
 ): FirFile {
     val ktFile = (this as? KtFileScriptSource)?.ktFile
         ?: error("Expecting a PSI-based script source, got ${this::class.simpleName}")
+    val sourcesToPathsMapper = session.sourcesToPathsMapper
+    require(sourcesToPathsMapper is PsiSourcesToPathsMapper) {
+        "The session must be created for PSI, but its mapper is `${sourcesToPathsMapper::class.simpleName}`"
+    }
     val builder = PsiRawFirBuilder(session, session.kotlinScopeProvider)
     return builder.buildFirFile(ktFile).also { firFile ->
         (session.firProvider as FirProviderImpl).recordFile(firFile)
-        session.sourcesToPathsMapper.registerFileSource(firFile.source!!, locationId ?: name!!)
     }
 }
