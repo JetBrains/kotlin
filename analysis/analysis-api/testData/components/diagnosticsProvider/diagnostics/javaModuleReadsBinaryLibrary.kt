@@ -1,3 +1,5 @@
+// JVM_TARGET: 11
+
 // MODULE: library
 // MODULE_KIND: LibraryBinary
 // FILE: module-info.java

@@ -1,3 +1,5 @@
+// JVM_TARGET: 11
+
 // MODULE: moduleA
 // FILE: module-info.java
 module moduleA {

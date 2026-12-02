@@ -1,4 +1,6 @@
 // ISSUE: KT-91827
+// JVM_TARGET: 11
+
 // MODULE: library
 // MODULE_KIND: LibraryBinary
 // FILE: module-info.java
