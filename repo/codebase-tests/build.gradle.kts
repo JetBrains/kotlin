@@ -72,6 +72,10 @@ open class TestSystemPropertiesProvider @Inject constructor(
     @get:PathSensitive(PathSensitivity.RELATIVE)
     val spaceCodeOwnersFile: ConfigurableFileCollection = objectFactory.fileCollection()
 
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val spaceSuperCodeOwnersFile: ConfigurableFileCollection = objectFactory.fileCollection()
+
     @get:Internal
     val gradleUserHome: DirectoryProperty = objectFactory.directoryProperty()
 
@@ -88,6 +92,7 @@ open class TestSystemPropertiesProvider @Inject constructor(
 
     override fun asArguments(): Iterable<String> = listOfNotNull(
         spaceCodeOwnersFile.takeIf { it.files.isNotEmpty() }?.let { "-DcodeOwnersTest.spaceCodeOwnersFile=${it.singleFile.absolutePath}" },
+        spaceSuperCodeOwnersFile.takeIf { it.files.isNotEmpty() }?.let { "-DcodeOwnersTest.spaceSuperCodeOwnersFile=${it.singleFile.absolutePath}" },
         "-Dgradle.user.home=${gradleUserHome.asFile.get().absolutePath}",
         "-Dteamcity=${teamcity.get()}",
         qualityGateMasterTasks.orNull?.let { "-Dquality.gate.master.tasks=$it" },
@@ -102,6 +107,7 @@ projectTests {
 
         jvmArgumentProviders.add(objects.newInstance<TestSystemPropertiesProvider>().apply {
             spaceCodeOwnersFile.from(rootDir.resolve(".space/CODEOWNERS"))
+            spaceSuperCodeOwnersFile.from(rootDir.resolve(".space/SUPER_CODEOWNERS"))
             gradleUserHome.set(gradle.gradleUserHomeDir)
             teamcity = kotlinBuildProperties.isTeamcityBuild
         })
@@ -128,6 +134,7 @@ projectTests {
 
         jvmArgumentProviders.add(objects.newInstance<TestSystemPropertiesProvider>().apply {
             spaceCodeOwnersFile.from(rootDir.resolve(".space/CODEOWNERS"))
+            spaceSuperCodeOwnersFile.from(rootDir.resolve(".space/SUPER_CODEOWNERS"))
             gradleUserHome.set(gradle.gradleUserHomeDir)
             teamcity = kotlinBuildProperties.isTeamcityBuild
             qualityGateMasterTasks.set(providers.gradleProperty("quality.gate.master.tasks"))
