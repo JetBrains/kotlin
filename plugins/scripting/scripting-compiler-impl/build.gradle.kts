@@ -24,7 +24,7 @@ dependencies {
     compileOnly(intellijCore())
     compileOnly(libs.intellij.asm)
 
-    runtimeOnly(project(":kotlin-reflect")) { isTransitive = false }
+    runtimeOnly(project(":kotlin-reflect"))
 }
 
 sourceSets {

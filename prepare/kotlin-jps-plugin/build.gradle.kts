@@ -8,7 +8,7 @@ dependencies {
     CompilerModules.kotlinJpsPluginMavenDependencies
         .forEach { implementation(project(it)) }
 
-    runtimeOnly(project(":kotlin-reflect")) { isTransitive = false }
+    runtimeOnly(project(":kotlin-reflect"))
     implementation(libs.guava)
 }
 
