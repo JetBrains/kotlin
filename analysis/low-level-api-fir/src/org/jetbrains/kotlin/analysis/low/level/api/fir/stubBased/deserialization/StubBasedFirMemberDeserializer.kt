@@ -676,7 +676,7 @@ internal class StubBasedFirMemberDeserializer(
             this.source = KtRealPsiSourceElement(parameter)
             this.moduleData = c.moduleData
             this.origin = initialOrigin
-            this.name = SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
+            this.name = SpecialNames.NO_NAME_PROVIDED
             this.symbol = FirValueParameterSymbol()
             this.returnTypeRef = parameter.typeReference?.toTypeRef(c) ?: errorWithAttachment("KtParameter doesn't have type") {
                 withPsiEntry("parameter", parameter)
@@ -712,7 +712,7 @@ internal class StubBasedFirMemberDeserializer(
                     this.source = KtRealPsiSourceElement(parameter)
                     this.moduleData = c.moduleData
                     this.origin = initialOrigin
-                    this.name = SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
+                    this.name = SpecialNames.NO_NAME_PROVIDED
                     this.symbol = FirValueParameterSymbol()
                     this.returnTypeRef = typeReference.toTypeRef(c)
                     this.containingDeclarationSymbol = containingDeclarationSymbol
