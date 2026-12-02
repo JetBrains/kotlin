@@ -143,6 +143,11 @@ object BinaryOptions : BinaryOptionRegistry() {
     val batchedCacheBuild by booleanOption()
 
     /**
+     * The budget for monolithic cache batch is in bytes.
+     */
+    val monolithicCacheBatchBudget by uintOption()
+
+    /**
      * When `true`, llvm postprocessing will be done in Kotlin compiler;
      * when `false`, new custom llvm C++ passes will be used.
      * This option exists as a workaround, if new passes introduce regressions.

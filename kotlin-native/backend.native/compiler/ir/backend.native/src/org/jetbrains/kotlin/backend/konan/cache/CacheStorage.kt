@@ -51,9 +51,13 @@ private fun NativeGenerationState.generateCacheMetadata(): CacheMetadata {
             runtimeFingerprint = runtimeFingerprint,
             dependenciesFingerprint = config.configuration[CACHE_BATCH]?.let { batch ->
                 // The batch is keyed by Klib.canonicalPath and must contain every library compiled here.
-                // A silent miss would store a null fingerprint, making the cache forever stale (see [CacheBuilder.staleCacheReason]).
-                batch[cacheInfo.klib.canonicalPath.pathString]?.dependenciesFingerprint
-                        ?: error("Library ${cacheInfo.klib.path} is not found in the cache batch")
+                // A silent miss would store a null fingerprint for IC caches, making them forever stale (see [CacheBuilder.staleCacheReason]).
+                val key = cacheInfo.klib.canonicalPath.pathString
+                require(key in batch) { "Library ${cacheInfo.klib.path} is not found in the cache batch" }
+                when (val member = batch[key]) {
+                    is CacheBatchMember.PerFile -> member.dependenciesFingerprint
+                    is CacheBatchMember.Monolithic, null -> null
+                }
             } ?: config.configuration.cachedLibraryDependenciesFingerprint?.let { FingerprintHash.fromString(it) },
             newCompanionInitialization = library.newCompanionInitializationEnabled,
     )

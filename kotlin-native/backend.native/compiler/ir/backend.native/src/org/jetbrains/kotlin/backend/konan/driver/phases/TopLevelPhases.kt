@@ -381,7 +381,11 @@ private fun PhaseEngine<out NativeBackendContext>.splitIntoFragments(
             )
         }
     } else {
-        val cacheInfo = config.librariesToCache.values.atMostOne()
+        val cacheInfo = if (config.produce.isCache) {
+            input.kotlinLibrary?.let { config.librariesToCache[it] } ?: config.librariesToCache.values.atMostOne()
+        } else {
+            config.librariesToCache.values.atMostOne()
+        }
         val llvmModuleSpecification = if (config.produce.isCache) {
             CacheLlvmModuleSpecification(config.cachedLibraries, cacheInfo!!)
         } else {
