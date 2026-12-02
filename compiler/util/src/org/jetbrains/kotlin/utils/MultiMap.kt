@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.utils
 import org.jetbrains.kotlin.utils.addToStdlib.ChainedIterator
 
 /**
- * `Multimap` is a flexible, type-safe way to represent a key-to-collection mapping.
+ * [MultiMap] is a flexible, type-safe way to represent a key-to-collection mapping.
  * It:
  * * Generalizes the concept of a `Map` by allowing multiple values per key.
  * * Supports different collection types (e.g., [SetMultiMap], [ListMultiMap]).
@@ -16,13 +16,13 @@ import org.jetbrains.kotlin.utils.addToStdlib.ChainedIterator
  * ### Example usage
  *
  * ```kotlin
- * val setMultimap = setMultimapOf<String, Int>()
+ * val setMultimap = setMultiMapOf<String, Int>()
  * setMultimap.put("even", 2)
  * setMultimap.put("even", 4)
  * setMultimap.put("even", 2) // Duplicate ignored
  * println(setMultimap["even"]) // {2, 4}
  *
- * val listMultimap = listMultimapOf<String, Int>()
+ * val listMultimap = listMultiMapOf<String, Int>()
  * listMultimap.put("odds", 1)
  * listMultimap.put("odds", 3)
  * listMultimap.put("odds", 1) // Duplicate allowed
