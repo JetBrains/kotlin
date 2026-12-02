@@ -104,29 +104,23 @@ private fun computeTargetAnnotationArguments(
     nameMapper: (String) -> String?,
 ): List<KaNamedAnnotationValue> {
     val rawValues = annotation.findFromArgumentMapping(expectedEnumClass = expectedEnumClassId, nameMapper)
+    val token = analysisSession.token
+    val value = KaFirNamedAnnotationValue(
+        annotationParameterName,
+        KaArrayAnnotationValueImpl(
+            values = rawValues.map {
+                KaEnumEntryAnnotationValueImpl(
+                    callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
+                    sourcePsi = null,
+                    token
+                )
+            },
+            sourcePsi = null,
+            token
+        ),
+    )
 
-    if (rawValues.isNotEmpty()) {
-        val token = analysisSession.token
-
-        val value = KaFirNamedAnnotationValue(
-            annotationParameterName,
-            KaArrayAnnotationValueImpl(
-                values = rawValues.map {
-                    KaEnumEntryAnnotationValueImpl(
-                        callableId = CallableId(classId = expectedEnumClassId, callableName = Name.identifier(it)),
-                        sourcePsi = null,
-                        token
-                    )
-                },
-                sourcePsi = null,
-                token
-            ),
-        )
-
-        return listOf(value)
-    }
-
-    return emptyList()
+    return listOf(value)
 }
 
 context(analysisSession: KaFirSession)
