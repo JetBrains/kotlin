@@ -103,6 +103,9 @@ internal val FirValueParameter.varargElementType: ConeKotlinType?
 internal val FirProperty.isLateinitVal: Boolean
     get() = isVal && isLateInit
 
+internal val FirProperty.isVarOrLateinitVal: Boolean
+    get() = isVar || isLateinitVal
+
 internal fun implicitCast(original: IrExpression, castType: IrType, typeOperator: IrTypeOperator): IrExpression {
     if (original.type == castType) {
         return original

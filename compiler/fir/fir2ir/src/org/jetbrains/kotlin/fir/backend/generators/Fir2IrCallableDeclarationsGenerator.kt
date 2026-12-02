@@ -257,7 +257,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                 visibility = c.visibilityConverter.convertToDescriptorVisibility(property.visibility),
                 modality = property.modality!!,
                 symbol = symbols.propertySymbol,
-                isVar = property.isVar || property.isLateinitVal,
+                isVar = property.isVarOrLateinitVal,
                 isConst = property.isConst,
                 isLateinit = property.isLateInit,
                 isDelegated = property.delegate != null,
@@ -307,7 +307,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                                 symbols.backingFieldSymbol!!,
                                 c.visibilityConverter.convertToDescriptorVisibility(property.fieldVisibility),
                                 property.name,
-                                property.isVal && !property.isLateinitVal,
+                                !property.isVarOrLateinitVal,
                                 initializer,
                                 typeToUse,
                             ).also { field ->
@@ -356,7 +356,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                             )
                         }
                     }
-                    if ((property.isVar || property.isLateinitVal) && symbols.setterSymbol != null) {
+                    if (property.isVarOrLateinitVal && symbols.setterSymbol != null) {
                         this.setter = setter.convertWithOffsets(startOffset, endOffset) { startOffset, endOffset ->
                             createIrPropertyAccessor(
                                 setter, property, this, symbols.setterSymbol, type, irParent, true,
