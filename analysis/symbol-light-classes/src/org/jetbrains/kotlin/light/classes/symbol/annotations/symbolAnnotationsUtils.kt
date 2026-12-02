@@ -69,13 +69,7 @@ internal fun isHiddenOrSynthetic(symbol: KaAnnotatedSymbol): Boolean {
 
 internal fun KaAnnotatedSymbol.hasJvmFieldAnnotation(): Boolean = JvmStandardClassIds.Annotations.JvmField in annotations
 
-/**
- * Returns whether this symbol has `@kotlin.Deprecated` or `@java.lang.Deprecated`, either of which makes the declaration deprecated for
- * Java.
- */
-internal fun KaAnnotatedSymbol.hasDeprecatedAnnotation(): Boolean = annotations.let {
-    StandardClassIds.Annotations.Deprecated in it || JvmStandardClassIds.Annotations.Java.Deprecated in it
-}
+internal fun KaAnnotatedSymbol.hasJavaDeprecatedAnnotation(): Boolean = JvmStandardClassIds.Annotations.Java.Deprecated in annotations
 
 internal fun KaAnnotatedSymbol.hasIntroducedAtAnnotation(): Boolean = StandardClassIds.Annotations.IntroducedAt in annotations
 

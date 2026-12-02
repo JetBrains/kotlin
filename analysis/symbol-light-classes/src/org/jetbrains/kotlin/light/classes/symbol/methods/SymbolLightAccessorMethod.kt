@@ -212,9 +212,7 @@ internal class SymbolLightAccessorMethod private constructor(
     override fun isConstructor(): Boolean = false
 
     private val _isDeprecated: Boolean by lazyPub {
-        isDefaultImplsCompatibilityDelegate || withPropertySymbol { propertySymbol ->
-            propertySymbol.hasDeprecatedAnnotation() || propertySymbol.accessorSymbol.hasDeprecatedAnnotation()
-        }
+        isDefaultImplsCompatibilityDelegate || withAccessorSymbol { it.isDeprecated }
     }
 
     override fun isDeprecated(): Boolean = _isDeprecated
