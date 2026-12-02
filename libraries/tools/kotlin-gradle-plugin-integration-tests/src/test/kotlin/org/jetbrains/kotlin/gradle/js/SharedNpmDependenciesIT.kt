@@ -659,6 +659,134 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("The default test workspace name of :lib clashing with the default main workspace name of :lib-test fails the shared npm project setup")
+    @GradleTest
+    fun testDefaultTestWorkspaceNameClashesWithOtherProjectFailsSetup(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            enableWebIsolatedProjectsSupportPreview()
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+
+            listOf("lib", "lib-test").forEach { name ->
+                includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = name) {
+                    buildScriptInjection {
+                        project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                        kotlinMultiplatform.apply {
+                            js { nodejs() }
+                        }
+                    }
+                }
+            }
+
+            buildAndFail("kotlinJsSetupSharedNpmProject") {
+                // The test compilation of `:lib` and the main compilation of `:lib-test` are both named `emptyKts-lib-test`
+                assertHasDiagnostic(
+                    KotlinToolingDiagnostics.SharedNpmProjectDuplicateWorkspace,
+                    withSubstring = "'emptykts-lib-test': :lib ('emptyKts-lib-test'), :lib-test ('emptyKts-lib-test')",
+                )
+            }
+        }
+    }
+
+    @DisplayName("A distinct output module name resolves the clash between the test workspace of :lib and the main workspace of :lib-test")
+    @GradleTest
+    fun testDistinctOutputModuleNameResolvesDefaultTestWorkspaceNameClash(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            enableWebIsolatedProjectsSupportPreview()
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js { nodejs() }
+                    }
+                }
+            }
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib-test") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js {
+                            outputModuleName.set("lib-test-module")
+                            nodejs()
+                        }
+                    }
+                }
+            }
+
+            build("kotlinJsSetupSharedNpmProject") {
+                val js = projectPath.resolve("build/js/shared-npm-project")
+                val workspaces = listOf("emptyKts-lib", "emptyKts-lib-test", "lib-test-module", "lib-test-module-test")
+                assertRootPackageJson(js.resolve("package.json"), workspaces = workspaces.map { "packages/$it" })
+                workspaces.forEach { name ->
+                    assertWorkspacePackageJson(js.resolve("packages/$name/package.json"), name = name, dependencies = emptyMap())
+                }
+            }
+        }
+    }
+
+    @DisplayName("Compilations with the same output module name fail the shared npm project setup")
+    @GradleTest
+    fun testDuplicateWorkspaceNamesFailSetup(gradleVersion: GradleVersion) {
+        assertDuplicateWorkspaceNamesFailSetup(gradleVersion, "same-name", "same-name")
+    }
+
+    @DisplayName("Compilations with output module names that differ only in case fail the shared npm project setup")
+    @GradleTest
+    fun testWorkspaceNamesDifferingInCaseFailSetup(gradleVersion: GradleVersion) {
+        assertDuplicateWorkspaceNamesFailSetup(gradleVersion, "sAmE-nAmE", "Same-Name")
+    }
+
+    /**
+     * Sets the output module name of the JS target of `:lib-a` to [libAModuleName] and of `:lib-b` to [libBModuleName],
+     * and asserts that the setup task reports both projects as sharing a workspace,
+     * for the main and for the test compilations.
+     */
+    private fun assertDuplicateWorkspaceNamesFailSetup(
+        gradleVersion: GradleVersion,
+        libAModuleName: String,
+        libBModuleName: String,
+    ) {
+        val moduleNames = mapOf("lib-a" to libAModuleName, "lib-b" to libBModuleName)
+        project("emptyKts", gradleVersion) {
+            enableWebIsolatedProjectsSupportPreview()
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+
+            moduleNames.forEach { (name, moduleName) ->
+                includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = name) {
+                    buildScriptInjection {
+                        project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                        kotlinMultiplatform.apply {
+                            js {
+                                outputModuleName.set(moduleName)
+                                nodejs()
+                            }
+                        }
+                    }
+                }
+            }
+
+            buildAndFail("kotlinJsSetupSharedNpmProject") {
+                listOf("", "-test").forEach { suffix ->
+                    val workspace = libAModuleName.lowercase() + suffix
+                    assertHasDiagnostic(
+                        KotlinToolingDiagnostics.SharedNpmProjectDuplicateWorkspace,
+                        withSubstring = "'$workspace': :lib-a ('$libAModuleName$suffix'), :lib-b ('$libBModuleName$suffix')",
+                    )
+                }
+            }
+        }
+    }
+
     /**
      * Replaces the npm dependency report of `:lib` with [writeInvalidReport],
      * and excludes its report task so the setup task reads the invalid report.
@@ -723,8 +851,5 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
             packageJson.devDependencies.filterKeys { it in requiredDevDependencies }.toSortedMap(),
             "devDependencies of $file",
         )
-    }
-    companion object {
-
     }
 }

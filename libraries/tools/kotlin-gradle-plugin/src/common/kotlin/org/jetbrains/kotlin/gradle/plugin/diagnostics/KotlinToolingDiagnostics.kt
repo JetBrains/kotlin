@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.gradle.plugin.internal.KOTLIN_ECOSYSTEM_PLUGIN_ID
 import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.Uklib
 import org.jetbrains.kotlin.gradle.targets.jvm.JAVA_TEST_FIXTURES_PLUGIN_ID
 import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode
+import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.normalized
 import org.jetbrains.kotlin.gradle.utils.appendLine
 import org.jetbrains.kotlin.gradle.utils.prettyName
@@ -2970,6 +2971,39 @@ internal object KotlinToolingDiagnostics {
                             files.joinToString("\n") { "  - $it" }
                 }
                 .solution { "Rebuild the projects that produced them, declared on the 'kotlinNpmSharedDependenciesJs' / 'kotlinNpmSharedDependenciesWasmJs' configurations." }
+        }
+    }
+
+    internal object SharedNpmProjectDuplicateWorkspace : ToolingDiagnosticFactory(
+        FATAL,
+        DiagnosticGroup.Kgp.Misconfiguration,
+    ) {
+
+        /** Represents an npm workspace within the shared npm project. */
+        internal data class WorkspaceOwner(
+            /** the path of the project that declares the compilation */
+            val projectPath: String,
+            /** `outputModuleName` */
+            val workspaceName: String,
+        )
+
+        operator fun invoke(
+            platform: KotlinWebPlatformType,
+            clashingWorkspaces: Map<String, List<WorkspaceOwner>>,
+        ) = build {
+            title { "Duplicate npm workspace names" }
+                .description {
+                    buildString {
+                        appendLine("Several ${platform.name} compilations use the same `outputModuleName` (ignoring case), so they would share a workspace in the ${platform.name} shared npm project:")
+                        clashingWorkspaces.forEach { (workspace, owners) ->
+                            val projects = owners.joinToString { "${it.projectPath} ('${it.workspaceName}')" }
+                            appendLine("  - '$workspace': $projects")
+                        }
+                    }
+                }
+                .solution {
+                    "Give each ${platform.name} target an `outputModuleName` that is distinct (ignoring case) from those of other ${platform.name} targets in the build."
+                }
         }
     }
 
