@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import java.io.File
 import kotlin.io.path.appendText
+import kotlin.test.assertTrue
 
 
 @MppGradlePluginTests
@@ -205,6 +206,42 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
                     assertTasksExecuted(":kotlinNpmInstall")
                     assertFileInProjectExists("build/js/node_modules/is-number/package.json")
                 }
+            }
+        }
+    }
+
+    @DisplayName("KT-91711: npm install with the downloading Node.js toolchain provisions Node.js at execution time")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
+    fun testNpmInstallProvisionsNodeJsAtExecutionTime(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js { nodejs() }
+                    sourceSets.jsMain.dependencies { implementation(npm("is-number", "7.0.0")) }
+                }
+            }
+
+            // A fresh installation directory, so Node.js is downloaded by this build
+            val installationDir = projectPath.resolve("nodejs-toolchains").toFile()
+
+            build(
+                ":kotlinNpmInstall",
+                "-Pkotlin.js.nodeJsToolchainMode=download",
+                "-Pkotlin.js.nodeJsToolchainInstallationDir=${installationDir.absolutePath}",
+            ) {
+                val lines = output.lines()
+                val downloadLine = lines.indexOfFirst { it.startsWith("Downloading Node.js") }
+                val firstTaskLine = lines.indexOfFirst { it.startsWith("> Task ") }
+                assertTrue(downloadLine >= 0, "Expected Node.js to be downloaded")
+                assertTrue(
+                    firstTaskLine in 0..<downloadLine,
+                    "Expected Node.js to be downloaded when tasks run, not when the configuration cache entry is stored",
+                )
+                assertTasksExecuted(":kotlinNpmInstall")
             }
         }
     }
