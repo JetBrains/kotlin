@@ -73,15 +73,16 @@ object AbstractTypeMapper {
         val typeConstructor = type.typeConstructor()
 
         if (type is RigidTypeMarker) {
+            if (type.isSuspendFunction()) {
+                // Recurse after adding the continuation and Object return type and changing to non-suspend Function<N> type
+                return mapSuspendFunctionType(type, context, mode, sw, materialized)
+            }
+
             val builtInType = mapBuiltInType(type, AsmTypeFactory, mode)
             if (builtInType != null) {
                 val asmType = boxTypeIfNeeded(builtInType, mode.needPrimitiveBoxing)
                 with(context) { sw?.writeGenericType(type, asmType, mode) }
                 return asmType
-            }
-
-            if (type.isSuspendFunction()) {
-                return mapSuspendFunctionType(type, context, mode, sw, materialized)
             }
 
             if (type.isArrayOrNullableArray()) {

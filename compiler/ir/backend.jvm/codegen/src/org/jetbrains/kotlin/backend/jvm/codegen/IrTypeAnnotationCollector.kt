@@ -6,16 +6,22 @@
 package org.jetbrains.kotlin.backend.jvm.codegen
 
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
 import org.jetbrains.kotlin.descriptors.SourceElement
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
+import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
+import org.jetbrains.kotlin.ir.util.isBoxedArray
+import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import org.jetbrains.kotlin.load.kotlin.FileBasedKotlinClass
 import org.jetbrains.kotlin.load.kotlin.KotlinJvmBinarySourceElement
 import org.jetbrains.kotlin.load.kotlin.TypeMappingMode
 import org.jetbrains.kotlin.types.AbstractTypeMapper.processGenericArguments
+import org.jetbrains.kotlin.types.AbstractTypeMapper.suspendFunctionRuntimeType
 import org.jetbrains.kotlin.types.Variance
+import org.jetbrains.kotlin.types.computeExpandedTypeForInlineClass
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.TypePath
@@ -59,9 +65,25 @@ internal class IrTypeAnnotationCollector(private val context: JvmBackendContext)
 
         if (this !is IrSimpleType) return
 
+        if (classOrNull?.owner?.isInlineClass == true && !typeMappingMode.needInlineClassWrapping) {
+            val expandedType = context.typeSystem.computeExpandedTypeForInlineClass(this) as? IrType
+            if (expandedType != null && expandedType != this) {
+                // annotations shall be gathered using the substituted underlying type
+                expandedType.gatherTypeAnnotations(typeMappingMode.wrapInlineClassesMode())
+                return
+            }
+        }
+
+        if (isContravariantArray()) {
+            // the element's type is erased to Object (see `AbstractTypeMapper.mapArrayType`), so no annotations survive
+            return
+        }
+
+        val [arguments, parameters] = getJvmSignatureArgumentsAndParameters()
+
         context.typeSystem.processGenericArguments(
             arguments,
-            classOrNull?.owner?.typeParameters?.map { it.symbol }.orEmpty(),
+            parameters,
             typeMappingMode,
             processUnboundedWildcard = {
                 // There's no syntax in Kotlin to annotate a wildcard.
@@ -78,6 +100,35 @@ internal class IrTypeAnnotationCollector(private val context: JvmBackendContext)
             },
         )
     }
+
+    private fun IrSimpleType.getJvmSignatureArgumentsAndParameters(): Pair<List<IrTypeArgument>, List<IrTypeParameterSymbol>> {
+        if (isSuspendFunction()) {
+            // suspend functions are converted to non-suspend FunctionN types
+            val functionNType = with(context.defaultTypeMapper.typeContext) {
+                suspendFunctionRuntimeType(arguments.map { it.adjustedType() })
+            } as IrSimpleType
+
+            return functionNType.getJvmSignatureArgumentsAndParameters()
+        }
+
+        if (context.defaultTypeMapper.isTypeMappedRaw(this)) {
+            return emptyList<IrTypeArgument>() to emptyList()
+        }
+
+        val parameters = classOrNull?.owner?.typeParameters?.map { it.symbol }.orEmpty()
+        return when {
+            isFunctionTypeMappedWithOnlyReturnType() -> arguments.takeLast(1) to parameters.takeLast(1)
+            else -> arguments to parameters
+        }
+    }
+
+    private fun IrSimpleType.isFunctionTypeMappedWithOnlyReturnType(): Boolean {
+        val classifier = classOrNull?.owner ?: return false
+        return context.defaultTypeMapper.isFunctionTypeMappedWithOnlyReturnType(classifier, arguments.size)
+    }
+
+    private fun IrSimpleType.isContravariantArray(): Boolean =
+        isBoxedArray && (arguments.single() as? IrTypeProjection)?.variance == Variance.IN_VARIANCE
 
     private fun IrType.extractAnnotations(): List<IrAnnotation> {
         return annotations.filter {
