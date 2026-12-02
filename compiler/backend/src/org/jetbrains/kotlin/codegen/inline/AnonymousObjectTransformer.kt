@@ -411,7 +411,7 @@ class AnonymousObjectTransformer(
         //TODO for inline method make public class
         transformationInfo.newConstructorDescriptor = constructorDescriptor
         val constructorVisitor = classBuilder.newMethod(
-            null, constructor!!.access, "<init>", constructorDescriptor, null, EMPTY_STRING_ARRAY
+            null, constructor!!.access, "<init>", constructorDescriptor, null, emptyArray<String>()
         )
 
         val newBodyStartLabel = Label()
@@ -439,7 +439,7 @@ class AnonymousObjectTransformer(
             }
         }
 
-        val intermediateMethodNode = MethodNode(constructor!!.access, "<init>", constructorDescriptor, null, EMPTY_STRING_ARRAY)
+        val intermediateMethodNode = MethodNode(constructor!!.access, "<init>", constructorDescriptor, null, emptyArray<String>())
         inlineMethodAndUpdateGlobalResult(parentRemapper, intermediateMethodNode, constructor!!, constructorInlineBuilder, true)
         removeFinallyMarkers(intermediateMethodNode)
 
@@ -621,5 +621,3 @@ class AnonymousObjectTransformer(
         return newName
     }
 }
-
-private val EMPTY_STRING_ARRAY = emptyArray<String>()
