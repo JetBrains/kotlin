@@ -21,10 +21,8 @@ class TestDataManagerFunctionalTest {
         assertEquals(
             """
                 mode: CHECK
-                status: ERROR
-                tests: discovered 0, passed 0, failed 0, skipped 0
-                run errors:
-                  java.lang.IllegalStateException: Undeclared test subsets for task '<unknown>'
+                status: PASSED
+                tests: discovered 2, passed 2, failed 0, skipped 0
             """.trimIndent(),
             runPsiImplTask("checkTestData"),
         )
@@ -35,10 +33,8 @@ class TestDataManagerFunctionalTest {
         assertEquals(
             """
                 mode: UPDATE
-                status: ERROR
-                tests: discovered 0, passed 0, failed 0, skipped 0
-                run errors:
-                  java.lang.IllegalStateException: Undeclared test subsets for task '<unknown>'
+                status: PASSED
+                tests: discovered 2, passed 2, failed 0, skipped 0
             """.trimIndent(),
             runPsiImplTask("updateTestData"),
         )
@@ -72,7 +68,7 @@ private fun runTestDataManagerTask(taskPath: String, projectDirectory: String, t
             "-Dorg.gradle.daemon.idletimeout=${10.seconds.inWholeMilliseconds}",
         )
         .forwardOutput()
-        .buildAndFail()
+        .build()
 
     val reportFile = File("$projectDirectory/build/test-data-manager/$runId.json")
     assertTrue(reportFile.exists(), "No report of the run in $reportFile\nOutput:\n${result.output}")

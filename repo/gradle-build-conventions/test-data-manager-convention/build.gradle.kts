@@ -23,6 +23,9 @@ kotlin {
 
 dependencies {
     implementation(project(":java-flight-recorder"))
+    implementation(project(":test-federation-convention")) {
+        isTransitive = false
+    }
 
     testImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)

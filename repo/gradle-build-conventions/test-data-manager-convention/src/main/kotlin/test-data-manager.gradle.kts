@@ -3,6 +3,10 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(DelicateTestFederationApi::class)
+
+import org.jetbrains.kotlin.testFederation.*
+
 /**
  * Plugin for registering the `checkTestData` and `updateTestData` tasks in a module.
  *
@@ -154,6 +158,22 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
         systemProperty("idea.active", "true")
         ideIntegration.set(true)
     }
+
+    // The test federation convention gives these to a `Test` task only in its `doFirst`, which the carrier never runs.
+    // Without them, the test runtime rejects every test of a declared subset. The system properties take precedence over
+    // the environment, so a subset or tags requested there don't select tests: the manager runs all managed tests.
+    systemProperty(TEST_FEDERATION_TASK_PATH_KEY, path)
+    systemProperty(TEST_FEDERATION_SUBSETS_KEY, TestSubset.AllTests.name)
+    systemProperty(TEST_FEDERATION_TASK_INCLUDE_TAGS_KEY, "")
+    systemProperty(TEST_FEDERATION_TASK_EXCLUDE_TAGS_KEY, "")
+    jvmArguments.addAll(carrier.map { test ->
+        val federation = test.testFederationExtension
+        listOf(
+            "-D$TEST_FEDERATION_DOMAINS_KEY=${test.testFederationDomains.get().toArgumentString()}",
+            "-D$TEST_FEDERATION_TASK_DECLARED_SUBSETS_KEY=${federation.allDeclaredSubsets.get().toArgumentString()}",
+            "-D$TEST_FEDERATION_AUTO_SMOKE_TEST_PERCENTAGE_KEY=${federation.smokeTests.autoSamplePercentage.getOrElse(0)}",
+        )
+    })
 
     // Pass project name for unique test IDs when running multiple modules in parallel
     systemProperty(TestDataManagerOption.PROJECT_NAME, project.path)
