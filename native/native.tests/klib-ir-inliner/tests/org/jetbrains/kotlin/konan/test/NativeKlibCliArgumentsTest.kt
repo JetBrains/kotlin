@@ -344,6 +344,82 @@ class NativeKlibCliArgumentsTest : AbstractNativeSimpleTest() {
         assertEquals(null, propertyProto.getExtensionOrNull(KlibMetadataProtoBuf.propertySetterKdoc))
     }
 
+    @Test
+    @DisplayName("Test -Xheader-mode -Xheader-mode-type=compilation omits private declarations in metadata-only klib")
+    fun testHeaderModeCompilationOmitsPrivateDeclarations() {
+        val packageName = "test"
+        val sourcesDir = buildDir.resolve("sources").apply { createDirectory() }
+        sourcesDir.resolve("source.kt").writeText(
+            """
+            package $packageName
+
+            public fun publicFun(): Int = 1
+            internal fun internalFun(): Int = 2
+            private fun privateFun(): Int = 3
+
+            public val publicProp: Int = 1
+            internal val internalProp: Int = 2
+            private val privateProp: Int = 3
+
+            private class PrivateClass {
+                fun member(): Int = 1
+            }
+
+            internal class InternalClass
+
+            open class PublicClass() {
+                private constructor(x: Int) : this()
+
+                public fun publicMember(): Int = 1
+                protected fun protectedMember(): Int = 2
+                internal fun internalMember(): Int = 3
+                private fun privateMember(): Int = 4
+
+                public val publicMemberProp: Int = 1
+                private val privateMemberProp: Int = 2
+            }
+            """.trimIndent()
+        )
+
+        val klibFile = compileToLibrary(
+            sourcesDir = sourcesDir,
+            outputDir = buildDir.resolve("header-mode").apply { createDirectory() },
+            freeCompilerArgs = TestCompilerArgs("-Xheader-mode", "-Xheader-mode-type=compilation"),
+            dependencies = emptyList(),
+        ).guessKlibArtifactFile()
+
+        assertTrue(klibFile.exists()) { "Klib file should exist" }
+        val kotlinLibrary = KlibLoader { libraryPaths(klibFile) }.load().librariesStdlibFirst.single()
+        val metadata = kotlinLibrary.metadata
+        val packageFragmentName = metadata.getPackageFragmentNames(packageName).single()
+        val headerFragment = parsePackageFragment(metadata.getPackageFragment(packageName, packageFragmentName))
+        val headerNames = NameResolverImpl(headerFragment.strings, headerFragment.qualifiedNames)
+
+        assertEquals(
+            setOf("publicFun", "internalFun"),
+            headerFragment.`package`.functionList.map { headerNames.getName(it.name).asString() }.toSet(),
+        )
+        assertEquals(
+            setOf("publicProp", "internalProp"),
+            headerFragment.`package`.propertyList.map { headerNames.getName(it.name).asString() }.toSet(),
+        )
+        assertEquals(
+            setOf("PublicClass", "InternalClass"),
+            headerFragment.class_List.map { headerNames.getClassId(it.fqName).shortClassName.asString() }.toSet(),
+        )
+
+        val publicClassInHeader = headerFragment.findClass(headerNames, "PublicClass")
+        assertEquals(
+            setOf("publicMember", "protectedMember", "internalMember"),
+            publicClassInHeader.functionList.map { headerNames.getName(it.name).asString() }.toSet(),
+        )
+        assertEquals(
+            setOf("publicMemberProp"),
+            publicClassInHeader.propertyList.map { headerNames.getName(it.name).asString() }.toSet(),
+        )
+        assertEquals(1, publicClassInHeader.constructorList.size)
+    }
+
     private fun compileKdocSourceAndReadPackageFragment(exportKdoc: Boolean): ProtoBuf.PackageFragment {
         val sourcesDir = buildDir.resolve("sources").apply { createDirectory() }
 
