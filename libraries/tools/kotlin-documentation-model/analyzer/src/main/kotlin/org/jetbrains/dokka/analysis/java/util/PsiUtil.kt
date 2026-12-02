@@ -60,19 +60,18 @@ internal fun DRI.Companion.from(psi: PsiElement, useSite: PsiElement): DRI? =
  */
 context(_: KaSession)
 private fun PsiElement.toKaSymbol(): KaSymbol? {
-    val kotlinOrigin = (this as? KtLightElement<*, *>)?.kotlinOrigin
-    return when {
-        kotlinOrigin is KtDeclaration -> kotlinOrigin.symbol
+    ((this as? KtLightElement<*, *>)?.kotlinOrigin as? KtDeclaration)?.let { return it.symbol }
+    return when (this) {
         // A JVM file facade (e.g. `example.TestKt`) has no class symbol: its declarations are
         // top-level callables of the package, so the package symbol is the closest representation.
-        this is KtLightClassForFacade -> findPackage(facadeClassFqName.parent())
-        this is PsiPackage -> findPackage(FqName(qualifiedName))
-        this is PsiTypeParameter -> (containingDeclarationSymbol() as? KaDeclarationSymbol)
+        is KtLightClassForFacade -> findPackage(facadeClassFqName.parent())
+        is PsiPackage -> findPackage(FqName(qualifiedName))
+        is PsiTypeParameter -> (containingDeclarationSymbol() as? KaDeclarationSymbol)
             ?.typeParameters?.firstOrNull { it.psi == this }
-        this is PsiParameter -> (containingDeclarationSymbol() as? KaFunctionSymbol)
+        is PsiParameter -> (containingDeclarationSymbol() as? KaFunctionSymbol)
             ?.valueParameters?.firstOrNull { it.psi == this }
-        this is PsiClass -> classSymbol()
-        this is PsiMember -> memberSymbol()
+        is PsiClass -> classSymbol()
+        is PsiMember -> memberSymbol()
         else -> null
     }
 }
