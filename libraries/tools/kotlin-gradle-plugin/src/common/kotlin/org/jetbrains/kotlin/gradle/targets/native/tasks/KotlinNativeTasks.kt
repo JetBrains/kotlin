@@ -985,17 +985,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     }
 
     private fun extractHeadersFromDefFile(): Pair<List<String>, List<String>> {
-        if (!definitionFile.isPresent || !definitionFile.asFile.get().exists()) {
-            return Pair(emptyList(), emptyList())
-        }
-
-        val defFileConfig = DefFile(definitionFile.asFile.get(), konanTarget).config
-
-        val defFileHeaders = defFileConfig.headers
-
-        val includedDirectories = defFileConfig.compilerOpts.optionPaths("-I")
-
-        return Pair(defFileHeaders, includedDirectories)
+        val defFileConfig = readDefFileConfig() ?: return Pair(emptyList(), emptyList())
+        return Pair(defFileConfig.headers, defFileConfig.compilerOpts.optionPaths("-I"))
     }
 
     private fun collectExistingHeaders(declaredHeaders: List<String>, includedDirectories: List<String>) = objectFactory
@@ -1010,7 +1001,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     // when it is passed, the first `<libraryPath>/<library>` that exists wins, and a path that is still relative is
     // based on the tool's working directory. Only a regular file is tracked, so an empty segment never adds a directory.
     private fun resolveStaticLibraries(): List<File> {
-        val defFileConfig = definitionFile.orNull?.asFile?.takeIf { it.exists() }?.let { DefFile(it, konanTarget).config }
+        val defFileConfig = readDefFileConfig()
         val staticLibraries = defFileConfig?.staticLibraries.orEmpty() + extraOpts.listOptionValues("-staticLibrary")
         // The tool rejects a repeated -Xproject-dir, so a successful run has at most one.
         val projectDir = extraOpts.optionValues("-Xproject-dir").singleOrNull()
@@ -1032,7 +1023,7 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
         optionValues(option).flatMap { it.split(',') }
 
     private fun resolveApiNotesFiles(): List<File> {
-        val defFileConfig = definitionFile.orNull?.asFile?.takeIf { it.exists() }?.let { DefFile(it, konanTarget).config }
+        val defFileConfig = readDefFileConfig()
         if (defFileConfig == null || !defFileConfig.apiNotesSwiftName) return emptyList()
 
         // includeDirs are tracked as a whole by allHeadersDirs
@@ -1046,5 +1037,9 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     // Only the `-Idir` form, which is what KGP itself generates
     private fun List<String>.optionPaths(option: String): List<String> =
         filter { it.startsWith(option) }.map { it.removePrefix(option) }
+
+    // Null when there is no .def file or it doesn't exist yet
+    private fun readDefFileConfig(): DefFile.DefFileConfig? =
+        definitionFile.orNull?.asFile?.takeIf { it.exists() }?.let { DefFile(it, konanTarget).config }
 
 }
