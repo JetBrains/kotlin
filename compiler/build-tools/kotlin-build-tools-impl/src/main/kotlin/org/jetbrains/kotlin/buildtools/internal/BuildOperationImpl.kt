@@ -120,15 +120,19 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
         }
     }
 
+    private fun ensureExecutionNotStarted() {
+        check(executionStarted.compareAndSet(expectedValue = false, newValue = true)) {
+            "Build operation $this already started execution."
+        }
+    }
+
     internal fun execute(
         projectId: ProjectId,
         executionPolicy: ExecutionPolicy,
         logger: KotlinLogger? = null,
         executionContext: ExecutionContext,
     ): R {
-        check(executionStarted.compareAndSet(expectedValue = false, newValue = true)) {
-            "Build operation $this already started execution."
-        }
+        ensureExecutionNotStarted()
         return executeImpl(projectId, executionPolicy, logger, executionContext)
     }
 
@@ -145,6 +149,7 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
         logger: KotlinLogger,
         executionContext: ExecutionContext,
     ): R {
+        ensureExecutionNotStarted()
         @Suppress("UNCHECKED_CAST")
         this as SupportsNewDaemonMode<R>
         @Suppress("UNCHECKED_CAST")
