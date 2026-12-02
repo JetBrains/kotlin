@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.gradle.util.removingTrailingNewline
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.runProcess
 import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.extension.ExtensionContext
@@ -361,6 +362,7 @@ class CocoaPodsIT : KGPBaseTest() {
     }
 
     @DisplayName("Pods with dependencies support")
+    @Disabled("Alamofire 5.12.2 requires Swift 6, incompatible with the CI agents' Xcode")
     @GradleTest
     fun supportPodsWithDependencies(gradleVersion: GradleVersion) {
         nativeProjectWithCocoapodsAndIosAppPodFile(gradleVersion = gradleVersion) {
