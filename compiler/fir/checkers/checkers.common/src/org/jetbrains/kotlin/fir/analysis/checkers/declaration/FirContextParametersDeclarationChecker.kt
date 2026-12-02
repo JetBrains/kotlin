@@ -88,7 +88,9 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
             return
         }
 
-        if (contextParametersEnabled) {
+        // The names of the context parameters of a function or a property go to the metadata, unlike those of a class or a constructor,
+        // so they are required even with context parameters disabled
+        if (contextParametersEnabled || declaration is FirNamedFunction || declaration is FirProperty) {
             for (parameter in contextParameters) {
                 // The parser reports a missing name before a colon, as in `context(: String)`
                 if (parameter.name == SpecialNames.NO_NAME_PROVIDED &&
@@ -96,7 +98,11 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
                 ) {
                     reporter.reportOn(parameter.source, FirErrors.CONTEXT_PARAMETER_WITHOUT_NAME)
                 }
+            }
+        }
 
+        if (contextParametersEnabled) {
+            for (parameter in contextParameters) {
                 parameter.source?.extractModifierList()?.modifiers?.forEach { modifier ->
                     if (modifier.tokenId !in allowedInContextParameters) {
                         reporter.reportOn(modifier.source, FirErrors.WRONG_MODIFIER_TARGET, modifier.tokenName, "context parameter")
