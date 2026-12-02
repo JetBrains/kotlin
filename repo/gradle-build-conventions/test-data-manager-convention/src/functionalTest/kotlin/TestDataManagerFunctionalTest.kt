@@ -1,0 +1,97 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+import groovy.json.JsonSlurper
+import org.gradle.testkit.runner.GradleRunner
+import java.io.File
+import java.util.UUID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Runs the test data manager tasks of a module of this repository on a few test data files and compares the module report.
+ */
+class TestDataManagerFunctionalTest {
+    @Test
+    fun `checkTestData runs the managed tests of a module`() {
+        assertEquals(
+            """
+                mode: CHECK
+                status: ERROR
+                tests: discovered 0, passed 0, failed 0, skipped 0
+                run errors:
+                  java.lang.IllegalStateException: Undeclared test subsets for task '<unknown>'
+            """.trimIndent(),
+            runPsiImplTask("checkTestData"),
+        )
+    }
+
+    @Test
+    fun `updateTestData runs the managed tests of a module and keeps their up-to-date test data`() {
+        assertEquals(
+            """
+                mode: UPDATE
+                status: ERROR
+                tests: discovered 0, passed 0, failed 0, skipped 0
+                run errors:
+                  java.lang.IllegalStateException: Undeclared test subsets for task '<unknown>'
+            """.trimIndent(),
+            runPsiImplTask("updateTestData"),
+        )
+    }
+}
+
+private fun runPsiImplTask(taskName: String): String = runTestDataManagerTask(
+    taskPath = ":compiler:psi:psi-impl:$taskName",
+    projectDirectory = "compiler/psi/psi-impl",
+    testDataPath = listOf(
+        "compiler/psi/psi-impl/testData/psi/richErrors/errorModifierSmoke.kt",
+        "compiler/psi/psi-impl/testData/expressionCodeFragment/annotatedAssignment.kt",
+    ).joinToString(","),
+)
+
+/**
+ * Runs the test data manager task [taskPath] on [testDataPath] and returns the report of its module in a readable form.
+ */
+private fun runTestDataManagerTask(taskPath: String, projectDirectory: String, testDataPath: String): String {
+    val runId = UUID.randomUUID().toString()
+    val gradleUserHome = System.getenv("GRADLE_USER_HOME") ?: error("Missing 'GRADLE_USER_HOME' environment variable")
+    val result = GradleRunner.create()
+        .withProjectDir(File("").absoluteFile)
+        .withTestKitDir(File(gradleUserHome))
+        // The manager runs all managed tests, also when the environment requests a subset of the tests
+        .withEnvironment(System.getenv() - "TEST_FEDERATION_TASK_DECLARED_SUBSETS" + ("TEST_FEDERATION_SUBSETS" to "SmokeTests"))
+        .withArguments(
+            taskPath,
+            "-Porg.jetbrains.kotlin.testDataManager.options.testDataPath=$testDataPath",
+            "-Porg.jetbrains.kotlin.testDataManager.options.runId=$runId",
+            "-Dorg.gradle.daemon.idletimeout=${10.seconds.inWholeMilliseconds}",
+        )
+        .forwardOutput()
+        .buildAndFail()
+
+    val reportFile = File("$projectDirectory/build/test-data-manager/$runId.json")
+    assertTrue(reportFile.exists(), "No report of the run in $reportFile\nOutput:\n${result.output}")
+    return formatReport(JsonSlurper().parse(reportFile) as Map<*, *>)
+}
+
+private fun formatReport(report: Map<*, *>): String = buildString {
+    appendLine("mode: ${report["mode"]}")
+    appendLine("status: ${report["status"]}")
+    val tests = report["tests"] as Map<*, *>
+    appendLine("tests: discovered ${tests["discovered"]}, passed ${tests["passed"]}, failed ${tests["failed"]}, skipped ${tests["skipped"]}")
+    appendList("run errors", report["runErrors"] as List<*>) { it.toString().lineSequence().first() }
+    appendList("file actions", report["fileActions"] as List<*>) { it.toString() }
+}.trimEnd()
+
+private fun StringBuilder.appendList(title: String, entries: List<*>, render: (Any?) -> String) {
+    if (entries.isEmpty()) return
+    appendLine("$title:")
+    for (entry in entries) {
+        appendLine("  ${render(entry)}")
+    }
+}
