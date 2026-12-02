@@ -135,7 +135,7 @@ public interface KtTokens {
     int FINALLY_KEYWORD_Id = KotlinSyntaxTokenIds.FINALLY_KEYWORD;
     int ABSTRACT_KEYWORD_Id = KotlinSyntaxTokenIds.ABSTRACT_MODIFIER;
     int ENUM_KEYWORD_Id = KotlinSyntaxTokenIds.ENUM_MODIFIER;
-    int CONTRACT_KEYWORD_Id = KotlinSyntaxTokenIds.CONTRACT_MODIFIER;
+    int CONTRACT_KEYWORD_Id = KotlinSyntaxTokenIds.CONTRACT_KEYWORD;
     int OPEN_KEYWORD_Id = KotlinSyntaxTokenIds.OPEN_MODIFIER;
     int INNER_KEYWORD_Id = KotlinSyntaxTokenIds.INNER_MODIFIER;
     int OVERRIDE_KEYWORD_Id = KotlinSyntaxTokenIds.OVERRIDE_MODIFIER;
