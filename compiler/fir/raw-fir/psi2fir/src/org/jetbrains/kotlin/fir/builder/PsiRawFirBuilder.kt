@@ -561,7 +561,7 @@ open class PsiRawFirBuilder(
                 val contractDescription = if (!hasContractEffectList() && mayHaveContract()) {
                     buildOrLazy(
                         build = {
-                            val blockSourcePsi = block.source?.psi
+                            val blockSourcePsi = (block.source as? KtPsiSourceElement)?.psi
                             val diagnostic = when {
                                 blockSourcePsi == null || !isCallTheFirstStatement(blockSourcePsi) -> ConeContractShouldBeFirstStatement
                                 functionCallHasLabel(blockSourcePsi) -> ConeContractMayNotHaveLabel
