@@ -51,10 +51,10 @@
 /danglingTypeConstraints.kt:68:8: error: Cannot infer type for type parameter 'AA' (of 'val <T, AA : Number> T.prop'). Specify it explicitly.
 
 /danglingTypeConstraints.kt:75:1: error: Class 'Impl' is not abstract and does not implement abstract member:
-fun <T> member(t: T): Unit
+    fun <T> member(t: T): Unit
 
 /danglingTypeConstraints.kt:76:5: error: 'member' overrides nothing. Potential signatures for overriding:
-fun <T> member(t: T): Unit
+    fun <T> member(t: T): Unit
 
 /danglingTypeConstraints.kt:76:41: error: 'AA' does not refer to a type parameter of 'member'.
 

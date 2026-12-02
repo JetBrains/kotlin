@@ -7,7 +7,7 @@ annotation class An
 @An
 data class <!CONFLICTING_OVERLOADS!>A(@An val x: @An Int)<!> {
     @An
-    <!CONFLICTING_OVERLOADS!>fun copy(@An x: @An Int)<!> = x
+        <!CONFLICTING_OVERLOADS!>fun copy(@An x: @An Int)<!> = x
 }
 
 /* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, data, functionDeclaration, primaryConstructor,

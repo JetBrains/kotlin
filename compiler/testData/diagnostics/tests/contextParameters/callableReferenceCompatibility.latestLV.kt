@@ -28,7 +28,7 @@ fun foo() {}
 fun baz() {}
 
 context(s: String)
-<!CONTEXTUAL_OVERLOAD_SHADOWED("fun baz(): Unit")!>fun baz()<!> {}
+<!CONTEXTUAL_OVERLOAD_SHADOWED("    fun baz(): Unit")!>fun baz()<!> {}
 
 fun test() {
     context(s: String)

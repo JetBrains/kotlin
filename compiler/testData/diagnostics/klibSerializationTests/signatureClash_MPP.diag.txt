@@ -1,13 +1,13 @@
 Module: common
 /common.kt:9:1: error: Conflicting overloads:
-fun foo(): Int
+    fun foo(): Int
 
 /common.kt:9:1: error: Platform declaration clash: The following functions have the same IR signature (/foo|foo(){}[0]):
     fun foo(): Int - in package 'root package' of module '<platform>'
     fun foo(): String - in package 'root package' of module '<common>'
 
 /common.kt:12:1: error: Conflicting overloads:
-fun bar(x: B): Int
+    fun bar(x: B): Int
 
 /common.kt:12:1: error: Platform declaration clash: The following functions have the same IR signature (/bar|bar(B){}[0]):
     fun bar(x: A): Int - in package 'root package' of module '<common>'
