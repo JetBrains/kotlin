@@ -1,0 +1,5 @@
+expression: Unresolved::class
+annotationValue: UNRESOLVED_CLASS::class
+annotationValueKind: ClassLiteralValue
+annotationValueSource: CLASS_LITERAL_EXPRESSION
+annotationValueSourceText: Unresolved::class
