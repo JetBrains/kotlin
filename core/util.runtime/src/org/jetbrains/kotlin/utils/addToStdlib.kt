@@ -594,11 +594,3 @@ inline fun <T, K> Array<out T>.forEachZipped(other: Iterable<K>, transform: (T, 
 }
 
 fun <K, V : Any> Map<K, V>.reverse(): Map<V, K> = map { [k, v] -> v to k }.toMap()
-
-fun <K : Any, V> Map<K, V>.without(key: K): Map<K, V> {
-    return when {
-        !containsKey(key) -> this
-        size == 1 -> emptyMap()
-        else -> this.toMutableMap().also { it.remove(key) }
-    }
-}

@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.ir.declarations.name
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.getConstArgument
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.utils.addToStdlib.without
 
 object JsKlibFileClashChecker : JsKlibModuleChecker<IrModuleFragment> {
     private val jsFileNameFqn = FqName("kotlin.js.JsFileName")
@@ -61,7 +60,7 @@ object JsKlibFileClashChecker : JsKlibModuleChecker<IrModuleFragment> {
                 reporter.at(firstFileWithThisSensitivePath, firstFileWithThisSensitivePath).report(
                     JsKlibErrors.CLASHED_FILES_IN_CASE_INSENSITIVE_FS,
                     clashedFilesByCaseSensitiveData
-                        .without(key)
+                        .minus(key)
                         .values
                         .flatten()
                         .map { it.file.fileEntry }
