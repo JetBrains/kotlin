@@ -18,11 +18,13 @@ import kotlin.io.path.pathString
 
 internal fun createTempFiles(config: NativeSecondStageCompilationConfig, cacheInfo: PartialCacheInfo?): TempFiles {
     val pathToTempDir = config.configuration.temporaryFilesDir?.let {
-        val singleFileStrategy = cacheInfo?.strategy as? CacheDeserializationStrategy.SingleFile
-        if (singleFileStrategy == null)
-            it
-        else Path(it, CachedLibraries.getPerFileCachedLibraryName(cacheInfo.klib),
-                CacheSupport.cacheFileId(singleFileStrategy.fqName, singleFileStrategy.filePath)).pathString
+        when (val strategy = cacheInfo?.strategy) {
+            is CacheDeserializationStrategy.SingleFile ->
+                Path(it, CachedLibraries.getPerFileCachedLibraryName(cacheInfo.klib),
+                        CacheSupport.cacheFileId(strategy.fqName, strategy.filePath)).pathString
+            null -> it
+            else -> Path(it, CachedLibraries.getCachedLibraryName(cacheInfo.klib)).pathString
+        }
     }
     return TempFiles(pathToTempDir)
 }
