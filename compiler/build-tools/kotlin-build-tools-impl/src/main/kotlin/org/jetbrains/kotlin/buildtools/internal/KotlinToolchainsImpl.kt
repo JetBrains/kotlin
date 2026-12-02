@@ -41,6 +41,8 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
     )
     private val daemonLegacyMode = System.getProperty(PROPERTY_DAEMON_LEGACY_MODE)?.toBoolean() ?: false
 
+    var executor: ExecutorService? = null
+
     override fun <T : KotlinToolchains.Toolchain> getToolchain(type: Class<T>): T {
         @Suppress("UNCHECKED_CAST")
         return toolchains.computeIfAbsent(type) { type ->
@@ -84,17 +86,24 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
         return BuildSessionImpl(this, RandomProjectUUID(), classloadersCache)
     }
 
+    override fun setExecutorService(executor: ExecutorService) {
+        this.executor = executor
+    }
+
     private class BuildSessionImpl(
         override val kotlinToolchains: KotlinToolchainsImpl,
         override val projectId: ProjectId,
         val classloadersCache: LruClassLoadersCache,
+        executor: ExecutorService? = null
     ) : KotlinToolchains.BuildSession {
         private val closeableGuard = CloseableGuard(this)
         private val sessionIsAliveFlagFile = lazy { createSessionIsAliveFlagFile() }
         private val executorDelegate = lazy {
             Executors.newCachedThreadPool()
         }
-        private val executor by executorDelegate
+        private val executor by lazy {
+            executor ?: executorDelegate.value
+        }
         private val daemonConnectionRegistry = DaemonConnectionRegistry(sessionIsAliveFlagFile)
 
         /**
@@ -168,7 +177,7 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
                     applicationEnvironmentPin.value.close()
                 }
                 if (executorDelegate.isInitialized()) {
-                    executor.shutdown()
+                    executorDelegate.value.shutdown()
                 }
                 if (sessionIsAliveFlagFile.isInitialized()) {
                     sessionIsAliveFlagFile.value.delete()
