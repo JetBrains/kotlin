@@ -1542,8 +1542,10 @@ internal class RemoteLookupTracker(private val servicesFacade: CompilerServicesF
  * That way, BTA can remain optional and is only required when using the CompileService.execute method.
  */
 class KotlinToolchainsHolder(classloader: ClassLoader) {
-    val kotlinToolchains: KotlinToolchains = KotlinToolchains.loadImplementation(classloader)
     val executor: ExecutorService = Executors.newCachedThreadPool()
+    val kotlinToolchains: KotlinToolchains = KotlinToolchains.loadImplementation(classloader).apply {
+        setExecutorService(executor)
+    }
 
     fun obtainBuildSessionHolder(): BuildSessionHolder {
         return BuildSessionHolder(kotlinToolchains.createBuildSession())
