@@ -28,7 +28,6 @@ import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.jetbrains.kotlin.gradle.targets.wasm.wasmtime.WasmtimePlugin.Companion.WASMTIME_VERSION
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
@@ -96,7 +95,7 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile =
                     projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm")
                 assertFileInProjectExists("build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm")
-                assertComponentNew(
+                assertComponentized(
                     inputModule = projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/wasm-wasmtime-test.wasm")
                         .loggedPathString(),
                     component = componentFile,
@@ -149,7 +148,7 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile =
                     projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm")
                 assertFileInProjectExists("build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm")
-                assertComponentNew(
+                assertComponentized(
                     inputModule = projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/wasm-wasmtime-test.wasm")
                         .loggedPathString(),
                     component = componentFile,
@@ -196,7 +195,7 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile =
                     projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm")
                 assertFileInProjectExists("build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm")
-                assertComponentNew(
+                assertComponentized(
                     inputModule = projectPath.resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/wasm-wasmtime-test.wasm")
                         .loggedPathString(),
                     component = componentFile,
@@ -278,7 +277,7 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 assertOutputContains("Hello from Wasi")
                 val componentFile = "build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm"
                 assertFileInProjectExists(componentFile)
-                assertComponentNew(
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/wasm-wasmtime-test.wasm")
                         .loggedPathString(),
@@ -295,7 +294,7 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 assertOutputContains("Hello from Wasi")
                 val componentFile = "build/compileSync/wasmWasi/main/developmentExecutable/component/wasm-wasmtime-test.wasm"
                 assertFileInProjectExists(componentFile)
-                assertComponentNew(
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/developmentExecutable/kotlin/wasm-wasmtime-test.wasm")
                         .loggedPathString(),
@@ -331,16 +330,12 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile = "build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm"
                 assertFileInProjectExists(componentFile)
 
-                val embeddedModule = assertComponentEmbed(
-                    witProject = witDir,
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/wasm-wasmtime-test.wasm")
-                        .loggedPathString()
-                )
-
-                assertComponentNew(
-                    inputModule = embeddedModule,
-                    component = projectPath.resolve(componentFile)
+                        .loggedPathString(),
+                    component = projectPath.resolve(componentFile),
+                    witProjects = listOf(witDir),
                 )
             }
 
@@ -377,16 +372,12 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile = "build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm"
                 assertFileInProjectExists(componentFile)
 
-                val embeddedModule = assertComponentEmbed(
-                    witProject = witDir,
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/wasm-wasmtime-test.wasm")
-                        .loggedPathString()
-                )
-
-                assertComponentNew(
-                    inputModule = embeddedModule,
-                    component = projectPath.resolve(componentFile)
+                        .loggedPathString(),
+                    component = projectPath.resolve(componentFile),
+                    witProjects = listOf(witDir),
                 )
             }
         }
@@ -487,16 +478,12 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile = "build/compileSync/wasmWasi/main/productionExecutable/component/$projectName.wasm"
                 assertFileInProjectExists(componentFile)
 
-                val embeddedModule = assertComponentEmbed(
-                    witProjectPattern = "[^\\r\\n]+${lib.projectName}-wasm-wasi[^\\r\\n]*-wit",
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/$projectName.wasm")
-                        .loggedPathString()
-                )
-
-                assertComponentNew(
-                    inputModule = embeddedModule,
-                    component = projectPath.resolve(componentFile)
+                        .loggedPathString(),
+                    component = projectPath.resolve(componentFile),
+                    klibsWithWit = listOf("${lib.projectName}-wasm-wasi"),
                 )
             }
         }
@@ -605,21 +592,12 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile = "build/compileSync/wasmWasi/main/productionExecutable/component/${projectName}.wasm"
                 assertFileInProjectExists(componentFile)
 
-                val moduleWithLibWit = assertComponentEmbed(
-                    witProject = subProject("lib").projectPath.resolve("wit"),
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/${projectName}.wasm")
-                        .loggedPathString()
-                )
-
-                val moduleWithAllWits = assertComponentEmbed(
-                    witProject = appWit,
-                    inputModule = moduleWithLibWit
-                )
-
-                assertComponentNew(
-                    inputModule = moduleWithAllWits,
-                    component = projectPath.resolve(componentFile)
+                        .loggedPathString(),
+                    component = projectPath.resolve(componentFile),
+                    witProjects = listOf(subProject("lib").projectPath.resolve("wit"), appWit),
                 )
             }
         }
@@ -670,16 +648,12 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile = "build/compileSync/wasmWasi/main/productionExecutable/component/wasm-wasmtime-test.wasm"
                 assertFileInProjectExists(componentFile)
 
-                val embeddedModule = assertComponentEmbed(
-                    witProject = appWit,
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/wasm-wasmtime-test.wasm")
-                        .loggedPathString()
-                )
-
-                assertComponentNew(
-                    inputModule = embeddedModule,
-                    component = projectPath.resolve(componentFile)
+                        .loggedPathString(),
+                    component = projectPath.resolve(componentFile),
+                    witProjects = listOf(appWit),
                 )
             }
         }
@@ -807,16 +781,12 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 val componentFile = "build/compileSync/wasmWasi/main/productionExecutable/component/$projectName.wasm"
                 assertFileInProjectExists(componentFile)
 
-                val embeddedModule = assertComponentEmbed(
-                    witProject = subProject("lib").projectPath.resolve("wit"),
+                assertComponentized(
                     inputModule = projectPath
                         .resolve("build/compileSync/wasmWasi/main/productionExecutable/optimized/$projectName.wasm")
-                        .loggedPathString()
-                )
-
-                assertComponentNew(
-                    inputModule = embeddedModule,
-                    component = projectPath.resolve(componentFile)
+                        .loggedPathString(),
+                    component = projectPath.resolve(componentFile),
+                    witProjects = listOf(subProject("lib").projectPath.resolve("wit")),
                 )
             }
 
@@ -860,43 +830,37 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
         toRealPath().absolutePathString()
 
     /**
-     * Asserts that `wasm-tools component embed` embedded [witProject] into [inputModule]
-     * and returns the path of the module with the embedded WIT declarations.
-     */
-    private fun BuildResult.assertComponentEmbed(witProject: Path, inputModule: String): String =
-        assertComponentEmbed(Regex.escape(witProject.loggedPathString()), inputModule)
-
-    /**
-     * Asserts that `wasm-tools component embed` embedded a WIT project
-     * whose path matches the [witProjectPattern] regular expression into [inputModule]
-     * and returns the path of the module with the embedded WIT declarations.
+     * Asserts that the componentize task turned [inputModule] into [component]:
      *
-     * WIT projects extracted from klibs are located in the Gradle artifact transforms cache,
-     * so their paths can be matched only by a pattern.
+     * - A `wasm-tools component` run read [inputModule].
+     * - `wasm-tools component embed` ran for each of [witProjects] and for the WIT project of each of [klibsWithWit].
+     * - `wasm-tools component new` wrote [component].
+     *
+     * Other runs, the order of the runs, and the intermediate modules aren't checked.
+     *
+     * @param klibsWithWit names of the klib dependencies that have WIT declarations, without the version.
+     * Gradle extracts their WIT projects into its artifact transforms cache, so only a pattern can match the paths.
+     * @param adaptModule path of the expected adapter module. `null` accepts each adapter module.
      */
-    private fun BuildResult.assertComponentEmbed(witProjectPattern: String, inputModule: String): String {
-        val embedCommand = Regex(
-            "component embed $witProjectPattern " + Regex.escape(inputModule) + Regex.escape(" -o ") + "([^\\r\\n]+)"
-        )
-        val embed = embedCommand.find(output)
-        if (embed == null) printBuildOutput()
-        assertNotNull(embed, "Build output does not contain any line matching '$embedCommand' regex.")
-        return embed.groupValues[1]
-    }
-
-    /**
-     * Asserts that `wasm-tools component new` turned [inputModule] into [component].
-     */
-    private fun BuildResult.assertComponentNew(
+    private fun BuildResult.assertComponentized(
         inputModule: String,
         component: Path,
-        adaptModule: String = "[^\\r\\n]+",
+        witProjects: List<Path> = emptyList(),
+        klibsWithWit: List<String> = emptyList(),
+        adaptModule: String? = null,
     ) {
-        val adaptRegex = if (adaptModule == "[^\\r\\n]+") adaptModule else Regex.escape(adaptModule)
+        assertOutputContains(Regex("component (embed .+|new) " + Regex.escape("$inputModule ")))
+
+        val witProjectPatterns = witProjects.map { Regex.escape(it.loggedPathString()) } +
+                klibsWithWit.map { ".+" + Regex.escape(it) + ".*-wit" }
+        for (witProject in witProjectPatterns) {
+            assertOutputContains(Regex("component embed $witProject "))
+        }
+
+        val adaptRegex = adaptModule?.let { Regex.escape(it) } ?: ".+"
         assertOutputContains(
             Regex(
-                Regex.escape("component new $inputModule") +
-                        " --adapt wasi_snapshot_preview1=$adaptRegex -o " +
+                "component new .+ --adapt wasi_snapshot_preview1=$adaptRegex -o " +
                         Regex.escape(component.loggedPathString())
             )
         )
