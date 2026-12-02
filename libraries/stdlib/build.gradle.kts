@@ -694,6 +694,16 @@ kotlin {
     }
 }
 
+
+// For Wasm/WASI, the KGP needs to embed the "Wasm Interface Type" (WIT) file (which describes which host-imports the stdlib needs) into the klib.
+// To do that, we need to point the KGP at the correct directory (next few lines), and pack it into the klib (see wasmWasiJar config)
+val wasmWasiWitDir = layout.projectDirectory.dir("wasm/wasi/internal/wit")
+configurations.named("wasmWasiRuntimeElements") {
+    outgoing.variants.named("wit") {
+        artifact(wasmWasiWitDir) { type = "kotlin-wasm-wit" }
+    }
+}
+
 dependencies {
     val jvmMainApi = configurations.getByName("jvmMainApi")
     val metadataCompilationApi = configurations.getByName("metadataCompilationApi")
@@ -860,6 +870,7 @@ tasks {
     val wasmWasiJar = named("wasmWasiJar", Jar::class) {
         manifestAttributes(manifest, "Main")
         manifest.attributes(mapOf("Implementation-Title" to "kotlin-stdlib-wasm-wasi"))
+        from(wasmWasiWitDir) { into("wit") }
     }
 
     artifacts {
