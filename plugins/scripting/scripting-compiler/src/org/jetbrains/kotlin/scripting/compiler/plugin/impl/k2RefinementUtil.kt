@@ -52,15 +52,22 @@ internal fun effectiveHostConfiguration(
  */
 internal typealias AnnotationResolutionSessionProvider = (SourceCode, ScriptCompilationConfiguration) -> FirSession
 
-internal fun SourceCode.defaultFirConverter(): SourceCode.(FirSession, BaseDiagnosticsCollector) -> FirFile =
-    if (this is KtFileScriptSource) SourceCode::convertToFirViaPsi else SourceCode::convertToFirViaLightTree
-
 /**
  * The parse tree kind of the FIR that [defaultFirConverter] builds for the script.
  * The session in which the script is converted must be created for this kind.
  */
 internal fun SourceCode.defaultParseTreeKind(): ParseTreeKind =
     if (this is KtFileScriptSource) PsiParseTreeKind else LightTreeParseTreeKind
+
+/**
+ * The converter of the script to FIR that corresponds to its [defaultParseTreeKind].
+ */
+internal fun SourceCode.defaultFirConverter(): SourceCode.(FirSession, BaseDiagnosticsCollector) -> FirFile =
+    when (val parseTreeKind = defaultParseTreeKind()) {
+        PsiParseTreeKind -> SourceCode::convertToFirViaPsi
+        LightTreeParseTreeKind -> SourceCode::convertToFirViaLightTree
+        else -> error("Unsupported parse tree kind for scripts: $parseTreeKind")
+    }
 
 /**
  * Runs all refinement stages; the annotations are resolved in the session from [getAnnotationSession]. The accepted annotations that
