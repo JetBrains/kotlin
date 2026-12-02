@@ -32,6 +32,30 @@ class Kotlin2JsIrGradlePluginIT : KGPBaseTest() {
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    /**
+     * See: [org.jetbrains.kotlin.gradle.logging.GradlePrintingMessageCollector.messageRenderer]
+     */
+    @TestMetadata("kotlin2JsIrDtsGeneration")
+    @MustRunOnChangesInJs
+    @DisplayName("Compiler errors include a use-site preview")
+    @GradleTest
+    fun testCompilerErrorUseSitePreview(gradleVersion: GradleVersion) {
+        project(
+            projectName = "kotlin2JsIrDtsGeneration",
+            gradleVersion = gradleVersion,
+            buildOptions = defaultBuildOptions.copy(runViaBuildToolsApi = false),
+        ) {
+            val sourceLine = "fun main() { val text: String = 42 }"
+            kotlinSourcesDir("jsMain").resolve("HelloWorld.kt").writeText(sourceLine)
+
+            buildAndFail("compileKotlinJs") {
+                if (gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_9_0)) {
+                    assertOutputContains(sourceLine)
+                }
+            }
+        }
+    }
+
     @TestMetadata("kotlin-js-nodejs-project")
     @DisplayName("stale output is cleaned")
     @GradleTest

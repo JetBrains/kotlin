@@ -21,6 +21,8 @@ import org.fusesource.jansi.internal.CLibrary
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.isWindows
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.decapitalizeAsciiOnly
+import org.jetbrains.kotlin.utils.fileUtils.descendantRelativeTo
+import java.io.File
 import java.util.*
 
 // This constructor can be used in a compilation server to still be able to generate colored output, even if stderr is not a TTY.
@@ -29,14 +31,10 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
         return ""
     }
 
-    override fun render(severity: CompilerMessageSeverity, message: String, location: CompilerMessageSourceLocation?): String {
+    open fun renderSeverityAndLocation(severity: CompilerMessageSeverity, location: CompilerMessageSourceLocation?): String {
         val result = StringBuilder()
-
         val line = location?.line ?: -1
         val column = location?.column ?: -1
-        val lineEnd = location?.lineEnd ?: -1
-        val columnEnd = location?.columnEnd ?: -1
-        val lineContent = location?.lineContent
 
         val path = if (location != null) getPath(location) else null
         if (path != null) {
@@ -58,6 +56,21 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
                 .a(severity.presentableName)
                 .a(": ")
                 .reset()
+            result.append(ansi.reset())
+        } else {
+            result.append(severity.presentableName)
+            result.append(": ")
+        }
+
+        return result.toString()
+    }
+
+    override fun render(severity: CompilerMessageSeverity, message: String, location: CompilerMessageSourceLocation?): String {
+        val result = StringBuilder()
+        result.append(renderSeverityAndLocation(severity, location))
+
+        if (colorEnabled) {
+            val ansi: Ansi = Ansi.ansi()
 
             if (IMPORTANT_MESSAGE_SEVERITIES.contains(severity)) {
                 ansi.bold()
@@ -72,10 +85,20 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
                 result.append(ansi.a(decapitalized.substring(0, firstNewline)).reset().a(decapitalized.substring(firstNewline)))
             }
         } else {
-            result.append(severity.presentableName)
-            result.append(": ")
             result.append(decapitalizeIfNeeded(message))
         }
+
+        result.append(renderUseSitePreview(location))
+        return result.toString()
+    }
+
+    fun renderUseSitePreview(location: CompilerMessageSourceLocation?): String {
+        val result = StringBuilder()
+        val line = location?.line ?: -1
+        val column = location?.column ?: -1
+        val lineEnd = location?.lineEnd ?: -1
+        val columnEnd = location?.columnEnd ?: -1
+        val lineContent = location?.lineContent
 
         if (lineContent != null && 1 <= column && column <= lineContent.length + 1) {
             result.append(LINE_SEPARATOR)
@@ -160,19 +183,28 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
         private fun severityColor(severity: CompilerMessageSeverity): Ansi.Color {
             return when (severity) {
                 CompilerMessageSeverity.EXCEPTION,
-                CompilerMessageSeverity.ERROR
+                CompilerMessageSeverity.ERROR,
                     -> Ansi.Color.RED
 
                 CompilerMessageSeverity.STRONG_WARNING,
                 CompilerMessageSeverity.WARNING,
-                CompilerMessageSeverity.FIXED_WARNING
+                CompilerMessageSeverity.FIXED_WARNING,
                     -> Ansi.Color.YELLOW
 
                 CompilerMessageSeverity.INFO,
                 CompilerMessageSeverity.LOGGING,
-                CompilerMessageSeverity.OUTPUT
+                CompilerMessageSeverity.OUTPUT,
                     -> Ansi.Color.BLUE
             }
         }
+    }
+
+    open class PlainTextRelativePathMessageRenderer : PlainTextMessageRenderer() {
+        private val cwd: File = File(".").getAbsoluteFile()
+
+        override fun getPath(location: CompilerMessageSourceLocation): String =
+            File(location.path).descendantRelativeTo(cwd).path
+
+        override fun getName(): String = "RelativePath"
     }
 }
