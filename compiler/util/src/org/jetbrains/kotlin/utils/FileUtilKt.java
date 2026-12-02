@@ -205,10 +205,6 @@ public final class FileUtilKt {
         return -1;
     }
 
-    private static boolean endsWithChar(@Nullable CharSequence s, char suffix) {
-        return s != null && s.length() != 0 && s.charAt(s.length() - 1) == suffix;
-    }
-
     private static boolean endsWith(@NotNull CharSequence text, @NotNull CharSequence suffix) {
         int l1 = text.length();
         int l2 = suffix.length();
@@ -237,11 +233,7 @@ public final class FileUtilKt {
     }
 
     public static @NotNull String toSystemDependentName(@NotNull String path) {
-        return toSystemDependentName(path, File.separatorChar);
-    }
-
-    private static @NotNull String toSystemDependentName(@NotNull String path, char separatorChar) {
-        return path.replace('/', separatorChar).replace('\\', separatorChar);
+        return path.replace('/', File.separatorChar).replace('\\', File.separatorChar);
     }
 
     public static @NotNull String getNameWithoutExtension(@NotNull String name) {
@@ -277,10 +269,8 @@ public final class FileUtilKt {
      * consider using {@link File#getCanonicalPath()} instead.
      */
     public static String toCanonicalPath(@Nullable String path) {
-        return toCanonicalPath(path, File.separatorChar, true);
-    }
-
-    private static String toCanonicalPath(@Nullable String path, char separatorChar, boolean removeLastSlash) {
+        char separatorChar = File.separatorChar;
+        boolean removeLastSlash = true;
         if (path == null || path.isEmpty()) {
             return path;
         }
@@ -308,13 +298,10 @@ public final class FileUtilKt {
         }
         while (index != -1);
         if (index == -1) {
-            if (removeLastSlash) {
-                int start = processRoot(path, NULL_APPENDABLE);
-                int slashIndex = path.lastIndexOf('/');
-                return slashIndex != -1 && slashIndex > start && slashIndex == path.length() - 1
-                       ? path.substring(0, path.length() - 1) : path;
-            }
-            return path;
+            int start = processRoot(path, NULL_APPENDABLE);
+            int slashIndex = path.lastIndexOf('/');
+            return slashIndex != -1 && slashIndex > start && slashIndex == path.length() - 1
+                   ? path.substring(0, path.length() - 1) : path;
         }
 
         StringBuilder result = new StringBuilder(path.length());
@@ -438,7 +425,7 @@ public final class FileUtilKt {
         if (path == null || path.isEmpty()) {
             return 0;
         }
-        path = toCanonicalPath(path, File.separatorChar, true);
+        path = toCanonicalPath(path);
         return IS_FILE_SYSTEM_CASE_SENSITIVE ? path.hashCode() : stringHashCodeInsensitive(path);
     }
 
@@ -451,8 +438,8 @@ public final class FileUtilKt {
             return false;
         }
 
-        path1 = toCanonicalPath(path1, File.separatorChar, true);
-        path2 = toCanonicalPath(path2, File.separatorChar, true);
+        path1 = toCanonicalPath(path1);
+        path2 = toCanonicalPath(path2);
         if (IS_FILE_SYSTEM_CASE_SENSITIVE) {
             return path1.equals(path2);
         }
@@ -533,14 +520,6 @@ public final class FileUtilKt {
     }
 
     public static @NotNull String sanitizeFileName(@NotNull String name) {
-        return sanitizeFileName(name, true);
-    }
-
-    private static @NotNull String sanitizeFileName(@NotNull String name, boolean strict) {
-        return sanitizeFileName(name, strict, "_");
-    }
-
-    private static @NotNull String sanitizeFileName(@NotNull String name, boolean strict, @NotNull String replacement) {
         StringBuilder result = null;
 
         int last = 0;
@@ -549,9 +528,7 @@ public final class FileUtilKt {
             char c = name.charAt(i);
             boolean appendReplacement = true;
             if (c > 0 && c < 255) {
-                if (strict
-                    ? Character.isLetterOrDigit(c) || c == '_'
-                    : Character.isJavaIdentifierPart(c) || c == ' ' || c == '@' || c == '-') {
+                if (Character.isLetterOrDigit(c) || c == '_') {
                     continue;
                 }
             }
@@ -566,7 +543,7 @@ public final class FileUtilKt {
                 result.append(name, last, i);
             }
             if (appendReplacement) {
-                result.append(replacement);
+                result.append("_");
             }
             last = i + 1;
         }
@@ -717,20 +694,18 @@ public final class FileUtilKt {
     }
 
     public static void writeToFile(@NotNull File file, byte[] content) throws IOException {
-        writeToFile(file, content, 0, content.length, false);
-    }
-
-    private static void writeToFile(@NotNull File file, byte[] content, int off, int len, boolean append) throws IOException {
         createParentDirs(file);
 
-        try (OutputStream stream = new FileOutputStream(file, append)) {
-            stream.write(content, off, len);
+        try (OutputStream stream = new FileOutputStream(file)) {
+            stream.write(content);
         }
     }
 
-    private static boolean createParentDirs(@NotNull File file) {
+    private static void createParentDirs(@NotNull File file) {
         File parentPath = file.getParentFile();
-        return parentPath == null || createDirectory(parentPath);
+        if (parentPath != null) {
+            createDirectory(parentPath);
+        }
     }
 
     public static boolean createDirectory(@NotNull File path) {
@@ -945,28 +920,8 @@ public final class FileUtilKt {
     }
 
     public static @NotNull File createTempFile(@NotNull String prefix, @Nullable String suffix) throws IOException {
-        return createTempFile(prefix, suffix, false); //false until TeamCity fixes its plugin
-    }
-
-    private static @NotNull File createTempFile(@NonNls @NotNull String prefix, @NonNls @Nullable String suffix, boolean deleteOnExit) throws IOException {
         File dir = new File(getTempDirectory());
-        return createTempFile(dir, prefix, suffix, true, deleteOnExit);
-    }
-
-    private static @NotNull File createTempFile(@NotNull File dir,
-                                                @NotNull String prefix, @Nullable String suffix,
-                                                boolean create, boolean deleteOnExit) throws IOException {
-        File file = doCreateTempFile(dir, prefix, suffix, false);
-        if (deleteOnExit) {
-            //noinspection SSBasedInspection
-            file.deleteOnExit();
-        }
-        if (!create) {
-            if (!file.delete() && file.exists()) {
-                throw new IOException("Cannot delete a file: " + file);
-            }
-        }
-        return file;
+        return doCreateTempFile(dir, prefix, suffix, false);
     }
 
     private static @NotNull File doCreateTempFile(@NotNull File dir, @NotNull String prefix, @Nullable String suffix, boolean isDirectory) throws IOException {
@@ -1180,32 +1135,17 @@ public final class FileUtilKt {
      * @return {@code true} if {@code ancestor} is parent of {@code file}; {@code false} otherwise.
      */
     public static boolean isAncestor(@NotNull File ancestor, @NotNull File file, boolean strict) {
-        return isAncestor(ancestor.getPath(), file.getPath(), strict);
+        String ancestorPath = toCanonicalPath(ancestor.getPath());
+        String filePath = toCanonicalPath(file.getPath());
+        return startsWith(filePath, ancestorPath, strict) != ThreeState.NO;
     }
 
-    private static boolean isAncestor(@NotNull String ancestor, @NotNull String file, boolean strict) {
-        return isAncestorThreeState(ancestor, file, strict) != ThreeState.NO;
-    }
-
-    /**
-     * Checks if the {@code ancestor} is an ancestor of the {@code file}, and if it is an immediate parent or not.
-     *
-     * @return {@code ThreeState.YES} if ancestor is an immediate parent of the file,
-     * {@code ThreeState.UNSURE} if ancestor is not immediate parent of the file,
-     * {@code ThreeState.NO} if ancestor is not a parent of the file at all.
-     */
-    private static @NotNull ThreeState isAncestorThreeState(@NotNull String ancestor, @NotNull String file, boolean strict) {
-        String ancestorPath = toCanonicalPath(ancestor);
-        String filePath = toCanonicalPath(file);
-        return startsWith(filePath, ancestorPath, strict, IS_FILE_SYSTEM_CASE_SENSITIVE, true);
-    }
-
-    private static @NotNull ThreeState startsWith(@NotNull String path, @NotNull String prefix, boolean strict, boolean isCaseSensitive, boolean checkImmediateParent) {
+    private static @NotNull ThreeState startsWith(@NotNull String path, @NotNull String prefix, boolean strict) {
         int pathLength = path.length();
         int prefixLength = prefix.length();
         if (prefixLength == 0) return pathLength == 0 ? ThreeState.YES : ThreeState.UNSURE;
         if (prefixLength > pathLength) return ThreeState.NO;
-        if (!path.regionMatches(!isCaseSensitive, 0, prefix, 0, prefixLength)) return ThreeState.NO;
+        if (!path.regionMatches(!FileUtilKt.IS_FILE_SYSTEM_CASE_SENSITIVE, 0, prefix, 0, prefixLength)) return ThreeState.NO;
         if (pathLength == prefixLength) {
             return strict ? ThreeState.NO : ThreeState.YES;
         }
@@ -1216,7 +1156,6 @@ public final class FileUtilKt {
         }
         char next = path.charAt(slashOrSeparatorIdx);
         if (next == '/' || next == File.separatorChar) {
-            if (!checkImmediateParent) return ThreeState.YES;
             if (slashOrSeparatorIdx == pathLength - 1) return ThreeState.YES;
             int idxNext = path.indexOf(next, slashOrSeparatorIdx + 1);
             idxNext = idxNext == -1 ? path.indexOf(next == '/' ? '\\' : '/', slashOrSeparatorIdx + 1) : idxNext;
@@ -1246,25 +1185,20 @@ public final class FileUtilKt {
 
         String filePath = file.getAbsolutePath();
         String basePath = base.getAbsolutePath();
-        return getRelativePath(basePath, filePath, File.separatorChar);
-    }
+        basePath = ensureEndsWithSeparator(basePath);
 
-    private static @Nullable String getRelativePath(@NotNull String basePath, @NotNull String filePath, char separator) {
-        return getRelativePath(basePath, filePath, separator, IS_FILE_SYSTEM_CASE_SENSITIVE);
-    }
-
-    private static @Nullable String getRelativePath(@NotNull String basePath, @NotNull String filePath, char separator, boolean caseSensitive) {
-        basePath = ensureEnds(basePath, separator);
-
-        if (caseSensitive ? basePath.equals(ensureEnds(filePath, separator)) : basePath.equalsIgnoreCase(ensureEnds(filePath, separator))) {
+        if (FileUtilKt.IS_FILE_SYSTEM_CASE_SENSITIVE
+            ? basePath.equals(ensureEndsWithSeparator(filePath)) : basePath.equalsIgnoreCase(
+                ensureEndsWithSeparator(filePath
+                ))) {
             return ".";
         }
 
         int len = 0;
         int lastSeparatorIndex = 0; // need this for cases like this: base="/temp/abc/base" and file="/temp/ab"
-        CharComparingStrategy strategy = caseSensitive ? CharComparingStrategy.IDENTITY : CharComparingStrategy.CASE_INSENSITIVE;
+        CharComparingStrategy strategy = FileUtilKt.IS_FILE_SYSTEM_CASE_SENSITIVE ? CharComparingStrategy.IDENTITY : CharComparingStrategy.CASE_INSENSITIVE;
         while (len < filePath.length() && len < basePath.length() && strategy.charsEqual(filePath.charAt(len), basePath.charAt(len))) {
-            if (basePath.charAt(len) == separator) {
+            if (basePath.charAt(len) == File.separatorChar) {
                 lastSeparatorIndex = len;
             }
             len++;
@@ -1274,9 +1208,9 @@ public final class FileUtilKt {
 
         StringBuilder relativePath = new StringBuilder();
         for (int i = len; i < basePath.length(); i++) {
-            if (basePath.charAt(i) == separator) {
+            if (basePath.charAt(i) == File.separatorChar) {
                 relativePath.append("..");
-                relativePath.append(separator);
+                relativePath.append(File.separatorChar);
             }
         }
         relativePath.append(filePath.substring(lastSeparatorIndex + 1));
@@ -1284,23 +1218,16 @@ public final class FileUtilKt {
         return relativePath.toString();
     }
 
-    private static @NotNull String ensureEnds(@NotNull String s, char endsWith) {
-        return endsWithChar(s, endsWith) ? s : s + endsWith;
+    private static @NotNull String ensureEndsWithSeparator(@NotNull String s) {
+        if (!s.isEmpty() && s.charAt(s.length() - 1) == File.separatorChar) {
+            return s;
+        }
+        return s + File.separatorChar;
     }
 
     private interface CharComparingStrategy {
-        CharComparingStrategy IDENTITY = new CharComparingStrategy() {
-            @Override
-            public boolean charsEqual(char ch1, char ch2) {
-                return ch1 == ch2;
-            }
-        };
-        CharComparingStrategy CASE_INSENSITIVE = new CharComparingStrategy() {
-            @Override
-            public boolean charsEqual(char ch1, char ch2) {
-                return charsEqualIgnoreCase(ch1, ch2);
-            }
-        };
+        CharComparingStrategy IDENTITY = (ch1, ch2) -> ch1 == ch2;
+        CharComparingStrategy CASE_INSENSITIVE = (ch1, ch2) -> charsEqualIgnoreCase(ch1, ch2);
 
         boolean charsEqual(char ch1, char ch2);
     }
@@ -1310,8 +1237,6 @@ public final class FileUtilKt {
      */
 
     public static boolean processFilesRecursively(@NotNull File root, @NotNull Predicate<? super File> processor) {
-        if (root == null) return true;
-
         ArrayDeque<File> queue = new ArrayDeque<>();
         queue.add(root);
         while (!queue.isEmpty()) {
