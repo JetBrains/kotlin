@@ -3,7 +3,7 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Creates a user with the provided name."
     }
   ],
@@ -14,7 +14,7 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
       "link": "sample/User//#kotlin.String/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the user name"
         }
       ]
@@ -30,7 +30,7 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the stored user name"
     }
   ],
@@ -47,7 +47,7 @@ constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].do
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Secondary constructor documentation.\n\n"
     }
   ],
@@ -58,7 +58,7 @@ constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].do
       "link": "sample/User//#kotlin.Int/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the number used to generate a name"
         }
       ]
@@ -69,7 +69,7 @@ constructor(count: Int) [sample/User/User/#kotlin.Int/PointingToDeclaration/].va
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the number used to generate a name"
     }
   ]
@@ -79,7 +79,7 @@ fun getName(): String [sample/User/getName/#/PointingToDeclaration/].documentati
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the stored user name"
     }
   ],
@@ -96,7 +96,7 @@ val name: String [sample/User/name/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the stored user name"
     }
   ],
@@ -113,7 +113,7 @@ class User [sample/User///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A class with a documented explicit primary constructor.\n\n"
     }
   ],
@@ -122,7 +122,7 @@ class User [sample/User///PointingToDeclaration/].documentation:
       "name": "constructor",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Creates a user with the provided name."
         }
       ]
@@ -133,7 +133,7 @@ class User [sample/User///PointingToDeclaration/].documentation:
       "link": "sample/User//#kotlin.String/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the user name"
         }
       ]
@@ -149,7 +149,7 @@ class User [sample/User///PointingToDeclaration/].documentation:
       "link": "sample/User/name/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the stored user name"
         }
       ]
@@ -161,4 +161,3 @@ class User [sample/User///PointingToDeclaration/].documentation:
     }
   ]
 }
-

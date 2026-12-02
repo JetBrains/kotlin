@@ -3,7 +3,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Kotlin enum with synthetic members. "
     }
   ]
@@ -13,7 +13,7 @@ fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Returns an array containing the constants of this enum type, in the order they're declared.\n\nThis method may be used to iterate over the constants.\n\nThe function returns a new instance of the array on every call.\nThe array could be mutated, so working with it may also require defensive copying.\nConsider using `entries` property as a more efficient alternative returning an immutable list of enum entries.\n"
     }
   ]
@@ -23,7 +23,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used\nto declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)\n\n"
     }
   ],
@@ -34,7 +34,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
       "link": "kotlin/IllegalArgumentException///PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "if this enum type has no constant with the specified name\n"
         }
       ]
@@ -46,21 +46,21 @@ val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclar
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Returns an immutable "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "kotlin.enums/EnumEntries///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "kotlin.enums.EnumEntries"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " list containing the constants of this enum type, in the order they're declared."
     }
   ]
@@ -70,7 +70,7 @@ enum class Test [sample/Test///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Kotlin enum with synthetic members. "
     }
   ]

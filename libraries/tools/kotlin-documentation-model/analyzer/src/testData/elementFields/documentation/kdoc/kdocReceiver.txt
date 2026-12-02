@@ -3,7 +3,7 @@ fun repeated(times: Int): String [sample//repeated/kotlin.String#kotlin.Int/Poin
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "An extension function with receiver documentation.\n\n"
     }
   ],
@@ -12,7 +12,7 @@ fun repeated(times: Int): String [sample//repeated/kotlin.String#kotlin.Int/Poin
       "name": "receiver",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the string to repeat"
         }
       ]
@@ -24,7 +24,7 @@ fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A context function with context-parameter documentation.\n\n"
     }
   ],
@@ -35,7 +35,7 @@ fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration
       "link": "sample//contextValue/kotlin.Int##/PointingToContextParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the value used as context"
         }
       ]
@@ -46,7 +46,7 @@ fun contextValue(): Int [sample//contextValue/kotlin.Int##/PointingToDeclaration
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the value used as context"
     }
   ]
@@ -56,7 +56,7 @@ fun getInitial(): Char [sample//getInitial/kotlin.String#/PointingToDeclaration/
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "An extension property with receiver documentation.\n\n"
     }
   ],
@@ -65,7 +65,7 @@ fun getInitial(): Char [sample//getInitial/kotlin.String#/PointingToDeclaration/
       "name": "receiver",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the string whose first character is returned"
         }
       ]
@@ -77,7 +77,7 @@ val initial: Char [sample//initial/kotlin.String#/PointingToDeclaration/].docume
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "An extension property with receiver documentation.\n\n"
     }
   ],
@@ -86,7 +86,7 @@ val initial: Char [sample//initial/kotlin.String#/PointingToDeclaration/].docume
       "name": "receiver",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the string whose first character is returned"
         }
       ]

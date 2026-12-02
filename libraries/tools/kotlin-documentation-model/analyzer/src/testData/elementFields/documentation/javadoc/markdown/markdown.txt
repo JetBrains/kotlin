@@ -3,35 +3,35 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A _Markdown_ class with a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Test"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " link, a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "custom label"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " and `code`.\n\nA second paragraph with HTML:\n<b>embedded</b>\n\nAn indented code block:\n\n    val code = \"block\""
     }
   ]
@@ -41,34 +41,34 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Method doc with a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Test"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " link and "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdInlineCode",
+      "kind": "inlineCode",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "inline"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "."
     }
   ],
@@ -79,15 +79,15 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
       "link": "sample/Test/m/#int/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "parameter of type "
         },
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+          "kind": "documentationLink",
           "address": "sample/Test///PointingToDeclaration/",
           "children": [
             {
-              "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+              "kind": "rawMarkdown",
               "content": "Test"
             }
           ]
@@ -98,21 +98,21 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
       "name": "return",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the "
         },
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+          "kind": "documentationLink",
           "address": "sample/Test/field/#/PointingToDeclaration/",
           "children": [
             {
-              "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+              "kind": "rawMarkdown",
               "content": "field"
             }
           ]
         },
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": " value"
         }
       ]
@@ -123,7 +123,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
       "link": "java.lang/IllegalStateException///PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "never thrown"
         }
       ]
@@ -139,15 +139,15 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "parameter of type "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Test"
         }
       ]
@@ -159,7 +159,7 @@ var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Field doc."
     }
   ]
@@ -169,37 +169,36 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A _Markdown_ class with a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Test"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " link, a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "custom label"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " and `code`.\n\nA second paragraph with HTML:\n<b>embedded</b>\n\nAn indented code block:\n\n    val code = \"block\""
     }
   ]
 }
-

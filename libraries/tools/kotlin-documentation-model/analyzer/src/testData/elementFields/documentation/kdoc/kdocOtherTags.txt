@@ -3,7 +3,7 @@ fun sampleFunction(): Int [sample//sampleFunction/#/PointingToDeclaration/].docu
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A sample used by the `@sample` tag."
     }
   ]
@@ -13,7 +13,7 @@ fun documented(): Unit [sample//documented/#/PointingToDeclaration/].documentati
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A declaration with metadata tags.\n\n"
     }
   ],
@@ -22,7 +22,7 @@ fun documented(): Unit [sample//documented/#/PointingToDeclaration/].documentati
       "name": "author",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Example Author"
         }
       ]
@@ -31,7 +31,7 @@ fun documented(): Unit [sample//documented/#/PointingToDeclaration/].documentati
       "name": "since",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "1.2"
         }
       ]

@@ -3,7 +3,7 @@ fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Returns an array containing the constants of this enum\n type, in the order they're declared.  This method may be\n used to iterate over the constants."
     }
   ],
@@ -12,7 +12,7 @@ fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/
       "name": "return",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "an array containing the constants of this enum\n type, in the order they're declared"
         }
       ]
@@ -24,7 +24,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Returns the enum constant of this type with the specified\n name.\n The string must match exactly an identifier used to declare\n an enum constant in this type.  (Extraneous whitespace\n characters are not permitted.)"
     }
   ],
@@ -33,7 +33,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
       "name": "return",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "the enum constant with the specified name"
         }
       ]
@@ -44,7 +44,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
       "link": "java.lang/IllegalArgumentException///PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "if this enum type has no\n constant with the specified name"
         }
       ]
@@ -56,7 +56,7 @@ enum class Test [sample/Test///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Java enum with synthetic members."
     }
   ]

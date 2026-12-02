@@ -3,7 +3,7 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A class with type-parameter documentation.\n\n"
     }
   ],
@@ -14,7 +14,7 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
       "link": "sample/Parametrized///PointingToGenericParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the element type"
         }
       ]
@@ -30,7 +30,7 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
       "link": "sample/Parametrized/size/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the number of elements"
         }
       ]
@@ -46,7 +46,7 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the element type"
     }
   ]
@@ -55,7 +55,7 @@ constructor(size: Int) [sample/Parametrized/Parametrized/#kotlin.Int/PointingToD
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the number of elements"
     }
   ],
@@ -72,7 +72,7 @@ fun getSize(): Int [sample/Parametrized/getSize/#/PointingToDeclaration/].docume
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the number of elements"
     }
   ],
@@ -89,7 +89,7 @@ val size: Int [sample/Parametrized/size/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the number of elements"
     }
   ],
@@ -106,7 +106,7 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A class with type-parameter documentation.\n\n"
     }
   ],
@@ -117,7 +117,7 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].documentation:
       "link": "sample/Parametrized///PointingToGenericParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the element type"
         }
       ]
@@ -133,7 +133,7 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].documentation:
       "link": "sample/Parametrized/size/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the number of elements"
         }
       ]
@@ -149,7 +149,7 @@ class Parametrized [sample/Parametrized///PointingToDeclaration/].typeParameters
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the element type"
     }
   ]
@@ -159,7 +159,7 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A class with type-parameter documentation.\n\n"
     }
   ],
@@ -170,7 +170,7 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
       "link": "sample/Parametrized2/size/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the number of elements"
         }
       ]
@@ -186,7 +186,7 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
       "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the element type"
         }
       ]
@@ -202,7 +202,7 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the element type"
     }
   ]
@@ -211,7 +211,7 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the number of elements"
     }
   ],
@@ -227,7 +227,7 @@ constructor(size: Int) [sample/Parametrized2/Parametrized2/#kotlin.Int/PointingT
       "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the element type"
         }
       ]
@@ -244,7 +244,7 @@ fun getSize(): Int [sample/Parametrized2/getSize/#/PointingToDeclaration/].docum
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the number of elements"
     }
   ],
@@ -260,7 +260,7 @@ fun getSize(): Int [sample/Parametrized2/getSize/#/PointingToDeclaration/].docum
       "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the element type"
         }
       ]
@@ -277,7 +277,7 @@ val size: Int [sample/Parametrized2/size/#/PointingToDeclaration/].documentation
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the number of elements"
     }
   ],
@@ -293,7 +293,7 @@ val size: Int [sample/Parametrized2/size/#/PointingToDeclaration/].documentation
       "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the element type"
         }
       ]
@@ -310,7 +310,7 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].documentatio
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A class with type-parameter documentation.\n\n"
     }
   ],
@@ -321,7 +321,7 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].documentatio
       "link": "sample/Parametrized2/size/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the number of elements"
         }
       ]
@@ -337,7 +337,7 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].documentatio
       "link": "sample/Parametrized2///PointingToGenericParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the element type"
         }
       ]
@@ -353,7 +353,7 @@ class Parametrized2 [sample/Parametrized2///PointingToDeclaration/].typeParamete
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the element type"
     }
   ]
