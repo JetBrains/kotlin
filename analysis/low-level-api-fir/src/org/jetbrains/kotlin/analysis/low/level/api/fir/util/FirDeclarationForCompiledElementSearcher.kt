@@ -164,8 +164,16 @@ internal class FirDeclarationForCompiledElementSearcher(private val session: LLF
                 )
             }
 
-            contextParameters.find { firElementByPsiElementChooser.isMatchingValueParameter(param, it) }
-                ?: errorWithFirSpecificEntries("No fir value parameter found", psi = param, fir = firDeclaration)
+            val contextParameter = if (param.name == null) {
+                // Context parameters without names, such as the context receivers of a class, have the same name, so only their
+                // positions tell them apart
+                val contextParameterList = param.parent as KtContextParameterList
+                contextParameters.getOrNull(contextParameterList.contextParameters.indexOf(param))
+            } else {
+                contextParameters.find { firElementByPsiElementChooser.isMatchingValueParameter(param, it) }
+            }
+
+            contextParameter ?: errorWithFirSpecificEntries("No fir value parameter found", psi = param, fir = firDeclaration)
         } else {
             val firFunction = firDeclaration as? FirFunction ?: errorWithFirSpecificEntries(
                 "${FirFunction::class.simpleName} expected but ${firDeclaration::class.simpleName} found",
