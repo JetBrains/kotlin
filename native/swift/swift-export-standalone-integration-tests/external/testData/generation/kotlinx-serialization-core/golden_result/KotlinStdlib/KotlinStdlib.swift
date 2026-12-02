@@ -7677,13 +7677,6 @@ extension ExportedKotlinPackages.kotlin.CharSequence where Self : ExportedKotlin
     ) -> any ExportedKotlinPackages.kotlin.CharSequence {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_CharSequence_subSequence__TypesOfArguments__Swift_Int32_Swift_Int32__(self.__externalRCRef(), startIndex, endIndex), conformsTo: ExportedKotlinPackages.kotlin.CharSequence.Type.self) as! any ExportedKotlinPackages.kotlin.CharSequence
     }
-    public subscript(
-        index: Swift.Int32
-    ) -> Swift.Unicode.UTF16.CodeUnit {
-        get {
-            _get(index: index)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin._CharSequence {
@@ -7692,6 +7685,13 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.CharSequence, ExportedKotlinPackages.kotlin.__CharSequence where Wrapped : ExportedKotlinPackages.kotlin._CharSequence {
 }
 extension ExportedKotlinPackages.kotlin.CharSequence {
+    public subscript(
+        index: Swift.Int32
+    ) -> Swift.Unicode.UTF16.CodeUnit {
+        get {
+            _get(index: index)
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.Iterator where Self : ExportedKotlinPackages.kotlin.collections.__Iterator {

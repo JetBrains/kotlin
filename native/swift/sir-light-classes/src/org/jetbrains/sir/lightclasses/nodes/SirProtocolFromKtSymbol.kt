@@ -295,7 +295,6 @@ internal class SirBridgedProtocolImplementationFromKtSymbol(
                 when (it) {
                     is SirFunction -> add(SirRelocatedFunction(it))
                     is SirVariable -> add(SirRelocatedVariable(it))
-                    is SirSubscript -> add(SirRelocatedSubscript(it))
                     else -> {}
                 }
             }
@@ -627,7 +626,9 @@ internal class SirAuxiliaryProtocolDeclarationsFromKtSymbol(
             SirRelocatedFunction(it)
         }
 
-        (typeAliases + defaultFunctions + defaultVariables + sealedTypeLeafFunctions).onEach { it.parent = this }.toMutableList()
+        val subscripts = members.filterIsInstance<SirSubscript>().map { SirRelocatedSubscript(it) }
+
+        (typeAliases + defaultFunctions + defaultVariables + subscripts + sealedTypeLeafFunctions).onEach { it.parent = this }.toMutableList()
     }
 }
 
