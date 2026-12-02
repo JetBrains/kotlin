@@ -12,7 +12,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.walk
 
 internal object JavaSdkUtil {
-    fun getJdkClassesRoots(home: Path, isJre: Boolean): MutableList<Path> {
+    fun getJdkClassesRoots(home: Path, isJre: Boolean): List<Path> {
         val fileName = home.fileName
         val jarDirs: Array<Path> = when {
             fileName != null && "Home" == fileName.toString() && Files.exists(home.resolve("../Classes/classes.jar")) -> {
