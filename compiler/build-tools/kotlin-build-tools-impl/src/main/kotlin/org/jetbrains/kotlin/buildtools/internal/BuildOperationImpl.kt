@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.daemon.common.CompileService
 import org.jetbrains.kotlin.daemon.common.CompilerServicesFacadeBase
 import org.jetbrains.kotlin.daemon.common.serialization.SupportsNewDaemonMode
 import org.jetbrains.kotlin.daemon.common.serialization.serialize
+import java.rmi.Remote
 import java.rmi.server.UnicastRemoteObject
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
@@ -165,7 +166,6 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
             val memoryUsageBeforeBuild = daemon.compileService.getUsedMemory(withGC = false).takeIf { it.isGood }?.get()
 
             val serializedOperation = KotlinToolchainsImpl.serializer.serialize<HasSerializationHooks>(operationCopy)
-            val callbackChannel = BtaCallbackChannel(KotlinToolchainsImpl.serializer, messageVisitors)
 
             if (this is CancellableBuildOperationImpl<*>) {
                 onCancel {
@@ -173,35 +173,37 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
                     daemon.compileService.cancelCompilation(daemon.sessionId, operationCopy.compilationId)
                 }
             }
-            val facade = createCompilerServicesFacade(logger, createMessageCollector(logger))
 
-            val result = try {
-                val callResult = daemon.compileService.execute(
-                    daemon.sessionId,
-                    operationCopy.compilationId,
-                    serializedOperation,
-                    callbackChannel,
-                    facade,
-                    loggerDebugEnabled = logger.isDebugEnabled,
-                )
-                if (callResult is CompileService.CallResult.Error) {
-                    callResult.cause?.let { throw it }
-                }
-                this.kgpMetricsCollectorOut = operationCopy.kgpMetricsCollectorOut
-                callResult.get()
-            } finally {
-                val memoryUsageAfterBuild =
-                    operationCopy.runCatching { daemon.compileService.getUsedMemory(withGC = false).takeIf { it.isGood }?.get() }.getOrNull()
-                operationCopy.getMetricsReporter().let { metricsReporter ->
-                    if (memoryUsageAfterBuild == null || memoryUsageBeforeBuild == null) {
-                        logger.debug("Unable to calculate memory usage")
-                    } else {
-                        metricsReporter.addMetric(DAEMON_INCREASED_MEMORY, memoryUsageAfterBuild - memoryUsageBeforeBuild)
-                        metricsReporter.addMetric(DAEMON_MEMORY_USAGE, memoryUsageAfterBuild)
+            val result = withExportedRemoteObjects {
+                val callbackChannel = BtaCallbackChannel(KotlinToolchainsImpl.serializer, messageVisitors).unexportOnClose()
+                val facade = createCompilerServicesFacade(logger, createMessageCollector(logger))?.unexportOnClose()
+                try {
+                    val callResult = daemon.compileService.execute(
+                        daemon.sessionId,
+                        operationCopy.compilationId,
+                        serializedOperation,
+                        callbackChannel,
+                        facade,
+                        loggerDebugEnabled = logger.isDebugEnabled,
+                    )
+                    if (callResult is CompileService.CallResult.Error) {
+                        callResult.cause?.let { throw it }
+                    }
+                    kgpMetricsCollectorOut = operationCopy.kgpMetricsCollectorOut
+                    callResult.get()
+                } finally {
+                    val memoryUsageAfterBuild =
+                        operationCopy.runCatching { daemon.compileService.getUsedMemory(withGC = false).takeIf { it.isGood }?.get() }
+                            .getOrNull()
+                    operationCopy.getMetricsReporter().let { metricsReporter ->
+                        if (memoryUsageAfterBuild == null || memoryUsageBeforeBuild == null) {
+                            logger.debug("Unable to calculate memory usage")
+                        } else {
+                            metricsReporter.addMetric(DAEMON_INCREASED_MEMORY, memoryUsageAfterBuild - memoryUsageBeforeBuild)
+                            metricsReporter.addMetric(DAEMON_MEMORY_USAGE, memoryUsageAfterBuild)
+                        }
                     }
                 }
-                UnicastRemoteObject.unexportObject(callbackChannel, true)
-                facade?.let { UnicastRemoteObject.unexportObject(it, true) }
             }
             return deserializeResult(result)
         }
@@ -280,3 +282,25 @@ private class MessageReportingMetricsCollector(private val messageReporter: (Mes
         )
     }
 }
+
+internal class ExportedRemoteObjects : AutoCloseable {
+    private val exported = ArrayDeque<Remote>()
+
+    fun <T : Remote> T.unexportOnClose(): T = also { exported.addFirst(it) }
+
+    override fun close() {
+        var failure: Throwable? = null
+        for (remote in exported) {
+            try {
+                UnicastRemoteObject.unexportObject(remote, true)
+            } catch (e: Throwable) {
+                failure?.addSuppressed(e) ?: run { failure = e }
+            }
+        }
+        exported.clear()
+        failure?.let { throw it }
+    }
+}
+
+internal inline fun <R> withExportedRemoteObjects(block: ExportedRemoteObjects.() -> R): R =
+    ExportedRemoteObjects().use(block)
