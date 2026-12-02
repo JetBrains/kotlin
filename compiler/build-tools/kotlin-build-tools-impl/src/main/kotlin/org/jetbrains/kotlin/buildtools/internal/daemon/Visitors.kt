@@ -36,11 +36,11 @@ internal class LogLineVisitor(private val logger: KotlinLogger) : MessageVisitor
             } else null
 
             when (message.level) {
-                LogLevel.ERROR.name -> logger.error(message.logLine, throwable)
-                LogLevel.WARN.name -> logger.warn(message.logLine, throwable)
-                LogLevel.LIFECYCLE.name -> logger.lifecycle(message.logLine)
-                LogLevel.INFO.name -> logger.info(message.logLine)
-                LogLevel.DEBUG.name -> logger.debug(message.logLine)
+                ERROR -> logger.error(message.logLine, throwable)
+                WARN -> logger.warn(message.logLine, throwable)
+                LIFECYCLE -> logger.lifecycle(message.logLine)
+                INFO -> logger.info(message.logLine)
+                DEBUG -> logger.debug(message.logLine)
             }
             true
         }
