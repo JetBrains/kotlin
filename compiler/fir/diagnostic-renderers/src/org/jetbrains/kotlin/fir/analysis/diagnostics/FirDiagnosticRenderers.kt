@@ -532,23 +532,30 @@ object FirDiagnosticRenderers {
         }
     }
 
+    private const val INDENT = "    "
+
     val CANDIDATES_WITH_DIAGNOSTIC_MESSAGES = Renderer { list: Collection<Pair<FirBasedSymbol<*>, List<String>>> ->
         buildString {
+            appendLine()
+
             for ([symbol, diagnostics] in list) {
+                appendLine()
+                append(INDENT)
                 append(SYMBOL_WITH_LOCATION.render(symbol))
 
                 if (diagnostics.isNotEmpty()) {
                     appendLine(":")
 
                     diagnostics.forEach {
-                        append("  ")
+                        append(INDENT)
+                        append(INDENT)
                         appendLine(it)
                     }
+                } else {
+                    appendLine()
                 }
-
-                appendLine()
             }
-        }.trim()
+        }
     }
 
     val DEPRECATING_FEATURE = Renderer { feature: LanguageFeature ->

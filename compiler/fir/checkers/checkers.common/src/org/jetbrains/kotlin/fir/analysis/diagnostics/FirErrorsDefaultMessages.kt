@@ -1898,7 +1898,7 @@ object FirErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         // Applicability
         map.put(
             NONE_APPLICABLE,
-            "None of the following candidates is applicable{1}:\n\n{0}",
+            "None of the following candidates is applicable{1}:{0}",
             CANDIDATES_WITH_DIAGNOSTIC_MESSAGES,
             OPTIONAL_FOR_EXPRESSION,
         )
