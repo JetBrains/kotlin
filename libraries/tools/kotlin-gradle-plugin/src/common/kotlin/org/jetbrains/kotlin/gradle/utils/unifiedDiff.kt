@@ -123,7 +123,19 @@ private fun computeEdits(a: List<String>, b: List<String>): List<Edit> {
         }
     }
 
-    return List(n) { Edit(EditType.DELETE, it, 0) } + List(m) { Edit(EditType.INSERT, n, it) }
+    return List(n) {
+        Edit(
+            EditType.DELETE,
+            it,
+            0
+        )
+    } + List(m) {
+        Edit(
+            EditType.INSERT,
+            n,
+            it
+        )
+    }
 }
 
 private fun backtrack(trace: List<IntArray>, n: Int, m: Int): List<Edit> {
@@ -132,10 +144,17 @@ private fun backtrack(trace: List<IntArray>, n: Int, m: Int): List<Edit> {
     var y = m
     for (d in trace.indices.reversed()) {
         val v = trace[d]
+
         fun at(k: Int) = v[k + d + 1]
 
         val k = x - y
-        val prevK = if (k == -d || (k != d && at(k - 1) < at(k + 1))) k + 1 else k - 1
+
+        val prevK = if (k == -d || (k != d && at(k - 1) < at(k + 1))) {
+            k + 1
+        } else {
+            k - 1
+        }
+
         val prevX = at(prevK)
         val prevY = prevX - prevK
 
@@ -144,6 +163,7 @@ private fun backtrack(trace: List<IntArray>, n: Int, m: Int): List<Edit> {
             y--
             edits += Edit(EditType.EQUAL, x, y)
         }
+
         if (d > 0) {
             if (x == prevX) {
                 y--
@@ -153,10 +173,13 @@ private fun backtrack(trace: List<IntArray>, n: Int, m: Int): List<Edit> {
                 edits += Edit(EditType.DELETE, x, y)
             }
         }
+
         x = prevX
         y = prevY
     }
+
     edits.reverse()
+
     return edits
 }
 
