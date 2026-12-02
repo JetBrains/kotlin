@@ -19,8 +19,11 @@ import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin.Companion.
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinImportMapGenerateTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.locateOrRegisterImportMapGenerateTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.npmInstallArtifacts
 import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.checkWebIsolatedProjectsSupportOff
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.KotlinWasmDevServer
 import org.jetbrains.kotlin.gradle.tasks.dependsOn
 import org.jetbrains.kotlin.gradle.tasks.registerTask
@@ -76,7 +79,7 @@ internal class NoBundleConfigurator(
                 val importMapDistTaskHolder = project.registerTask<KotlinImportMapGenerateTask>(npmProject.generateImportMapDistTaskName) {
                     it.nodeModulesDirectory.set(npmProject.nodeModulesDir)
                     it.rootDirectory.set(project.rootDir)
-                    it.installArtifacts.from(nodeJsRoot.npmInstallTaskProvider.map { it.additionalFiles })
+                    it.installArtifacts.from(compilation.npmInstallArtifacts())
                     it.inputDirectory.set(npmProject.dir)
                     it.dependsOn(binary.linkSyncTask)
                     it.importMapFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
@@ -99,7 +102,9 @@ internal class NoBundleConfigurator(
                     it.importMapLoader.set(importMapDistTaskHolder.flatMap { it.importMapLoaderFile })
                     it.importMapFile.set(importMapTaskHolder.flatMap { it.importMapFile })
                     it.outputDirectory.set(binary.distribution.outputDirectory)
-                    it.dependsOn(nodeJsRoot.packageManagerExtension.map { it.postInstallTasks })
+                    if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Off) {
+                        it.dependsOn(nodeJsRoot.packageManagerExtension.map { it.postInstallTasks })
+                    }
                 }
 
                 val assembleTaskProvider = project.tasks.named(LifecycleBasePlugin.ASSEMBLE_TASK_NAME)
@@ -135,7 +140,9 @@ internal class NoBundleConfigurator(
                         it.execute(task)
                     }
 
-                    task.dependsOn(nodeJsRoot.packageManagerExtension.map { it.postInstallTasks })
+                    if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Off) {
+                        task.dependsOn(nodeJsRoot.packageManagerExtension.map { it.postInstallTasks })
+                    }
                 }
 
                 binary.linkSyncTask.configure { syncTask ->

@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.dependsOnNpmTooling
 import org.jetbrains.kotlin.gradle.targets.js.ir.nodeJsRoot
 import org.jetbrains.kotlin.gradle.targets.js.ir.npmToolingDir
+import org.jetbrains.kotlin.gradle.targets.js.ir.npmVersions
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
@@ -36,8 +37,10 @@ import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackOutput
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackRunner
 import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolveNodeJsExecutable
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.tasks.nodejs.UsesNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.utils.getFile
@@ -269,8 +272,7 @@ internal fun KotlinJsIrCompilation.locateOrRegisterBrowserTestBundleTask(
         val task = this
         val compilation = this@locateOrRegisterBrowserTestBundleTask
 
-        val nodeJsRoot = compilation.nodeJsRoot()
-        task.versions.value(nodeJsRoot.versions).disallowChanges()
+        task.versions.value(compilation.npmVersions()).disallowChanges()
 
         task.npmToolingEnvDir.set(compilation.npmToolingDir())
         task.npmToolingEnvDir.disallowChanges()
@@ -287,7 +289,10 @@ internal fun KotlinJsIrCompilation.locateOrRegisterBrowserTestBundleTask(
         task.usesService(httpServerService)
         task.httpServerService.convention(httpServerService)
 
-        nodeJsRoot.taskRequirements.addTaskRequirements(this)
+        // With Preview, the npm dependency reports collect the required npm dependencies instead.
+        if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Off) {
+            compilation.nodeJsRoot().taskRequirements.addTaskRequirements(this)
+        }
 
         configure()
     }

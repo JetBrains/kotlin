@@ -19,8 +19,12 @@ import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin.Companion.
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinImportMapGenerateTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
-import org.jetbrains.kotlin.gradle.targets.web.providerRequiringWebIsolatedProjectsSupportOff
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmInstallDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import java.io.Serializable
@@ -62,11 +66,13 @@ open class NpmProject(@Transient val compilation: KotlinJsIrCompilation) : Seria
         )
     }
 
-    val dir: Provider<Directory> = compilation.project
-        .providerRequiringWebIsolatedProjectsSupportOff("${compilation.name} npm project directory") { nodeJsRoot.projectPackagesDirectory }
-        .zip(name) { directory, name ->
-            directory.dir(name)
-        }
+    /**
+     * The npm workspace of [compilation]. With [WebIsolatedProjectsSupport.Preview] it is inside the shared npm project.
+     */
+    val dir: Provider<Directory> = when (compilation.project.webIsolatedProjectsSupport) {
+        WebIsolatedProjectsSupport.Off -> nodeJsRoot.projectPackagesDirectory.zip(name) { directory, name -> directory.dir(name) }
+        WebIsolatedProjectsSupport.Preview -> compilation.sharedNpmWorkspaceDirectory()
+    }
 
     val target: KotlinJsTargetDsl
         get() = compilation.target
@@ -74,9 +80,15 @@ open class NpmProject(@Transient val compilation: KotlinJsIrCompilation) : Seria
     val project: Project
         get() = target.project
 
-    val nodeModulesDir: Provider<Directory> = compilation.project
-        .providerRequiringWebIsolatedProjectsSupportOff("${compilation.name} node_modules directory") { nodeJsRoot.rootPackageDirectory }
-        .map { it.dir(NODE_MODULES) }
+    /**
+     * Shared by all workspaces because npm hoists their dependencies here.
+     */
+    val nodeModulesDir: Provider<Directory> = when (compilation.project.webIsolatedProjectsSupport) {
+        WebIsolatedProjectsSupport.Off -> nodeJsRoot.rootPackageDirectory
+        WebIsolatedProjectsSupport.Preview -> compilation.sharedNpmProvider("node_modules directory") {
+            project.sharedNpmInstallDirectory(checkNotNull(target.webPlatformType))
+        }
+    }.map { it.dir(NODE_MODULES) }
 
     val packageJsonFile: Provider<RegularFile>
         get() = dir.map { it.file(PACKAGE_JSON) }
@@ -141,3 +153,16 @@ open class NpmProject(@Transient val compilation: KotlinJsIrCompilation) : Seria
         const val DIST_FOLDER = "kotlin"
     }
 }
+
+/**
+ * WASI compilations have no npm project but still get an [NpmProject], so for them fail only when the value is queried.
+ */
+private fun KotlinJsIrCompilation.sharedNpmProvider(
+    usage: String,
+    provider: KotlinJsIrCompilation.() -> Provider<Directory>,
+): Provider<Directory> =
+    if (target.webPlatformType == null) {
+        project.provider { error("The $usage of $this is not available: WASI compilations don't use npm.") }
+    } else {
+        provider()
+    }
