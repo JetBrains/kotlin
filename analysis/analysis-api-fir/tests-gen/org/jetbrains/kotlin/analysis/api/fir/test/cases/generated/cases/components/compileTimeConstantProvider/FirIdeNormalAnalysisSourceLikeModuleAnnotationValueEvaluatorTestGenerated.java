@@ -99,6 +99,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnnotationValueEvaluatorTestGen
   }
 
   @Test
+  @TestMetadata("nestedAnnotationWithOmittedVarargArgument.kt")
+  public void testNestedAnnotationWithOmittedVarargArgument() {
+    run("nestedAnnotationWithOmittedVarargArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("nestedAnnotationWithOmittedVarargArgumentInDefaultValue.kt")
+  public void testNestedAnnotationWithOmittedVarargArgumentInDefaultValue() {
+    run("nestedAnnotationWithOmittedVarargArgumentInDefaultValue.kt");
+  }
+
+  @Test
   @TestMetadata("nonConstantCall.kt")
   public void testNonConstantCall() {
     run("nonConstantCall.kt");

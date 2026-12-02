@@ -95,6 +95,12 @@ public class SymbolLightClassesByFqNameForLibraryTestGenerated extends AbstractS
   }
 
   @Test
+  @TestMetadata("AnnotationWithOmittedVarargArgument.kt")
+  public void testAnnotationWithOmittedVarargArgument() {
+    run("AnnotationWithOmittedVarargArgument.kt");
+  }
+
+  @Test
   @TestMetadata("BackingFields.kt")
   public void testBackingFields() {
     run("BackingFields.kt");

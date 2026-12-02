@@ -56,6 +56,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnalysisApiSpecificAnnotationOn
   }
 
   @Test
+  @TestMetadata("javaTargetAnnotationWithEmptyArrayArgument.kt")
+  public void testJavaTargetAnnotationWithEmptyArrayArgument() {
+    run("javaTargetAnnotationWithEmptyArrayArgument.kt");
+  }
+
+  @Test
   @TestMetadata("javaTargetAnnotationWithOneArgument.kt")
   public void testJavaTargetAnnotationWithOneArgument() {
     run("javaTargetAnnotationWithOneArgument.kt");
@@ -83,6 +89,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnalysisApiSpecificAnnotationOn
   @TestMetadata("targetAnnotationWithEmptyArguments.kt")
   public void testTargetAnnotationWithEmptyArguments() {
     run("targetAnnotationWithEmptyArguments.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithEmptyArrayArgument.kt")
+  public void testTargetAnnotationWithEmptyArrayArgument() {
+    run("targetAnnotationWithEmptyArrayArgument.kt");
   }
 
   @Test

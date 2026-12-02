@@ -1,0 +1,5 @@
+@lib.KtVararg(value = [])
+@lib.KtVarargWithDefault
+@lib.Outer(inner = lib/KtVararg(value = [], ))
+@lib.JavaArray(value = [])
+class Foo

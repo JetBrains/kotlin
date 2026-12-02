@@ -1,0 +1,5 @@
+expression: Inner()
+annotationValue: /Inner
+annotationValueKind: NestedAnnotationValue
+annotationValueSource: CALL_EXPRESSION
+annotationValueSourceText: Inner()

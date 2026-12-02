@@ -1,0 +1,7 @@
+KtDeclaration: KtClass Foo
+annotations: [
+  WithExpectDefault()
+    psi: KtAnnotationEntry
+  WithoutExpectDefault()
+    psi: KtAnnotationEntry
+]
