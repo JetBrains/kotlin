@@ -34,9 +34,31 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
 
+testing {
+    suites {
+        register<JvmTestSuite>("functionalTest") {
+            useJUnitJupiter(libs.versions.junit5)
+            dependencies {
+                implementation(gradleApi())
+                implementation(gradleTestKit())
+                implementation("org.jetbrains.kotlin:kotlin-test-junit5")
+            }
+
+            targets.all {
+                testTask.configure {
+                    description = "Runs the test data manager tasks of a module in the repository's own build."
+                    doNotTrackState("The whole repository is an input of the functional test")
+                    workingDir = isolated.rootProject.projectDirectory.dir("../..").asFile.normalize()
+                    environment("GRADLE_USER_HOME", gradle.gradleUserHomeDir.absolutePath)
+                }
+            }
+        }
+    }
+}
+
 tasks.register("checkBuild") {
     description = "Runs the tests of the test data manager convention."
-    dependsOn("test")
+    dependsOn("test", "functionalTest")
 }
 
 listOf(
