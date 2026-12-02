@@ -28,16 +28,13 @@ internal class SymbolAnnotationsProvider<T : KaAnnotatedSymbol>(
 
             // to preserve the initial annotations order
             val index = indices.merge(classId, 0) { old, _ -> old + 1 }!!
-            annotation.toDumbLightClassAnnotationApplication(index, useSiteModule)
+            annotation.toDumbLightClassAnnotationApplication(index)
         }
     }
 
     override fun get(classId: ClassId): List<AnnotationApplication> = withAnnotatedSymbol { annotatedSymbol ->
         annotatedSymbol.annotations[classId].mapIndexedNotNull { index, annotation ->
-            annotation.toLightClassAnnotationApplication(
-                index,
-                useSiteModule
-            )
+            annotation.toLightClassAnnotationApplication(index)
         }
     }
 
