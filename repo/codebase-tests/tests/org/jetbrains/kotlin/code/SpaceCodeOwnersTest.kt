@@ -13,9 +13,30 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.fail
 
-class SpaceCodeOwnersTest {
-    private val ownersFile = File(System.getProperty("codeOwnersTest.spaceCodeOwnersFile"))
-    private val owners = parseCodeOwners(ownersFile)
+class SpaceCodeOwnersTest : AbstractSpaceCodeOwnersTest("codeOwnersTest.spaceCodeOwnersFile") {
+    @Test
+    fun testFallbackRuleMatchEverything() {
+        val fallbackRule = owners.patterns.first()
+        assertEquals("*", fallbackRule.pattern, "Fallback rule must be '*', while it is $fallbackRule")
+        assertIs<OwnershipPattern.Pattern>(fallbackRule, "Fallback rule must not be UNKNOWN, but it is $fallbackRule")
+    }
+
+    @Test
+    fun testPatterns() {
+        testPatterns(checkFilesWithoutOwner = true)
+    }
+}
+
+class SpaceSuperCodeOwnersTest : AbstractSpaceCodeOwnersTest("codeOwnersTest.spaceSuperCodeOwnersFile") {
+    @Test
+    fun testPatterns() {
+        testPatterns(checkFilesWithoutOwner = false)
+    }
+}
+
+abstract class AbstractSpaceCodeOwnersTest(ownersFileProperty: String) {
+    private val ownersFile = File(System.getProperty(ownersFileProperty))
+    internal val owners = parseCodeOwners(ownersFile)
 
     @Test
     fun testOwnerListNoDuplicates() {
@@ -125,15 +146,7 @@ class SpaceCodeOwnersTest {
         }
     }
 
-    @Test
-    fun testFallbackRuleMatchEverything() {
-        val fallbackRule = owners.patterns.first()
-        assertEquals("*", fallbackRule.pattern, "Fallback rule must be '*', while it is $fallbackRule")
-        assertIs<OwnershipPattern.Pattern>(fallbackRule, "Fallback rule must not be UNKNOWN, but it is $fallbackRule")
-    }
-
-    @Test
-    fun testPatterns() {
+    protected fun testPatterns(checkFilesWithoutOwner: Boolean) {
         val checker = FileOwnershipChecker(
             owners,
             root = File(".")
@@ -142,7 +155,7 @@ class SpaceCodeOwnersTest {
 
         val problems = mutableListOf<String>()
 
-        if (checker.unmatchedFilesTop.isNotEmpty()) {
+        if (checkFilesWithoutOwner && checker.unmatchedFilesTop.isNotEmpty()) {
             problems.add(
                 "Found files without owner, please add it to $ownersFile:\n" +
                         checker.unmatchedFilesTop.joinToString("\n") { "    $it" }
