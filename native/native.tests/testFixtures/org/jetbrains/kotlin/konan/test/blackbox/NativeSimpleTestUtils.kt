@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.konan.test.blackbox
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.AbstractCliTest
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.konan.test.blackbox.support.*
@@ -20,6 +19,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.settings.Timeouts
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.DEFAULT_MODULE_NAME
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.LAUNCHER_MODULE_NAME
 import org.jetbrains.kotlin.test.InTextDirectivesUtils
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assumptions
 import java.io.File
 
@@ -354,9 +354,9 @@ private fun directiveValues(testDataFileContents: String, directive: String) =
     InTextDirectivesUtils.findListWithPrefixes(testDataFileContents, "// $directive: ")
 
 fun AbstractNativeSimpleTest.muteTestIfNecessary(testDataFile: File) =
-    Assumptions.assumeFalse(InTextDirectivesUtils.isDirectiveDefined(FileUtil.loadFile(testDataFile), TestDirectives.MUTED.name))
+    Assumptions.assumeFalse(InTextDirectivesUtils.isDirectiveDefined(FileUtilKt.loadFile(testDataFile), TestDirectives.MUTED.name))
 
-internal fun AbstractNativeSimpleTest.freeCompilerArgs(testDataFile: File) = freeCompilerArgs(FileUtil.loadFile(testDataFile))
+internal fun AbstractNativeSimpleTest.freeCompilerArgs(testDataFile: File) = freeCompilerArgs(FileUtilKt.loadFile(testDataFile))
 internal fun AbstractNativeSimpleTest.freeCompilerArgs(testDataFileContents: String) =
     directiveValues(testDataFileContents, TestDirectives.FREE_COMPILER_ARGS.name)
 

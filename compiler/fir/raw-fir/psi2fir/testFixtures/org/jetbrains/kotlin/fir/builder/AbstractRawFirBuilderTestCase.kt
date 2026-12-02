@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.fir.builder
 
-import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.psi.PsiFile
 import com.intellij.util.PathUtil
 import org.jetbrains.kotlin.KtPsiSourceElement
@@ -48,6 +46,7 @@ import org.jetbrains.kotlin.test.InTextDirectivesUtils
 import org.jetbrains.kotlin.test.TestDataAssertions
 import org.jetbrains.kotlin.test.services.JUnit5Assertions
 import org.jetbrains.kotlin.test.testFramework.KtParsingTestCase
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.addToStdlib.joinToWithBuffer
 import java.io.File
 import kotlin.reflect.full.memberProperties
@@ -57,7 +56,7 @@ import kotlin.reflect.jvm.isAccessible
 abstract class AbstractRawFirBuilderTestCase : KtParsingTestCase("", "kt") {
     private fun createFile(filePath: String): PsiFile {
         val file = File(filePath)
-        return createPsiFile(FileUtil.getNameWithoutExtension(PathUtil.getFileName(filePath)), loadFile(file))
+        return createPsiFile(FileUtilKt.getNameWithoutExtension(PathUtil.getFileName(filePath)), loadFile(file))
     }
 
     protected open fun runTest(filePath: String) {
@@ -165,7 +164,7 @@ abstract class AbstractRawFirBuilderTestCase : KtParsingTestCase("", "kt") {
     }
 
     protected open fun createKtFile(filePath: String): KtFile {
-        myFileExt = FileUtilRt.getExtension(PathUtil.getFileName(filePath))
+        myFileExt = FileUtilKt.getExtension(PathUtil.getFileName(filePath))
         return (createFile(filePath) as KtFile).apply {
             myFile = this
         }

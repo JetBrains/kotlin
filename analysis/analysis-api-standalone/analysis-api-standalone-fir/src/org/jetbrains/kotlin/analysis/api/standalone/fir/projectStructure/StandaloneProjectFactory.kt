@@ -22,7 +22,6 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.PackageIndex
 import com.intellij.openapi.util.Disposer
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
@@ -82,6 +81,7 @@ import org.jetbrains.kotlin.load.kotlin.MetadataFinderFactory
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.psi.KtPlatformInterface
 import org.jetbrains.kotlin.storage.LockBasedStorageManager
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.topologicalSort
 import org.picocontainer.PicoContainer
 import java.nio.file.Path
@@ -504,7 +504,7 @@ object StandaloneProjectFactory {
         environment: CoreApplicationEnvironment,
     ): List<VirtualFile> {
         return roots.mapNotNull { path ->
-            val pathString = FileUtil.toSystemIndependentName(path.toAbsolutePath().toString())
+            val pathString = FileUtilKt.toSystemIndependentName(path.toAbsolutePath().toString())
             when {
                 (pathString.endsWith(".$JAR_PROTOCOL") || pathString.endsWith(KLIB_FILE_EXTENSION_WITH_DOT)) && !path.isDirectory() -> {
                     environment.jarFileSystem.findFileByPath(pathString + JAR_SEPARATOR)

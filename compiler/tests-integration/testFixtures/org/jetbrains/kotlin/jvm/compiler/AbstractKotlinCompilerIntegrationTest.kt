@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.jvm.compiler
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.util.io.ZipUtil
 import org.jetbrains.kotlin.cli.AbstractCliTest
 import org.jetbrains.kotlin.cli.common.CLICompiler
@@ -22,6 +21,7 @@ import org.jetbrains.kotlin.test.TestDataAssertions
 import org.jetbrains.kotlin.test.compileJavaFiles
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.getTestName
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.PathUtil
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.assertNull
@@ -56,8 +56,8 @@ abstract class AbstractKotlinCompilerIntegrationTest : TestCaseWithTmpdir() {
         cleanupAfterCompilation: Boolean = false,
     ): File {
         val sourceDir = File(testDataDirectory, libraryName)
-        val javaFiles = FileUtil.findFilesByMask(JAVA_FILES, sourceDir)
-        val kotlinFiles = FileUtil.findFilesByMask(KOTLIN_FILES, sourceDir)
+        val javaFiles = FileUtilKt.findFilesByMask(JAVA_FILES, sourceDir)
+        val kotlinFiles = FileUtilKt.findFilesByMask(KOTLIN_FILES, sourceDir)
         assert(javaFiles.isNotEmpty() || kotlinFiles.isNotEmpty()) { "There should be either .kt or .java files in the directory" }
         val isJar = destination.name.endsWith(".jar")
         val outputDir = if (isJar) File(tmpdir, "output-$libraryName") else destination
@@ -148,7 +148,7 @@ abstract class AbstractKotlinCompilerIntegrationTest : TestCaseWithTmpdir() {
             testDataDirectory.path,
             tmpdir.absolutePath
         ).removeFirWarning()
-            .replace(FileUtil.toSystemIndependentName(tmpdir.absolutePath), "\$TMP_DIR\$")
+            .replace(FileUtilKt.toSystemIndependentName(tmpdir.absolutePath), "\$TMP_DIR\$")
     }
 
     private fun String.removeFirWarning(): String {

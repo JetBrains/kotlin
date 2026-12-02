@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.incremental
 
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 private const val BEGIN_COMPILED_FILES = "Compiling files:"
@@ -65,7 +65,7 @@ fun parseTestBuildLog(file: File): List<BuildStep> {
             }
 
             if (readFiles) {
-                val path = FileUtil.normalize(line.trim())
+                val path = FileUtilKt.normalize(line.trim())
 
                 if (path.endsWith(".kt")) {
                     compiledKotlinFiles.add(path)

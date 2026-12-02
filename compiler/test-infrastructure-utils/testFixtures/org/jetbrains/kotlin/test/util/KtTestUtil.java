@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.test.util;
 
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.SystemInfo;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.util.text.StringUtilRt;
 import com.intellij.openapi.vfs.CharsetToolkit;
 import com.intellij.psi.PsiFileFactory;
@@ -22,12 +21,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.idea.KotlinLanguage;
 import org.jetbrains.kotlin.psi.KtFile;
-import org.jetbrains.kotlin.test.KtAssert;
-import org.jetbrains.kotlin.test.TargetBackend;
-import org.jetbrains.kotlin.test.TestInfrastructureException;
-import org.jetbrains.kotlin.test.TestDataVariants;
-import org.jetbrains.kotlin.test.TestMetadata;
+import org.jetbrains.kotlin.test.*;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -49,27 +45,27 @@ public class KtTestUtil {
 
     @NotNull
     public static File tmpDirForTest(@NotNull String testClassName, @NotNull String testName) throws IOException {
-        return normalizeFile(FileUtil.createTempDirectory(testClassName, testName, false));
+        return normalizeFile(FileUtilKt.createTempDirectory(testClassName, testName, false));
     }
 
     @NotNull
     public static File tmpDir(String name) throws IOException {
-        return normalizeFile(FileUtil.createTempDirectory(name, "", false));
+        return normalizeFile(FileUtilKt.createTempDirectory(name, "", false));
     }
 
     @NotNull
     public static File tmpDir(@NotNull File parentDir, @NotNull String name) throws IOException {
-        return normalizeFile(FileUtil.createTempDirectory(parentDir, name, "", false));
+        return normalizeFile(FileUtilKt.createTempDirectory(parentDir, name, "", false));
     }
 
     @NotNull
     public static File tmpDirForReusableFolder(String name) throws IOException {
-        return normalizeFile(FileUtil.createTempDirectory(new File(System.getProperty("java.io.tmpdir")), name, "", true));
+        return normalizeFile(FileUtilKt.createTempDirectory(new File(System.getProperty("java.io.tmpdir")), name, "", true));
     }
 
     private static File normalizeFile(File file) throws IOException {
         // Get canonical file to be sure that it's the same as inside the compiler,
-        // for example, on Windows, if a canonical path contains any space from FileUtil.createTempDirectory we will get
+        // for example, on Windows, if a canonical path contains any space from FileUtilKt.createTempDirectory we will get
         // a File with short names (8.3) in its path, and it will break some normalization passes in tests.
         return file.getCanonicalFile();
     }
@@ -91,7 +87,7 @@ public class KtTestUtil {
 
     public static String doLoadFile(@NotNull File file) {
         try {
-            return FileUtil.loadFile(file, CharsetToolkit.UTF8, true);
+            return FileUtilKt.loadFile(file, CharsetToolkit.UTF8, true);
         }
         catch (FileNotFoundException fileNotFoundException) {
             /*
@@ -113,7 +109,7 @@ public class KtTestUtil {
     }
 
     public static String getFilePath(File file) {
-        return FileUtil.toSystemIndependentName(file.getPath());
+        return FileUtilKt.toSystemIndependentName(file.getPath());
     }
 
     @NotNull
@@ -206,7 +202,7 @@ public class KtTestUtil {
     private static String computeHomeDirectory() {
         String userDir = System.getProperty("user.dir");
         File dir = new File(userDir == null ? "." : userDir);
-        return FileUtil.toCanonicalPath(dir.getAbsolutePath());
+        return FileUtilKt.toCanonicalPath(dir.getAbsolutePath());
     }
 
     public static File findMockJdkRtJar() {
@@ -373,7 +369,7 @@ public class KtTestUtil {
 
         Set<String> filePaths = collectPathsMetadata(testCaseClass);
 
-        FileUtil.processFilesRecursively(testDataDir, file -> {
+        FileUtilKt.processFilesRecursively(testDataDir, file -> {
             boolean excluded = excludePattern != null && excludePattern.matcher(file.getName()).matches();
             if (file.isFile() && !excluded && filenamePattern.matcher(file.getName()).matches() && isCompatibleTarget(targetBackend, file)) {
                 assertFilePathPresent(file, rootFile, filePaths);
@@ -384,7 +380,7 @@ public class KtTestUtil {
     }
 
     private static void assertFilePathPresent(File file, File rootFile, Set<String> filePaths) {
-        String path = FileUtil.getRelativePath(rootFile, file);
+        String path = FileUtilKt.getRelativePath(rootFile, file);
         if (path != null) {
             String relativePath = nameToCompare(path);
             if (!filePaths.contains(relativePath)) {

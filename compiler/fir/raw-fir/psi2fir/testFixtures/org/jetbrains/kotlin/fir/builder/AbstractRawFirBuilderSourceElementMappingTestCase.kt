@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.builder
 
 import com.intellij.openapi.util.TextRange
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.util.PathUtil
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.fir.FirElement
@@ -18,6 +17,7 @@ import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.psiUtil.elementsInRange
 import org.jetbrains.kotlin.test.TestDataAssertions
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 abstract class AbstractRawFirBuilderSourceElementMappingTestCase : AbstractRawFirBuilderTestCase() {
@@ -25,7 +25,7 @@ abstract class AbstractRawFirBuilderSourceElementMappingTestCase : AbstractRawFi
         val absolutePath = ForTestCompileRuntime.transformTestDataPath(filePath).path
         val fileTextWithCaret = createKtFile(absolutePath).text
         val fileTextWithoutCaret = fileTextWithCaret.replace(START_EXPRESSION_TAG, "").replace(END_EXPRESSION_TAG, "")
-        val ktFile = createPsiFile(FileUtil.getNameWithoutExtension(PathUtil.getFileName(absolutePath)), fileTextWithoutCaret) as KtFile
+        val ktFile = createPsiFile(FileUtilKt.getNameWithoutExtension(PathUtil.getFileName(absolutePath)), fileTextWithoutCaret) as KtFile
         val selectedExpression = run {
             val startCaretPosition = fileTextWithCaret.indexOf(START_EXPRESSION_TAG)
             if (startCaretPosition < 0) {

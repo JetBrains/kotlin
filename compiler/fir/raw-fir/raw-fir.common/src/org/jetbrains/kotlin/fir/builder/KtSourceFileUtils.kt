@@ -5,11 +5,11 @@
 
 package org.jetbrains.kotlin.fir.builder
 
-import com.intellij.openapi.util.io.FileUtilRt
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.idea.KotlinFileType
+import org.jetbrains.kotlin.utils.FileUtilKt
 
 /**
  * Whether the file is parsed as a script: every source file but a `.kt` one is.
  */
-fun KtSourceFile.isScript(): Boolean = FileUtilRt.getExtension(name) != KotlinFileType.EXTENSION
+fun KtSourceFile.isScript(): Boolean = FileUtilKt.getExtension(name) != KotlinFileType.EXTENSION

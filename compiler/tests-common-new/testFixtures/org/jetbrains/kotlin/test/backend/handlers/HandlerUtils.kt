@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.test.backend.handlers
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.common.fir.SequentialPositionFinder
 import org.jetbrains.kotlin.codeMetaInfo.model.CodeMetaInfo
 import org.jetbrains.kotlin.diagnostics.Severity
@@ -27,6 +26,7 @@ import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.test.utils.MultiModuleInfoDumper
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosticReporter: BaseDiagnosticsCollector) {
@@ -95,7 +95,7 @@ fun BinaryArtifactHandler<*>.checkFullDiagnosticRender() {
     }
 
     val extension = ".diag.txt"
-    val expectedFile = File(FileUtil.getNameWithoutExtension(moduleStructure.originalTestDataFiles.first().absolutePath) + extension)
+    val expectedFile = File(FileUtilKt.getNameWithoutExtension(moduleStructure.originalTestDataFiles.first().absolutePath) + extension)
     // A test implementing `ManagedTest` compares its variant of the dump, see `ManagedTestData.assertEqualsToDump`
     val managedTestData = testServices.managedTestData
     if (needToVerifyDiagnostics) {
@@ -169,7 +169,7 @@ fun Assertions.assertFileDoesntExist(file: File, directive: Directive) {
 fun <R> TestFile.findByPath(testServices: TestServices, finder: (String) -> R?): R? {
     finder("/${this.name}")?.let { return it }
     val realFile = testServices.sourceFileProvider.getOrCreateRealFileForSourceFile(this)
-    val normalizedPath = FileUtil.toSystemIndependentName(realFile.canonicalPath)
+    val normalizedPath = FileUtilKt.toSystemIndependentName(realFile.canonicalPath)
     return finder(normalizedPath)
 }
 
