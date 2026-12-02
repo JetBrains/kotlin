@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.scopes.*
 import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
 import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.session.canBeAnalysed
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
 import org.jetbrains.kotlin.asJava.elements.KtLightElement
 import org.jetbrains.kotlin.name.ClassId
@@ -89,12 +90,10 @@ private fun PsiClass.classSymbol(): KaNamedClassSymbol? {
         //  `namedClassSymbol` throws for them; they are resolved by `ClassId` instead.
         return classIdOrNull()?.let { findClass(it) }
     }
-    // `namedClassSymbol` throws `KaFirIllegalPsiException` for PSI outside the session's analysis scope
-    // (e.g. a source class of another source set, resolved via a Javadoc link). Resolving such a class
-    // by `ClassId` does not help either: the foreign source PSI shadows the classpath candidate for the
-    // class finder, so the lookup yields nothing. Instead of failing the whole run, the failure is caught
-    // and the link degrades to an unresolved-link warning.
-    return runCatching { namedClassSymbol }.getOrNull()
+    // `namedClassSymbol` throws for PSI outside the current use-site module's analysis scope
+    // (e.g. a source member of another source set referenced from Javadoc).
+    // `canBeAnalysed()` checks this upfront, so such members yield no symbol instead of failing.
+    return if(canBeAnalysed()) namedClassSymbol else null
 }
 
 context(_: KaSession)
@@ -142,10 +141,10 @@ private fun PsiMember.memberSymbol(): KaCallableSymbol? {
         return callables.firstOrNull { it.psi == this } ?: callables.firstOrNull()
     }
 
-    // `callableSymbol` throws `KaFirIllegalPsiException` for PSI outside the session's analysis
-    // scope (see [classSymbol]); for such members (e.g. a source class of another source set)
-    // no symbol is resolvable, and the link degrades to an unresolved-link warning.
-    return runCatching { callableSymbol }.getOrNull()
+    // `callableSymbol` throws for PSI outside the current use-site module's analysis scope
+    // (e.g. a source member of another source set referenced from Javadoc).
+    // `canBeAnalysed()` checks this upfront, so such members yield no symbol instead of failing.
+    return if (canBeAnalysed()) callableSymbol else null
 }
 
 context(_: KaSession)
