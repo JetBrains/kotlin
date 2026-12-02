@@ -59,9 +59,4 @@ internal fun assertDokkaSourceSetEquals(
     assertEquals(expected.apiVersion, actual.apiVersion, "DokkaSourceSet.apiVersion")
     assertEquals(expected.suppressedFiles, actual.suppressedFiles, "DokkaSourceSet.suppressedFiles")
     assertEquals(expected.analysisPlatform, actual.analysisPlatform, "DokkaSourceSet.analysisPlatform")
-    assertEquals(
-        expected.documentedVisibilities,
-        actual.documentedVisibilities,
-        "DokkaSourceSet.documentedVisibilities"
-    )
 }

@@ -31,7 +31,7 @@ internal object DokkaDefaults {
 
     const val jdkVersion: Int = 8
 
-    val documentedVisibilities: Set<KdVisibility> = setOf(KdVisibility.PUBLIC)
+    val documentedVisibilities: Set<KdVisibility> = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
 
     val pluginsConfiguration: List<PluginConfigurationImpl> = mutableListOf()
 
@@ -181,7 +181,6 @@ internal interface DokkaConfiguration : Serializable {
          * A set of annotation fully qualified names (FQNs) to suppress declarations annotated with.
          */
         val suppressAnnotatedWith: Set<String>
-        val documentedVisibilities: Set<KdVisibility>
     }
 
     interface DokkaModuleDescription : Serializable {
@@ -197,7 +196,6 @@ internal interface DokkaConfiguration : Serializable {
         val reportUndocumented: Boolean?
         val skipDeprecated: Boolean
         val suppress: Boolean
-        val documentedVisibilities: Set<KdVisibility>
     }
 
 }

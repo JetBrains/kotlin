@@ -142,9 +142,11 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
                     sourceRoots = listOf("src/")
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
             }
         }
 
@@ -186,9 +188,11 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
                     sourceRoots = listOf("src/")
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
             }
         }
 
@@ -262,9 +266,11 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = includedVisibility
                     sourceRoots = listOf("src/")
                 }
+            }
+            filters {
+                visibilities = includedVisibility
             }
         }
 
@@ -323,16 +329,17 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
         internal val globalIncludes = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = KdVisibility.javaVisibilities
                     sourceRoots = listOf("src/")
                 }
+            }
+            filters {
+                visibilities = KdVisibility.javaVisibilities
             }
         }
 
         internal val globalIncludesPackageExcludes = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = KdVisibility.javaVisibilities
                     sourceRoots = listOf("src/")
                     perPackageOptions = mutableListOf(
                         PackageOptionsImpl(
@@ -340,10 +347,12 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
                             reportUndocumented = false,
                             skipDeprecated = false,
                             suppress = false,
-                            documentedVisibilities = DokkaDefaults.documentedVisibilities
                         )
                     )
                 }
+            }
+            filters {
+                visibilities = KdVisibility.javaVisibilities
             }
         }
 
@@ -357,10 +366,12 @@ class JavaVisibilityFilterTest : BaseAbstractTest() {
                             reportUndocumented = false,
                             skipDeprecated = false,
                             suppress = false,
-                            documentedVisibilities = KdVisibility.javaVisibilities
                         )
                     )
                 }
+            }
+            filters {
+                visibilities = KdVisibility.javaVisibilities
             }
         }
 

@@ -167,8 +167,6 @@ private fun TestDokkaSourceSet.toDokkaSourceSet(relativeToDir: File): DokkaConfi
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
         override val suppressAnnotatedWith: Set<String>
             get() = throw NotImplementedError("Not expected to be used by analysis modules")
-        override val documentedVisibilities: Set<KdVisibility>
-            get() = throw NotImplementedError("Not expected to be used by analysis modules")
     }
 }
 
