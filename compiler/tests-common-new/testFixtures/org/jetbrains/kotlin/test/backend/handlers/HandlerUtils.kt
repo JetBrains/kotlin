@@ -76,7 +76,7 @@ fun BinaryArtifactHandler<*>.checkFullDiagnosticRender() {
                 for (metaInfo in testServices.globalMetadataInfoHandler.getReportedMetaInfosForFile(testFile).sortedWith(CodeMetaInfoComparator)) {
                     val rendered = when (metaInfo) {
                         is FirDiagnosticCodeMetaInfo -> metaInfo.diagnostic.let {
-                            val message = it.renderMessage()
+                            val message = it.renderMessage().let(testServices::removeTemporaryDirectoryMentions)
                             val position = finder.findNextPosition(it.firstRange.startOffset, false)
                             renderDiagnosticMessage(testFile.relativePath, it.severity, message, position.line, position.column)
                         }

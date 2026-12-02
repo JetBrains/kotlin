@@ -1,32 +1,32 @@
 /noneApplicableMessageWithShortenedExpression.kt:8:5: error: None of the following candidates is applicable for expression 'foo { "A short lambda" }':
 
     fun foo(a: Int): Unit - in package 'root package' of module '<main>'
-        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithShortenedExpression/kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:4:1
+        --> /kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:4:1
         Expression '{ "A short lambda" }' of type '() -> String' does not conform to value parameter 'a' of type 'Int'.
 
     fun foo(a: String): Unit - in package 'root package' of module '<main>'
-        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithShortenedExpression/kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:5:1
+        --> /kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:5:1
         Expression '{ "A short lambda" }' of type '() -> String' does not conform to value parameter 'a' of type 'String'.
 
 
 /noneApplicableMessageWithShortenedExpression.kt:9:5: error: None of the following candidates is applicable:
 
     fun foo(a: Int): Unit - in package 'root package' of module '<main>'
-        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithShortenedExpression/kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:4:1
+        --> /kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:4:1
         Expression of type '() -> String' does not conform to value parameter 'a' of type 'Int'.
 
     fun foo(a: String): Unit - in package 'root package' of module '<main>'
-        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithShortenedExpression/kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:5:1
+        --> /kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:5:1
         Expression of type '() -> String' does not conform to value parameter 'a' of type 'String'.
 
 
 /noneApplicableMessageWithShortenedExpression.kt:10:5: error: None of the following candidates is applicable for expression 'foo { a: Int -> ... }':
 
     fun foo(a: Int): Unit - in package 'root package' of module '<main>'
-        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithShortenedExpression/kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:4:1
+        --> /kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:4:1
         Expression '{ a: Int -> ... }' of type '(Int) -> String' does not conform to value parameter 'a' of type 'Int'.
 
     fun foo(a: String): Unit - in package 'root package' of module '<main>'
-        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithShortenedExpression/kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:5:1
+        --> /kotlin-sources/main/noneApplicableMessageWithShortenedExpression.kt:5:1
         Expression '{ a: Int -> ... }' of type '(Int) -> String' does not conform to value parameter 'a' of type 'String'.
 

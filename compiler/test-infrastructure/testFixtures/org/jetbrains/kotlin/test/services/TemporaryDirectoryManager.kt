@@ -18,3 +18,5 @@ val TestServices.temporaryDirectoryManager: TemporaryDirectoryManager by TestSer
 fun TestServices.getOrCreateTempDirectory(name: String): File {
     return temporaryDirectoryManager.getOrCreateTempDirectory(name)
 }
+
+fun TestServices.removeTemporaryDirectoryMentions(text: String) = text.replace(temporaryDirectoryManager.rootDir.path, "")

@@ -121,7 +121,7 @@ class FullDiagnosticsRenderer(private val directive: SimpleDirective) {
                         is KtDiagnosticWithoutSource -> listOf(it.firstRange)
                     },
                     severity = it.severity.toCompilerMessageSeverity().toString().toLowerCaseAsciiOnly(),
-                    message = it.renderMessage()
+                    message = it.renderMessage().let(testServices::removeTemporaryDirectoryMentions)
                 )
             }
             .sortedWith(compareBy<DiagnosticData> { it.textRanges.first().startOffset }.thenBy { it.message })
