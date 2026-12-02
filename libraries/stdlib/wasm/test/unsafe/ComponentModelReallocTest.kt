@@ -261,10 +261,8 @@ class ReallocTest {
     fun doubleFreeTest() {
         // check multiple different conditions, like freeing the exact same address multiple times, freeing overlapping addresses, etc.
 
-        // first: free something that's already free
-        assertFails {
-            componentModelRealloc(128, 256, 0)
-        }
+        // NOTE: as these tests may be run with the WASI preview 1 adapter, we cannot simply assertFails { free(randomMemoryArea) },
+        // because the adapter might have allocated there.
 
         // allocate, then free twice
         val alloc = componentModelRealloc(0, 0, 8)
