@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnost
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
 import org.jetbrains.kotlin.gradle.tasks.registerTask
-import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import javax.inject.Inject
 
 /**
@@ -60,9 +59,10 @@ internal constructor(
         )
 
         val rootDirectoryName = platform.platformName
-        val setupSharedNpmProjectTaskName = lowerCamelCaseName("kotlin", platform.platformName, "setupSharedNpmProject")
 
-        project.registerTask<KotlinSetupSharedNpmProjectTask>(setupSharedNpmProjectTaskName) { task ->
+        val setupSharedNpmProjectTask = project.registerTask<KotlinSetupSharedNpmProjectTask>(
+            platform.setupSharedNpmProjectTaskName
+        ) { task ->
             task.description =
                 "Assembles the '$rootDirectoryName' shared npm project from the projects declared on '${platform.npmSharedDependenciesConfigurationName}'"
             task.reportFiles.from(
@@ -74,5 +74,15 @@ internal constructor(
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
         }
+
+        // TODO KT-91655 Offer the install task's `installDirectory` and `lockFileOutput`, built by the install task.
+        //      Until then, offer the assembled, not installed, shared npm project, and its root package.json in place of the lock file.
+        project.createSharedNpmProjectElements(
+            platform = platform,
+            installDirectory = setupSharedNpmProjectTask.flatMap { it.outputDirectory },
+            lockFile = setupSharedNpmProjectTask.flatMap { it.outputDirectory.file("package.json") },
+            builtBy = setupSharedNpmProjectTask,
+        )
+        project.registerAsCollectorProject(platform)
     }
 }

@@ -9,6 +9,8 @@ package org.jetbrains.kotlin.gradle.targets.web.npm.shared
 
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
+import org.gradle.api.file.Directory
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency.DependencyType
@@ -30,11 +32,8 @@ import org.jetbrains.kotlin.gradle.utils.withType
 
 internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { target ->
     if (target !is KotlinJsIrTarget) return@KotlinTargetSideEffect
-    val platform = when (target.wasmTargetType) {
-        null -> KotlinWebPlatformType.JS
-        KotlinWasmTargetType.JS -> KotlinWebPlatformType.WasmJS
-        KotlinWasmTargetType.WASI -> return@KotlinTargetSideEffect
-    }
+    val platform = target.webPlatformType
+        ?: return@KotlinTargetSideEffect
 
     val project = target.project
     val platformDirectoryName = platform.platformName
@@ -42,6 +41,7 @@ internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { targe
     project.registerWithSharedNpmProjectsRegistry(platform)
     project.applySharedNpmProjectWithoutEcosystemPlugin()
     val npmDependenciesReport = project.maybeCreateNpmDependenciesReport(platform)
+    project.maybeCreateSharedNpmProjectResolver(platform)
 
     target.compilations.all { compilation ->
         val npmRuntimeDependenciesResolver = project.createNpmRuntimeDependenciesResolver(compilation)
@@ -61,6 +61,30 @@ internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { targe
         if (compilation.isMain()) {
             project.createNpmRuntimeDependenciesElements(target, reportFile)
         }
+    }
+}
+
+/**
+ * The platform of the shared npm project this target uses, or `null` for WASI, which doesn't use npm.
+ */
+internal val KotlinJsIrTarget.webPlatformType: KotlinWebPlatformType?
+    get() = when (wasmTargetType) {
+        null -> KotlinWebPlatformType.JS
+        KotlinWasmTargetType.JS -> KotlinWebPlatformType.WasmJS
+        KotlinWasmTargetType.WASI -> null
+    }
+
+/**
+ * The npm workspace of this compilation in the installed shared npm project.
+ *
+ * Every compilation is a workspace named after its [KotlinJsIrCompilation.outputModuleName], see [KotlinSetupSharedNpmProjectTask].
+ * npm hoists the dependencies of the workspaces into the `node_modules` of the installation directory,
+ * which Node.js finds from the workspace by looking in the parent directories.
+ */
+internal fun KotlinJsIrCompilation.sharedNpmWorkspaceDirectory(): Provider<Directory> {
+    val platform = checkNotNull(target.webPlatformType) { "$this does not use npm" }
+    return project.sharedNpmInstallDirectory(platform).zip(outputModuleName) { installDirectory, moduleName ->
+        installDirectory.dir("$SHARED_NPM_PACKAGES_DIRECTORY/$moduleName")
     }
 }
 
