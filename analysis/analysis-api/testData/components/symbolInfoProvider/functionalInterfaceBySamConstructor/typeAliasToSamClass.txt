@@ -34,6 +34,7 @@ CONSTRUCTOR:
       isMarkedNullable: false
       isNullable: false
       hasFlexibleNullability: false
+      isRaw: false
     annotations: []
     classId: IntPredicate
     qualifiers: [
@@ -47,6 +48,7 @@ CONSTRUCTOR:
     isMarkedNullable: false
     isNullable: false
     hasFlexibleNullability: false
+    isRaw: false
   typeParameters: []
   valueParameters: [
     KaValueParameterSymbol:
@@ -100,6 +102,7 @@ CONSTRUCTOR:
             isMarkedNullable: false
             isNullable: false
             hasFlexibleNullability: false
+            isRaw: false
         ]
         parameters: [
           KaFunctionValueParameter:
@@ -119,6 +122,7 @@ CONSTRUCTOR:
               isMarkedNullable: false
               isNullable: false
               hasFlexibleNullability: false
+              isRaw: false
         ]
         qualifiers: [
           KaResolvedClassTypeQualifier:
@@ -140,6 +144,7 @@ CONSTRUCTOR:
                 isMarkedNullable: false
                 isNullable: false
                 hasFlexibleNullability: false
+                isRaw: false
               KaUsualClassType:
                 abbreviation: null
                 annotations: []
@@ -155,6 +160,7 @@ CONSTRUCTOR:
                 isMarkedNullable: false
                 isNullable: false
                 hasFlexibleNullability: false
+                isRaw: false
             ]
         ]
         receiverType: null
@@ -173,6 +179,7 @@ CONSTRUCTOR:
           isMarkedNullable: false
           isNullable: false
           hasFlexibleNullability: false
+          isRaw: false
         symbol: KaNamedClassSymbol(kotlin/Function1)
         typeArguments: [
           KaUsualClassType:
@@ -190,6 +197,7 @@ CONSTRUCTOR:
             isMarkedNullable: false
             isNullable: false
             hasFlexibleNullability: false
+            isRaw: false
           KaUsualClassType:
             abbreviation: null
             annotations: []
@@ -205,10 +213,12 @@ CONSTRUCTOR:
             isMarkedNullable: false
             isNullable: false
             hasFlexibleNullability: false
+            isRaw: false
         ]
         isMarkedNullable: false
         isNullable: false
         hasFlexibleNullability: false
+        isRaw: false
       typeParameters: []
       visibility: PUBLIC
       getContainingFileSymbol: KaFileSymbol(typeAliasToSamClass.kt)
@@ -263,6 +273,7 @@ FUNCTIONAL INTERFACE:
       isMarkedNullable: false
       isNullable: false
       hasFlexibleNullability: false
+      isRaw: false
   ]
   typeParameters: []
   visibility: PUBLIC

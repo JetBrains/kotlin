@@ -18,6 +18,7 @@ KaClassErrorType:
   isMarkedNullable: true
   isNullable: true
   hasFlexibleNullability: false
+  isRaw: false
 
 Rendered type:
 Outer.Nested.Unknown

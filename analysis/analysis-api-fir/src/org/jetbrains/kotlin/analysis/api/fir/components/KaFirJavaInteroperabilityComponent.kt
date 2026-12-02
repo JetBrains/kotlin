@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.analysis.api.fir.utils.asKaType
 import org.jetbrains.kotlin.analysis.api.fir.utils.coneType
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsJavaInteroperabilityComponent
+import org.jetbrains.kotlin.analysis.api.lifetime.assertIsValidAndAccessible
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
 import org.jetbrains.kotlin.analysis.api.session.analysisScope
@@ -285,6 +286,11 @@ internal class KaFirJavaInteroperabilityComponent(
         }
 
         return false
+    }
+
+    override fun isRaw(type: KaType): Boolean = entryPointImplementation {
+        type.assertIsValidAndAccessible()
+        type.coneType.isRaw()
     }
 
     override fun asPsiClass(classSymbol: KaClassSymbol): PsiClass? = entryPointImplementation {
