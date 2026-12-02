@@ -1,0 +1,35 @@
+KaEnumEntrySymbol:
+  anchorPsi: KtEnumEntry
+  annotations: [
+    kotlin/Deprecated(level = kotlin.DeprecationLevel.ERROR, message = "e")
+      psi: null
+  ]
+  callableId: lib/E.DeprecatedEntry
+  contextParameters: []
+  contextReceivers: []
+  initializer: null
+  isActual: false
+  isCompanion: true
+  isDelegated: false
+  isExpect: false
+  isExtension: false
+  isExternal: false
+  isVal: true
+  location: CLASS
+  modality: FINAL
+  name: DeprecatedEntry
+  origin: LIBRARY
+  psi: KtEnumEntry
+  realPsi: KtEnumEntry
+  receiverParameter: null
+  returnType: KaUsualClassType:
+    annotations: []
+    typeArguments: []
+    type: lib/E
+  typeParameters: []
+  visibility: PUBLIC
+  getContainingFileSymbol: null
+  getContainingJvmClassName: lib.E
+  getContainingModule: KaLibraryModule "Library lib"
+  deprecation: null
+  importableFqName: lib.E.DeprecatedEntry

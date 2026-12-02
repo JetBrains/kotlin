@@ -89,6 +89,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("deprecatedEnumEntry.kt")
+  public void testDeprecatedEnumEntry() {
+    run("deprecatedEnumEntry.kt");
+  }
+
+  @Test
   @TestMetadata("dnnType.kt")
   public void testDnnType() {
     run("dnnType.kt");
