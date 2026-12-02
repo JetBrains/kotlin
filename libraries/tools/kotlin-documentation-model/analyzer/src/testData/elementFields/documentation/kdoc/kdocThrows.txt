@@ -3,7 +3,7 @@ fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A function with exception documentation.\n\n"
     }
   ],
@@ -14,7 +14,7 @@ fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration
       "link": "kotlin/IllegalArgumentException///PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "when value is negative"
         }
       ]
@@ -25,7 +25,7 @@ fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration
       "link": "kotlin/IllegalStateException///PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "when the operation is no longer valid"
         }
       ]

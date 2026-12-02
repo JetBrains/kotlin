@@ -3,7 +3,7 @@ fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].docu
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A function returning a documented value.\n\n"
     }
   ],
@@ -12,7 +12,7 @@ fun half(value: Int): Int [sample//half/#kotlin.Int/PointingToDeclaration/].docu
       "name": "return",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "half of the input"
         }
       ]
@@ -24,7 +24,7 @@ fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclar
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A function whose return documentation contains a link.\n\n"
     }
   ],
@@ -33,15 +33,15 @@ fun rounded(value: Double): Int [sample//rounded/#kotlin.Double/PointingToDeclar
       "name": "return",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the rounded "
         },
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+          "kind": "documentationLink",
           "address": "kotlin/Int///PointingToDeclaration/",
           "children": [
             {
-              "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+              "kind": "rawMarkdown",
               "content": "Int"
             }
           ]
