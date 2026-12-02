@@ -166,22 +166,31 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
                 sw?.writeAsmType(Type.VOID_TYPE)
                 Type.VOID_TYPE
             }
-            forceBoxedReturnType(declaration) -> {
-                typeMapper.mapType(declaration.returnType, TypeMappingMode.RETURN_TYPE_BOXED, sw, materialized)
-            }
             else -> mapReturnType(declaration, declaration.returnType, sw, materialized)
         }
     }
 
     private fun mapReturnType(declaration: IrDeclaration, returnType: IrType, sw: JvmSignatureWriter?, materialized: Boolean = true): Type {
-        val isAnnotationMethod = declaration.parent.let { it is IrClass && it.isAnnotationClass }
-        if (sw == null || sw.skipGenericSignature()) {
-            return typeMapper.mapType(returnType, TypeMappingMode.getModeForReturnTypeNoGeneric(isAnnotationMethod), sw, materialized)
-        }
-
-        val mode = getTypeMappingModeForReturnType(typeSystem, declaration, returnType)
+        val mode = getTypeMappingModeForReturnTypeWithBoxingOverrides(declaration, returnType, sw == null || sw.skipGenericSignature())
         return typeMapper.mapType(returnType, mode, sw, materialized)
     }
+
+    fun getTypeMappingModeForReturnTypeWithBoxingOverrides(
+        declaration: IrDeclaration, returnType: IrType, skipGenericSignature: Boolean = false
+    ): TypeMappingMode {
+        if (declaration is IrFunction && forceBoxedReturnType(declaration)) {
+            return TypeMappingMode.RETURN_TYPE_BOXED
+        }
+        if (skipGenericSignature) {
+            val isAnnotationMethod = declaration.parent.let { it is IrClass && it.isAnnotationClass }
+            return TypeMappingMode.getModeForReturnTypeNoGeneric(isAnnotationMethod)
+        }
+
+        return getTypeMappingModeForReturnType(typeSystem, declaration, returnType)
+    }
+
+    fun getTypeMappingModeForParameterWithBoxingOverrides(declaration: IrDeclaration, type: IrType): TypeMappingMode =
+        declaration.wrapInlineClassForExposeFunction(getTypeMappingModeForParameter(typeSystem, declaration, type), type)
 
     private fun hasVoidReturnType(function: IrFunction): Boolean =
         function is IrConstructor || (function.returnType.isUnit() && !function.isGetter)
@@ -359,8 +368,8 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
             return
         }
 
-        val mode = getTypeMappingModeForParameter(typeSystem, declaration, type)
-        typeMapper.mapType(type, declaration.wrapInlineClassForExposeFunction(mode, type), sw, materialized)
+        val mode = getTypeMappingModeForParameterWithBoxingOverrides(declaration, type)
+        typeMapper.mapType(type, mode, sw, materialized)
     }
 
     private fun IrDeclaration.wrapInlineClassForExposeFunction(mode: TypeMappingMode, type: IrType): TypeMappingMode {

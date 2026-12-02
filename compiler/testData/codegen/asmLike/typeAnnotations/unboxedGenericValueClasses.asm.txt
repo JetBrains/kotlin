@@ -1,0 +1,231 @@
+public abstract interface foo/Anno : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+<T:Ljava/lang/Object;>Ljava/lang/Object;
+public final class foo/Chained : java/lang/Object {
+  @Lkotlin/jvm/JvmInline;([])
+
+    Ljava/util/Map<Ljava/lang/Integer;TT;>;
+    private final java.util.Map value
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    private void <init>(java.util.Map value)
+
+    public final static foo.Chained box-impl(java.util.Map v)
+
+    <T:Ljava/lang/Object;>(Ljava/util/Map<Ljava/lang/Integer;+TT;>;)Ljava/util/Map<Ljava/lang/Integer;TT;>;
+    public static java.util.Map constructor-impl(java.util.Map value)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+        @Lorg/jetbrains/annotations/NotNull;([]) // invisible, parameter 0
+
+    public boolean equals(java.lang.Object other)
+
+    (Ljava/util/Map<Ljava/lang/Integer;+TT;>;Ljava/lang/Object;)Z
+    public static boolean equals-impl(java.util.Map arg0, java.lang.Object other)
+
+    (Ljava/util/Map<Ljava/lang/Integer;+Ljava/lang/Object;>;Ljava/util/Map<Ljava/lang/Integer;+Ljava/lang/Object;>;)Z
+    public final static boolean equals-impl0(java.util.Map p1, java.util.Map p2)
+
+    ()Ljava/util/Map<Ljava/lang/Integer;TT;>;
+    public final java.util.Map getValue-MfmhpWk()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public int hashCode()
+
+    (Ljava/util/Map<Ljava/lang/Integer;+TT;>;)I
+    public static int hashCode-impl(java.util.Map arg0)
+
+    public java.lang.String toString()
+
+    (Ljava/util/Map<Ljava/lang/Integer;+TT;>;)Ljava/lang/String;
+    public static java.lang.String toString-impl(java.util.Map arg0)
+
+    public final java.util.Map unbox-impl()
+}
+
+public final class foo/Kotlin : java/lang/Object {
+    Ljava/util/Map<Ljava/lang/Integer;Ljava/lang/String;>;
+    private final java.util.Map annotated
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, null
+
+    Ljava/util/List<Lfoo/Reordered<Ljava/lang/String;>;>;
+    private final java.util.List boxed
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 0;0;
+
+    Ljava/util/Map<Ljava/lang/Integer;Ljava/lang/String;>;
+    private final java.util.Map chained
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 1;
+
+    Ljava/util/List<Ljava/util/List<Ljava/lang/String;>;>;
+    private final java.util.List nested
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 0;0;
+
+    Lfoo/Phantom<Ljava/lang/String;>;
+    private final foo.Phantom nullablePhantom
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, null
+      @Lfoo/Anno;([]) : FIELD, 0;
+
+    private final int phantom
+
+    Ljava/util/Map<Ljava/lang/Integer;Ljava/lang/String;>;
+    private final java.util.Map reordered
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 1;
+
+    public void <init>()
+
+    ()Ljava/util/Map<Ljava/lang/Integer;Ljava/lang/String;>;
+    public final java.util.Map getAnnotated-MfmhpWk()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : METHOD_RETURN, null
+
+    ()Ljava/util/List<Lfoo/Reordered<Ljava/lang/String;>;>;
+    public final java.util.List getBoxed()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : METHOD_RETURN, 0;0;
+
+    ()Ljava/util/Map<Ljava/lang/Integer;Ljava/lang/String;>;
+    public final java.util.Map getChained-zn3GZ-c()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : METHOD_RETURN, 1;
+
+    ()Ljava/util/List<Ljava/util/List<Ljava/lang/String;>;>;
+    public final java.util.List getNested-hwjY_p8()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : METHOD_RETURN, 0;0;
+
+    ()Lfoo/Phantom<Ljava/lang/String;>;
+    public final foo.Phantom getNullablePhantom-t155ols()
+      @Lorg/jetbrains/annotations/Nullable;([]) // invisible
+      @Lfoo/Anno;([]) : METHOD_RETURN, null
+      @Lfoo/Anno;([]) : METHOD_RETURN, 0;
+
+    public final int getPhantom-Ks9IWL4()
+
+    ()Ljava/util/Map<Ljava/lang/Integer;Ljava/lang/String;>;
+    public final java.util.Map getReordered-MfmhpWk()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : METHOD_RETURN, 1;
+}
+
+<T:Ljava/lang/Object;>Ljava/lang/Object;
+public final class foo/Nested : java/lang/Object {
+  @Lkotlin/jvm/JvmInline;([])
+
+    Ljava/util/List<Ljava/util/List<TT;>;>;
+    private final java.util.List value
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    private void <init>(java.util.List value)
+
+    public final static foo.Nested box-impl(java.util.List v)
+
+    <T:Ljava/lang/Object;>(Ljava/util/List<+Ljava/util/List<+TT;>;>;)Ljava/util/List<Ljava/util/List<TT;>;>;
+    public static java.util.List constructor-impl(java.util.List value)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+        @Lorg/jetbrains/annotations/NotNull;([]) // invisible, parameter 0
+
+    public boolean equals(java.lang.Object other)
+
+    (Ljava/util/List<+Ljava/util/List<+TT;>;>;Ljava/lang/Object;)Z
+    public static boolean equals-impl(java.util.List arg0, java.lang.Object other)
+
+    (Ljava/util/List<+Ljava/util/List<+Ljava/lang/Object;>;>;Ljava/util/List<+Ljava/util/List<+Ljava/lang/Object;>;>;)Z
+    public final static boolean equals-impl0(java.util.List p1, java.util.List p2)
+
+    ()Ljava/util/List<Ljava/util/List<TT;>;>;
+    public final java.util.List getValue()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public int hashCode()
+
+    (Ljava/util/List<+Ljava/util/List<+TT;>;>;)I
+    public static int hashCode-impl(java.util.List arg0)
+
+    public java.lang.String toString()
+
+    (Ljava/util/List<+Ljava/util/List<+TT;>;>;)Ljava/lang/String;
+    public static java.lang.String toString-impl(java.util.List arg0)
+
+    public final java.util.List unbox-impl()
+}
+
+<T:Ljava/lang/Object;>Ljava/lang/Object;
+public final class foo/Phantom : java/lang/Object {
+  @Lkotlin/jvm/JvmInline;([])
+
+    private final int value
+
+    private void <init>(int value)
+
+    public final static foo.Phantom box-impl(int v)
+
+    <T:Ljava/lang/Object;>(I)I
+    public static int constructor-impl(int value)
+
+    public boolean equals(java.lang.Object other)
+
+    public static boolean equals-impl(int arg0, java.lang.Object other)
+
+    public final static boolean equals-impl0(int p1, int p2)
+
+    public final int getValue()
+
+    public int hashCode()
+
+    public static int hashCode-impl(int arg0)
+
+    public java.lang.String toString()
+
+    public static java.lang.String toString-impl(int arg0)
+
+    public final int unbox-impl()
+}
+
+<T:Ljava/lang/Object;>Ljava/lang/Object;
+public final class foo/Reordered : java/lang/Object {
+  @Lkotlin/jvm/JvmInline;([])
+
+    Ljava/util/Map<Ljava/lang/Integer;TT;>;
+    private final java.util.Map value
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    private void <init>(java.util.Map value)
+
+    public final static foo.Reordered box-impl(java.util.Map v)
+
+    <T:Ljava/lang/Object;>(Ljava/util/Map<Ljava/lang/Integer;+TT;>;)Ljava/util/Map<Ljava/lang/Integer;TT;>;
+    public static java.util.Map constructor-impl(java.util.Map value)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+        @Lorg/jetbrains/annotations/NotNull;([]) // invisible, parameter 0
+
+    public boolean equals(java.lang.Object other)
+
+    (Ljava/util/Map<Ljava/lang/Integer;+TT;>;Ljava/lang/Object;)Z
+    public static boolean equals-impl(java.util.Map arg0, java.lang.Object other)
+
+    (Ljava/util/Map<Ljava/lang/Integer;+Ljava/lang/Object;>;Ljava/util/Map<Ljava/lang/Integer;+Ljava/lang/Object;>;)Z
+    public final static boolean equals-impl0(java.util.Map p1, java.util.Map p2)
+
+    ()Ljava/util/Map<Ljava/lang/Integer;TT;>;
+    public final java.util.Map getValue()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    public int hashCode()
+
+    (Ljava/util/Map<Ljava/lang/Integer;+TT;>;)I
+    public static int hashCode-impl(java.util.Map arg0)
+
+    public java.lang.String toString()
+
+    (Ljava/util/Map<Ljava/lang/Integer;+TT;>;)Ljava/lang/String;
+    public static java.lang.String toString-impl(java.util.Map arg0)
+
+    public final java.util.Map unbox-impl()
+}

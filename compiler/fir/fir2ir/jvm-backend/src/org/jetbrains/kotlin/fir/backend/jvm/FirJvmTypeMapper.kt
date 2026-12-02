@@ -277,6 +277,11 @@ class ConeTypeSystemCommonBackendContextForTypeMapping(
         return isBasicSuspendFunctionType(session)
     }
 
+    override fun RigidTypeMarker.isKSuspendFunction(): Boolean {
+        require(this is ConeRigidType)
+        return isKSuspendFunctionType(session)
+    }
+
     override fun RigidTypeMarker.isKClass(): Boolean {
         require(this is ConeRigidType)
         return isKClassType()
