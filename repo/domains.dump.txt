@@ -189,6 +189,9 @@ BuildToolsApi:
 BuildToolsLibraries:
  - build-tools/libraries
 
+BuildToolsUtils:
+ - build-tools/utils
+
 SwiftExport:
  - native/swift
 
