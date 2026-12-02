@@ -240,6 +240,7 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/KotlinToolch
 	public static fun getVersion ()Ljava/lang/String;
 	public static fun loadImplementation (Ljava/lang/ClassLoader;)Lorg/jetbrains/kotlin/buildtools/api/KotlinToolchains;
 	public static fun loadImplementation (Ljava/util/List;)Lorg/jetbrains/kotlin/buildtools/api/KotlinToolchains;
+	public abstract fun setExecutorService (Ljava/util/concurrent/ExecutorService;)V
 }
 
 public abstract interface class org/jetbrains/kotlin/buildtools/api/KotlinToolchains$BuildSession : java/lang/AutoCloseable {
