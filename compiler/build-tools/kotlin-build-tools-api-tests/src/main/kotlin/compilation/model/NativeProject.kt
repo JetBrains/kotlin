@@ -24,6 +24,8 @@ class NativeProject(
     defaultStrategyConfig,
     projectDirectory,
 ) {
+    private val registeredModules = mutableSetOf<NativeModule>()
+
     init {
         // Skips (rather than fails) every Native variant of a test that runs with the daemon policy
         assumeTrue(defaultStrategyConfig !is ExecutionPolicy.WithDaemon) {
@@ -53,8 +55,10 @@ class NativeProject(
             moduleCompilationConfigAction = moduleCompilationConfigAction,
             stdlibLocation = stdlibClasspath ?: listOf(
                 currentKotlinNativeStdlibKlibLocation // compile against the provided stdlib
-            )
+            ),
+            registeredModules = registeredModules,
         )
+        registeredModules.add(module)
         initModule(module, moduleName)
         return module
     }

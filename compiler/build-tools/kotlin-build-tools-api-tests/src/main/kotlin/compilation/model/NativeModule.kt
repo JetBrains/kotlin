@@ -6,10 +6,15 @@
 package org.jetbrains.kotlin.buildtools.tests.compilation.model
 
 import org.jetbrains.kotlin.buildtools.api.*
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.FORCE_RECOMPILATION
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.MODULE_BUILD_DIR
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.Companion.KOTLIN_HOME
+import org.jetbrains.kotlin.buildtools.api.konan.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain.Companion.native
 import org.jetbrains.kotlin.buildtools.api.konan.nativeKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.konan.operations.NativeKlibCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.konan.operations.NativeKlibCompilationOperation.Companion.INCREMENTAL_COMPILATION
+import org.jetbrains.kotlin.buildtools.api.konan.operations.historyBasedIcConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.isKotlinNativeStdlibFromBootstrap
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
@@ -27,6 +32,7 @@ class NativeModule(
     defaultStrategyConfig: ExecutionPolicy,
     moduleCompilationConfigAction: (NativeKlibCompilationOperation.Builder) -> Unit = {},
     private val stdlibLocation: List<Path>,
+    private val registeredModules: Set<NativeModule> = mutableSetOf(),
 ) : AbstractModule<NativeKlibCompilationOperation, NativeKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>(
     project,
     moduleName,
@@ -101,7 +107,31 @@ class NativeModule(
         icOptionsConfigAction: (BaseIncrementalCompilationConfiguration.Builder) -> Unit,
         assertions: context(ModuleContext) CompilationOutcome.() -> Unit,
     ): CompilationResult {
-        error("Kotlin/Native modules don't support incremental compilation")
+        return compile(strategyConfig, forceOutput, { compilationOperation ->
+            val modulesInfo = registeredModules.map {
+                IncrementalModule(
+                    it.moduleName,
+                    it.outputDirectory,
+                    it.buildDirectory,
+                    it.icCachesDir,
+                )
+            }
+
+            val icConfig = compilationOperation.historyBasedIcConfiguration(
+                project.projectDirectory,
+                icCachesDir,
+                sourcesChanges,
+                modulesInfo
+            ) {
+                this[MODULE_BUILD_DIR] = buildDirectory
+                this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
+
+                icOptionsConfigAction(this)
+            }
+
+            compilationOperation[INCREMENTAL_COMPILATION] = icConfig
+            compilationConfigAction(compilationOperation)
+        }, compilationAction, assertions)
     }
 
     override fun prepareExecutionProcessBuilder(
