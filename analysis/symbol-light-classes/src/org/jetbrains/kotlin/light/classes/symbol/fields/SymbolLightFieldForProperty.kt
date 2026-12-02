@@ -95,8 +95,6 @@ internal class SymbolLightFieldForProperty private constructor(
 
     private val _isDeprecated: Boolean by lazyPub {
         withPropertySymbol { propertySymbol ->
-            // `@java.lang.Deprecated` of a property moves to the backing field once the property is resolved,
-            // so the property is checked first
             propertySymbol.hasDeprecatedAnnotation() || propertySymbol.backingFieldSymbol?.hasDeprecatedAnnotation() == true
         }
     }
