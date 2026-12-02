@@ -139,8 +139,8 @@ class FirJavaElementFinder(
 
         PsiModifierListStubImpl(stub, ModifierFlags.PUBLIC_MASK or ModifierFlags.FINAL_MASK)
         PsiTypeParameterListStubImpl(stub)
-        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, stub, EMPTY_STRING_ARRAY)
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, stub, EMPTY_STRING_ARRAY)
+        newReferenceList(JavaStubElementTypes.EXTENDS_LIST, stub, emptyArray<String>())
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, stub, emptyArray<String>())
         return stub
     }
 
@@ -344,10 +344,10 @@ private fun PsiClassStubImpl<*>.addSupertypesReferencesLists(
             interfaceNames.remove(CommonClassNames.JAVA_LANG_ANNOTATION_ANNOTATION)
         }
         newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, interfaceNames.toTypedArray())
-        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, EMPTY_STRING_ARRAY)
+        newReferenceList(JavaStubElementTypes.IMPLEMENTS_LIST, this, emptyArray<String>())
     } else {
         if (superName == null || "java/lang/Object" == superName || this.isEnum && "java/lang/Enum" == superName) {
-            newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, EMPTY_STRING_ARRAY)
+            newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, emptyArray<String>())
         } else {
             newReferenceList(JavaStubElementTypes.EXTENDS_LIST, this, arrayOf(superName))
         }
@@ -453,5 +453,3 @@ private fun ConeTypeProjection.mapToCanonicalString(session: FirSession): String
         }
     }
 }
-
-private val EMPTY_STRING_ARRAY = emptyArray<String>()
