@@ -162,7 +162,7 @@ private fun isCompiledElement(element: PsiElement?): Boolean {
 
 private fun FirProperty.computeOffsetsWithoutInitializer(): Pair<Int, Int>? {
     val propertySource = source ?: return null
-    val initializerNode = initializer?.source?.lighterASTNode ?: return null
+    if (initializer?.source == null) return null
     val children = propertySource.lighterASTNode.getChildren(propertySource.treeStructure)
 
     var lastMeaningfulChild: LighterASTNode? = null
@@ -170,11 +170,11 @@ private fun FirProperty.computeOffsetsWithoutInitializer(): Pair<Int, Int>? {
     for (i in children.indices) {
         val child = children[i]
 
-        if (child == initializerNode) {
+        if (child.tokenType == KtTokens.EQ) {
             break
         }
 
-        if (!child.isFiller() && child.tokenType != KtTokens.EQ) {
+        if (!child.isFiller()) {
             lastMeaningfulChild = child
         }
     }
