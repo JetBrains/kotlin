@@ -77,14 +77,14 @@ open class LateinitLowering(
     }
 
     private fun lowerLateinitVal(property: IrProperty, backingField: IrField) {
-        val getter = property.getter ?: return
+        val getter = property.getter ?: error("`lateinit val` without a getter: ${property.render()}")
+        val setter = property.setter ?: error("`lateinit val` without a setter: ${property.render()}")
         val propertyType = backingField.type
         backingField.type = loweringContext.irBuiltIns.anyNType
         initializeWithSentinel(property, backingField)
 
         getter.origin = IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR
         transformLateinitValGetter(backingField, getter, propertyType)
-        val setter = property.setter ?: return
         setter.origin = IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR
         transformLateinitValSetter(backingField, setter)
     }
