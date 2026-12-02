@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.test.services.configuration.klibEnvironmentConfigura
 import org.jetbrains.kotlin.utils.DFS.topologicalOrder
 import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 import java.io.File
+import java.security.MessageDigest
 
 const val MODULE_EMULATION_FILE = "${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/moduleEmulation.js"
 
@@ -321,21 +322,36 @@ fun TestServices.compiledTestOutputDirectory(
  * Example: path construction without shortening:
  *   ...\build\out\WasmJsCodegenBoxTestGenerated2.4\box\inference\pcla\...\oneTypeInfoOriginSourceSinkFeedContexts
  * with shortening becomes:
- *   ...\build\out\WasmJsCodegenBoxTestGenerated2.4\3f2a9d1c\SourceSinkFeedContexts
+ *   ...\build\out\WasmJsCodegenBoxTestGenerated2.4\3f2a9d1c8b7e6a5d\SourceSinkFeedContexts
  */
-private fun maybeShortenWindowsPath(pathParts: List<String>): List<String> {
+internal fun maybeShortenWindowsPath(pathParts: List<String>): List<String> =
+    maybeShortenWindowsPath(pathParts, isWindows)
+
+internal fun maybeShortenWindowsPath(pathParts: List<String>, isWindows: Boolean): List<String> {
     if (!isWindows) return pathParts
     if (pathParts.size <= 2) return pathParts
-    return listOf(pathParts.joinToString().hashCode().toHexString(), pathParts.last())
+    return listOf(windowsPathHash(pathParts.joinToString()), pathParts.last())
 }
 
 private const val WINDOWS_PATH_PART_KEPT_EDGE_LENGTH = 20
-private const val WINDOWS_PATH_PART_MAX_LENGTH = WINDOWS_PATH_PART_KEPT_EDGE_LENGTH + 1 + 8 + 1 + WINDOWS_PATH_PART_KEPT_EDGE_LENGTH
+private const val WINDOWS_PATH_HASH_LENGTH = 16
+private const val WINDOWS_PATH_PART_MAX_LENGTH =
+    WINDOWS_PATH_PART_KEPT_EDGE_LENGTH + 1 + WINDOWS_PATH_HASH_LENGTH + 1 + WINDOWS_PATH_PART_KEPT_EDGE_LENGTH
+
+private fun windowsPathHash(value: String): String =
+    MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8))
+        .take(WINDOWS_PATH_HASH_LENGTH / 2)
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
 /** Shortens an overly long path component on Windows, keeping both ends of the name and a hash of the whole name in between. */
 fun maybeShortenWindowsPathPart(part: String): String {
+    return maybeShortenWindowsPathPart(part, isWindows)
+}
+
+internal fun maybeShortenWindowsPathPart(part: String, isWindows: Boolean): String {
     if (!isWindows) return part
     if (part.length <= WINDOWS_PATH_PART_MAX_LENGTH) return part
     val edge = WINDOWS_PATH_PART_KEPT_EDGE_LENGTH
-    return "${part.take(edge)}~${part.hashCode().toHexString()}~${part.takeLast(edge)}"
+    return "${part.take(edge)}~${windowsPathHash(part)}~${part.takeLast(edge)}"
 }
