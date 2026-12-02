@@ -18,7 +18,6 @@ class KtTokensTest {
             .mapNotNull { it.get(null) as? KtModifierKeywordToken }
             .filter { it !in KtTokens.MODIFIER_KEYWORDS_ARRAY }
 
-        // KT-92258: should be empty
-        assertEquals(listOf(KtTokens.CONTRACT_KEYWORD), missingTokens)
+        assertEquals(emptyList(), missingTokens)
     }
 }
