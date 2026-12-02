@@ -3,7 +3,7 @@ fun foo(): Unit [sample/KotlinImpl/foo/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Inherited JavaDoc for foo."
     }
   ]
@@ -13,7 +13,7 @@ fun foo(): Unit [sample/JavaBase/foo/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Inherited JavaDoc for foo."
     }
   ]

@@ -43,10 +43,12 @@ sealed interface KdDocNode
 
 /** A run of raw Markdown text, as written in the source. May also contain embedded HTML blocks. */
 @Serializable
+@SerialName("rawMarkdown")
 class KdRawMarkdown(val content: String) : KdDocNode
 
 /** A run of raw HTML text, as written in a plain (non-Markdown) JavaDoc comment. */
 @Serializable
+@SerialName("rawHtml")
 class KdRawHtml(val content: String) : KdDocNode
 
 /**
@@ -58,6 +60,7 @@ class KdRawHtml(val content: String) : KdDocNode
  * e.g. `[value]` in a function KDoc points to the function with [KdDocLinkTarget.ValueParameter].
  */
 @Serializable
+@SerialName("documentationLink")
 class KdDocumentationLink(
     val address: KdElementId?,
     val target: KdDocLinkTarget = KdDocLinkTarget.Declaration,
@@ -69,6 +72,7 @@ class KdDocumentationLink(
  * interpreting Markdown or HTML in it.
  */
 @Serializable
+@SerialName("inlineCode")
 class KdInlineCode(
     val children: List<KdDocNode> = emptyList(),
     val params: Map<String, String> = emptyMap(),
@@ -79,6 +83,7 @@ class KdInlineCode(
  * declaration. [address] points to that declaration, or is `null` when it could not be resolved.
  */
 @Serializable
+@SerialName("inheritDoc")
 class KdInheritDoc(
     val address: KdElementId?,
 ) : KdDocNode
@@ -88,6 +93,7 @@ class KdInheritDoc(
  * `{@index}`, `{@literal}`, `{@return}`, `{@summary}`, `{@systemProperty}`, `{@value}`, ...).
  */
 @Serializable
+@SerialName("unknownInlineJavaDocTag")
 class KdUnknownInlineJavaDocTag(
     val name: String,
     val content: String,
@@ -98,6 +104,7 @@ class KdUnknownInlineJavaDocTag(
  * interpreting its markup tags; they are extracted into [markupTags].
  */
 @Serializable
+@SerialName("snippet")
 class KdSnippet(
     val attributes: Map<String, String> = emptyMap(),
     val body: String,
