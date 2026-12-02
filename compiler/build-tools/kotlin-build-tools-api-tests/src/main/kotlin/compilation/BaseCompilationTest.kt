@@ -90,8 +90,12 @@ abstract class BaseCompilationTest {
 /**
  * Use together with the "Debug Kotlin daemon" run configuration in the IDE to debug the daemon's process.
  */
-fun ExecutionPolicy.WithDaemon.Builder.connectToDebugServer(): ExecutionPolicy.WithDaemon.Builder {
-    this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = (this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS]
-        ?: emptyList()) + "agentlib:jdwp=transport=dt_socket,server=n,address=5005,suspend=y"
+fun ExecutionPolicy.connectToDebugServer(): ExecutionPolicy {
+    if (this is ExecutionPolicy.WithDaemon) {
+        return this.toBuilder().apply {
+            this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = (this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS]
+                ?: emptyList()) + "agentlib:jdwp=transport=dt_socket,server=n,address=5005,suspend=y"
+        }.build()
+    }
     return this
 }
