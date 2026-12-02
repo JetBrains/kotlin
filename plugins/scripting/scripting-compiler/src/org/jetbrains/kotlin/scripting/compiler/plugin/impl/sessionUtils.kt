@@ -52,6 +52,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.FirScriptingCompilerExtens
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.FirScriptCompilationComponent
 import java.io.File
 import kotlin.script.experimental.host.ScriptingHostConfiguration
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptingAdditionalLibrariesSession(
@@ -112,13 +113,18 @@ internal fun createScriptingAdditionalLibrariesSession(
 /**
  * Creates a source session for resolving the file annotations of a script, reusing the dependency providers of the [contextSession]
  * as is. The [contextSession] could be of any kind, including the Analysis API one.
+ *
+ * The [parseTreeKind] must match the raw FIR builder that converts the script in the created session, see [defaultParseTreeKind].
+ * It's determined by the script source and not by the [contextSession], so it may differ from the parse tree kind of the latter:
+ * e.g., a [org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource] is converted via PSI even if the [contextSession] is a LightTree one.
  */
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptAnnotationResolutionSession(
     contextSession: FirSession,
     hostConfiguration: ScriptingHostConfiguration,
+    parseTreeKind: ParseTreeKind,
 ): FirSession {
-    val configuration = CompilerConfiguration.create().apply {
+    val configuration = CompilerConfiguration.create(parseTreeKind = parseTreeKind).apply {
         languageVersionSettings = contextSession.languageVersionSettings
         scriptingHostConfiguration = hostConfiguration
     }
