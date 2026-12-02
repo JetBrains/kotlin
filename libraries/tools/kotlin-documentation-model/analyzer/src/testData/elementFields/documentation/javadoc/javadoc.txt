@@ -3,20 +3,20 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Java class with <b>raw HTML</b> and an "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdInlineCode",
+      "kind": "inlineCode",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "inline"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": " tag.\n A <a href=\"https://example.com\">link</a> too."
     }
   ]
@@ -26,29 +26,29 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Method doc with a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "Test"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": " link and "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdInheritDoc",
+      "kind": "inheritDoc",
       "address": null
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "."
     }
   ],
@@ -59,7 +59,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
       "link": "sample/Test/m/#int/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "param doc"
         }
       ]
@@ -68,7 +68,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
       "name": "return",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "return doc"
         }
       ]
@@ -79,7 +79,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].documentation:
       "link": "java.lang/IllegalStateException///PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "never thrown"
         }
       ]
@@ -95,7 +95,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "param doc"
     }
   ]
@@ -105,7 +105,7 @@ var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Field doc."
     }
   ]
@@ -115,22 +115,21 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Java class with <b>raw HTML</b> and an "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdInlineCode",
+      "kind": "inlineCode",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+          "kind": "rawHtml",
           "content": "inline"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": " tag.\n A <a href=\"https://example.com\">link</a> too."
     }
   ]
 }
-

@@ -3,11 +3,11 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Snippet documentation.\n"
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdSnippet",
+      "kind": "snippet",
       "attributes": {
         "lang": "kotlin"
       },
@@ -20,11 +20,11 @@ fun method(): Unit [sample/Test/method/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Snippet markup.\n"
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdSnippet",
+      "kind": "snippet",
       "attributes": {
         "lang": "kotlin"
       },
@@ -63,11 +63,11 @@ var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "External snippet.\n"
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdSnippet",
+      "kind": "snippet",
       "attributes": {
         "file": "External.kt",
         "region": "body"
@@ -81,11 +81,11 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawHtml",
+      "kind": "rawHtml",
       "content": "Snippet documentation.\n"
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdSnippet",
+      "kind": "snippet",
       "attributes": {
         "lang": "kotlin"
       },

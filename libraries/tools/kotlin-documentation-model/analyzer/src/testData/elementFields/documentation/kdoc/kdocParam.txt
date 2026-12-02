@@ -3,7 +3,7 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A function with parameter documentation.\n\n"
     }
   ],
@@ -14,7 +14,7 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
       "link": "sample//printValue/#kotlin.Int#kotlin.String?/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the value to print\nwith a second line"
         }
       ]
@@ -25,7 +25,7 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
       "link": "sample//printValue/#kotlin.Int#kotlin.String?/PointingToCallableParameters(1)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "an optional label"
         }
       ]
@@ -36,7 +36,7 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the value to print\nwith a second line"
     }
   ]
@@ -45,7 +45,7 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "an optional label"
     }
   ]
@@ -55,7 +55,7 @@ fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.I
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "An extension with both receiver and value parameters.\n\n"
     }
   ],
@@ -66,7 +66,7 @@ fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.I
       "link": "sample//toRadixString/kotlin.Int#kotlin.Int/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the radix used for conversion"
         }
       ]
@@ -75,7 +75,7 @@ fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.I
       "name": "receiver",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the number to convert"
         }
       ]
@@ -86,9 +86,8 @@ fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.I
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the radix used for conversion"
     }
   ]
 }
-

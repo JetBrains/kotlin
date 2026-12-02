@@ -3,7 +3,7 @@ fun getAdult(): Boolean [sample//getAdult/sample.Person#/PointingToDeclaration/]
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A member property with its own KDoc."
     }
   ]
@@ -13,7 +13,7 @@ val adult: Boolean [sample//adult/sample.Person#/PointingToDeclaration/].documen
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A member property with its own KDoc."
     }
   ]
@@ -23,7 +23,7 @@ fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/Pointing
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "An extension property.\n\n"
     }
   ],
@@ -32,7 +32,7 @@ fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/Pointing
       "name": "receiver",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the string to measure"
         }
       ]
@@ -44,7 +44,7 @@ val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclar
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "An extension property.\n\n"
     }
   ],
@@ -53,7 +53,7 @@ val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclar
       "name": "receiver",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the string to measure"
         }
       ]
@@ -65,7 +65,7 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A class whose primary-constructor properties are documented.\n\n"
     }
   ],
@@ -76,7 +76,7 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
       "link": "sample/Person/name/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the person name"
         }
       ]
@@ -87,7 +87,7 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
       "link": "sample/Person/age/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the person age"
         }
       ]
@@ -98,7 +98,7 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the person name"
     }
   ]
@@ -107,7 +107,7 @@ constructor(name: String, age: Int) [sample/Person/Person/#kotlin.String#kotlin.
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the person age"
     }
   ]
@@ -117,7 +117,7 @@ fun getName(): String [sample/Person/getName/#/PointingToDeclaration/].documenta
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the person name"
     }
   ]
@@ -127,7 +127,7 @@ val name: String [sample/Person/name/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the person name"
     }
   ]
@@ -137,7 +137,7 @@ fun getAge(): Int [sample/Person/getAge/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the person age"
     }
   ]
@@ -147,7 +147,7 @@ fun setAge(value: Int): Unit [sample/Person/setAge/#kotlin.Int/PointingToDeclara
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the person age"
     }
   ]
@@ -157,7 +157,7 @@ var age: Int [sample/Person/age/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the person age"
     }
   ]
@@ -167,7 +167,7 @@ class Person [sample/Person///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "A class whose primary-constructor properties are documented.\n\n"
     }
   ],
@@ -178,7 +178,7 @@ class Person [sample/Person///PointingToDeclaration/].documentation:
       "link": "sample/Person/name/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the person name"
         }
       ]
@@ -189,7 +189,7 @@ class Person [sample/Person///PointingToDeclaration/].documentation:
       "link": "sample/Person/age/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the person age"
         }
       ]

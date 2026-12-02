@@ -3,7 +3,7 @@ fun plain(): Unit [sample//plain/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Undocumented on purpose. "
     }
   ]
@@ -13,7 +13,7 @@ val FIRST: Test [sample/Test.FIRST///PointingToDeclaration/{"org.jetbrains.dokka
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "FIRST entry "
     }
   ]
@@ -23,21 +23,21 @@ val SECOND: Test [sample/Test.SECOND///PointingToDeclaration/{"org.jetbrains.dok
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "SECOND entry with a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test/name/#/PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "name"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " link "
     }
   ]
@@ -47,21 +47,21 @@ constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Enum class documentation with a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Test"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " link and a `code span`.\n\nA second paragraph with HTML:\n<iframe src=\"https://example.com\" title=\"Example\"></iframe>\n\n"
     }
   ],
@@ -72,7 +72,7 @@ constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration
       "link": "sample/Test/name/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the name of the entry"
         }
       ]
@@ -83,7 +83,7 @@ constructor(name: String) [sample/Test/Test/#kotlin.String/PointingToDeclaration
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the name of the entry"
     }
   ]
@@ -93,7 +93,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Tagged function with an indented code block:\n\n    val code = \"block\"\n\n"
     }
   ],
@@ -104,15 +104,15 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
       "link": "sample/Test/tagged/#kotlin.Int/PointingToCallableParameters(0)/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "parameter of type "
         },
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+          "kind": "documentationLink",
           "address": "kotlin/Int///PointingToDeclaration/",
           "children": [
             {
-              "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+              "kind": "rawMarkdown",
               "content": "Int"
             }
           ]
@@ -123,21 +123,21 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
       "name": "return",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the "
         },
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+          "kind": "documentationLink",
           "address": "sample/Test.FIRST///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}",
           "children": [
             {
-              "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+              "kind": "rawMarkdown",
               "content": "FIRST"
             }
           ]
         },
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": " entry"
         }
       ]
@@ -148,7 +148,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
       "link": "kotlin/IllegalStateException///PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "never thrown"
         }
       ]
@@ -164,15 +164,15 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "parameter of type "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "kotlin/Int///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Int"
         }
       ]
@@ -184,7 +184,7 @@ fun values(): Array<Test> [sample/Test/values/#/companion/PointingToDeclaration/
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Returns an array containing the constants of this enum type, in the order they're declared.\n\nThis method may be used to iterate over the constants.\n\nThe function returns a new instance of the array on every call.\nThe array could be mutated, so working with it may also require defensive copying.\nConsider using `entries` property as a more efficient alternative returning an immutable list of enum entries.\n"
     }
   ]
@@ -194,8 +194,21 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
-      "content": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used\nto declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)\n\n@throws kotlin.IllegalArgumentException if this enum type has no constant with the specified name\n"
+      "kind": "rawMarkdown",
+      "content": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used\nto declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "throws",
+      "subject": "kotlin.IllegalArgumentException",
+      "link": "kotlin/IllegalArgumentException///PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "if this enum type has no constant with the specified name\n"
+        }
+      ]
     }
   ]
 }
@@ -204,7 +217,7 @@ fun getName(): String [sample/Test/getName/#/PointingToDeclaration/].documentati
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the name of the entry"
     }
   ]
@@ -214,7 +227,7 @@ val name: String [sample/Test/name/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "the name of the entry"
     }
   ]
@@ -224,8 +237,22 @@ val entries: EnumEntries<Test> [sample/Test/entries/#/companion/PointingToDeclar
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
-      "content": "Returns an immutable [kotlin.enums.EnumEntries] list containing the constants of this enum type, in the order they're declared."
+      "kind": "rawMarkdown",
+      "content": "Returns an immutable "
+    },
+    {
+      "kind": "documentationLink",
+      "address": "kotlin.enums/EnumEntries///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "kotlin.enums.EnumEntries"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": " list containing the constants of this enum type, in the order they're declared."
     }
   ]
 }
@@ -234,21 +261,21 @@ enum class Test [sample/Test///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Enum class documentation with a "
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdDocumentationLink",
+      "kind": "documentationLink",
       "address": "sample/Test///PointingToDeclaration/",
       "children": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "Test"
         }
       ]
     },
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": " link and a `code span`.\n\nA second paragraph with HTML:\n<iframe src=\"https://example.com\" title=\"Example\"></iframe>\n\n"
     }
   ],
@@ -259,7 +286,7 @@ enum class Test [sample/Test///PointingToDeclaration/].documentation:
       "link": "sample/Test/name/#/PointingToDeclaration/",
       "content": [
         {
-          "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+          "kind": "rawMarkdown",
           "content": "the name of the entry"
         }
       ]
@@ -271,7 +298,7 @@ typealias Alias = Test [sample/Alias///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Typealias with its own KDoc. "
     }
   ]
