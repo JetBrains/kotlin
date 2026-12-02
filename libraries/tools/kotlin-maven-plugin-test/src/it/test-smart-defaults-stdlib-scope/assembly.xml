@@ -17,6 +17,8 @@
             <unpack>false</unpack>
             <scope>runtime</scope>
             <outputDirectory>lib</outputDirectory>
+            <!-- baseVersion keeps the -SNAPSHOT suffix even if the artifact is resolved as a timestamped snapshot -->
+            <outputFileNameMapping>${artifact.artifactId}-${artifact.baseVersion}${dashClassifier?}.${artifact.extension}</outputFileNameMapping>
         </dependencySet>
     </dependencySets>
 </assembly>
