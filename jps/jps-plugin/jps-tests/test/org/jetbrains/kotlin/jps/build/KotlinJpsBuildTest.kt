@@ -85,7 +85,7 @@ open class KotlinJpsBuildTest : KotlinJpsBuildTestBase() {
 
         private fun getMethodsOfClass(classFile: File): Set<String> {
             val result = TreeSet<String>()
-            ClassReader(FileUtilKt.loadFileBytes(classFile)).accept(object : ClassVisitor(Opcodes.API_VERSION) {
+            ClassReader(classFile.readBytes()).accept(object : ClassVisitor(Opcodes.API_VERSION) {
                 override fun visitMethod(access: Int, name: String, desc: String, signature: String?, exceptions: Array<String>?): MethodVisitor? {
                     result.add(name)
                     return null
