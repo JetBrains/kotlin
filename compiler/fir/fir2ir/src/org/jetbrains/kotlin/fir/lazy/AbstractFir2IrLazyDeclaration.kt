@@ -31,15 +31,17 @@ interface AbstractFir2IrLazyDeclaration<F> :
     override val factory: IrFactory
         get() = IrFactoryImpl
 
-    override fun createLazyAnnotations(): ReadWriteProperty<Any?, List<IrAnnotation>> = createLazyAnnotations { true }
+    override fun createLazyAnnotations(): ReadWriteProperty<Any?, List<IrAnnotation>> = createLazyAnnotations { it }
 
-    fun createLazyAnnotations(filter: (FirAnnotation) -> Boolean): ReadWriteProperty<Any?, List<IrAnnotation>> = lazyVar(lock) {
+    fun createLazyAnnotations(
+        select: (List<FirAnnotation>) -> List<FirAnnotation>,
+    ): ReadWriteProperty<Any?, List<IrAnnotation>> = lazyVar(lock) {
         // Normally lazy resolve would be not necessary here,
         // but in context of Kotlin project itself opened in IDE we can have here
         // an annotated built-in function in sources, like arrayOfNull (KT-70856).
         // For any other project, built-ins functions come from libraries and it's not actual.
         fir.lazyResolveToPhase(FirResolvePhase.ANNOTATION_ARGUMENTS)
-        fir.annotations.filter(filter).mapNotNull { annotation ->
+        select(fir.annotations).mapNotNull { annotation ->
             val effectiveAnnotation = evaluateAnnotationArguments(annotation)
             callGenerator.convertToIrAnnotation(effectiveAnnotation) as? IrAnnotation
         }

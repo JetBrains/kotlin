@@ -5,13 +5,15 @@
 
 package org.jetbrains.kotlin.fir.backend.generators
 
-import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.utils.isLateinitVal
 import org.jetbrains.kotlin.fir.declarations.FirBackingField
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
+import org.jetbrains.kotlin.fir.declarations.onlySetterParameterTargeted
+import org.jetbrains.kotlin.fir.declarations.onlySetterTargeted
+import org.jetbrains.kotlin.fir.declarations.withoutSetterAndSetterParameterTargeted
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
@@ -29,7 +31,6 @@ import org.jetbrains.kotlin.ir.expressions.IrAnnotation
  * Some time before, it performed also annotation splitting between use-site targets.
  */
 class AnnotationGenerator(private val components: Fir2IrComponents) : Fir2IrComponents by components {
-    private val setterUseSiteTargets = setOf(AnnotationUseSiteTarget.PROPERTY_SETTER, AnnotationUseSiteTarget.SETTER_PARAMETER)
 
     fun List<FirAnnotation>.toIrAnnotations(): List<IrAnnotation> =
         mapNotNull {
@@ -46,7 +47,7 @@ class AnnotationGenerator(private val components: Fir2IrComponents) : Fir2IrComp
 
     fun generate(irProperty: IrProperty, property: FirProperty) {
         val annotations = if (property.isLateinitVal) {
-            property.annotations.filterNot { it.useSiteTarget in setterUseSiteTargets }
+            property.annotations.withoutSetterAndSetterParameterTargeted()
         } else {
             property.annotations
         }
@@ -54,16 +55,12 @@ class AnnotationGenerator(private val components: Fir2IrComponents) : Fir2IrComp
     }
 
     fun generateForSetterWithoutFirDeclaration(irSetter: IrSimpleFunction, property: FirProperty) {
-        irSetter.annotations += property.annotations
-            .filter { it.useSiteTarget == AnnotationUseSiteTarget.PROPERTY_SETTER }
-            .toIrAnnotations()
+        irSetter.annotations += property.annotations.onlySetterTargeted().toIrAnnotations()
         generateForSetterParameterWithoutFirDeclaration(irSetter.parameters.single { it.kind == IrParameterKind.Regular }, property)
     }
 
     fun generateForSetterParameterWithoutFirDeclaration(irParameter: IrValueParameter, property: FirProperty) {
-        irParameter.annotations += property.annotations
-            .filter { it.useSiteTarget == AnnotationUseSiteTarget.SETTER_PARAMETER }
-            .toIrAnnotations()
+        irParameter.annotations += property.annotations.onlySetterParameterTargeted().toIrAnnotations()
     }
 
     fun generate(irField: IrField, backingField: FirBackingField) {

@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.fir.lazy
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.PropertyDescriptor
-import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.descriptors.isAnnotationClass
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.PropertySymbols
@@ -62,9 +61,7 @@ class Fir2IrLazyProperty(
     }
 
     override var annotations: List<IrAnnotation> by when {
-        fir.setter == null && fir.isLateinitVal -> createLazyAnnotations {
-            it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER && it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER
-        }
+        fir.setter == null && fir.isLateinitVal -> createLazyAnnotations { it.withoutSetterAndSetterParameterTargeted() }
         else -> createLazyAnnotations()
     }
 

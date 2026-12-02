@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.lazy
 
-import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.lazyMappedFunctionListVar
 import org.jetbrains.kotlin.fir.backend.toIrType
@@ -15,6 +14,7 @@ import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.onlySetterTargeted
 import org.jetbrains.kotlin.fir.declarations.synthetic.FirSyntheticPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanionExtension
 import org.jetbrains.kotlin.fir.declarations.utils.isInline
@@ -62,7 +62,7 @@ class Fir2IrLazyPropertyAccessor(
 
     override var annotations: List<IrAnnotation> by when {
         firAccessor != null -> createLazyAnnotations()
-        isSetter && firParentProperty.isLateinitVal -> createLazyAnnotations { it.useSiteTarget == AnnotationUseSiteTarget.PROPERTY_SETTER }
+        isSetter && firParentProperty.isLateinitVal -> createLazyAnnotations { it.onlySetterTargeted() }
         else -> lazyVar<List<IrAnnotation>>(lock) { emptyList() }
     }
 
