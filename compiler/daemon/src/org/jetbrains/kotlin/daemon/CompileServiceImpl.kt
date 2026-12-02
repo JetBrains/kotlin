@@ -1415,7 +1415,7 @@ class CompileServiceImpl(
 
 private class MessageReportingLogger(override val isDebugEnabled: Boolean, private val messageReporter: (Message) -> Unit) : KotlinLogger {
 
-    private fun reportMessage(level: String, message: String, throwable: Throwable? = null) {
+    private fun reportMessage(level: Message.Logger.LogLine.LogLevel, message: String, throwable: Throwable? = null) {
         val throwableBytes = throwable?.let { throwable ->
             try {
                 throwable.toByteArray()
@@ -1434,23 +1434,23 @@ private class MessageReportingLogger(override val isDebugEnabled: Boolean, priva
     }.toByteArray()
 
     override fun error(msg: String, throwable: Throwable?) {
-        reportMessage("ERROR", msg, throwable)
+        reportMessage(ERROR, msg, throwable)
     }
 
     override fun warn(msg: String, throwable: Throwable?) {
-        reportMessage("WARN", msg, throwable)
+        reportMessage(WARN, msg, throwable)
     }
 
     override fun info(msg: String) {
-        reportMessage("INFO", msg)
+        reportMessage(INFO, msg)
     }
 
     override fun debug(msg: String) {
-        reportMessage("DEBUG", msg)
+        reportMessage(DEBUG, msg)
     }
 
     override fun lifecycle(msg: String) {
-        reportMessage("LIFECYCLE", msg)
+        reportMessage(LIFECYCLE, msg)
     }
 }
 
