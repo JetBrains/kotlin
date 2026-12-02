@@ -21,12 +21,12 @@ import org.jetbrains.kotlin.gradle.plugin.statistics.NodeJsToolchainServiceMetri
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNodeBinDir
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNpmScriptFile
 import org.jetbrains.kotlin.gradle.targets.js.npm.NodeJsEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.computeNodeLibBinDir
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.nodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.nodejs.UsesNodeJsToolchainService
@@ -262,7 +262,7 @@ internal fun NodeJsExecutable.findBundledNpmCliFile(): File? {
     val isWindows = platform.get().isWindows
     val nodeBinDir = nodeFile.parentFile
     val nodeDir = if (isWindows) nodeBinDir else nodeBinDir.parentFile
-    return nodeDir.computeNodeLibBinDir(isWindows).resolve("npm-cli.js").takeIf { it.isFile }
+    return computeNpmScriptFile(nodeDir.toPath(), "npm", isWindows).toFile().takeIf { it.isFile }
 }
 
 internal fun NodeJsToolchainService<*>.isNodeJsToolchainDisabled(): Boolean = this is DisabledNodeJsToolchainServiceImpl
