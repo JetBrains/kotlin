@@ -8,6 +8,7 @@ package org.jetbrains.sir.lightclasses.nodes
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.sir.SirAttribute
 import org.jetbrains.kotlin.sir.SirBridge
+import org.jetbrains.kotlin.sir.SirCallable
 import org.jetbrains.kotlin.sir.SirDeclarationParent
 import org.jetbrains.kotlin.sir.SirFixity
 import org.jetbrains.kotlin.sir.SirFunction
@@ -76,7 +77,7 @@ internal abstract class SirClassOperatorTrampolineFunction(
                 add("fatalError()")
             } else {
                 val args = this@SirClassOperatorTrampolineFunction.allParameters.drop(1)
-                add("this.${source.name}(${args.joinToString { it.forward ?: error("unreachable") }})")
+                add("${source.effectsPrefix}this.${source.name}(${args.joinToString { it.forward ?: error("unreachable") }})")
             }
         })
         set(_) = Unit
@@ -118,8 +119,14 @@ internal class SirComparisonOperatorTrampolineFunction(
 
 internal class SirSubscriptTrampoline(
     val getterFunction: SirFunction,
-    val setterFunction: SirFunction?,
+    setterCandidate: SirFunction?,
 ) : SirSubscript(), SirOperatorAuxiliaryDeclaration {
+    val SirCallable.isEffectful: Boolean get() = isAsync || errorType != SirType.never
+    val setterFunction: SirFunction? by lazy {
+        // Swift forbids subscripts and properties having effectful getters from having a setter
+        setterCandidate?.takeUnless { getterFunction.isEffectful || it.isEffectful }
+    }
+
     override var parent: SirDeclarationParent
         get() = getterFunction.parent
         set(newValue) {}
@@ -138,9 +145,11 @@ internal class SirSubscriptTrampoline(
         buildGetter {
             parent = this@SirSubscriptTrampoline
             origin = SirOrigin.Trampoline(getterFunction)
+            errorType = getterFunction.errorType
+            isAsync = getterFunction.isAsync
             body = SirFunctionBody(
                 listOf(
-                    "_get(${parameters.joinToString { it.forward ?: error("unreachable") }})"
+                    "${getterFunction.effectsPrefix}_get(${parameters.joinToString { it.forward ?: error("unreachable") }})"
                 )
             )
         }
@@ -160,6 +169,9 @@ internal class SirSubscriptTrampoline(
         }
     }
 }
+
+private val SirCallable.effectsPrefix: String
+    get() = (if (errorType != SirType.never) "try " else "") + (if (isAsync) "await " else "")
 
 private val SirParameter.forward: String? get() = this.name?.let { name -> this.argumentName?.let { "$it: $name" } ?: name }
 
