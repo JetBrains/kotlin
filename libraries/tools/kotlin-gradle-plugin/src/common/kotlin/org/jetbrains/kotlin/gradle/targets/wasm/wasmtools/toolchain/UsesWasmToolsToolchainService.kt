@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.gradle.tasks.wasmtools
+package org.jetbrains.kotlin.gradle.targets.wasm.wasmtools.toolchain
 
 import org.gradle.api.Task
 import org.gradle.api.provider.Property
@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.gradle.dsl.toolchain.wasmtools.WasmToolsToolchainSer
  * The Kotlin Gradle Plugin will set [wasmToolsToolchainService] to the [UsesWasmToolsToolchainService] tasks.
  */
 @ExperimentalWasmDsl
-interface UsesWasmToolsToolchainService : Task {
+internal interface UsesWasmToolsToolchainService : Task {
     /**
      * The [WasmToolsToolchainService] is used for wasm-tools provisioning.
      */
