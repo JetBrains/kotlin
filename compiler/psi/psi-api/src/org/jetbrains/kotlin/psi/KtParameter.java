@@ -65,9 +65,8 @@ import java.util.List;
  * fun foo() {}
  * }</pre>
  *
- * <p>A parameter that is declared only by its type has no name, so {@link #getName()} returns {@code null}. Such parameters occur in
- * function types, as in {@code (Int) -> Unit} and {@code context(String) () -> Unit}, and in the syntax of legacy context receivers, as
- * in {@code context(String) fun foo() {}}.
+ * <p>A parameter that is declared only by its type, as in {@code (Int) -> Unit}, {@code context(String) () -> Unit} or the erroneous
+ * {@code context(String) fun foo() {}}, has no name, so {@link #getName()} returns {@code null}.
  *
  * @see #isLoopParameter()
  * @see #isCatchParameter()
