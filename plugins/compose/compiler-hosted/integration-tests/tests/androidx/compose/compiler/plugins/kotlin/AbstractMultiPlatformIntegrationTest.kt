@@ -16,11 +16,11 @@
 
 package androidx.compose.compiler.plugins.kotlin
 
-import com.intellij.openapi.util.io.FileUtil
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.org.objectweb.asm.ClassReader
 import org.jetbrains.org.objectweb.asm.util.TraceClassVisitor
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -103,8 +103,8 @@ abstract class AbstractMultiPlatformIntegrationTest : AbstractCompilerTest() {
         val commonSrc = File(srcDir, "common.kt")
         val jvmSrc = File(srcDir, "jvm.kt")
 
-        FileUtil.writeToFile(commonSrc, common)
-        FileUtil.writeToFile(jvmSrc, jvm)
+        FileUtilKt.writeToFile(commonSrc, common)
+        FileUtilKt.writeToFile(jvmSrc, jvm)
 
         val jvmDest = sourceDirectory.resolve("jvm").apply { mkdir() }.absolutePath
 

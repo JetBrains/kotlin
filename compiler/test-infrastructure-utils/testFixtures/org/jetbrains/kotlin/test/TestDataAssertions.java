@@ -5,13 +5,13 @@
 
 package org.jetbrains.kotlin.test;
 
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.vfs.CharsetToolkit;
 import kotlin.jvm.functions.Function0;
 import kotlin.jvm.functions.Function1;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.test.util.StringUtilsKt;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.opentest4j.AssertionFailedError;
 import org.opentest4j.FileInfo;
 
@@ -78,11 +78,11 @@ public class TestDataAssertions {
                 if (isTeamCityBuild()) {
                     fail("Expected data file " + expectedFile + " did not exist");
                 } else {
-                    FileUtil.writeToFile(expectedFile, getSanitizedActualText.invoke());
+                    FileUtilKt.writeToFile(expectedFile, getSanitizedActualText.invoke());
                     fail("Expected data file did not exist. Generating: " + expectedFile);
                 }
             }
-            return FileUtil.loadFile(expectedFile, CharsetToolkit.UTF8, true);
+            return FileUtilKt.loadFile(expectedFile, CharsetToolkit.UTF8, true);
         }
         catch (IOException e) {
             throw ExceptionUtilsKt.rethrow(e);

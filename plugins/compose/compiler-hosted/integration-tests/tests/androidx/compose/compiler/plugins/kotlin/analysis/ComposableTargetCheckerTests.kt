@@ -19,9 +19,9 @@ package androidx.compose.compiler.plugins.kotlin.analysis
 import androidx.compose.compiler.plugins.kotlin.AbstractComposeDiagnosticsTest
 import androidx.compose.compiler.plugins.kotlin.Classpath
 import androidx.compose.compiler.plugins.kotlin.facade.SourceFile
-import com.intellij.openapi.util.io.FileUtil
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.backend.common.output.OutputFile
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -830,7 +830,7 @@ class ComposableTargetCheckerTests : AbstractComposeDiagnosticsTest() {
 }
 
 private fun OutputFile.writeToDir(directory: File) =
-    FileUtil.writeToFile(File(directory, relativePath), asByteArray())
+    FileUtilKt.writeToFile(File(directory, relativePath), asByteArray())
 
 private fun Collection<OutputFile>.writeToDir(directory: File) = forEach { it.writeToDir(directory) }
 

@@ -5,12 +5,12 @@
 
 package org.jetbrains.kotlin.test.testFramework;
 
-import com.intellij.openapi.util.io.FileUtil;
 import kotlin.text.StringsKt;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.types.AbstractTypeChecker;
 import org.jetbrains.kotlin.types.FlexibleTypeImpl;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.StringUtilsKt;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.TestInfo;
@@ -100,11 +100,11 @@ public final class KtUsefulTestCase {
     public static void assertSameLinesWithFile(@NotNull String filePath, @NotNull String actualText, boolean trimBeforeComparing) {
         String fileText;
         try {
-            fileText = FileUtil.loadFile(new File(filePath), StandardCharsets.UTF_8);
+            fileText = FileUtilKt.loadFile(new File(filePath), StandardCharsets.UTF_8);
         }
         catch (FileNotFoundException e) {
             try {
-                FileUtil.writeToFile(new File(filePath), actualText);
+                FileUtilKt.writeToFile(new File(filePath), actualText);
             }
             catch (IOException exception) {
                 throw new AssertionError(exception);

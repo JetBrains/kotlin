@@ -4,7 +4,6 @@
  */
 package org.jetbrains.kotlin.generators.model
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.generators.model.methods.RunTestWithDirectoryPrefixMethodModel
 import org.jetbrains.kotlin.generators.model.methods.SimpleTestMethodModel
 import org.jetbrains.kotlin.generators.model.methods.TestAllFilesPresentMethodModel
@@ -15,6 +14,7 @@ import org.jetbrains.kotlin.generators.util.getFilePath
 import org.jetbrains.kotlin.test.isTestDataVariant
 import org.jetbrains.kotlin.test.matchesTestDataPattern
 import org.jetbrains.kotlin.test.testDataFileNames
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.util.regex.Pattern
 
@@ -171,7 +171,7 @@ class SimpleTestClassModel(
         private val BY_NAME = Comparator.comparing(TestEntityModel::name)
 
         private fun dirHasFilesInside(dir: File): Boolean {
-            return !FileUtil.processFilesRecursively(dir) { obj: File -> obj.isDirectory }
+            return !FileUtilKt.processFilesRecursively(dir) { obj: File -> obj.isDirectory }
         }
 
         private fun dirHasSubDirs(dir: File): Boolean {

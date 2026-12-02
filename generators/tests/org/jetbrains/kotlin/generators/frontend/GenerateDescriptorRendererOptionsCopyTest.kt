@@ -4,8 +4,8 @@
  */
 package org.jetbrains.kotlin.generators.frontend
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.generators.frontend.GenerateDescriptorRendererOptionsCopy.generate
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -16,7 +16,7 @@ class GenerateDescriptorRendererOptionsCopyTest {
         val text = generate()
         Assertions.assertEquals(
             StringUtilsKt.convertLineSeparators(text),
-            FileUtil.loadFile(GenerateDescriptorRendererOptionsCopy.DEST_FILE, true),
+            FileUtilKt.loadFile(GenerateDescriptorRendererOptionsCopy.DEST_FILE, true),
             "Contents differ. Regenerate " + GenerateDescriptorRendererOptionsCopy::class.java.getName()
         )
     }

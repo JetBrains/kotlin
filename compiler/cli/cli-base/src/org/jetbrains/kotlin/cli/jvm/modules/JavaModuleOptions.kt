@@ -5,8 +5,8 @@
 
 package org.jetbrains.kotlin.cli.jvm.modules
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.name.isValidJavaFqName
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 internal const val ALL_UNNAMED = "ALL-UNNAMED"
@@ -54,7 +54,7 @@ fun isInJavaModulePatchPaths(patchPaths: List<File>): (File) -> Boolean {
     val normalizedPatchPaths = patchPaths.map { it.absoluteFile.normalize() }
     return { source ->
         val file = source.absoluteFile.normalize()
-        normalizedPatchPaths.any { FileUtil.isAncestor(it, file, true) }
+        normalizedPatchPaths.any { FileUtilKt.isAncestor(it, file, true) }
     }
 }
 
