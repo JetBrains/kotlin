@@ -8,6 +8,7 @@ import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.Callable
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.links.JavaClassReference
+import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.model.DModule
 import org.jetbrains.dokka.model.childrenOfType
 import org.jetbrains.dokka.model.dfs
@@ -23,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @MustRunOnChangesInAnalysisApi
 class JavadocParserTest : BaseAbstractTest() {
@@ -190,6 +192,57 @@ class JavadocParserTest : BaseAbstractTest() {
                     logger.warningsCount,
                     "There should be no unresolved JavaDoc link warnings"
                 )
+            }
+        }
+    }
+
+    @Test
+    fun `should not fail on JavaDoc link to a class of an independent source set`() {
+        val configuration = dokkaConfiguration {
+            sourceSets {
+                sourceSet {
+                    name = "first"
+                    sourceRoots = listOf("src/first/java")
+                }
+                sourceSet {
+                    name = "second"
+                    sourceRoots = listOf("src/second/java")
+                }
+            }
+        }
+
+        testInline(
+            """
+            /src/first/java/first/Target.java
+            package first;
+
+            public class Target {}
+
+            /src/second/java/second/Source.java
+            package second;
+
+            /**
+             * link: {@link first.Target t}
+             */
+            public class Source {}
+            """.trimIndent(),
+            configuration
+        ) {
+            documentablesMergingStage = { module ->
+                // `first.Target` lives outside the analysis scope of the `second` source set, so resolving
+                // its symbol throws. The link must degrade gracefully instead of failing the whole run.
+                val source = module.dfs { it.name == "Source" && it is DClass } as DClass
+                val description = source.documentation.values.single().children
+                    .filterIsInstance<Description>().single()
+
+                val allLinks = mutableListOf<DocumentationLink>()
+                fun collect(node: DocTag) {
+                    if (node is DocumentationLink) allLinks += node
+                    node.children.forEach { collect(it) }
+                }
+                description.children.forEach { collect(it) }
+
+                assertTrue(allLinks.isEmpty(), "The link to a class of an independent source set must not resolve")
             }
         }
     }
