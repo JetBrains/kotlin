@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.gradle.testing.npm.MockNpmRegistry
+import org.jetbrains.kotlin.gradle.testing.npm.UseMockNpmRegistry
 import org.junit.jupiter.api.DisplayName
 import java.util.zip.ZipFile
 import kotlin.io.path.*
@@ -35,6 +37,7 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @TestMetadata("kotlin-js-nodejs-project")
     @DisplayName("nodejs CLI arguments as main function arguments")
     @GradleTest
@@ -62,6 +65,7 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @TestMetadata("kotlin-js-nodejs-project")
     @DisplayName("nodejs process.argv as main function arguments")
     @GradleTest
@@ -195,6 +199,7 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock serves peerDependencies.
     @DisplayName("NPM dependencies are installed")
     @GradleTest
     @TestMetadata("npm-dependencies")
@@ -212,7 +217,13 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
     @DisplayName("public NPM dependencies are included into package.json")
     @GradleTest
     @TestMetadata("npm-dependencies")
-    fun testPackageJsonWithPublicNpmDependencies(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testPackageJsonWithPublicNpmDependencies(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
+        registry.publish("@yworks/optimizer", "1.0.6")
+        registry.publish("42", "0.0.1")
+        registry.publish("react", "16.8.6")
+        registry.publish("date-arithmetic", "4.1.0")
         project(
             "npm-dependencies",
             gradleVersion,
@@ -222,6 +233,7 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
                 )
             )
         ) {
+            useMockNpmRegistry(registry)
             build("jsJar") {
                 val archive = projectPath
                     .resolve("build/libs")
@@ -373,7 +385,9 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
     @TestMetadata("kotlin-js-npm-overrides")
     @DisplayName("npm overrides works")
     @GradleTest
-    fun testNpmOverrides(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testNpmOverrides(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
         project(
             "kotlin-js-npm-overrides",
             gradleVersion,
@@ -383,6 +397,7 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
                 )
             )
         ) {
+            useMockNpmRegistry(registry)
             build("jsPackageJson", "rootPackageJson", "kotlinNpmInstall") {
                 fun getPackageJson() =
                     projectPath.resolve("build/js")
@@ -589,6 +604,7 @@ class Kotlin2JsIrNpmAndNodeIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once publishKgpToolingStubs handles karma, whose NpmVersions version is a GitHub reference.
     @TestMetadata("kotlin-js-browser-library-project")
     @DisplayName("test package.json skipped with main package.json was up-to-date")
     @GradleTest

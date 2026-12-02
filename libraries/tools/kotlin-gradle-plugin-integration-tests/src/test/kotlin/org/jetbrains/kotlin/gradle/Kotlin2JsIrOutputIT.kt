@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
 import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.testing.npm.MockNpmRegistry
+import org.jetbrains.kotlin.gradle.testing.npm.UseMockNpmRegistry
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInJs
@@ -33,8 +35,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @MustRunOnChangesInJs
     @DisplayName("TS type declarations are generated")
     @GradleTest
-    fun generateDts(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun generateDts(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin2JsIrDtsGeneration", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             gradleProperties.appendText("\nkotlin.js.generateRichTypeScriptDeclarations=false\n")
             build("build") {
                 assertOutputDoesNotContain("GenerateTypeScriptDefinitions")
@@ -56,8 +60,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @MustRunOnChangesInJs
     @DisplayName("TS type declarations are generated using the rich TypeScript schema")
     @GradleTest
-    fun generateDtsWithRichTypeScriptSchema(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun generateDtsWithRichTypeScriptSchema(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin2JsIrDtsGeneration", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             gradleProperties.appendText("\nkotlin.js.generateRichTypeScriptDeclarations=true\n")
             buildScriptInjection {
                 kotlinMultiplatform.js {
@@ -137,8 +143,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @MustRunOnChangesInJs
     @DisplayName("Rich TS export resolves language features from -XXLanguage")
     @GradleTest
-    fun richDtsResolvesLanguageFeaturesFromXXLanguage(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun richDtsResolvesLanguageFeaturesFromXXLanguage(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin2JsIrDtsGeneration", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             gradleProperties.appendText("\nkotlin.js.generateRichTypeScriptDeclarations=true\n")
             kotlinSourcesDir("jsMain").resolve("Test.kt").writeText(
                 """
@@ -184,8 +192,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @MustRunOnChangesInJs
     @DisplayName("Rich TS export emit diagnostics")
     @GradleTest
-    fun richDtsEmitDiagnostics(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun richDtsEmitDiagnostics(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin2JsIrDtsGeneration", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             gradleProperties.appendText("\nkotlin.js.generateRichTypeScriptDeclarations=true\n")
             buildScriptInjection {
                 kotlinMultiplatform.js {
@@ -224,8 +234,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @MustRunOnChangesInJs
     @DisplayName("TS type declarations are generated with the right extension for ES modules")
     @GradleTest
-    fun generateDtsWithEsModules(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun generateDtsWithEsModules(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin2JsIrDtsGeneration", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             buildScriptInjection {
                 kotlinMultiplatform.js {
                     useEsModules()
@@ -249,8 +261,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @MustRunOnChangesInJs
     @DisplayName("es2020 target produces ES modules and compiles Long as bigint by default")
     @GradleTest
-    fun testEs2020TargetProducesEsModulesWithBigIntLongs(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testEs2020TargetProducesEsModulesWithBigIntLongs(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("simple-js-executable", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             projectPath.resolve("src/jsMain/kotlin/Main.kt").writeText(
                 """
                 |package com.example
@@ -418,8 +432,10 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
     @TestMetadata("kotlin-js-multiplatform-app-project")
     @DisplayName("delegated transpilation works without test sources")
     @GradleTest
-    fun testDelegatedTranspilationWithoutTestSources(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testDelegatedTranspilationWithoutTestSources(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin-js-multiplatform-app-project", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             gradleProperties.appendText(
                 """
                 |
@@ -438,6 +454,7 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once publishKgpToolingStubs handles karma, whose NpmVersions version is a GitHub reference.
     @TestMetadata("kotlin-js-multiplatform-library-project")
     @DisplayName("legacy TS declarations are synced once with delegated transpilation and es2020 target")
     @GradleTest
@@ -445,6 +462,7 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
         testLibraryDtsSyncedOnceWithDelegatedTranspilationAndEs2020Target(gradleVersion, richTypeScriptDeclarations = false)
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once publishKgpToolingStubs handles karma, whose NpmVersions version is a GitHub reference.
     @TestMetadata("kotlin-js-multiplatform-library-project")
     @DisplayName("rich TS declarations are synced once with delegated transpilation and es2020 target")
     @GradleTest
@@ -861,13 +879,21 @@ class Kotlin2JsIrOutputIT : KGPBaseTest() {
 
     @DisplayName("Rich TS type declarations are generated without running the JS link task")
     @GradleTest
-    fun generateRichDtsWithoutLinkTask(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun generateRichDtsWithoutLinkTask(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin2JsIrDtsGeneration", gradleVersion) {
+            useMockNpmRegistryWithKgpTooling(registry)
             gradleProperties.appendText("\nkotlin.js.generateRichTypeScriptDeclarations=true\n")
             build(":jsProductionExecutableGenerateTypeScriptDefinitions") {
                 assertTasksExecuted(":compileKotlinJs", ":jsProductionExecutableGenerateTypeScriptDefinitions")
                 assertTasksAreNotInTaskGraph(":compileProductionExecutableKotlinJs")
             }
         }
+    }
+
+    /** Makes the project install from [registry], for a project that has no npm dependencies of its own, only the tooling of KGP. */
+    private fun TestProject.useMockNpmRegistryWithKgpTooling(registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
+        useMockNpmRegistry(registry)
     }
 }

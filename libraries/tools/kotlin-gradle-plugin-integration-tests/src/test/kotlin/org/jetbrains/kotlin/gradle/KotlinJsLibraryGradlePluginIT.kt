@@ -10,6 +10,8 @@ import com.google.gson.JsonObject
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.targets.js.dsl.Distribution.Companion.DIST
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.testing.npm.MockNpmRegistry
+import org.jetbrains.kotlin.gradle.testing.npm.UseMockNpmRegistry
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInJs
 import org.junit.jupiter.api.DisplayName
@@ -27,8 +29,14 @@ class KotlinJsLibraryGradlePluginIT : KGPBaseTest() {
     @TestMetadata("simple-js-library")
     @DisplayName("simple binary library")
     @GradleTest
-    fun testSimpleJsBinaryLibrary(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testSimpleJsBinaryLibrary(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
+        registry.publish("decamelize", "6.0.0")
+        // The npm dependency of kotlinx-datetime.
+        registry.publish("@js-joda/core", "3.2.0")
         project("simple-js-library", gradleVersion) {
+            useMockNpmRegistry(registry)
             build("build") {
                 assertFileInProjectExists("build/$DIST/js/productionLibrary/js-library.js")
                 assertFileInProjectExists("build/$DIST/js/productionLibrary/package.json")
@@ -48,8 +56,11 @@ class KotlinJsLibraryGradlePluginIT : KGPBaseTest() {
     @TestMetadata("js-library-with-executable")
     @DisplayName("binary library and executable")
     @GradleTest
-    fun testJsBinaryLibraryAndExecutable(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testJsBinaryLibraryAndExecutable(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
         project("js-library-with-executable", gradleVersion) {
+            useMockNpmRegistry(registry)
             build("build") {
                 assertFileInProjectExists("build/$DIST/js/productionLibrary/js-library.js")
                 assertFileInProjectExists("build/$DIST/js/productionLibrary/package.json")

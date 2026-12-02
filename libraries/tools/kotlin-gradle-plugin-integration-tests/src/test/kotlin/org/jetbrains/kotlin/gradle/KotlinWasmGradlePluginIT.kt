@@ -709,6 +709,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
 
     protected open val compilationModeWarningIds: Set<String> = emptySet()
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @TestMetadata("new-mpp-wasm-test")
     @DisplayName("Check js target")
     @GradleTest
@@ -925,6 +926,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @TestMetadata("wasm-wasi-js-with-wasi-only-dependency")
     @DisplayName("Check mix project with wasi only dependency works correctly")
     @GradleTest
@@ -984,6 +986,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @TestMetadata("mpp-wasm-js-browser-nodejs")
     @DisplayName("Wasm sync task copies main compilation resources to test NPM package")
     @GradleTest
@@ -1192,6 +1195,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target test without kotlin-test")
     @GradleTest
@@ -1228,6 +1232,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @TestMetadata("new-mpp-wasm-js")
     @DisplayName("Check js target webpack config changes reflected in webpack task properties")
     @GradleTest
@@ -1679,6 +1684,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
         )
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @DisplayName("Node test with space in a test name")
     @GradleTest
     @WasmJsGradlePluginTests
