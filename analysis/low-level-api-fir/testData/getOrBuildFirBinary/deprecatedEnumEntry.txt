@@ -5,4 +5,4 @@ KT element text:
 FIR element: FirEnumEntryImpl
 
 FIR element rendered:
-@R|kotlin/Deprecated|(message = String(e), level = kotlin/DeprecationLevel.ERROR) public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] enum entry DeprecatedEntry: R|E|
+@R|kotlin/Deprecated|(message = String(e), level = kotlin/DeprecationLevel.ERROR) public final static [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E, IsDeserializedEnumEntryWithDeprecationsKey=true] enum entry DeprecatedEntry: R|E|

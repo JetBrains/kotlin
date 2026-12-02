@@ -1,4 +1,5 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE: +ReportDeprecationsOnDeserializedEnumEntries
 
 // MODULE: m1
 // FILE: f1.kt
@@ -21,10 +22,10 @@ package p2
 import p1.*
 
 fun whenUse(e: SimpleE) {
-    when (e) {
-        SimpleE.Hidden -> Unit
-        SimpleE.Error -> Unit
-        SimpleE.Warning -> Unit
+    <!NO_ELSE_IN_WHEN!>when<!> (e) {
+        SimpleE.<!UNRESOLVED_REFERENCE!>Hidden<!> -> Unit
+        SimpleE.<!DEPRECATION_ERROR!>Error<!> -> Unit
+        SimpleE.<!DEPRECATION!>Warning<!> -> Unit
         SimpleE.Simple -> Unit
     }
 }

@@ -31,5 +31,5 @@ KaEnumEntrySymbol:
   getContainingFileSymbol: null
   getContainingJvmClassName: lib.E
   getContainingModule: KaLibraryModule "Library lib"
-  deprecation: null
+  deprecation: KaDeprecation(level=ERROR, isPropagatedToOverrides=true)
   importableFqName: lib.E.DeprecatedEntry
