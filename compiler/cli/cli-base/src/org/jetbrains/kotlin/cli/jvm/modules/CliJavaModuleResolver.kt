@@ -90,7 +90,7 @@ class CliJavaModuleResolver(
     private fun findJavaModule(rootId: JvmClasspathRootId): JavaModule? =
         systemModulesByPatchRoot[rootId]
             ?: userModules.firstOrNull { module -> rootId in module }
-            ?: systemModules.firstOrNull { module -> rootId in module }
+            ?: findSystemModule(rootId)
 
     private operator fun JavaModule.contains(rootId: JvmClasspathRootId): Boolean =
         moduleRoots.any { root -> root.isBinary && root.id == rootId }
@@ -98,9 +98,9 @@ class CliJavaModuleResolver(
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedClassFile: BinaryClassFileHandle, referencedPackage: FqName?,
     ): JavaModuleResolver.AccessError? = checkAccessibility(
+        fileFromOurModule,
         fileFromOurModule?.let(this::findJavaModule),
         findJavaModule(referencedClassFile.rootId),
         referencedPackage,
-        hasFileFromOurModule = fileFromOurModule != null,
     )
 }

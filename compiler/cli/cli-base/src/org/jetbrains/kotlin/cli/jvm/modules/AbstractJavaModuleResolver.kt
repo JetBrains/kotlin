@@ -11,13 +11,20 @@ import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.idea.KotlinFileType
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
 
-abstract class AbstractJavaModuleResolver protected constructor(
+/**
+ * Handles system modules and common accessibility checks for Java module resolvers.
+ *
+ * [findSourceModule] and [findBinaryModule] resolve non-system files. JRT and `.sig` files are handled before these hooks
+ * are called.
+ */
+abstract class AbstractJavaModuleResolver(
     private val moduleGraph: JavaModuleGraph,
-    protected val systemModules: List<JavaModule.Explicit>,
+    private val systemModules: List<JavaModule.Explicit>,
     private val access: JavaModuleAccess = JavaModuleAccess.EMPTY,
 ) : JavaModuleResolver {
     protected abstract fun findSourceModule(file: VirtualFile): JavaModule?
@@ -39,6 +46,9 @@ abstract class AbstractJavaModuleResolver protected constructor(
         return systemModules.firstOrNull { module -> file in module }
     }
 
+    protected fun findSystemModule(rootId: JvmClasspathRootId): JavaModule.Explicit? =
+        systemModules.firstOrNull { module -> module.moduleRoots.any { root -> root.isBinary && root.id == rootId } }
+
     protected fun isSystemModuleFile(file: VirtualFile): Boolean =
         file.fileSystem.protocol == StandardFileSystems.JRT_PROTOCOL || file.extension == "sig"
 
@@ -48,17 +58,17 @@ abstract class AbstractJavaModuleResolver protected constructor(
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?,
     ): JavaModuleResolver.AccessError? = checkAccessibility(
+        fileFromOurModule,
         fileFromOurModule?.let(this::findJavaModule),
         findJavaModule(referencedFile),
         referencedPackage,
-        hasFileFromOurModule = fileFromOurModule != null,
     )
 
     protected fun checkAccessibility(
+        fileFromOurModule: VirtualFile?,
         ourModule: JavaModule?,
         theirModule: JavaModule?,
         referencedPackage: FqName?,
-        hasFileFromOurModule: Boolean = ourModule != null,
     ): JavaModuleResolver.AccessError? {
         if (ourModule?.name == theirModule?.name) return null
 
@@ -84,7 +94,7 @@ abstract class AbstractJavaModuleResolver protected constructor(
 
         val fqName = referencedPackage ?: return null
         // Without a file from our module, it's unknown whether our module is named, so ALL-UNNAMED is not applied.
-        val ourModuleName = ourModule?.name ?: ALL_UNNAMED.takeIf { hasFileFromOurModule }
+        val ourModuleName = ourModule?.name ?: ALL_UNNAMED.takeIf { fileFromOurModule != null }
         if (!theirModule.exports(fqName) && (ourModule == null || !theirModule.exportsTo(fqName, ourModule.name)) &&
             (ourModuleName == null || ourModuleName !in access.additionalExports["${theirModule.name}/${fqName.asString()}"].orEmpty())
         ) {

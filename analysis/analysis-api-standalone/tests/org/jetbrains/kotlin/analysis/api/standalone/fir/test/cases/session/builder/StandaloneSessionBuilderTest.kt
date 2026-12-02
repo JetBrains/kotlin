@@ -3,6 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 
 package org.jetbrains.kotlin.analysis.api.standalone.fir.test.cases.session.builder
 
@@ -12,6 +13,7 @@ import com.intellij.psi.impl.source.PsiClassReferenceType
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.testFramework.LightVirtualFile
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
 import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
@@ -24,6 +26,8 @@ import org.jetbrains.kotlin.analysis.api.resolution.*
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.standalone.StandaloneAnalysisAPISession
 import org.jetbrains.kotlin.analysis.api.standalone.buildStandaloneAnalysisAPISession
+import org.jetbrains.kotlin.analysis.api.standalone.fir.java.StandaloneJavaModuleResolver
+import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KotlinStaticProjectStructureProvider
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
 import org.jetbrains.kotlin.analysis.api.standalone.fir.test.AbstractStandaloneTest
 import org.jetbrains.kotlin.analysis.api.symbols.*
@@ -35,8 +39,14 @@ import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtLibraryMod
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSdkModule
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSourceModule
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.cli.create
+import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
+import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
+import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.light.classes.symbol.withMultiplatformLightClassSupport
+import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -60,7 +70,7 @@ import kotlin.io.path.nameWithoutExtension
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(KaExperimentalApi::class)
+@OptIn(KaExperimentalApi::class, KaImplementationDetail::class)
 class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
     override val suiteName: Path
         get() = Paths.get("sessionBuilder")
@@ -583,6 +593,124 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             KotlinJavaModuleAccessibilityError.ModuleDoesNotReadModule("dependency"),
             checker.checkAccessibility(contextualVirtualFile, dependencyFile.virtualFile, FqName("dependency")),
         )
+    }
+
+    @Test
+    fun testJavaModuleResolverForFileOutsideSourceModules() {
+        val setup = buildJavaModuleResolutionTestSession()
+        val sharedFile = setup.session.modulesWithFiles.getValue(setup.sourceA).single { it.name == "shared.kt" }
+        val outsidePath = testDataPath("notUnderContentRoot").resolve("outside").resolve("outside.kt").toAbsolutePath()
+        val outsideFile = setup.session.coreApplicationEnvironment.localFileSystem.findFileByPath(outsidePath.toString())
+            ?: error("Cannot find a virtual file for $outsidePath")
+        val checker = KotlinJavaModuleAccessibilityChecker.getInstance(setup.session.project)
+
+        Assertions.assertNull(checker.checkAccessibility(sharedFile.virtualFile, outsideFile, FqName.ROOT))
+    }
+
+    @Test
+    fun testJavaModuleResolverFailsOpenForDuplicateModuleNames() {
+        val root = testDataPath("javaModuleResolverDuplicateName")
+        lateinit var dependency: KaSourceModule
+        lateinit var sourceB: KaSourceModule
+        lateinit var unnamed: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                dependency = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("javaModuleResolver").resolve("dependency"))
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "dependency"
+                    }
+                )
+                addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(root.resolve("sourceA"))
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "sourceA"
+                    }
+                )
+                sourceB = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(root.resolve("sourceB"))
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "sourceB"
+                    }
+                )
+                unnamed = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("javaModuleResolver").resolve("shared.kt"))
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "unnamed"
+                    }
+                )
+            }
+        }
+        val sourceBFile = session.modulesWithFiles.getValue(sourceB).single()
+        val dependencyFile = session.modulesWithFiles.getValue(dependency).single { it.name == "Dependency.java" }
+        val unnamedFile = session.modulesWithFiles.getValue(unnamed).single()
+        val checker = KotlinJavaModuleAccessibilityChecker.getInstance(session.project)
+
+        Assertions.assertNull(checker.checkAccessibility(dependencyFile.virtualFile, sourceBFile.virtualFile, FqName.ROOT))
+        Assertions.assertEquals(
+            KotlinJavaModuleAccessibilityError.ModuleDoesNotReadUnnamedModule,
+            checker.checkAccessibility(dependencyFile.virtualFile, unnamedFile.virtualFile, FqName.ROOT),
+        )
+        Assertions.assertEquals(
+            KotlinJavaModuleAccessibilityError.ModuleDoesNotExportPackage("duplicate"),
+            checker.checkAccessibility(unnamedFile.virtualFile, sourceBFile.virtualFile, FqName("not.exported")),
+        )
+    }
+
+    @Test
+    fun testJavaModuleResolverFailsOpenForSystemModuleNameClash() {
+        val root = testDataPath("javaModuleResolver")
+        lateinit var dependency: KaSourceModule
+        lateinit var sourceB: KaSourceModule
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                dependency = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(root.resolve("dependency"))
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "dependency"
+                    }
+                )
+                sourceB = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(root.resolve("sourceB"))
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "sourceB"
+                    }
+                )
+                addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("javaModuleResolverSystemNameClash"))
+                        platform = JvmPlatforms.defaultJvmPlatform
+                        moduleName = "systemNameClash"
+                    }
+                )
+            }
+        }
+        val javaModuleFinder = CliJavaModuleFinder(
+            Paths.get(System.getProperty("java.home")).toFile(),
+            CompilerConfiguration.create(),
+            javaFileManager = null,
+            jdkRelease = null,
+        )
+        val checker = StandaloneJavaModuleResolver(
+            JavaModuleGraph(javaModuleFinder),
+            javaModuleFinder,
+            session.project.getService(KotlinProjectStructureProvider::class.java) as KotlinStaticProjectStructureProvider,
+            session.project,
+            VirtualFileFinderFactory.getInstance(session.project) as CliVirtualFileFinderFactory,
+        )
+        val dependencyFile = session.modulesWithFiles.getValue(dependency).single { it.name == "Dependency.java" }
+        val sourceBFile = session.modulesWithFiles.getValue(sourceB).single()
+
+        Assertions.assertNotNull(javaModuleFinder.findModule("java.logging"))
+        Assertions.assertNull(checker.checkAccessibility(dependencyFile.virtualFile, sourceBFile.virtualFile, FqName.ROOT))
     }
 
     private fun buildJavaModuleResolutionTestSession(): JavaModuleResolutionTestSetup {
