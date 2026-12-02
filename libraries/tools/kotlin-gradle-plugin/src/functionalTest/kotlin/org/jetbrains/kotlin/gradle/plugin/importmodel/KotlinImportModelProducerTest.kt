@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.plugin.importmodel
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.UnknownDomainObjectException
+import org.gradle.api.plugins.JavaPluginExtension
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
@@ -37,6 +38,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 class KotlinImportModelProducerTest {
     @Test
@@ -290,6 +292,28 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
+    fun `serves a Kotlin root with a nested Java root as not pure`() {
+        val project = buildProjectWithJvm {
+            kotlinExtension.sourceSets.getByName("main").kotlin.srcDir("src/shared")
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.getByName("main").java.srcDir("src/shared/java")
+        }
+        project.evaluate()
+
+        assertRootNotPure(project, "src/shared")
+    }
+
+    @Test
+    fun `serves a Kotlin root nested in a Java root as not pure`() {
+        val project = buildProjectWithJvm {
+            extensions.getByType(JavaPluginExtension::class.java).sourceSets.getByName("main").java.srcDir("src/shared")
+            kotlinExtension.sourceSets.getByName("main").kotlin.srcDir("src/shared/kotlin")
+        }
+        project.evaluate()
+
+        assertRootNotPure(project, "src/shared/kotlin")
+    }
+
+    @Test
     fun `serves a unit without the compiler version when its lookup fails`() {
         // The version lookup resolves the build-tools classpath graph; a failure there must
         // leave the unit served, its version absent
@@ -492,6 +516,15 @@ private fun buildProjectWithCompilerRefIndexPinned(enabled: Boolean) = buildProj
 private val pinnedCompilerVersion = KotlinToolingVersion(7, 8, 910, "Beta")
 
 private fun List<ImportModelUnit>.singleNamed(name: String): ImportModelUnit = single { it.compilation.name == name }
+
+private fun assertRootNotPure(project: Project, path: String) {
+    val model = KotlinImportModelProducer(project).serveMainCompilationUnit(project)
+    val root = model.sourceRootsList.single { it.path == path }
+    assertEquals(SourceRoot.Kind.SOURCE_ROOT_KIND_SOURCE, root.kind)
+    // hasIsPureKotlin, not the getter: an absent field also reads false
+    assertTrue(root.hasIsPureKotlin())
+    assertFalse(root.isPureKotlin)
+}
 
 // hasClassifier, not the getter: an unset field returns "" and would fail against a null classifier
 private fun assertVersionEquals(expected: KotlinToolingVersion, actual: Version) {
