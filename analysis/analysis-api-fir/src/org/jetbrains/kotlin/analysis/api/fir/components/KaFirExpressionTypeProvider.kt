@@ -260,7 +260,7 @@ internal class KaFirExpressionTypeProvider(
     }
 
     override fun returnType(declaration: KtDeclarationWithReturnType): KaType = entryPointImplementation(declaration) {
-        // FIR has no element for this parameter, only for its type
+        // FIR has no element for this parameter, only for its type (KT-92284)
         if (declaration.isContextParameterOfType) {
             val typeReference = declaration.typeReference ?: errorWithAttachment("Context parameter without a type reference") {
                 withPsiEntry("parameter", declaration)
