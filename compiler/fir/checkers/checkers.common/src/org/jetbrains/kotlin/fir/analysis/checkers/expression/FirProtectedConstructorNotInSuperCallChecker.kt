@@ -44,8 +44,8 @@ object FirProtectedConstructorNotInSuperCallChecker : FirFunctionCallChecker(Mpp
         }
     }
 
-    context(context: CheckerContext)
     @OptIn(PrivateForInline::class, DirectDeclarationsAccess::class, SymbolInternals::class)
+    context(context: CheckerContext)
     private fun shouldAllowSuchCallNonetheless(symbol: FirConstructorSymbol): Boolean {
         val containingFile = context.containingFileSymbol ?: return false
         if (containingFile.fir.declarations.singleOrNull() is FirCodeFragment) return true

@@ -86,10 +86,10 @@ sealed class FirOverrideChecker(mppKind: MppCheckerKind) : FirClassChecker(mppKi
         firTypeScope.processAllFunctions(::checkMember)
     }
 
-    context(context: CheckerContext, reporter: DiagnosticReporter)
     /**
      * Returns `false` if [Visibilities.Unknown].
      */
+    context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun FirCallableSymbol<*>.ensureKnownVisibility(
         source: KtSourceElement? = this.source,
     ): Boolean = when {

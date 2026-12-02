@@ -372,7 +372,8 @@ fun isSubtypeForTypeMismatch(context: ConeInferenceContext, subtype: ConeKotlinT
  *
  * @param parentClassSymbol the contextual class for this query.
  */
-context(sessionHolder: SessionAndScopeSessionHolder) @OptIn(ScopeFunctionRequiresPrewarm::class)
+@OptIn(ScopeFunctionRequiresPrewarm::class)
+context(sessionHolder: SessionAndScopeSessionHolder)
 fun FirCallableSymbol<*>.getImplementationStatus(
     parentClassSymbol: FirClassSymbol<*>
 ): ImplementationStatus {
@@ -574,10 +575,10 @@ fun checkTypeMismatch(
     }
 }
 
-context(context: CheckerContext, reporter: DiagnosticReporter)
 /**
  * Instead of reporting type mismatch on the whole lambda, tries to report more granular type mismatch on the return expressions.
  */
+context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun reportReturnTypeMismatchInLambda(
     lValueType: ConeKotlinType,
     rValue: FirExpression,
@@ -853,8 +854,8 @@ context(context: CheckerContext)
 internal val KtSourceElement.defaultValueForParameter: KtSourceElement?
     get() = withSyntax { findDefaultValueSource() }
 
-context(context: CheckerContext)
 @OptIn(ScopeFunctionRequiresPrewarm::class)
+context(context: CheckerContext)
 fun FirCallableSymbol<*>.directOverriddenSymbolsSafe(): List<FirCallableSymbol<*>> {
     if (!this.isOverride) return emptyList()
     val scope = containingClassUnsubstitutedScope() ?: return emptyList()
@@ -882,8 +883,8 @@ fun FirPropertySymbol.directOverriddenPropertiesSafe(context: CheckerContext): L
     }
 }
 
-context(context: CheckerContext)
 @OptIn(ScopeFunctionRequiresPrewarm::class)
+context(context: CheckerContext)
 inline fun FirNamedFunctionSymbol.processOverriddenFunctionsSafe(
     crossinline action: (FirNamedFunctionSymbol) -> Unit,
 ) {
@@ -893,8 +894,8 @@ inline fun FirNamedFunctionSymbol.processOverriddenFunctionsSafe(
     }
 }
 
-context(context: CheckerContext)
 @OptIn(ScopeFunctionRequiresPrewarm::class)
+context(context: CheckerContext)
 fun FirNamedFunctionSymbol.processOverriddenFunctionsWithActionSafe(
     action: (FirNamedFunctionSymbol) -> ProcessorAction,
 ) {
@@ -903,8 +904,8 @@ fun FirNamedFunctionSymbol.processOverriddenFunctionsWithActionSafe(
     firTypeScope.processOverriddenFunctions(this, action)
 }
 
-context(context: CheckerContext)
 @OptIn(ScopeFunctionRequiresPrewarm::class)
+context(context: CheckerContext)
 fun FirPropertySymbol.processOverriddenPropertiesWithActionSafe(
     action: (FirPropertySymbol) -> ProcessorAction,
 ) {
