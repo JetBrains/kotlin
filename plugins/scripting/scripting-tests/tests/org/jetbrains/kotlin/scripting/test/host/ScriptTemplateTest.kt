@@ -253,9 +253,8 @@ class ScriptTemplateTest {
         }
     }
 
-    // Fails on K2, see KT-62413
     @Test
-    fun testScriptWithParamConversion() = expectTestToFailOnK2 {
+    fun testScriptWithParamConversion() {
         val messageCollector = MessageCollectorImpl()
         val aClass = compileScript("fib.kts", ScriptWithIntParam::class, messageCollector = messageCollector)
         assertNotNull(aClass, "Compilation failed:\n$messageCollector")

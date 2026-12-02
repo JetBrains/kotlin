@@ -13,7 +13,7 @@ dependencies {
     compileOnly(libs.intellij.fastutil)
     compileOnly(libs.guava)
 
-    runtimeOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
+    runtimeOnly(project(":kotlin-reflect")) { isTransitive = false }
 
     embedded(project(":daemon-common")) { isTransitive = false }
 }

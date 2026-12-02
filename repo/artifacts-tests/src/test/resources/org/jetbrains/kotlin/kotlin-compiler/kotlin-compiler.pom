@@ -35,7 +35,7 @@
     <dependency>
       <groupId>org.jetbrains.kotlin</groupId>
       <artifactId>kotlin-reflect</artifactId>
-      <version>1.6.10</version>
+      <version>ArtifactsTest.version</version>
       <scope>compile</scope>
       <exclusions>
         <exclusion>
