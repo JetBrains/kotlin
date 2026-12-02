@@ -64,6 +64,7 @@ import org.jetbrains.kotlin.util.getLinesPerSecond
 import org.jetbrains.kotlin.util.getValueOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.ObjectOutputStream
 import java.rmi.NoSuchObjectException
 import java.rmi.registry.Registry
@@ -1415,16 +1416,22 @@ class CompileServiceImpl(
 private class MessageReportingLogger(override val isDebugEnabled: Boolean, private val messageReporter: (Message) -> Unit) : KotlinLogger {
 
     private fun reportMessage(level: String, message: String, throwable: Throwable? = null) {
-        val throwableBytes = if (throwable != null) {
-            ByteArrayOutputStream().use { bos ->
-                ObjectOutputStream(bos).use { oos ->
-                    oos.writeObject(throwable)
-                }
-                bos
-            }.toByteArray()
-        } else null
+        val throwableBytes = throwable?.let { throwable ->
+            try {
+                throwable.toByteArray()
+            } catch (_: IOException) {
+                RuntimeException("Failed to serialize throwable with the following information:\n${throwable.stackTraceToString()}").toByteArray()
+            }
+        }
         messageReporter(Message.Logger.LogLine(level, message, throwableBytes))
     }
+
+    private fun Throwable.toByteArray(): ByteArray = ByteArrayOutputStream().use { bos ->
+        ObjectOutputStream(bos).use { oos ->
+            oos.writeObject(this)
+        }
+        bos
+    }.toByteArray()
 
     override fun error(msg: String, throwable: Throwable?) {
         reportMessage("ERROR", msg, throwable)
