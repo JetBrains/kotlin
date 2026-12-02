@@ -3,7 +3,7 @@ constructor() [sample/KotlinBase/KotlinBase/#/PointingToDeclaration/].documentat
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Inherited KDoc for the base. "
     }
   ]
@@ -13,7 +13,7 @@ fun foo(): Unit [sample/KotlinBase/foo/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Inherited KDoc for foo. "
     }
   ]
@@ -23,7 +23,7 @@ class KotlinBase [sample/KotlinBase///PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Inherited KDoc for the base. "
     }
   ]
@@ -33,7 +33,7 @@ fun foo(): Unit [sample/JavaImpl/foo/#/PointingToDeclaration/].documentation:
 {
   "content": [
     {
-      "kind": "org.jetbrains.kotlin.documentation.KdRawMarkdown",
+      "kind": "rawMarkdown",
       "content": "Inherited KDoc for foo. "
     }
   ]
