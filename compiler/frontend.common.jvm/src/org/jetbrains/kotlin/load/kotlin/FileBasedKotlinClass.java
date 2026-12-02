@@ -113,8 +113,8 @@ public abstract class FileBasedKotlinClass implements KotlinJvmBinaryClass, JvmC
             }
         }, SKIP_CODE | SKIP_DEBUG | SKIP_FRAMES);
 
+        if (!classNameRef.isInitialized()) return null;
         String className = classNameRef.get();
-        if (className == null) return null;
 
         KotlinClassHeader header = readHeaderVisitor.createHeader(metadataVersionFromLanguageVersion);
         if (header == null) return null;

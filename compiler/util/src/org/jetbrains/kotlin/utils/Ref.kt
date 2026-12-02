@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.utils
 
-class Ref<T>(private var value: T?) {
+class Ref<T : Any>(private var value: T?) {
     companion object {
         @JvmStatic
         fun <T : Any> create(): Ref<T> = Ref()
@@ -19,5 +19,9 @@ class Ref<T>(private var value: T?) {
 
     fun set(value: T) {
         this.value = value
+    }
+
+    fun isInitialized(): Boolean {
+        return value != null
     }
 }
