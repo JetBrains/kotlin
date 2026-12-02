@@ -27,6 +27,8 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.toKotlinNpmDependency
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.withType
 
@@ -42,6 +44,9 @@ internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { targe
     project.applySharedNpmProjectWithoutEcosystemPlugin()
     val npmDependenciesReport = project.maybeCreateNpmDependenciesReport(platform)
     project.maybeCreateSharedNpmProjectResolver(platform)
+    if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview) {
+        project.useSharedNpmLockFile(target, platform)
+    }
 
     target.compilations.all { compilation ->
         val npmRuntimeDependenciesResolver = project.createNpmRuntimeDependenciesResolver(compilation)
@@ -80,9 +85,12 @@ internal val KotlinJsIrTarget.webPlatformType: KotlinWebPlatformType?
  * Every compilation is a workspace named after its [KotlinJsIrCompilation.outputModuleName], see [KotlinSetupSharedNpmProjectTask].
  * npm hoists the dependencies of the workspaces into the `node_modules` of the installation directory,
  * which Node.js finds from the workspace by looking in the parent directories.
+ *
+ * WASI compilations don't use npm: the provider fails when queried.
  */
 internal fun KotlinJsIrCompilation.sharedNpmWorkspaceDirectory(): Provider<Directory> {
-    val platform = checkNotNull(target.webPlatformType) { "$this does not use npm" }
+    val platform = target.webPlatformType
+        ?: return project.provider { error("$this does not use npm, so it has no npm workspace") }
     return project.sharedNpmInstallDirectory(platform).zip(outputModuleName) { installDirectory, moduleName ->
         installDirectory.dir("$SHARED_NPM_PACKAGES_DIRECTORY/$moduleName")
     }
@@ -90,6 +98,20 @@ internal fun KotlinJsIrCompilation.sharedNpmWorkspaceDirectory(): Provider<Direc
 
 private val KotlinJsIrCompilation.npmDependenciesReportTaskName: String
     get() = disambiguateName("npmDependenciesReport")
+
+/**
+ * Registers the lock file of the shared npm project as an input of the tasks of [target] that use npm dependencies,
+ * instead of `node_modules`, see [RequiresNpmDependenciesTask.npmDependenciesLockFiles].
+ * It also makes them depend on the installation of the shared npm project.
+ */
+private fun Project.useSharedNpmLockFile(target: KotlinJsIrTarget, platform: KotlinWebPlatformType) {
+    val lockFile = sharedNpmLockFile(platform)
+    tasks.withType<RequiresNpmDependenciesTask>().configureEach { task ->
+        if (task.compilation.target == target) {
+            task.npmDependenciesLockFiles.from(lockFile)
+        }
+    }
+}
 
 private fun CompilationNpmDependencies.configure(
     project: Project,
