@@ -9,7 +9,9 @@ import org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
+import org.jetbrains.kotlin.sir.SirClass
 import org.jetbrains.kotlin.sir.SirDeclaration
 import org.jetbrains.kotlin.sir.SirFunction
 import org.jetbrains.kotlin.sir.providers.SirSession
@@ -152,6 +154,25 @@ public sealed class SirOperatorTranslationStrategy(public val kaSymbol: KaNamedF
             when (kaSymbol.name.asString()) {
                 "get" -> {
                     val getterFunction = SirRenamedFunction(kaSymbol, sirSession = sirSession)
+
+                    val inheritsSubscriptTrampoline: Boolean = run {
+                        val superClasses = generateSequence((getterFunction.parent as? SirClass)?.superClassDeclaration) { it.superClassDeclaration }
+                                .toSet()
+                                .takeIf { it.isNotEmpty() }
+                                ?: return@run false
+
+                        sirSession.withSessions {
+                            kaSymbol.allOverriddenSymbols.any { overridden ->
+                                val trampoline = (overridden.toSir() as? SirTranslationResult.OperatorSubscript)?.declaration
+                                trampoline?.parent in superClasses
+                            }
+                        }
+                    }
+
+                    if (inheritsSubscriptTrampoline) {
+                        return SirTranslationResult.OperatorFunction(getterFunction, emptyList())
+                    }
+
                     val setterFunction: SirFunction? = sirSession.withSessions {
                         (kaSymbol.containingSymbol as? KaClassSymbol)?.declaredMemberScope?.callables
                             ?.filterIsInstance<KaNamedFunctionSymbol>()
