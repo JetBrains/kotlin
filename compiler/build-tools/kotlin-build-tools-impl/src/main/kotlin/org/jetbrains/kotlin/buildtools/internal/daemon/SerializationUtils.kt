@@ -30,8 +30,9 @@ import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocationWithRange
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.daemon.common.serialization.AbsolutePathAsStringSerializer
-import java.io.File
 import java.nio.file.Path
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import org.jetbrains.kotlin.buildtools.api.wasm.IncrementalModule as WasmIncrementalModule
 
 
@@ -441,3 +442,12 @@ internal object CompilationResultSerializer : KSerializer<CompilationResult> {
     override fun deserialize(decoder: Decoder): CompilationResult = CompilationResult.valueOf(decoder.decodeString())
 }
 // endregion
+
+@OptIn(ExperimentalAtomicApi::class)
+internal object AtomicBooleanSerializer : KSerializer<AtomicBoolean> {
+    override val descriptor = PrimitiveSerialDescriptor("AtomicBoolean", PrimitiveKind.BOOLEAN)
+
+    override fun serialize(encoder: Encoder, value: AtomicBoolean) = encoder.encodeBoolean(value.load())
+
+    override fun deserialize(decoder: Decoder): AtomicBoolean = AtomicBoolean(decoder.decodeBoolean())
+}

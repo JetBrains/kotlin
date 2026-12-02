@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinLogger
+import org.jetbrains.kotlin.buildtools.api.OperationCancelledException
 import org.jetbrains.kotlin.buildtools.api.ProjectId
 import org.jetbrains.kotlin.buildtools.internal.ExecutionContext
 import org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl
@@ -64,6 +65,8 @@ class CancellableOperationTest {
                         )
                     )
                 } catch (_: CompilationCanceledException) {
+                    operationWasCancelled.store(true)
+                } catch (_: OperationCancelledException) {
                     operationWasCancelled.store(true)
                 }
             }

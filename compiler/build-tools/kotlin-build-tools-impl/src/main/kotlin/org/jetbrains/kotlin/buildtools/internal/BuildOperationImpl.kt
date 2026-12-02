@@ -164,7 +164,7 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
 
             if (this is CancellableBuildOperationImpl<*>) {
                 onCancel {
-                    logger.info("Sending cancel request for operation ${operationCopy.compilationId}")
+                    (operationCopy as CancellableBuildOperationImpl<*>).cancel()
                     daemon.compileService.cancelCompilation(daemon.sessionId, operationCopy.compilationId)
                 }
             }
