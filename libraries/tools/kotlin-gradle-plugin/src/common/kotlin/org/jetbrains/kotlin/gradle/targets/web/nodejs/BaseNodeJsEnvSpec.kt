@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnv
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsSetupTask
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.Platform
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNodeBinDir
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNpmScriptFile
 import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.web.ObsoleteJsAndWasmToolingProvisioning
@@ -47,7 +47,7 @@ abstract class BaseNodeJsEnvSpec : EnvSpec<NodeJsEnv>() {
             val nodeDirName = nodeJsDistributionName(versionValue, name, architecture)
             val nodeDir = installationDirectory.getFile().resolve(nodeDirName)
             val isWindows = platformValue.isWindows()
-            val nodeLibBinDir = nodeDir.computeNodeLibBinDir(isWindows)
+            val nodeLibBinDir = computeNpmScriptFile(nodeDir.toPath(), "npm", isWindows).parent.toFile()
             val nodeBinDir = if (isWindows) nodeDir else nodeDir.resolve("bin")
 
             val downloadValue = download.get()
