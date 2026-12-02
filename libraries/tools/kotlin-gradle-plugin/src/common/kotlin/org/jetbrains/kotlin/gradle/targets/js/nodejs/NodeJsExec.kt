@@ -55,7 +55,7 @@ constructor(
     @get:Optional
     internal val nodeExecutable: Provider<String> = nodeJsToolchainService.legacyNodeJsExecutable(project.objects, compilation)
 
-    @get:Input
+    @get:Nested
     internal val nodeJsRequest: Provider<NodeJsRequest> = project.requestDefaultNodeJs()
 
     init {
