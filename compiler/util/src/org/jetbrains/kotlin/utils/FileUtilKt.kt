@@ -2,836 +2,797 @@
  * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
+package org.jetbrains.kotlin.utils
 
-package org.jetbrains.kotlin.utils;
-
-import org.jetbrains.annotations.NonNls;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.io.File;
-import java.io.FileFilter;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.Reader;
-import java.nio.channels.FileChannel;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AccessDeniedException;
-import java.nio.file.DirectoryNotEmptyException;
-import java.nio.file.DirectoryStream;
-import java.nio.file.FileVisitResult;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.nio.file.attribute.FileTime;
-import java.nio.file.attribute.PosixFilePermission;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Queue;
-import java.util.Random;
-import java.util.Set;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.function.Predicate;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import java.util.regex.Pattern;
-
-import static java.lang.System.getProperty;
-import static java.nio.file.attribute.PosixFilePermission.GROUP_EXECUTE;
-import static java.nio.file.attribute.PosixFilePermission.OTHERS_EXECUTE;
-import static java.nio.file.attribute.PosixFilePermission.OWNER_EXECUTE;
+import org.jetbrains.annotations.NonNls
+import java.io.*
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets
+import java.nio.file.*
+import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.PosixFilePermission
+import java.util.*
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.function.Predicate
+import java.util.logging.Level
+import java.util.logging.Logger
+import java.util.regex.Pattern
+import kotlin.math.max
+import kotlin.math.min
 
 /**
- * A copy of the subset of {@code com.intellij.openapi.util.io.FileUtil}/{@code FileUtilRt} used by the compiler.
+ * A copy of the subset of `com.intellij.openapi.util.io.FileUtil`/`FileUtilRt` used by the compiler.
  */
-public final class FileUtilKt {
-    private static final Logger LOG = Logger.getLogger(FileUtilKt.class.getName());
+object FileUtilKt {
+    private val LOG: Logger = Logger.getLogger(FileUtilKt::class.java.getName())
 
-    private static final String OS_NAME = getProperty("os.name").toLowerCase(Locale.ENGLISH);
-    private static final boolean IS_WINDOWS = OS_NAME.startsWith("windows");
-    private static final boolean IS_MAC = OS_NAME.startsWith("mac");
-    private static final boolean IS_UNIX = !IS_WINDOWS;
-    private static final boolean IS_FILE_SYSTEM_CASE_SENSITIVE =
-            IS_UNIX && !IS_MAC || "true".equalsIgnoreCase(getProperty("idea.case.sensitive.fs"));
+    private val OS_NAME = System.getProperty("os.name").lowercase()
+    private val IS_WINDOWS = OS_NAME.startsWith("windows")
+    private val IS_MAC = OS_NAME.startsWith("mac")
+    private val IS_UNIX = !IS_WINDOWS
+    private val IS_FILE_SYSTEM_CASE_SENSITIVE =
+        IS_UNIX && !IS_MAC || "true".equals(System.getProperty("idea.case.sensitive.fs"), ignoreCase = true)
 
-    private static final int KILOBYTE = 1024;
-    private static final int DEFAULT_INTELLISENSE_LIMIT = 2500 * KILOBYTE;
+    private const val KILOBYTE = 1024
+    private const val DEFAULT_INTELLISENSE_LIMIT = 2500 * KILOBYTE
 
-    public static final int MEGABYTE = KILOBYTE * KILOBYTE;
+    const val MEGABYTE: Int = KILOBYTE * KILOBYTE
 
     /**
      * File size that is 'big enough' to load.
      * Used to either skip the file content loading completely, if larger -- or at least to switch from simple
      * one-chunk loading to more memory-efficient incremental loading
      */
-    public static final int LARGE_FOR_CONTENT_LOADING = Math.max(20 * MEGABYTE, Math.max(getUserFileSizeLimit(), getUserContentLoadLimit()));
+    val LARGE_FOR_CONTENT_LOADING: Int = max(20 * MEGABYTE, max(userFileSizeLimit, userContentLoadLimit))
 
-    private static final int MAX_FILE_IO_ATTEMPTS = 10;
-    private static final boolean TRY_GC_IF_FILE_DELETE_FAILS = "true".equals(getProperty("idea.fs.try-gc-if-file-delete-fails", "true"));
-    private static final boolean USE_FILE_CHANNELS = "true".equalsIgnoreCase(getProperty("idea.fs.useChannels"));
+    private const val MAX_FILE_IO_ATTEMPTS = 10
+    private val TRY_GC_IF_FILE_DELETE_FAILS = "true" == System.getProperty("idea.fs.try-gc-if-file-delete-fails", "true")
+    private val USE_FILE_CHANNELS = "true".equals(System.getProperty("idea.fs.useChannels"), ignoreCase = true)
 
-    private static String ourCanonicalTempPathCache;
+    private var ourCanonicalTempPathCache: String? = null
 
-    private static final Random RANDOM = new Random();
+    private val RANDOM = Random()
 
-    private static final Appendable NULL_APPENDABLE = new Appendable() {
-        @Override
-        public Appendable append(CharSequence csq) {
-            return this;
+    private val NULL_APPENDABLE: Appendable = object : Appendable {
+        override fun append(csq: CharSequence?): Appendable {
+            return this
         }
 
-        @Override
-        public Appendable append(CharSequence csq, int start, int end) {
-            return this;
+        override fun append(csq: CharSequence?, start: Int, end: Int): Appendable {
+            return this
         }
 
-        @Override
-        public Appendable append(char c) {
-            return this;
+        override fun append(c: Char): Appendable {
+            return this
         }
-    };
+    }
 
     /**
      * Comparing paths by elements and without taking separators into account.
-     * The key difference from {@link String#compareTo} is that "a/b" is less than "a.b":
+     * The key difference from [String.compareTo] is that "a/b" is less than "a.b":
      * instead of character-to-character matching, the paths are compared as ["a", "b"] vs. ["a.b"].
      */
-    private static final Comparator<String> OS_AGNOSTIC_PATH_COMPARATOR = (@Nullable String path1, @Nullable String path2) -> {
-        if (path1 == path2) return 0;
-        if (path1 == null) return -1;
-        if (path2 == null) return 1;
+    private val OS_AGNOSTIC_PATH_COMPARATOR = Comparator { path1: String?, path2: String? ->
+        if (path1 === path2) return@Comparator 0
+        if (path1 == null) return@Comparator -1
+        if (path2 == null) return@Comparator 1
 
-        int length1 = path1.length();
-        int length2 = path2.length();
-        boolean ignoreCase = !IS_FILE_SYSTEM_CASE_SENSITIVE;
+        val length1 = path1.length
+        val length2 = path2.length
+        val ignoreCase = !IS_FILE_SYSTEM_CASE_SENSITIVE
 
-        for (int pos = 0; pos < length1 && pos < length2; pos++) {
-            char ch1 = path1.charAt(pos);
-            char ch2 = path2.charAt(pos);
-            if (ch1 == ch2) continue;
+        var pos = 0
+        while (pos < length1 && pos < length2) {
+            val ch1 = path1.get(pos)
+            val ch2 = path2.get(pos)
+            if (ch1 == ch2) {
+                pos++
+                continue
+            }
             if (ch1 == '/') {
-                if (ch2 == '\\') continue;
-                return -1;
+                if (ch2 == '\\') {
+                    pos++
+                    continue
+                }
+                return@Comparator -1
+            } else if (ch1 == '\\') {
+                if (ch2 == '/') {
+                    pos++
+                    continue
+                }
+                return@Comparator -1
+            } else if (ch2 == '/' || ch2 == '\\') {
+                return@Comparator 1
             }
-            else if (ch1 == '\\') {
-                if (ch2 == '/') continue;
-                return -1;
-            }
-            else if (ch2 == '/' || ch2 == '\\') {
-                return 1;
-            }
-            int diff = compare(ch1, ch2, ignoreCase);
+            val diff = compare(ch1, ch2, ignoreCase)
             if (diff != 0) {
-                return diff;
+                return@Comparator diff
             }
+            pos++
         }
-        return Integer.compare(length1, length2);
-    };
-
-    private FileUtilKt() {
+        Integer.compare(length1, length2)
     }
 
     /*
      * Character and string helpers (inlined from StringUtilRt/Strings to keep this class IntelliJ-free).
      */
-
-    private static char toUpperCase(char ch) {
-        if (ch <= 0x7F) {
+    private fun toUpperCase(ch: Char): Char {
+        if (ch.code <= 0x7F) {
             if (ch >= 'a' && ch <= 'z') {
                 //in ASCII lower and upper case letters differ by a single bit:
-                return (char) (ch & 0b1101_1111);
+                return (ch.code and 223).toChar()
             }
-            return ch;
+            return ch
         }
-        return Character.toUpperCase(ch);
+        return ch.uppercaseChar()
     }
 
-    private static char toLowerCase(char ch) {
-        if (ch <= 0x7F) {
+    private fun toLowerCase(ch: Char): Char {
+        if (ch.code <= 0x7F) {
             if (ch >= 'A' && ch <= 'Z') {
                 //in ASCII lower and upper case letters differ by a single bit:
-                return (char) (ch | 0b0010_0000);
+                return (ch.code or 32).toChar()
             }
-            return ch;
+            return ch
         }
-        return Character.toLowerCase(ch);
+        return ch.lowercaseChar()
     }
 
-    private static boolean charsEqualIgnoreCase(char a, char b) {
-        return a == b || toUpperCase(a) == toUpperCase(b) || toLowerCase(a) == toLowerCase(b);
+    private fun charsEqualIgnoreCase(a: Char, b: Char): Boolean {
+        return a == b || toUpperCase(a) == toUpperCase(b) || toLowerCase(a) == toLowerCase(b)
     }
 
-    private static int compare(char c1, char c2, boolean ignoreCase) {
+    private fun compare(c1: Char, c2: Char, ignoreCase: Boolean): Int {
         // duplicating String.equalsIgnoreCase logic
-        int d = c1 - c2;
+        var d = c1.code - c2.code
         if (d == 0 || !ignoreCase) {
-            return d;
+            return d
         }
         // If characters don't match but case may be ignored,
         // try converting both characters to uppercase.
         // If the results match, then the comparison scan should
         // continue.
-        char u1 = toUpperCase(c1);
-        char u2 = toUpperCase(c2);
-        d = u1 - u2;
+        val u1 = toUpperCase(c1)
+        val u2 = toUpperCase(c2)
+        d = u1.code - u2.code
         if (d != 0) {
             // Unfortunately, conversion to uppercase does not work properly
             // for the Georgian alphabet, which has strange rules about case
             // conversion.  So we need to make one last check before
             // exiting.
-            d = toLowerCase(u1) - toLowerCase(u2);
+            d = toLowerCase(u1).code - toLowerCase(u2).code
         }
-        return d;
+        return d
     }
 
-    private static int lastIndexOf(@NotNull CharSequence s, char c, int start, int end) {
-        start = Math.max(start, 0);
-        for (int i = Math.min(end, s.length()) - 1; i >= start; i--) {
-            if (s.charAt(i) == c) return i;
+    private fun lastIndexOf(s: CharSequence, c: Char, start: Int, end: Int): Int {
+        var start = start
+        start = max(start, 0)
+        for (i in min(end, s.length) - 1 downTo start) {
+            if (s.get(i) == c) return i
         }
-        return -1;
+        return -1
     }
 
-    private static boolean endsWith(@NotNull CharSequence text, @NotNull CharSequence suffix) {
-        int l1 = text.length();
-        int l2 = suffix.length();
-        if (l1 < l2) return false;
+    private fun endsWith(text: CharSequence, suffix: CharSequence): Boolean {
+        val l1 = text.length
+        val l2 = suffix.length
+        if (l1 < l2) return false
 
-        for (int i = l1 - 1; i >= l1 - l2; i--) {
-            if (text.charAt(i) != suffix.charAt(i + l2 - l1)) return false;
+        for (i in l1 - 1 downTo l1 - l2) {
+            if (text.get(i) != suffix.get(i + l2 - l1)) return false
         }
-        return true;
+        return true
     }
 
-    private static int stringHashCodeInsensitive(@NotNull CharSequence chars) {
-        int h = 0;
-        for (int off = 0; off < chars.length(); off++) {
-            h = 31 * h + toLowerCase(chars.charAt(off));
+    private fun stringHashCodeInsensitive(chars: CharSequence): Int {
+        var h = 0
+        for (off in 0..<chars.length) {
+            h = 31 * h + toLowerCase(chars.get(off)).code
         }
-        return h;
+        return h
     }
 
     /*
      * Path and name utilities.
      */
-
-    public static @NotNull @NonNls String toSystemIndependentName(@NotNull String path) {
-        return path.replace('\\', '/');
+    @JvmStatic
+    @NonNls
+    fun toSystemIndependentName(path: String): String {
+        return path.replace('\\', '/')
     }
 
-    public static @NotNull String toSystemDependentName(@NotNull String path) {
-        return path.replace('/', File.separatorChar).replace('\\', File.separatorChar);
+    @JvmStatic
+    fun toSystemDependentName(path: String): String {
+        return path.replace('/', File.separatorChar).replace('\\', File.separatorChar)
     }
 
-    public static @NotNull String getNameWithoutExtension(@NotNull String name) {
-        return getNameWithoutExtension((CharSequence) name).toString();
+    fun getNameWithoutExtension(name: String): String {
+        return getNameWithoutExtension(name as CharSequence).toString()
     }
 
-    private static @NotNull CharSequence getNameWithoutExtension(@NotNull CharSequence name) {
-        int i = lastIndexOf(name, '.', 0, name.length());
-        return i < 0 ? name : name.subSequence(0, i);
+    private fun getNameWithoutExtension(name: CharSequence): CharSequence {
+        val i = lastIndexOf(name, '.', 0, name.length)
+        return if (i < 0) name else name.subSequence(0, i)
     }
 
-    public static @NotNull String getExtension(@NotNull String fileName) {
-        int index = fileName.lastIndexOf('.');
-        if (index < 0) return "";
-        return fileName.substring(index + 1);
+    fun getExtension(fileName: String): String {
+        val index = fileName.lastIndexOf('.')
+        if (index < 0) return ""
+        return fileName.substring(index + 1)
     }
 
-    public static boolean extensionEquals(@NotNull @NonNls String filePath, @NotNull @NonNls String extension) {
-        int extLen = extension.length();
+    @JvmStatic
+    fun extensionEquals(@NonNls filePath: String, @NonNls extension: String): Boolean {
+        val extLen = extension.length
         if (extLen == 0) {
-            int lastSlash = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'));
-            return filePath.indexOf('.', lastSlash + 1) == -1;
+            val lastSlash = max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'))
+            return filePath.indexOf('.', lastSlash + 1) == -1
         }
-        int extStart = filePath.length() - extLen;
-        return extStart >= 1 && filePath.charAt(extStart - 1) == '.'
-               && filePath.regionMatches(!IS_FILE_SYSTEM_CASE_SENSITIVE, extStart, extension, 0, extLen);
+        val extStart = filePath.length - extLen
+        return extStart >= 1 && filePath.get(extStart - 1) == '.' && filePath.regionMatches(
+            extStart,
+            extension,
+            0,
+            extLen,
+            ignoreCase = !IS_FILE_SYSTEM_CASE_SENSITIVE
+        )
     }
 
     /**
      * Converts given path to canonical representation by eliminating '.'s, traversing '..'s, and omitting duplicate separators.
      * Please note that this method is symlink-unfriendly (i.e. result of "/path/to/link/../next" most probably will differ from
-     * what {@link File#getCanonicalPath()} will return), so if the path may contain symlinks,
-     * consider using {@link File#getCanonicalPath()} instead.
+     * what [File.getCanonicalPath] will return), so if the path may contain symlinks,
+     * consider using [File.getCanonicalPath] instead.
      */
-    public static String toCanonicalPath(@Nullable String path) {
-        char separatorChar = File.separatorChar;
-        boolean removeLastSlash = true;
+    @JvmStatic
+    fun toCanonicalPath(path: String?): String? {
+        var path = path
+        val separatorChar = File.separatorChar
+        val removeLastSlash = true
         if (path == null || path.isEmpty()) {
-            return path;
+            return path
         }
-        if (path.charAt(0) == '.') {
-            if (path.length() == 1) {
-                return "";
+        if (path.get(0) == '.') {
+            if (path.length == 1) {
+                return ""
             }
-            char c = path.charAt(1);
+            val c = path.get(1)
             if (c == '/' || c == separatorChar) {
-                path = path.substring(2);
+                path = path.substring(2)
             }
         }
 
         if (separatorChar != '/') {
-            path = path.replace(separatorChar, '/');
+            path = path.replace(separatorChar, '/')
         }
         // trying to speed up the common case when there are no "//" or "/."
-        int index = -1;
+        var index = -1
         do {
-            index = path.indexOf('/', index + 1);
-            char next = index == path.length() - 1 ? 0 : path.charAt(index + 1);
+            index = path.indexOf('/', index + 1)
+            val next = if (index == path.length - 1) 0.toChar() else path.get(index + 1)
             if (next == '.' || next == '/') {
-                break;
+                break
             }
-        }
-        while (index != -1);
+        } while (index != -1)
         if (index == -1) {
-            int start = processRoot(path, NULL_APPENDABLE);
-            int slashIndex = path.lastIndexOf('/');
-            return slashIndex != -1 && slashIndex > start && slashIndex == path.length() - 1
-                   ? path.substring(0, path.length() - 1) : path;
+            val start = processRoot(path, NULL_APPENDABLE)
+            val slashIndex = path.lastIndexOf('/')
+            return if (slashIndex != -1 && slashIndex > start && slashIndex == path.length - 1)
+                path.substring(0, path.length - 1)
+            else
+                path
         }
 
-        StringBuilder result = new StringBuilder(path.length());
-        int start = processRoot(path, result);
-        int dots = 0;
-        boolean separator = true;
+        val result = StringBuilder(path.length)
+        val start = processRoot(path, result)
+        var dots = 0
+        var separator = true
 
-        for (int i = start; i < path.length(); ++i) {
-            char c = path.charAt(i);
+        for (i in start..<path.length) {
+            val c = path.get(i)
             if (c == '/') {
                 if (!separator) {
-                    processDots(result, dots, start);
-                    dots = 0;
+                    processDots(result, dots, start)
+                    dots = 0
                 }
-                separator = true;
-            }
-            else if (c == '.') {
+                separator = true
+            } else if (c == '.') {
                 if (separator || dots > 0) {
-                    ++dots;
+                    ++dots
+                } else {
+                    result.append('.')
                 }
-                else {
-                    result.append('.');
-                }
-                separator = false;
-            }
-            else {
+                separator = false
+            } else {
                 while (dots > 0) {
-                    result.append('.');
-                    dots--;
+                    result.append('.')
+                    dots--
                 }
-                result.append(c);
-                separator = false;
+                result.append(c)
+                separator = false
             }
         }
 
         if (dots > 0) {
-            processDots(result, dots, start);
+            processDots(result, dots, start)
         }
 
-        int lastChar = result.length() - 1;
-        if (removeLastSlash && lastChar >= 0 && result.charAt(lastChar) == '/' && lastChar > start) {
-            result.deleteCharAt(lastChar);
+        val lastChar = result.length - 1
+        if (removeLastSlash && lastChar >= 0 && result.get(lastChar) == '/' && lastChar > start) {
+            result.deleteCharAt(lastChar)
         }
 
-        return result.toString();
+        return result.toString()
     }
 
-    @SuppressWarnings("DuplicatedCode")
-    private static int processRoot(@NotNull String path, @NotNull Appendable result) {
+    private fun processRoot(path: String, result: Appendable): Int {
         try {
-            if (IS_WINDOWS && path.length() > 1 && path.charAt(0) == '/' && path.charAt(1) == '/') {
-                result.append("//");
+            if (IS_WINDOWS && path.length > 1 && path.get(0) == '/' && path.get(1) == '/') {
+                result.append("//")
 
-                int hostStart = 2;
-                while (hostStart < path.length() && path.charAt(hostStart) == '/') hostStart++;
-                if (hostStart == path.length()) return hostStart;
-                int hostEnd = path.indexOf('/', hostStart);
-                if (hostEnd < 0) hostEnd = path.length();
-                result.append(path, hostStart, hostEnd);
-                result.append('/');
+                var hostStart = 2
+                while (hostStart < path.length && path.get(hostStart) == '/') hostStart++
+                if (hostStart == path.length) return hostStart
+                var hostEnd = path.indexOf('/', hostStart)
+                if (hostEnd < 0) hostEnd = path.length
+                result.append(path, hostStart, hostEnd)
+                result.append('/')
 
-                int shareStart = hostEnd;
-                while (shareStart < path.length() && path.charAt(shareStart) == '/') shareStart++;
-                if (shareStart == path.length()) return shareStart;
-                int shareEnd = path.indexOf('/', shareStart);
-                if (shareEnd < 0) shareEnd = path.length();
-                result.append(path, shareStart, shareEnd);
-                result.append('/');
+                var shareStart = hostEnd
+                while (shareStart < path.length && path.get(shareStart) == '/') shareStart++
+                if (shareStart == path.length) return shareStart
+                var shareEnd = path.indexOf('/', shareStart)
+                if (shareEnd < 0) shareEnd = path.length
+                result.append(path, shareStart, shareEnd)
+                result.append('/')
 
-                return shareEnd;
+                return shareEnd
             }
 
-            if (!path.isEmpty() && path.charAt(0) == '/') {
-                result.append('/');
-                return 1;
+            if (!path.isEmpty() && path.get(0) == '/') {
+                result.append('/')
+                return 1
             }
 
-            if (path.length() > 2 && path.charAt(1) == ':' && path.charAt(2) == '/') {
-                result.append(path, 0, 3);
-                return 3;
+            if (path.length > 2 && path.get(1) == ':' && path.get(2) == '/') {
+                result.append(path, 0, 3)
+                return 3
             }
 
-            return 0;
-        }
-        catch (IOException e) {
-            throw new RuntimeException(e);
+            return 0
+        } catch (e: IOException) {
+            throw RuntimeException(e)
         }
     }
 
-    private static void processDots(@NotNull StringBuilder result, int dots, int start) {
+    private fun processDots(result: StringBuilder, dots: Int, start: Int) {
         if (dots == 2) {
-            int pos = -1;
+            var pos = -1
             if (!endsWith(result, "/../") && !"../".contentEquals(result)) {
-                pos = lastIndexOf(result, '/', start, result.length() - 1);
+                pos = lastIndexOf(result, '/', start, result.length - 1)
                 if (pos >= 0) {
-                    ++pos;  // separator found, trim to next char
-                }
-                else if (start > 0) {
-                    pos = start;  // path is absolute, trim to root ('/..' -> '/')
-                }
-                else if (result.length() > 0) {
-                    pos = 0;  // path is relative, trim to default ('a/..' -> '')
+                    ++pos // separator found, trim to next char
+                } else if (start > 0) {
+                    pos = start // path is absolute, trim to root ('/..' -> '/')
+                } else if (result.length > 0) {
+                    pos = 0 // path is relative, trim to default ('a/..' -> '')
                 }
             }
             if (pos >= 0) {
-                result.delete(pos, result.length());
+                result.delete(pos, result.length)
+            } else {
+                result.append("../") // impossible to traverse, keep as-is
             }
-            else {
-                result.append("../");  // impossible to traverse, keep as-is
+        } else if (dots != 1) {
+            for (i in 0..<dots) {
+                result.append('.')
             }
-        }
-        else if (dots != 1) {
-            for (int i = 0; i < dots; i++) {
-                result.append('.');
-            }
-            result.append('/');
+            result.append('/')
         }
     }
 
-    public static int pathHashCode(@Nullable String path) {
+    @JvmStatic
+    fun pathHashCode(path: String?): Int {
+        var path = path
         if (path == null || path.isEmpty()) {
-            return 0;
+            return 0
         }
-        path = toCanonicalPath(path);
-        return IS_FILE_SYSTEM_CASE_SENSITIVE ? path.hashCode() : stringHashCodeInsensitive(path);
+        path = toCanonicalPath(path)
+        return if (IS_FILE_SYSTEM_CASE_SENSITIVE) path.hashCode() else stringHashCodeInsensitive(path!!)
     }
 
-    public static boolean pathsEqual(@Nullable String path1, @Nullable String path2) {
-        //noinspection StringEquality
-        if (path1 == path2) {
-            return true;
+    fun pathsEqual(path1: String?, path2: String?): Boolean {
+        var path1 = path1
+        var path2 = path2
+        if (path1 === path2) {
+            return true
         }
         if (path1 == null || path2 == null) {
-            return false;
+            return false
         }
 
-        path1 = toCanonicalPath(path1);
-        path2 = toCanonicalPath(path2);
+        path1 = toCanonicalPath(path1)
+        path2 = toCanonicalPath(path2)
         if (IS_FILE_SYSTEM_CASE_SENSITIVE) {
-            return path1.equals(path2);
-        }
-        else {
-            return path1.equalsIgnoreCase(path2);
+            return path1 == path2
+        } else {
+            return path1.equals(path2, ignoreCase = true)
         }
     }
 
-    private static boolean filesEqual(@Nullable File file1, @Nullable File file2) {
+    private fun filesEqual(file1: File?, file2: File?): Boolean {
         // on macOS java.io.File.equals() is incorrectly case-sensitive
-        return pathsEqual(file1 == null ? null : file1.getPath(),
-                          file2 == null ? null : file2.getPath());
+        return pathsEqual(
+            if (file1 == null) null else file1.getPath(),
+            if (file2 == null) null else file2.getPath()
+        )
     }
 
-    public static int comparePaths(@Nullable String path1, @Nullable String path2) {
-        return OS_AGNOSTIC_PATH_COMPARATOR.compare(path1, path2);
+    fun comparePaths(path1: String?, path2: String?): Int {
+        return OS_AGNOSTIC_PATH_COMPARATOR.compare(path1, path2)
     }
 
     /**
      * converts back slashes to forward slashes
      * removes double slashes inside the path, e.g. "x/y//z" => "x/y/z"
      */
-    public static @NotNull String normalize(@NotNull String path) {
-        int start = 0;
-        boolean separator = false;
+    fun normalize(path: String): String {
+        var start = 0
+        var separator = false
         if (IS_WINDOWS) {
             if (path.startsWith("//")) {
-                start = 2;
-                separator = true;
-            }
-            else if (path.startsWith("\\\\")) {
-                return normalizeTail(0, path, false);
+                start = 2
+                separator = true
+            } else if (path.startsWith("\\\\")) {
+                return normalizeTail(0, path, false)
             }
         }
 
-        for (int i = start; i < path.length(); ++i) {
-            char c = path.charAt(i);
+        for (i in start..<path.length) {
+            val c = path.get(i)
             if (c == '/') {
                 if (separator) {
-                    return normalizeTail(i, path, true);
+                    return normalizeTail(i, path, true)
                 }
-                separator = true;
-            }
-            else if (c == '\\') {
-                return normalizeTail(i, path, separator);
-            }
-            else {
-                separator = false;
+                separator = true
+            } else if (c == '\\') {
+                return normalizeTail(i, path, separator)
+            } else {
+                separator = false
             }
         }
 
-        return path;
+        return path
     }
 
-    private static @NotNull String normalizeTail(int prefixEnd, @NotNull String path, boolean separator) {
-        StringBuilder result = new StringBuilder(path.length());
-        result.append(path, 0, prefixEnd);
-        int start = prefixEnd;
+    private fun normalizeTail(prefixEnd: Int, path: String, separator: Boolean): String {
+        var separator = separator
+        val result = StringBuilder(path.length)
+        result.append(path, 0, prefixEnd)
+        var start = prefixEnd
         if (start == 0 && IS_WINDOWS && (path.startsWith("//") || path.startsWith("\\\\"))) {
-            start = 2;
-            result.append("//");
-            separator = true;
+            start = 2
+            result.append("//")
+            separator = true
         }
 
-        for (int i = start; i < path.length(); ++i) {
-            char c = path.charAt(i);
+        for (i in start..<path.length) {
+            val c = path.get(i)
             if (c == '/' || c == '\\') {
-                if (!separator) result.append('/');
-                separator = true;
-            }
-            else {
-                result.append(c);
-                separator = false;
+                if (!separator) result.append('/')
+                separator = true
+            } else {
+                result.append(c)
+                separator = false
             }
         }
 
-        return result.toString();
+        return result.toString()
     }
 
-    public static @NotNull String sanitizeFileName(@NotNull String name) {
-        StringBuilder result = null;
+    fun sanitizeFileName(name: String): String {
+        var result: StringBuilder? = null
 
-        int last = 0;
-        int length = name.length();
-        for (int i = 0; i < length; i++) {
-            char c = name.charAt(i);
-            boolean appendReplacement = true;
-            if (c > 0 && c < 255) {
+        var last = 0
+        val length = name.length
+        for (i in 0..<length) {
+            val c = name.get(i)
+            var appendReplacement = true
+            if (c.code > 0 && c.code < 255) {
                 if (Character.isLetterOrDigit(c) || c == '_') {
-                    continue;
+                    continue
                 }
-            }
-            else {
-                appendReplacement = false;
+            } else {
+                appendReplacement = false
             }
 
             if (result == null) {
-                result = new StringBuilder();
+                result = StringBuilder()
             }
             if (last < i) {
-                result.append(name, last, i);
+                result.append(name, last, i)
             }
             if (appendReplacement) {
-                result.append("_");
+                result.append("_")
             }
-            last = i + 1;
+            last = i + 1
         }
 
         if (result == null) {
-            return name;
+            return name
         }
 
         if (last < length) {
-            result.append(name, last, length);
+            result.append(name, last, length)
         }
 
-        return result.toString();
+        return result.toString()
     }
 
-    public static @NotNull String getTempDirectory() {
+    fun getTempDirectory(): String {
         if (ourCanonicalTempPathCache == null) {
-            ourCanonicalTempPathCache = calcCanonicalTempPath();
+            ourCanonicalTempPathCache = calcCanonicalTempPath()
         }
-        return ourCanonicalTempPathCache;
+        return ourCanonicalTempPathCache!!
     }
 
-    private static @NotNull String calcCanonicalTempPath() {
-        File file = new File(getProperty("java.io.tmpdir"));
+    private fun calcCanonicalTempPath(): String {
+        val file = File(System.getProperty("java.io.tmpdir"))
         try {
-            String canonical = file.getCanonicalPath();
+            val canonical = file.getCanonicalPath()
             if (!IS_WINDOWS || !canonical.contains(" ")) {
-                return canonical;
+                return canonical
             }
+        } catch (_: IOException) {
         }
-        catch (IOException ignore) {
-        }
-        return file.getAbsolutePath();
+        return file.getAbsolutePath()
+    }
+
+    @JvmStatic
+    @Throws(IOException::class)
+    fun loadFile(file: File, convertLineSeparators: Boolean): String {
+        return loadFile(file, null, convertLineSeparators)
     }
 
     /*
      * Loading content.
      */
-
-    public static @NotNull String loadFile(@NotNull File file) throws IOException {
-        return loadFile(file, null, false);
+    @JvmStatic
+    @JvmOverloads
+    @Throws(IOException::class)
+    fun loadFile(file: File, encoding: String? = null, convertLineSeparators: Boolean = false): String {
+        val s = String(loadFileText(file, encoding))
+        return if (convertLineSeparators) StringUtilsKt.convertLineSeparators(s) else s
     }
 
-    public static @NotNull String loadFile(@NotNull File file, boolean convertLineSeparators) throws IOException {
-        return loadFile(file, null, convertLineSeparators);
+    @JvmStatic
+    @Throws(IOException::class)
+    fun loadFile(file: File, encoding: Charset): String {
+        return String(loadFileText(file, encoding))
     }
 
-    public static @NotNull String loadFile(@NotNull File file, @Nullable String encoding, boolean convertLineSeparators) throws IOException {
-        String s = new String(loadFileText(file, encoding));
-        return convertLineSeparators ? StringUtilsKt.convertLineSeparators(s) : s;
-    }
-
-    public static @NotNull String loadFile(@NotNull File file, @NotNull Charset encoding) throws IOException {
-        return String.valueOf(loadFileText(file, encoding));
-    }
-
-    private static char[] loadFileText(@NotNull File file, @Nullable String encoding) throws IOException {
-        InputStream stream = new FileInputStream(file);
-        try (Reader reader = encoding == null
-                             ? new InputStreamReader(stream, Charset.defaultCharset())
-                             : new InputStreamReader(stream, encoding)) {
-            return loadText(reader, (int) file.length());
+    @Throws(IOException::class)
+    private fun loadFileText(file: File, encoding: String?): CharArray {
+        val stream: InputStream = FileInputStream(file)
+        val reader = if (encoding == null)
+            InputStreamReader(stream, Charset.defaultCharset())
+        else
+            InputStreamReader(stream, encoding)
+        return reader.use { reader ->
+            loadText(reader, file.length().toInt())
         }
     }
 
-    private static char[] loadFileText(@NotNull File file, @NotNull Charset encoding) throws IOException {
-        try (Reader reader = new InputStreamReader(new FileInputStream(file), encoding)) {
-            return loadText(reader, (int) file.length());
+    @Throws(IOException::class)
+    private fun loadFileText(file: File, encoding: Charset): CharArray {
+        InputStreamReader(FileInputStream(file), encoding).use { reader ->
+            return loadText(reader, file.length().toInt())
         }
     }
 
-    private static char[] loadText(@NotNull Reader reader, int length) throws IOException {
-        char[] chars = new char[length];
-        int count = 0;
-        while (count < chars.length) {
-            int n = reader.read(chars, count, chars.length - count);
-            if (n <= 0) break;
-            count += n;
+    @Throws(IOException::class)
+    private fun loadText(reader: Reader, length: Int): CharArray {
+        val chars = CharArray(length)
+        var count = 0
+        while (count < chars.size) {
+            val n = reader.read(chars, count, chars.size - count)
+            if (n <= 0) break
+            count += n
         }
-        if (count == chars.length) {
-            return chars;
-        }
-        else {
-            return Arrays.copyOf(chars, count);
+        if (count == chars.size) {
+            return chars
+        } else {
+            return chars.copyOf(count)
         }
     }
 
-    public static byte[] loadFileBytes(@NotNull File file) throws IOException {
-        byte[] bytes;
-        try (InputStream stream = new FileInputStream(file)) {
-            long len = file.length();
-            if (len < 0) {
-                throw new IOException("File length reported negative, probably doesn't exist");
-            }
-
+    @Throws(IOException::class)
+    fun loadFileBytes(file: File): ByteArray {
+        val bytes: ByteArray
+        FileInputStream(file).use { stream ->
+            val len = file.length()
             if (isTooLarge(len)) {
-                throw new IOException("Attempt to load '" + file + "' in memory buffer, file length is " + len + " bytes.");
+                throw IOException("Attempt to load '" + file + "' in memory buffer, file length is " + len + " bytes.")
             }
-
-            bytes = loadBytes(stream, (int) len);
+            bytes = loadBytes(stream, len.toInt())
         }
-        return bytes;
+        return bytes
     }
 
-    private static boolean isTooLarge(long len) {
-        return len > LARGE_FOR_CONTENT_LOADING;
+    private fun isTooLarge(len: Long): Boolean {
+        return len > LARGE_FOR_CONTENT_LOADING
     }
 
-    private static byte[] loadBytes(@NotNull InputStream stream, int length) throws IOException {
+    @Throws(IOException::class)
+    private fun loadBytes(stream: InputStream, length: Int): ByteArray {
         if (length == 0) {
-            return new byte[0];
+            return ByteArray(0)
         }
-        byte[] bytes = new byte[length];
-        int count = 0;
+        val bytes = ByteArray(length)
+        var count = 0
         while (count < length) {
-            int n = stream.read(bytes, count, length - count);
-            if (n <= 0) break;
-            count += n;
+            val n = stream.read(bytes, count, length - count)
+            if (n <= 0) break
+            count += n
         }
-        return bytes;
+        return bytes
     }
 
-    private static int getUserFileSizeLimit() {
-        return parseKilobyteProperty("idea.max.intellisense.filesize", DEFAULT_INTELLISENSE_LIMIT);
-    }
+    private val userFileSizeLimit: Int
+        get() = parseKilobyteProperty("idea.max.intellisense.filesize", DEFAULT_INTELLISENSE_LIMIT)
 
-    private static int getUserContentLoadLimit() {
-        return parseKilobyteProperty("idea.max.content.load.filesize", 20 * MEGABYTE);
-    }
+    private val userContentLoadLimit: Int
+        get() = parseKilobyteProperty("idea.max.content.load.filesize", 20 * MEGABYTE)
 
-    private static int parseKilobyteProperty(String key, int defaultValue) {
+    private fun parseKilobyteProperty(key: String, defaultValue: Int): Int {
         try {
-            long i = Integer.parseInt(getProperty(key, String.valueOf(defaultValue / KILOBYTE)));
-            if (i < 0) return Integer.MAX_VALUE;
-            return (int) Math.min(i * KILOBYTE, Integer.MAX_VALUE);
-        }
-        catch (NumberFormatException e) {
-            return defaultValue;
+            val i = System.getProperty(key, (defaultValue / KILOBYTE).toString()).toInt().toLong()
+            if (i < 0) return MAX_VALUE
+            return min(i * KILOBYTE, Int.MAX_VALUE.toLong()).toInt()
+        } catch (_: NumberFormatException) {
+            return defaultValue
         }
     }
 
     /*
      * Writing content.
      */
-
-    public static void writeToFile(@NotNull File file, @NotNull String text) throws IOException {
-        writeToFile(file, text.getBytes(StandardCharsets.UTF_8));
+    @JvmStatic
+    @Throws(IOException::class)
+    fun writeToFile(file: File, text: String) {
+        writeToFile(file, text.toByteArray(StandardCharsets.UTF_8))
     }
 
-    public static void writeToFile(@NotNull File file, byte[] content) throws IOException {
-        createParentDirs(file);
+    @Throws(IOException::class)
+    fun writeToFile(file: File, content: ByteArray) {
+        createParentDirs(file)
 
-        try (OutputStream stream = new FileOutputStream(file)) {
-            stream.write(content);
+        FileOutputStream(file).use { stream ->
+            stream.write(content)
         }
     }
 
-    private static void createParentDirs(@NotNull File file) {
-        File parentPath = file.getParentFile();
+    private fun createParentDirs(file: File) {
+        val parentPath = file.getParentFile()
         if (parentPath != null) {
-            createDirectory(parentPath);
+            createDirectory(parentPath)
         }
     }
 
-    public static boolean createDirectory(@NotNull File path) {
-        return path.isDirectory() || path.mkdirs();
+    fun createDirectory(path: File): Boolean {
+        return path.isDirectory() || path.mkdirs()
     }
 
     /*
      * Deleting.
      */
-
-    public static boolean delete(@NotNull File file) {
+    @JvmStatic
+    fun delete(file: File): Boolean {
         try {
-            deleteRecursively(file.toPath());
-            return true;
-        }
-        catch (IOException e) {
-            return false;
-        }
-        catch (Exception e) {
-            LOG.log(Level.INFO, "Failed to delete " + file, e);
-            return false;
+            deleteRecursively(file.toPath())
+            return true
+        } catch (_: IOException) {
+            return false
+        } catch (e: Exception) {
+            LOG.log(Level.INFO, "Failed to delete " + file, e)
+            return false
         }
     }
 
-    private static void deleteRecursively(@NotNull Path path) throws IOException {
-        if (!Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
-            return;
+    @Throws(IOException::class)
+    private fun deleteRecursively(path: Path) {
+        if (!Files.exists(path, NOFOLLOW_LINKS)) {
+            return
         }
 
         try {
-            Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
-                @Override
-                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+            Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
+                @Throws(IOException::class)
+                override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
                     if (IS_WINDOWS && attrs.isOther()) {
                         // probably an NTFS reparse point
-                        doDelete(dir);
-                        return FileVisitResult.SKIP_SUBTREE;
-                    }
-                    else {
-                        return FileVisitResult.CONTINUE;
+                        doDelete(dir)
+                        return SKIP_SUBTREE
+                    } else {
+                        return CONTINUE
                     }
                 }
 
-                @Override
-                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                    doDelete(file);
-                    return FileVisitResult.CONTINUE;
+                @Throws(IOException::class)
+                override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                    doDelete(file)
+                    return CONTINUE
                 }
 
-                @Override
-                public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                @Throws(IOException::class)
+                override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult {
                     try {
-                        doDelete(dir);
-                        return FileVisitResult.CONTINUE;
-                    }
-                    catch (IOException e) {
+                        doDelete(dir)
+                        return CONTINUE
+                    } catch (e: IOException) {
                         if (exc != null) {
-                            exc.addSuppressed(e);
-                            throw exc;
-                        }
-                        else {
-                            throw e;
+                            exc.addSuppressed(e)
+                            throw exc
+                        } else {
+                            throw e
                         }
                     }
                 }
 
-                @Override
-                public FileVisitResult visitFileFailed(Path file, IOException exc) throws IOException {
-                    if (IS_WINDOWS && exc instanceof NoSuchFileException) {
+                @Throws(IOException::class)
+                override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult {
+                    if (IS_WINDOWS && exc is NoSuchFileException) {
                         // could be an aimless junction
-                        doDelete(file);
-                        return FileVisitResult.CONTINUE;
-                    }
-                    else {
-                        throw exc;
+                        doDelete(file)
+                        return CONTINUE
+                    } else {
+                        throw exc
                     }
                 }
-            });
-        }
-        catch (NoSuchFileException ignored) {
+            })
+        } catch (_: NoSuchFileException) {
         }
     }
 
-    private static void doDelete(@NotNull Path path) throws IOException {
+    @Throws(IOException::class)
+    private fun doDelete(path: Path) {
         //Issues with file removal usually happen on Windows, *nix-type OSes usually don't need >1 attempt:
-        int attemptsCount = IS_WINDOWS ? MAX_FILE_IO_ATTEMPTS : 1;
-        IOException previousException = null;
-        for (int attemptsLeft = attemptsCount - 1; attemptsLeft >= 0; attemptsLeft--) {
+        val attemptsCount = if (IS_WINDOWS) MAX_FILE_IO_ATTEMPTS else 1
+        var previousException: IOException? = null
+        for (attemptsLeft in attemptsCount - 1 downTo 0) {
             try {
-                Files.deleteIfExists(path);
-                return;
-            }
-            catch (IOException e) {
-                if (previousException != null && !previousException.getClass().equals(e.getClass())) {
+                Files.deleteIfExists(path)
+                return
+            } catch (e: IOException) {
+                if (previousException != null && previousException.javaClass != e.javaClass) {
                     //throttle suppressed exceptions by .getClass(): exceptions of the same class usually carries no additional info
-                    e.addSuppressed(previousException);
+                    e.addSuppressed(previousException)
                 }
-                previousException = e;
+                previousException = e
 
-                if (attemptsLeft == 0) {// ==last attempt
-                    //noinspection InstanceofCatchParameter
-                    if (e instanceof DirectoryNotEmptyException) {
+                if (attemptsLeft == 0) { // ==last attempt
+                    if (e is DirectoryNotEmptyException) {
                         //add the directory content to the exception:
-                        DirectoryNotEmptyException replacingEx = directoryNotEmptyExceptionWithMoreDiagnostic(path);
-                        replacingEx.addSuppressed(e);
-                        throw replacingEx;
+                        val replacingEx = directoryNotEmptyExceptionWithMoreDiagnostic(path)
+                        replacingEx.addSuppressed(e)
+                        throw replacingEx
                     }
-                    throw e;
+                    throw e
                 }
 
                 //OS is Windows below:
-
-                //noinspection InstanceofCatchParameter
-                if (e instanceof AccessDeniedException) {
+                if (e is AccessDeniedException) {
                     // a file could be read-only, then fallback to legacy java.io API helps
                     try {
                         // Dos readonly Attribute isn't cleared since JDK 25
-                        Files.setAttribute(path, "dos:readonly", false);
-                        //noinspection IO_FILE_USAGE
-                        File file = path.toFile();
+                        Files.setAttribute(path, "dos:readonly", false)
+                        val file = path.toFile()
                         if (file.delete() || !file.exists()) {
-                            return; // success!
+                            return  // success!
                         }
-                    }
-                    catch (Throwable t) {
-                        e.addSuppressed(t);
+                    } catch (t: Throwable) {
+                        e.addSuppressed(t)
                     }
 
                     if (TRY_GC_IF_FILE_DELETE_FAILS && attemptsLeft == attemptsCount / 2) {
@@ -844,445 +805,468 @@ public final class FileUtilKt {
                         // either, because GC/finalizers tasks could run async/background and may need some time to
                         // finish.
 
-                        //noinspection CallToSystemGC
-                        System.gc();
-                        System.runFinalization();
+                        System.gc()
+                        System.runFinalization()
                     }
                 }
             }
 
             try {
-                Thread.sleep(10);
-            }
-            catch (InterruptedException ignored) {
+                Thread.sleep(10)
+            } catch (_: InterruptedException) {
             }
         }
     }
 
-    private static DirectoryNotEmptyException directoryNotEmptyExceptionWithMoreDiagnostic(@NotNull Path path) throws IOException {
-        try (DirectoryStream<Path> children = Files.newDirectoryStream(path)) {
-            StringBuilder sb = new StringBuilder();
-            for (Path child : children) {
-                sb.append(child.getFileName()).append(", ");
+    @Throws(IOException::class)
+    private fun directoryNotEmptyExceptionWithMoreDiagnostic(path: Path): DirectoryNotEmptyException {
+        Files.newDirectoryStream(path).use { children ->
+            val sb = StringBuilder()
+            for (child in children) {
+                sb.append(child.getFileName()).append(", ")
             }
-            return new DirectoryNotEmptyException(path.toAbsolutePath() + " (children: " + sb + ")");
+            return DirectoryNotEmptyException(path.toAbsolutePath().toString() + " (children: " + sb + ")")
         }
     }
 
     /*
      * Temporary files and directories.
      */
-
-    public static @NotNull File createTempDirectory(@NotNull String prefix, @Nullable String suffix) throws IOException {
-        return createTempDirectory(prefix, suffix, true);
+    @JvmStatic
+    @JvmOverloads
+    @Throws(IOException::class)
+    fun createTempDirectory(prefix: String, suffix: String?, deleteOnExit: Boolean = true): File {
+        val dir = File(getTempDirectory())
+        return createTempDirectory(dir, prefix, suffix, deleteOnExit)
     }
 
-    public static @NotNull File createTempDirectory(@NotNull String prefix, @Nullable String suffix, boolean deleteOnExit) throws IOException {
-        File dir = new File(getTempDirectory());
-        return createTempDirectory(dir, prefix, suffix, deleteOnExit);
-    }
-
-    public static @NotNull File createTempDirectory(@NotNull File dir,
-                                                    @NotNull String prefix, @Nullable String suffix) throws IOException {
-        return createTempDirectory(dir, prefix, suffix, true);
-    }
-
-    public static @NotNull File createTempDirectory(@NotNull File dir,
-                                                    @NotNull String prefix, @Nullable String suffix,
-                                                    boolean deleteOnExit) throws IOException {
-        File file = doCreateTempFile(dir, prefix, suffix, true);
+    @JvmStatic
+    @JvmOverloads
+    @Throws(IOException::class)
+    fun createTempDirectory(
+        dir: File,
+        prefix: String, suffix: String?,
+        deleteOnExit: Boolean = true
+    ): File {
+        val file = doCreateTempFile(dir, prefix, suffix, true)
         if (deleteOnExit) {
             // default deleteOnExit does not remove dirs if they are not empty
-            FilesToDeleteHolder.ourFilesToDelete.add(file.getPath());
+            FilesToDeleteHolder.ourFilesToDelete.add(file.getPath())
         }
         if (!file.isDirectory()) {
-            throw new IOException("Cannot create a directory: " + file);
+            throw IOException("Cannot create a directory: " + file)
         }
-        return file;
+        return file
     }
 
-    private static class FilesToDeleteHolder {
-        private static final Queue<String> ourFilesToDelete = createFilesToDelete();
-
-        private static @NotNull Queue<String> createFilesToDelete() {
-            final ConcurrentLinkedQueue<String> queue = new ConcurrentLinkedQueue<>();
-            Runtime.getRuntime().addShutdownHook(new Thread("FileUtilKt deleteOnExit") {
-                @Override
-                public void run() {
-                    String name;
-                    while ((name = queue.poll()) != null) {
-                        delete(new File(name));
-                    }
-                }
-            });
-            return queue;
-        }
+    @Throws(IOException::class)
+    fun createTempFile(prefix: String, suffix: String?): File {
+        val dir = File(getTempDirectory())
+        return doCreateTempFile(dir, prefix, suffix, false)
     }
 
-    public static @NotNull File createTempFile(@NotNull String prefix, @Nullable String suffix) throws IOException {
-        File dir = new File(getTempDirectory());
-        return doCreateTempFile(dir, prefix, suffix, false);
-    }
+    @Throws(IOException::class)
+    private fun doCreateTempFile(dir: File, prefix: String, suffix: String?, isDirectory: Boolean): File {
+        var prefix = prefix
+        var suffix = suffix
+        dir.mkdirs()
 
-    private static @NotNull File doCreateTempFile(@NotNull File dir, @NotNull String prefix, @Nullable String suffix, boolean isDirectory) throws IOException {
-        //noinspection ResultOfMethodCallIgnored
-        dir.mkdirs();
-
-        if (prefix.length() < 3) {
-            prefix = (prefix + "___").substring(0, 3);
+        if (prefix.length < 3) {
+            prefix = (prefix + "___").substring(0, 3)
         }
         if (suffix == null) {
-            suffix = "";
+            suffix = ""
         }
         // normalize and use only the file name from the prefix
-        prefix = new File(prefix).getName();
+        prefix = File(prefix).getName()
 
-        int attempts = 0;
-        int i = 0;
-        int maxFileNumber = 10;
-        IOException exception = null;
+        var attempts = 0
+        var i = 0
+        var maxFileNumber = 10
+        var exception: IOException? = null
         while (true) {
-            File f = null;
+            var f: File? = null
             try {
-                f = calcName(dir, prefix, suffix, i);
+                f = calcName(dir, prefix, suffix, i)
 
-                boolean success = isDirectory ? f.mkdir() : f.createNewFile();
+                val success = if (isDirectory) f.mkdir() else f.createNewFile()
                 if (success) {
-                    return normalizeFile(f);
+                    return normalizeFile(f)
                 }
+            } catch (e: IOException) { // Win32 createFileExclusively access denied
+                exception = e
             }
-            catch (IOException e) { // Win32 createFileExclusively access denied
-                exception = e;
-            }
-            attempts++;
-            int MAX_ATTEMPTS = 100;
+            attempts++
+            val MAX_ATTEMPTS = 100
             if (attempts > maxFileNumber / 2 || attempts > MAX_ATTEMPTS) {
-                String[] children = dir.list();
-                int size = children == null ? 0 : children.length;
-                maxFileNumber = Math.max(10, size * 10); // if too many files are in tmp dir, we need a bigger random range than a meager 10
+                val children = dir.list()
+                val size = if (children == null) 0 else children.size
+                maxFileNumber = max(10, size * 10) // if too many files are in tmp dir, we need a bigger random range than a meager 10
                 if (attempts > MAX_ATTEMPTS) {
-                    throw exception != null ? exception : new IOException("Unable to create a temporary file " + f + "\nDirectory '" + dir +
-                                                                          "' list (" + size + " children): " + Arrays.toString(children));
+                    throw if (exception != null) exception else IOException(
+                        "Unable to create a temporary file " + f + "\nDirectory '" + dir +
+                                "' list (" + size + " children): " + children.contentToString()
+                    )
                 }
             }
 
             // For some reason, the file1 can't be created (previous file1 was deleted but got locked by antivirus?). Try file2.
-            i++;
+            i++
             if (i > 2) {
                 // generate random suffix if too many failures
-                i = 2 + RANDOM.nextInt(maxFileNumber);
+                i = 2 + RANDOM.nextInt(maxFileNumber)
             }
         }
     }
 
-    private static @NotNull File calcName(@NotNull File dir, @NotNull String prefix, @NotNull String suffix, int i) throws IOException {
-        prefix = i == 0 ? prefix : prefix + i;
+    @Throws(IOException::class)
+    private fun calcName(dir: File, prefix: String, suffix: String, i: Int): File {
+        var prefix = prefix
+        prefix = if (i == 0) prefix else prefix + i
         if (prefix.endsWith(".") && suffix.startsWith(".")) {
-            prefix = prefix.substring(0, prefix.length() - 1);
+            prefix = prefix.substring(0, prefix.length - 1)
         }
-        String name = prefix + suffix;
-        File f = new File(dir, name);
-        if (!name.equals(f.getName())) {
-            throw new IOException("A generated name is malformed: '" + name + "' (" + f + ")");
+        val name = prefix + suffix
+        val f = File(dir, name)
+        if (name != f.getName()) {
+            throw IOException("A generated name is malformed: '" + name + "' (" + f + ")")
         }
-        return f;
+        return f
     }
 
-    private static @NotNull File normalizeFile(@NotNull File temp) throws IOException {
-        File canonical = temp.getCanonicalFile();
-        return IS_WINDOWS && canonical.getAbsolutePath().contains(" ") ? temp.getAbsoluteFile() : canonical;
+    @Throws(IOException::class)
+    private fun normalizeFile(temp: File): File {
+        val canonical = temp.getCanonicalFile()
+        return if (IS_WINDOWS && canonical.getAbsolutePath().contains(" ")) temp.getAbsoluteFile() else canonical
     }
 
     /*
      * Copying.
      */
-
-    public static void copy(@NotNull InputStream inputStream, @NotNull OutputStream outputStream) throws IOException {
-        if (USE_FILE_CHANNELS && inputStream instanceof FileInputStream && outputStream instanceof FileOutputStream) {
-            try (FileChannel fromChannel = ((FileInputStream) inputStream).getChannel()) {
-                try (FileChannel toChannel = ((FileOutputStream) outputStream).getChannel()) {
-                    fromChannel.transferTo(0, Long.MAX_VALUE, toChannel);
+    @JvmStatic
+    @Throws(IOException::class)
+    fun copy(inputStream: InputStream, outputStream: OutputStream) {
+        if (USE_FILE_CHANNELS && inputStream is FileInputStream && outputStream is FileOutputStream) {
+            inputStream.getChannel().use { fromChannel ->
+                outputStream.getChannel().use { toChannel ->
+                    fromChannel.transferTo(0, MAX_VALUE, toChannel)
                 }
             }
-        }
-        else {
-            byte[] buffer = new byte[8192];
+        } else {
+            val buffer = ByteArray(8192)
             while (true) {
-                int read = inputStream.read(buffer);
-                if (read < 0) break;
-                outputStream.write(buffer, 0, read);
+                val read = inputStream.read(buffer)
+                if (read < 0) break
+                outputStream.write(buffer, 0, read)
             }
         }
     }
 
-    public static void copy(@NotNull File fromFile, @NotNull File toFile) throws IOException {
-        performCopy(fromFile, toFile, true);
+    @Throws(IOException::class)
+    fun copy(fromFile: File, toFile: File) {
+        performCopy(fromFile, toFile, true)
     }
 
-    public static void copyContent(@NotNull File fromFile, @NotNull File toFile) throws IOException {
-        performCopy(fromFile, toFile, false);
+    @Throws(IOException::class)
+    fun copyContent(fromFile: File, toFile: File) {
+        performCopy(fromFile, toFile, false)
     }
 
-    private static void performCopy(@NotNull File _fromFile, @NotNull File _toFile, boolean syncTimestamp) throws IOException {
-        if (filesEqual(_fromFile, _toFile)) return;
+    @Throws(IOException::class)
+    private fun performCopy(_fromFile: File, _toFile: File, syncTimestamp: Boolean) {
+        if (filesEqual(_fromFile, _toFile)) return
 
-        Path fromFile = _fromFile.toPath(), toFile = _toFile.toPath();
-        try (InputStream in = Files.newInputStream(fromFile); OutputStream out = openOutputStream(toFile)) {
-            copy(in, out);
-        }
-        catch (IOException e) {
-            throw new IOException(String.format("Couldn't copy [%s] to [%s]", fromFile, toFile), e);
+        val fromFile = _fromFile.toPath()
+        val toFile = _toFile.toPath()
+        try {
+            Files.newInputStream(fromFile).use { `in` ->
+                openOutputStream(toFile).use { out ->
+                    copy(`in`, out)
+                }
+            }
+        } catch (e: IOException) {
+            throw IOException(String.format("Couldn't copy [%s] to [%s]", fromFile, toFile), e)
         }
 
         if (syncTimestamp) {
             try {
-                FileTime timeStamp = Files.getLastModifiedTime(fromFile);
-                Files.setLastModifiedTime(toFile, timeStamp);
-            }
-            catch (IOException e) {
-                LOG.warning("Unable to set timestamp of '" + toFile + "'");
+                val timeStamp = Files.getLastModifiedTime(fromFile)
+                Files.setLastModifiedTime(toFile, timeStamp)
+            } catch (_: IOException) {
+                LOG.warning("Unable to set timestamp of '" + toFile + "'")
             }
         }
 
         if (IS_UNIX) {
-            Set<PosixFilePermission> exec = EnumSet.of(OWNER_EXECUTE, GROUP_EXECUTE, OTHERS_EXECUTE);
+            val exec: MutableSet<PosixFilePermission?> = EnumSet.of<PosixFilePermission?>(
+                PosixFilePermission.OWNER_EXECUTE,
+                PosixFilePermission.GROUP_EXECUTE,
+                PosixFilePermission.OTHERS_EXECUTE
+            )
             try {
-                Set<PosixFilePermission> fromSet = Files.getPosixFilePermissions(fromFile);
-                boolean fromIsExecutable = false;
-                for (PosixFilePermission permission : exec) {
+                val fromSet = Files.getPosixFilePermissions(fromFile)
+                var fromIsExecutable = false
+                for (permission in exec) {
                     if (fromSet.contains(permission)) {
-                        fromIsExecutable = true;
-                        break;
+                        fromIsExecutable = true
+                        break
                     }
                 }
                 if (fromIsExecutable) {
-                    Set<PosixFilePermission> toSet = Files.getPosixFilePermissions(toFile);
-                    for (PosixFilePermission permission : exec) {
-                        if (fromSet.contains(permission)) toSet.add(permission); else toSet.remove(permission);
+                    val toSet = Files.getPosixFilePermissions(toFile)
+                    for (permission in exec) {
+                        if (fromSet.contains(permission)) toSet.add(permission) else toSet.remove(permission)
                     }
-                    Files.setPosixFilePermissions(toFile, toSet);
+                    Files.setPosixFilePermissions(toFile, toSet)
                 }
-            }
-            catch (IOException e) {
-                LOG.warning("Unable to set permissions of '" + toFile + "'");
+            } catch (_: IOException) {
+                LOG.warning("Unable to set permissions of '" + toFile + "'")
             }
         }
     }
 
-    private static OutputStream openOutputStream(Path file) throws IOException {
+    @Throws(IOException::class)
+    private fun openOutputStream(file: Path): OutputStream {
         try {
-            return Files.newOutputStream(file);
-        }
-        catch (NoSuchFileException e) {
-            Path parentDir = file.getParent();
+            return Files.newOutputStream(file)
+        } catch (e: NoSuchFileException) {
+            val parentDir = file.getParent()
             if (parentDir == null) {
-                throw new IOException("Parent file is null for " + file, e);
+                throw IOException("Parent file is null for " + file, e)
             }
-            Files.createDirectories(parentDir);
-            return Files.newOutputStream(file);
+            Files.createDirectories(parentDir)
+            return Files.newOutputStream(file)
         }
     }
 
-    public static void copyDir(@NotNull File fromDir, @NotNull File toDir) throws IOException {
-        copyDir(fromDir, toDir, null);
+    @Throws(IOException::class)
+    fun copyDir(fromDir: File, toDir: File) {
+        copyDir(fromDir, toDir, null)
     }
 
-    private static void copyDir(@NotNull File fromDir, @NotNull File toDir, @Nullable FileFilter filter) throws IOException {
-        ensureExists(toDir);
+    @Throws(IOException::class)
+    private fun copyDir(fromDir: File, toDir: File, filter: FileFilter?) {
+        ensureExists(toDir)
         if (isAncestor(fromDir, toDir, true)) {
-            throw new IOException(fromDir.getAbsolutePath() + " is ancestor of " + toDir + ". Can't copy to itself.");
+            throw IOException(fromDir.getAbsolutePath() + " is ancestor of " + toDir + ". Can't copy to itself.")
         }
-        File[] files = fromDir.listFiles();
-        if (files == null) throw new IOException("Directory is invalid " + fromDir.getPath());
-        if (!fromDir.canRead()) throw new IOException("Directory is not readable " + fromDir.getPath());
-        for (File file : files) {
+        val files = fromDir.listFiles()
+        if (files == null) throw IOException("Directory is invalid " + fromDir.getPath())
+        if (!fromDir.canRead()) throw IOException("Directory is not readable " + fromDir.getPath())
+        for (file in files) {
             if (filter != null && !filter.accept(file)) {
-                continue;
+                continue
             }
-            if (file.isDirectory()) {
-                copyDir(file, new File(toDir, file.getName()), filter);
-            }
-            else {
-                copy(file, new File(toDir, file.getName()));
+            if (file!!.isDirectory()) {
+                copyDir(file, File(toDir, file.getName()), filter)
+            } else {
+                copy(file, File(toDir, file.getName()))
             }
         }
     }
 
-    public static void ensureExists(@NotNull File dir) throws IOException {
+    @Throws(IOException::class)
+    fun ensureExists(dir: File) {
         if (!dir.exists() && !dir.mkdirs()) {
-            throw new IOException("Cannot create directory " + dir.getPath());
+            throw IOException("Cannot create directory " + dir.getPath())
         }
     }
 
-    public static void rename(@NotNull File source, @NotNull File target) throws IOException {
-        if (source.renameTo(target)) return;
-        if (!source.exists()) return;
+    @Throws(IOException::class)
+    fun rename(source: File, target: File) {
+        if (source.renameTo(target)) return
+        if (!source.exists()) return
 
-        copy(source, target);
-        delete(source);
+        copy(source, target)
+        delete(source)
     }
 
     /*
      * Ancestry and relative paths.
      */
-
     /**
-     * Check if the {@code ancestor} is an ancestor of {@code file}.
+     * Check if the `ancestor` is an ancestor of `file`.
      *
      * @param ancestor supposed ancestor.
      * @param file     supposed descendant.
-     * @param strict   if {@code false} then this method returns {@code true} if {@code ancestor} equals to {@code file}.
-     * @return {@code true} if {@code ancestor} is parent of {@code file}; {@code false} otherwise.
+     * @param strict   if `false` then this method returns `true` if `ancestor` equals to `file`.
+     * @return `true` if `ancestor` is parent of `file`; `false` otherwise.
      */
-    public static boolean isAncestor(@NotNull File ancestor, @NotNull File file, boolean strict) {
-        String ancestorPath = toCanonicalPath(ancestor.getPath());
-        String filePath = toCanonicalPath(file.getPath());
-        return startsWith(filePath, ancestorPath, strict) != ThreeState.NO;
+    @JvmStatic
+    fun isAncestor(ancestor: File, file: File, strict: Boolean): Boolean {
+        val ancestorPath = toCanonicalPath(ancestor.getPath())
+        val filePath = toCanonicalPath(file.getPath())
+        return startsWith(filePath!!, ancestorPath!!, strict) != NO
     }
 
-    private static @NotNull ThreeState startsWith(@NotNull String path, @NotNull String prefix, boolean strict) {
-        int pathLength = path.length();
-        int prefixLength = prefix.length();
-        if (prefixLength == 0) return pathLength == 0 ? ThreeState.YES : ThreeState.UNSURE;
-        if (prefixLength > pathLength) return ThreeState.NO;
-        if (!path.regionMatches(!FileUtilKt.IS_FILE_SYSTEM_CASE_SENSITIVE, 0, prefix, 0, prefixLength)) return ThreeState.NO;
+    private fun startsWith(path: String, prefix: String, strict: Boolean): ThreeState {
+        val pathLength = path.length
+        val prefixLength = prefix.length
+        if (prefixLength == 0) return if (pathLength == 0) YES else UNSURE
+        if (prefixLength > pathLength) return NO
+        if (!path.regionMatches(0, prefix, 0, prefixLength, ignoreCase = !IS_FILE_SYSTEM_CASE_SENSITIVE)) return NO
         if (pathLength == prefixLength) {
-            return strict ? ThreeState.NO : ThreeState.YES;
+            return if (strict) NO else YES
         }
-        char lastPrefixChar = prefix.charAt(prefixLength - 1);
-        int slashOrSeparatorIdx = prefixLength;
+        val lastPrefixChar = prefix.get(prefixLength - 1)
+        var slashOrSeparatorIdx = prefixLength
         if (lastPrefixChar == '/' || lastPrefixChar == File.separatorChar) {
-            slashOrSeparatorIdx = prefixLength - 1;
+            slashOrSeparatorIdx = prefixLength - 1
         }
-        char next = path.charAt(slashOrSeparatorIdx);
+        val next = path.get(slashOrSeparatorIdx)
         if (next == '/' || next == File.separatorChar) {
-            if (slashOrSeparatorIdx == pathLength - 1) return ThreeState.YES;
-            int idxNext = path.indexOf(next, slashOrSeparatorIdx + 1);
-            idxNext = idxNext == -1 ? path.indexOf(next == '/' ? '\\' : '/', slashOrSeparatorIdx + 1) : idxNext;
-            return idxNext == -1 ? ThreeState.YES : ThreeState.UNSURE;
+            if (slashOrSeparatorIdx == pathLength - 1) return YES
+            var idxNext = path.indexOf(next, slashOrSeparatorIdx + 1)
+            idxNext = if (idxNext == -1) path.indexOf(if (next == '/') '\\' else '/', slashOrSeparatorIdx + 1) else idxNext
+            return if (idxNext == -1) YES else UNSURE
+        } else {
+            return NO
         }
-        else {
-            return ThreeState.NO;
-        }
-    }
-
-    private enum ThreeState {
-        YES, UNSURE, NO
     }
 
     /**
-     * <p>Gets the relative path from the {@code base} to the {@code file} regardless existence or the type of the {@code base}.</p>
      *
-     * <p>NOTE: if a file (not a directory) is passed as the {@code base}, the result cannot be used as a relative path
-     * from the {@code base} parent directory to the {@code file}.</p>
+     * Gets the relative path from the `base` to the `file` regardless existence or the type of the `base`.
      *
-     * @return the relative path from the {@code base} to the {@code file}, or {@code null}
+     *
+     * NOTE: if a file (not a directory) is passed as the `base`, the result cannot be used as a relative path
+     * from the `base` parent directory to the `file`.
+     *
+     * @return the relative path from the `base` to the `file`, or `null`
      */
-    public static @Nullable String getRelativePath(@Nullable File base, @Nullable File file) {
-        if (base == null || file == null) return null;
+    @JvmStatic
+    fun getRelativePath(base: File?, file: File?): String? {
+        if (base == null || file == null) return null
 
-        if (base.equals(file)) return ".";
+        if (base == file) return "."
 
-        String filePath = file.getAbsolutePath();
-        String basePath = base.getAbsolutePath();
-        basePath = ensureEndsWithSeparator(basePath);
+        val filePath = file.getAbsolutePath()
+        var basePath = base.getAbsolutePath()
+        basePath = ensureEndsWithSeparator(basePath)
 
-        if (FileUtilKt.IS_FILE_SYSTEM_CASE_SENSITIVE
-            ? basePath.equals(ensureEndsWithSeparator(filePath)) : basePath.equalsIgnoreCase(
-                ensureEndsWithSeparator(filePath
-                ))) {
-            return ".";
+        if (if (IS_FILE_SYSTEM_CASE_SENSITIVE)
+                (basePath == ensureEndsWithSeparator(filePath))
+            else
+                basePath.equals(
+                    ensureEndsWithSeparator(
+                        filePath
+                    ), ignoreCase = true
+                )
+        ) {
+            return "."
         }
 
-        int len = 0;
-        int lastSeparatorIndex = 0; // need this for cases like this: base="/temp/abc/base" and file="/temp/ab"
-        CharComparingStrategy strategy = FileUtilKt.IS_FILE_SYSTEM_CASE_SENSITIVE ? CharComparingStrategy.IDENTITY : CharComparingStrategy.CASE_INSENSITIVE;
-        while (len < filePath.length() && len < basePath.length() && strategy.charsEqual(filePath.charAt(len), basePath.charAt(len))) {
-            if (basePath.charAt(len) == File.separatorChar) {
-                lastSeparatorIndex = len;
+        var len = 0
+        var lastSeparatorIndex = 0 // need this for cases like this: base="/temp/abc/base" and file="/temp/ab"
+        val strategy: CharComparingStrategy = if (IS_FILE_SYSTEM_CASE_SENSITIVE) IDENTITY else CASE_INSENSITIVE
+        while (len < filePath.length && len < basePath.length && strategy.charsEqual(filePath.get(len), basePath.get(len))) {
+            if (basePath.get(len) == File.separatorChar) {
+                lastSeparatorIndex = len
             }
-            len++;
+            len++
         }
 
-        if (len == 0) return null;
+        if (len == 0) return null
 
-        StringBuilder relativePath = new StringBuilder();
-        for (int i = len; i < basePath.length(); i++) {
-            if (basePath.charAt(i) == File.separatorChar) {
-                relativePath.append("..");
-                relativePath.append(File.separatorChar);
+        val relativePath = StringBuilder()
+        for (i in len..<basePath.length) {
+            if (basePath.get(i) == File.separatorChar) {
+                relativePath.append("..")
+                relativePath.append(File.separatorChar)
             }
         }
-        relativePath.append(filePath.substring(lastSeparatorIndex + 1));
+        relativePath.append(filePath.substring(lastSeparatorIndex + 1))
 
-        return relativePath.toString();
+        return relativePath.toString()
     }
 
-    private static @NotNull String ensureEndsWithSeparator(@NotNull String s) {
-        if (!s.isEmpty() && s.charAt(s.length() - 1) == File.separatorChar) {
-            return s;
+    private fun ensureEndsWithSeparator(s: String): String {
+        if (!s.isEmpty() && s.get(s.length - 1) == File.separatorChar) {
+            return s
         }
-        return s + File.separatorChar;
-    }
-
-    private interface CharComparingStrategy {
-        CharComparingStrategy IDENTITY = (ch1, ch2) -> ch1 == ch2;
-        CharComparingStrategy CASE_INSENSITIVE = (ch1, ch2) -> charsEqualIgnoreCase(ch1, ch2);
-
-        boolean charsEqual(char ch1, char ch2);
+        return s + File.separatorChar
     }
 
     /*
      * Traversal.
      */
-
-    public static boolean processFilesRecursively(@NotNull File root, @NotNull Predicate<? super File> processor) {
-        ArrayDeque<File> queue = new ArrayDeque<>();
-        queue.add(root);
+    @JvmStatic
+    fun processFilesRecursively(root: File, processor: Predicate<in File>): Boolean {
+        val queue = ArrayDeque<File>()
+        queue.add(root)
         while (!queue.isEmpty()) {
-            File file = queue.pollFirst();
-            if (!processor.test(file)) return false;
+            val file = queue.pollFirst()
+            if (!processor.test(file)) return false
 
-            File[] children = file.listFiles();
+            val children = file.listFiles()
             if (children != null) {
-                for (File child : children) {
-                    if (child != null) queue.add(child);
+                for (child in children) {
+                    if (child != null) queue.add(child)
                 }
             }
         }
-        return true;
+        return true
     }
 
-    public static boolean visitFiles(@NotNull File root, @NotNull Predicate<? super File> processor) {
+    fun visitFiles(root: File, processor: Predicate<in File>): Boolean {
         if (!processor.test(root)) {
-            return false;
+            return false
         }
 
-        File[] children = root.listFiles();
+        val children = root.listFiles()
         if (children != null) {
-            for (File child : children) {
-                if (!visitFiles(child, processor)) {
-                    return false;
+            for (child in children) {
+                if (!visitFiles(child!!, processor)) {
+                    return false
                 }
             }
         }
 
-        return true;
+        return true
     }
 
-    public static @NotNull List<File> findFilesByMask(@NotNull Pattern pattern, @NotNull File dir) {
-        List<File> found = new ArrayList<>();
-        File[] files = dir.listFiles();
+    fun findFilesByMask(pattern: Pattern, dir: File): List<File> {
+        val found = mutableListOf<File>()
+        val files = dir.listFiles()
         if (files != null) {
-            for (File file : files) {
-                if (file.isDirectory()) {
-                    found.addAll(findFilesByMask(pattern, file));
-                }
-                else if (pattern.matcher(file.getName()).matches()) {
-                    found.add(file);
+            for (file in files) {
+                if (file!!.isDirectory()) {
+                    found.addAll(findFilesByMask(pattern, file))
+                } else if (pattern.matcher(file.getName()).matches()) {
+                    found.add(file)
                 }
             }
         }
-        return found;
+        return found
+    }
+
+    private object FilesToDeleteHolder {
+        val ourFilesToDelete = createFilesToDelete()
+
+        fun createFilesToDelete(): Queue<String> {
+            val queue = ConcurrentLinkedQueue<String>()
+            Runtime.getRuntime().addShutdownHook(object : Thread("FileUtilKt deleteOnExit") {
+                override fun run() {
+                    while (queue.isNotEmpty()) {
+                        val name = queue.poll() ?: break
+                        delete(File(name))
+                    }
+                }
+            })
+            return queue
+        }
+    }
+
+    private enum class ThreeState {
+        YES, UNSURE, NO
+    }
+
+    private fun interface CharComparingStrategy {
+        fun charsEqual(ch1: Char, ch2: Char): Boolean
+
+        companion object {
+            val IDENTITY: CharComparingStrategy = CharComparingStrategy { ch1: Char, ch2: Char -> ch1 == ch2 }
+            val CASE_INSENSITIVE: CharComparingStrategy = CharComparingStrategy { ch1: Char, ch2: Char -> charsEqualIgnoreCase(ch1, ch2) }
+        }
     }
 }
