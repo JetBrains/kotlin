@@ -6,8 +6,8 @@
 package org.jetbrains.kotlin.gradle.targets.js.npm
 
 import org.gradle.api.provider.Property
-import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Nested
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
@@ -29,7 +29,7 @@ internal interface NodeJsEnvironmentTask : UsesNodeJsToolchainService {
     /**
      * The Node.js requested from the toolchain service to run the package manager with.
      */
-    @get:Input
+    @get:Nested
     @InternalKotlinGradlePluginApi
     val nodeJsRequest: Property<NodeJsRequest>
 }

@@ -12,6 +12,7 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
@@ -50,7 +51,7 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
     internal val nodeExecutable: Provider<String> = nodeJsToolchainService.legacyNodeJsExecutable(objects, compilation)
 
     @OptIn(ExperimentalNodeJsToolchainDsl::class)
-    @get:Input
+    @get:Nested
     internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
 
     @get:Input

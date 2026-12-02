@@ -67,7 +67,7 @@ constructor(
     private val npmProject = compilation.npmProject
     private val npmProjectDir: Provider<Directory> = npmProject.dir
 
-    @get:Input
+    @get:Nested
     internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
 
     /** This flag prevents from installing NPM dependencies that not going to be used.

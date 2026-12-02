@@ -70,6 +70,7 @@ abstract class NodeJsRequest @Inject internal constructor() {
      * There is intentionally no default value - the default version is defined per use case
      * (for example, resolving npm dependencies, or running tests).
      */
+    @get:Nested
     abstract val version: Property<NodeJsVersion>
 
     /**
@@ -77,6 +78,7 @@ abstract class NodeJsRequest @Inject internal constructor() {
      *
      * Defaults to the platform of the machine running the build.
      */
+    @get:Nested
     abstract val platform: Property<BuildPlatform>
 
     /**
