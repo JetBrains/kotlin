@@ -628,6 +628,8 @@ class AvailableSinceTest : BaseCompilationTest() {
         $$"org.jetbrains.kotlin.buildtools.api.jvm.KaptConfiguration$AptPhase",
         $$"org.jetbrains.kotlin.buildtools.api.jvm.KaptConfiguration$StubsPhase",
         "org.jetbrains.kotlin.buildtools.api.jvm.KaptConfiguration",
+        "org.jetbrains.kotlin.buildtools.api.konan.NativeHistoryBasedIncrementalCompilationConfiguration",
+        "org.jetbrains.kotlin.buildtools.api.konan.operations.NativeKlibCompilationOperation",
     )
 
     /**

@@ -10,12 +10,19 @@ import org.jetbrains.kotlin.buildtools.api.CancellableBuildOperation
 import org.jetbrains.kotlin.buildtools.api.CompilationResult
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
+import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments
 import org.jetbrains.kotlin.buildtools.api.internal.BaseOption
+import org.jetbrains.kotlin.buildtools.api.konan.IncrementalModule
+import org.jetbrains.kotlin.buildtools.api.konan.NativeHistoryBasedIncrementalCompilationConfiguration
+import org.jetbrains.kotlin.buildtools.api.konan.NativeIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.konan.NativePlatformToolchain
 import java.nio.file.Path
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.InvocationKind
+import kotlin.contracts.contract
 
 /**
  * Compiles Kotlin code targeting the Kotlin/Native platform and using specified options into a klib.
@@ -73,6 +80,21 @@ public interface NativeKlibCompilationOperation : BaseCompilationOperation, Canc
         public override val compilerArguments: NativeCompilerKlibArguments.Builder
 
         /**
+         * Creates the configuration object for history-based incremental compilation (IC) in Native projects.
+         *
+         * @param rootProjectDir the root directory of the project
+         * @param workingDirectory the directory where the compiler will store the incremental compilation caches
+         * @param sourcesChanges the changes in the source files, which can be unknown, to-be-calculated, or known
+         * @param modulesInformation the information about modules layout in the project
+         */
+        public fun historyBasedIcConfigurationBuilder(
+            rootProjectDir: Path,
+            workingDirectory: Path,
+            sourcesChanges: SourcesChanges,
+            modulesInformation: List<IncrementalModule>,
+        ): NativeHistoryBasedIncrementalCompilationConfiguration.Builder
+
+        /**
          * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
          *
          * @return the previously set value for an option
@@ -109,5 +131,32 @@ public interface NativeKlibCompilationOperation : BaseCompilationOperation, Canc
      */
     public operator fun <V> get(key: Option<V>): V
 
-    public companion object
+    public companion object {
+        @JvmField
+        public val INCREMENTAL_COMPILATION: Option<NativeIncrementalCompilationConfiguration?> =
+            Option("INCREMENTAL_COMPILATION", KotlinReleaseVersion(2, 5, 20))
+    }
 }
+
+/**
+ * Convenience function for creating a [NativeKlibCompilationOperation] with options configured by [builderAction].
+ *
+ * @return an immutable `NativeKlibCompilationOperation`.
+ * @see NativePlatformToolchain.nativeKlibCompilationOperationBuilder
+ */
+@OptIn(ExperimentalContracts::class)
+@ExperimentalBuildToolsApi
+public inline fun NativeKlibCompilationOperation.Builder.historyBasedIcConfiguration(
+    rootProjectDir: Path,
+    workingDirectory: Path,
+    sourcesChanges: SourcesChanges,
+    modulesInformation: List<IncrementalModule>,
+    builderAction: NativeHistoryBasedIncrementalCompilationConfiguration.Builder.() -> Unit = {},
+): NativeHistoryBasedIncrementalCompilationConfiguration {
+    contract {
+        callsInPlace(builderAction, InvocationKind.EXACTLY_ONCE)
+    }
+    return historyBasedIcConfigurationBuilder(rootProjectDir, workingDirectory, sourcesChanges, modulesInformation).apply(builderAction)
+        .build()
+}
+
