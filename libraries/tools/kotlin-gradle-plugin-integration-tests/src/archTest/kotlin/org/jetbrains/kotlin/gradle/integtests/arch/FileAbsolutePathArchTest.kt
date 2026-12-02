@@ -17,9 +17,13 @@ class FileAbsolutePathArchTest {
         freeze(
             noClasses()
                 .should().callMethod("java.io.File", "getAbsolutePath")
+                .orShould().callMethod("java.io.File", "getAbsoluteFile")
+                // Also covers the inline kotlin.io.path.absolute() and absolutePathString()
+                .orShould().callMethod("java.nio.file.Path", "toAbsolutePath")
+                .orShould().callMethod("org.jetbrains.kotlin.gradle.utils.FileUtilsKt", "normalizedAbsolutePath", "java.io.File")
                 .because(
-                    "File.getAbsolutePath does not resolve symlinks, " +
-                        "which creates problems for tests that often rely on JUnit's @TempDir, which on macOS refers to a symlinked directory"
+                    "they don't resolve symlinks, and on macOS JUnit's @TempDir is under the /var symlink, " +
+                        "so these paths don't match the ones Gradle reports. Use Path.toRealPath() instead"
                 )
         ).check(kgpIntegrationTestClasses)
     }
