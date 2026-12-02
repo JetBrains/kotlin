@@ -138,7 +138,7 @@ private fun KtFile.findSmallestDeclarationContainingSelection(selection: TextRan
     findElementAt(selection.startOffset)
         ?.parentsOfType<KtDeclaration>(withSelf = true)
         ?.firstOrNull { declaration ->
-            // FIR has no element to visit for such a parameter, only for its type
+            // FIR has no element to visit for such a parameter, only for its type (KT-92284)
             !declaration.isContextParameterOfType && selection in declaration.textRange
         }
 
