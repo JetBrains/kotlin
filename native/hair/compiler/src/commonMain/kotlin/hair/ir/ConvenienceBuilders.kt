@@ -1,5 +1,6 @@
 package hair.ir
 
+import hair.ir.Unwind
 import hair.ir.nodes.*
 import hair.sym.ArithmeticType
 import hair.sym.HairClass
@@ -134,13 +135,17 @@ fun ControlBuilder.tryCatch(
         }
     )
 
-    if (catches.isNotEmpty() && throwers.isNotEmpty()) {
-        val unwinds = throwers.map {
-            require(it.unwind == null)
-            Unwind(it)
-        }.toTypedArray()
+    val unwinds = mutableListOf<BlockExit>()
+    if (catches.isNotEmpty()) {
+        for (thrower in throwers) {
+            if (thrower.unwind == null) {
+                unwinds += Unwind(thrower)
+            }
+        }
+    }
 
-        val handlerBlock = BlockEntry(*unwinds) as BlockEntry
+    if (unwinds.isNotEmpty()) {
+        val handlerBlock = BlockEntry(*unwinds.toTypedArray()) as BlockEntry
         val exception = Catch(handlerBlock)
 
         // TOOD specially handle catch(Throwable)?
@@ -160,5 +165,8 @@ fun ControlBuilder.tryCatch(
         return Phi(merge, ValueAndExit(tryResult, tryExit), ValueAndExit(catchesResult, catchesExit))
     }
 
+    // No handler (no catches, or nothing to catch): the try body flows straight through — resume after
+    // its exit, so the block it ends has a successor.
+    BlockEntry(tryExit)
     return tryResult
 }
