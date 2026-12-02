@@ -7,7 +7,6 @@
 
 package org.jetbrains.kotlin.config
 
-import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.util.xmlb.SerializationFilter
 import com.intellij.util.xmlb.SkipDefaultsSerializationFilter
 import com.intellij.util.xmlb.XmlSerializer
@@ -26,6 +25,7 @@ import org.jetbrains.kotlin.platform.jvm.JdkPlatform
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.platform.jvm.isJvm
 import org.jetbrains.kotlin.platform.konan.*
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.lang.reflect.Modifier
 import kotlin.reflect.KClass
 import kotlin.reflect.full.superclasses
@@ -183,10 +183,10 @@ private fun readV2AndLaterConfig(
             compilerArguments!!.detectVersionAutoAdvance()
         }
         productionOutputPath = element.getChild("productionOutputPath")?.let {
-            (it.content.firstOrNull() as? Text)?.textTrim?.let(FileUtilRt::toSystemDependentName)
+            (it.content.firstOrNull() as? Text)?.textTrim?.let(FileUtilKt::toSystemDependentName)
         } ?: (compilerArguments as? K2JSCompilerArguments)?.outputDir
         testOutputPath = element.getChild("testOutputPath")?.let {
-            (it.content.firstOrNull() as? Text)?.textTrim?.let(FileUtilRt::toSystemDependentName)
+            (it.content.firstOrNull() as? Text)?.textTrim?.let(FileUtilKt::toSystemDependentName)
         } ?: (compilerArguments as? K2JSCompilerArguments)?.outputDir
     }
 }
@@ -229,32 +229,32 @@ fun deserializeFacetSettings(element: Element): KotlinFacetSettings {
 }
 
 fun CommonCompilerArguments.convertPathsToSystemIndependent() {
-    pluginClasspaths.forEachIndexed { index, s -> pluginClasspaths[index] = FileUtilRt.toSystemIndependentName(s) }
+    pluginClasspaths.forEachIndexed { index, s -> pluginClasspaths[index] = FileUtilKt.toSystemIndependentName(s) }
 
     when (this) {
         is K2JVMCompilerArguments -> {
-            destination = destination?.let(FileUtilRt::toSystemIndependentName)
-            classpath = classpath?.let(FileUtilRt::toSystemIndependentName)
-            jdkHome = jdkHome?.let(FileUtilRt::toSystemIndependentName)
-            kotlinHome = kotlinHome?.let(FileUtilRt::toSystemIndependentName)
-            friendPaths.forEachIndexed { index, s -> friendPaths[index] = FileUtilRt.toSystemIndependentName(s) }
+            destination = destination?.let(FileUtilKt::toSystemIndependentName)
+            classpath = classpath?.let(FileUtilKt::toSystemIndependentName)
+            jdkHome = jdkHome?.let(FileUtilKt::toSystemIndependentName)
+            kotlinHome = kotlinHome?.let(FileUtilKt::toSystemIndependentName)
+            friendPaths.forEachIndexed { index, s -> friendPaths[index] = FileUtilKt.toSystemIndependentName(s) }
         }
 
         is K2JSCompilerArguments -> {
-            outputDir = outputDir?.let(FileUtilRt::toSystemIndependentName)
-            libraries = libraries?.let(FileUtilRt::toSystemIndependentName)
+            outputDir = outputDir?.let(FileUtilKt::toSystemIndependentName)
+            libraries = libraries?.let(FileUtilKt::toSystemIndependentName)
         }
 
         is K2MetadataCompilerArguments -> {
-            destination = destination?.let(FileUtilRt::toSystemIndependentName)
-            classpath = classpath?.let(FileUtilRt::toSystemIndependentName)
+            destination = destination?.let(FileUtilKt::toSystemIndependentName)
+            classpath = classpath?.let(FileUtilKt::toSystemIndependentName)
         }
     }
 }
 
 fun CompilerSettings.convertPathsToSystemIndependent() {
-    scriptTemplatesClasspath = FileUtilRt.toSystemIndependentName(scriptTemplatesClasspath)
-    outputDirectoryForJsLibraryFiles = FileUtilRt.toSystemIndependentName(outputDirectoryForJsLibraryFiles)
+    scriptTemplatesClasspath = FileUtilKt.toSystemIndependentName(scriptTemplatesClasspath)
+    outputDirectoryForJsLibraryFiles = FileUtilKt.toSystemIndependentName(outputDirectoryForJsLibraryFiles)
 }
 
 private fun KClass<*>.superClass() = superclasses.firstOrNull { !it.java.isInterface }
@@ -359,12 +359,12 @@ private fun KotlinFacetSettings.writeConfig(element: Element) {
     (compilerArguments as? K2JSCompilerArguments)?.let { compilerArguments ->
         productionOutputPath?.let {
             if (it != compilerArguments.outputDir) {
-                element.addContent(Element("productionOutputPath").apply { addContent(FileUtilRt.toSystemIndependentName(it)) })
+                element.addContent(Element("productionOutputPath").apply { addContent(FileUtilKt.toSystemIndependentName(it)) })
             }
         }
         testOutputPath?.let {
             if (it != compilerArguments.outputDir) {
-                element.addContent(Element("testOutputPath").apply { addContent(FileUtilRt.toSystemIndependentName(it)) })
+                element.addContent(Element("testOutputPath").apply { addContent(FileUtilKt.toSystemIndependentName(it)) })
             }
         }
     }

@@ -6,12 +6,12 @@
 package org.jetbrains.kotlin.test;
 
 import com.google.common.collect.Lists;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.util.ArrayUtil;
 import kotlin.text.StringsKt;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.StringUtilsKt;
 
 import java.io.BufferedReader;
@@ -236,10 +236,10 @@ public final class InTextDirectivesUtils {
                 File directivesFile = new File(file, DIRECTIVES_FILE_NAME);
                 if (!directivesFile.exists()) return "";
 
-                fileText = FileUtil.loadFile(directivesFile);
+                fileText = FileUtilKt.loadFile(directivesFile);
             }
             else {
-                fileText = FileUtil.loadFile(file);
+                fileText = FileUtilKt.loadFile(file);
             }
             return fileText;
         } catch (IOException e) {

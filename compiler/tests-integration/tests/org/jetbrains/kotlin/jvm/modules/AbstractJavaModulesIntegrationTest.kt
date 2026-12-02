@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.jvm.modules
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.AbstractCliTest
 import org.jetbrains.kotlin.cli.AbstractCliTest.getNormalizedCompilerOutput
@@ -21,13 +20,10 @@ import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.additionalJavaModuleReads
 import org.jetbrains.kotlin.config.jdkHome
 import org.jetbrains.kotlin.jvm.compiler.AbstractKotlinCompilerIntegrationTest
-import org.jetbrains.kotlin.test.JavaCompilationError
-import org.jetbrains.kotlin.test.JavaCompilationResult
-import org.jetbrains.kotlin.test.KotlinTestUtils
-import org.jetbrains.kotlin.test.TestDataAssertions
-import org.jetbrains.kotlin.test.compileJavaFiles
+import org.jetbrains.kotlin.test.*
 import org.jetbrains.kotlin.test.testFramework.runWithDisposable
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -226,7 +222,7 @@ class ModulesIntegrationTest : AbstractKotlinCompilerIntegrationTest() {
 
     @Test
     fun testMultiReleaseLibrary() {
-        val librarySrc = FileUtil.findFilesByMask(JAVA_FILES, File(testDataDirectory, "library"))
+        val librarySrc = FileUtilKt.findFilesByMask(JAVA_FILES, File(testDataDirectory, "library"))
         val libraryOut = File(tmpdir, "out")
         compileJavaFiles(librarySrc, listOf("-d", libraryOut.path), KtTestUtil.getJdk11Home()).assertSuccessful()
 
@@ -412,7 +408,7 @@ class ModulesIntegrationTest : AbstractKotlinCompilerIntegrationTest() {
         // belong to the compiled module 'main', not to the unnamed module.
         val outputDir = File(tmpdir, "out")
         compileJavaFiles(
-            FileUtil.findFilesByMask(JAVA_FILES, File(testDataDirectory, "previous")), listOf("-d", outputDir.path), jdkHome
+            FileUtilKt.findFilesByMask(JAVA_FILES, File(testDataDirectory, "previous")), listOf("-d", outputDir.path), jdkHome
         ).assertSuccessful()
         module("main", destination = outputDir, additionalKotlinArguments = listOf("-classpath", outputDir.path))
     }

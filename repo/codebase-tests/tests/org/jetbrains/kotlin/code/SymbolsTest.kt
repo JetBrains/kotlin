@@ -6,10 +6,10 @@
 package org.jetbrains.kotlin.code
 
 import com.ibm.icu.text.SpoofChecker
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.code.tools.FileMatcher
 import org.jetbrains.kotlin.repoTestFixtures.isGitIgnored
 import org.jetbrains.kotlin.repoTestFixtures.isTestFederationIgnored
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.fail
@@ -26,7 +26,7 @@ class SymbolsTest {
         val allowedHits = mutableListOf<File>()
 
         for (file in gitTrackedFiles()) {
-            val relative = FileUtil.toSystemIndependentName(file.path)
+            val relative = FileUtilKt.toSystemIndependentName(file.path)
             val offending = relative.firstOrNull { it.code > MAX_ASCII_CODE_POINT } ?: continue
 
             if (allowlist.matchWithContains(file)) {
@@ -157,7 +157,7 @@ class SymbolsTest {
             if (filesWhereConfusableLettersAllowed.matchWithContains(file)) {
                 allowedHits.add(file)
             } else {
-                val relative = FileUtil.toSystemIndependentName(file.path)
+                val relative = FileUtilKt.toSystemIndependentName(file.path)
                 failures.add("$relative:${describeAsciiConfusableLetterHit(text, offending)}")
             }
         }

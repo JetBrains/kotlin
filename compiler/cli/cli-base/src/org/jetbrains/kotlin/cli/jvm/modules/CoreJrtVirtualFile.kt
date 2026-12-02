@@ -16,11 +16,11 @@
 
 package org.jetbrains.kotlin.cli.jvm.modules
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
 import com.intellij.util.io.URLUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -50,7 +50,7 @@ internal class CoreJrtVirtualFile(
     }
 
     override fun getPath(): String =
-        FileUtil.toSystemIndependentName(jdkHomePath + URLUtil.JAR_SEPARATOR + jrtPath)
+        FileUtilKt.toSystemIndependentName(jdkHomePath + URLUtil.JAR_SEPARATOR + jrtPath)
 
     override fun isWritable(): Boolean = false
 

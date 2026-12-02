@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.js.testOld.optimizer
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.js.backend.JsToStringGenerationVisitor
 import org.jetbrains.kotlin.js.backend.ast.*
@@ -19,6 +18,7 @@ import org.jetbrains.kotlin.js.testOld.TEST_DATA_DIR_PATH
 import org.jetbrains.kotlin.js.testOld.createScriptEngine
 import org.jetbrains.kotlin.js.translate.utils.JsAstUtils
 import org.jetbrains.kotlin.js.util.TextOutputImpl
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.*
 
 abstract class BasicOptimizerTest(private var basePath: String) {
@@ -51,8 +51,8 @@ abstract class BasicOptimizerTest(private var basePath: String) {
         val unoptimizedName = ForTestCompileRuntime.transformTestDataPath("$baseName/$methodName.original.js")
         val optimizedName = ForTestCompileRuntime.transformTestDataPath("$baseName/$methodName.optimized.js")
 
-        val unoptimizedCode = FileUtil.loadFile(unoptimizedName)
-        val optimizedCode = FileUtil.loadFile(optimizedName)
+        val unoptimizedCode = FileUtilKt.loadFile(unoptimizedName)
+        val optimizedCode = FileUtilKt.loadFile(optimizedName)
 
         runScript(unoptimizedName.absolutePath, unoptimizedCode)
         runScript(optimizedName.absolutePath, optimizedCode)

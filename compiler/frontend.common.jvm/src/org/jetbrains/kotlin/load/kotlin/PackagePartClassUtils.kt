@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.load.kotlin
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.idea.KotlinFileType
@@ -13,6 +12,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.NameUtils
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.utils.FileUtilKt
 
 object PackagePartClassUtils {
     @JvmStatic
@@ -47,7 +47,7 @@ object PackagePartClassUtils {
 
     @JvmStatic
     fun getFilePartShortName(fileName: String): String =
-        NameUtils.getPackagePartClassNamePrefix(FileUtil.getNameWithoutExtension(fileName)) + PART_CLASS_NAME_SUFFIX
+        NameUtils.getPackagePartClassNamePrefix(FileUtilKt.getNameWithoutExtension(fileName)) + PART_CLASS_NAME_SUFFIX
 
     @JvmStatic
     fun getFileNameByFacadeName(facadeClassName: String): String? {

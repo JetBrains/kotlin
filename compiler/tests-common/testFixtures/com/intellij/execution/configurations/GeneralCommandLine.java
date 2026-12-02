@@ -16,7 +16,6 @@ import com.intellij.openapi.util.Key;
 import com.intellij.openapi.util.NlsSafe;
 import com.intellij.openapi.util.SystemInfoRt;
 import com.intellij.openapi.util.UserDataHolder;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.vfs.encoding.EncodingManager;
 import com.intellij.util.EnvironmentUtil;
 import com.intellij.util.containers.CollectionFactory;
@@ -26,6 +25,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.StringUtilsKt;
 
 import java.io.File;
@@ -452,7 +452,7 @@ public class GeneralCommandLine implements UserDataHolder {
         if (SystemInfoRt.isUnix) {
             File workDirectory = getWorkDirectory();
             if (workDirectory != null) {
-                environment.put("PWD", FileUtil.toSystemDependentName(workDirectory.getAbsolutePath()));
+                environment.put("PWD", FileUtilKt.toSystemDependentName(workDirectory.getAbsolutePath()));
             }
         }
 

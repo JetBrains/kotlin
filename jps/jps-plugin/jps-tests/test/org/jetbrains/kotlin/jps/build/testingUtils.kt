@@ -16,10 +16,10 @@
 
 package org.jetbrains.kotlin.jps.build
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.compilerRunner.JpsKotlinCompilerRunner
 import org.jetbrains.kotlin.jps.build.JpsBuildTestCase.Companion.change
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assertions.assertTrue
 import java.io.File
 
@@ -45,7 +45,7 @@ inline fun setOrClearSysProperty(property: String, newValue: String?) {
 }
 
 fun withDaemon(fn: () -> Unit) {
-    val daemonHome = FileUtil.createTempDirectory("daemon-home", "testJpsDaemonIC")
+    val daemonHome = FileUtilKt.createTempDirectory("daemon-home", "testJpsDaemonIC")
 
     withSystemProperty(CompilerSystemProperties.COMPILE_DAEMON_CUSTOM_RUN_FILES_PATH_FOR_TESTS.property, daemonHome.absolutePath) {
         withSystemProperty(CompilerSystemProperties.COMPILE_DAEMON_ENABLED_PROPERTY.property, "true") {

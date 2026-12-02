@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.lightTree.compare
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.util.PathUtil
 import org.jetbrains.kotlin.*
@@ -22,6 +21,7 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.test.util.walkRepositoryKotlinFilesWithTestData
 import org.jetbrains.kotlin.test.util.walkRepositoryKotlinFilesWithoutTestData
 import org.jetbrains.kotlin.test.utils.isCustomTestData
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -74,7 +74,7 @@ class TreesCompareTest : AbstractRawFirBuilderTestCase() {
                 val [filePath, fileText] = pair
 
                 //psi
-                val ktFile = createPsiFile(FileUtil.getNameWithoutExtension(PathUtil.getFileName(filePath)), fileText) as KtFile
+                val ktFile = createPsiFile(FileUtilKt.getNameWithoutExtension(PathUtil.getFileName(filePath)), fileText) as KtFile
                 val firFileFromPsi = ktFile.toFirFile(session)
                 val treeFromPsi = FirRenderer().renderElementAsString(firFileFromPsi)
                     .replace("<ERROR TYPE REF:.*?>".toRegex(), "<ERROR TYPE REF>")
@@ -109,7 +109,7 @@ class TreesCompareTest : AbstractRawFirBuilderTestCase() {
             file.toStrippedCompilerDiagnosticsTestDataFiles()?.forEach { [filePath, fileText] ->
                 //psi
                 val fileName = PathUtil.getFileName(filePath)
-                val ktFile = createPsiFile(FileUtil.getNameWithoutExtension(fileName), fileText) as KtFile
+                val ktFile = createPsiFile(FileUtilKt.getNameWithoutExtension(fileName), fileText) as KtFile
                 val firFileFromPsi = ktFile.toFirFile(session)
                 val treeFromPsi = FirRenderer().renderElementAsString(firFileFromPsi)
                     .replace("<Unsupported LValue.*?>".toRegex(), "<Unsupported LValue>")

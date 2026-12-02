@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.fir
 
 import com.intellij.openapi.util.SystemInfo
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assumptions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -39,7 +39,7 @@ class FirMetaModularizedTest {
         }
 
         val startTimestamp = System.currentTimeMillis()
-        val file = FileUtil.createTempFile("classpath_container", ".jar")
+        val file = FileUtilKt.createTempFile("classpath_container", ".jar")
         file.deleteOnExit()
         val manifest = Manifest()
         manifest.mainAttributes.putValue(Attributes.Name.MANIFEST_VERSION.toString(), "1.0")

@@ -5,8 +5,8 @@
 
 package org.jetbrains.kotlin.fir.builder.test
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.CharsetToolkit
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 const val COMPILER_DIAGNOSTICS_TEST_DATA_DIRECTORY: String = "compiler/testData/diagnostics/tests"
@@ -25,7 +25,7 @@ fun File.toStrippedCompilerDiagnosticsTestDataFiles(): List<Pair<String, String>
         }
     }
 
-    val unstrippedText = FileUtil.loadFile(this, CharsetToolkit.UTF8, true).trim()
+    val unstrippedText = FileUtilKt.loadFile(this, CharsetToolkit.UTF8, true).trim()
     val text = stripDiagnosticMarkup(unstrippedText).replaceAfter(".java", "")
 
     return splitTestDataIntoFiles(this.path, text)

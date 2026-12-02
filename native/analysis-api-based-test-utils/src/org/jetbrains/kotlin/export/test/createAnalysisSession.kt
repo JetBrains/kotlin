@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.export.test
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
@@ -20,6 +19,7 @@ import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.library.KlibConstants.KLIB_FILE_EXTENSION_WITH_DOT
 import org.jetbrains.kotlin.platform.konan.NativePlatforms
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -117,7 +117,7 @@ fun createStandaloneAnalysisApiSession(
  * will work in the IDE environment.
  */
 private fun Path.toVirtualFile(): VirtualFile {
-    val pathString = FileUtil.toSystemIndependentName(this.toAbsolutePath().toString())
+    val pathString = FileUtilKt.toSystemIndependentName(this.toAbsolutePath().toString())
     return if (pathString.endsWith(KLIB_FILE_EXTENSION_WITH_DOT)) {
         val fileSystem = VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.JAR_PROTOCOL)
         fileSystem.findFileByPath(pathString + JAR_SEPARATOR)

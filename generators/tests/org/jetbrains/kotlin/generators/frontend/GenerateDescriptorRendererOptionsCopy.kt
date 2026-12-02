@@ -4,9 +4,9 @@
  */
 package org.jetbrains.kotlin.generators.frontend
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.generators.util.GeneratorsFileUtil.writeFileIfContentChanged
 import org.jetbrains.kotlin.renderer.DescriptorRendererOptionsImpl
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 import kotlin.reflect.full.memberProperties
@@ -19,7 +19,7 @@ object GenerateDescriptorRendererOptionsCopy {
         val sb = StringBuilder()
         val p = Printer(sb)
 
-        p.println(FileUtil.loadFile(File("license/COPYRIGHT_HEADER.txt")))
+        p.println(FileUtilKt.loadFile(File("license/COPYRIGHT_HEADER.txt")))
         p.println()
         p.println("package org.jetbrains.kotlin.renderer")
         p.println()

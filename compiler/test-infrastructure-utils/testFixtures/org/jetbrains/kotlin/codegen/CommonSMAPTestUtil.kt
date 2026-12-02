@@ -5,13 +5,13 @@
 
 package org.jetbrains.kotlin.codegen
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.backend.common.output.OutputFile
 import org.jetbrains.kotlin.codegen.inline.RangeMapping
 import org.jetbrains.kotlin.codegen.inline.SMAPParser
 import org.jetbrains.kotlin.codegen.inline.toRange
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
 import org.jetbrains.kotlin.test.Assertions
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.keysToMap
 import org.jetbrains.org.objectweb.asm.AnnotationVisitor
 import org.jetbrains.org.objectweb.asm.ClassReader
@@ -100,7 +100,7 @@ object CommonSMAPTestUtil {
 
             fun getPath(canonicalPath: String): String {
                 //There are some problems with disk name on windows cause LightVirtualFile return it without disk name
-                return FileUtil.toSystemIndependentName(canonicalPath).substringAfter(":")
+                return FileUtilKt.toSystemIndependentName(canonicalPath).substringAfter(":")
             }
         }
     }

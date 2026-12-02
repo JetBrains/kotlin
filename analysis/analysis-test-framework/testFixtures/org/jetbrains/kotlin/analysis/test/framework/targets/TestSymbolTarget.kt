@@ -5,13 +5,13 @@
 
 package org.jetbrains.kotlin.analysis.test.framework.targets
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.analysis.test.framework.targets.TestSymbolTarget.*
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.nio.file.Path
 
 /**
@@ -124,7 +124,7 @@ sealed interface TestSymbolTarget {
          * @see create
          */
         fun parse(testDataPath: Path, contextFile: KtFile?): TestSymbolTarget {
-            val testFileText = FileUtil.loadFile(testDataPath.toFile())
+            val testFileText = FileUtilKt.loadFile(testDataPath.toFile())
             val identifier = testFileText.lineSequence().first(::isIdentifier).removePrefix("// ")
             return create(identifier, contextFile)
         }

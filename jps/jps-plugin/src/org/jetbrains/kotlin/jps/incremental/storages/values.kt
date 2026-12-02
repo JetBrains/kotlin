@@ -16,14 +16,14 @@
 
 package org.jetbrains.kotlin.jps.incremental.storages
 
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 
 class PathFunctionPair(
     val path: String,
     val function: String
 ) : Comparable<PathFunctionPair> {
     override fun compareTo(other: PathFunctionPair): Int {
-        val pathComp = FileUtil.comparePaths(path, other.path)
+        val pathComp = FileUtilKt.comparePaths(path, other.path)
 
         if (pathComp != 0) return pathComp
 
@@ -33,10 +33,10 @@ class PathFunctionPair(
     override fun equals(other: Any?): Boolean =
         when (other) {
             is PathFunctionPair ->
-                FileUtil.pathsEqual(path, other.path) && function == other.function
+                FileUtilKt.pathsEqual(path, other.path) && function == other.function
             else ->
                 false
         }
 
-    override fun hashCode(): Int = 31 * FileUtil.pathHashCode(path) + function.hashCode()
+    override fun hashCode(): Int = 31 * FileUtilKt.pathHashCode(path) + function.hashCode()
 }

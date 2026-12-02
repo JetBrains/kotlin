@@ -16,10 +16,10 @@
 
 package org.jetbrains.kotlin.util
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Disabled
@@ -98,7 +98,7 @@ class KotlinVersionsTest {
 
         val poms = arrayListOf<Pom>()
 
-        FileUtil.processFilesRecursively(File("libraries")) { file ->
+        FileUtilKt.processFilesRecursively(File("libraries")) { file ->
             if (file.name == "pom.xml" && file.toPath().none { it.fileName.toString() == "target" }) {
                 println(file.path)
                 if (loadValueFromPomXml(file.path, listOf("project", "parent", "artifactId")) == "kotlin-project") {

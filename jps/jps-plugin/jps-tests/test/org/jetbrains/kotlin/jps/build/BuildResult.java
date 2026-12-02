@@ -5,7 +5,6 @@
 package org.jetbrains.kotlin.jps.build;
 
 import com.intellij.openapi.util.SystemInfo;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.util.ObjectUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -19,6 +18,7 @@ import org.jetbrains.jps.incremental.MessageHandler;
 import org.jetbrains.jps.incremental.messages.BuildMessage;
 import org.jetbrains.jps.incremental.messages.DoneSomethingNotification;
 import org.jetbrains.jps.incremental.storage.OutputToTargetRegistry;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.StringUtilsKt;
 
 import java.io.ByteArrayOutputStream;
@@ -80,7 +80,7 @@ public final class BuildResult implements MessageHandler {
         List<String> outputs = new ArrayList<>(ObjectUtils.notNull(map.getOutputs(source), Collections.emptySet()));
         Collections.sort(outputs);
         for (String output : outputs) {
-          hashCodeToOutputPath.put(FileUtil.pathHashCode(output), output);
+          hashCodeToOutputPath.put(FileUtilKt.pathHashCode(output), output);
         }
         String sourceToCompare = SystemInfo.isFileSystemCaseSensitive ? source : source.toLowerCase(Locale.US);
         stream.println(" " + sourceToCompare + " -> " + StringUtilsKt.join(outputs, ","));

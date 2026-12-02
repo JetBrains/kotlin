@@ -15,13 +15,13 @@ import com.intellij.openapi.progress.EmptyProgressIndicator;
 import com.intellij.openapi.progress.ProgressManager;
 import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.util.Key;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.util.ExceptionUtil;
 import com.intellij.util.io.BaseDataReader;
 import com.intellij.util.io.BaseOutputReader;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 
 import java.io.File;
 import java.io.InputStream;
@@ -165,7 +165,7 @@ public class OSProcessHandler extends BaseOSProcessHandler {
         if (tempFiles != null) {
             try {
                 for (File file : tempFiles) {
-                    FileUtil.delete(file);
+                    FileUtilKt.delete(file);
                 }
             }
             catch (Throwable t) {

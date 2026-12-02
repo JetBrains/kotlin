@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.lightTree
 
-import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.util.PathUtil
 import org.jetbrains.kotlin.ObsoleteTestInfrastructure
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
@@ -15,6 +14,7 @@ import org.jetbrains.kotlin.fir.renderer.FirRenderer
 import org.jetbrains.kotlin.fir.session.FirSessionFactoryHelper
 import org.jetbrains.kotlin.test.TestDataAssertions
 import org.jetbrains.kotlin.test.util.trimTrailingWhitespacesAndRemoveRedundantEmptyLinesAtTheEnd
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.nio.file.Paths
 import kotlin.io.path.readText
@@ -23,7 +23,7 @@ import kotlin.io.path.readText
 abstract class AbstractLightTree2FirConverterTestCase : AbstractRawFirBuilderTestCase() {
     @OptIn(ObsoleteTestInfrastructure::class)
     override fun runTest(filePath: String) {
-        myFileExt = FileUtilRt.getExtension(PathUtil.getFileName(filePath))
+        myFileExt = FileUtilKt.getExtension(PathUtil.getFileName(filePath))
         val absolutePath = ForTestCompileRuntime.transformTestDataPath(filePath).path
         val path = Paths.get(absolutePath)
         val session = FirSessionFactoryHelper.createEmptySession(parseLanguageFeatures(path.readText()))

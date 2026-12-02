@@ -5,10 +5,10 @@
 
 package org.jetbrains.kotlin.cli.common.localfs
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 import java.io.*
 
@@ -35,7 +35,7 @@ class KotlinLocalVirtualFile(
     }
 
     override fun getPath(): String {
-        return FileUtil.toSystemIndependentName(file.absolutePath)
+        return FileUtilKt.toSystemIndependentName(file.absolutePath)
     }
 
     override fun isWritable(): Boolean {
@@ -105,7 +105,7 @@ class KotlinLocalVirtualFile(
     }
 
     override fun contentsToByteArray(): ByteArray {
-        return FileUtil.loadFileBytes(file)
+        return FileUtilKt.loadFileBytes(file)
     }
 
     override fun getTimeStamp(): Long {

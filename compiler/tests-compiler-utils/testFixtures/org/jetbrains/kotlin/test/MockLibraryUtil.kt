@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.test
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.util.io.ZipUtil
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
@@ -16,6 +15,7 @@ import org.jetbrains.kotlin.cli.metadata.KotlinMetadataCompiler
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.test.KtAssert.assertTrue
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.KotlinPaths
 import org.jetbrains.kotlin.utils.KotlinPathsFromHomeDir
 import org.jetbrains.kotlin.utils.PathUtil
@@ -112,13 +112,13 @@ object MockLibraryUtil {
         val classesDir = File(contentDir, "classes")
 
         val srcFile = File(sourcesPath)
-        val kotlinFiles = FileUtil.findFilesByMask(Pattern.compile(".*\\.kt"), srcFile)
+        val kotlinFiles = FileUtilKt.findFilesByMask(Pattern.compile(".*\\.kt"), srcFile)
         if (srcFile.isFile || kotlinFiles.isNotEmpty()) {
             assertTrue("Only java files are expected", allowKotlinSources)
             compileKotlinSources(sourcesPath, classesDir, extraOptions, *extraClasspath.toTypedArray())
         }
 
-        val javaFiles = FileUtil.findFilesByMask(Pattern.compile(".*\\.java"), srcFile)
+        val javaFiles = FileUtilKt.findFilesByMask(Pattern.compile(".*\\.java"), srcFile)
         if (javaFiles.isNotEmpty()) {
             val classpath = mutableListOf<String>()
             classpath += kotlinPathsForDistDirectoryForTestsOrNull?.stdlibPath?.path
@@ -129,7 +129,7 @@ object MockLibraryUtil {
             if (classesDir.exists()) {
                 classpath += classesDir.path
             } else {
-                FileUtil.createDirectory(classesDir)
+                FileUtilKt.createDirectory(classesDir)
             }
 
             val options = buildList {

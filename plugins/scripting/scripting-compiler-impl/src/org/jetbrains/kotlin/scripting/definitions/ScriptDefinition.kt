@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.scripting.definitions
 
 import com.intellij.openapi.util.UserDataHolderBase
-import com.intellij.openapi.util.io.FileUtilRt
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import kotlin.reflect.KClass
 import kotlin.script.experimental.api.*
@@ -69,7 +69,7 @@ abstract class ScriptDefinition : UserDataHolderBase() {
         override fun isScript(script: SourceCode): Boolean {
             val extension = ".$fileExtension"
             val location = script.locationId ?: return false
-            val systemIndependentName = FileUtilRt.toSystemIndependentName(location)
+            val systemIndependentName = FileUtilKt.toSystemIndependentName(location)
 
             if (script.name?.endsWith(extension) != true && !location.endsWith(extension)) return false
 

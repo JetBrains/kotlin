@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.test.frontend.fir
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.hasMessageCollectorErrors
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
 import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
@@ -22,6 +21,7 @@ import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.test.testInfraError
+import org.jetbrains.kotlin.utils.FileUtilKt
 
 abstract class FirCliFacade<Phase, OutputPipelineArtifact>(
     testServices: TestServices,
@@ -101,7 +101,7 @@ fun SingleModuleFrontendOutput.toTestOutputPart(
     val testFilePerFirFile = correspondingModule.files.mapNotNull { testFile ->
         val firFile = fir.firstOrNull { firFile ->
             val path = testServices.sourceFileProvider.getOrCreateRealFileForSourceFile(testFile).canonicalPath
-            val normalizedPath = FileUtil.toSystemIndependentName(path)
+            val normalizedPath = FileUtilKt.toSystemIndependentName(path)
             normalizedPath == firFile.sourceFile?.path
         } ?: return@mapNotNull null
         testFile to firFile

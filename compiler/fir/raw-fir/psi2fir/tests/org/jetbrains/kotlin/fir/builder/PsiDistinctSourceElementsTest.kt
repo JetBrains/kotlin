@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.builder
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.util.PathUtil
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
@@ -16,6 +15,7 @@ import org.jetbrains.kotlin.test.frontend.fir.checkDistinctSourceElements
 import org.jetbrains.kotlin.test.util.walkRepositoryKotlinFilesWithTestData
 import org.jetbrains.kotlin.test.util.walkRepositoryKotlinFilesWithoutTestData
 import org.jetbrains.kotlin.test.utils.isCustomTestData
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -55,7 +55,7 @@ class PsiDistinctSourceElementsTest : AbstractRawFirBuilderTestCase() {
             if (file.isCustomTestData) return@walkRepositoryKotlinFilesWithTestData
 
             file.toStrippedCompilerDiagnosticsTestDataFiles()?.forEach { [filePath, fileText] ->
-                val ktFile = createPsiFile(FileUtil.getNameWithoutExtension(PathUtil.getFileName(filePath)), fileText) as KtFile
+                val ktFile = createPsiFile(FileUtilKt.getNameWithoutExtension(PathUtil.getFileName(filePath)), fileText) as KtFile
                 val firFile = ktFile.toFirFile()
 
                 checkDistinctSourceElements(listOf(firFile)) { _, _ -> "Duplicate source elements in '$filePath'" }

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.js.test.utils
 
-import com.intellij.openapi.util.io.FileUtilRt
 import org.jetbrains.kotlin.cli.pipeline.web.WebSerializedKlibPipelineArtifact
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.io.canonicalPathString
@@ -22,6 +21,7 @@ import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.klibEnvironmentConfigurator
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.ByteArrayOutputStream
 import kotlin.io.path.Path
 
@@ -83,7 +83,7 @@ class JsIrIncrementalDataProvider(private val testServices: TestServices) : Test
     private val TestFile.realFilePath: String
         get() {
             val realFile = testServices.sourceFileProvider.getOrCreateRealFileForSourceFile(this)
-            return FileUtilRt.toSystemIndependentName(realFile.canonicalPath)
+            return FileUtilKt.toSystemIndependentName(realFile.canonicalPath)
         }
 
     fun recordIncrementalData(module: TestModule, artifact: WebSerializedKlibPipelineArtifact) {

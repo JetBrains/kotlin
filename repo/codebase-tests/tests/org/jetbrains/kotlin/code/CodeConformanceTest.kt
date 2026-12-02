@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.code
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.code.tools.FileMatcher
 import org.jetbrains.kotlin.code.tools.excludeWalkTopDown
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.util.regex.Pattern
@@ -80,7 +80,7 @@ class CodeConformanceTest {
         )
 
         targetDirs.flatMap {
-            FileUtil.findFilesByMask(KOTLIN_FILE_PATTERN, File(it))
+            FileUtilKt.findFilesByMask(KOTLIN_FILE_PATTERN, File(it))
         }.forEach { sourceFile ->
             val matcher = canonicalPattern.matcher(sourceFile.readText())
             if (matcher.find()) {
@@ -104,7 +104,7 @@ class CodeConformanceTest {
         )
 
         targetDirs.flatMap {
-            FileUtil.findFilesByMask(KOTLIN_FILE_PATTERN, File(it))
+            FileUtilKt.findFilesByMask(KOTLIN_FILE_PATTERN, File(it))
         }.forEach { sourceFile ->
             val matcher = absolutePathStringPattern.matcher(sourceFile.readText())
             if (matcher.find()) {
@@ -117,7 +117,7 @@ class CodeConformanceTest {
     fun testParserCode() {
         val pattern = Pattern.compile("assert.*?\\b[^_]at.*?$", Pattern.MULTILINE)
 
-        for (sourceFile in FileUtil.findFilesByMask(JAVA_FILE_PATTERN, File("compiler/frontend/src/org/jetbrains/kotlin/parsing"))) {
+        for (sourceFile in FileUtilKt.findFilesByMask(JAVA_FILE_PATTERN, File("compiler/frontend/src/org/jetbrains/kotlin/parsing"))) {
             val matcher = pattern.matcher(sourceFile.readText())
             if (matcher.find()) {
                 fail("An at-method with side-effects is used inside assert: ${matcher.group()}\nin file: $sourceFile")
@@ -249,14 +249,14 @@ class CodeConformanceTest {
 
         COPYRIGHT_EXCLUDED_FILES_AND_DIRS_MATCHER.excludeWalkTopDown(SOURCES_FILE_PATTERN)
             .filter { sourceFile ->
-                val relativePath = FileUtil.toSystemIndependentName(sourceFile.toRelativeString(root))
+                val relativePath = FileUtilKt.toSystemIndependentName(sourceFile.toRelativeString(root))
                 !knownThirdPartyCode.any { relativePath.startsWith(it) }
             }
             .forEach { sourceFile ->
                 sourceFile.useLines { lineSequence ->
                     for (line in lineSequence) {
                         if (copyrightRegex in line && "JetBrains" !in line) {
-                            val relativePath = FileUtil.toSystemIndependentName(sourceFile.toRelativeString(root))
+                            val relativePath = FileUtilKt.toSystemIndependentName(sourceFile.toRelativeString(root))
                             filesWithUnlistedCopyrights.add("$relativePath: $line")
                         }
                     }
@@ -400,7 +400,7 @@ class CodeConformanceTest {
         )
 
         targetDirs.flatMap {
-            FileUtil.findFilesByMask(KOTLIN_FILE_PATTERN, File(it))
+            FileUtilKt.findFilesByMask(KOTLIN_FILE_PATTERN, File(it))
         }.forEach { sourceFile ->
             val content = sourceFile.readText()
             val matcher = pattern.matcher(content)

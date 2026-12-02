@@ -21,7 +21,6 @@ import androidx.compose.compiler.plugins.kotlin.facade.KotlinCompilerFacade
 import androidx.compose.compiler.plugins.kotlin.facade.SourceFile
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.util.PathUtil
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.output.OutputFile
@@ -33,6 +32,7 @@ import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.compiler.plugin.registerExtensionsForTest
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import java.io.File
@@ -49,7 +49,7 @@ abstract class AbstractCompilerTest {
         private val homeDir: String = run {
             val userDir = System.getProperty("user.dir")
             val dir = File(userDir ?: ".")
-            val path = FileUtil.toCanonicalPath(dir.absolutePath)
+            val path = FileUtilKt.toCanonicalPath(dir.absolutePath)
             File(path).applyExistenceCheck().absolutePath
         }
 
@@ -203,7 +203,7 @@ fun printPublicApi(classDump: String, name: String): String {
 }
 
 fun OutputFile.writeToDir(directory: File) =
-    FileUtil.writeToFile(File(directory, relativePath), asByteArray())
+    FileUtilKt.writeToFile(File(directory, relativePath), asByteArray())
 
 fun Collection<OutputFile>.writeToDir(directory: File) = forEach { it.writeToDir(directory) }
 
