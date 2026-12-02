@@ -305,7 +305,7 @@ internal class ClassMemberGenerator(
             )
         }
         if (property.setter == null && property.isLateinitVal) {
-            irProperty.setter?.let { annotationGenerator.generateForSetterWithoutFirDeclaration(it, property) }
+            annotationGenerator.generateForSetterWithoutFirDeclaration(irProperty.setter!!, property)
         }
         annotationGenerator.generate(irProperty, property)
         return irProperty
