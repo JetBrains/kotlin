@@ -3,7 +3,8 @@
 // Test that for final methods of classes, we generate the ES6 default parameter syntax even in development mode
 // (for non-final methods we should generate bridges).
 
-// EXPECT_GENERATED_JS: expect=finalMethodNoBridge.out.js class=C1;C2 function=topLevelWithoutFileInitializerCall TARGET_BACKENDS=JS_IR_ES6
+// EXPECT_GENERATED_JS: expect=finalMethodNoBridge.out.js class=C1;C2 function=topLevelWithoutFileInitializerCall TARGET_BACKENDS=JS_IR_ES6 IGNORED_MODES=USE_CONST_AND_LET_FOR_VARIABLES
+// EXPECT_GENERATED_JS: expect=finalMethodNoBridge.out.constLet.js class=C1;C2 function=topLevelWithoutFileInitializerCall TARGET_BACKENDS=JS_IR_ES6 TARGET_MODES=USE_CONST_AND_LET_FOR_VARIABLES
 
 class C1(val s: Int = 2) {
     constructor(marker: Nothing?, t: Int = 19, u: Int = 20) : this(t + u)
