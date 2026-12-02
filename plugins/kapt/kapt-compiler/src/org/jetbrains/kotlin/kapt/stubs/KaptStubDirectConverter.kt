@@ -7,12 +7,14 @@ package org.jetbrains.kotlin.kapt.stubs
 
 import com.sun.tools.javac.code.Flags
 import com.sun.tools.javac.util.Context
+import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.kapt.KaptContextForStubGeneration
 import org.jetbrains.kotlin.kapt.util.*
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.kapt.util.kdocText
 import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
@@ -107,7 +109,8 @@ class KaptStubDirectConverter(
             return
         }
 
-        val docComment = source.kdocText() ?: return
+        val session = kaptContext.firSession ?: return
+        val docComment = source.kdocText(syntax = session.syntaxComponent) ?: return
         appendKDocComment(extractComment(docComment))
     }
 
