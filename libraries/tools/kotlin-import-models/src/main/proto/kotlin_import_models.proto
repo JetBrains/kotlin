@@ -53,3 +53,54 @@ message ProjectModel {
   string id = 1;
   repeated CompilationUnitId compilation_unit_ids = 2;
 }
+
+message SourceRoot {
+  enum Kind {
+    SOURCE_ROOT_KIND_UNSPECIFIED = 0;
+    SOURCE_ROOT_KIND_SOURCE = 1;
+    SOURCE_ROOT_KIND_GENERATED = 2;
+    SOURCE_ROOT_KIND_RESOURCE = 3;
+  }
+
+  string path = 1;
+  Kind kind = 2;
+  bool is_pure_kotlin = 3;
+}
+
+message CompilationUnitModel {
+  enum Platform {
+    PLATFORM_UNSPECIFIED = 0;
+    PLATFORM_JVM = 1;
+  }
+
+  enum Purpose {
+    COMPILATION_PURPOSE_UNSPECIFIED = 0;
+    COMPILATION_PURPOSE_MAIN = 1;
+    COMPILATION_PURPOSE_TEST = 2;
+    COMPILATION_PURPOSE_TEST_FIXTURES = 3;
+  }
+
+  message Parameters {
+    CompilationUnitId compilation_unit_id = 1;
+  }
+
+  message Output {
+    enum Kind {
+      OUTPUT_KIND_UNSPECIFIED = 0;
+      OUTPUT_KIND_CLASSES = 1;
+      OUTPUT_KIND_CRI = 2;
+    }
+
+    string path = 1;
+    Kind kind = 2;
+  }
+
+  string id = 1;
+  Parameters parameters = 2;
+  string name = 3;
+  Platform platform = 4;
+  Purpose purpose = 5;
+  repeated Output outputs = 6;
+  repeated SourceRoot source_roots = 7;
+  Version compiler_version = 8;
+}
