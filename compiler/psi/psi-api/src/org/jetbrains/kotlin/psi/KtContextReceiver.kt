@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.psi
 import com.intellij.lang.ASTNode
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
+import org.jetbrains.kotlin.psi.stubs.KotlinContextReceiverStub
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
@@ -26,7 +26,7 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
  * Deprecated in favor of context parameters.
  */
 @OptIn(KtImplementationDetail::class)
-class KtContextReceiver : KtElementImplStub<KotlinPlaceHolderStub<KtContextReceiver>> {
+class KtContextReceiver : KtElementImplStub<KotlinContextReceiverStub> {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 

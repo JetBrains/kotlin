@@ -433,6 +433,9 @@ interface KotlinScriptStub : KotlinStubWithFqName<KtScript> {
 }
 
 @SubclassOptInRequired(KtImplementationDetail::class)
+interface KotlinContextReceiverStub : KotlinStubElement<KtContextReceiver>
+
+@SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinStringInterpolationPrefixStub : KotlinStubElement<KtStringInterpolationPrefix> {
     /**
      * The count of `$` characters in the string interpolation prefix.
