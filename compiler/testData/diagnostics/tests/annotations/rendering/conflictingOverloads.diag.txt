@@ -1,0 +1,5 @@
+/conflictingOverloads.kt:8:12: error: Conflicting overloads:
+fun copy(x: Int): Int
+
+/conflictingOverloads.kt:10:5: error: Conflicting overloads:
+fun copy(x: Int = ...): A

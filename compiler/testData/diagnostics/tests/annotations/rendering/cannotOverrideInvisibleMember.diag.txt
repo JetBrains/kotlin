@@ -1,0 +1,6 @@
+/cannotOverrideInvisibleMember.kt:11:5: error: Modifier 'private' is incompatible with 'open'.
+
+/cannotOverrideInvisibleMember.kt:11:13: error: Modifier 'open' is incompatible with 'private'.
+
+/cannotOverrideInvisibleMember.kt:15:5: error: 'foo' overrides nothing. Potential signatures for overriding:
+fun foo(): Unit

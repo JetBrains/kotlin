@@ -1,0 +1,23 @@
+/augmentedAssignment.kt:31:7: error: Ambiguity between assign operator candidates:
+fun plus(other: List<Int>): A
+fun plusAssign(other: Set<Int>): Unit
+
+/augmentedAssignment.kt:34:7: error: Ambiguity between assign operator candidates:
+fun plus(other: List<Int>): C
+fun plusAssign(other: Set<Long>): Unit
+
+/augmentedAssignment.kt:39:9: error: Ambiguity between assign operator candidates:
+fun plus(other: List<Int>): A
+fun plusAssign(other: Set<Int>): Unit
+
+/augmentedAssignment.kt:42:9: error: Ambiguity between assign operator candidates:
+fun plus(other: List<Int>): C
+fun plusAssign(other: Set<Long>): Unit
+
+/augmentedAssignment.kt:47:10: error: Ambiguity between assign operator candidates:
+fun plusAssign(other: Set<Int>): Unit
+fun set(index: Int, value: A): Unit
+
+/augmentedAssignment.kt:50:10: error: Ambiguity between assign operator candidates:
+fun plusAssign(other: Set<Long>): Unit
+fun set(index: Int, value: C): Unit

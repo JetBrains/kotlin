@@ -1,0 +1,105 @@
+/danglingTypeConstraints.kt:14:49: error: 'AA' does not refer to a type parameter of 'unusedReceiver'.
+
+/danglingTypeConstraints.kt:19:7: error: Cannot infer type for type parameter 'AA' (of 'fun <A, AA : TestInterface> A.unusedReceiver'). Specify it explicitly.
+
+/danglingTypeConstraints.kt:20:7: error: Cannot infer type for type parameter 'AA' (of 'fun <A, AA : TestInterface> A.unusedReceiver'). Specify it explicitly.
+
+/danglingTypeConstraints.kt:20:21: error: 2 type arguments expected for 'fun <reified A, AA : TestInterface> A.unusedReceiver(): Unit'.
+
+/danglingTypeConstraints.kt:23:25: error: Unresolved reference 'AA'.
+
+/danglingTypeConstraints.kt:23:30: error: Unresolved reference 'AA'.
+
+/danglingTypeConstraints.kt:23:33: error: Syntax error: Type constraints are not allowed when no type parameters declared.
+
+/danglingTypeConstraints.kt:24:12: error: Unresolved reference 'AA'.
+
+/danglingTypeConstraints.kt:28:50: error: 'AA' does not refer to a type parameter of 'withTypeParameter'.
+
+/danglingTypeConstraints.kt:34:5: error: No value passed for parameter 'a'.
+
+/danglingTypeConstraints.kt:36:21: error: No type arguments expected for 'fun noTypeParameters(a: ??? (Unresolved qualified name: AA)): ??? (Unresolved qualified name: AA)'.
+
+/danglingTypeConstraints.kt:37:21: error: No type arguments expected for 'fun noTypeParameters(a: ??? (Unresolved qualified name: AA)): ??? (Unresolved qualified name: AA)'.
+
+/danglingTypeConstraints.kt:40:22: error: 2 type arguments expected for 'fun <T, AA : Number> withTypeParameter(a: AA, t: T): AA'.
+
+/danglingTypeConstraints.kt:44:36: error: 'AA' does not refer to a type parameter of 'twoConstraints'.
+
+/danglingTypeConstraints.kt:46:53: error: 'TestInterface' does not refer to a type parameter of 'shadowsClass'.
+
+/danglingTypeConstraints.kt:47:7: error: Unresolved reference 'test' on receiver of type 'TestInterface (of fun <T : TestInterface, TestInterface : Any> shadowsClass)'.
+
+/danglingTypeConstraints.kt:50:9: error: Syntax error: Type constraints are not allowed when no type parameters declared.
+
+/danglingTypeConstraints.kt:52:18: error: 'AA' does not refer to a type parameter of 'D'.
+
+/danglingTypeConstraints.kt:58:6: error: No type arguments expected for 'constructor(): C'.
+
+/danglingTypeConstraints.kt:59:5: error: Cannot infer type for type parameter 'AA' (of 'class D<T, AA : Any>'). Specify it explicitly.
+
+/danglingTypeConstraints.kt:59:6: error: 2 type arguments expected for 'constructor<T, AA : Any>(): D<T, AA>'.
+
+/danglingTypeConstraints.kt:61:5: error: Cannot infer type for type parameter 'AA' (of 'class D<T, AA : Any>'). Specify it explicitly.
+
+/danglingTypeConstraints.kt:61:6: error: 2 type arguments expected for 'constructor<T, AA : Any>(): D<T, AA>'.
+
+/danglingTypeConstraints.kt:64:26: error: 'AA' does not refer to a type parameter of 'prop'.
+
+/danglingTypeConstraints.kt:67:7: error: Cannot infer type for type parameter 'AA' (of 'val <T, AA : Number> T.prop'). Specify it explicitly.
+
+/danglingTypeConstraints.kt:68:8: error: Cannot infer type for type parameter 'AA' (of 'val <T, AA : Number> T.prop'). Specify it explicitly.
+
+/danglingTypeConstraints.kt:75:1: error: Class 'Impl' is not abstract and does not implement abstract member:
+fun <T> member(t: T): Unit
+
+/danglingTypeConstraints.kt:76:5: error: 'member' overrides nothing. Potential signatures for overriding:
+fun <T> member(t: T): Unit
+
+/danglingTypeConstraints.kt:76:41: error: 'AA' does not refer to a type parameter of 'member'.
+
+/danglingTypeConstraints.kt:79:39: error: 'AA' does not refer to a type parameter of 'conflictingBounds'.
+
+/danglingTypeConstraints.kt:79:39: error: Type parameter 'T' of 'interface Comparable<in T> : Any' has inconsistent bounds: String, Int.
+
+/danglingTypeConstraints.kt:79:44: warning: Type 'String' is final, so the value of the type parameter is predetermined.
+
+/danglingTypeConstraints.kt:79:57: error: Only one of the upper bounds can be a class.
+
+/danglingTypeConstraints.kt:79:57: warning: Type 'Int' is final, so the value of the type parameter is predetermined.
+
+/danglingTypeConstraints.kt:81:32: error: 'AA' does not refer to a type parameter of 'arrayBound'.
+
+/danglingTypeConstraints.kt:81:32: error: Upper bound of type parameter cannot be an array.
+
+/danglingTypeConstraints.kt:83:34: error: 'AA' does not refer to a type parameter of 'cyclicBounds'.
+
+/danglingTypeConstraints.kt:83:34: error: Type parameter has cyclic upper bounds: AA, BB.
+
+/danglingTypeConstraints.kt:83:43: error: 'BB' does not refer to a type parameter of 'cyclicBounds'.
+
+/danglingTypeConstraints.kt:83:43: error: Type parameter has cyclic upper bounds: AA, BB.
+
+/danglingTypeConstraints.kt:85:32: error: '_' does not refer to a type parameter of 'underscore'.
+
+/danglingTypeConstraints.kt:88:42: error: 'AA' does not refer to a type parameter of 'local'.
+
+/danglingTypeConstraints.kt:93:26: error: 'AA' does not refer to a type parameter of 'Local'.
+
+/danglingTypeConstraints.kt:97:5: error: Cannot infer type for type parameter 'AA' (of 'class Local<T, AA : Number, Outer(R)>'). Specify it explicitly.
+
+/danglingTypeConstraints.kt:97:10: error: 2 type arguments expected for 'constructor<T, AA : Number>(): Local<T, AA, R>'.
+
+/danglingTypeConstraints.kt:100:27: error: Syntax error: Type parameter declaration expected.
+
+/danglingTypeConstraints.kt:100:35: error: 'AA' does not refer to a type parameter of 'EmptyTypeParameters'.
+
+/danglingTypeConstraints.kt:102:24: error: Syntax error: Type parameter declaration expected.
+
+/danglingTypeConstraints.kt:102:46: error: 'AA' does not refer to a type parameter of 'GenericThrowable'.
+
+/danglingTypeConstraints.kt:104:24: error: Syntax error: Type parameter declaration expected.
+
+/danglingTypeConstraints.kt:104:32: error: 'AA' does not refer to a type parameter of 'GenericEnum'.
+
+/danglingTypeConstraints.kt:104:32: error: Enum class cannot have type parameters.

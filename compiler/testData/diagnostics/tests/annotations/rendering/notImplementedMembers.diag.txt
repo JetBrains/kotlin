@@ -1,0 +1,14 @@
+/notImplementedMembers.kt:19:1: error: 'C' inherits conflicting members: 'fun a(arg: Int): Unit' defined in 'A', 'fun <T> a(arg: Int): Unit' defined in 'B'.
+
+/notImplementedMembers.kt:27:1: error: Class 'E' is not abstract and does not implement abstract base class member:
+val d: Int
+
+/notImplementedMembers.kt:27:1: error: Class 'E' is not abstract and does not implement abstract member:
+fun a(arg: Int): Unit
+
+/notImplementedMembers.kt:28:1: error: Class 'F' is not abstract and does not implement abstract member:
+fun a(arg: Int): Unit
+
+/notImplementedMembers.kt:48:1: error: Class 'AG1' must override 'a' because it inherits multiple implementations for it.
+
+/notImplementedMembers.kt:49:1: error: Class 'AG2' must override 'a' because it inherits multiple interface methods for it.
