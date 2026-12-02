@@ -1,779 +1,1130 @@
-## 2.4.21
+## 2.5.0
 
-### Backend. Wasm
-
-- [`KT-89267`](https://youtrack.jetbrains.com/issue/KT-89267) K/Wasm: calling a (T) -> R lambda with an argument that isn't a T traps instead of throwing ClassCastException
-
-### JVM. Reflection
-
-- [`KT-89280`](https://youtrack.jetbrains.com/issue/KT-89280) NoSuchElementException in argumentsMakeSenseOnlyForMutableContainer for Java non-static inner class of generic outer class
-- [`KT-80710`](https://youtrack.jetbrains.com/issue/KT-80710) Reflection: change KCallable representation to avoid dependency on K1
-
-### JavaScript
-
-- [`KT-89449`](https://youtrack.jetbrains.com/issue/KT-89449) Kotlin/JS: Member names no longer minified in production
-- [`KT-89363`](https://youtrack.jetbrains.com/issue/KT-89363) KJS. Regular class with companion can't extend external class
-
-### Tools. Compiler plugins. Serialization
-
-- [`KT-89275`](https://youtrack.jetbrains.com/issue/KT-89275) Kotlin/Wasm: Invalid Wasm is emitted for a `@Serializable` generic class with a class upper bound
-
-### Tools. Gradle. Native
-
-- [`KT-89285`](https://youtrack.jetbrains.com/issue/KT-89285) SwiftPM import results in flooded log
-- [`KT-86251`](https://youtrack.jetbrains.com/issue/KT-86251) K/N: Flaky linkDebugTestLinuxX64 failure with "truncated or malformed archive" on libstdlib-cache.a
-
-### Tools. Scripts
-
-- [`KT-89247`](https://youtrack.jetbrains.com/issue/KT-89247) Kotlin Script: NoClassDefFoundError on 2nd execution with transitive dependency from imported script
-- [`KT-89220`](https://youtrack.jetbrains.com/issue/KT-89220) JSR-223: generic Java bindings break all subsequent `eval()` calls
-- [`KT-88458`](https://youtrack.jetbrains.com/issue/KT-88458) Audit closeable resource usage
-- [`KT-88453`](https://youtrack.jetbrains.com/issue/KT-88453) `VirtualFileScriptSource.text` leaks an unclosed file stream — script source file handle held until GC, blocks file deletion on Windows
-
-
-## 2.4.20
+### Updated vulnerable third-party dependencies in:
+* baseline-browser-mapping: 2.10.0 -> 2.11.27
+* browserslist: 4.28.1 -> 4.29.3
+* brace-expansion: 1.1.12 -> 1.1.18
+* brace-expansion: 2.0.2 -> 2.1.4
+* fast-uri: 3.1.0 -> 3.1.8
+* js-yaml: 4.1.1 -> 4.3.2
+* launch-editor: 2.13.1 -> 2.14.1
+* nanoid: 3.3.11 -> 3.3.18
+* socket.io-parser: 4.2.5 -> 4.2.7
+* webpack-dev-server: 5.2.3 -> 6.0.0
+* ws: 8.18.3/8.19.0 -> 8.20.1/8.21.0
+* GraalVM Community JDK 25.0.3 -> Oracle GraalVM JDK 25.0.5.1
 
 ### Analysis API
 
-- [`KT-86546`](https://youtrack.jetbrains.com/issue/KT-86546) Check suspicious when over ConeKotlinType in ConeTypeCompatibilityChecker
-- [`KT-85418`](https://youtrack.jetbrains.com/issue/KT-85418) Implement an API for accessing deserialized file annotations in Analysis API
-- [`KT-74448`](https://youtrack.jetbrains.com/issue/KT-74448) K2. False positive MISSING_DEPENDENCY_SUPERCLASS in LinkedListTest.kt, kotlinx.coroutines
-- [`KT-85856`](https://youtrack.jetbrains.com/issue/KT-85856) containingSymbol of constructor property differs for local and non-local classes
+#### Fixes
+
+- [`KT-87460`](https://youtrack.jetbrains.com/issue/KT-87460) Flaky (Embeddable)SwiftExport tests
+- [`KT-60884`](https://youtrack.jetbrains.com/issue/KT-60884) Analysis API: Improve standalone mode project model creation
+- [`KT-61775`](https://youtrack.jetbrains.com/issue/KT-61775) Analysis API: KtKClassAnnotationValue lacks complete type information
+- [`KT-69055`](https://youtrack.jetbrains.com/issue/KT-69055) Analysis API: Stabilize `KaScope`s
+- [`KT-68884`](https://youtrack.jetbrains.com/issue/KT-68884) Analysis API: Rename/deprecate/remove declarations as part of Stabilization
+- [`KT-65215`](https://youtrack.jetbrains.com/issue/KT-65215) Analysis API: Distinguish APIs for Analysis API users and platforms
+- [`KT-68857`](https://youtrack.jetbrains.com/issue/KT-68857) Analysis API: Refactor annotations
+- [`KT-68341`](https://youtrack.jetbrains.com/issue/KT-68341) Analysis API: Expanded function types from libraries don't have an abbreviated type
+- [`KT-68462`](https://youtrack.jetbrains.com/issue/KT-68462) Analysis API: Integrate `project-structure` module into `analysis-api` and `analysis-api-platform-interface`
+- [`KT-67786`](https://youtrack.jetbrains.com/issue/KT-67786) Analysis API: Implement improved `KtType` hierarchy and design
+- [`KT-60484`](https://youtrack.jetbrains.com/issue/KT-60484) Analysis API: add support for KtType pointers similar to KtSymbolPointer
 - [`KT-65417`](https://youtrack.jetbrains.com/issue/KT-65417) K2 IDE: KTOR false positive expect-actual matching error on enum class because of implicit clone() in non-JVM source sets
-
-### Analysis API. Code Compilation
-
-- [`KT-76457`](https://youtrack.jetbrains.com/issue/KT-76457) K2 IDE / KMP Debugger: KISEWA “Cannot compile a common source without a JVM counterpart” on evaluating inline fun from common module inside jvm
+- [`KT-68896`](https://youtrack.jetbrains.com/issue/KT-68896) Support VirtualFile binary dependency inputs to Analysis API modules
+- [`KT-88945`](https://youtrack.jetbrains.com/issue/KT-88945) Analysis API: annotation resolution drops a class id when a source annotation shadows a library one
 
 ### Analysis API. FIR
 
-- [`KT-70552`](https://youtrack.jetbrains.com/issue/KT-70552) No expects for actual
-- [`KT-69727`](https://youtrack.jetbrains.com/issue/KT-69727) K2 IDE. Wrong error in the editor on calling `clone` function of actual enum instance in non-jvm platform
-- [`KT-69726`](https://youtrack.jetbrains.com/issue/KT-69726) FP errors on declaring `fun clone()` in actual enum in not-jvm source-set
-- [`KT-86014`](https://youtrack.jetbrains.com/issue/KT-86014) Types are broken after remove parameter through change signature
-- [`KT-86363`](https://youtrack.jetbrains.com/issue/KT-86363) KotlinIllegalArgumentExceptionWithAttachments: No dangling modifier found on companion blocks
-- [`KT-86147`](https://youtrack.jetbrains.com/issue/KT-86147) Drop `kotlin.parallel.resolve.under.global.lock` registry key
-- [`KT-85543`](https://youtrack.jetbrains.com/issue/KT-85543) Avoid lazy resolve for the contracts phase if no constracts might be resolved
+#### Performance Improvements
 
-### Analysis API. Infrastructure
-
-- [`KT-84914`](https://youtrack.jetbrains.com/issue/KT-84914) Do not publish analysis-api-test-framework
-- [`KT-86986`](https://youtrack.jetbrains.com/issue/KT-86986) `kotlin-compiler-common-for-ide` bundles unrelated Analysis API modules
-- [`KT-86186`](https://youtrack.jetbrains.com/issue/KT-86186) Analysis API: Codebase tests run twice in some analysis modules — pick a single JUnit runner and migrate
-- [`KT-85360`](https://youtrack.jetbrains.com/issue/KT-85360) Drop kotlin-compiler-testdata-for-ide artifact
-- [`KT-85585`](https://youtrack.jetbrains.com/issue/KT-85585) Simplify the dependencies graph for the Analysis API modules
-- [`KT-85381`](https://youtrack.jetbrains.com/issue/KT-85381) Remove tests for the FE10 implementation
-
-### Analysis API. Light Classes
-
-#### New Features
-
-- [`KT-84645`](https://youtrack.jetbrains.com/issue/KT-84645) Support resolving to companion block members & extensions from Java (light classes)
-- [`KT-80775`](https://youtrack.jetbrains.com/issue/KT-80775) Support PsiClass#getRecordComponents in light classes
+- [`KT-60240`](https://youtrack.jetbrains.com/issue/KT-60240) K2: optimize FirElementBuilder#getOrBuildFirForNonKtFileElement for `KtTypeReference` case
+- [`KT-76375`](https://youtrack.jetbrains.com/issue/KT-76375) ContextCollector: terminate search if no elements were found with a designation
+- [`KT-86758`](https://youtrack.jetbrains.com/issue/KT-86758) Don't require body resolution to obtain an explicit backing field
+- [`KT-75496`](https://youtrack.jetbrains.com/issue/KT-75496) Doesn't resolve the entire designation path to the body phase for diagnostics
 
 #### Fixes
 
+- [`KT-85627`](https://youtrack.jetbrains.com/issue/KT-85627) AA: LLFlightRecorder initialization fails on runtimes without jdk.jfr
+- [`KT-88111`](https://youtrack.jetbrains.com/issue/KT-88111) K2: Analysis API: make FileStructure element computation fully lazy
+- [`KT-85410`](https://youtrack.jetbrains.com/issue/KT-85410) LLFirTypeTargetResolver: add more type guards
+- [`KT-86185`](https://youtrack.jetbrains.com/issue/KT-86185) Analysis API: Make `FirDesignation` internal by removing the leak through `UsualClassTypeQualifierBuilder`
+- [`KT-64899`](https://youtrack.jetbrains.com/issue/KT-64899) K2: PsiRawFirBuilder forces AST loading for scripts
+- [`KT-80721`](https://youtrack.jetbrains.com/issue/KT-80721) K2 AA.  "FirDeclaration was not found for class KtTypeParameter, fir is null" with generic type parameter in object expression
+- [`KT-60609`](https://youtrack.jetbrains.com/issue/KT-60609) K2 IDE: Navigation to super class of annotation opens `Any` instead of written super type
+- [`KT-77041`](https://youtrack.jetbrains.com/issue/KT-77041) Expected is FirResolvedDeclarationStatus, but was FirDeclarationStatusImpl
+- [`KT-79057`](https://youtrack.jetbrains.com/issue/KT-79057) Fix all `// IGNORE_PHASE_VERIFICATION: invalid code inside annotations` directives
+- [`KT-75470`](https://youtrack.jetbrains.com/issue/KT-75470) ContextCollector: potentially incorrect scope for super type call
+- [`KT-81100`](https://youtrack.jetbrains.com/issue/KT-81100) Support jvmTargetProvider in low-level analysis API
+- [`KT-74654`](https://youtrack.jetbrains.com/issue/KT-74654) K2 Analysis API: InvalidFirElementTypeException with annotated non-local destructuring declaration
+- [`KT-62892`](https://youtrack.jetbrains.com/issue/KT-62892) K2 IDE. Java outer class from other module is not resolved when nested class is accessed with fq name in a type position
+- [`KT-72660`](https://youtrack.jetbrains.com/issue/KT-72660) ISE: Recursive update at org.jetbrains.kotlin.analysis.low.level.api.fir.caches.FirCaffeineCache.getValue
+- [`KT-69726`](https://youtrack.jetbrains.com/issue/KT-69726) FP errors on declaring `fun clone()` in actual enum in not-jvm source-set
+- [`KT-69727`](https://youtrack.jetbrains.com/issue/KT-69727) K2 IDE. Wrong error in the editor on calling `clone` function of actual enum instance in non-jvm platform
+- [`KT-87572`](https://youtrack.jetbrains.com/issue/KT-87572) Symbols from companion blocks have dispatchReceiver in stub-based version
+- [`KT-87651`](https://youtrack.jetbrains.com/issue/KT-87651) [Analysis API] Unexpected FIR status exception on SAM interfaces
+- [`KT-88962`](https://youtrack.jetbrains.com/issue/KT-88962) False negative [AMBIGUOUS_ANNOTATION_ARGUMENT] diagnostic in some corner cases
+
+### Analysis API. Infrastructure
+
+#### Fixes
+
+- [`KT-87998`](https://youtrack.jetbrains.com/issue/KT-87998) Move out Standalone components from the 'kotlin-analysis-api-surface' and 'kotlin-analysis-api-implementation'
+- [`KT-87672`](https://youtrack.jetbrains.com/issue/KT-87672) Eliminate class duplication in the Analysis API JARs
+- [`KT-88371`](https://youtrack.jetbrains.com/issue/KT-88371) Optimize symbol light classes tests
+- [`KT-87607`](https://youtrack.jetbrains.com/issue/KT-87607) Test Federation: Review domain Analysis API Smoke & Contract tests
+- [`KT-89119`](https://youtrack.jetbrains.com/issue/KT-89119) Enforce KaInternals prefix name schema
+- [`KT-89711`](https://youtrack.jetbrains.com/issue/KT-89711) test-data-manager is incompatible with Isolated Projects
+- [`KT-87529`](https://youtrack.jetbrains.com/issue/KT-87529) Test Data Manager: introduce a separate task for checks
+- [`KT-87593`](https://youtrack.jetbrains.com/issue/KT-87593) Migrate Analysis API tests on JDK 11
+- [`KT-86787`](https://youtrack.jetbrains.com/issue/KT-86787) Stop publish analysis-api-fe10-for-ide
+- [`KT-88404`](https://youtrack.jetbrains.com/issue/KT-88404) Merge the decompiler text and stubs into one test case
+- [`KT-84914`](https://youtrack.jetbrains.com/issue/KT-84914) Do not publish analysis-api-test-framework
+
+### Analysis API. Light Classes
+
+#### Fixes
+
+- [`KT-89204`](https://youtrack.jetbrains.com/issue/KT-89204) SLC: False positive "unresolved reference" in Java for interface companion block members
+- [`KT-84373`](https://youtrack.jetbrains.com/issue/KT-84373) Implement PsiMethod#isDefaultConstructor
+- [`KT-89073`](https://youtrack.jetbrains.com/issue/KT-89073) SLC: `@JvmOverloads` + `@JvmExposeBoxed`("bar") methods are exposed with the original name
+- [`KT-89322`](https://youtrack.jetbrains.com/issue/KT-89322) UAST: NPE accessing containingFile of UParameter for mapped collection method
+- [`KT-89316`](https://youtrack.jetbrains.com/issue/KT-89316) SLC: `DefaultImpls` light class exposes `@JvmStatic` members of the interface companion object
+- [`KT-88498`](https://youtrack.jetbrains.com/issue/KT-88498) Support multi-field value classes in light classes
+- [`KT-70427`](https://youtrack.jetbrains.com/issue/KT-70427) SLC: non-abstract interface method generated as default with `-jvm-default=disable` option
+- [`KT-87399`](https://youtrack.jetbrains.com/issue/KT-87399) LightClassUtil.getLightClassPropertyMethods returns wrong setter when JvmName annotation is used
+- [`KT-67711`](https://youtrack.jetbrains.com/issue/KT-67711) K2: Pointer already disposed from SLC/AI
+- [`KT-65385`](https://youtrack.jetbrains.com/issue/KT-65385) K2 IDE: Light classes incorrectly expose `Companion` class and the corresponding static field if the companion object is generated by a compiler plugin
+- [`KT-88805`](https://youtrack.jetbrains.com/issue/KT-88805) SLC: `@JvmInline` value class` is treated as `PsiClass#isValueClass`
+- [`KT-88861`](https://youtrack.jetbrains.com/issue/KT-88861) Value classes / JvmExposeBoxed: internal method from value class is shown as valid call on java side but cannot be compiled
+- [`KT-88879`](https://youtrack.jetbrains.com/issue/KT-88879) Value classes / JvmExposeBoxed: false-negative resolve for overridden exposed functions
 - [`KT-57537`](https://youtrack.jetbrains.com/issue/KT-57537) SLC: propagate default parameter value from (`@JvmOverloads`) `expect` declarations to `actual` declarations
-- [`KT-85040`](https://youtrack.jetbrains.com/issue/KT-85040) [Analysis API] Improve Java / Kotlin interop in KMP projects
-- [`KT-87301`](https://youtrack.jetbrains.com/issue/KT-87301) SymbolLightAccessorMethod#isValid returns false for delegated properties
-- [`KT-87171`](https://youtrack.jetbrains.com/issue/KT-87171) SLC: non-mapped Kotlin collection supertype is dropped from supertype list
-- [`KT-87250`](https://youtrack.jetbrains.com/issue/KT-87250) JvmExposeBoxed: light classes shouldn't be autogenerated for private declarations
-- [`KT-70428`](https://youtrack.jetbrains.com/issue/KT-70428) AA: good code is red when a Java class extends a Kotlin class implementing MutableList by delegation
-- [`KT-63568`](https://youtrack.jetbrains.com/issue/KT-63568) Symbol Light Classes: KtAnnotationApplicationWithArgumentsInfo.normalizedArguments() may work incorrectly when psi is not set
-- [`KT-36740`](https://youtrack.jetbrains.com/issue/KT-36740) MPP: False-positive incompatible types in .java when using expect-class returned by non-expect member from common when actual is actual typealias
-- [`KT-67749`](https://youtrack.jetbrains.com/issue/KT-67749) Analysis API: Symbol Light classes should be available only to pure JVM sources
-- [`KT-68169`](https://youtrack.jetbrains.com/issue/KT-68169) K2 IDE. KMP. False positive type mismatch in java file of jvm source-set when using common declaration which expects String
-- [`KT-37783`](https://youtrack.jetbrains.com/issue/KT-37783) KMP Java Interop: JVM-only methods on actual superclass not resolved in Java for common subclass
-- [`KT-40059`](https://youtrack.jetbrains.com/issue/KT-40059) Provide type correction for expect/actual types used from Java-code
-- [`KT-71429`](https://youtrack.jetbrains.com/issue/KT-71429) MPP: False positive "Function1 is not a functional interface" when calling code from Common in Java
-- [`KT-70426`](https://youtrack.jetbrains.com/issue/KT-70426) SLC: kotlin.Collection#size is not exposed by default
-- [`KT-60480`](https://youtrack.jetbrains.com/issue/KT-60480) Symbol Light Classes: Classes implementing kotlin.collections.* interfaces don't implement all methods from the corresponding java.util.* interfaces
-- [`KT-36991`](https://youtrack.jetbrains.com/issue/KT-36991) IDE: "both methods have same erasure" for Java classes directly or indirectly extending Kotlin collections
-- [`KT-22594`](https://youtrack.jetbrains.com/issue/KT-22594) KotlinCollection.getSize is not highlighted as an error in Java
 
 ### Analysis API. PSI
 
-- [`KT-84925`](https://youtrack.jetbrains.com/issue/KT-84925) Move KtReference to the Kotlin IntelliJ plugin
+- [`KT-88443`](https://youtrack.jetbrains.com/issue/KT-88443) Advance DeprecationLevel for PSI declarations deprecated in 2026.2 and earlier
+- [`KT-74070`](https://youtrack.jetbrains.com/issue/KT-74070) Cover the Kotlin PSI with KDocs
+- [`KT-89846`](https://youtrack.jetbrains.com/issue/KT-89846) PSI: Kotlin overrides of standard `PsiElement` mutation methods throw IllegalStateException without KtPsiMutationService
+- [`KT-80780`](https://youtrack.jetbrains.com/issue/KT-80780) KtPsiUtil#getEnclosingElementForLocalDeclaration should return KtClassBody for enum entries members
 - [`KT-85052`](https://youtrack.jetbrains.com/issue/KT-85052) Move mutation methods out of the Kotlin PSI
-- [`KT-85427`](https://youtrack.jetbrains.com/issue/KT-85427) Use factory-like pattern instead of reflection in KtNodeType
-- [`KT-84789`](https://youtrack.jetbrains.com/issue/KT-84789) Ensure all `KtClassBody.parent` usages are correct
-- [`KT-85154`](https://youtrack.jetbrains.com/issue/KT-85154) PSI: "AE: parent is ERROR_ELEMENT" with top-level destructuring declaration
+- [`KT-87819`](https://youtrack.jetbrains.com/issue/KT-87819) UseScope of private interfaces is incorrect
+- [`KT-88788`](https://youtrack.jetbrains.com/issue/KT-88788) Refine the new resolution API (PSI-part)
+- [`KT-88925`](https://youtrack.jetbrains.com/issue/KT-88925) Restrict the `KtElement` hierarchy with `@SubclassOptInRequired`
+- [`KT-89032`](https://youtrack.jetbrains.com/issue/KT-89032) Missing PSI utilities for companion blocks
 
 ### Analysis API. Providers and Caches
 
-- [`KT-82220`](https://youtrack.jetbrains.com/issue/KT-82220) Analysis API: Support platform-specific session components and checkers in metadata sessions
-- [`KT-76526`](https://youtrack.jetbrains.com/issue/KT-76526) Incorrect built-in module is provided for non-JVM sources in Standalone
+- [`KT-89816`](https://youtrack.jetbrains.com/issue/KT-89816) Analysis API tests: low-memory cache cleanup invalidates sessions in the middle of a test
+- [`KT-71359`](https://youtrack.jetbrains.com/issue/KT-71359) Perform validity checks before session acquisition
+- [`KT-87680`](https://youtrack.jetbrains.com/issue/KT-87680) Analysis API: LL FIR sessions contain redundant `BuiltinTypes` instances
+- [`KT-86402`](https://youtrack.jetbrains.com/issue/KT-86402) False positive MISSING_DEPENDENCY_SUPERCLASS when using Scala case class in Kotlin
+- [`KT-87231`](https://youtrack.jetbrains.com/issue/KT-87231) Analysis API: Fallback dependencies must have a binary-only base content scope
+- [`KT-77194`](https://youtrack.jetbrains.com/issue/KT-77194) Analysis API: Move union and intersection scope merge strategies to the Analysis API
 
 ### Analysis API. Standalone
 
-- [`KT-83191`](https://youtrack.jetbrains.com/issue/KT-83191) Analysis API: JvmDependenciesIndexImpl performs very poorly for large classpaths
 - [`KT-61404`](https://youtrack.jetbrains.com/issue/KT-61404) Analysis API: implement proper library publishing structure
+- [`KT-89902`](https://youtrack.jetbrains.com/issue/KT-89902) Analysis API Standalone: JavaPsiFacade doesn't find Kotlin classes from binary libraries
+- [`KT-89242`](https://youtrack.jetbrains.com/issue/KT-89242) Analysis API Standalone: KLIB/JAR file handles remain open after session disposal
 - [`KT-85112`](https://youtrack.jetbrains.com/issue/KT-85112) AA does not see packages from unpacked klibs
-- [`KT-86417`](https://youtrack.jetbrains.com/issue/KT-86417) Support parameters in 'getExpectsForActual()'
-- [`KT-84916`](https://youtrack.jetbrains.com/issue/KT-84916) Metadata stub deserializers aren't properly set up for Analysis API Standalone
+- [`KT-84851`](https://youtrack.jetbrains.com/issue/KT-84851) Analysis API Standalone: 75% of CPU time spent in StringsKt.split via trie-based library scopes
+- [`KT-88362`](https://youtrack.jetbrains.com/issue/KT-88362) `PsiMethod.findSuperMethods()` always returns an empty array
 
 ### Analysis API. Stubs and Decompilation
 
-- [`KT-86250`](https://youtrack.jetbrains.com/issue/KT-86250) KotlinIllegalArgumentExceptionWithAttachments: No fir element was found for KtDestructuringDeclaration on destructuring declaration typing
-- [`KT-86520`](https://youtrack.jetbrains.com/issue/KT-86520) KotlinDeclarationInCompiledFileSearcher doesn't support visibility-mangled declarations
-- [`KT-64901`](https://youtrack.jetbrains.com/issue/KT-64901) Inconsistency between AST and Stub tree in the case of non-local destructuring declarations
-- [`KT-84444`](https://youtrack.jetbrains.com/issue/KT-84444) Support stubs for companion blocks & extensions
+#### New Features
+
+- [`KT-10793`](https://youtrack.jetbrains.com/issue/KT-10793) Improve decompiled text for annotations
+- [`KT-85756`](https://youtrack.jetbrains.com/issue/KT-85756) Support annotation arguments in the decompiler
+- [`KT-87857`](https://youtrack.jetbrains.com/issue/KT-87857) Support strict equals in stubs
+
+#### Performance Improvements
+
+- [`KT-88067`](https://youtrack.jetbrains.com/issue/KT-88067) Implement stub-based initializer for constant properties
+- [`KT-71787`](https://youtrack.jetbrains.com/issue/KT-71787) `PsiRawFirBuilder.Visitor#visitStringTemplateExpression` forces AST loading
+- [`KT-79397`](https://youtrack.jetbrains.com/issue/KT-79397) Make KtUnaryExpression stub-based
+- [`KT-79396`](https://youtrack.jetbrains.com/issue/KT-79396) Make KtBinaryExpression stub-based
+- [`KT-88060`](https://youtrack.jetbrains.com/issue/KT-88060) Make KtParenthesizedExpression stub-based
+
+#### Fixes
+
+- [`KT-89376`](https://youtrack.jetbrains.com/issue/KT-89376) Rethink decompiler dependencies
+- [`KT-88772`](https://youtrack.jetbrains.com/issue/KT-88772) Refine stubs surface
+- [`KT-81203`](https://youtrack.jetbrains.com/issue/KT-81203) Get rid of deprecated usage at ClsClassFinder.isKotlinInternalCompiledFile
+- [`KT-80758`](https://youtrack.jetbrains.com/issue/KT-80758) Consider to drop KotlinClassOrObjectStub#isLocal
+- [`KT-77096`](https://youtrack.jetbrains.com/issue/KT-77096) Implement more stub-based annotation arguments
+- [`KT-52806`](https://youtrack.jetbrains.com/issue/KT-52806) Store type in callable stubs when callable have implicit type and trivial initializer
+- [`KT-88500`](https://youtrack.jetbrains.com/issue/KT-88500) Support multi-field value classes in Analysis API stubs / decompiler
+- [`KT-78356`](https://youtrack.jetbrains.com/issue/KT-78356) Migrate stubs from stub element type to stub factories
+- [`KT-88984`](https://youtrack.jetbrains.com/issue/KT-88984) compiler-common and analysis-api-impl-base cyclic depend on each other
 
 ### Analysis API. Surface
 
 #### New Features
 
-- [`KT-73214`](https://youtrack.jetbrains.com/issue/KT-73214) Add `KaScope#declarations` with name filter
-- [`KT-69085`](https://youtrack.jetbrains.com/issue/KT-69085) Provide API to retrieve label/name from KtFunctionLikeSymbol
-- [`KT-70771`](https://youtrack.jetbrains.com/issue/KT-70771) KaLocalVariableSymbol: support `isDelegatedProperty`
-- [`KT-85037`](https://youtrack.jetbrains.com/issue/KT-85037) Add API for KaFunctionType's returnType modification
-- [`KT-80460`](https://youtrack.jetbrains.com/issue/KT-80460) AA: Introduce `KtExpression.isStableForSmartCasting` API
-- [`KT-66566`](https://youtrack.jetbrains.com/issue/KT-66566) AA: api to create functional types
-- [`KT-65912`](https://youtrack.jetbrains.com/issue/KT-65912) Analysis API: Implement type building API for all KtType
-
-#### Performance Improvements
-
-- [`KT-70021`](https://youtrack.jetbrains.com/issue/KT-70021) Analysis API: optimize KaFirExpressionTypeProvider.expressionType for simple cases
+- [`KT-84255`](https://youtrack.jetbrains.com/issue/KT-84255) Expose possible smart casts from ContextCollector in KaScopeContext
+- [`KT-88521`](https://youtrack.jetbrains.com/issue/KT-88521) Analysis API surface: support "Strict equals" (equality bound types) language feature
+- [`KT-88496`](https://youtrack.jetbrains.com/issue/KT-88496) Support multi-field inline classes in Analysis API Surface
+- [`KT-87311`](https://youtrack.jetbrains.com/issue/KT-87311) Propagate psi from generated declarations to KaSymbols
+- [`KT-78862`](https://youtrack.jetbrains.com/issue/KT-78862) Provide KaSymbol -> PsiElement API
+- [`KT-86610`](https://youtrack.jetbrains.com/issue/KT-86610) Rework KaDiagnosticProvider to be more flexible
+- [`KT-88985`](https://youtrack.jetbrains.com/issue/KT-88985) Refine the new resolution API around error handling
+- [`KT-68881`](https://youtrack.jetbrains.com/issue/KT-68881) Analysis API: Introduce `KaType.classId`
+- [`KT-85384`](https://youtrack.jetbrains.com/issue/KT-85384) Provide use-site-aware API for Light Classes
 
 #### Fixes
 
-- [`KT-66039`](https://youtrack.jetbrains.com/issue/KT-66039) K2: Analysis API: redesign resolution API
-- [`KT-86394`](https://youtrack.jetbrains.com/issue/KT-86394) Resolve from KDoc reference is inconsistent with source code
-- [`KT-87337`](https://youtrack.jetbrains.com/issue/KT-87337) Integrate KaContextParameterOwnerSymbol into KaCallableSymbol
-- [`KT-78234`](https://youtrack.jetbrains.com/issue/KT-78234) Analysis API: Context parameters for accessors
-- [`KT-86786`](https://youtrack.jetbrains.com/issue/KT-86786) Investigate suspicious when over ConeKotlinType in ConeKotlinType.getDirectSupertypes
-- [`KT-72902`](https://youtrack.jetbrains.com/issue/KT-72902) Shouldn't `KaSymbolProvider#findClass` return `KaNamedClassSymbol`?
-- [`KT-87237`](https://youtrack.jetbrains.com/issue/KT-87237) No expected type inside `arrayOf` in annotation entries
-- [`KT-87143`](https://youtrack.jetbrains.com/issue/KT-87143) `findKDoc` returns parent property KDoc for accessors of an overriding property
-- [`KT-83224`](https://youtrack.jetbrains.com/issue/KT-83224) Support "Compile-time functions" in the Analysis API
-- [`KT-87174`](https://youtrack.jetbrains.com/issue/KT-87174) Expected class KaFirSymbol instead of class KaFirPackageSymbol exception
-- [`KT-87199`](https://youtrack.jetbrains.com/issue/KT-87199) [Analysis API] Remove `KaEnumEntryInitializerSymbol`
-- [`KT-85382`](https://youtrack.jetbrains.com/issue/KT-85382) Remove the FE10 implementation
-- [`KT-70774`](https://youtrack.jetbrains.com/issue/KT-70774) Unary operators on literals are not resolvable
-- [`KT-85206`](https://youtrack.jetbrains.com/issue/KT-85206) Provide information about potentially removable context-sensitive resolution qualifiers via Analysis API
-- [`KT-86872`](https://youtrack.jetbrains.com/issue/KT-86872) `KtOperationReferenceExpression` should be `KtResolvableCall`
-- [`KT-85800`](https://youtrack.jetbrains.com/issue/KT-85800) Analysis API: The internal utility `PrettyPrinter` is used in the public API surface
-- [`KT-73796`](https://youtrack.jetbrains.com/issue/KT-73796) Consider "KaAnnotation#useSiteTarget" removal
-- [`KT-70794`](https://youtrack.jetbrains.com/issue/KT-70794) K2 IDE: Reference to object does not resolve as LHS in "plusAssign" assignment expression
-- [`KT-86757`](https://youtrack.jetbrains.com/issue/KT-86757) Flaky annotations result for `@all` annotation on a backing field
-- [`KT-86681`](https://youtrack.jetbrains.com/issue/KT-86681) [Analysis API] Move `isDelegated` to `KaVariableSymbol`
-- [`KT-86685`](https://youtrack.jetbrains.com/issue/KT-86685) collectCallCandidates works incorrectly for a constructor vs. a companion invoke
-- [`KT-86514`](https://youtrack.jetbrains.com/issue/KT-86514) No expected type within collection literal in annotation entry using array rather than varargs
-- [`KT-76076`](https://youtrack.jetbrains.com/issue/KT-76076) K2 AA: safe call expression navigates to parent array index access expression
-- [`KT-86418`](https://youtrack.jetbrains.com/issue/KT-86418) Support property accessors in 'getExpectsForActual()'
-- [`KT-71312`](https://youtrack.jetbrains.com/issue/KT-71312) `KaFirPsiJavaClassSymbol.{hasAnnotations, annotationSimpleNames}` is inconsistent with `FirJavaClass` implementation
-- [`KT-86248`](https://youtrack.jetbrains.com/issue/KT-86248) `isUsedAsExpression` true for typealias lhs in ::
-- [`KT-85778`](https://youtrack.jetbrains.com/issue/KT-85778) Analysis API: Ensure that all public endpoints in implementation modules are internal or opt-in
-- [`KT-78285`](https://youtrack.jetbrains.com/issue/KT-78285) resolveToCallCandidates inconsistent behaviour with invoke operator and constructor
-- [`KT-85852`](https://youtrack.jetbrains.com/issue/KT-85852) CCE in buildClassType
-- [`KT-85989`](https://youtrack.jetbrains.com/issue/KT-85989) Super type references should be aware of type alias constructors
-- [`KT-84184`](https://youtrack.jetbrains.com/issue/KT-84184) [Analysis API] Provide a unification substitutor API
-- [`KT-84584`](https://youtrack.jetbrains.com/issue/KT-84584) Support companion extensions and blocks in the Analysis API
-- [`KT-84932`](https://youtrack.jetbrains.com/issue/KT-84932) Deprecate utilities exposed through analysis-internal-utils
-- [`KT-73059`](https://youtrack.jetbrains.com/issue/KT-73059) Consider dropping of KaOriginalPsiProvider
-- [`KT-73050`](https://youtrack.jetbrains.com/issue/KT-73050) `KaFirSymbolRelationProvider#expectsForActual`: suspicius logic for KaReceiverParameterSymbol
-- [`KT-71101`](https://youtrack.jetbrains.com/issue/KT-71101) [AA] Consider getting rid of KaTypeNullability
+- [`KT-88129`](https://youtrack.jetbrains.com/issue/KT-88129) Advance `DeprecationLevel` for declarations deprecated in 2026.2 and earlier
+- [`KT-87552`](https://youtrack.jetbrains.com/issue/KT-87552) Compiler-internal types leak into the public Analysis API surface
+- [`KT-53669`](https://youtrack.jetbrains.com/issue/KT-53669) Analysis API: redesign KtSymbolOrigin to distinguish kotlin/java source/library declarations
+- [`KT-55124`](https://youtrack.jetbrains.com/issue/KT-55124) Design common ancestor for KtValueParameter and KtReceiverParameterSymbol
+- [`KT-68882`](https://youtrack.jetbrains.com/issue/KT-68882) Analysis API: Refactor `KaSymbol`s
+- [`KT-60483`](https://youtrack.jetbrains.com/issue/KT-60483) Analysis API: add isTailrec property to KtFunctionSymbol
+- [`KT-77280`](https://youtrack.jetbrains.com/issue/KT-77280) Rename `KaPropertyAccessorSymbol#isCustom` to `isNotDefault`
+- [`KT-83199`](https://youtrack.jetbrains.com/issue/KT-83199) Clarify API around extension points
+- [`KT-66192`](https://youtrack.jetbrains.com/issue/KT-66192) Analysis API: Improve render customizability
+- [`KT-82176`](https://youtrack.jetbrains.com/issue/KT-82176) KaFirUsualClassType has incorrect type argument for generic local class in generic function
+- [`KT-73570`](https://youtrack.jetbrains.com/issue/KT-73570) Merge implementation of `KaExpressionTypeProvider.returnType` with `KaCallableSymbol.returnType`
+- [`KT-81264`](https://youtrack.jetbrains.com/issue/KT-81264) K2 AA: `KaValueParameterSymbol.hasDefaultValue` is false for overriding or actual functions
+- [`KT-73946`](https://youtrack.jetbrains.com/issue/KT-73946) Analysis API: Add a way to navigate from "KaPropertySymbol" to "KaValueParameterSymbol" for primary constructor properties
+- [`KT-87343`](https://youtrack.jetbrains.com/issue/KT-87343) AA: hasDefaultValue is incorrect for parameter of actual constructor
+- [`KT-87338`](https://youtrack.jetbrains.com/issue/KT-87338) Drop KaTypeParameterOwnerSymbol
+- [`KT-69959`](https://youtrack.jetbrains.com/issue/KT-69959) `fakeOverrideOriginal` should support value/type/receiver parameters
+- [`KT-87578`](https://youtrack.jetbrains.com/issue/KT-87578) Explicitly split implementations and APIs in symbols
+- [`KT-87924`](https://youtrack.jetbrains.com/issue/KT-87924) Consider dropping `KaType.is*Type` utilities
+- [`KT-87564`](https://youtrack.jetbrains.com/issue/KT-87564) Analysis API: nested type alias qualifier resolves to expanded type owner
+- [`KT-86591`](https://youtrack.jetbrains.com/issue/KT-86591) Rethink how the context parameters feature could be integrated into the Analysis API Surface
+- [`KT-54508`](https://youtrack.jetbrains.com/issue/KT-54508) Re-design 'javaGetterName' and 'javaSetterName'
+- [`KT-75549`](https://youtrack.jetbrains.com/issue/KT-75549) Deprecate `KaTypeProvider#collectImplicitReceiverTypes`
+- [`KT-87210`](https://youtrack.jetbrains.com/issue/KT-87210) KaSubstitutor.Empty shouldn't be a class
+- [`KT-63221`](https://youtrack.jetbrains.com/issue/KT-63221) K2: Analysis API: rework `getDiagnosticsForElement` API
+- [`KT-85528`](https://youtrack.jetbrains.com/issue/KT-85528) Move diagnostic classes out of analysis-api-fir
+- [`KT-88489`](https://youtrack.jetbrains.com/issue/KT-88489) resolveToCallCandidates throws ClassCastException for callable reference expressions resolveToCallCandidates
+- [`KT-88645`](https://youtrack.jetbrains.com/issue/KT-88645) Stabilize KtResolvable(Call)
+- [`KT-82397`](https://youtrack.jetbrains.com/issue/KT-82397) `KaFunctionType` should offer context parameter types, not context receivers
+- [`KT-73195`](https://youtrack.jetbrains.com/issue/KT-73195) AA FIR: missing annotations on function literal
+- [`KT-89030`](https://youtrack.jetbrains.com/issue/KT-89030) [Analysis API] Generalize `KaFirNestedInLocalClassFromCompilerPluginSymbolPointer`
+- [`KT-87557`](https://youtrack.jetbrains.com/issue/KT-87557) 'Analysis API Public API Checks' run configuration should include the artifacts checks
+- [`KT-88767`](https://youtrack.jetbrains.com/issue/KT-88767) Refine the new resolution API
+- [`KT-89175`](https://youtrack.jetbrains.com/issue/KT-89175) Add contracts to the new resolution utilities
+- [`KT-84186`](https://youtrack.jetbrains.com/issue/KT-84186) Unresolved annotation  `ClassId` returns "<error>"
 
 ### Backend. J2KLIB
 
-- [`KT-88165`](https://youtrack.jetbrains.com/issue/KT-88165) Add Support for -XheaderModeType=compilation to improve header compilation performance
-- [`KT-86239`](https://youtrack.jetbrains.com/issue/KT-86239) [JKLIB] Investigate which type system context is needed in JklibIrLinker
-- [`KT-88306`](https://youtrack.jetbrains.com/issue/KT-88306) [JKLIB] Unbound symbols for kotlin.coroutines.SuspendFunctionN
-- [`KT-88120`](https://youtrack.jetbrains.com/issue/KT-88120) [JKLIB] Add -jvm-target to K2JKlibCompilerArguments
-- [`KT-88176`](https://youtrack.jetbrains.com/issue/KT-88176) [JKLIB] DeserializationStrategy.WITH_INLINE_BODIES when deserializaing dependencies
 - [`KT-88163`](https://youtrack.jetbrains.com/issue/KT-88163) Allow to disable firAggressivePrunner for Jklib
-
-### Backend. Native. Debug
-
-- [`KT-85264`](https://youtrack.jetbrains.com/issue/KT-85264) [Native] Stepping trace starts with `// test.kt:1 box` in some debug stepping tests
-- [`KT-81740`](https://youtrack.jetbrains.com/issue/KT-81740) Native: importing konan_lldb.py to lldb prints a warning
 
 ### Backend. Wasm
 
+#### New Features
+
+- [`KT-88027`](https://youtrack.jetbrains.com/issue/KT-88027) K/Wasm: Export `cabi_realloc` function from stdlib to support components
+
+#### Performance Improvements
+
+- [`KT-91749`](https://youtrack.jetbrains.com/issue/KT-91749) Kotlin/Wasm: cos is ~47% slower in 2.5.0-RC than in 2.4.21
+- [`KT-88469`](https://youtrack.jetbrains.com/issue/KT-88469) K/Wasm: consider inlining suspendCoroutineUninterceptedOrReturn and getCoroutineContext intrinsics on 2nd Stage
+
 #### Fixes
 
-- [`KT-73452`](https://youtrack.jetbrains.com/issue/KT-73452) K/Wasm: turning on range checks by default
-- [`KT-83171`](https://youtrack.jetbrains.com/issue/KT-83171) K/Wasm: Investigate import.meta usage in mjs files
-- [`KT-83159`](https://youtrack.jetbrains.com/issue/KT-83159) K/Wasm: generate one common base class fun interfaces (including Function*)
-- [`KT-82843`](https://youtrack.jetbrains.com/issue/KT-82843) K/Wasm: pass a lambda call helpers to convert funs as an argument instead of exporting them
-- [`KT-86123`](https://youtrack.jetbrains.com/issue/KT-86123) [Wasm] Callable reference refactoring (KT-83159) broke klib binary compatibility with libraries compiled by Kotlin 2.0.x
-- [`KT-83356`](https://youtrack.jetbrains.com/issue/KT-83356) K/Wasm: Difference in behavior on nested class initialization (for enums?)
-- [`KT-87639`](https://youtrack.jetbrains.com/issue/KT-87639) [Wasm] Multimodule wasm fails on Pointer usages
-- [`KT-87583`](https://youtrack.jetbrains.com/issue/KT-87583) Wasm IC cache is not invalidated when kotlin.wasm.compilationMode changes causing IndexOutOfBoundsException in WasmDeserializer
-- [`KT-84267`](https://youtrack.jetbrains.com/issue/KT-84267) K/Wasm: init order of companion objects is different from JVM
-- [`KT-86192`](https://youtrack.jetbrains.com/issue/KT-86192) K/Wasm: Raise a warning on usage of top-level require in JsFun
+- [`KT-89394`](https://youtrack.jetbrains.com/issue/KT-89394) [Wasm] stop creating of CoroutineImplStackSwitching at the call cite of suspendCoroutineUninterceptedOrReturn
 - [`KT-86242`](https://youtrack.jetbrains.com/issue/KT-86242) K/Wasm: deprecate and prohibit using `wasmExports`
-- [`KT-86245`](https://youtrack.jetbrains.com/issue/KT-86245) K/Wasm: provide an API to get a reference to wasm memory
-- [`KT-84610`](https://youtrack.jetbrains.com/issue/KT-84610) [Wasm] Failed to compile klibs in IC mode
-- [`KT-87078`](https://youtrack.jetbrains.com/issue/KT-87078) Wasm/JS: OutOfMemoryError (or BufferUnderflowException) during incremental compilation of multiple files with `@JsExport`
-- [`KT-76207`](https://youtrack.jetbrains.com/issue/KT-76207) K/Wasm: prototype generating suspend functions with stack-switching proposal
-- [`KT-86166`](https://youtrack.jetbrains.com/issue/KT-86166) [Wasm] Make possible to have passing test in multimodule but having it fail in monolith
-- [`KT-71039`](https://youtrack.jetbrains.com/issue/KT-71039) [Wasm, IC] Investigate synthetic function types loading
-- [`KT-71505`](https://youtrack.jetbrains.com/issue/KT-71505) [Wasm, IC] Incremental step can produce wrong main function call
-- [`KT-86822`](https://youtrack.jetbrains.com/issue/KT-86822) K/Wasm: don't cast the result of calling callable references with Unit return type
-- [`KT-86180`](https://youtrack.jetbrains.com/issue/KT-86180) [Wasm] backward compatibility is broken in 2.1->2.2 by changed order of type parameters
-- [`KT-86640`](https://youtrack.jetbrains.com/issue/KT-86640) [wasm]: Single-module test failures with companion object initializers
-- [`KT-66105`](https://youtrack.jetbrains.com/issue/KT-66105) Wasm: SyntaxError: Identifier 'box' has already been declared
-- [`KT-83245`](https://youtrack.jetbrains.com/issue/KT-83245) K/Wasm: Run stepping tests with local variables with K/Wasm
-- [`KT-86478`](https://youtrack.jetbrains.com/issue/KT-86478) K/Wasm JS: StringBuilder.setLength crashes when growing with js-string builtins
-- [`KT-84667`](https://youtrack.jetbrains.com/issue/KT-84667) wasm: Add general support for custom sections/annotations
-- [`KT-85506`](https://youtrack.jetbrains.com/issue/KT-85506) [Wasm/WASI] Stdlib readLn and readlnOrNull implementation
-- [`KT-85270`](https://youtrack.jetbrains.com/issue/KT-85270) K/Wasm: incremental compilation fails with NoSuchElementException when a stdlib call is removed
+- [`KT-82950`](https://youtrack.jetbrains.com/issue/KT-82950) K/Wasm: stop providing `wasmExports` into generated JS files
+- [`KT-87862`](https://youtrack.jetbrains.com/issue/KT-87862) K/Wasm: introduce a separate diagnostic ID for companion object inside external interface
+- [`KT-87125`](https://youtrack.jetbrains.com/issue/KT-87125) K/Wasm: share a common base class for all suspend functions
+- [`KT-66089`](https://youtrack.jetbrains.com/issue/KT-66089) K/WASM: assertSame failed in test `static_smallIntIdentity.kt`
+- [`KT-89657`](https://youtrack.jetbrains.com/issue/KT-89657) [Wasm] Insvestigate performance issues with primitive box caching
+- [`KT-91167`](https://youtrack.jetbrains.com/issue/KT-91167) K/Wasm: suspend lambda containing a suspend call triggers unrelated file-property initialization
+- [`KT-89267`](https://youtrack.jetbrains.com/issue/KT-89267) K/Wasm: calling a (T) -> R lambda with an argument that isn't a T traps instead of throwing ClassCastException
+- [`KT-87740`](https://youtrack.jetbrains.com/issue/KT-87740) K/Wasm: Incorrect wasm for codegen/box/basics/kt75483.kt
+- [`KT-90107`](https://youtrack.jetbrains.com/issue/KT-90107) Kotlin/Wasm: empty string passed to a component traps in cabi_realloc
+- [`KT-90119`](https://youtrack.jetbrains.com/issue/KT-90119) K/Wasm: ArenaLikeAllocator.allocationsToFree is only cleared on freeAllComponentModelReallocAllocatedMemory()
+- [`KT-89547`](https://youtrack.jetbrains.com/issue/KT-89547) [Wasm] add test config for running stack switching with incremental compilation
+- [`KT-73452`](https://youtrack.jetbrains.com/issue/KT-73452) K/Wasm: turning on range checks by default
+- [`KT-87710`](https://youtrack.jetbrains.com/issue/KT-87710) [K/Wasm] initialization order of companion objects from super types differs from JVM
+- [`KT-88291`](https://youtrack.jetbrains.com/issue/KT-88291) K/Wasm: Unsigned integer division by zero throws RuntimeError instead of ArithmeticException
+- [`KT-86207`](https://youtrack.jetbrains.com/issue/KT-86207) k/wasm: Add box tests/support for multi-value value classes and callable ref merging
+- [`KT-89345`](https://youtrack.jetbrains.com/issue/KT-89345) [Wasm] look into and unmute some CallableReferences benchmarks for Single Module Mode
+- [`KT-89445`](https://youtrack.jetbrains.com/issue/KT-89445) Wasm: non-thread-safe instruction cache causes ClassCastException during parallel compilation
+- [`KT-89315`](https://youtrack.jetbrains.com/issue/KT-89315) K/Wasm Standard Library Tests: Assertions are not enabled
+- [`KT-89548`](https://youtrack.jetbrains.com/issue/KT-89548) [Wasm] clean up type codegen for stack switching and avoid leaking too many continuation types to non-stdlib modules
+- [`KT-88235`](https://youtrack.jetbrains.com/issue/KT-88235) K/Wasm: Grouping test infra causes d8: error reading module error on Windows (path length problem?)
+- [`KT-87109`](https://youtrack.jetbrains.com/issue/KT-87109) K/Wasm: Companion block initializer block fails in multi-module scenario
+- [`KT-87329`](https://youtrack.jetbrains.com/issue/KT-87329) K/Wasm: child companion block static initializer runs before parent initializer in single-module mode
+- [`KT-87128`](https://youtrack.jetbrains.com/issue/KT-87128) K/Wasm: investigate possible optimization of suspend "helper" functions
+- [`KT-87687`](https://youtrack.jetbrains.com/issue/KT-87687) Investigate whether unboxing needed when accessing suspendResult in transformed doResume for suspend function
+- [`KT-87583`](https://youtrack.jetbrains.com/issue/KT-87583) Wasm IC cache is not invalidated when kotlin.wasm.compilationMode changes causing IndexOutOfBoundsException in WasmDeserializer
+- [`KT-88366`](https://youtrack.jetbrains.com/issue/KT-88366) [Wasm] mute failing coroutines stack switching test via WASM_IGNORE_FOR directive
+- [`KT-88387`](https://youtrack.jetbrains.com/issue/KT-88387) K/Wasm: DWARF debuginfo accidentally swaps files and folders
+- [`KT-79411`](https://youtrack.jetbrains.com/issue/KT-79411) K/WasmJs: "Can't link symbol kotlin.js/js|js(kotlin.String){}[0]"
+- [`KT-83171`](https://youtrack.jetbrains.com/issue/KT-83171) K/Wasm: Investigate import.meta usage in mjs files
+- [`KT-85772`](https://youtrack.jetbrains.com/issue/KT-85772) K/Wasm: implement companion blocks and extensions
+- [`KT-88543`](https://youtrack.jetbrains.com/issue/KT-88543) K/Wasm: Automatically clean test output by default
+- [`KT-88434`](https://youtrack.jetbrains.com/issue/KT-88434) K/Wasm: JS-to-Kotlin closure converter is shared between different external function types with the same JS-erased signature, injecting a wrong cast
+- [`KT-88808`](https://youtrack.jetbrains.com/issue/KT-88808) K\Wasm: separate CoroutineImpl and CoroutineImplStackSwitching
+- [`KT-87746`](https://youtrack.jetbrains.com/issue/KT-87746) K/Wasm: Investigate if it is possible to enable floating point const folding on Wasm backend
+- [`KT-87742`](https://youtrack.jetbrains.com/issue/KT-87742) K/Wasm: initialization of properties with default value different from JVM
+- [`KT-89009`](https://youtrack.jetbrains.com/issue/KT-89009) [Wasm/MMCW] Compilation fail with exception on simple project
+- [`KT-89198`](https://youtrack.jetbrains.com/issue/KT-89198) K/Wasm: invalid Wasm code(ref.cast to wrong type) for bound reference to inner-class constructor
 
 ### Compiler
 
 #### New Features
 
-- [`KT-73431`](https://youtrack.jetbrains.com/issue/KT-73431) Unresolved reference errors should state the type they're acting on
-- [`KT-80373`](https://youtrack.jetbrains.com/issue/KT-80373) Add initial support for release compiler caches
-- [`KT-84618`](https://youtrack.jetbrains.com/issue/KT-84618) Emit a warning when an undesrcore variable is assigned to a Unit expression
-- [`KT-86409`](https://youtrack.jetbrains.com/issue/KT-86409) [KMP] Create JVM IC metadata output
-- [`KT-84295`](https://youtrack.jetbrains.com/issue/KT-84295) Support Companion Block `of` Operator for Collection Literals
-- [`KT-84956`](https://youtrack.jetbrains.com/issue/KT-84956) Resolve of references to static & companion object members of generic class
-- [`KT-85925`](https://youtrack.jetbrains.com/issue/KT-85925) Native: rework virtual trampolines machinery
-- [`KT-86657`](https://youtrack.jetbrains.com/issue/KT-86657) Native: turn on incremental compilation by default
-- [`KT-86018`](https://youtrack.jetbrains.com/issue/KT-86018) Short-form of name-based destructuring for multi-field value classes
-- [`KT-86406`](https://youtrack.jetbrains.com/issue/KT-86406) Swift Export: support supercalls for cross-language inheritance
-- [`KT-77616`](https://youtrack.jetbrains.com/issue/KT-77616) Native: consider adding an annotation that enforces thread state switching for a `@SymbolName` external fun`
-- [`KT-86410`](https://youtrack.jetbrains.com/issue/KT-86410) [KMP] Implement acceptance of JVM IC metadata from previous compilation
-- [`KT-85593`](https://youtrack.jetbrains.com/issue/KT-85593) ELA: Support multiple lambda arguments
+- [`KT-87767`](https://youtrack.jetbrains.com/issue/KT-87767) Add JVM target bytecode version 27
+- [`KT-79656`](https://youtrack.jetbrains.com/issue/KT-79656) Use `org.jetbrains.annotations.UnmodifiableView` and/or `org.jetbrains.annotations.Unmodifiable` to infer read-only types for Java entities
+- [`KT-89201`](https://youtrack.jetbrains.com/issue/KT-89201) Implement "Strict equality for structural classes"
+- [`KT-87345`](https://youtrack.jetbrains.com/issue/KT-87345) Swift Export: Support proper exception throwing from sync bridges in cross-language inheritance
+- [`KT-80943`](https://youtrack.jetbrains.com/issue/KT-80943) Context-sensitive resolution fails to look further than a type
+- [`KT-89096`](https://youtrack.jetbrains.com/issue/KT-89096) Rich Errors: Parser & PSI
+- [`KT-86868`](https://youtrack.jetbrains.com/issue/KT-86868) Update checkers to support `lateinit val`
+- [`KT-86124`](https://youtrack.jetbrains.com/issue/KT-86124) Set attribute `equalityBoundType` to parameters
+- [`KT-89098`](https://youtrack.jetbrains.com/issue/KT-89098) Rich Errors: Resolution
+- [`KT-89103`](https://youtrack.jetbrains.com/issue/KT-89103) Rich Errors: Checkers
+- [`KT-89097`](https://youtrack.jetbrains.com/issue/KT-89097) Rich Errors: FIR Tree
+- [`KT-2264`](https://youtrack.jetbrains.com/issue/KT-2264) Emit a warning about ignored (unused) binary operation result
+- [`KT-80964`](https://youtrack.jetbrains.com/issue/KT-80964) Improve error messages for compile-time constants
+- [`KT-87412`](https://youtrack.jetbrains.com/issue/KT-87412) Kotlin/Native: use JVM-like class initialization scheme with CompanionBlocksAndExtensions
 - [`KT-83040`](https://youtrack.jetbrains.com/issue/KT-83040) Collection literals: ensure normal interaction with CFG
-- [`KT-84333`](https://youtrack.jetbrains.com/issue/KT-84333) Collection literals: type inference in delegate expression
-- [`KT-84289`](https://youtrack.jetbrains.com/issue/KT-84289) Resolution to Companion Block & Extension Invoke Operator
-- [`KT-82961`](https://youtrack.jetbrains.com/issue/KT-82961) Type inference from upper type for type parameters designed for tracking of checked exceptions
-- [`KT-81444`](https://youtrack.jetbrains.com/issue/KT-81444) False positive: "Overload resolution ambiguity" with `@OverloadResolutionByLambdaReturnType` and multiple lambda parameters
-- [`KT-75736`](https://youtrack.jetbrains.com/issue/KT-75736) Enable reading/writing annotations in metadata on JVM by default
+- [`KT-85925`](https://youtrack.jetbrains.com/issue/KT-85925) Native: rework virtual trampolines machinery
+- [`KT-68819`](https://youtrack.jetbrains.com/issue/KT-68819) Don't report "no corresponding expect/actual declaration" when signature contains error types
+- [`KT-58562`](https://youtrack.jetbrains.com/issue/KT-58562) More concise error for "Incompatible classes were found in dependencies"
+- [`KT-81676`](https://youtrack.jetbrains.com/issue/KT-81676) Improve error reporting for underscores as type parameters
+- [`KT-87422`](https://youtrack.jetbrains.com/issue/KT-87422) Smart casts inside the body of strict `equals`
+- [`KT-86127`](https://youtrack.jetbrains.com/issue/KT-86127) Add smart casts based on strict operator equals
+- [`KT-87420`](https://youtrack.jetbrains.com/issue/KT-87420) Set `equalityBoundType` attribute for generated equals in data and value classes
+- [`KT-87417`](https://youtrack.jetbrains.com/issue/KT-87417) Generate prologue of strict equals in Fir2Ir
+- [`KT-87498`](https://youtrack.jetbrains.com/issue/KT-87498) Strict equals x interface delegation
+- [`KT-87418`](https://youtrack.jetbrains.com/issue/KT-87418) Incompatible `==` / `!=` checks based on `@EqualityBound`
+- [`KT-86129`](https://youtrack.jetbrains.com/issue/KT-86129) Strict `equals` checks
+- [`KT-87419`](https://youtrack.jetbrains.com/issue/KT-87419) (De)serialize attribute set for strict `equals`
+- [`KT-88415`](https://youtrack.jetbrains.com/issue/KT-88415) Java type enhancement: support org.chromium.build.annotations nullability annotations as JSpecify equivalents
 
 #### Performance Improvements
 
-- [`KT-85621`](https://youtrack.jetbrains.com/issue/KT-85621) Native: fix optimization in CastsOptimization
-- [`KT-69758`](https://youtrack.jetbrains.com/issue/KT-69758) FastJarFS - avoid copying data on inflating (JDK 16+)
-- [`KT-85647`](https://youtrack.jetbrains.com/issue/KT-85647) Compilation performance regression in AbstractFirDeserializedSymbolProvider since 2.3.20
-- [`KT-86104`](https://youtrack.jetbrains.com/issue/KT-86104) [JVM] use static methods/fields of KTypeProjection in typeOf generated bytecode
-- [`KT-86084`](https://youtrack.jetbrains.com/issue/KT-86084) IDEA freezes when a lot of properties are modified to lazy delegates
-- [`KT-83068`](https://youtrack.jetbrains.com/issue/KT-83068) Investigate long compilation times with many generics & overloads
+- [`KT-91549`](https://youtrack.jetbrains.com/issue/KT-91549) Slowdown in compose benchmarks in Float.fromBits
+- [`KT-88352`](https://youtrack.jetbrains.com/issue/KT-88352) JVM: redundant `Character` box/unbox and `Ref.IntRef` when a bound callable reference is passed to an inline function from within another inlined lambda
+- [`KT-89131`](https://youtrack.jetbrains.com/issue/KT-89131) JVM: Hoist ResultKt.throwOnFailure out of SuspendLambda.invokeSuspend switch cases
+- [`KT-87570`](https://youtrack.jetbrains.com/issue/KT-87570) Kotlin/Native: improve RemoveRedundantCallsToStaticInitializersPhase
+- [`KT-89840`](https://youtrack.jetbrains.com/issue/KT-89840) Native: bad incremental clean build performance
+- [`KT-57995`](https://youtrack.jetbrains.com/issue/KT-57995) Extra anonymous class is created for lambda after upgrading from Kotlin 1.6.10 to 1.7.20
+- [`KT-86022`](https://youtrack.jetbrains.com/issue/KT-86022) K2 frontend hangs in approximateToSuperTypeWithRecursionPrevention
 - [`KT-66469`](https://youtrack.jetbrains.com/issue/KT-66469) Long compilation with mockk import
-- [`KT-79677`](https://youtrack.jetbrains.com/issue/KT-79677) Remove meaningless LVT records
+- [`KT-83068`](https://youtrack.jetbrains.com/issue/KT-83068) Investigate long compilation times with many generics & overloads
+- [`KT-69758`](https://youtrack.jetbrains.com/issue/KT-69758) FastJarFS - avoid copying data on inflating (JDK 16+)
+- [`KT-87896`](https://youtrack.jetbrains.com/issue/KT-87896) Make check for JvmFieldApplicabilityProblem.NOT_PUBLIC_VAL_WITH_JVMFIELD not quadratic
+- [`KT-87952`](https://youtrack.jetbrains.com/issue/KT-87952) Bound receiver wrapped in a cast is needlessly stored in a `$receiver` field for property reference delegation
+- [`KT-87033`](https://youtrack.jetbrains.com/issue/KT-87033) [Native] Optimize dumpObjcSelectorToSignatureMapping to execute during frontend phase, bypassing IR linking
+- [`KT-88435`](https://youtrack.jetbrains.com/issue/KT-88435) Kotlin/Native: Avoid redundant filtering in DevirtualizationAnalysis
+- [`KT-88383`](https://youtrack.jetbrains.com/issue/KT-88383) K/N CallGraph: Eager check before pushing elements onto the stack
+- [`KT-85899`](https://youtrack.jetbrains.com/issue/KT-85899) Performance problem around the second incorporation kind
+- [`KT-52283`](https://youtrack.jetbrains.com/issue/KT-52283) Never ending type inference while compiling Kotlin code with lots of self pointing generics
+- [`KT-49139`](https://youtrack.jetbrains.com/issue/KT-49139) NI: EnumMap constructor call in Kotlin source causes OutOfMemoryError during compilation and analysis in IntelliJ Idea
+- [`KT-615`](https://youtrack.jetbrains.com/issue/KT-615) Optimize instanceof check for nullable type
+- [`KT-89224`](https://youtrack.jetbrains.com/issue/KT-89224) Significant performance drop in MT intellij (checkers)
 
 #### Fixes
 
-- [`KT-88953`](https://youtrack.jetbrains.com/issue/KT-88953) CCE caused by suspend conversion of nullable argument to nullable expected type
-- [`KT-85842`](https://youtrack.jetbrains.com/issue/KT-85842) Collection literals (and CSR): internal failure when lambda is analyzed during inference of outer call
-- [`KT-86751`](https://youtrack.jetbrains.com/issue/KT-86751) IntroducedAt: Do not generate `@IntroducedAt` overloads as synthetic
-- [`KT-81708`](https://youtrack.jetbrains.com/issue/KT-81708) K/N incremental compilation: `No module deserializer for FUN name:writeObject`
-- [`KT-82510`](https://youtrack.jetbrains.com/issue/KT-82510) K/N, IC: "Undefined symbols for architecture arm64" for iosSimulatorArm64 with `kotlin.incremental.native=true`
-- [`KT-88316`](https://youtrack.jetbrains.com/issue/KT-88316) K/N: StackOverflowError in CastsOptimization when two nullable local variables are assigned to each other across nested loops
-- [`KT-80841`](https://youtrack.jetbrains.com/issue/KT-80841) Confusing positioning of NO_VALUE_FOR_PARAMETER
-- [`KT-85300`](https://youtrack.jetbrains.com/issue/KT-85300) Improve message for UNRESOLVED_REFERENCE_WRONG_RECEIVER
-- [`KT-87983`](https://youtrack.jetbrains.com/issue/KT-87983) CCE on member extension property delegated to bound property reference
-- [`KT-85403`](https://youtrack.jetbrains.com/issue/KT-85403) kotlin.NoWhenBranchMatchedException on Kotlin Native with sealed interface
+- [`KT-87295`](https://youtrack.jetbrains.com/issue/KT-87295) Enable Return Value Checker by default
+- [`KT-86086`](https://youtrack.jetbrains.com/issue/KT-86086) Make `IntrinsicConstEvaluation` feature stable
+- [`KT-89646`](https://youtrack.jetbrains.com/issue/KT-89646) Add JVM target bytecode version 28
+- [`KT-81760`](https://youtrack.jetbrains.com/issue/KT-81760) Kotlin/Native: incosistent handling of clashing declarations
+- [`KT-61582`](https://youtrack.jetbrains.com/issue/KT-61582) Kotlin/Native: deprecate and remove -generate-worker-test-runner
+- [`KT-80005`](https://youtrack.jetbrains.com/issue/KT-80005) Kotlin/Native: remove eager GlobalData initialization
+- [`KT-86132`](https://youtrack.jetbrains.com/issue/KT-86132) Drop support of language versions 2.0 and 2.1
+- [`KT-84904`](https://youtrack.jetbrains.com/issue/KT-84904) Alpha release of Multi-Field Value Classes
+- [`KT-86131`](https://youtrack.jetbrains.com/issue/KT-86131) Deprecate language version 2.2
+- [`KT-90589`](https://youtrack.jetbrains.com/issue/KT-90589) K/N: Debug static framework with a Kotlin subclass of NSObject does not link without -dead_strip: undefined "_kfun:platform.darwin.NSObject#objc:*-impl"
+- [`KT-86740`](https://youtrack.jetbrains.com/issue/KT-86740) K/JS: IllegalStateException "Serialization of IrErrorType is not supported" when type variable is inferred into empty intersection
+- [`KT-91524`](https://youtrack.jetbrains.com/issue/KT-91524) Callable references to declarations with context parameters get the "unsupported" error while being available through the compiler argument
+- [`KT-90233`](https://youtrack.jetbrains.com/issue/KT-90233) Compiler: allow inline value modifier combination
+- [`KT-89985`](https://youtrack.jetbrains.com/issue/KT-89985) InnerClasses entries lack ACC_IDENTITY with -Xjvm-enable-preview on JVM target 28
+- [`KT-84562`](https://youtrack.jetbrains.com/issue/KT-84562) Get rid of usages of `@K1Deprecation`-annotated declarations in JVM backend
+- [`KT-89687`](https://youtrack.jetbrains.com/issue/KT-89687) [JVM] SpecialBuiltinsMapping.getDifferentNameForJvmBuiltinFunction computes JVM signature of the sub-declaration instead of the overridden built-in
+- [`KT-88455`](https://youtrack.jetbrains.com/issue/KT-88455) AssertionError "Inconsistent target list for lambda annotation" when Java annotation applied to lambda
+- [`KT-89698`](https://youtrack.jetbrains.com/issue/KT-89698) JVM: `@Throws` is copied onto a bridge only when the overridden method is compiled from source, so incremental and clean builds produce different class files (JvmEnhancedBridges, 2.4.0)
+- [`KT-89504`](https://youtrack.jetbrains.com/issue/KT-89504) VerifyError: Bad type on operand stack with startCoroutine on smart-casted nullable suspend function type
 - [`KT-87922`](https://youtrack.jetbrains.com/issue/KT-87922) K1FakeDescriptorsForReferencesKt classes duplicated between kotlin-scripting-compiler-embeddable and kotlin-build-tools-impl
+- [`KT-87983`](https://youtrack.jetbrains.com/issue/KT-87983) CCE on member extension property delegated to bound property reference
 - [`KT-87499`](https://youtrack.jetbrains.com/issue/KT-87499) ClassCastException "Float cannot be cast to Unit" when a suspend function's result is discarded in a when-branch
-- [`KT-85656`](https://youtrack.jetbrains.com/issue/KT-85656) [NO_ACTUAL_CLASS_MEMBER_FOR_EXPECTED_CLASS] False negative for nested type alias
-- [`KT-85641`](https://youtrack.jetbrains.com/issue/KT-85641) Nullable-marked object qualifiers in LHSs of callable references
-- [`KT-86957`](https://youtrack.jetbrains.com/issue/KT-86957) Warning on the underscore variable is not reported for java.lang.Void call
-- [`KT-87261`](https://youtrack.jetbrains.com/issue/KT-87261) K/N debug: 'is' check miscompilation — local variable reports wrong type when two smart-cast extractions precede an inline loop
-- [`KT-87577`](https://youtrack.jetbrains.com/issue/KT-87577) Compiler crash on red code with ambiguous type parameter used as expression
-- [`KT-80867`](https://youtrack.jetbrains.com/issue/KT-80867) [Native] Stack allocation is blocked after cross-module inlining of stdlib
-- [`KT-86949`](https://youtrack.jetbrains.com/issue/KT-86949) Native: ComputeTypesPass handles type checks across loop iterations wrong
-- [`KT-86959`](https://youtrack.jetbrains.com/issue/KT-86959) Native: OptimizeCasts gets confused by "complex" terms leaking between different loop iterations
-- [`KT-78079`](https://youtrack.jetbrains.com/issue/KT-78079) Enable generation of `when` using invokedynamic by default for JVM targets 21+
-- [`KT-86525`](https://youtrack.jetbrains.com/issue/KT-86525) JvmExposeBoxed: Inconsistent number of parameters during reflection
-- [`KT-72999`](https://youtrack.jetbrains.com/issue/KT-72999) K/N: Do not consider `IrTypeOperatorCall` as a tail call expression
-- [`KT-84802`](https://youtrack.jetbrains.com/issue/KT-84802) Add new synthetic class flag to JVM metadata
-- [`KT-87606`](https://youtrack.jetbrains.com/issue/KT-87606) Compiler crash on red code with redeclaration of type parameter which is used as expression
-- [`KT-85888`](https://youtrack.jetbrains.com/issue/KT-85888) Native: incremental compilation blows up when a method changes from open to final
-- [`KT-87335`](https://youtrack.jetbrains.com/issue/KT-87335) Context parameters: wrong LINENUMBER emitted for context argument loads in JVM bytecode
-- [`KT-84344`](https://youtrack.jetbrains.com/issue/KT-84344) Disambiguate fake source elements for source-based symbol IDs
-- [`KT-86618`](https://youtrack.jetbrains.com/issue/KT-86618) Collection literals: internal PCLA failure with reassignment
-- [`KT-85703`](https://youtrack.jetbrains.com/issue/KT-85703) Drop pre-2.0 language features from K2 & common compiler code
-- [`KT-87245`](https://youtrack.jetbrains.com/issue/KT-87245) Report UnsupportedFeature on ExplicitContextArgument
-- [`KT-80227`](https://youtrack.jetbrains.com/issue/KT-80227) Support unnamed context parameters in evaluation
-- [`KT-72706`](https://youtrack.jetbrains.com/issue/KT-72706) Confusing "INVISIBLE_REFERENCE" when calling private constructor
-- [`KT-86110`](https://youtrack.jetbrains.com/issue/KT-86110) K/N Incremental compilation: stale cache is reused after enum entry reorder
-- [`KT-86133`](https://youtrack.jetbrains.com/issue/KT-86133) K/N IC: stale cache is reused after reified inline body change
-- [`KT-30728`](https://youtrack.jetbrains.com/issue/KT-30728) "VerifyError: Operand stack underflow" on crossinline lambda usage inside inline function in anonymous object
-- [`KT-87507`](https://youtrack.jetbrains.com/issue/KT-87507) False-positive `ABSTRACT_CLASS_MEMBER_NOT_IMPLEMENTED` on fake-override with value parameter of type missing in dependencies
-- [`KT-87439`](https://youtrack.jetbrains.com/issue/KT-87439) Postpone UnitConversionsOnArbitraryExpressions indefinetely
-- [`KT-87434`](https://youtrack.jetbrains.com/issue/KT-87434) JAVA_CLASS_ON_COMPANION not reported when companion accessed through typealias
-- [`KT-64622`](https://youtrack.jetbrains.com/issue/KT-64622) [K/N] `ar` utility fails with symbol `@` in module/klib name on Linux with static cache
-- [`KT-84037`](https://youtrack.jetbrains.com/issue/KT-84037) Native: rework `ar` invocations in the compiler
-- [`KT-87339`](https://youtrack.jetbrains.com/issue/KT-87339) JVM: Support recursive type provided as an argument of typeOf
-- [`KT-86551`](https://youtrack.jetbrains.com/issue/KT-86551) Check suspicious when over ConeKotlinType in FirExposedVisibilityDeclarationChecker#findVisibilityExposure
-- [`KT-87395`](https://youtrack.jetbrains.com/issue/KT-87395) StackOverflowError in return value checker when a Java class member is annotated with the class's own nested annotation
-- [`KT-87290`](https://youtrack.jetbrains.com/issue/KT-87290) Investigate possible bug in value class deserialization
-- [`KT-61141`](https://youtrack.jetbrains.com/issue/KT-61141) K/N: irText tests failed with K/N irText first run
-- [`KT-85764`](https://youtrack.jetbrains.com/issue/KT-85764) Native: Prohibit compiling sources in 'kotlin' package by default
-- [`KT-86469`](https://youtrack.jetbrains.com/issue/KT-86469) Check 'when's over 'ConeKotlinType' which could miss some branches in DFA
-- [`KT-87253`](https://youtrack.jetbrains.com/issue/KT-87253) Missed `ConeCapturedType` check in processing of `equals` contracts
-- [`KT-84522`](https://youtrack.jetbrains.com/issue/KT-84522) Refactor FirResolvedQualifier
-- [`KT-84299`](https://youtrack.jetbrains.com/issue/KT-84299) `resolvedToCompanionObject` is not set in some situations
-- [`KT-87327`](https://youtrack.jetbrains.com/issue/KT-87327) JVM IR: NullPointerException in JvmInlineClassLowering when using == between value of generic value class and another value class
-- [`KT-86948`](https://youtrack.jetbrains.com/issue/KT-86948) Native: CastsOptimization merges results of type checks across loop iterations wrong
-- [`KT-86947`](https://youtrack.jetbrains.com/issue/KT-86947) Native: CastsOptimization drops side effects of always-`null` safe casts
-- [`KT-87276`](https://youtrack.jetbrains.com/issue/KT-87276) Drop or move ConeTypeCompatibilityChecker
-- [`KT-78623`](https://youtrack.jetbrains.com/issue/KT-78623) No-arg constructor should be generated if all parameters are optional, even when one of the parameters is inline type
-- [`KT-86886`](https://youtrack.jetbrains.com/issue/KT-86886) Kotlin Lombok: compiler crash with IllegalArgumentException on builder with a single type parameter
-- [`KT-83880`](https://youtrack.jetbrains.com/issue/KT-83880) Consider making `OPERATOR_RENAMED_ON_IMPORT` a warning (instead of error)
-- [`KT-70461`](https://youtrack.jetbrains.com/issue/KT-70461) K2: "Inline class types should have the same representation" caused by value class and smart check
-- [`KT-87140`](https://youtrack.jetbrains.com/issue/KT-87140) K/N: Test generation leaks `BaseClassSuite`'s `INSTANCE` type parameter
-- [`KT-87291`](https://youtrack.jetbrains.com/issue/KT-87291) Enable ProhibitScriptTopLevelInnerClasses in 2.5
-- [`KT-87226`](https://youtrack.jetbrains.com/issue/KT-87226) CompanionBlocksAndExtensions: COMPANION_EXTENSION_RECEIVER_IS_OBJECT diagnostic is absent when object used via typealias
-- [`KT-87058`](https://youtrack.jetbrains.com/issue/KT-87058) Investigate abandoned language features
-- [`KT-86655`](https://youtrack.jetbrains.com/issue/KT-86655) mismatched mutability annotations in overriding lead to misaligned behavior in warn-mode and strict-mode
-- [`KT-85169`](https://youtrack.jetbrains.com/issue/KT-85169) Return value checker: RETURN_VALUE_NOT_USED: object expression highlighted entirely instead of just the keyword
-- [`KT-86464`](https://youtrack.jetbrains.com/issue/KT-86464) Support `isPublicAbi` JVM metadata flag for anonymous and synthetic local classes
-- [`KT-87083`](https://youtrack.jetbrains.com/issue/KT-87083) JVM: AssertionError in if UIntArray is declared in sources
-- [`KT-87032`](https://youtrack.jetbrains.com/issue/KT-87032) JvmExposeBoxed: forbid private `@JvmExposeBoxed` declarations
-- [`KT-85954`](https://youtrack.jetbrains.com/issue/KT-85954) Implicit JvmExposeBoxed leads to IOOBE when data class constructor accepts nullable inline class
-- [`KT-85955`](https://youtrack.jetbrains.com/issue/KT-85955) Implicit JvmExposeBoxed: double default constructor parameter leads to IOOBE
-- [`KT-86523`](https://youtrack.jetbrains.com/issue/KT-86523) JvmExposeBoxed: Cannot generate code for exposed constructor with default parameter referencing another default parameter
-- [`KT-86524`](https://youtrack.jetbrains.com/issue/KT-86524) JvmExposeBoxed: Collection does not implement abstract method
-- [`KT-86526`](https://youtrack.jetbrains.com/issue/KT-86526) JvmExposeBoxed: Sequence contains more than one matching element
-- [`KT-86865`](https://youtrack.jetbrains.com/issue/KT-86865) Support abstract full value classes with non-trivial constructors
-- [`KT-87016`](https://youtrack.jetbrains.com/issue/KT-87016) Drop `ANNOTATION_ON_ANNOTATION_ARGUMENT` diagnostic
-- [`KT-86615`](https://youtrack.jetbrains.com/issue/KT-86615) K2: Missing INVALID_CHARACTERS diagnostic for enum entry name with illegal JVM characters, leading to runtime ClassFormatError
-- [`KT-86849`](https://youtrack.jetbrains.com/issue/KT-86849) Remove old `@JvmInline` multi-field value classes
-- [`KT-87014`](https://youtrack.jetbrains.com/issue/KT-87014) [KGP] failing testSwiftExportCoroutines
-- [`KT-86481`](https://youtrack.jetbrains.com/issue/KT-86481) Compilation failure with spread `arrayOf` inside `arrayOf`
-- [`KT-86996`](https://youtrack.jetbrains.com/issue/KT-86996) `unwrapVarargValue` does not consider some cases
-- [`KT-86955`](https://youtrack.jetbrains.com/issue/KT-86955) K2: Companion block funs in interfaces have OPEN modality after Fir2IR
-- [`KT-87035`](https://youtrack.jetbrains.com/issue/KT-87035) K2: Context parameter type leaks unsubstituted into callable-reference adapter
-- [`KT-86940`](https://youtrack.jetbrains.com/issue/KT-86940) Diagnostic range of NONE_APPLICABLE in enum entry is hard to see
-- [`KT-86046`](https://youtrack.jetbrains.com/issue/KT-86046) Put `@K1Deprecation` to all public declarations of K1 modules
-- [`KT-86555`](https://youtrack.jetbrains.com/issue/KT-86555) CL-based annotation resolve: clean up CFG-related hacks
-- [`KT-86482`](https://youtrack.jetbrains.com/issue/KT-86482) Collection literals: do not fallback if not supertype of `List` is expected
-- [`KT-84154`](https://youtrack.jetbrains.com/issue/KT-84154) Invalid qualifiers with type arguments in package parts compile without diagnostics
-- [`KT-85288`](https://youtrack.jetbrains.com/issue/KT-85288) Consider dropping use-site target checks in checkRepeatedAnnotation and similar places
-- [`KT-85469`](https://youtrack.jetbrains.com/issue/KT-85469) Native: potential concurrency problem with caches
-- [`KT-81567`](https://youtrack.jetbrains.com/issue/KT-81567) Add a use-site warning if a `@DslMarker`-marked annotation is used on entities where it is a no-op
-- [`KT-86853`](https://youtrack.jetbrains.com/issue/KT-86853) FIR: `Char.code` not being const-evaluated under IntrinsicConstEvaluation feature
-- [`KT-86877`](https://youtrack.jetbrains.com/issue/KT-86877) Postpone ELA-related language features
-- [`KT-86852`](https://youtrack.jetbrains.com/issue/KT-86852) Initialize full value classes fields before calling super
-- [`KT-86824`](https://youtrack.jetbrains.com/issue/KT-86824) Native: support spaces in paths for Linux
-- [`KT-85816`](https://youtrack.jetbrains.com/issue/KT-85816) Drop remaining usages of ComponentRegistrar
-- [`KT-86534`](https://youtrack.jetbrains.com/issue/KT-86534) Extract reworked annotations resolution under separate language feature
-- [`KT-82555`](https://youtrack.jetbrains.com/issue/KT-82555) `@Deprecated`(HIDDEN)` objects not skipped when resolving qualifiers
-- [`KT-84626`](https://youtrack.jetbrains.com/issue/KT-84626) Try to combine `FirConstChecks` and `FirExpressionEvaluator`
-- [`KT-85291`](https://youtrack.jetbrains.com/issue/KT-85291) MFVC: consider analyzing the type of declaration instead of use-site target in AnnotationChecker
-- [`KT-86755`](https://youtrack.jetbrains.com/issue/KT-86755) False negative NATIVE_SPECIFIC_ATOMIC in type arguments
-- [`KT-86752`](https://youtrack.jetbrains.com/issue/KT-86752) K2: False negative NO_REFLECTION_IN_CLASS_PATH on type parameters, intersection types, captured types
-- [`KT-85972`](https://youtrack.jetbrains.com/issue/KT-85972) [ArrayEqualityCanBeReplacedWithContentEquals checker] Checker misses smart-cast array operands when the original type is a type parameter
-- [`KT-85970`](https://youtrack.jetbrains.com/issue/KT-85970) [ArrayEqualityCanBeReplacedWithContentEquals checker] Warning message mentions ==/=== instead of !=/!== for inequality operator
-- [`KT-86705`](https://youtrack.jetbrains.com/issue/KT-86705) False positive REDUNDANT_SINGLE_EXPRESSION_STRING_TEMPLATE for nullable String? expressions with -Wextra
-- [`KT-86798`](https://youtrack.jetbrains.com/issue/KT-86798) Native: don't use stale incremental cache when a new compiler version is used
-- [`KT-86298`](https://youtrack.jetbrains.com/issue/KT-86298) LEAKED_IN_PLACE_LAMBDA when a lambda parameter is forwarded into an inline function parameter
-- [`KT-76632`](https://youtrack.jetbrains.com/issue/KT-76632) K2: False positive "Assigned value is never read" with 'flatMap()'
-- [`KT-86699`](https://youtrack.jetbrains.com/issue/KT-86699) Kotlin/Native: get rid of OptimizeTLSDataLoads
-- [`KT-86577`](https://youtrack.jetbrains.com/issue/KT-86577) Companion block member is determined as a fake override
-- [`KT-86646`](https://youtrack.jetbrains.com/issue/KT-86646) IllegalStateException "unknown supertype kind null" when compiling data class with definitely non-nullable type parameter (U : T & Any)
-- [`KT-86662`](https://youtrack.jetbrains.com/issue/KT-86662) Check for loss of ConeIntersectionType.upperBoundForApproximation
-- [`KT-86629`](https://youtrack.jetbrains.com/issue/KT-86629) Approximation of Intersection Type to Upper Bound is Broken by Bang Bang Operator
-- [`KT-86115`](https://youtrack.jetbrains.com/issue/KT-86115) Platform declaration clash on no-arg constructor with `@JvmExposeBoxed` and `@IntroducedAt`
-- [`KT-86643`](https://youtrack.jetbrains.com/issue/KT-86643) Warning for returning callsInPlace lambda
-- [`KT-86609`](https://youtrack.jetbrains.com/issue/KT-86609) Make `KDocSection` implement `PsiLanguageInjectionHost`
-- [`KT-86642`](https://youtrack.jetbrains.com/issue/KT-86642) Flexible type with nullable intersection types in both bounds
-- [`KT-85148`](https://youtrack.jetbrains.com/issue/KT-85148) Native: check/fix KT-72710 Incorrect behaviour of tail call suspend functions optimization
-- [`KT-85230`](https://youtrack.jetbrains.com/issue/KT-85230) False negative deprecation diagnostics on import of member of nested class
-- [`KT-62467`](https://youtrack.jetbrains.com/issue/KT-62467) K2: Result type of elvis operator should be flexible if rhs is flexible
-- [`KT-86319`](https://youtrack.jetbrains.com/issue/KT-86319) K2: StackOverflowError in AbstractConeSubstitutor with recursive Java type bound under mixed JSpecify `@NullMarked`/`@NullUnmarked`
-- [`KT-86512`](https://youtrack.jetbrains.com/issue/KT-86512) K2: Bad IR for adapted callable reference to function with generic vararg and optional parameter
-- [`KT-85947`](https://youtrack.jetbrains.com/issue/KT-85947) Collection literals: internal failure when SAM is expected
-- [`KT-85535`](https://youtrack.jetbrains.com/issue/KT-85535) Collection literals: Migrate to new resolve in annotations under "-Xcollection-literals"
-- [`KT-86468`](https://youtrack.jetbrains.com/issue/KT-86468) K2: False negative DSL_SCOPE_VIOLATION when type parameter has DSL-annotated bound
-- [`KT-86292`](https://youtrack.jetbrains.com/issue/KT-86292) False negative: INFERRED_TYPE_VARIABLE_INTO_EMPTY_INTERSECTION_WARNING reported for direct getValue call but not for equivalent by delegation
-- [`KT-86467`](https://youtrack.jetbrains.com/issue/KT-86467) K2: False negative ILLEGAL_RESTRICTED_SUSPENDING_FUNCTION_CALL with DNN, flexible, captured and intersection receiver types
-- [`KT-85848`](https://youtrack.jetbrains.com/issue/KT-85848) Recursion on value classes through type parameters
-- [`KT-75874`](https://youtrack.jetbrains.com/issue/KT-75874) K2: Adjust the type mismatch diagnostic on lambda parameters
-- [`KT-82456`](https://youtrack.jetbrains.com/issue/KT-82456) K2. Missing deprecation for object with invoke
-- [`KT-86184`](https://youtrack.jetbrains.com/issue/KT-86184) KDoc: syntax highlighting incorrect when `@param`, `@return`, or summary line begins with a backtick
-- [`KT-85454`](https://youtrack.jetbrains.com/issue/KT-85454) Make :compiler:android-tests:test cacheable
-- [`KT-51400`](https://youtrack.jetbrains.com/issue/KT-51400) Additional independent candidate with `@OverloadResolutionByLambdaReturnType` could change inference results
-- [`KT-86042`](https://youtrack.jetbrains.com/issue/KT-86042) Inference fixes lambda's return type variable too early
-- [`KT-86327`](https://youtrack.jetbrains.com/issue/KT-86327) Add flag to `LanguageFeature` enum to enable it in the latest language version tests
-- [`KT-84718`](https://youtrack.jetbrains.com/issue/KT-84718) Provide information for simple names resolved through imports which might be resolved via context-sensitive in IDE mode
-- [`KT-75112`](https://youtrack.jetbrains.com/issue/KT-75112) FE resolves wrong receivers order for property passed to delegate
-- [`KT-86191`](https://youtrack.jetbrains.com/issue/KT-86191) Check not null on a dynamic-typed property leads to malformed CFG
-- [`KT-86143`](https://youtrack.jetbrains.com/issue/KT-86143) `operator` keyword is allowed on arbitrary equals in enum entries
-- [`KT-73197`](https://youtrack.jetbrains.com/issue/KT-73197) Order-dependent choice of overload by lambda return type with Unit
-- [`KT-86144`](https://youtrack.jetbrains.com/issue/KT-86144) Unresolved code in ambiguous plus assign is not reported
-- [`KT-86006`](https://youtrack.jetbrains.com/issue/KT-86006) CFG: Exponential growth when visiting unresolved delegates in FirLocalVariableAssignmentAnalyzer
-- [`KT-86103`](https://youtrack.jetbrains.com/issue/KT-86103) Incorrectly reported `CONFLICTING_OVERLOAD` on companion member
-- [`KT-85965`](https://youtrack.jetbrains.com/issue/KT-85965) Native: incremental compilation blows up with NoSuchFileException: class_fields
-- [`KT-86005`](https://youtrack.jetbrains.com/issue/KT-86005) Fix misuse of DeferredMethodVisitor.intermediate in AnonymousObjectTransformer
-- [`KT-72840`](https://youtrack.jetbrains.com/issue/KT-72840) [JVM Inliner] Two fails `AFTER mandatory stack transformations: incorrect bytecode`
-- [`KT-84589`](https://youtrack.jetbrains.com/issue/KT-84589) Prohibit `Array<Nothing>` in lhs of `::class`
-- [`KT-84766`](https://youtrack.jetbrains.com/issue/KT-84766) Kotlin/Native: separate compiler cache for latin1Strings=true
-- [`KT-82899`](https://youtrack.jetbrains.com/issue/KT-82899) Native IC: AIOOBE on coroutines
-- [`KT-85188`](https://youtrack.jetbrains.com/issue/KT-85188) Don't poison binaries with companion blocks & extensions for LV >= 2.5
-- [`KT-80176`](https://youtrack.jetbrains.com/issue/KT-80176) ASSERT FAILED: SDE.c : 296 - bad SourceDebugExtension syntax - position 376 - expected ':'
-- [`KT-84581`](https://youtrack.jetbrains.com/issue/KT-84581) Inline function with `@JvmOverloads` produces SourceDebugExtension attribute with invalid line numbers
-- [`KT-85203`](https://youtrack.jetbrains.com/issue/KT-85203) Kotlin/Native: "Invalid LLVM module - Instruction does not dominate all uses" with nested   inline suspend functions and withContext
-- [`KT-85766`](https://youtrack.jetbrains.com/issue/KT-85766) Confusing error message "'this' is not defined in this context" on companion extension delegated property
-- [`KT-85720`](https://youtrack.jetbrains.com/issue/KT-85720) K2: Missing null check in generic vararg function call when passing value of flexible type
-- [`KT-85701`](https://youtrack.jetbrains.com/issue/KT-85701) K2: Type parameter is out of bounds for `IMPLICIT_DYNAMIC_CAST`
-- [`KT-82196`](https://youtrack.jetbrains.com/issue/KT-82196) False positive: "Recursive call is not a tail call" inside when/if with lambda and elvis
-- [`KT-85841`](https://youtrack.jetbrains.com/issue/KT-85841) Error message for NULLABLE_ON_DEFINITELY_NOT_NULLABLE uses obsolete term for DNN types
-- [`KT-81932`](https://youtrack.jetbrains.com/issue/KT-81932) False positive TAIL_RECURSION_IN_TRY_IS_NOT_SUPPORTED caused by try in another branch inside tailrec function
-- [`KT-78443`](https://youtrack.jetbrains.com/issue/KT-78443) Refactor session component initialization for multi-target compilation
-- [`KT-85661`](https://youtrack.jetbrains.com/issue/KT-85661) Lazy resolve for substituted property accessors with a contract doesn't work
-- [`KT-84719`](https://youtrack.jetbrains.com/issue/KT-84719) Provide information for qualified types that might be replaced with context-sensitive simple names in IDE mode
-- [`KT-85667`](https://youtrack.jetbrains.com/issue/KT-85667) Add experimental language version 2.6
-- [`KT-85770`](https://youtrack.jetbrains.com/issue/KT-85770) Support companion block properties in interfaces
+- [`KT-89915`](https://youtrack.jetbrains.com/issue/KT-89915) JVM: ClassCastException 'kotlin.Result cannot be cast to ...' in an indy SAM-converted lambda whose Java SAM parameter is `@NotNull`
+- [`KT-89653`](https://youtrack.jetbrains.com/issue/KT-89653) Native: failing lldb tests with state checker enabled
+- [`KT-90235`](https://youtrack.jetbrains.com/issue/KT-90235) Compiler (JVM): drop requirement of `@JvmInline` for inline value class
+- [`KT-90234`](https://youtrack.jetbrains.com/issue/KT-90234) Compiler: don't report inline modifier is deprecated in combination with value
+- [`KT-89933`](https://youtrack.jetbrains.com/issue/KT-89933) Incorrect highlighting of a KDoc with a code block with comments
+- [`KT-90321`](https://youtrack.jetbrains.com/issue/KT-90321) K2 IDE: "Multiple plugins generated nested class with same name Companion" floods the IDE log for a class with `@Slf4j` (Lombok) and `@Serializable`
+- [`KT-91112`](https://youtrack.jetbrains.com/issue/KT-91112) Type inference: reified Enum<T> inferred as Nothing for a function-reference extension call since Kotlin 2.5
+- [`KT-90707`](https://youtrack.jetbrains.com/issue/KT-90707) Parser: "Expecting ';' after the last enum entry" when an enum entry named error has arguments or a body
+- [`KT-90315`](https://youtrack.jetbrains.com/issue/KT-90315) Value classes resolved first as a supertype are treated as identity classes
+- [`KT-87569`](https://youtrack.jetbrains.com/issue/KT-87569) Support Valhalla for Kotlin Inline and Full Value Classes
+- [`KT-89433`](https://youtrack.jetbrains.com/issue/KT-89433) Frontend: Metadata of abstract/sealed full value classes declares equals/hashCode/toString that the JVM backend does not generate
+- [`KT-88589`](https://youtrack.jetbrains.com/issue/KT-88589) Full Value Classes: irrelevant SMARTCAST_IMPOSSIBLE for value class implemented in another module
+- [`KT-86556`](https://youtrack.jetbrains.com/issue/KT-86556) Account for CSR in compiler required annotations transformer
+- [`KT-90051`](https://youtrack.jetbrains.com/issue/KT-90051) K/N: IrConstructorCallImpl is not expected crash in file lowering when `@Entity` uses `@Index` with vararg + default parameters
+- [`KT-88316`](https://youtrack.jetbrains.com/issue/KT-88316) K/N: StackOverflowError in CastsOptimization when two nullable local variables are assigned to each other across nested loops
+- [`KT-88007`](https://youtrack.jetbrains.com/issue/KT-88007) Don't report `equals(Any?)` in companion blocks of interfaces
+- [`KT-87437`](https://youtrack.jetbrains.com/issue/KT-87437) Restrict interface companion block properties
+- [`KT-82676`](https://youtrack.jetbrains.com/issue/KT-82676) Replace reflection-based RuntimeFeatureToFlagMap with code generation
+- [`KT-87825`](https://youtrack.jetbrains.com/issue/KT-87825) Implement new frontend rules for companion blocks in interfaces
+- [`KT-88408`](https://youtrack.jetbrains.com/issue/KT-88408) [IR] Consider eliminating `ModuleDescriptor` from `IrActualizer` module diagnostics
+- [`KT-87505`](https://youtrack.jetbrains.com/issue/KT-87505) False positive `INVALID_VERSIONING_ON_VALUE_CLASS_PARAMETER` on value class secondary constructor with `@IntroducedAt`
+- [`KT-85879`](https://youtrack.jetbrains.com/issue/KT-85879) Get rid of second incorporation kind in inference
+- [`KT-87777`](https://youtrack.jetbrains.com/issue/KT-87777) K/N IC: "Undefined symbols for architecture" when an inherited open method becomes final
+- [`KT-89892`](https://youtrack.jetbrains.com/issue/KT-89892) [K/N] latin1Strings binary option is ignored with caches
+- [`KT-87904`](https://youtrack.jetbrains.com/issue/KT-87904) Incorrect $default method/constructor signatures when `@JvmInline` value class parameter type is absent from compilation classpath
+- [`KT-89980`](https://youtrack.jetbrains.com/issue/KT-89980) K2 loads full value classes from klibs without their value class representation
+- [`KT-87330`](https://youtrack.jetbrains.com/issue/KT-87330) Introduce Static Initialization Control Flow Graph for Classes
+- [`KT-89876`](https://youtrack.jetbrains.com/issue/KT-89876) K/N IC: "File … is not found in cache" after a file is renamed or moved to another module (stale weak dependency)
+- [`KT-87452`](https://youtrack.jetbrains.com/issue/KT-87452) Fix remaining issues in companion blocks and extensions on JVM
+- [`KT-10001`](https://youtrack.jetbrains.com/issue/KT-10001) False unnecessary non-null assertion on a pair element
+- [`KT-6843`](https://youtrack.jetbrains.com/issue/KT-6843) NPE in REPL
+- [`KT-46419`](https://youtrack.jetbrains.com/issue/KT-46419) FIR: Investigate how integer-literal resolution works
+- [`KT-63741`](https://youtrack.jetbrains.com/issue/KT-63741) K2: fix visibility inference with overridden + inherited member
+- [`KT-81874`](https://youtrack.jetbrains.com/issue/KT-81874) NPE related to data race during Application disposal
+- [`KT-74051`](https://youtrack.jetbrains.com/issue/KT-74051) Add a Continuation for tail-call suspend functions
+- [`KT-89112`](https://youtrack.jetbrains.com/issue/KT-89112) Move transformation `arrayOf(...)` -> `[...]` in annotations to constant evaluator
+- [`KT-89374`](https://youtrack.jetbrains.com/issue/KT-89374) Companion blocks: false positive PROPERTY_WITH_BACKING_FIELD_INSIDE_VALUE_CLASS for property inside companion block of value class
+- [`KT-88520`](https://youtrack.jetbrains.com/issue/KT-88520) Equality applicability checker should account for custom equals in full value classes
+- [`KT-84001`](https://youtrack.jetbrains.com/issue/KT-84001) KIAEWA: Exception in type checkers when classpath contains newer Kotlin-compiled dependencies
+- [`KT-86888`](https://youtrack.jetbrains.com/issue/KT-86888) Update PersistentMultimap to follow persistent collection naming conventions
+- [`KT-70118`](https://youtrack.jetbrains.com/issue/KT-70118) [KLIB Resolve] Stop using depends= property of klib manifest when building caches in Native
+- [`KT-89453`](https://youtrack.jetbrains.com/issue/KT-89453) `INVALID_NON_OPTIONAL_PARAMETER_POSITION` ignores `expect`-chain defaults
+- [`KT-89457`](https://youtrack.jetbrains.com/issue/KT-89457) companion block on `@JvmRecord` class cannot be compiled
 - [`KT-85168`](https://youtrack.jetbrains.com/issue/KT-85168) Generate static initializers as proper IR functions
-- [`KT-74516`](https://youtrack.jetbrains.com/issue/KT-74516) False negative TYPE_PARAMETER_AS_REIFIED for DNN type
-- [`KT-85733`](https://youtrack.jetbrains.com/issue/KT-85733) Illegal unqualified resolution to companion extension through scope linking
-- [`KT-85679`](https://youtrack.jetbrains.com/issue/KT-85679) Internal Compiler Error when trying to access a value parameter from companion block
-- [`KT-85358`](https://youtrack.jetbrains.com/issue/KT-85358) Native: roll back the workaround for KT-84678 once MapLibre has been properly fixed
-- [`KT-81814`](https://youtrack.jetbrains.com/issue/KT-81814) Field name '$$context-Functor#1' cannot be represented in dex format
-- [`KT-6071`](https://youtrack.jetbrains.com/issue/KT-6071) Change USELESS_CAST warning message
-- [`KT-85626`](https://youtrack.jetbrains.com/issue/KT-85626)  `@JvmRecord` in commonMain breaks compileCommonMainKotlinMetadata with "Cannot access 'java.lang.Record'"
-- [`KT-85527`](https://youtrack.jetbrains.com/issue/KT-85527) Unmute Android tests after removing IGNORE_BACKEND_K1 directive
-- [`KT-84939`](https://youtrack.jetbrains.com/issue/KT-84939) Kotlin/Native: support llvm passes in -Xsave-llvm-ir-after
-- [`KT-85341`](https://youtrack.jetbrains.com/issue/KT-85341) K2."TYPECHECKER_HAS_RUN_INTO_RECURSIVE_PROBLEM" false positive on accesses to properties of an anonymous object
-- [`KT-84861`](https://youtrack.jetbrains.com/issue/KT-84861) Support Companion Blocks & Extensions in Scripts/REPL
-- [`KT-84327`](https://youtrack.jetbrains.com/issue/KT-84327) Name-based destructuring conflicts with in-scope functions
-- [`KT-78678`](https://youtrack.jetbrains.com/issue/KT-78678) Checking for nullable type against nullable type falls back to inline-when generation mechanism
-- [`KT-83652`](https://youtrack.jetbrains.com/issue/KT-83652) Confusing messages when using package parts with type arguments in qualifiers
-- [`KT-75372`](https://youtrack.jetbrains.com/issue/KT-75372) Deprecate K1 compiler
-- [`KT-80093`](https://youtrack.jetbrains.com/issue/KT-80093) Type inference depends on the presence of transitive dependency
-- [`KT-68933`](https://youtrack.jetbrains.com/issue/KT-68933) CompilationException: Back-end: Could not get inlined class
-- [`KT-63746`](https://youtrack.jetbrains.com/issue/KT-63746) K2: JSpecify: If a class has a `@Nullable` type-parameter bound, Kotlin should still treat unbounded wildcards like platform types
-- [`KT-17738`](https://youtrack.jetbrains.com/issue/KT-17738) Java cannot extend class implementing kotlin.collections.Map
+- [`KT-85104`](https://youtrack.jetbrains.com/issue/KT-85104) JVM compilation error when having TODO() as a parameter default value of an inline function when adding a call to it
+- [`KT-82959`](https://youtrack.jetbrains.com/issue/KT-82959) IllegalArgumentException: Unhandled intrinsic in ExpressionCodegen for generated top-level declarations
+- [`KT-89259`](https://youtrack.jetbrains.com/issue/KT-89259) Collection literals: enabling `+CollectionLiteralsBasedAnnotationResolution` causes `MISSING_DEPENDENCY_CLASS`
+- [`KT-89475`](https://youtrack.jetbrains.com/issue/KT-89475) Missed MISSING_DEPENDENCY_SUPERCLASS for parameters of value classes
+- [`KT-89391`](https://youtrack.jetbrains.com/issue/KT-89391) KMP separate compilation: false-positive `EXPECT_ACTUAL_IR_MISMATCH` on declarations from friend dependencies
+- [`KT-86282`](https://youtrack.jetbrains.com/issue/KT-86282) Implement FIR builder based on KMP parser
+- [`KT-79562`](https://youtrack.jetbrains.com/issue/KT-79562) NPE when passing non-lambda argument of nullable non-suspend function type into function that accepts nullable suspend function type
+- [`KT-89466`](https://youtrack.jetbrains.com/issue/KT-89466) KMP Separate Compilation: NoSuchElementException in case of classpath substitution
+- [`KT-73165`](https://youtrack.jetbrains.com/issue/KT-73165) "ANNOTATION_ARGUMENT_MUST_BE_CONST" caused by Enum name as a constant in Annotation
+- [`KT-89157`](https://youtrack.jetbrains.com/issue/KT-89157) Remove temporary useless casts introduced by KT-79212
+- [`KT-89206`](https://youtrack.jetbrains.com/issue/KT-89206) Inlining of TODO() as a default value leads to an internal error
+- [`KT-89533`](https://youtrack.jetbrains.com/issue/KT-89533) class KtValueArgument is not a subtype of class KtCollectionLiteralExpression for factory UNRESOLVED_COLLECTION_LITERAL
+- [`KT-88081`](https://youtrack.jetbrains.com/issue/KT-88081) Normalize Double.NaN and Float.NaN after constant evaluation
+- [`KT-89430`](https://youtrack.jetbrains.com/issue/KT-89430) Don't store raw-fir generated tests in git
+- [`KT-86095`](https://youtrack.jetbrains.com/issue/KT-86095) "VerifyError: Bad type on operand stack" when inline+crossinline function returns anonymous object overriding internal suspend fun with yield()
+- [`KT-83304`](https://youtrack.jetbrains.com/issue/KT-83304) Context sensitive resolution doesn't work on mutable collection operators (no explicit import from enum)
+- [`KT-81558`](https://youtrack.jetbrains.com/issue/KT-81558) Context-sensitive resolution cannot resolve an unqualified enum entry in Gradle `Property<T>`-like cases
+- [`KT-89642`](https://youtrack.jetbrains.com/issue/KT-89642) Disable feature typed equals in value classes for full value classes
+- [`KT-87531`](https://youtrack.jetbrains.com/issue/KT-87531) AbstractMethodError on intersection override with `@JvmField` property when accessing property through interface
+- [`KT-89415`](https://youtrack.jetbrains.com/issue/KT-89415) Refactor logic around FirParser.LightTree/MultiplatformParsing and USE_LIGHT_TREE configuration flag
+- [`KT-80383`](https://youtrack.jetbrains.com/issue/KT-80383) Getter without a body is allowed on a property with an explicit backing field
+- [`KT-89641`](https://youtrack.jetbrains.com/issue/KT-89641) Verify JS export works for full value classes
+- [`KT-20245`](https://youtrack.jetbrains.com/issue/KT-20245) NoSuchFieldError on usage of crossinline lambda in anonymous object inside another anonymous object in inline function
+- [`KT-82900`](https://youtrack.jetbrains.com/issue/KT-82900) Language Feature EnhancedBridgesGeneration
+- [`KT-89407`](https://youtrack.jetbrains.com/issue/KT-89407) When frontend reports diagnostic on null source, report as sourceless diagnostic
+- [`KT-89476`](https://youtrack.jetbrains.com/issue/KT-89476) Diagnostic for incorrect `@EagerInitialization` usage
+- [`KT-89068`](https://youtrack.jetbrains.com/issue/KT-89068) JvmExposeBoxed: secondary constructor of inline class is never exposed
+- [`KT-89063`](https://youtrack.jetbrains.com/issue/KT-89063) JvmExposeBoxed allows to generate invalid Java method names
+- [`KT-83419`](https://youtrack.jetbrains.com/issue/KT-83419) K2: CCE when `inline` lambda changes a `var` involved in an `implies` contract
+- [`KT-89121`](https://youtrack.jetbrains.com/issue/KT-89121) [Native] `@BindClassToObjCName` adapters from a cached module never reach Kotlin_ObjCExport_sorted{Class,Protocol}Adapters
+- [`KT-89744`](https://youtrack.jetbrains.com/issue/KT-89744) Apostrophe in an escaped identifier corrupts ARGUMENT_TYPE_MISMATCH diagnostic rendering
+- [`KT-89341`](https://youtrack.jetbrains.com/issue/KT-89341) KMP separate compilation: false-positive EXPECT_ACTUAL_IR_MISMATCH on members of inner class with generics in outer class
+- [`KT-89635`](https://youtrack.jetbrains.com/issue/KT-89635) False "Return type mismatch" in interface delegation when the delegated function with an implicit return type is declared in another file
+- [`KT-89762`](https://youtrack.jetbrains.com/issue/KT-89762) KMP Separate Compilation: EXPECT_ACTUAL_IR_MISMATCH caused by accessing a java field in a single platform project
+- [`KT-83340`](https://youtrack.jetbrains.com/issue/KT-83340) Investigate need of `KtRegisteredDiagnosticFactoriesStorage` component in AA mode
+- [`KT-74793`](https://youtrack.jetbrains.com/issue/KT-74793) Parser: Property accessor of a non-local destructuring declaration leads to exceptions
+- [`KT-89168`](https://youtrack.jetbrains.com/issue/KT-89168) Reflection: support getDelegate() for companion block properties in interfaces
+- [`KT-81075`](https://youtrack.jetbrains.com/issue/KT-81075) False negative MISSING_DEPENDENCY_SUPERCLASS on unresolved supertype of SAM constructor
+- [`KT-86380`](https://youtrack.jetbrains.com/issue/KT-86380) New inline variables scheme: addition of this variable
+- [`KT-89834`](https://youtrack.jetbrains.com/issue/KT-89834) Drop RawFirBuilderTotalKotlinTestCase.testPsiConsistency
+- [`KT-77583`](https://youtrack.jetbrains.com/issue/KT-77583) K2: Support repl snippets with LightTree/KMP-based raw FIR building
+- [`KT-74304`](https://youtrack.jetbrains.com/issue/KT-74304) K2: WRAPPED_LHS_IN_ASSIGNMENT on annotations
+- [`KT-75366`](https://youtrack.jetbrains.com/issue/KT-75366) Provide proper keys for ScopeSession#getOrBuild usages
+- [`KT-89770`](https://youtrack.jetbrains.com/issue/KT-89770) KMP separate compilation reports EXTERNAL_TYPE_EXTENDS_NON_EXTERNAL_TYPE for external class extending JsAny
+- [`KT-89584`](https://youtrack.jetbrains.com/issue/KT-89584) Build rich references for suspend conversion & SAM constructor references
+- [`KT-89837`](https://youtrack.jetbrains.com/issue/KT-89837) Correctly evaluate `name` for declaration that are imported with different name
+- [`KT-34051`](https://youtrack.jetbrains.com/issue/KT-34051) UnsupportedOperationException when using reified type inside lambda in inline function
+- [`KT-86093`](https://youtrack.jetbrains.com/issue/KT-86093) Context sensitive resolution does not apply if simple access is resolved to invisible qualifier
+- [`KT-83498`](https://youtrack.jetbrains.com/issue/KT-83498) Implement LT support in the K2 REPL
+- [`KT-89790`](https://youtrack.jetbrains.com/issue/KT-89790) Improve error reporting around new compilation scheme
+- [`KT-89751`](https://youtrack.jetbrains.com/issue/KT-89751) K2 REPL: contracts of functions are not resolved inside REPL snippets
+- [`KT-89769`](https://youtrack.jetbrains.com/issue/KT-89769) FIR2IR throws "IR class for <X> not found" when a class's supertype isn't exposed via `api`
+- [`KT-87149`](https://youtrack.jetbrains.com/issue/KT-87149) Drop K1-dependent parts of the scripting compiler plugin
+- [`KT-87856`](https://youtrack.jetbrains.com/issue/KT-87856) Investigate failures in scripting tests after a full switch to K2
+- [`KT-89416`](https://youtrack.jetbrains.com/issue/KT-89416) Native: top-level properties are not initialized when checked for initialization state from another class
+- [`KT-89313`](https://youtrack.jetbrains.com/issue/KT-89313) DNN in supertype leads to compiler crash
+- [`KT-87596`](https://youtrack.jetbrains.com/issue/KT-87596) Kotlin/Native: port calls checker to LLVM pass
+- [`KT-89576`](https://youtrack.jetbrains.com/issue/KT-89576) PSI path in script compilation still depends on K1
+- [`KT-47891`](https://youtrack.jetbrains.com/issue/KT-47891) JVM: "IllegalStateException: Bad exception handler end" with nested try/run/finally blocks
+- [`KT-89232`](https://youtrack.jetbrains.com/issue/KT-89232) Align context-sensitive resolution with how collection literals are resolved
+- [`KT-89410`](https://youtrack.jetbrains.com/issue/KT-89410) Introduce WillBecomeValue annotation
+- [`KT-82548`](https://youtrack.jetbrains.com/issue/KT-82548) K2: report a warning about annotations which target non-existent accessors
+- [`KT-89461`](https://youtrack.jetbrains.com/issue/KT-89461) KMP separate compilation: Incorrect fake-override is e/a mismatched in case of duplicated supertype in dependency class
+- [`KT-86793`](https://youtrack.jetbrains.com/issue/KT-86793) setupCommonOptionsForCaches does not forward pagedAllocator (and other runtime constant options) to cache sub-compilations
+- [`KT-39697`](https://youtrack.jetbrains.com/issue/KT-39697) "Cannot infer type parameter" in map with java static or global method reference
+- [`KT-89451`](https://youtrack.jetbrains.com/issue/KT-89451) Suspend conversion: a `null` argument arrives non-null
+- [`KT-85853`](https://youtrack.jetbrains.com/issue/KT-85853) CompanionBlocksAndExtensions: companion block val in interface generates illegal private static field (ClassFormatError 0x1A)
+- [`KT-90169`](https://youtrack.jetbrains.com/issue/KT-90169) Callable references: Array passed as a single vararg element for generic vararg function since 2.4.0
+- [`KT-89655`](https://youtrack.jetbrains.com/issue/KT-89655) Prohibit lateinit in companion blocks in interfaces
+- [`KT-90014`](https://youtrack.jetbrains.com/issue/KT-90014) K2 / JVM: `IllegalStateException: Don't know how to compile annotation value ERROR_CALL 'Unresolved reference: <Strange deserialized enum value: ...>'` when delegating to a Java interface annotated with a nested Kotlin enum
+- [`KT-89390`](https://youtrack.jetbrains.com/issue/KT-89390) K/N IC: per-file caches are not invalidated when toggling -Xcompanion-blocks
+- [`KT-89983`](https://youtrack.jetbrains.com/issue/KT-89983) Partial linkage doesn't report a value class whose superclass became an identity class
+- [`KT-89982`](https://youtrack.jetbrains.com/issue/KT-89982) No warning for Kotlin/Native WeakReference and createCleaner on value class and primitive instances
+- [`KT-90352`](https://youtrack.jetbrains.com/issue/KT-90352) K/N: with -Xcompanion-blocks-and-extensions, a Kotlin subclass of an Objective-C class fails to link (undefined $clinit_trigger of the ObjC supertypes)
+- [`KT-88576`](https://youtrack.jetbrains.com/issue/KT-88576) False-negative `OVERLOAD_RESOLUTION_AMBIGUITY` on increment call in recursive initializer
+- [`KT-87887`](https://youtrack.jetbrains.com/issue/KT-87887) KJS: Prefix increment on dynamic array access is lowered into no-op
+- [`KT-84802`](https://youtrack.jetbrains.com/issue/KT-84802) Add new synthetic class flag to JVM metadata
+- [`KT-89049`](https://youtrack.jetbrains.com/issue/KT-89049) JVM: do not generate DefaultImpls for companion block functions
+- [`KT-85307`](https://youtrack.jetbrains.com/issue/KT-85307) "Type argument is not within its bounds" for Java classes with recursive generic bounds (F-bounded polymorphism)
+- [`KT-87676`](https://youtrack.jetbrains.com/issue/KT-87676) Context Parameters: Cannot find local variable '$context-String' with type java.lang.String when evaluating contextual call that uses lambda context parameter
+- [`KT-88312`](https://youtrack.jetbrains.com/issue/KT-88312) Implement 'returnsParameter' contract
+- [`KT-89184`](https://youtrack.jetbrains.com/issue/KT-89184) JVM: anonymous function SAM-converted via invokedynamic loses its non-null parameter assertion
+- [`KT-11474`](https://youtrack.jetbrains.com/issue/KT-11474) ISE: Requested A, got foo.A in JavaClassFinderImpl on Java file with package not matching directory
+- [`KT-89651`](https://youtrack.jetbrains.com/issue/KT-89651) POSITIONED_VALUE_ARGUMENT_FOR_JAVA_ANNOTATION_WARNING is not reported for usage of Java annotation typealias
+- [`KT-89561`](https://youtrack.jetbrains.com/issue/KT-89561) Performance regression in body resolve around 8-10 Sep 2026
+- [`KT-88667`](https://youtrack.jetbrains.com/issue/KT-88667) False negative POSITIONED_VALUE_ARGUMENT_FOR_JAVA_ANNOTATION on `@get`: use-site target and annotation constructor call
+- [`KT-86453`](https://youtrack.jetbrains.com/issue/KT-86453) K2: Generate IrRich*Reference for all kinds of references
+- [`KT-87284`](https://youtrack.jetbrains.com/issue/KT-87284) Implement type conversion from ILT/builtin numeric types into types marked with a special annotation
+- [`KT-79212`](https://youtrack.jetbrains.com/issue/KT-79212) Resolve new type for class literal of unbounded reified type parameter
+- [`KT-88715`](https://youtrack.jetbrains.com/issue/KT-88715) K/N: "Argument list too long" when linking with a large number of included static libraries
+- [`KT-89589`](https://youtrack.jetbrains.com/issue/KT-89589) RuntimeException when const evaluation is made inside a companion block of a local class
+- [`KT-33232`](https://youtrack.jetbrains.com/issue/KT-33232) DEPRECATED_JAVA_ANNOTATION: false positive for "Deprecated" annotation with "forRemoval" or "since" arguments
+- [`KT-89527`](https://youtrack.jetbrains.com/issue/KT-89527) Type arguments are allowed (and unresolved) with context sensitive resolution
+- [`KT-89523`](https://youtrack.jetbrains.com/issue/KT-89523) MFVCs don't allow version overloads
+- [`KT-57802`](https://youtrack.jetbrains.com/issue/KT-57802) K2: Backend Internal error: RecordEnclosingMethodsLowering.kt
+- [`KT-59526`](https://youtrack.jetbrains.com/issue/KT-59526) Store annotation default values in metadata on JVM
+- [`KT-82132`](https://youtrack.jetbrains.com/issue/KT-82132) False-positive type mismatch with -language-version 2.2
+- [`KT-71854`](https://youtrack.jetbrains.com/issue/KT-71854) K2 IDE. False positive red code because of external annotation on a generic parameter
+- [`KT-63454`](https://youtrack.jetbrains.com/issue/KT-63454) Properly check that inline fun is in the same module as callee in `IrSourceCompilerForInline`
+- [`KT-85188`](https://youtrack.jetbrains.com/issue/KT-85188) Don't poison binaries with companion blocks & extensions for LV >= 2.5
+- [`KT-85230`](https://youtrack.jetbrains.com/issue/KT-85230) False negative deprecation diagnostics on import of member of nested class
+- [`KT-80247`](https://youtrack.jetbrains.com/issue/KT-80247) No diagnostic on unresolved type annotation from a dependency in an inferred type
+- [`KT-86524`](https://youtrack.jetbrains.com/issue/KT-86524) JvmExposeBoxed: Collection does not implement abstract method
+- [`KT-86464`](https://youtrack.jetbrains.com/issue/KT-86464) Support `isPublicAbi` JVM metadata flag for anonymous and synthetic local classes
+- [`KT-85764`](https://youtrack.jetbrains.com/issue/KT-85764) Native: Prohibit compiling sources in 'kotlin' package by default
+- [`KT-86905`](https://youtrack.jetbrains.com/issue/KT-86905) DFA-based exhaustiveness bug with implicit companion access
+- [`KT-87347`](https://youtrack.jetbrains.com/issue/KT-87347) False negative NON_ABSTRACT_FUNCTION_WITH_NO_BODY/MUST_BE_INITIALIZED for companion block member in interface
+- [`KT-87360`](https://youtrack.jetbrains.com/issue/KT-87360) False positive DELEGATED_PROPERTY_IN_INTERFACE for delegated companion block member in interface
+- [`KT-87364`](https://youtrack.jetbrains.com/issue/KT-87364) False positive BACKING_FIELD_IN_INTERFACE on companion block member in interface
+- [`KT-87351`](https://youtrack.jetbrains.com/issue/KT-87351) False positive WRONG_MODIFIER_CONTAINING_DECLARATION on internal companion block members in interface
+- [`KT-87413`](https://youtrack.jetbrains.com/issue/KT-87413) CompanionBlocksAndExtensions: impossible to use field in companion extension properties getters/setters
+- [`KT-87507`](https://youtrack.jetbrains.com/issue/KT-87507) False-positive `ABSTRACT_CLASS_MEMBER_NOT_IMPLEMENTED` on fake-override with value parameter of type missing in dependencies
+- [`KT-30062`](https://youtrack.jetbrains.com/issue/KT-30062) "AssertionError: Recursion detected on input" with class implementing itself by delegation
+- [`KT-85417`](https://youtrack.jetbrains.com/issue/KT-85417) K2: False negative SUBCLASS_CANT_CALL_COMPANION_PROTECTED_NON_STATIC diagnostic when superclass is generic
+- [`KT-73771`](https://youtrack.jetbrains.com/issue/KT-73771) K2: Infinite compilation caused by buildList without type
+- [`KT-83575`](https://youtrack.jetbrains.com/issue/KT-83575) Native: perf logging doesn't work correctly for subcompilations (like per-file caches)
+- [`KT-87278`](https://youtrack.jetbrains.com/issue/KT-87278) Smartcast to `Any` in RHS of `==` with nullable type parameter
+- [`KT-87520`](https://youtrack.jetbrains.com/issue/KT-87520) Implicit JvmExposeBoxed breaks delegation by interface
+- [`KT-87592`](https://youtrack.jetbrains.com/issue/KT-87592) Kotlin/Native: make remove redundant safepoints phase a proper LLVM pass
+- [`KT-72706`](https://youtrack.jetbrains.com/issue/KT-72706) Confusing "INVISIBLE_REFERENCE" when calling private constructor
+- [`KT-84406`](https://youtrack.jetbrains.com/issue/KT-84406) Remove support for IR serialization in JVM
+- [`KT-82677`](https://youtrack.jetbrains.com/issue/KT-82677) Switch latest stable version in Kotlin project to 2.5
+- [`KT-87194`](https://youtrack.jetbrains.com/issue/KT-87194) K/N IC: changing an external library to an already-cached version in ~/.konan doesn't rebuild application's cache
+- [`KT-87504`](https://youtrack.jetbrains.com/issue/KT-87504) Do not make `@IntroducedAt` a compiler-required annotation
+- [`KT-87550`](https://youtrack.jetbrains.com/issue/KT-87550) Drop the "too complex expression" error with `@IntroducedAt`
+- [`KT-87273`](https://youtrack.jetbrains.com/issue/KT-87273) K/N IC: cinterop klib caches are not recompiled
+- [`KT-86332`](https://youtrack.jetbrains.com/issue/KT-86332) False positive MISSING_DEPENDENCY_IN_INFERRED_TYPE_ANNOTATION for implicit lambda parameters with inaccessible type annotations
+- [`KT-87335`](https://youtrack.jetbrains.com/issue/KT-87335) Context parameters: wrong LINENUMBER emitted for context argument loads in JVM bytecode
+- [`KT-84780`](https://youtrack.jetbrains.com/issue/KT-84780) The INITIALIZER_TYPE_MISMATCH diagnostic is reported on the assignment operator (=) instead of the initializer expression when there is a type mismatch
+- [`KT-87073`](https://youtrack.jetbrains.com/issue/KT-87073) CompanionBlocksAndExtensions: calling companion extension function from project/binary dependency fails with java.lang.IndexOutOfBoundsException
+- [`KT-87775`](https://youtrack.jetbrains.com/issue/KT-87775) Incorrect RETURN_VALUE_NOT_USED_COERCION where regular 'Return value not used' was expected
+- [`KT-86554`](https://youtrack.jetbrains.com/issue/KT-86554) Check suspicious when over ConeKotlinType in JavaOverrideChecker
+- [`KT-87786`](https://youtrack.jetbrains.com/issue/KT-87786) Make `ConeLookupTagBasedType` into a sealed class
+- [`KT-87606`](https://youtrack.jetbrains.com/issue/KT-87606) Compiler crash on red code with redeclaration of type parameter which is used as expression
+- [`KT-87202`](https://youtrack.jetbrains.com/issue/KT-87202) K/N IC: NoSuchFileException: metadata.properties when upgrading Kotlin from <2.2.10 to >2.2.20
+- [`KT-87695`](https://youtrack.jetbrains.com/issue/KT-87695) Compiler crash while compilation of MFVC destructuring with a variable name mismatch
+- [`KT-87696`](https://youtrack.jetbrains.com/issue/KT-87696) NBD doesn't work for smart-casted MFVC
+- [`KT-87546`](https://youtrack.jetbrains.com/issue/KT-87546) Fix slightly confusing test data for explicit context arguments in case of Java override
+- [`KT-87553`](https://youtrack.jetbrains.com/issue/KT-87553) K2: Incorrect argument evaluation order with explicit context argument in presence of explicit extension receiver
+- [`KT-86635`](https://youtrack.jetbrains.com/issue/KT-86635) Analysis API: arguments of applied annotation is sometimes (incorrectly) empty
+- [`KT-75945`](https://youtrack.jetbrains.com/issue/KT-75945) Indy: Allow lambdas with annotations
+- [`KT-85143`](https://youtrack.jetbrains.com/issue/KT-85143) Remove the unfinished "compile against klib" feature on JVM
+- [`KT-87436`](https://youtrack.jetbrains.com/issue/KT-87436) Separate LFs and compiler arguments for companion extensions
+- [`KT-87725`](https://youtrack.jetbrains.com/issue/KT-87725) Prohibit lambda implementations of sealed Java interfaces
+- [`KT-87466`](https://youtrack.jetbrains.com/issue/KT-87466) JvmExposeBoxed: Cannot generate code for delegating constructor of data class in IJ
+- [`KT-87189`](https://youtrack.jetbrains.com/issue/KT-87189) False negative NoWhenBranchMatchedException: when subtype implements multiple sealed interfaces
+- [`KT-87838`](https://youtrack.jetbrains.com/issue/KT-87838) IntroducedAt: Using `@IntroducedAt` in ordinary class constructor with inline class parameters leads to platform declaration clash
+- [`KT-87297`](https://youtrack.jetbrains.com/issue/KT-87297) 'Underscore for unused variable' feature should be stable and enabled by default
+- [`KT-65195`](https://youtrack.jetbrains.com/issue/KT-65195) K2: Unexpected exception when executing dynamic array element inc/dec
+- [`KT-87269`](https://youtrack.jetbrains.com/issue/KT-87269) Kotlin Debugger: ISE “Non-empty unresolved argument list.” on evaluating serializable value class with custom serializer
+- [`KT-82461`](https://youtrack.jetbrains.com/issue/KT-82461) Context sensitive resolution can use  extension properties declared on Any receiver
+- [`KT-82465`](https://youtrack.jetbrains.com/issue/KT-82465) Context sensitive resolution does not resolve extension properties in presense of any additional receiver
+- [`KT-82462`](https://youtrack.jetbrains.com/issue/KT-82462) Context sensitive resolution can use extension properties from imports
+- [`KT-72903`](https://youtrack.jetbrains.com/issue/KT-72903) K/N: combine `Context` and `KonanBackendContext`
+- [`KT-29890`](https://youtrack.jetbrains.com/issue/KT-29890) Inline constructors for arrays could not be inlined
+- [`KT-87864`](https://youtrack.jetbrains.com/issue/KT-87864) K2IdeK2CodeKotlinSteppingTestGenerated$StepOver$Uncategorized.testSoSuspendableCallInEndOfFun fails
+- [`KT-81816`](https://youtrack.jetbrains.com/issue/KT-81816) False positive "Unreachable code" with lambda and elvis
+- [`KT-87255`](https://youtrack.jetbrains.com/issue/KT-87255) CompanionBlocksAndExtensions: companion blocks initialized before enum entires
+- [`KT-87975`](https://youtrack.jetbrains.com/issue/KT-87975) Reenable inline checks in noinline parameter default values
+- [`KT-87821`](https://youtrack.jetbrains.com/issue/KT-87821) Do not promote visibility of local lambda classes in private inline scopes to Public
+- [`KT-87926`](https://youtrack.jetbrains.com/issue/KT-87926) USELESS_JVM_EXPOSE_BOXED confuses in case of argument presence
+- [`KT-86518`](https://youtrack.jetbrains.com/issue/KT-86518) K2: Enrich NoWhenBranchMatchedException with additional information about the cause
+- [`KT-87061`](https://youtrack.jetbrains.com/issue/KT-87061) Companion blocks: compilation fails when companion function names clash with enum methods
+- [`KT-87931`](https://youtrack.jetbrains.com/issue/KT-87931) CCE caused by suspend conversion in receiver position
+- [`KT-87577`](https://youtrack.jetbrains.com/issue/KT-87577) Compiler crash on red code with ambiguous type parameter used as expression
+- [`KT-88045`](https://youtrack.jetbrains.com/issue/KT-88045) Delete leftovers of javac integration (javac-wrapper) subsystem
+- [`KT-87103`](https://youtrack.jetbrains.com/issue/KT-87103) Drop compiler/fir/dump
+- [`KT-87830`](https://youtrack.jetbrains.com/issue/KT-87830) Complementary value sets should include non-direct inheritors of supertypes
+- [`KT-87261`](https://youtrack.jetbrains.com/issue/KT-87261) K/N debug: 'is' check miscompilation — local variable reports wrong type when two smart-cast extractions precede an inline loop
+- [`KT-88142`](https://youtrack.jetbrains.com/issue/KT-88142) False negative INTERFACE_AS_FUNCTION when Java interface contains function called toString, equals or hashCode with receiver or context parameters
+- [`KT-86543`](https://youtrack.jetbrains.com/issue/KT-86543) IllegalStateException: Parent of this declaration is not a class: PROPERTY IR_EXTERNAL_DECLARATION_STUB
+- [`KT-88141`](https://youtrack.jetbrains.com/issue/KT-88141) False negative MANY_IMPL_MEMBER_NOT_IMPLEMENTED when method is called equals, hashCode or toString
+- [`KT-88128`](https://youtrack.jetbrains.com/issue/KT-88128) Rewrite `JvmBackendClassResolver` to get rid of descriptor usages
+- [`KT-88127`](https://youtrack.jetbrains.com/issue/KT-88127) Remove or replace usages of `psiElement` util
+- [`KT-81416`](https://youtrack.jetbrains.com/issue/KT-81416) Native: compiler fails in case of cross-module Volatile references
+- [`KT-65832`](https://youtrack.jetbrains.com/issue/KT-65832) K2: Support diagnostic suppression with complex expression argument
+- [`KT-88149`](https://youtrack.jetbrains.com/issue/KT-88149) Mention operator token in UNRESOLVED_REFERENCE_WRONG_RECEIVER
+- [`KT-88134`](https://youtrack.jetbrains.com/issue/KT-88134) Improve diagnostics for name-based-destructuring=complete and using obsolete syntax
+- [`KT-87664`](https://youtrack.jetbrains.com/issue/KT-87664) JvmExposeBoxed: exposing constructor of ordinary class changes behavior
+- [`KT-87368`](https://youtrack.jetbrains.com/issue/KT-87368) Adjust the message of `IMPOSSIBLE_IS_CHECK`
+- [`KT-88066`](https://youtrack.jetbrains.com/issue/KT-88066) Java Direct: (Re)introduce lazy AST calculations
+- [`KT-88079`](https://youtrack.jetbrains.com/issue/KT-88079) Java Direct: Get rid of VFS and VirtualFile use
+- [`KT-88064`](https://youtrack.jetbrains.com/issue/KT-88064) Java Direct: Use lexer for lightweight "pre-parsing" instead of regexes
+- [`KT-88101`](https://youtrack.jetbrains.com/issue/KT-88101) Java Direct: Deduplicate repeated type resolution logic
+- [`KT-88103`](https://youtrack.jetbrains.com/issue/KT-88103) Java Direct: use FirLazyJavaAnnotationList to avoid cycles in enums
+- [`KT-86109`](https://youtrack.jetbrains.com/issue/KT-86109) K2: Compiler crash on mix of static/companion in jkj hierarhy
+- [`KT-86742`](https://youtrack.jetbrains.com/issue/KT-86742) JVM: missing accidental override error on companion block members
+- [`KT-86119`](https://youtrack.jetbrains.com/issue/KT-86119) JVM builtins dump for JDK21 does not include methods introduced after JDK8
+- [`KT-80741`](https://youtrack.jetbrains.com/issue/KT-80741) Fix rendering of inner classes with generic outer classes
+- [`KT-67014`](https://youtrack.jetbrains.com/issue/KT-67014) K1/K2 handle when expression as annotation target differently
+- [`KT-87129`](https://youtrack.jetbrains.com/issue/KT-87129) Decide what to do with tests in ScriptGenTest
+- [`KT-87549`](https://youtrack.jetbrains.com/issue/KT-87549) `@IntroducedAt` does not work correctly with inheritance
+- [`KT-73462`](https://youtrack.jetbrains.com/issue/KT-73462) AssertionError "FUN LOCAL_FUNCTION_FOR_LAMBDA has no continuation" on suspend lambda with parameter of functional type called from another file
+- [`KT-85403`](https://youtrack.jetbrains.com/issue/KT-85403) kotlin.NoWhenBranchMatchedException on Kotlin Native with sealed interface
+- [`KT-88102`](https://youtrack.jetbrains.com/issue/KT-88102) Incompatible return type in delegated member not reported if it implements intersection override
+- [`KT-88487`](https://youtrack.jetbrains.com/issue/KT-88487) Return value checker: unresolved TODO about Array.contains in stdlib
+- [`KT-88480`](https://youtrack.jetbrains.com/issue/KT-88480) KMP parser: string literal content is remapped to IDENTIFIER if it matches a soft keyword
+- [`KT-87389`](https://youtrack.jetbrains.com/issue/KT-87389) Change companion extension metadata serialization format
+- [`KT-88191`](https://youtrack.jetbrains.com/issue/KT-88191) KMP Separate Compilation: Problems with `throwNoWhenBranchMatchedException`  function
+- [`KT-88340`](https://youtrack.jetbrains.com/issue/KT-88340) 'returnsResultOf' contract works incorrectly with named arguments
+- [`KT-87881`](https://youtrack.jetbrains.com/issue/KT-87881) IllegalStateException: Expected some types crash in FIR type inference when buildList contains implicit receiver call and nested when expression with !is smartcast
+- [`KT-70450`](https://youtrack.jetbrains.com/issue/KT-70450) OuterThisLowering - consider merging it into InnerClassLowering
+- [`KT-84499`](https://youtrack.jetbrains.com/issue/KT-84499)   Kotlin/Java interop: type mismatch when overriding methods from Java class with module import declaration (Java 25)
+- [`KT-87659`](https://youtrack.jetbrains.com/issue/KT-87659) No warning emitted when runtime-retained annotations on lambdas are silently discarded by invokedynamic codegen
+- [`KT-88132`](https://youtrack.jetbrains.com/issue/KT-88132) False positive INCORRECT_RIGHT_COMPONENT_OF_INTERSECTION when typealias for Any used as right component of definitely-not-nullable supertype
+- [`KT-88013`](https://youtrack.jetbrains.com/issue/KT-88013) Native: migrate CastsOptimization from Predicate.Empty to Predicate.True and fix Predicates.or
+- [`KT-88662`](https://youtrack.jetbrains.com/issue/KT-88662) Render the actual receiver type in `UNRESOLVED_REFERENCE_WRONG_RECEIVER`
+- [`KT-88326`](https://youtrack.jetbrains.com/issue/KT-88326) Enable IntrinsicConstEvaluation since 2.5
+- [`KT-88332`](https://youtrack.jetbrains.com/issue/KT-88332) IntrinsicConstEvaluation: false positive "const val initializer must be a constant value" on division by non-zero value that overflows to int zero
+- [`KT-88099`](https://youtrack.jetbrains.com/issue/KT-88099) "ArithmeticException: / by zero" caused by Int.mod on division by zero in constant evaluation
+- [`KT-88721`](https://youtrack.jetbrains.com/issue/KT-88721) KMP Separate Compilation: missing fake-override for internal declaration from a friend module
+- [`KT-87165`](https://youtrack.jetbrains.com/issue/KT-87165) [K/N] computeTypes phase breaks boxed equality
+- [`KT-87967`](https://youtrack.jetbrains.com/issue/KT-87967) Implement deprecation warning for concurrent maps purely implementation hierarchy
+- [`KT-88766`](https://youtrack.jetbrains.com/issue/KT-88766) K2 KMP JVM IC: "NoSuchElementException: Key Module <commonMain> is missing in the map" when an actual and its expect are recompiled together
+- [`KT-88190`](https://youtrack.jetbrains.com/issue/KT-88190) False positive UNEXHAUSTIVE_WHEN_BASED_ON_JAVA_ANNOTATIONS
+- [`KT-36111`](https://youtrack.jetbrains.com/issue/KT-36111) False negative warning on exhaustive `when` with flexible type of sealed class in subject
+- [`KT-71600`](https://youtrack.jetbrains.com/issue/KT-71600) K2: missing WHEN_ENUM_CAN_BE_NULL_IN_JAVA
+- [`KT-67462`](https://youtrack.jetbrains.com/issue/KT-67462) Use new lowering phase creation API in Native backend
+- [`KT-88228`](https://youtrack.jetbrains.com/issue/KT-88228) JVM: IllegalAccessError at runtime when delegating property to private member of sealed superclass
+- [`KT-64802`](https://youtrack.jetbrains.com/issue/KT-64802) K2: Investigate behavior change related to PCLA+Captured types+ILT
+- [`KT-71754`](https://youtrack.jetbrains.com/issue/KT-71754) PCLA: compile-time failure on fixing a type variable on demand for an indexing operator assignment
+- [`KT-53422`](https://youtrack.jetbrains.com/issue/KT-53422) NEW_INFERENCE_NO_INFORMATION_FOR_PARAMETER in flow.collect
+- [`KT-88218`](https://youtrack.jetbrains.com/issue/KT-88218) -Xheader-mode: inline function bodies replaced with aconst_null/athrow stubs instead of being preserved
+- [`KT-78002`](https://youtrack.jetbrains.com/issue/KT-78002) K2: local class function annotation observes the function parameters
+- [`KT-85368`](https://youtrack.jetbrains.com/issue/KT-85368) ConstraintIncorporator#insideOtherConstraint is order-dependent
+- [`KT-77718`](https://youtrack.jetbrains.com/issue/KT-77718) K2: Remove workaround for KDF in FIR2IR implicit cast generation for receivers
+- [`KT-87788`](https://youtrack.jetbrains.com/issue/KT-87788) Incorrect smart cast stability of implicit `when` subject variables
+- [`KT-88761`](https://youtrack.jetbrains.com/issue/KT-88761) Native: remove custom validation phases
+- [`KT-64219`](https://youtrack.jetbrains.com/issue/KT-64219) K2, Wasm: Green expect-actual code allows for invalid external type hierarchy
+- [`KT-88860`](https://youtrack.jetbrains.com/issue/KT-88860) Fir2Ir crash "Expected argument type to be Nothing?" when a non-null value is null-checked and passed to a generic function
+- [`KT-88769`](https://youtrack.jetbrains.com/issue/KT-88769) KMP separate compilation: incorrect `EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE` in case of complex inheritance by delegation
+- [`KT-88770`](https://youtrack.jetbrains.com/issue/KT-88770) KMP separate compilation: false-positive SUBCLASS_CANT_CALL_COMPANION_PROTECTED_NON_STATIC
+- [`KT-88580`](https://youtrack.jetbrains.com/issue/KT-88580) Kotlin/Native Release: "Unexpected receiver type: kotlin.collections.ArrayList" in generic collection code
+- [`KT-88012`](https://youtrack.jetbrains.com/issue/KT-88012) Abstract diagnostic factories from source types
+- [`KT-88307`](https://youtrack.jetbrains.com/issue/KT-88307) Support actualization of multiple top-level `expect` functions with the same `actual`
+- [`KT-88811`](https://youtrack.jetbrains.com/issue/KT-88811) Compiler crashes with "IllegalArgumentException: List has more than one element" when separate KMP compilation is combined with useMetadataOnIncrementalClasspath
+- [`KT-88934`](https://youtrack.jetbrains.com/issue/KT-88934) Error in IrConstExpressionTransformer when lowering constant expression in subject for function reference
+- [`KT-88961`](https://youtrack.jetbrains.com/issue/KT-88961) K2: FirPrefixAndSuffixSyntaxChecker misses literal prefixes/suffixes outside binary expressions with the LightTree parser
+- [`KT-88427`](https://youtrack.jetbrains.com/issue/KT-88427) K2: compiler crashes with IllegalArgumentException when escaped class name containing braces is used in diagnostic type rendering
+- [`KT-89016`](https://youtrack.jetbrains.com/issue/KT-89016) Replace early return with assertion in function type conversion
+- [`KT-89008`](https://youtrack.jetbrains.com/issue/KT-89008) Constant condition elimination may break debug information of inline scopes
+- [`KT-86376`](https://youtrack.jetbrains.com/issue/KT-86376) New inline variables scheme: incorrect line number
+- [`KT-88078`](https://youtrack.jetbrains.com/issue/KT-88078) Java Direct: Refactor binary class finder entanglement
+- [`KT-88304`](https://youtrack.jetbrains.com/issue/KT-88304) java-direct: JavaUsingAst tests silently fall back to the PSI-based finder, hiding java-direct failures
+- [`KT-88260`](https://youtrack.jetbrains.com/issue/KT-88260) java-direct: support Java 25 module import declarations (JEP 511)
+- [`KT-89013`](https://youtrack.jetbrains.com/issue/KT-89013) K/N: auto-built release compiler caches are compiled at O1, not O3
+- [`KT-87540`](https://youtrack.jetbrains.com/issue/KT-87540) Fix potential issues in explicit context arguments implementation
+- [`KT-88369`](https://youtrack.jetbrains.com/issue/KT-88369) JvmExposeBoxed on overrides makes KAPT generate a standalone method with faulty `@Override` annotation
+- [`KT-88325`](https://youtrack.jetbrains.com/issue/KT-88325) JvmExposeBoxed: False-positive "no effect" warning on extension properties
+- [`KT-88388`](https://youtrack.jetbrains.com/issue/KT-88388) JvmExposeBoxed: Exposed constructor leads to NSME from another module
+- [`KT-87940`](https://youtrack.jetbrains.com/issue/KT-87940) [DFA] Remove VariableStorage
+- [`KT-89087`](https://youtrack.jetbrains.com/issue/KT-89087) JVM: Initialization order of companion blocks is incorrect
+- [`KT-89065`](https://youtrack.jetbrains.com/issue/KT-89065) JVM: companion block functions in interfaces do not compile with `-jvm-default=disable`
+- [`KT-89123`](https://youtrack.jetbrains.com/issue/KT-89123) Keep the visibility inconsistency about data class copy and primary constructor as a warning
+- [`KT-87025`](https://youtrack.jetbrains.com/issue/KT-87025) Support aliased imports to compiler required annotations
+- [`KT-87072`](https://youtrack.jetbrains.com/issue/KT-87072) SINCE_KOTLIN doesn't work with non-literal arguments
+- [`KT-87020`](https://youtrack.jetbrains.com/issue/KT-87020) Type aliased `AnnotationTarget` used in `@Target`()`
+- [`KT-77362`](https://youtrack.jetbrains.com/issue/KT-77362) JVM diagnostics are not properly reported for scripts and REPL
+- [`KT-89043`](https://youtrack.jetbrains.com/issue/KT-89043) Explicit context arguments: align sinceVersion with the 2.6.0 Stable plan
+- [`KT-89057`](https://youtrack.jetbrains.com/issue/KT-89057) IllegalArgumentException: source must not be null in FirOverrideChecker
+- [`KT-88399`](https://youtrack.jetbrains.com/issue/KT-88399) K2: StackOverflowError in FirPrefixAndSuffixSyntaxChecker.getLeaf for a long string-concatenation chain
+- [`KT-88995`](https://youtrack.jetbrains.com/issue/KT-88995) Inline scopes numbers: wrong call site line numbers when a default argument value contains an inline call
+- [`KT-88339`](https://youtrack.jetbrains.com/issue/KT-88339) JvmExposeBoxed: no null check is generated in exposed methods
+- [`KT-87385`](https://youtrack.jetbrains.com/issue/KT-87385) Ensure that KMP mismatches in libraries in the HMPP scheme are reported reasonably
+- [`KT-89183`](https://youtrack.jetbrains.com/issue/KT-89183) JVM: LambdaConversionException on JDK 9+ when a SAM method parameter is a type parameter with two interface upper bounds
+- [`KT-89325`](https://youtrack.jetbrains.com/issue/KT-89325) Java Direct: no supertypes on resolution due to reentrance
+- [`KT-86046`](https://youtrack.jetbrains.com/issue/KT-86046) Put `@K1Deprecation` to all public declarations of K1 modules
+- [`KT-88953`](https://youtrack.jetbrains.com/issue/KT-88953) CCE caused by suspend conversion of nullable argument to nullable expected type
+- [`KT-87372`](https://youtrack.jetbrains.com/issue/KT-87372) False positive INVISIBLE_REFERENCE when accessing protected companion block member of superclass
+- [`KT-86978`](https://youtrack.jetbrains.com/issue/KT-86978) Type arguments are allowed (and unresolved) in qualifiers in compiler-required annotations
+- [`KT-89196`](https://youtrack.jetbrains.com/issue/KT-89196) `@IntroducedAt` doesn't discover default values in scenario with `@ExpectRefinement`
+- [`KT-89167`](https://youtrack.jetbrains.com/issue/KT-89167) Internal compiler errors on const evaluation
+- [`KT-89134`](https://youtrack.jetbrains.com/issue/KT-89134) `TRIM_MARGIN_BLANK_PREFIX` when the prefix is an expression
+- [`KT-89039`](https://youtrack.jetbrains.com/issue/KT-89039) JVM: Companion inline function with a default value leads to RuntimeException
 
 ### Compose compiler
-
-#### Fixes
-- [`b/549552317`](https://issuetracker.google.com/issues/549552317) Fixed a bug that, in certain cases, prevented execution of
-  non-local return `statements` inside lambdas called from `when`
-  expressions.
-- [`b/543684938`](https://issuetracker.google.com/issues/543684938) Fix composable singleton in function with type parameters
-- [`b/537617330`](https://issuetracker.google.com/issues/537617330) Fixed a bug that caused miscompilation of cross-module calls
-  to getters and setters, causing spurious runtime errors.
-- [`b/522127447`](https://issuetracker.google.com/issues/522127447) Fixed a bug that was making the stability of pre-cast types be
-  used in certain skipping checks instead of the stability of post-cast
-  types
-- [`b/489339299`](https://issuetracker.google.com/issues/489339299) Move Compose runtime to a stable version
-- [`b/509945632`](https://issuetracker.google.com/issues/509945632) Always wrap inline lambdas with a composable group with a group
-- [`b/422193018`](https://issuetracker.google.com/issues/422193018) Fix `callableInferenceNodeOf` in `ComposableTargetChecker.kt`
+- [`b/485865131`](https://issuetracker.google.com/issues/485865131) Removed deprecated `IntrinsicRemember` Compose feature flag
+- [`b/485865131`](https://issuetracker.google.com/issues/485865131) Removed deprecated `StrongSkipping` Compose feature flag
+- [`b/555304803`](https://issuetracker.google.com/issues/555304803) Fix parameter traversal in `ComposableLambdaTokenizer.captureInsnCount`
+- [`b/539644912`](https://issuetracker.google.com/issues/539644912) [Compose] Support rich callable references for `@Composable` functions
+- [`b/546101628`](https://issuetracker.google.com/issues/546101628) Fixed a bug that caused miscompilation whenever a `when` expression had a result that was computed by another `when` expression, and the inner `when` expression had a `@Composable` call in one of its conditions.
+- [`b/549552317`](https://issuetracker.google.com/issues/549552317) Fixed a bug that, in certain cases, prevented execution of non-local return `statements` inside lambdas called from `when` expressions.
+- [`b/481422057`](https://issuetracker.google.com/issues/481422057) Made the applier inferencer support repeated `ComposableTarget` annotations per the semantics described in the documentation of `ComposableTarget`
+- [`b/530458587`](https://issuetracker.google.com/issues/530458587) Start initializing the fields of `ComposableSingletons` objects lazily
 
 ### IR. Inlining
 
 - [`KT-86558`](https://youtrack.jetbrains.com/issue/KT-86558) Forbid accesing volatile references after inlining
-- [`KT-87272`](https://youtrack.jetbrains.com/issue/KT-87272) IR: Function value is inlined with out-of-scope type parameter
-- [`KT-87274`](https://youtrack.jetbrains.com/issue/KT-87274) IR: Synthetic accessors are generated with out of scope type parameters
-- [`KT-79065`](https://youtrack.jetbrains.com/issue/KT-79065) Try to remove `NativeRuntimeReflectionIrBuilder`
 - [`KT-72464`](https://youtrack.jetbrains.com/issue/KT-72464) [Native][JS][Wasm] Non-local return through suspend conversion breaks the IR inliner
+- [`KT-71896`](https://youtrack.jetbrains.com/issue/KT-71896) KLIB IR inliner: Enable cross-module inlining in LV=2.5
+- [`KT-88020`](https://youtrack.jetbrains.com/issue/KT-88020) [KLIBs] Enable cross-module inliner in stdlib & kotlin-test
+- [`KT-86578`](https://youtrack.jetbrains.com/issue/KT-86578) Leaking of a private entity through a companion extension: cross-module case
+- [`KT-87829`](https://youtrack.jetbrains.com/issue/KT-87829) Volatile field leaking through internal inline function in friend module
+- [`KT-87521`](https://youtrack.jetbrains.com/issue/KT-87521) renderCascadingInlining throws NPE when reporting an AFU-transformed function
+- [`KT-81022`](https://youtrack.jetbrains.com/issue/KT-81022) KLIB inliner: Don't specify language features in test runners for IR Inliner on 1st stage
+
+### IR. Interpreter
+
+- [`KT-84627`](https://youtrack.jetbrains.com/issue/KT-84627) Disable IR interpreter in the compiler
+- [`KT-87043`](https://youtrack.jetbrains.com/issue/KT-87043) Remove IR interpreter sources from the compiler
 
 ### IR. Tree
 
 #### Fixes
 
-- [`KT-69305`](https://youtrack.jetbrains.com/issue/KT-69305) Re-enable reporting out-of-scope type parameter usages during pre-lowering IR validation
-- [`KT-86943`](https://youtrack.jetbrains.com/issue/KT-86943) Investigate if lambdas must be transformed into static or regular functions
-- [`KT-73921`](https://youtrack.jetbrains.com/issue/KT-73921) False negative: tailrec checkers with recursive functions (without tail recursion)
-- [`KT-85896`](https://youtrack.jetbrains.com/issue/KT-85896) Type parameter is out of bounds (in setter) for a property with context parameters
+- [`KT-88082`](https://youtrack.jetbrains.com/issue/KT-88082) Do not allow constant folding if the resulting expression is Double.NaN and Float.NaN
+- [`KT-87954`](https://youtrack.jetbrains.com/issue/KT-87954) Use `kotlinLibrary` from IrModuleFragment instead of a library from ModuleDescriptor
+- [`KT-87836`](https://youtrack.jetbrains.com/issue/KT-87836) Make sure that type, value and kind in IrConst are coherent
+- [`KT-87442`](https://youtrack.jetbrains.com/issue/KT-87442) [IR] Introduce 1st stage warning on failed tailrec optimization
+- [`KT-89203`](https://youtrack.jetbrains.com/issue/KT-89203) IR validation: New checker to prohibit use of legacy Ir*Reference nodes on 1st compilation stage
+- [`KT-83236`](https://youtrack.jetbrains.com/issue/KT-83236) PeopleInSpace_mpp compilation error: The symbol table has been sealed
+- [`KT-78960`](https://youtrack.jetbrains.com/issue/KT-78960) [FO] Limit static fake overrides generation for static functions
 - [`KT-85698`](https://youtrack.jetbrains.com/issue/KT-85698) Type parameter is out of bounds (in setter) for an extension property with type parameter
-- [`KT-85575`](https://youtrack.jetbrains.com/issue/KT-85575) KLIBs: Add IR text & ABI dump tests for companion blocks and companion extensions
-- [`KT-87138`](https://youtrack.jetbrains.com/issue/KT-87138) IR: Rich callable reference to an inner-class member leaks outer class type parameters into the generated adapter
-- [`KT-74938`](https://youtrack.jetbrains.com/issue/KT-74938) Use SYNTHETIC_OFFSET in IR fake overrides
-- [`KT-87105`](https://youtrack.jetbrains.com/issue/KT-87105) [Tests][IR] Unify or split IR dump for different backends
-- [`KT-87292`](https://youtrack.jetbrains.com/issue/KT-87292) IR: Drop `lateinit` modifier from `IrFile.module` property
-- [`KT-86884`](https://youtrack.jetbrains.com/issue/KT-86884) IrTreeSymbolVisitor is not visiting symbols declared in non-final class
-- [`KT-85147`](https://youtrack.jetbrains.com/issue/KT-85147) K/N: Segfault when calling SAM instance converted to type with nullable type parameter upper bound
-- [`KT-86527`](https://youtrack.jetbrains.com/issue/KT-86527) Remove unreachable code from UpgradeCallableReferences
-- [`KT-85673`](https://youtrack.jetbrains.com/issue/KT-85673) Replace `classId` with `IrClassSymbol` in `IrAnnotation`
-- [`KT-85572`](https://youtrack.jetbrains.com/issue/KT-85572) KLIBs: New signatures for companion funs/vals
-- [`KT-78175`](https://youtrack.jetbrains.com/issue/KT-78175) Remove remaining usages of attributeOwnerId outside of JVM backend
-- [`KT-85573`](https://youtrack.jetbrains.com/issue/KT-85573) Store "companion parameter" in IR of funs/vals declared as companion extensions
+- [`KT-85896`](https://youtrack.jetbrains.com/issue/KT-85896) Type parameter is out of bounds (in setter) for a property with context parameters
+- [`KT-87962`](https://youtrack.jetbrains.com/issue/KT-87962) [IR] Add a checker that IrClass.superTypes is not empty
+- [`KT-87732`](https://youtrack.jetbrains.com/issue/KT-87732) Don't use `IrBuiltInsOverDescriptors` in KLIB tool's `dump-ir-inlinable-functions` command
+- [`KT-87438`](https://youtrack.jetbrains.com/issue/KT-87438) Make sure there are no duplicated names in lowerings on first and second stages
+- [`KT-87300`](https://youtrack.jetbrains.com/issue/KT-87300) IR: Replace module reference in `ir.declarations.createEmptyExternalPackageFragment` from `ModuleDescriptor` to `IrModuleFragment`
+- [`KT-87198`](https://youtrack.jetbrains.com/issue/KT-87198) IR: Add `IrModuleFragment` link to `IrExternalPackageFragment`
+- [`KT-77049`](https://youtrack.jetbrains.com/issue/KT-77049) Avoid failing to produce an IR dump in tests
+- [`KT-88177`](https://youtrack.jetbrains.com/issue/KT-88177) IR: Mark `DescriptorVisibility.isVisible` with `@ObsoleteDescriptorBasedAPI` and ensure it is not used outside the old frontend and psi2ir
+- [`KT-84335`](https://youtrack.jetbrains.com/issue/KT-84335) [Klib] Carefully revise usage of IR validator checkers in testrunners
+- [`KT-88146`](https://youtrack.jetbrains.com/issue/KT-88146) Replace `IrDeclaration.module` with  `IrDeclaration.moduleFragment`
+- [`KT-69305`](https://youtrack.jetbrains.com/issue/KT-69305) Re-enable reporting out-of-scope type parameter usages during pre-lowering IR validation
+- [`KT-87456`](https://youtrack.jetbrains.com/issue/KT-87456) Make sure IR renderer is working correctly with `isStatic` call
+- [`KT-85576`](https://youtrack.jetbrains.com/issue/KT-85576) KLIBs: Add PL tests with companion blocks and companion extensions
+- [`KT-70048`](https://youtrack.jetbrains.com/issue/KT-70048) IR: remove addSimpleDelegatingConstructor
+- [`KT-88693`](https://youtrack.jetbrains.com/issue/KT-88693) Investigate using the same IR validation settings for all backends
+- [`KT-88610`](https://youtrack.jetbrains.com/issue/KT-88610) Type parameter is out of bounds while returning fallback value
+- [`KT-88864`](https://youtrack.jetbrains.com/issue/KT-88864) Cache deserializers using a stable key inside IR linker
+- [`KT-88556`](https://youtrack.jetbrains.com/issue/KT-88556) PL: Companion extension receiver is missed during the rendering process
 
 ### JVM. Reflection
 
 #### New Features
 
-- [`KT-73657`](https://youtrack.jetbrains.com/issue/KT-73657) Fix  kotlin-reflect performance issues for reflection operations common for both reflection implementation: stdlib and kotlin-reflect
-
-#### Fixes
-
-- [`KT-86477`](https://youtrack.jetbrains.com/issue/KT-86477) Reflection: test builtin class contents
-- [`KT-87369`](https://youtrack.jetbrains.com/issue/KT-87369) Reflection: KClass.members fails on Java class with self-referential raw type bounds
-- [`KT-76521`](https://youtrack.jetbrains.com/issue/KT-76521) Reflection: change KType representation to avoid dependency on K1
-- [`KT-85902`](https://youtrack.jetbrains.com/issue/KT-85902) Reflection: support call/callBy for companion blocks & extensions
-- [`KT-85903`](https://youtrack.jetbrains.com/issue/KT-85903) Reflection: do not inherit companion block members from supertypes in `KClass.members`
-- [`KT-86709`](https://youtrack.jetbrains.com/issue/KT-86709) Reflection: KRIE with Reaktor on fresh master
-- [`KT-86101`](https://youtrack.jetbrains.com/issue/KT-86101) Reflection: additional Java constructors are not added for mapped builtins in the new implementation
-- [`KT-86545`](https://youtrack.jetbrains.com/issue/KT-86545) Reflection: extra Serializable supertype for non-mapped enum classes in "kotlin" package
-- [`KT-83677`](https://youtrack.jetbrains.com/issue/KT-83677) Reflection: aliased extension function type is rendered as non-extension in toString
-- [`KT-85836`](https://youtrack.jetbrains.com/issue/KT-85836) Reflection: KotlinReflectionInternalError on isSubtypeOf with definitely-not-null type
-- [`KT-83986`](https://youtrack.jetbrains.com/issue/KT-83986) Reflection: java.io.Serializable is not shown in supertypes of Int type in new reflection
-- [`KT-84495`](https://youtrack.jetbrains.com/issue/KT-84495) Reflection: "KotlinReflectionInternalError: Annotation class not found: kotlin/jvm/internal/EnhancedNullability" on Java Optional type
-- [`KT-86177`](https://youtrack.jetbrains.com/issue/KT-86177) Reflection: incorrect modality of Java constructors in the new implementation
-
-### JavaScript
-
-#### Fixes
-
-- [`KT-88571`](https://youtrack.jetbrains.com/issue/KT-88571) K/JS: "llegalStateException: Internal error: cannot find external signature" caused by  `@Serializable` enum in 2.4.20-RC
-- [`KT-87410`](https://youtrack.jetbrains.com/issue/KT-87410) [K/JS] Companion block initialization order of super types differs from JVM
-- [`KT-86273`](https://youtrack.jetbrains.com/issue/KT-86273) `@JsExport`.Ignore does not work properly with data classes properties
-- [`KT-85599`](https://youtrack.jetbrains.com/issue/KT-85599) Allow exporting annotation classes into JS/TS
-- [`KT-86934`](https://youtrack.jetbrains.com/issue/KT-86934) K/JS: Stack overflow when implementing interface with suspend fun using anonymous object
-- [`KT-80188`](https://youtrack.jetbrains.com/issue/KT-80188) Design exporting of suspend lambdas into JS/TS
-- [`KT-87127`](https://youtrack.jetbrains.com/issue/KT-87127) KJS: `@JsPlainObject` factory contains duplicated parameters
-- [`KT-70622`](https://youtrack.jetbrains.com/issue/KT-70622) Kotlin/JS: Incremental compilation doesn't recompile kotlin js stdlib while changing a collection
-- [`KT-87307`](https://youtrack.jetbrains.com/issue/KT-87307) [JS] Reflection: runtime KClass of a Long value differs from Long::class
-- [`KT-85990`](https://youtrack.jetbrains.com/issue/KT-85990) K/JS: Default parameter values ignored in `@JsStatic` suspend functions when class is exported
-- [`KT-84992`](https://youtrack.jetbrains.com/issue/KT-84992) Remove body of isLongCompiledToBigInt intrinsic after boostrap version updated
-- [`KT-40768`](https://youtrack.jetbrains.com/issue/KT-40768) KJS: initialization order for companion objects (inherited classes) different from K/JVM
-- [`KT-87074`](https://youtrack.jetbrains.com/issue/KT-87074) KJS: Fix inheritance issues in Analysis API-based TypeScript export
-- [`KT-75176`](https://youtrack.jetbrains.com/issue/KT-75176) Add infrastructure for bundle size testing
-- [`KT-85616`](https://youtrack.jetbrains.com/issue/KT-85616) [K/JS] Add synthetic and internal compiler APIs into sourcemap's `ignoreList`
-- [`KT-70223`](https://youtrack.jetbrains.com/issue/KT-70223) Delete the source code for the legacy JS backend
-- [`KT-73067`](https://youtrack.jetbrains.com/issue/KT-73067) Drop support for the legacy JS metadata from the metadata decompiler
-- [`KT-82224`](https://youtrack.jetbrains.com/issue/KT-82224) Respect file-level annotations in Analysis API-based TypeScript export
-- [`KT-82340`](https://youtrack.jetbrains.com/issue/KT-82340) Implement supertype approximation in Analysis API-based TypeScript Export
-- [`KT-82317`](https://youtrack.jetbrains.com/issue/KT-82317) Support Kotlin collections in Analysis API-based TypeScript Export
-- [`KT-84710`](https://youtrack.jetbrains.com/issue/KT-84710) Kotlin/JS: Suspending default interface methods are not accessible on subclasses from JS
-- [`KT-19819`](https://youtrack.jetbrains.com/issue/KT-19819) JS: source maps: write the longest common prefix of all paths to "sourceRoot" field
-- [`KT-82266`](https://youtrack.jetbrains.com/issue/KT-82266) Support transitive export in Analysis API-based TypeScript export
-- [`KT-80991`](https://youtrack.jetbrains.com/issue/KT-80991) K/JS/Wasm interop: JsReference.get is easy to accidentally use in JS target
-- [`KT-85424`](https://youtrack.jetbrains.com/issue/KT-85424) Replace each `js` call with `jsClassIntrinsic` after bootstrapping
-- [`KT-84457`](https://youtrack.jetbrains.com/issue/KT-84457) KJS: Support implementable interfaces in Analysis API-based TypeScript Export
-- [`KT-85452`](https://youtrack.jetbrains.com/issue/KT-85452) K/JS: Cannot create static member with `@JsStatic` in non-companion object
-- [`KT-83462`](https://youtrack.jetbrains.com/issue/KT-83462) Usage of star projection makes any generic type not-exportable
-- [`KT-85563`](https://youtrack.jetbrains.com/issue/KT-85563) Kotlin/JS: TypeScript mts files do not properly escape enum values
-- [`KT-60899`](https://youtrack.jetbrains.com/issue/KT-60899) K2 JS: Implement warning NO_REFLECTION_IN_CLASS_PATH
-
-### Klibs
+- [`KT-42082`](https://youtrack.jetbrains.com/issue/KT-42082) Ability to retrieve a container/owner class of the KProperty/KFunction
+- [`KT-87955`](https://youtrack.jetbrains.com/issue/KT-87955) Reflection support for contextualized callable references
+- [`KT-85904`](https://youtrack.jetbrains.com/issue/KT-85904) Reflection: add a way to get companion extension class
+- [`KT-84275`](https://youtrack.jetbrains.com/issue/KT-84275) Support companion blocks & extensions in reflection
 
 #### Performance Improvements
 
-- [`KT-84837`](https://youtrack.jetbrains.com/issue/KT-84837) Introduce an index in IR linker for faster look up of suitable module deserializers
+- [`KT-87408`](https://youtrack.jetbrains.com/issue/KT-87408) kotlin-reflect: KCallable.callBy on a bound `::copy` reference is ~55x slower since 2.2.20
+- [`KT-84354`](https://youtrack.jetbrains.com/issue/KT-84354) kotlin-reflect: replace usages of SoftLazy with regular safe-publication lazy
 
 #### Fixes
 
-- [`KT-84821`](https://youtrack.jetbrains.com/issue/KT-84821) [K/N] Load `libclangstubs` from configured path
-- [`KT-87294`](https://youtrack.jetbrains.com/issue/KT-87294) [Wasm] Implement Wasi Klib backward compatibility testing
-- [`KT-86320`](https://youtrack.jetbrains.com/issue/KT-86320) [PL] Replacing unusable classifiers with Any? type may cause a signature clash
-- [`KT-86632`](https://youtrack.jetbrains.com/issue/KT-86632) KLIBs: Rework serialization logic for IrTypeAlias
-- [`KT-87006`](https://youtrack.jetbrains.com/issue/KT-87006) Extract/remove K1-specific parts from :kotlin-util-klib-metadata
-- [`KT-81947`](https://youtrack.jetbrains.com/issue/KT-81947) [Wasm] Klib backward and forward compatibility testing
-- [`KT-81659`](https://youtrack.jetbrains.com/issue/KT-81659) Load symbols on 2nd compilation stage without frontend involvement
-- [`KT-85611`](https://youtrack.jetbrains.com/issue/KT-85611) Change usage of `KlibCompilerDeserializationConfiguration` in IntelliJ to `CommonCompilerDeserializationConfiguration`
-- [`KT-86451`](https://youtrack.jetbrains.com/issue/KT-86451) Get rid of deprecated '-no-endorsed-libs' usages in Kotlin project
-- [`KT-85578`](https://youtrack.jetbrains.com/issue/KT-85578) KLIBs: New manifest property to indicate "new initialization order"
+- [`KT-91317`](https://youtrack.jetbrains.com/issue/KT-91317) Reflection: IAE "fromIndex(1) > toIndex(0)" on KClass.members of stdlib inline classes
+- [`KT-80710`](https://youtrack.jetbrains.com/issue/KT-80710) Reflection: change KCallable representation to avoid dependency on K1
+- [`KT-87367`](https://youtrack.jetbrains.com/issue/KT-87367) Reflection: memberFunctions fails on suspend-implementing classes
+- [`KT-89732`](https://youtrack.jetbrains.com/issue/KT-89732) Reflection: IllegalStateException in CovariantOverrideComparator for Java interface inheriting both raw and generic method with same erasure
+- [`KT-88503`](https://youtrack.jetbrains.com/issue/KT-88503) KType.isMarkedNullable always returns false for `@Nullable`-annotated Java parameters in K2 reflection implementation
+- [`KT-88939`](https://youtrack.jetbrains.com/issue/KT-88939) Reflection: `@JvmStatic` object function parameter annotations are off-by-one
+- [`KT-88944`](https://youtrack.jetbrains.com/issue/KT-88944) Reflection: member enumeration on built-in types throws KotlinReflectionInternalError in new implementation
+- [`KT-88988`](https://youtrack.jetbrains.com/issue/KT-88988) KotlinReflectionInternalError when reading annotations of an interface property through a sub-interface that does not redeclare it
+- [`KT-88989`](https://youtrack.jetbrains.com/issue/KT-88989) Reflection: javaType is not supported when the type mentions the function's own type parameter
+- [`KT-89000`](https://youtrack.jetbrains.com/issue/KT-89000) KotlinReflectionInternalError on Array  size.getter.annotations
+- [`KT-89019`](https://youtrack.jetbrains.com/issue/KT-89019) Reflection: Java Enum.valueOf(value) has lost its parameter name
+- [`KT-89280`](https://youtrack.jetbrains.com/issue/KT-89280) NoSuchElementException in argumentsMakeSenseOnlyForMutableContainer for Java non-static inner class of generic outer class
+- [`KT-87363`](https://youtrack.jetbrains.com/issue/KT-87363) Reflection: kotlin.Any constructor exposes `@IntrinsicCandidate` annotation in the new implementation
+- [`KT-89918`](https://youtrack.jetbrains.com/issue/KT-89918) Reflection: IllegalStateException while processing the times overload during Duration property lookup
+- [`KT-90525`](https://youtrack.jetbrains.com/issue/KT-90525) Reflection: "MutableCollectionKClassImpl cannot be cast to ClassBasedDeclarationContainer" from KType.classifier of annotated Java collection type
+- [`KT-89419`](https://youtrack.jetbrains.com/issue/KT-89419) Reflection: parameter annotations on bound constructor reference are loaded incorrectly
+- [`KT-85735`](https://youtrack.jetbrains.com/issue/KT-85735) Reflection: Java wildcard type based on Kotlin type with declaration-site variance is loaded differently in new implementation
+- [`KT-89949`](https://youtrack.jetbrains.com/issue/KT-89949) Reflection treats full value classes and Java value classes as inline classes when calling functions
+- [`KT-89952`](https://youtrack.jetbrains.com/issue/KT-89952) Reflection fails with NoSuchElementException when an inline class wraps a full value class
+- [`KT-89956`](https://youtrack.jetbrains.com/issue/KT-89956) KClass.isValue of mapped builtins like kotlin.Number ignores that their Java class is a value class
+- [`KT-87308`](https://youtrack.jetbrains.com/issue/KT-87308) Reflection: KTypeParameter instances not equal for bound/unbound KProperty
+- [`KT-86926`](https://youtrack.jetbrains.com/issue/KT-86926) Reflection: references to functions inherited in Java are not substituted in the new implementation
+- [`KT-87356`](https://youtrack.jetbrains.com/issue/KT-87356) New Reflection: KotlinReflectionInternalError on .annotations of primitive/array constructors
+- [`KT-87365`](https://youtrack.jetbrains.com/issue/KT-87365) Reflection: java.util.LinkedList::class.supertypes contains a duplicate MutableList<E!> entry in the new implementation
+- [`KT-88145`](https://youtrack.jetbrains.com/issue/KT-88145) Investigate potential bug caused by incorrect statics handling in KClassImpl.Data#getInlineClassUnderlyingType
+- [`KT-87369`](https://youtrack.jetbrains.com/issue/KT-87369) Reflection: KClass.members fails on Java class with self-referential raw type bounds
+- [`KT-87464`](https://youtrack.jetbrains.com/issue/KT-87464) Reflection: property accessor parameters are equal to property parameters in the new implementation
+- [`KT-87581`](https://youtrack.jetbrains.com/issue/KT-87581) Reflection: extra abstract invoke() method shown for a Java class implementing a functional interface in the new implementation
+- [`KT-87948`](https://youtrack.jetbrains.com/issue/KT-87948) Reflection: AssertionError "Different tree sizes of bounds" on inheritance from Java raw class with self-recursive bound with method override
+- [`KT-87709`](https://youtrack.jetbrains.com/issue/KT-87709) Reflection: "invoke" in classes inheriting from suspend function types is loaded incorrectly
+- [`KT-89003`](https://youtrack.jetbrains.com/issue/KT-89003) Reflection: top-level properties and functions are shown java-way
+
+### JavaScript
+
+#### New Features
+
+- [`KT-49791`](https://youtrack.jetbrains.com/issue/KT-49791) KJS: Provide option to export `dynamic` and `Any` as `unknown`
+- [`KT-87027`](https://youtrack.jetbrains.com/issue/KT-87027) [Effect Analysis] Propagate effects across the call graph based on function body calls
+- [`KT-87026`](https://youtrack.jetbrains.com/issue/KT-87026) ⁠[Effect Analysis] Introduce a lowering for analyzing mutation of inputs and outer state
+- [`KT-87029`](https://youtrack.jetbrains.com/issue/KT-87029) ⁠[Effect Analysis] Leverage effect analysis results in DCE to delete unused properties' initializers
+- [`KT-87024`](https://youtrack.jetbrains.com/issue/KT-87024) [Effect Analysis] Mark up kotlin-stdlib declarations with effect annotations
+- [`KT-88294`](https://youtrack.jetbrains.com/issue/KT-88294) Add es2020 target for Kotlin/JS and Gradle plugin
+- [`KT-88024`](https://youtrack.jetbrains.com/issue/KT-88024) KJS: Allow exporting interfaces nested in other interfaces to JavaScript
+
+#### Performance Improvements
+
+- [`KT-89682`](https://youtrack.jetbrains.com/issue/KT-89682) K/JS & K/Wasm: Initialize trivial objects eagerly even in dev mode
+
+#### Fixes
+
+- [`KT-91371`](https://youtrack.jetbrains.com/issue/KT-91371) K/JS: extending a JsExport-ed interface breaks property access
+- [`KT-80188`](https://youtrack.jetbrains.com/issue/KT-80188) Design exporting of suspend lambdas into JS/TS
+- [`KT-17719`](https://youtrack.jetbrains.com/issue/KT-17719) JS: integer division by zero does not throw exception
+- [`KT-49422`](https://youtrack.jetbrains.com/issue/KT-49422) Fix test about support of DefinitelyNotNull type in backends
+- [`KT-86273`](https://youtrack.jetbrains.com/issue/KT-86273) `@JsExport`.Ignore does not work properly with data classes properties
+- [`KT-64821`](https://youtrack.jetbrains.com/issue/KT-64821) KJS: "TypeError: * is not a function" with class which extends suspend lambda
+- [`KT-90912`](https://youtrack.jetbrains.com/issue/KT-90912) K/JS: IR-based TypeScript export loses abstract modifier on abstract suspend method with a default argument
+- [`KT-90587`](https://youtrack.jetbrains.com/issue/KT-90587) K/JS: Exported abstract suspend functions are not callable from JS
+- [`KT-90564`](https://youtrack.jetbrains.com/issue/KT-90564) K/JS, K/Wasm: top-level suspend function doesn't trigger file properties initialization
+- [`KT-90843`](https://youtrack.jetbrains.com/issue/KT-90843) Investigate flaky JS/Node Misc tests in Kotlin 2.5
+- [`KT-86954`](https://youtrack.jetbrains.com/issue/KT-86954) K/JS: hashCode() of Double/Float disagrees with equals() for NaN values
+- [`KT-89920`](https://youtrack.jetbrains.com/issue/KT-89920) K/JS: Adapted `::ulongArrayOf` reference does not unbox ULong arguments, producing a corrupted ULongArray
+- [`KT-89919`](https://youtrack.jetbrains.com/issue/KT-89919) KJS: "Unhandled JavaScript exception: array.slice is not a function" when using non-adapted ::uintArrayOf
+- [`KT-89591`](https://youtrack.jetbrains.com/issue/KT-89591) JS plain objects: generated top-level invoke/copy leak visibility for internal interfaces
+- [`KT-52772`](https://youtrack.jetbrains.com/issue/KT-52772) KJS: Generated *.d.ts files should use type "unknown" in favour of type "any"
+- [`KT-89144`](https://youtrack.jetbrains.com/issue/KT-89144) [JS, Wasm] `static_init_called` field for static initializers is not initialized correctly
+- [`KT-87516`](https://youtrack.jetbrains.com/issue/KT-87516) [K/JS, K/Wasm] Companion objects coming from super interfaces are not initialized
+- [`KT-86934`](https://youtrack.jetbrains.com/issue/KT-86934) K/JS: Stack overflow when implementing interface with suspend fun using anonymous object
+- [`KT-85047`](https://youtrack.jetbrains.com/issue/KT-85047) Kotlin/JS: `@JsStatic` on suspend fun of class companion generates incorrect d.ts
+- [`KT-89372`](https://youtrack.jetbrains.com/issue/KT-89372) KJS: Run the second DCE pass after the optimization pipeline
+- [`KT-72720`](https://youtrack.jetbrains.com/issue/KT-72720) Setp up a nightly test suite for running all JS compiler tests with -Xir-generate-inline-anonymous-functions
+- [`KT-85540`](https://youtrack.jetbrains.com/issue/KT-85540) Drop longArrayClass definitions from boxedLong.kt and longAsBigInt.kt
+- [`KT-88343`](https://youtrack.jetbrains.com/issue/KT-88343) KJS: Report `JS_MODULE_PROHIBITED_ON_VAR` when `@file`:JsModule` is present
+- [`KT-83337`](https://youtrack.jetbrains.com/issue/KT-83337) KJS: Difference in behavior on nested class initialization
+- [`KT-89290`](https://youtrack.jetbrains.com/issue/KT-89290) Web: companion block members are not initialized when observed from a nested class
+- [`KT-89978`](https://youtrack.jetbrains.com/issue/KT-89978) JS and Native box single-field full value classes and call equals() when comparing them with ==
+- [`KT-89984`](https://youtrack.jetbrains.com/issue/KT-89984) JS: nullable value class over a nullable type parameter holding null is treated as null
+- [`KT-89449`](https://youtrack.jetbrains.com/issue/KT-89449) Kotlin/JS: Member names no longer minified in production
+- [`KT-13338`](https://youtrack.jetbrains.com/issue/KT-13338) JS: don't generate new class/object for empty enum entry
+- [`KT-73067`](https://youtrack.jetbrains.com/issue/KT-73067) Drop support for the legacy JS metadata from the metadata decompiler
+- [`KT-75176`](https://youtrack.jetbrains.com/issue/KT-75176) Add infrastructure for bundle size testing
+- [`KT-85990`](https://youtrack.jetbrains.com/issue/KT-85990) K/JS: Default parameter values ignored in `@JsStatic` suspend functions when class is exported
+- [`KT-86433`](https://youtrack.jetbrains.com/issue/KT-86433) JSCODE_ERROR for object destructuring assignment with default values
+- [`KT-86437`](https://youtrack.jetbrains.com/issue/KT-86437) Incorrect handling of array destructuring with elision
+- [`KT-87377`](https://youtrack.jetbrains.com/issue/KT-87377) External classes can have field names colliding with minimized subclass field/method names
+- [`KT-86648`](https://youtrack.jetbrains.com/issue/KT-86648) [K/JS] Support companion blocks and extensions in TypeScript export
+- [`KT-87793`](https://youtrack.jetbrains.com/issue/KT-87793) [Wasm, JS, IC] Invert IC cache invalidation keys list
+- [`KT-87352`](https://youtrack.jetbrains.com/issue/KT-87352) Kotlin/JS: Ignore `typealias` inside `@JsExport`ed class
+- [`KT-88015`](https://youtrack.jetbrains.com/issue/KT-88015) KJS: Exported sealed interfaces should not be implementable from TypeScript
+- [`KT-88117`](https://youtrack.jetbrains.com/issue/KT-88117) K/JS: duplicated expression in generated JS comma expression for IrComposite
+- [`KT-87901`](https://youtrack.jetbrains.com/issue/KT-87901) KJS: Perform WhileConditionFolding on IR instead of JS AST
+- [`KT-86771`](https://youtrack.jetbrains.com/issue/KT-86771) KJS: `@JsExport`.Ignore on a Long member still triggers the -Xes-long-as-bigint compilation error
+- [`KT-87008`](https://youtrack.jetbrains.com/issue/KT-87008) K/JS: Preserve containers' names when lifting static members in StaticMembersLowering
+- [`KT-87774`](https://youtrack.jetbrains.com/issue/KT-87774) KJS: Refactor org.jetbrains.kotlin.js.testOld.utils.DirectiveTestUtils
+- [`KT-88698`](https://youtrack.jetbrains.com/issue/KT-88698) [K/JS, tests] Remove obsolete DISABLE_IR_VISIBILITY_CHECKS from kotlinx-serialization test data
+- [`KT-88571`](https://youtrack.jetbrains.com/issue/KT-88571) K/JS: "llegalStateException: Internal error: cannot find external signature" caused by  `@Serializable` enum in 2.4.20-RC
+- [`KT-87753`](https://youtrack.jetbrains.com/issue/KT-87753) Add "scopes" decoding to ECMA426BasedSourceMapParser
+- [`KT-88463`](https://youtrack.jetbrains.com/issue/KT-88463) K/JS: Rewrite JsToStringGenerationVisitor to Kotlin
+- [`KT-87127`](https://youtrack.jetbrains.com/issue/KT-87127) KJS: `@JsPlainObject` factory contains duplicated parameters
+- [`KT-88158`](https://youtrack.jetbrains.com/issue/KT-88158) KJS: Properly export types of annotation classes to TypeScript
+
+### Klibs
+
+#### New Features
+
+- [`KT-86840`](https://youtrack.jetbrains.com/issue/KT-86840) KLIBs: Implement a component inside the compiler to compute DAG of dependencies for a given set of libraries
+- [`KT-86081`](https://youtrack.jetbrains.com/issue/KT-86081) KLIBs: Support moving companion fun to parent class
+
+#### Performance Improvements
+
+- [`KT-89498`](https://youtrack.jetbrains.com/issue/KT-89498) IR linker performance: IrFileDeserializerImpl.getAllMatchingSignatures()
+
+#### Fixes
+
+- [`KT-73115`](https://youtrack.jetbrains.com/issue/KT-73115) Don't consume old KLIBs produced by compiler versions < 1.6.0
+- [`KT-89825`](https://youtrack.jetbrains.com/issue/KT-89825) K/N: "IrClassSymbolImpl is already bound" when two cinterop libraries in the same package declare the same C struct
+- [`KT-87445`](https://youtrack.jetbrains.com/issue/KT-87445) Native: Rework internal presentation of KFunction to support references with context parameters
+- [`KT-87487`](https://youtrack.jetbrains.com/issue/KT-87487) KLIBs: Don't serialize empty metadata package fragments
+- [`KT-91139`](https://youtrack.jetbrains.com/issue/KT-91139) [Klib] Backward compatibility break: Kotlin 2.4.20+ miscompiles suspend conversions from KLIBs built by Kotlin ≤ 2.2
+- [`KT-90675`](https://youtrack.jetbrains.com/issue/KT-90675) Native, Klibs: Value class '==' boxes because the deserializer doesn't recognize the old GENERATED_SINGLE_FIELD_VALUE_CLASS_MEMBER origin
+- [`KT-81624`](https://youtrack.jetbrains.com/issue/KT-81624) [KLIB Resolve] Kotlin/Native: -no-default-libs may lead to the final binary depending on a lot of system frameworks
+- [`KT-61096`](https://youtrack.jetbrains.com/issue/KT-61096) [KLIB Resolve] Drop KLIB resolve inside the Kotlin/Native compiler
+- [`KT-84838`](https://youtrack.jetbrains.com/issue/KT-84838) Get rid of `ModuleDescriptor` from `IrModuleDeserializer`
+- [`KT-87387`](https://youtrack.jetbrains.com/issue/KT-87387) Fix K1 API usage in `:kotlin-util-klib-metadata`
+- [`KT-89482`](https://youtrack.jetbrains.com/issue/KT-89482) [KLIB] Introduce special signature indices in regular & C-interop Native KLIBs
+- [`KT-89921`](https://youtrack.jetbrains.com/issue/KT-89921) klibs: failure with two identical static inline functions in the same file in different classes
+- [`KT-89276`](https://youtrack.jetbrains.com/issue/KT-89276) KLIBs: Check remaining usages of `KlibMetadataProtoBuf.Header` in compiler's source code
 - [`KT-84836`](https://youtrack.jetbrains.com/issue/KT-84836) Minimize usages of IrBuiltIns in the KotlinIrLinker
-- [`KT-86037`](https://youtrack.jetbrains.com/issue/KT-86037) [Tests] Split test directive IGNORE_KLIB_BACKEND_ERRORS_WITH_CUSTOM_FIRST_STAGE
-- [`KT-86228`](https://youtrack.jetbrains.com/issue/KT-86228) Simplify Klib's ReadBuffer
-- [`KT-58409`](https://youtrack.jetbrains.com/issue/KT-58409) [KLIB Reproducibility] File path separators should be platform-independent in KLIBs
-- [`KT-74417`](https://youtrack.jetbrains.com/issue/KT-74417) Deduce the metadata version based on LV in KLIB-based backends
-- [`KT-76195`](https://youtrack.jetbrains.com/issue/KT-76195) Combine `toJvmMetadataVersion` and `toKlibMetadataVersion`
-- [`KT-84750`](https://youtrack.jetbrains.com/issue/KT-84750) [K/N] Set "kotlin.native.home" appropriately in forward testing of `master` -> 2.4.0-Beta2
-- [`KT-85805`](https://youtrack.jetbrains.com/issue/KT-85805) AtomicfuNativeKlibSyntheticAccessorTestGenerated broken
-- [`KT-85587`](https://youtrack.jetbrains.com/issue/KT-85587) [Tests] Update test data so it ignores failing compatibility tests correctly
-- [`KT-85359`](https://youtrack.jetbrains.com/issue/KT-85359) ExportKlibToOlderAbiVersion with LV=2.2 is silently ignored
-- [`KT-85290`](https://youtrack.jetbrains.com/issue/KT-85290) Make :native:native.tests:klib-compatibility:testMinimalInAggregate cachable
-- [`KT-85080`](https://youtrack.jetbrains.com/issue/KT-85080) Klib/IR Tests TC configuration -- need to explicitly download the necessary dependencies
-- [`KT-84990`](https://youtrack.jetbrains.com/issue/KT-84990) Investigate the usage of `allDependencyModules` in IR linker
-- [`KT-84349`](https://youtrack.jetbrains.com/issue/KT-84349) [Wasm] Implement forward klib compatibility testing
-- [`KT-71414`](https://youtrack.jetbrains.com/issue/KT-71414) KotlinLibraryResolver.resolveWithDependencies was evolved in binary incompatible way
+- [`KT-81947`](https://youtrack.jetbrains.com/issue/KT-81947) [Wasm] Klib backward and forward compatibility testing
+- [`KT-86320`](https://youtrack.jetbrains.com/issue/KT-86320) [PL] Replacing unusable classifiers with Any? type may cause a signature clash
+- [`KT-87104`](https://youtrack.jetbrains.com/issue/KT-87104) Make org.jetbrains.kotlin.konan.file.File to be implementation detail of the compiler
+- [`KT-87450`](https://youtrack.jetbrains.com/issue/KT-87450) Advance KlibAbiCompatibilityLevel to 2.5
+- [`KT-87447`](https://youtrack.jetbrains.com/issue/KT-87447) Wasm: Rework internal presentation of KFunction to support references with context parameters
+- [`KT-87443`](https://youtrack.jetbrains.com/issue/KT-87443) KLIB: Store metadata flags in manifest
+- [`KT-87625`](https://youtrack.jetbrains.com/issue/KT-87625) Wasm: a callable reference bound to a null receiver equals an unbound reference
+- [`KT-54019`](https://youtrack.jetbrains.com/issue/KT-54019) [PL] Unimplemented FO: Adding interface to abstract parent + direct reference to absent member: JS build is successful, Native fails
+- [`KT-86572`](https://youtrack.jetbrains.com/issue/KT-86572) -Xheader-mode: header klib omits members provided by interface delegation (by)
+- [`KT-77818`](https://youtrack.jetbrains.com/issue/KT-77818) [KLIB resolve] "The same 'unique_name=kotlin' found in more than one library" warning during metadata compilation
+- [`KT-87454`](https://youtrack.jetbrains.com/issue/KT-87454) KLIBs: Add PL tests for references with context parameters
+- [`KT-86687`](https://youtrack.jetbrains.com/issue/KT-86687) Split `KLIB_WRITING` metric, to`KLIB_IR_WRITING` and `KLIB_METADATA_WRITING`
+- [`KT-87965`](https://youtrack.jetbrains.com/issue/KT-87965) [Tests][Klibs] Allow generated version overload wrappers appear during pre-serialization lowerings as legitimate Klib ABI entries.
+- [`KT-87787`](https://youtrack.jetbrains.com/issue/KT-87787) PL: callable references to methods/properties of removed companion object
 
 ### Language Design
 
-- [`KT-86089`](https://youtrack.jetbrains.com/issue/KT-86089) Explicit context arguments: Stable release
-- [`KT-11914`](https://youtrack.jetbrains.com/issue/KT-11914) Confusing data class copy with private constructor
-- [`KT-86761`](https://youtrack.jetbrains.com/issue/KT-86761) DM 2026-06-08: Another round on ELA (2)
-- [`KT-86895`](https://youtrack.jetbrains.com/issue/KT-86895) Make full value classes poison builds
-- [`KT-86201`](https://youtrack.jetbrains.com/issue/KT-86201) Name-based destructuring stable release of `only-syntax` in 2.5
-- [`KT-7882`](https://youtrack.jetbrains.com/issue/KT-7882) Generic vs Non-Generic and implicit Unit return type
-- [`KT-78796`](https://youtrack.jetbrains.com/issue/KT-78796) Decide the future of the AllowEagerSupertypeAccessibilityChecks language feature
+- [`KT-12719`](https://youtrack.jetbrains.com/issue/KT-12719) Must-use return values: warn about unused return values
+- [`KT-89798`](https://youtrack.jetbrains.com/issue/KT-89798) Alpha release of companion blocks and extensions
+- [`KT-86090`](https://youtrack.jetbrains.com/issue/KT-86090) Stable release of "IntroduceAt": binary compatibility for optional parameters
+- [`KT-19627`](https://youtrack.jetbrains.com/issue/KT-19627) Object (name-based) destructuring
+- [`KT-22505`](https://youtrack.jetbrains.com/issue/KT-22505) Support calls to trimMargin/trimIndent as initializer for const vals
+- [`KT-90084`](https://youtrack.jetbrains.com/issue/KT-90084) Name-based destructuring: switch default to "syntax-only"
 
 ### Libraries
 
 #### New Features
 
-- [`KT-30270`](https://youtrack.jetbrains.com/issue/KT-30270) Provide allDistinct() and allDistinctBy{} for iterables
-- [`KT-10380`](https://youtrack.jetbrains.com/issue/KT-10380) allEqual function for Iterable<T>
-- [`KT-31305`](https://youtrack.jetbrains.com/issue/KT-31305) Support JUnit5-like assertions with message suppliers in kotlin-test
-- [`KT-86595`](https://youtrack.jetbrains.com/issue/KT-86595) Introduce StackTraceRecoverable interface into the standard library
-- [`KT-86766`](https://youtrack.jetbrains.com/issue/KT-86766) Add `@EqualityBound` declaration to stdlib
+- [`KT-83426`](https://youtrack.jetbrains.com/issue/KT-83426) Add Tau=2*Pi to the stdlib
+- [`KT-24908`](https://youtrack.jetbrains.com/issue/KT-24908) CodePoint value class
+- [`KT-6938`](https://youtrack.jetbrains.com/issue/KT-6938) Boolean.onTrue/onFalse, ifOrNull
+- [`KT-89662`](https://youtrack.jetbrains.com/issue/KT-89662) Stabilize Uuid.Companion.generateV{4,7}
+- [`KT-89629`](https://youtrack.jetbrains.com/issue/KT-89629) Make some of the Timer.schedule overloads ignorable
+- [`KT-87021`](https://youtrack.jetbrains.com/issue/KT-87021) ⁠[Effect Analysis] Introduce a new annotation for marking stdlib functions
+- [`KT-89332`](https://youtrack.jetbrains.com/issue/KT-89332) kotlin-metadata: stabilize RVC-related API
+- [`KT-78462`](https://youtrack.jetbrains.com/issue/KT-78462) Annotate kotlin-stdlib-jvm with `@IgnorableReturnValue` where appropriate
+- [`KT-39661`](https://youtrack.jetbrains.com/issue/KT-39661) Support TypeVariable.getGenericDeclaration for types created in KType.javaType in kotlin-stdlib
+- [`KT-88037`](https://youtrack.jetbrains.com/issue/KT-88037) kotlin-metadata-jvm: add readLenient()/readStrict() to KotlinModuleMetadata
+- [`KT-88708`](https://youtrack.jetbrains.com/issue/KT-88708) Consider documenting that MutableMap.put keeps the stored key instance
 
 #### Performance Improvements
 
-- [`KT-86010`](https://youtrack.jetbrains.com/issue/KT-86010) K/N, K/Wasm: MatchResultImpl function arguments checks takes significant portion of time for regex with capturing groups
-- [`KT-86032`](https://youtrack.jetbrains.com/issue/KT-86032) K/N, K/Wasm: BitSet::get allocates objects for each access
+- [`KT-91066`](https://youtrack.jetbrains.com/issue/KT-91066) Kotlin/Wasm: KClass.hashCode() allocates and hashes the qualified class name string on every call
+- [`KT-71987`](https://youtrack.jetbrains.com/issue/KT-71987) K/N: Optimize Float.ulp & Double.ulp
+- [`KT-89899`](https://youtrack.jetbrains.com/issue/KT-89899) K/Wasm: Optimize Double.ulp
 
 #### Fixes
 
-- [`KT-86329`](https://youtrack.jetbrains.com/issue/KT-86329) Update kotlinx.collections.immutable in Kotlin project to 0.5.0
-- [`KT-86053`](https://youtrack.jetbrains.com/issue/KT-86053) Update kotlin-metadata-jvm for the companion blocks and extensions
-- [`KT-87173`](https://youtrack.jetbrains.com/issue/KT-87173) isSortedBy and isSortedByDescending inline their selector twice at every call site
-- [`KT-87166`](https://youtrack.jetbrains.com/issue/KT-87166) allEqualBy inlines its selector twice at every call site
-- [`KT-85020`](https://youtrack.jetbrains.com/issue/KT-85020) Path.copyToRecursively silently corrupts directory structure when copying across file systems with different path separators
-- [`KT-86696`](https://youtrack.jetbrains.com/issue/KT-86696) return-value-checker: false positive Path.setPosixFilePermissions and Path.setLastModifiedTime
-- [`KT-86470`](https://youtrack.jetbrains.com/issue/KT-86470) Stdlib doc: Wrong timestamp in kotlin.time.Instant.parse example (leads to InstantFormatException)
-- [`KT-80654`](https://youtrack.jetbrains.com/issue/KT-80654) K/N and K/Wasm: implement missing Regex tests
-- [`KT-85326`](https://youtrack.jetbrains.com/issue/KT-85326) Libraries: rangeUntil docs sample code uses a rangeTo example
-- [`KT-82505`](https://youtrack.jetbrains.com/issue/KT-82505) API reference: add links to array transformations returning arrays from their list-returning counterparts
-- [`KT-57883`](https://youtrack.jetbrains.com/issue/KT-57883) Description and code mismatch in CoroutineContextImpl.kt
+- [`KT-48530`](https://youtrack.jetbrains.com/issue/KT-48530) Asymmetric equality for progressions and ranges
+- [`KT-86051`](https://youtrack.jetbrains.com/issue/KT-86051) Check the Reflect API surface lib for the Companion Blocks and extensions
+- [`KT-89072`](https://youtrack.jetbrains.com/issue/KT-89072) Kotlin/Native: 1.0.pow(NaN) returns 1.0 instead of NaN from the contract
+- [`KT-64916`](https://youtrack.jetbrains.com/issue/KT-64916) Update Dokka build config to use JB Gradle Enterprise
+- [`KT-64200`](https://youtrack.jetbrains.com/issue/KT-64200) Dokka Integration tests refactoring
+- [`KT-64377`](https://youtrack.jetbrains.com/issue/KT-64377) Update Dokka Gradle integration tests build configuration
+- [`KT-82882`](https://youtrack.jetbrains.com/issue/KT-82882) Migrate `kotlinx-benchmarks` Gradle plugin from KLIB resolver to `KlibLoader` API
+- [`KT-89177`](https://youtrack.jetbrains.com/issue/KT-89177) Aggregate functions accepting a destination collection should be annotated with IgnorableReturnValue
+- [`KT-85126`](https://youtrack.jetbrains.com/issue/KT-85126) Increase StringBuilder.append(obj: Any?) deprecation level to ERROR
+- [`KT-89560`](https://youtrack.jetbrains.com/issue/KT-89560) Make kotlin.concurrent.thread's return value ignorable
+- [`KT-88241`](https://youtrack.jetbrains.com/issue/KT-88241) kotlin-metadata-jvm: Consider renaming isStatic to isCompanionBlockMember
+- [`KT-56363`](https://youtrack.jetbrains.com/issue/KT-56363) Kotlin/Native: NativeRandom does not behave well with multiple threads
+- [`KT-89174`](https://youtrack.jetbrains.com/issue/KT-89174) Incorrect exception type documented in random function for ranges
+- [`KT-86151`](https://youtrack.jetbrains.com/issue/KT-86151) AtomicFU + companion block: compiler plugin generated invalid IR
+- [`KT-78707`](https://youtrack.jetbrains.com/issue/KT-78707) Wasm: Throwable.stackTraceToString misses exception's class if it has no message or cause
+- [`KT-78998`](https://youtrack.jetbrains.com/issue/KT-78998) K/Wasm: consider using qualified name instead of simple name for JS Error created for exceptions
 - [`KT-65526`](https://youtrack.jetbrains.com/issue/KT-65526) Rewrite builtins as expect-actual
+- [`KT-52400`](https://youtrack.jetbrains.com/issue/KT-52400) Deprecate `@BuilderInference`
+- [`KT-86956`](https://youtrack.jetbrains.com/issue/KT-86956) Remove the JS guards from allDistinct NaN tests once KT-86954 is fixed
+- [`KT-87312`](https://youtrack.jetbrains.com/issue/KT-87312) Stabilize RVC and allow `@IgnorableReturnValue` even in disabled checker mode
+- [`KT-87849`](https://youtrack.jetbrains.com/issue/KT-87849) Set `@SinceKotlin`(2.3) for ignorability annotations
+- [`KT-87613`](https://youtrack.jetbrains.com/issue/KT-87613) Test Federation: Review domain Core Libraries Smoke & Contract tests
+- [`KT-86760`](https://youtrack.jetbrains.com/issue/KT-86760) Consider deprecating the assertNotNull 3-arg overload accepting a lambda
+- [`KT-57134`](https://youtrack.jetbrains.com/issue/KT-57134) Native: Consider introducing public ExceptionInInitializerError and NoClassDefFound
+- [`KT-86680`](https://youtrack.jetbrains.com/issue/KT-86680) Revert allEqualBy to == comparison once KT-86678 is fixed
+- [`KT-87779`](https://youtrack.jetbrains.com/issue/KT-87779) K/Wasm: remove DoNotInlineOnFirstStage from coroutine-related APIs
+- [`KT-87780`](https://youtrack.jetbrains.com/issue/KT-87780) K/Wasm: review coroutine-related APIs annotated by PublishedApi
+- [`KT-87407`](https://youtrack.jetbrains.com/issue/KT-87407) Adapt kotlinx.metadata to changes in companion extension metadata format
+- [`KT-78174`](https://youtrack.jetbrains.com/issue/KT-78174) Improve kotlin.AutoCloseable documentation
+- [`KT-86049`](https://youtrack.jetbrains.com/issue/KT-86049) Check serialization lib for the Companion Blocks and extensions
 
 ### Native
 
-- [`KT-74844`](https://youtrack.jetbrains.com/issue/KT-74844) `kotlin.native.internal.FileFailedToInitializeException` when running native tests with Kotlin 2.1.20-Beta2
-- [`KT-80830`](https://youtrack.jetbrains.com/issue/KT-80830) [K/N] -Xruntime-logs doesn't work with caches
-- [`KT-36076`](https://youtrack.jetbrains.com/issue/KT-36076) KotlinNullPointerException: Gradle parallel compilation fails on 1.3.70
-
-### Native. Build Infrastructure
-
-- [`KT-86889`](https://youtrack.jetbrains.com/issue/KT-86889) Kotlin/Native: restore benchmarks after bootstrap update
-- [`KT-82607`](https://youtrack.jetbrains.com/issue/KT-82607) [K/N] Dist build fails when gradle daemon was started on a JRE (i.e., without JNI headers)
-- [`KT-85451`](https://youtrack.jetbrains.com/issue/KT-85451) Native: migrate the remaining tests to testFixtures
-- [`KT-86725`](https://youtrack.jetbrains.com/issue/KT-86725) Kotlin/Native: make KonanCacheTask aware of per-file caches
-- [`KT-85823`](https://youtrack.jetbrains.com/issue/KT-85823) Kotlin/Native: delete outputs in :kotlin-native:distNativeLibs
-- [`KT-85522`](https://youtrack.jetbrains.com/issue/KT-85522) Kotlin/Native: llvmLinkBreakpadMainMacos_arm64 fails
-
-### Native. C and ObjC Import
-
 #### New Features
 
-- [`KT-86654`](https://youtrack.jetbrains.com/issue/KT-86654) [K/N] `CValuesRef` overload for c-string parameters
-
-#### Performance Improvements
-
-- [`KT-84043`](https://youtrack.jetbrains.com/issue/KT-84043) Native: findMacros takes a lot of time with -fmodules in cinterop
+- [`KT-86815`](https://youtrack.jetbrains.com/issue/KT-86815) [K/N] Header mode for cinterop
 
 #### Fixes
 
-- [`KT-33092`](https://youtrack.jetbrains.com/issue/KT-33092) Kotlin/Native doesn't mangle names clashing with standard macros when generating Objective-C headers
-- [`KT-85765`](https://youtrack.jetbrains.com/issue/KT-85765) Prohibit emitting C-interop KLIBs with `kotlin` or `kotlinx.cinterop` packages
-- [`KT-87461`](https://youtrack.jetbrains.com/issue/KT-87461) Native: platform.darwin cache build failure with symbol is already bound
-- [`KT-83940`](https://youtrack.jetbrains.com/issue/KT-83940) Generate IR from C-interop KLIBs without descriptors
-- [`KT-84665`](https://youtrack.jetbrains.com/issue/KT-84665) Don't use KLIB resolver in the CInterop tool
-- [`KT-86263`](https://youtrack.jetbrains.com/issue/KT-86263) Generate IR for forward-declared classes without descriptors
-- [`KT-86871`](https://youtrack.jetbrains.com/issue/KT-86871) C-interop Klib caches are not deterministic after KT-83940
-- [`KT-86559`](https://youtrack.jetbrains.com/issue/KT-86559) [K/N] More stable `@CCall` ids
-- [`KT-73656`](https://youtrack.jetbrains.com/issue/KT-73656) Native: `@OverrideInit` on a capturing local class constructor causes a compiler crash
-- [`KT-85399`](https://youtrack.jetbrains.com/issue/KT-85399) Kotlin/Native: TypeCastException when casting ObjC Protocol MetaClass with genericSafeCasts enabled
-- [`KT-85508`](https://youtrack.jetbrains.com/issue/KT-85508) K/N: TypeCastException when using nw_parameters_create_secure_tcp block parameter on 2.3.20
+- [`KT-87869`](https://youtrack.jetbrains.com/issue/KT-87869) Native: Xcode 27
+- [`KT-84955`](https://youtrack.jetbrains.com/issue/KT-84955) Deprecate apple x86_64 targets as Error
+- [`KT-86678`](https://youtrack.jetbrains.com/issue/KT-86678) K/N: == on boxed Double/Float disagrees with equals() for NaN values
+- [`KT-89258`](https://youtrack.jetbrains.com/issue/KT-89258) Kotlin/Native: mute volatile benchmarks
+- [`KT-89637`](https://youtrack.jetbrains.com/issue/KT-89637) K/N: Linking of linux (x64/arm64) binaries with cinterop on Windows is failing
+- [`KT-87872`](https://youtrack.jetbrains.com/issue/KT-87872) Native: a few tests in `ObjCToKotlinSteppingInLLDBTest` fail with Xcode 27
+- [`KT-89355`](https://youtrack.jetbrains.com/issue/KT-89355) Kotlin/Native: some benchmarks are missing
+- [`KT-89541`](https://youtrack.jetbrains.com/issue/KT-89541) K/N: Enabling `-Xcompanion-blocks` in stdlib breaks some callable reference tests with OPT, NO_CACHE
+- [`KT-85131`](https://youtrack.jetbrains.com/issue/KT-85131) Native: freeze in `LLVMGetTargetFromTriple` during a parallel test run
+- [`KT-88965`](https://youtrack.jetbrains.com/issue/KT-88965) [Native] Update minimal Xcode version
+- [`KT-88857`](https://youtrack.jetbrains.com/issue/KT-88857) Regression in LibraryPathFilter
+
+### Native. Build Infrastructure
+
+- [`KT-87996`](https://youtrack.jetbrains.com/issue/KT-87996) K/N test task fails with "No cache found for library"
+
+### Native. C Export
+
+- [`KT-89632`](https://youtrack.jetbrains.com/issue/KT-89632) [K/N][CExport] Header declaration order depends on -Xinclude order
+- [`KT-87538`](https://youtrack.jetbrains.com/issue/KT-87538) Kotlin/Native: hide companion blocks and extensions from C export
+
+### Native. C and ObjC Import
+
+- [`KT-81934`](https://youtrack.jetbrains.com/issue/KT-81934) Swift export should look up `SwiftBridge` and `SwiftName` when translating types from platform libraries
+- [`KT-89401`](https://youtrack.jetbrains.com/issue/KT-89401) K/N: NPE in IrLazilyBoundAnnotationImpl when a cinterop klib references an annotation from a regular klib
+- [`KT-89463`](https://youtrack.jetbrains.com/issue/KT-89463) Native: 'Unable to compile C bridge' when implementing UIScreenshotServiceDelegateProtocol
+- [`KT-84721`](https://youtrack.jetbrains.com/issue/KT-84721) Generate C-interop KLIBs in previous ABI version in Kotlin 2.5.0
+- [`KT-88374`](https://youtrack.jetbrains.com/issue/KT-88374) Kotlin/Native: deprecate CStructVar.Type with error
 
 ### Native. ObjC Export
 
-- [`KT-86443`](https://youtrack.jetbrains.com/issue/KT-86443) Native: crash in SwitchThreadState when KotlinBase methods are called from a thread without an initialized Kotlin runtime
-- [`KT-85423`](https://youtrack.jetbrains.com/issue/KT-85423) Native: ObjC export throws and breaks IDE highlighting and navigation support due to mangling inconsistency
-- [`KT-86069`](https://youtrack.jetbrains.com/issue/KT-86069) Native: the annotation target for `@ObjCEnum`.EntryName` is wrong
-- [`KT-83504`](https://youtrack.jetbrains.com/issue/KT-83504) ObjCExport: Source unresolved dependency
-- [`KT-83505`](https://youtrack.jetbrains.com/issue/KT-83505) ObjCExport: Transitive unresolved dependency
+- [`KT-88052`](https://youtrack.jetbrains.com/issue/KT-88052) [ObjCExport] AA: Property names are mangled differently and accessors do not match K1's output
+- [`KT-70626`](https://youtrack.jetbrains.com/issue/KT-70626) ObjCExport: init constructors order in Throwable
+- [`KT-89981`](https://youtrack.jetbrains.com/issue/KT-89981) Building an Objective-C framework fails with single-field full value classes in the API
+- [`KT-87626`](https://youtrack.jetbrains.com/issue/KT-87626) `@ObjCEnum` interpreted as open enum in Swift
+- [`KT-88153`](https://youtrack.jetbrains.com/issue/KT-88153) [ObjCExport] AA: documentation specifying annotation is not attached to receiver
+- [`KT-87852`](https://youtrack.jetbrains.com/issue/KT-87852) [ObjCExport] AA: Replace name mangling of special method families
+- [`KT-86199`](https://youtrack.jetbrains.com/issue/KT-86199) Scalability problems with PackageFragmentProviderImpl
+- [`KT-87738`](https://youtrack.jetbrains.com/issue/KT-87738) Kotlin/Native: hide companion blocks and extensions from ObjC export
+
+### Native. Platforms
+
+- [`KT-78078`](https://youtrack.jetbrains.com/issue/KT-78078) Remove armv7k(watchosArm32) target
 
 ### Native. Runtime
 
-- [`KT-85897`](https://youtrack.jetbrains.com/issue/KT-85897) [K/N] C Export sometimes hangs on termination on mingw
-- [`KT-85811`](https://youtrack.jetbrains.com/issue/KT-85811) K/N: FirNativeGCTestGenerated.testMemoryDump fails
-- [`KT-85882`](https://youtrack.jetbrains.com/issue/KT-85882) Performance improvement in Kotlin_getCurrentStackTrace: use vectorized/range-checkless copy
-- [`KT-85077`](https://youtrack.jetbrains.com/issue/KT-85077) Native: if CoreSymbolication fails, report this to users with a troubleshooting guide
+- [`KT-88156`](https://youtrack.jetbrains.com/issue/KT-88156) Kotlin/Native: reduce number of runtime modules
+- [`KT-88954`](https://youtrack.jetbrains.com/issue/KT-88954) [Native] Add -Wno-unknown-attributes to build of the runtime
 
 ### Native. Runtime. Memory
 
-- [`KT-86432`](https://youtrack.jetbrains.com/issue/KT-86432) Native: PMCS GC bug - alive object seems to be freed prematurely
-- [`KT-85457`](https://youtrack.jetbrains.com/issue/KT-85457) Native: TSAN tests fail with Xcode 26.4
+- [`KT-87963`](https://youtrack.jetbrains.com/issue/KT-87963) Kotlin/Native: review atomics usage in GlobalData.cpp
 
 ### Native. Swift Export
 
 #### New Features
 
-- [`KT-80000`](https://youtrack.jetbrains.com/issue/KT-80000) Swift Export: Sealed Classes
-- [`KT-66888`](https://youtrack.jetbrains.com/issue/KT-66888) Swift Export: cross-language subtyping
-- [`KT-87503`](https://youtrack.jetbrains.com/issue/KT-87503) Swift Export: Support properties in cross-language inheritance
-- [`KT-87068`](https://youtrack.jetbrains.com/issue/KT-87068) Swift Export: default interface method implementations
-- [`KT-86890`](https://youtrack.jetbrains.com/issue/KT-86890) Swift Export: Support async calls in cross-language subtyping
-- [`KT-79477`](https://youtrack.jetbrains.com/issue/KT-79477) Make Swift Export work handle `@OptIn` declarations well
+- [`KT-80632`](https://youtrack.jetbrains.com/issue/KT-80632) Swift export: symbol not found for cinterop protocol
+- [`KT-87802`](https://youtrack.jetbrains.com/issue/KT-87802) Swift Export: cross-language subtyping pt.2
+- [`KT-72556`](https://youtrack.jetbrains.com/issue/KT-72556) Export top-level extension functions and properties from "main" package as Swift extensions
+- [`KT-87574`](https://youtrack.jetbrains.com/issue/KT-87574) Swift Export: unify error/exception throwing in sync & asynchronous bridges in cross-language inheritance
+- [`KT-84191`](https://youtrack.jetbrains.com/issue/KT-84191) [Swift Export] export KDoc
+- [`KT-87556`](https://youtrack.jetbrains.com/issue/KT-87556) Kotlin/Native hide companion blocks and extensions from Swift Export
 
 #### Fixes
 
-- [`KT-66890`](https://youtrack.jetbrains.com/issue/KT-66890) Swift Export: cross-language protocol conformance
-- [`KT-66889`](https://youtrack.jetbrains.com/issue/KT-66889) Swift Export: cross-language inheritance
-- [`KT-86509`](https://youtrack.jetbrains.com/issue/KT-86509) [Swift Export] Probable race in tests
-- [`KT-87340`](https://youtrack.jetbrains.com/issue/KT-87340) [Swift Export] runtime crash during existential creation
-- [`KT-87462`](https://youtrack.jetbrains.com/issue/KT-87462) [Swift Export] variadic params in functions requiring reverse bridges generates incomparable code
-- [`KT-87221`](https://youtrack.jetbrains.com/issue/KT-87221) [Swift Export] abstract class with inherited interface fails to compile
-- [`KT-87229`](https://youtrack.jetbrains.com/issue/KT-87229) [Swift Export] OptIn property inside interface fails to compile
-- [`KT-86463`](https://youtrack.jetbrains.com/issue/KT-86463) Swift Export: nested sealed interface in kotlinx-datetime (DateTimeFormatBuilder.WithDate) is referenced but never emitted, causing Swift compile error
-- [`KT-87088`](https://youtrack.jetbrains.com/issue/KT-87088) Protocols that came from cinterop should lose the `Protocol` suffix
-- [`KT-87150`](https://youtrack.jetbrains.com/issue/KT-87150) [Swift Export] member function with param named result fails to compile
-- [`KT-87144`](https://youtrack.jetbrains.com/issue/KT-87144) [Swift Export] nullable closure in member function fails to compile
-- [`KT-87106`](https://youtrack.jetbrains.com/issue/KT-87106) [Swift Export] suspend closure with context parameter fails to compile
-- [`KT-86780`](https://youtrack.jetbrains.com/issue/KT-86780) Native: Swift Export coroutines tests are flaky on the CI
-- [`KT-87022`](https://youtrack.jetbrains.com/issue/KT-87022) [Swift Export] Optional Range results in incompilable code
-- [`KT-86650`](https://youtrack.jetbrains.com/issue/KT-86650) [Swift Export] Trampoulinebuilding for a function with changed argument name produces incorrect code.
-- [`KT-85870`](https://youtrack.jetbrains.com/issue/KT-85870) [Swift Export] Invalid unavailability propagation to protocol members
-- [`KT-85918`](https://youtrack.jetbrains.com/issue/KT-85918) [Swift Export] unavailable operator function fails to compile
-- [`KT-85869`](https://youtrack.jetbrains.com/issue/KT-85869) [Swift Export] `release` function conflicts with unavailable `NSObject.release`
-- [`KT-85868`](https://youtrack.jetbrains.com/issue/KT-85868) [Swift Export] Factory function conflicts with class name
-- [`KT-85871`](https://youtrack.jetbrains.com/issue/KT-85871) [Swift Export] 'AbstractCoroutineContextKey' is inaccessible due to '`@_spi`' protection level
-- [`KT-85788`](https://youtrack.jetbrains.com/issue/KT-85788) [Swift Export] Doesn't resolve generic upper bound
-- [`KT-85534`](https://youtrack.jetbrains.com/issue/KT-85534) [Swift Export] Fails to bind private class implementing deprecated public interface
-- [`KT-85784`](https://youtrack.jetbrains.com/issue/KT-85784) [Swift Export] generic class with multiple upper bounds fails
+- [`KT-88599`](https://youtrack.jetbrains.com/issue/KT-88599) [Swift Export. Documentation] Flow collection cancellation isn't awaited
+- [`KT-86791`](https://youtrack.jetbrains.com/issue/KT-86791) [Swift Export] Beta version
+- [`KT-89728`](https://youtrack.jetbrains.com/issue/KT-89728) Swift Export: Prohibit exporting objc-imported protocol conformances on kontlin types
+- [`KT-88370`](https://youtrack.jetbrains.com/issue/KT-88370) [Swift Export] Extension property on generic class with type param fails to compile
+- [`KT-88277`](https://youtrack.jetbrains.com/issue/KT-88277) Swift Export [Inheritance]: function override with lambda parameter is ignored
+- [`KT-88259`](https://youtrack.jetbrains.com/issue/KT-88259) Swift Export [Inheritance]: toString/hashCode/equals cause EXC_BAD_ACCESS on Swift subclass of an exported Kotlin class
+- [`KT-88256`](https://youtrack.jetbrains.com/issue/KT-88256) Swift Export: constructor of a Kotlin subclass with renamed params causes 'error: argument labels for initializer do not match'
+- [`KT-89159`](https://youtrack.jetbrains.com/issue/KT-89159) [Swift export] val to var property override is unreadable: "ambiguous use" on the subclass, base value returned via the superclass
+- [`KT-89839`](https://youtrack.jetbrains.com/issue/KT-89839) [Swift Export] there could be more than one incoming cinterop
+- [`KT-89842`](https://youtrack.jetbrains.com/issue/KT-89842) [Swift Export] extensions of Unavailable type results on conflicts
+- [`KT-89701`](https://youtrack.jetbrains.com/issue/KT-89701) Swift Export: sealed-type switch references a subtype nested in an internal class
+- [`KT-89702`](https://youtrack.jetbrains.com/issue/KT-89702) Swift Export: reverse bridge calls a member named init without backticks
+- [`KT-90024`](https://youtrack.jetbrains.com/issue/KT-90024) [Swift Export] improve compilation performance of Swift Export
+- [`KT-89647`](https://youtrack.jetbrains.com/issue/KT-89647) Native: failing test with state checker on
+- [`KT-88251`](https://youtrack.jetbrains.com/issue/KT-88251) Swift Export cross-language inheritance example cannot instantiate KotlinBase
+- [`KT-89064`](https://youtrack.jetbrains.com/issue/KT-89064) Swift Export: StackOverflowError for an exported function with an F-bounded type parameter
+- [`KT-86403`](https://youtrack.jetbrains.com/issue/KT-86403) Swift Export: Lean TypeInfo generation for swift inheritors
+- [`KT-87947`](https://youtrack.jetbrains.com/issue/KT-87947) Swift Export fails when inheriting Kotlin abstract class
+- [`KT-88042`](https://youtrack.jetbrains.com/issue/KT-88042) Swift Export [Inheritance]: Kotlin can't call an interface method on a Swift subclass that inherits the interface (ClassCastException)
+- [`KT-88584`](https://youtrack.jetbrains.com/issue/KT-88584) Swift Export: context parameter is dropped from export when declared in a flattened package: missing argument for parameter #1 in call
+- [`KT-89067`](https://youtrack.jetbrains.com/issue/KT-89067) [Swift Export] F-bounded type parameter on a class generates a bridge that does not compile
+- [`KT-89025`](https://youtrack.jetbrains.com/issue/KT-89025) [Swift Export] generic type param with generic upper bound fails to compile
+- [`KT-88999`](https://youtrack.jetbrains.com/issue/KT-88999) Swift export: leaf case of sealedType() is unreachable when the implementing class is not exported
+- [`KT-86510`](https://youtrack.jetbrains.com/issue/KT-86510) [Swift Export. Tests] Exporting full API surface of kotlinx.coroutines causes runtime crashes
+- [`KT-87875`](https://youtrack.jetbrains.com/issue/KT-87875) [Swift Export] Reverse bridges don't work with overloads
+- [`KT-88386`](https://youtrack.jetbrains.com/issue/KT-88386) [Swift Export] SwiftExportConfig.errorTypeStrategy with SpecialType generates incompilable code
+- [`KT-88809`](https://youtrack.jetbrains.com/issue/KT-88809) [Swift Export] intersection override with final implementation fails to compile
+- [`KT-88740`](https://youtrack.jetbrains.com/issue/KT-88740) [Swift Export] declaration with internal OptIn fails to compile
+- [`KT-88669`](https://youtrack.jetbrains.com/issue/KT-88669) [Swift Export] abstract class with multiple interfaces with same declaration fails to compile
+- [`KT-87398`](https://youtrack.jetbrains.com/issue/KT-87398) Swift Export: issues with updating a user project
+- [`KT-88739`](https://youtrack.jetbrains.com/issue/KT-88739) [Swift Export] function returning MutableList fails to export
+- [`KT-87457`](https://youtrack.jetbrains.com/issue/KT-87457) Swift Export: NSInvalidArgumentException in _Kotlin_SwiftExport_wrapIntoExistential when Compose renders first iOS frame
+- [`KT-88330`](https://youtrack.jetbrains.com/issue/KT-88330) KotlinExistential has no _createClassWrapperForExternalRCRef
+- [`KT-88723`](https://youtrack.jetbrains.com/issue/KT-88723) [Swift Export] Support factory fun name based on suffix
+- [`KT-88682`](https://youtrack.jetbrains.com/issue/KT-88682) Swift Export: can't export enum class implementing a sealed interface
+- [`KT-88495`](https://youtrack.jetbrains.com/issue/KT-88495) [Swift Export] KDoc support: text after the `@see` identifier is dropped
+- [`KT-88378`](https://youtrack.jetbrains.com/issue/KT-88378) [Swift Export] Special characters in interface names
+- [`KT-88474`](https://youtrack.jetbrains.com/issue/KT-88474) [Swift Export] Typealias for inner interface is internal
+- [`KT-88473`](https://youtrack.jetbrains.com/issue/KT-88473) [Swift Export] Can't implement sealedType function for leaf interface
+- [`KT-88368`](https://youtrack.jetbrains.com/issue/KT-88368) [Swift Export] OptIn receiver extension in interface fails to compile
+- [`KT-87697`](https://youtrack.jetbrains.com/issue/KT-87697) [Swift Export] conflicting ObjC marker names
+- [`KT-87391`](https://youtrack.jetbrains.com/issue/KT-87391) [Swift Export] object returned from a function as an interface should be castable to a last public class, if that class conforms to that said interface
+- [`KT-88224`](https://youtrack.jetbrains.com/issue/KT-88224) [Swift Export] `@escaping` is emitted on a variadic closure parameter, which Swift rejects
+- [`KT-87791`](https://youtrack.jetbrains.com/issue/KT-87791) [Swift Export] OptIn interface member with default implementation fails to compile
+- [`KT-88019`](https://youtrack.jetbrains.com/issue/KT-88019) Swift Export: parameter names in top level functions are not escaped
+- [`KT-88171`](https://youtrack.jetbrains.com/issue/KT-88171) [Swift Export] enable KDoc export
+- [`KT-87874`](https://youtrack.jetbrains.com/issue/KT-87874) [Swift Export] Generic start project param in closure fails to compile
+- [`KT-87798`](https://youtrack.jetbrains.com/issue/KT-87798) [Swift Export] generic sealed interface fails to compile
+- [`KT-87808`](https://youtrack.jetbrains.com/issue/KT-87808) [Swift Export] Nested generic fails to compile
+- [`KT-87236`](https://youtrack.jetbrains.com/issue/KT-87236) [Swift Export] interface member with extension receiver fails to compile
+- [`KT-85545`](https://youtrack.jetbrains.com/issue/KT-85545) [Swift Export] functional typealias with unavailable type
+- [`KT-85544`](https://youtrack.jetbrains.com/issue/KT-85544) [Swift Export] property with hidden setter isn't exported
 
 ### Tools. BCV
 
 - [`KT-85950`](https://youtrack.jetbrains.com/issue/KT-85950) Add support of "com.android.kotlin.multiplatform.library" plugin [ABI validation]
+- [`KT-87551`](https://youtrack.jetbrains.com/issue/KT-87551) Bring kotlin.test API back after migrating to JUnit5
 
 ### Tools. Build Tools API
 
 #### New Features
 
+- [`KT-87086`](https://youtrack.jetbrains.com/issue/KT-87086) Add Build Tools API entry point for Analysis API based TypeScript generation
 - [`KT-84401`](https://youtrack.jetbrains.com/issue/KT-84401) BTA: implement Kotlin/JS incremental compilation support
-- [`KT-78206`](https://youtrack.jetbrains.com/issue/KT-78206) BTA: implement basic Kotlin/Wasm compilation support
-- [`KT-78204`](https://youtrack.jetbrains.com/issue/KT-78204) BTA: implement basic Kotlin/JS compilation support
-- [`KT-78207`](https://youtrack.jetbrains.com/issue/KT-78207) BTA: implement basic Kotlin/Wasm binaries linking support
-- [`KT-78205`](https://youtrack.jetbrains.com/issue/KT-78205) BTA: implement basic Kotlin/JS binaries linking support
-- [`KT-78224`](https://youtrack.jetbrains.com/issue/KT-78224) BTA: implement support for metadata compilations
-- [`KT-85663`](https://youtrack.jetbrains.com/issue/KT-85663) Make BTA JS Compiler Arguments Type-Safe
-- [`KT-66425`](https://youtrack.jetbrains.com/issue/KT-66425) BTA: implement `ClasspathEntrySnapshot.hashCode`
-- [`KT-84598`](https://youtrack.jetbrains.com/issue/KT-84598) [BTA] Expose API Version via Public Property
-- [`KT-85421`](https://youtrack.jetbrains.com/issue/KT-85421) BTA: validate arguments for invalid characters and guide users to feedback issue
+- [`KT-88018`](https://youtrack.jetbrains.com/issue/KT-88018) K2 Multiplatform incremental compilation of common code targeting JVM across multiple modules
 
 #### Fixes
 
-- [`KT-85556`](https://youtrack.jetbrains.com/issue/KT-85556) BTA: SearchPathType compiler arguments (classpath, -Xklib, -Xmodule-path) not resolved to absolute paths
-- [`KT-86703`](https://youtrack.jetbrains.com/issue/KT-86703) Support JVM classpath metadata for KMP incremental compilation
-- [`KT-86876`](https://youtrack.jetbrains.com/issue/KT-86876) Migrate WasmBinaryTransform to BTA
-- [`KT-78209`](https://youtrack.jetbrains.com/issue/KT-78209) BTA: split Kotlin/Wasm compilation and linking arguments
-- [`KT-86916`](https://youtrack.jetbrains.com/issue/KT-86916) [BTA] adopt availableSinceVersion for WASM option holders
-- [`KT-85696`](https://youtrack.jetbrains.com/issue/KT-85696) BTA: deepCopy() in JvmCompilerArgumentsImpl uses string round-trip, corrupting delimiter characters
-- [`KT-85958`](https://youtrack.jetbrains.com/issue/KT-85958) argumentsToStrings produces corrupted arguments when value starts with "@"
-- [`KT-86059`](https://youtrack.jetbrains.com/issue/KT-86059) [BTA] Handle enum parsing errors related to case sensitivity
-- [`KT-86156`](https://youtrack.jetbrains.com/issue/KT-86156) BTA: report all invalid argument values at once instead of stopping at the first one
-- [`KT-86702`](https://youtrack.jetbrains.com/issue/KT-86702) [BTA] Drop JVM classpath metadata arguments
-- [`KT-86676`](https://youtrack.jetbrains.com/issue/KT-86676) Add Gradle property to control KMP JVM metadata usage in incremental compilation
-- [`KT-87040`](https://youtrack.jetbrains.com/issue/KT-87040) Track source-file-to-metadata-fragment mapping when writing KLIB metadata
-- [`KT-78208`](https://youtrack.jetbrains.com/issue/KT-78208) BTA: split Kotlin/JS compilation and linking arguments
-- [`KT-86243`](https://youtrack.jetbrains.com/issue/KT-86243) [BTA] Compat package has wrong version of compiler on compile classpath
+- [`KT-88776`](https://youtrack.jetbrains.com/issue/KT-88776) Remove deprecated JvmSnapshotBasedIncrementalCompilationConfiguration.MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION
+- [`KT-86169`](https://youtrack.jetbrains.com/issue/KT-86169) [BTA] `applyArgumentStrings` silently drops typed arguments and suppresses typed validation when used on the same builder
+- [`KT-85464`](https://youtrack.jetbrains.com/issue/KT-85464) BTA: promote restricted arguments to ERROR
+- [`KT-83937`](https://youtrack.jetbrains.com/issue/KT-83937) Promote shrunk-classpath-snapshot configuration deprecation to error
+- [`KT-89513`](https://youtrack.jetbrains.com/issue/KT-89513) Introduce the JPS-only BTA API surface for client-managed incremental JVM compilation
+- [`KT-89615`](https://youtrack.jetbrains.com/issue/KT-89615) Support daemon mode in the JPS-only BTA API surface for client-managed incremental JVM compilation
+- [`KT-91193`](https://youtrack.jetbrains.com/issue/KT-91193) BTA classloader cache evicts classloaders that are in use
+- [`KT-87525`](https://youtrack.jetbrains.com/issue/KT-87525) Add metrics for JVM metadata operations in Incremental Compilation
+- [`KT-88756`](https://youtrack.jetbrains.com/issue/KT-88756) BTA: Forward compatibility issue with newly added default Enum values in compiler arguments
+- [`KT-87848`](https://youtrack.jetbrains.com/issue/KT-87848) Guard JVM incremental metadata plumbing behind KMP metadata-on-classpath support
+- [`KT-89804`](https://youtrack.jetbrains.com/issue/KT-89804) Protect build-tools-api-jps compatibility with an API dump
+- [`KT-88763`](https://youtrack.jetbrains.com/issue/KT-88763) Default classpath metadata to the common sources IC property
+- [`KT-88381`](https://youtrack.jetbrains.com/issue/KT-88381) Argument-parsing warnings are lost when compiling via Build Tools API
+- [`KT-84229`](https://youtrack.jetbrains.com/issue/KT-84229) Build reports missing memory metrics and incorrect in-process strategy indicators with BTA
+- [`KT-89673`](https://youtrack.jetbrains.com/issue/KT-89673) Use Path instead of String for file paths in the JPS BTA tracker API
+- [`KT-87522`](https://youtrack.jetbrains.com/issue/KT-87522) Separate enableUnsafeOptimizationsForMultiplatform for js and jvm
+- [`KT-88835`](https://youtrack.jetbrains.com/issue/KT-88835) Wasm klib incremental compilation via daemon ignores configuration inputs
+- [`KT-88299`](https://youtrack.jetbrains.com/issue/KT-88299) JS and Wasm klib compilation and linking operations silently ignore the IR_OUTPUT_DIR and X_INCLUDE compiler arguments
+- [`KT-89050`](https://youtrack.jetbrains.com/issue/KT-89050) LOOKUP_TRACKER is not propagated to JS/Wasm incremental compilation
+- [`KT-88298`](https://youtrack.jetbrains.com/issue/KT-88298) Dropped JS/Wasm compiler arguments are still present in the public BTA
+- [`KT-88491`](https://youtrack.jetbrains.com/issue/KT-88491) WasmLinkingOperation and WasmKlibCompilationOperation do not check option availability for the compiler version in set()
+- [`KT-88838`](https://youtrack.jetbrains.com/issue/KT-88838) JsKlibCompilationOperation.shouldCompileIncrementally() error message mentions the JVM config type
+- [`KT-88478`](https://youtrack.jetbrains.com/issue/KT-88478) JsLinkingOperationImpl uses Options(JsKlibCompilationOperation::class) instead of JsLinkingOperation::class
+- [`KT-88684`](https://youtrack.jetbrains.com/issue/KT-88684) WasmLinkingOperation cannot target wasm-wasi: no Wasm target option available in linking arguments
+- [`KT-88777`](https://youtrack.jetbrains.com/issue/KT-88777) Remove deprecated JvmSnapshotBasedIncrementalCompilationConfiguration.UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM
+- [`KT-85791`](https://youtrack.jetbrains.com/issue/KT-85791) Remove compatibility wrapper for BTA IMPL 2.4.0 with lower versions
 - [`KT-88348`](https://youtrack.jetbrains.com/issue/KT-88348) MessageCollector in IncrementalCompilerRunner drops diagnostics IDs
 - [`KT-87743`](https://youtrack.jetbrains.com/issue/KT-87743) Make `KotlinCoreEnvironment.disposeApplicationEnvironment()` unnecessary for K2 BTA compilation
-- [`KT-87370`](https://youtrack.jetbrains.com/issue/KT-87370) JS/Wasm history IC fails when compiler plugin generates callables
+- [`KT-87822`](https://youtrack.jetbrains.com/issue/KT-87822) Clean up obsolete disk-based common metadata code after switching to IC-cache JVM metadata
+- [`KT-87792`](https://youtrack.jetbrains.com/issue/KT-87792) [BTA] Handle removed arguments in BTA tests
+- [`KT-87654`](https://youtrack.jetbrains.com/issue/KT-87654) [BTA] KotlinMetadataKlibCompilationOperation can silently produce a non-klib (legacy metadata) artifact
+- [`KT-87653`](https://youtrack.jetbrains.com/issue/KT-87653) [BTA] Metadata operation reports a JVM-specific message for the restricted -d argument
 - [`KT-87597`](https://youtrack.jetbrains.com/issue/KT-87597) [BTA] KotlinCompilationProcessFailedException causes LinkageError
-- [`KT-87034`](https://youtrack.jetbrains.com/issue/KT-87034) Introduce SerializedFirMetadata to track source file per metadata fragment
-- [`KT-87152`](https://youtrack.jetbrains.com/issue/KT-87152) Decouple JVM IC-specific metadata writing logic from common metadata components
-- [`KT-85504`](https://youtrack.jetbrains.com/issue/KT-85504) Kotlin Daemon crashes if there is a typo in compiler args added as key-value freeCompilerArgs
-- [`KT-82986`](https://youtrack.jetbrains.com/issue/KT-82986) BTA: setting unknown options may pass silently
-- [`KT-86734`](https://youtrack.jetbrains.com/issue/KT-86734) Add Kotlin 2.4.0 into backward-compatibility tests
-- [`KT-85093`](https://youtrack.jetbrains.com/issue/KT-85093) [BTA] Resolve Forward Compatibility Test Blocker for X_IGNORED_ANNOTATIONS_FOR_BRIDGES
-- [`KT-85787`](https://youtrack.jetbrains.com/issue/KT-85787) BTA: Distinguish typed argument values from raw string values in compatibility test descriptors
-- [`KT-85736`](https://youtrack.jetbrains.com/issue/KT-85736) BTA tests: automate detection of missing versions in compatibilityTestsVersions
-- [`KT-85505`](https://youtrack.jetbrains.com/issue/KT-85505) Kotlin daemon crashes if "-Xwarning-level=" compiler option is added with a syntax error
-- [`KT-86247`](https://youtrack.jetbrains.com/issue/KT-86247) [BTA] Improve -Xjsr305 parser error message: include the full failing entry
-- [`KT-86117`](https://youtrack.jetbrains.com/issue/KT-86117) CRI: `fileId` is hashed from the absolute source path, not the stored relative path
-- [`KT-85722`](https://youtrack.jetbrains.com/issue/KT-85722) [SSoT, JS/Wasm] Switch to "nopack" naming for argument controlling packing of klibs to unify with Native backend
-- [`KT-85702`](https://youtrack.jetbrains.com/issue/KT-85702) [SSoT] Simplify compiler argument enum serialization by replacing per-type serializers with a generic contextual serializer
-- [`KT-85607`](https://youtrack.jetbrains.com/issue/KT-85607) [BTA] -Xignored-annotations-for-bridges missing forward compatibility support (API 2.3.20 + impl 2.4.x+)
 
 ### Tools. CLI
 
 #### New Features
 
-- [`KT-86473`](https://youtrack.jetbrains.com/issue/KT-86473) Report usages of removed CLI arguments as warnings
-- [`KT-86202`](https://youtrack.jetbrains.com/issue/KT-86202) Warn against disabling a language feature with a parametrized compiler argument that's already stable
+- [`KT-87671`](https://youtrack.jetbrains.com/issue/KT-87671) Disallow using of any lifecycle version greater than KotlinVersion.CURRENT
 
 #### Performance Improvements
 
@@ -781,1269 +1132,514 @@
 
 #### Fixes
 
+- [`KT-88174`](https://youtrack.jetbrains.com/issue/KT-88174) Show error when running the compiler on JDK < 17
+- [`KT-73967`](https://youtrack.jetbrains.com/issue/KT-73967) JDK 25: "IllegalArgumentException: 25-ea" with EA builds
+- [`KT-89356`](https://youtrack.jetbrains.com/issue/KT-89356) Check that CLI arguments configuring already-deprecated/removed language features are deprecated/removed themselves
+- [`KT-89211`](https://youtrack.jetbrains.com/issue/KT-89211) Show warning when running the compiler on JDK < 17
 - [`KT-88475`](https://youtrack.jetbrains.com/issue/KT-88475) IncrementalCompilationComponents instances are not being called anymore
+- [`KT-89727`](https://youtrack.jetbrains.com/issue/KT-89727) `EXPECT_ACTUAL_IR_MISMATCH` when using `separateCompilation=true`
+- [`KT-89800`](https://youtrack.jetbrains.com/issue/KT-89800) KMP Separate Compilation: Single-JVM-target commonTest cannot reference jvmMain with separate compilation
+- [`KT-75990`](https://youtrack.jetbrains.com/issue/KT-75990) Deprecate all K1-related compiler flags and modes
+- [`KT-89094`](https://youtrack.jetbrains.com/issue/KT-89094) Rich Errors: Create LF
+- [`KT-88548`](https://youtrack.jetbrains.com/issue/KT-88548) False positive "Member overrides different '`@Throws`' filter" when a nativeMain class overrides a commonMain member carrying the same `@Throws` filter
+- [`KT-86383`](https://youtrack.jetbrains.com/issue/KT-86383) Use a language feature for new inline variables scheme
+- [`KT-87493`](https://youtrack.jetbrains.com/issue/KT-87493) kotlinc.bat crashes with ClassNotFoundException when installed to a path with spaces on ReFS (dev drive)
+- [`KT-88222`](https://youtrack.jetbrains.com/issue/KT-88222) kotlinc/kotlin bash scripts fail to handle spaces in KOTLIN_HOME path, producing %20-encoded classpath entries on macOS/Linux
+- [`KT-87373`](https://youtrack.jetbrains.com/issue/KT-87373) Warn on the use of the `kotlin` executable and recommend `kotlinr`
+- [`KT-88026`](https://youtrack.jetbrains.com/issue/KT-88026) large arithmetic expression causes java.lang.NoClassDefFoundError instead of stackoverflow
 - [`KT-85591`](https://youtrack.jetbrains.com/issue/KT-85591) Remove `Xklib-normalize-absolute-path` compiler argument
-- [`KT-86314`](https://youtrack.jetbrains.com/issue/KT-86314) Add a CLI flag which controls ELA status
-- [`KT-86284`](https://youtrack.jetbrains.com/issue/KT-86284) Deprecate using PSI mode from compiler CLI
-- [`KT-86405`](https://youtrack.jetbrains.com/issue/KT-86405) Generalize reporting of deprecated CLI arguments
-- [`KT-87057`](https://youtrack.jetbrains.com/issue/KT-87057) Return a legacy JVM KMP IC implementation until the proper one is implemented
-- [`KT-85003`](https://youtrack.jetbrains.com/issue/KT-85003) Fix name check for `@JvmName` and `@JvmExposeBoxed`
-- [`KT-86746`](https://youtrack.jetbrains.com/issue/KT-86746) Drop all org.jetbrains.kotlin.asJava usages from CLI
-- [`KT-85813`](https://youtrack.jetbrains.com/issue/KT-85813) Inconsistent behavior of -Xcontext-parameters warning depending on daemon/in-process
-- [`KT-85920`](https://youtrack.jetbrains.com/issue/KT-85920) Remove MessageCollector Usage from ErrorReportingContext
-- [`KT-85898`](https://youtrack.jetbrains.com/issue/KT-85898) Register all KtDiagnosticsContainers
-- [`KT-85187`](https://youtrack.jetbrains.com/issue/KT-85187) Add compiler argument for companion blocks & extensions
-
-### Tools. CLI. Native
-
-- [`KT-87123`](https://youtrack.jetbrains.com/issue/KT-87123) Phased klib compiler does not read `-native-library` arguments
-- [`KT-85538`](https://youtrack.jetbrains.com/issue/KT-85538) Native: allow using JNI in CLI tools on JDK 24+ and Unsafe on JDK 24
+- [`KT-86626`](https://youtrack.jetbrains.com/issue/KT-86626) Add Compiler Argument for Context-bound Callable References
+- [`KT-87826`](https://youtrack.jetbrains.com/issue/KT-87826) Remove -Xcontext-receivers compiler argument
+- [`KT-68175`](https://youtrack.jetbrains.com/issue/KT-68175) Remove CLIConfigurationKeys.MESSAGE_COLLECTOR_KEY
+- [`KT-80348`](https://youtrack.jetbrains.com/issue/KT-80348) Expose 'XXLanguage' compiler argument as a normal argument
+- [`KT-76498`](https://youtrack.jetbrains.com/issue/KT-76498) Implement JSON dumper for performance stats
 
 ### Tools. Compiler Plugin API
 
-- [`KT-63881`](https://youtrack.jetbrains.com/issue/KT-63881) Allow registering generated properties in IrGeneratedDeclarationsRegistrar
-- [`KT-86860`](https://youtrack.jetbrains.com/issue/KT-86860) Generalize `generateProperties` to support `FirVariableSymbol` but not only `FirPropertySymbol`
+- [`KT-68878`](https://youtrack.jetbrains.com/issue/KT-68878) AA: LLFirIdePredicateBasedProvider can return declarations from dependant modules
+- [`KT-46917`](https://youtrack.jetbrains.com/issue/KT-46917) Dependencies of native compiler plugins are not resolved
+- [`KT-86900`](https://youtrack.jetbrains.com/issue/KT-86900) FirSamResolver ignores plugin-generated abstract members when performing SAM conversion on fun interface
 
 ### Tools. Compiler Plugins
 
 #### New Features
 
-- [`KT-86842`](https://youtrack.jetbrains.com/issue/KT-86842) Lombok: introduce `ARGUMENT_IS_NOT_SUPPORTED` diagnostic
+- [`KT-87731`](https://youtrack.jetbrains.com/issue/KT-87731) AtomicFU + companion block: gracefully handle delegated companion properties
+- [`KT-87978`](https://youtrack.jetbrains.com/issue/KT-87978) AtomicFU: support companion blocks and extensions for K/N
+- [`KT-87984`](https://youtrack.jetbrains.com/issue/KT-87984) AtomicFU: support companion blocks and extensions for JS target
+- [`KT-76529`](https://youtrack.jetbrains.com/issue/KT-76529) Support lombok.fieldDefaults.defaultPrivate in Lombok plugin
+- [`KT-87683`](https://youtrack.jetbrains.com/issue/KT-87683) Support functions and constructors with `@Builder` on Kotlin classes
+- [`KT-87682`](https://youtrack.jetbrains.com/issue/KT-87682) Support for `@Singular` annotation with `@Builder` on Kotlin classes
+- [`KT-88270`](https://youtrack.jetbrains.com/issue/KT-88270) Support for `@Singular` with `@Builder` and Guava collections on Kotlin classes
+- [`KT-87886`](https://youtrack.jetbrains.com/issue/KT-87886) Support for`@Builder`.Default` annotations with `@Builder` on Kotlin classes
+- [`KT-87685`](https://youtrack.jetbrains.com/issue/KT-87685) Support generics with `@Builder` on Kotlin classes
+- [`KT-87686`](https://youtrack.jetbrains.com/issue/KT-87686) Implement minimal viable functionality with `@Builder` on Kotlin classes
 
 #### Fixes
 
-- [`KT-86145`](https://youtrack.jetbrains.com/issue/KT-86145) Support for `@EqualsAndHashCode` annotation on kotlin classes
-- [`KT-81622`](https://youtrack.jetbrains.com/issue/KT-81622) Support `@Slf4j` and other logging annotations (`@CommonsLog`, `@Flogger`, `@JBossLog`, `@Log4j`, `@Log4j2`, `@XSlf4j`)
-- [`KT-85758`](https://youtrack.jetbrains.com/issue/KT-85758) Support for `@Log` annotation on Kotlin classes
+- [`KT-87563`](https://youtrack.jetbrains.com/issue/KT-87563) Lombok: StackOverflow with `@SuperBuilder` and cyclic inheritance hierarchy
+- [`KT-91488`](https://youtrack.jetbrains.com/issue/KT-91488) Lombok: Kotlin use of one sibling `@SuperBuilder` leaf's builder() makes the other leaf's inherited parent-builder setters unresolved
+- [`KT-90666`](https://youtrack.jetbrains.com/issue/KT-90666) Lombok: disable `@Builder` annotation in Kotlin code due to many issues
+- [`KT-90086`](https://youtrack.jetbrains.com/issue/KT-90086) Lombok: ClassCastException during supertype generation for EqualsAndHashCode with inheritance
+- [`KT-83329`](https://youtrack.jetbrains.com/issue/KT-83329) Lombok. The case where the default builder is hidden as an internal and an auxiliary one is created doesn't work from kotlin
+- [`KT-88124`](https://youtrack.jetbrains.com/issue/KT-88124) DataFrame: failing test when removing workaround in FIR2IR
+- [`KT-88729`](https://youtrack.jetbrains.com/issue/KT-88729) Lombok: flagUsage does not report erros/warnings for constructor-related annotations used in Kotlin
+- [`KT-88659`](https://youtrack.jetbrains.com/issue/KT-88659) Lombok: RuntimeException when NoArgsContructor/Builder are applied to a class with non-property parameter in a primary constructor
+- [`KT-88707`](https://youtrack.jetbrains.com/issue/KT-88707) Lombok: FileAnalysisException when creating an instance of an inner class with NoArgsConstructor
+- [`KT-89169`](https://youtrack.jetbrains.com/issue/KT-89169) Lombok: constructor annotations on a Java inner class produce an uncallable constructor
+- [`KT-89162`](https://youtrack.jetbrains.com/issue/KT-89162) Lombok: `@Builder` on a method generates nothing in the IDE because the annotation is read off unresolved FIR
+- [`KT-89152`](https://youtrack.jetbrains.com/issue/KT-89152) Lombok: use kotlin.test assertions in the plugin's test data instead of the hand-rolled assertEquals
+- [`KT-89133`](https://youtrack.jetbrains.com/issue/KT-89133) Lombok: no navigation from a generated `@Builder` member to the property it is generated from
+- [`KT-86915`](https://youtrack.jetbrains.com/issue/KT-86915) Support for multiple annotations on the same class
+- [`KT-86652`](https://youtrack.jetbrains.com/issue/KT-86652) Lombok: introduce NO_NOARG_CONSTRUCTOR_IN_SUPERCLASS for `@NoArgsConstructor`
+- [`KT-88276`](https://youtrack.jetbrains.com/issue/KT-88276) REDECLARATION conflicts with the existing nested 'Companion'
+- [`KT-89412`](https://youtrack.jetbrains.com/issue/KT-89412) Add kotlin-atomicfu-compiler-plugin to .zip compiler distribution
+- [`KT-71791`](https://youtrack.jetbrains.com/issue/KT-71791) [AFU plugin] Improve illegal use cases handling
+- [`KT-88814`](https://youtrack.jetbrains.com/issue/KT-88814) Lombok: InstantiationError when using Builder with abstract or sealed class
+- [`KT-88891`](https://youtrack.jetbrains.com/issue/KT-88891) Lombok: Builder annotation generates setters for properties declared in a class body that do not work
+- [`KT-89040`](https://youtrack.jetbrains.com/issue/KT-89040) Lombok: no diagnostic and no codegen when `@Builder` applied to top-level functions
+- [`KT-89027`](https://youtrack.jetbrains.com/issue/KT-89027) Lombok: `@Builder`(access = AccessLevel.PRIVATE) in Kotlin produces unusable builder class
+- [`KT-88852`](https://youtrack.jetbrains.com/issue/KT-88852) Lombok: RuntimeException if Builder is applied to an inner class
+- [`KT-89024`](https://youtrack.jetbrains.com/issue/KT-89024) Lombok: ClassFormatError when loading class annotated with `@Builder`(builderMethodName="")
+- [`KT-88848`](https://youtrack.jetbrains.com/issue/KT-88848) Lombok: AssertionError when applying Builder annotation to a local class
+- [`KT-89218`](https://youtrack.jetbrains.com/issue/KT-89218) Lombok: no diagnostic when `@Builder`.Default or `@Singular` is applied to a body-declared property of a Kotlin class
+- [`KT-89185`](https://youtrack.jetbrains.com/issue/KT-89185) Lombok: toBuilder() silently drops a builder field with no property to read, where Lombok reports an error
+- [`KT-88941`](https://youtrack.jetbrains.com/issue/KT-88941) Lombok: KotlinIllegalArgumentExceptionWithAttachments in the IDE when `@NoArgsConstructor` or `@Builder` is applied to a Kotlin class
+- [`KT-89753`](https://youtrack.jetbrains.com/issue/KT-89753) Lombok: StackOverflowError when a Java class uses its own nested annotation on a member
+- [`KT-83273`](https://youtrack.jetbrains.com/issue/KT-83273) Lombok. The inner builder class is unavailable in kotlin
+- [`KT-88904`](https://youtrack.jetbrains.com/issue/KT-88904) Lombok: Builder annotation generates invalid IR for generics with type-parametrized upper bound
+- [`KT-89084`](https://youtrack.jetbrains.com/issue/KT-89084) Lombok: lombok.singular.useGuava=true is not working for Kotlin collections
+- [`KT-89045`](https://youtrack.jetbrains.com/issue/KT-89045) Lombok: some java.util.* collections supported in Java as `@Singular` targets are not supported in Kotlin
+- [`KT-89117`](https://youtrack.jetbrains.com/issue/KT-89117) Lombok: NoSuchMethodError when using Java class annotated with Builder and Singular in Kotlin and with lombok.singular.useGuava=true
+- [`KT-79199`](https://youtrack.jetbrains.com/issue/KT-79199) Add K/N FIR dump tests to atomicfu compiler plugin
+- [`KT-89970`](https://youtrack.jetbrains.com/issue/KT-89970) Parcelize assigns fields of a value class after super() in Valhalla mode
+- [`KT-89971`](https://youtrack.jetbrains.com/issue/KT-89971) no-arg plugin silently generates zero-argument constructors for value classes
+- [`KT-89972`](https://youtrack.jetbrains.com/issue/KT-89972) no-arg reports a redundant superclass error on inner classes it already rejects
+- [`KT-89973`](https://youtrack.jetbrains.com/issue/KT-89973) all-open makes value classes open, causing "Value class cannot be open" errors
+- [`KT-89189`](https://youtrack.jetbrains.com/issue/KT-89189) `@EqualsAndHashCode` on a Kotlin class must generate canEqual
+- [`KT-88705`](https://youtrack.jetbrains.com/issue/KT-88705) Lombok: RuntimeException when compiling NoArgsConstructor applied to a value class
+- [`KT-88636`](https://youtrack.jetbrains.com/issue/KT-88636) Lombok: Fields starting with $ are not excluded from generated equals/hashCode
+- [`KT-88824`](https://youtrack.jetbrains.com/issue/KT-88824) Lombok: NoSuchMethodError when applying Builder to enum class
+- [`KT-89371`](https://youtrack.jetbrains.com/issue/KT-89371) CONFLICTING_JVM_DECLARATIONS when using both `@NoArgsConstructor` and `@Builder`
+- [`KT-87277`](https://youtrack.jetbrains.com/issue/KT-87277) AtomicFU: allow only private atomic companion extension and member properties
+- [`KT-88336`](https://youtrack.jetbrains.com/issue/KT-88336) Change Lombok diagnostics severity from warning to strong warning
+- [`KT-84119`](https://youtrack.jetbrains.com/issue/KT-84119) Power-assert: "StringIndexOutOfBoundsException: Range [0, -2) out of bounds for length 884" in a scratch file
 - [`KT-88179`](https://youtrack.jetbrains.com/issue/KT-88179) Power-assert: IrGenerationExtensionException (StringIndexOutOfBoundsException) when assert() wraps a context-parameter function call
-- [`KT-87137`](https://youtrack.jetbrains.com/issue/KT-87137) Lombok: builder methods aren't resolved if use an existing builder and generics
-- [`KT-87044`](https://youtrack.jetbrains.com/issue/KT-87044) [DataFrame] Plugin generates a spurious backing field for generated column accessors
-- [`KT-86225`](https://youtrack.jetbrains.com/issue/KT-86225) Atomicfu generates IR with out-of-scope type parameters
-- [`KT-87153`](https://youtrack.jetbrains.com/issue/KT-87153) Lombok: merge module `common` into `k2 `
-- [`KT-86980`](https://youtrack.jetbrains.com/issue/KT-86980) Delete sources of K1 parts of compiler plugins
-- [`KT-87053`](https://youtrack.jetbrains.com/issue/KT-87053) Lombok: `@NoArgsConstructor` factory references an out-of-scope type parameter of a generic class
-- [`KT-86839`](https://youtrack.jetbrains.com/issue/KT-86839) Handle `@Log` on Java classes
-- [`KT-86985`](https://youtrack.jetbrains.com/issue/KT-86985) Can't use `@JvmName` on class member properties of JPA entities even when using the 'final' modifier
-- [`KT-86286`](https://youtrack.jetbrains.com/issue/KT-86286) `all-open` plugin makes `@JvmRecord` classes non-final, causing compilation error "'`@JvmRecord`' class must be final"
-- [`KT-86774`](https://youtrack.jetbrains.com/issue/KT-86774) PowerAssert: allow changing the last parameter to a different type if not specified
-- [`KT-86620`](https://youtrack.jetbrains.com/issue/KT-86620) Lombok incorrectly detects clashing constructor with varargs argument
-- [`KT-86773`](https://youtrack.jetbrains.com/issue/KT-86773) PowerAssert: sorting of possible overloads
-- [`KT-83121`](https://youtrack.jetbrains.com/issue/KT-83121) Lombok. A constructor without parameters is available for a class with `@Data` and staticConstructor
-- [`KT-84059`](https://youtrack.jetbrains.com/issue/KT-84059) Lombok. CANNOT_INFER_PARAMETER_TYPE for toBuilder function if `@Builder` is applied to a generic class
-- [`KT-84058`](https://youtrack.jetbrains.com/issue/KT-84058) Lombok. NoSuchMethodError for the builder function when `@Builder` is applied to the method
-- [`KT-86058`](https://youtrack.jetbrains.com/issue/KT-86058) Check the frontend-owned plugins for the Companion blocks and extensions
-- [`KT-86065`](https://youtrack.jetbrains.com/issue/KT-86065) Scripting plugin adds `HashMap<K, V>` (with HashMap's own out-of-scope type parameters) as a supertype of the synthetic REPL state class
-- [`KT-86064`](https://youtrack.jetbrains.com/issue/KT-86064) Plugin sandbox generates `IrClassReferenceImpl` typed as `KClass<T>` where `T` is KClass's own type parameter
-- [`KT-86063`](https://youtrack.jetbrains.com/issue/KT-86063) PowerAssert plugin generates IR call to `listOf<T>` with an out-of-scope type parameter as its type
-- [`KT-86070`](https://youtrack.jetbrains.com/issue/KT-86070) PowerAssert: Enum entries should not be displayed
-- [`KT-85472`](https://youtrack.jetbrains.com/issue/KT-85472) Compiler crash if use unexpected value of AccessLevel in a lombok annotation
-- [`KT-85693`](https://youtrack.jetbrains.com/issue/KT-85693) Don't generate declarations with `NONE` access level
+- [`KT-88656`](https://youtrack.jetbrains.com/issue/KT-88656) Lombok: EqualsAndHashCode in Kotlin does not use deep hash code for arrays
+- [`KT-88511`](https://youtrack.jetbrains.com/issue/KT-88511) Lombok: VerifyError if `@EqualsAndHashCode` applied to a subclass of a class with final equals or hashCode
+- [`KT-88532`](https://youtrack.jetbrains.com/issue/KT-88532) Lombok `@EqualsAndHashCode`: hashCode() returns same value for null field and default value (e.g. Int=0), causing hash collision between non-equal instances
+- [`KT-88653`](https://youtrack.jetbrains.com/issue/KT-88653) Lombok: EqualsAndHashCode.callSuper diagnostics is present in Java, but is missing in Kotlin
+- [`KT-88655`](https://youtrack.jetbrains.com/issue/KT-88655) Lombok: missing diagnostics for Exlude annotations used with `@EqualsAndHashCode`(onlyExplicitlyIncluded = true)
+- [`KT-54072`](https://youtrack.jetbrains.com/issue/KT-54072) [K2] [JAVA_TYPE_MISMATCH] error in case sortedSetOf() is used as a param of a filed annotated with @ Singular which type is raw SortedSet
+- [`KT-87871`](https://youtrack.jetbrains.com/issue/KT-87871) ANNOTATION_HAS_NO_EFFECT reported for interfaces/annotation class with `@Log`, although the log property is generated
+- [`KT-88288`](https://youtrack.jetbrains.com/issue/KT-88288) `@Log` on a companion object does nothing when lombok.log.fieldIsStatic=false
+- [`KT-88367`](https://youtrack.jetbrains.com/issue/KT-88367) IrGenerationExtensionException when `@ToString` is applied to a class with a property in a companion block
+- [`KT-88701`](https://youtrack.jetbrains.com/issue/KT-88701) Lombok: ClassFormatError when using interface with NoArgsContructor annotation applied
+- [`KT-88505`](https://youtrack.jetbrains.com/issue/KT-88505) Lombok: `@Builder` generates a setter for a Java static field
+- [`KT-88936`](https://youtrack.jetbrains.com/issue/KT-88936) Lombok: Builder applied to an object generates unreachable code
+- [`KT-88507`](https://youtrack.jetbrains.com/issue/KT-88507) Lombok: VerifyError in runtime if `@EqualsAndHashCode` was applied to a enum class
+- [`KT-88644`](https://youtrack.jetbrains.com/issue/KT-88644) Lombok: Tolerate unsupported warning is not visible enough when combined with EqualsAndHashCode
+- [`KT-88620`](https://youtrack.jetbrains.com/issue/KT-88620) Lombok: of/exclude attributes of `@EqualsAndHashCode`/`@ToString` annotation reported as unsupported, but they do affect the codegen
+- [`KT-88614`](https://youtrack.jetbrains.com/issue/KT-88614) Lombok: EqualsAndHashCode applied to object/companion object does not report ANNOTATION_HAS_NO_EFFECT
+- [`KT-88322`](https://youtrack.jetbrains.com/issue/KT-88322) Add `linuxArm32Hfp()` to Power Assert runtime
+- [`KT-88803`](https://youtrack.jetbrains.com/issue/KT-88803) PowerAssert: Create tests for diagram without runtime
+- [`KT-88419`](https://youtrack.jetbrains.com/issue/KT-88419) Array values are not displayed well with `@ToString`
+- [`KT-88420`](https://youtrack.jetbrains.com/issue/KT-88420) There is no diagnostic when `@ToString` overrides a final method
+- [`KT-88410`](https://youtrack.jetbrains.com/issue/KT-88410) If the first class member doesn't have a backing field when `@ToString` has an extra comma
+- [`KT-88248`](https://youtrack.jetbrains.com/issue/KT-88248) LOG_PROPERTY_ALREADY_EXISTS isn't reported for member property
+- [`KT-88407`](https://youtrack.jetbrains.com/issue/KT-88407) ANNOTATION_HAS_NO_EFFECT isn't reported when `@Log`/`@String` is applied to an expression
+- [`KT-88333`](https://youtrack.jetbrains.com/issue/KT-88333) ANNOTATION_CLASS_MEMBER is reported for annotation with `@ToString`
+- [`KT-88337`](https://youtrack.jetbrains.com/issue/KT-88337) Handle Lombok AccessLevel.PROTECTED, MODULE, and PACKAGE correctly for Kotlin classes
+- [`KT-88203`](https://youtrack.jetbrains.com/issue/KT-88203) `@Log` with AccessLevel.PROTECTED is accessible from the public scope
+- [`KT-86651`](https://youtrack.jetbrains.com/issue/KT-86651) Lombok: "Constructor without parameters is already defined" checker for `@NoArgConstructor`
+- [`KT-87912`](https://youtrack.jetbrains.com/issue/KT-87912) AtomicFU: compiler plugin can't handle loop function invocation inside an inline function initializing top-level property
+- [`KT-87784`](https://youtrack.jetbrains.com/issue/KT-87784) AFU: compiler plugin does not support inline extension properties on atomics
+- [`KT-87612`](https://youtrack.jetbrains.com/issue/KT-87612) Test Federation: Review domain Compiler Plugins Smoke & Contract tests
+- [`KT-75877`](https://youtrack.jetbrains.com/issue/KT-75877) PowerAssert: don't display value for anonymous object
+- [`KT-87889`](https://youtrack.jetbrains.com/issue/KT-87889) Use Lombok implementation to singularize words
+- [`KT-85180`](https://youtrack.jetbrains.com/issue/KT-85180) AtomicFU/Native IR validation error
+- [`KT-67440`](https://youtrack.jetbrains.com/issue/KT-67440) Atomicfu-compiler-plugin: incorrect initialization order of delegated properties
+- [`KT-67839`](https://youtrack.jetbrains.com/issue/KT-67839) Atomicfu plugin: support transformation of minusAssign/plusAssign operators
 
 ### Tools. Compiler plugins. Compose
 
+#### Fixes
+
+- [`KT-91414`](https://youtrack.jetbrains.com/issue/KT-91414) Compose compiler, Kotlin/Native: lambda SAM-converted to `@Composable` fun interface gets no restart group; recomposition fails with "No nodes can be emitted before calling skipAndEndGroup"
+- [`KT-91591`](https://youtrack.jetbrains.com/issue/KT-91591) Compose: NoSuchFieldError when a cross-module `@JvmField` property of `@Composable` lambda type is accessed more than once (field arity grows by 2 per access)
+- [`KT-89310`](https://youtrack.jetbrains.com/issue/KT-89310) Drop K1 descriptor usage from `AbstractComposeLowering.sourceKey`
+- [`KT-89311`](https://youtrack.jetbrains.com/issue/KT-89311) Drop K1 descriptor usage from `ClassStabilityTransformer.visitClass`
+- [`KT-90466`](https://youtrack.jetbrains.com/issue/KT-90466) Compose compiler, Kotlin/Native: IrLinkageError "No function found for symbol" for lambda SAM-converted to `@Composable` fun interface from another module
+- [`KT-84055`](https://youtrack.jetbrains.com/issue/KT-84055) Reference to lambda in lambda in function 'TextField' can not be evaluated
+- [`KT-89957`](https://youtrack.jetbrains.com/issue/KT-89957) Compose infers full value classes with uncertain properties as stable
+- [`KT-89961`](https://youtrack.jetbrains.com/issue/KT-89961) Compose crashes with StackOverflowError on a recursive full value class
+- [`KT-89958`](https://youtrack.jetbrains.com/issue/KT-89958) Compose ignores type arguments of generic value classes when inferring stability
+- [`KT-89968`](https://youtrack.jetbrains.com/issue/KT-89968) Compose infers abstract and sealed value classes as unstable instead of uncertain
+- [`KT-89969`](https://youtrack.jetbrains.com/issue/KT-89969) Compose ignores the stability configuration file for value classes
+- [`KT-89681`](https://youtrack.jetbrains.com/issue/KT-89681) [WEB] Expression uses unlinked type parameter symbol
+- [`KT-88069`](https://youtrack.jetbrains.com/issue/KT-88069) [Compose Compiler] NoClassDefFoundError when invoking `@Composable` lambda directly
 - [`KT-88028`](https://youtrack.jetbrains.com/issue/KT-88028) Compose compiler: IndexOutOfBoundsException in ComposableTargetAnnotationsTransformer when overriding a `@Composable` function with default parameter in another module
-- [`KT-87326`](https://youtrack.jetbrains.com/issue/KT-87326) Compose compiler plugin: NoClassDefFoundError / IrLinkageError at runtime when calling `@Composable` interface method with default parameter across modules
+- [`KT-82808`](https://youtrack.jetbrains.com/issue/KT-82808) [CMP] IrLinkageError: Abstract function is not implemented
 
 ### Tools. Compiler plugins. Serialization
 
-- [`KT-86224`](https://youtrack.jetbrains.com/issue/KT-86224) Serialization plugin generates IR with out-of-scope type parameters
+#### New Features
+
+- [`KT-66462`](https://youtrack.jetbrains.com/issue/KT-66462) Report a warning when the serializable class has a private companion
+- [`KT-55738`](https://youtrack.jetbrains.com/issue/KT-55738) Report a diagnostic when `@Serializable` class already has a serializer() function in companion with signature that matches plugin-generated
+- [`KT-69488`](https://youtrack.jetbrains.com/issue/KT-69488) Serialization: plugin should print a diagnostic or a warning when misusing `@Serializable`(with=...)
+- [`KT-81042`](https://youtrack.jetbrains.com/issue/KT-81042) Warn when Proto* annotations are applied to properties of inappropriate type
+
+#### Fixes
+
+- [`KT-91224`](https://youtrack.jetbrains.com/issue/KT-91224) Kx Serialization: Regression in support of Java enums with Serializable annotation
+- [`KT-71680`](https://youtrack.jetbrains.com/issue/KT-71680) Report a warning when `@Serializable` public class has private serializer
+- [`KT-73207`](https://youtrack.jetbrains.com/issue/KT-73207) Report a compiler error when `@Serializable`(with) is applied and number of generic parameters does not match
+- [`KT-69067`](https://youtrack.jetbrains.com/issue/KT-69067) K2 + Serialization: provide a warning when plugin-related annotations are typealiased
+- [`KT-59088`](https://youtrack.jetbrains.com/issue/KT-59088) KJS / Serialization: Report a compiler error if `@Serializable` class contains a property with dynamic type
+- [`KT-89643`](https://youtrack.jetbrains.com/issue/KT-89643) Fix Protobuf tag reuse for full value classes
+- [`KT-89275`](https://youtrack.jetbrains.com/issue/KT-89275) Kotlin/Wasm: Invalid Wasm is emitted for a `@Serializable` generic class with a class upper bound
+- [`KT-88540`](https://youtrack.jetbrains.com/issue/KT-88540) Warn when `@SerialInfo`/`@InheritableSerialInfo`-annotated annotation has inapplicable target
+- [`KT-75702`](https://youtrack.jetbrains.com/issue/KT-75702) Support array content equality when deciding whether to encode a default value in kotlinx.serialization plugin
 
 ### Tools. Daemon
 
-- [`KT-71048`](https://youtrack.jetbrains.com/issue/KT-71048) KotlinCompileDaemon compatibility not discriminated by JVM version
-- [`KT-75840`](https://youtrack.jetbrains.com/issue/KT-75840) Almost dead daemons are considered in the daemon elections
-- [`KT-85634`](https://youtrack.jetbrains.com/issue/KT-85634) -Xwarning-level warnings are escalated to errors when -Werror is enabled in BTA daemon mode
+- [`KT-83117`](https://youtrack.jetbrains.com/issue/KT-83117) Daemon mode: Clear jar caches at the end of the build
 
 ### Tools. Gradle
 
 #### New Features
 
-- [`KT-80509`](https://youtrack.jetbrains.com/issue/KT-80509) Gradle: implement metadata compilation through BTA
-- [`KT-78216`](https://youtrack.jetbrains.com/issue/KT-78216) Gradle: implement Kotlin/Wasm compilation and linking through BTA
-- [`KT-78214`](https://youtrack.jetbrains.com/issue/KT-78214) Gradle: implement Kotlin/JS compilation and linking through BTA
-- [`KT-87481`](https://youtrack.jetbrains.com/issue/KT-87481) Introduce DelicateKotlinGradlePluginApi Opt-In
-- [`KT-85709`](https://youtrack.jetbrains.com/issue/KT-85709) Write Kotlin Daemon warnings and Errors to Problems API
+- [`KT-81782`](https://youtrack.jetbrains.com/issue/KT-81782) Enable CRI by default
+- [`KT-78215`](https://youtrack.jetbrains.com/issue/KT-78215) Gradle: enable Kotlin/JS compilation and linking through BTA by default
+- [`KT-78217`](https://youtrack.jetbrains.com/issue/KT-78217) Gradle: enable Kotlin/Wasm compilation and linking through BTA by default
+- [`KT-80510`](https://youtrack.jetbrains.com/issue/KT-80510) Gradle: enable metadata compilation through BTA by default
+- [`KT-74808`](https://youtrack.jetbrains.com/issue/KT-74808) Add Gradle DSL option for enabling unused return value checker
+- [`KT-88601`](https://youtrack.jetbrains.com/issue/KT-88601) Warn user on non-publishable targets when Kotlin Archive is enabled
+- [`KT-88529`](https://youtrack.jetbrains.com/issue/KT-88529) Support compatibility mode with direct dependencies on platform components in KGP
+- [`KT-88526`](https://youtrack.jetbrains.com/issue/KT-88526) Initial implementation of Kotlin Archive in KGP
 
 #### Performance Improvements
 
 - [`KT-88084`](https://youtrack.jetbrains.com/issue/KT-88084) Each build leaves a strong reference to an instance of BuildMetricsService
+- [`KT-69613`](https://youtrack.jetbrains.com/issue/KT-69613) Remove usages of `getCanonicalPath` and `getCanonicalFile` in plugins code
 
 #### Fixes
 
-- [`KT-83679`](https://youtrack.jetbrains.com/issue/KT-83679) Add ERROR deprecation for CleanableStore and CleanDataTask
-- [`KT-87992`](https://youtrack.jetbrains.com/issue/KT-87992) Compatibility with Gradle 9.7 release
-- [`KT-87256`](https://youtrack.jetbrains.com/issue/KT-87256) KotlincOutputParser fails to parse compilation errors under Gradle when task path prefixes are enabled (Kotlin 2.4.20-Beta1)
+- [`KT-88290`](https://youtrack.jetbrains.com/issue/KT-88290) Make kotlin.user.home support relative paths
+- [`KT-91772`](https://youtrack.jetbrains.com/issue/KT-91772) KGP drops an explicitly set compiler argument when it equals the KGP default but not the default of a newer compilerVersion
+- [`KT-84114`](https://youtrack.jetbrains.com/issue/KT-84114) Bump the minimal supported Gradle version to 8.14.x
+- [`KT-87989`](https://youtrack.jetbrains.com/issue/KT-87989) Deprecate the legacy Swift Export DSL and provide migration diagnostics
+- [`KT-87990`](https://youtrack.jetbrains.com/issue/KT-87990) Add consumer dependency overrides to Swift Export Xcode integration
+- [`KT-88594`](https://youtrack.jetbrains.com/issue/KT-88594) Compatibility with Gradle 9.8 release
+- [`KT-61225`](https://youtrack.jetbrains.com/issue/KT-61225) Turn "Kotlin Gradle plugin was loaded multiple times" warnings into error
+- [`KT-85434`](https://youtrack.jetbrains.com/issue/KT-85434) Gradle: drop support for non-BTA JVM compiler execution mode
+- [`KT-87910`](https://youtrack.jetbrains.com/issue/KT-87910) Implement Kotlin Archive (.kar) publication format
+- [`KT-88619`](https://youtrack.jetbrains.com/issue/KT-88619) Bump minimal supported AGP version to 8.8.2
+- [`KT-88622`](https://youtrack.jetbrains.com/issue/KT-88622) Unconditionally deprecate direct integration with AGP
+- [`KT-87971`](https://youtrack.jetbrains.com/issue/KT-87971) Make multiple loaded plugins detection compatible with project isolation
+- [`KT-71968`](https://youtrack.jetbrains.com/issue/KT-71968) Setting custom `kotlin.project.persistent.dir` causes `NoSuchFileException: ./custom-cache-dir/sessions/kotlin-compiler-12437393244673679493.salive`
+- [`KT-69336`](https://youtrack.jetbrains.com/issue/KT-69336) Support kotlin.project.persistent.dir that is outside of rootProject
+- [`KT-87558`](https://youtrack.jetbrains.com/issue/KT-87558) Gradle: Remove property for disabling usage of non-packed klibs
+- [`KT-88785`](https://youtrack.jetbrains.com/issue/KT-88785) Gradle: Remove kotlin.internal.classpathSnapshot.parseInlinedLocalClasses
+- [`KT-82426`](https://youtrack.jetbrains.com/issue/KT-82426) Improve publishing with cross compilation
+- [`KT-90997`](https://youtrack.jetbrains.com/issue/KT-90997) Preserve behaviour of deprecated kotlin.internal.incremental.enableUnsafeOptimizationsForMultiplatform in 2.5.0
+- [`KT-90672`](https://youtrack.jetbrains.com/issue/KT-90672) Gradle: "configureEach(Action) on task set cannot be executed in the current context" when KotlinCompile is created lazily with AGP built-in Kotlin
+- [`KT-85935`](https://youtrack.jetbrains.com/issue/KT-85935) KGP / Android: sourceSets deprecation not shown in DSL block form inside KotlinAndroidProjectExtension
+- [`KT-91330`](https://youtrack.jetbrains.com/issue/KT-91330) Groovy DSL: kotlin { sourceSets { main {} } } in Android project fails with misleading "Could not find method main()"
+- [`KT-91331`](https://youtrack.jetbrains.com/issue/KT-91331) Deprecated Kotlin sourceSets in Android extension: block form doesn't report the error in Groovy DSL or in suppressed Kotlin DSL
+- [`KT-88380`](https://youtrack.jetbrains.com/issue/KT-88380) Raise deprecation level to error for Kotlin source sets in Android extension
+- [`KT-87986`](https://youtrack.jetbrains.com/issue/KT-87986) Publish Swift Export metadata
+- [`KT-88602`](https://youtrack.jetbrains.com/issue/KT-88602) Add Gradle 9.8 support in integration tests
+- [`KT-88604`](https://youtrack.jetbrains.com/issue/KT-88604) Switch Gradle functional tests to Gradle 9.8 runtime
+- [`KT-73968`](https://youtrack.jetbrains.com/issue/KT-73968) KotlinDependencyManagement tries to mutate configuration after it was resolved
+- [`KT-88583`](https://youtrack.jetbrains.com/issue/KT-88583) Kapt may unexpectedly load conflicting dependencies from the Gradle runtime classpath
+- [`KT-88609`](https://youtrack.jetbrains.com/issue/KT-88609) Cleanup declarative Gradle prototype from ecosystem plugin
+- [`KT-89340`](https://youtrack.jetbrains.com/issue/KT-89340) Adopt sources.jars publication to Kotlin Archive
+- [`KT-89323`](https://youtrack.jetbrains.com/issue/KT-89323) Consume Swift Export metadata for project dependencies
+- [`KT-87987`](https://youtrack.jetbrains.com/issue/KT-87987) Consume Swift Export metadata for published external dependencies
+- [`KT-90111`](https://youtrack.jetbrains.com/issue/KT-90111) Add missing generated files to 2.5.0 branch
+- [`KT-88850`](https://youtrack.jetbrains.com/issue/KT-88850) Add explicit xcodeIntegration and opt-in task wiring
+- [`KT-88853`](https://youtrack.jetbrains.com/issue/KT-88853) Derive Swift Export module export modes from KMP api and implementation dependencies
 - [`KT-87509`](https://youtrack.jetbrains.com/issue/KT-87509) Stop using Gradle Problems API severity field
-- [`KT-87508`](https://youtrack.jetbrains.com/issue/KT-87508) Wire buildNeeded/buildDependent only for Gradle <9.5.0
-- [`KT-87994`](https://youtrack.jetbrains.com/issue/KT-87994) Run Gradle integration tests against Gradle 9.7
+- [`KT-77241`](https://youtrack.jetbrains.com/issue/KT-77241) KGP: Remove CleanData infrastructure
 - [`KT-87993`](https://youtrack.jetbrains.com/issue/KT-87993) Compile against Gradle API 9.7
-- [`KT-85568`](https://youtrack.jetbrains.com/issue/KT-85568) Use compiler diagnostic identifiers in KGP Problems API reporting
-- [`KT-85567`](https://youtrack.jetbrains.com/issue/KT-85567) Carry compiler diagnostic identifiers through Build Tools API messages
-- [`KT-85942`](https://youtrack.jetbrains.com/issue/KT-85942) Carry compiler diagnostic identifiers through MessageCollector infrastructure
-- [`KT-84957`](https://youtrack.jetbrains.com/issue/KT-84957) Add configuration time build metric
+- [`KT-87994`](https://youtrack.jetbrains.com/issue/KT-87994) Run Gradle integration tests against Gradle 9.7
+- [`KT-87995`](https://youtrack.jetbrains.com/issue/KT-87995) Run Gradle functional tests using Gradle runtime 9.7
+- [`KT-87840`](https://youtrack.jetbrains.com/issue/KT-87840) Isolated projects: "Project ... cannot access 'Project.extensions' functionality on another project" when configuring JS/Wasm targets (NodeJsPlugin/D8Plugin)
+- [`KT-88192`](https://youtrack.jetbrains.com/issue/KT-88192) KMP Separate Compilation: separate compilation mode is incompatible with configuration cache
+- [`KT-87726`](https://youtrack.jetbrains.com/issue/KT-87726) Run functional tests against the Gradle 9.6 release
+- [`KT-87256`](https://youtrack.jetbrains.com/issue/KT-87256) KotlincOutputParser fails to parse compilation errors under Gradle when task path prefixes are enabled (Kotlin 2.4.20-Beta1)
+- [`KT-87508`](https://youtrack.jetbrains.com/issue/KT-87508) Wire buildNeeded/buildDependent only for Gradle <9.5.0
+- [`KT-86835`](https://youtrack.jetbrains.com/issue/KT-86835) [KGP] Migrate KotlinSecondaryVariantsDataSharing to kotlinx-serialization
+- [`KT-86833`](https://youtrack.jetbrains.com/issue/KT-86833) [KGP] Migrate Apple/Swift-export/Native Gson usages to kotlinx-serialization; introduce FileSerializer
+- [`KT-87724`](https://youtrack.jetbrains.com/issue/KT-87724) Fix failing SwiftPM Import Tests
+- [`KT-87970`](https://youtrack.jetbrains.com/issue/KT-87970) Extend test coverage for multiple loaded plugins detection
+- [`KT-87679`](https://youtrack.jetbrains.com/issue/KT-87679) Bump version of file-leak-detector used in KGP ITs
 - [`KT-87911`](https://youtrack.jetbrains.com/issue/KT-87911) Report an actionable diagnostic when .kar files reach compilation classpaths in Kotlin 2.4.20
 - [`KT-86435`](https://youtrack.jetbrains.com/issue/KT-86435) Replace `File.ensureParentDirsCreated()` with NIO Path `createDirectories()`
-- [`KT-86827`](https://youtrack.jetbrains.com/issue/KT-86827) [KGP] Add KgpJson helper and bump kotlinx-serialization-json 1.4.0→1.4.1
-- [`KT-86039`](https://youtrack.jetbrains.com/issue/KT-86039) Compile against Gradle 9.6.0 API
+- [`KT-87729`](https://youtrack.jetbrains.com/issue/KT-87729) Update KGP test to use jvm-test-suite
 - [`KT-86040`](https://youtrack.jetbrains.com/issue/KT-86040) Run tests against the Gradle 9.6.0 release
-- [`KT-78294`](https://youtrack.jetbrains.com/issue/KT-78294) Applying kotlin-dsl in buildSrc with org.jetbrains.kotlin.ecosystem in settings.gradle.kts causes sync failure
-- [`KT-87241`](https://youtrack.jetbrains.com/issue/KT-87241) CleanDataTask.exec() deprecation message unreachable - task fails with cryptic UninitializedPropertyAccessException instead
-- [`KT-87187`](https://youtrack.jetbrains.com/issue/KT-87187) Bump Apple deployment targets to match Xcode 27
-- [`KT-86515`](https://youtrack.jetbrains.com/issue/KT-86515) Replace mavenLocal() with build-dir repo in KGP functional tests
-- [`KT-86429`](https://youtrack.jetbrains.com/issue/KT-86429) Deprecate KGP `contentEquals()` utility, move it to internal utility function
-- [`KT-76515`](https://youtrack.jetbrains.com/issue/KT-76515) IC misses dependency to recompile when named kt file with JvmField instructed property was replaced with an object with the same name
-- [`KT-87186`](https://youtrack.jetbrains.com/issue/KT-87186) Fix failing testSwiftExportCoroutines
-- [`KT-87160`](https://youtrack.jetbrains.com/issue/KT-87160) Fix failing Swift Export testExportingTransitiveDependencies test
-- [`KT-85689`](https://youtrack.jetbrains.com/issue/KT-85689) Delete `prepareDeps` from kotlin repo
-- [`KT-86118`](https://youtrack.jetbrains.com/issue/KT-86118) CRI: Enabling `kotlin.compiler.generateCompilerRefIndex` does not invalidate `compileKotlin` UP-TO-DATE state
-- [`KT-85901`](https://youtrack.jetbrains.com/issue/KT-85901) [Gradle] Refactor KGP functional test task configuration to use file-backed system properties
-- [`KT-66381`](https://youtrack.jetbrains.com/issue/KT-66381) Build reports in JSON: incorrect path to a json build report is printed to build output if a relative path defined as a value for kotlin.build.report.json.directory property
-- [`KT-55452`](https://youtrack.jetbrains.com/issue/KT-55452) Values of the compiler arguments set via KotlinCompile task configuration are duplicated by the KaptGenerateStubs task
-- [`KT-57653`](https://youtrack.jetbrains.com/issue/KT-57653) Explicit API mode is not enabled when free compiler arguments are specified in Gradle project
-
-### Tools. Gradle. Compiler plugins
-
-- [`KT-84811`](https://youtrack.jetbrains.com/issue/KT-84811) PowerAssert: Gradle configuration option for default sourcesets to transform
 
 ### Tools. Gradle. JS
 
 #### New Features
 
-- [`KT-87484`](https://youtrack.jetbrains.com/issue/KT-87484) Update Browser JS Test DSL after DM for 2.4.20-Beta2
-- [`KT-86260`](https://youtrack.jetbrains.com/issue/KT-86260) Integrate Playwright with JS Tests pipeline
-- [`KT-86707`](https://youtrack.jetbrains.com/issue/KT-86707) Cover new Browser Js Test DSL with diagnostics and invariant checks
+- [`KT-88882`](https://youtrack.jetbrains.com/issue/KT-88882) Reimplement Node.js provisioning in KGP
+- [`KT-88868`](https://youtrack.jetbrains.com/issue/KT-88868) Rework declaration and collection of npm dependencies in KGP
+- [`KT-87087`](https://youtrack.jetbrains.com/issue/KT-87087) Integrate Analysis API based TypeScript generation into the KMP Gradle plugin as a separate task
+- [`KT-86731`](https://youtrack.jetbrains.com/issue/KT-86731) Integrate new Kotlin JS Browser Test pipeline with IDEA in debug mode
+- [`KT-89230`](https://youtrack.jetbrains.com/issue/KT-89230) Expose allBrowserTestRunners as gradle named domain collection
+- [`KT-88856`](https://youtrack.jetbrains.com/issue/KT-88856) KGP/JS/Playwright: Provide Gradle test filtering arguments in KotlinJsTestsLocation
 - [`KT-86715`](https://youtrack.jetbrains.com/issue/KT-86715) Add ability to configure Dev-server URL (or specification) to run browser tests from
-- [`KT-87483`](https://youtrack.jetbrains.com/issue/KT-87483) Mark parts of JS Test DSL with DelicateAPI
-- [`KT-86630`](https://youtrack.jetbrains.com/issue/KT-86630) Introduce mocha browser runner for kotlin test as part of kotlin-web-helpers
 
 #### Fixes
 
-- [`KT-87647`](https://youtrack.jetbrains.com/issue/KT-87647) Upgrade tooling NPM dependencies versions for 2.4.20
-- [`KT-85854`](https://youtrack.jetbrains.com/issue/KT-85854) Improve AbstractSetupTask logging
+- [`KT-89052`](https://youtrack.jetbrains.com/issue/KT-89052) Add a cacheability annotation to EsmBundleKotlinJsTests
+- [`KT-90285`](https://youtrack.jetbrains.com/issue/KT-90285) KGP rejects 'valid' package names
+- [`KT-90770`](https://youtrack.jetbrains.com/issue/KT-90770) Analysis API-based TypeScript declarations ignore the module name set on the link task for UMD and plain modules
+- [`KT-90626`](https://youtrack.jetbrains.com/issue/KT-90626) Analysis API-based TypeScript declarations ignore the JS file name set on the link task
+- [`KT-86708`](https://youtrack.jetbrains.com/issue/KT-86708) Add FUS events for new JS test API
+- [`KT-90489`](https://youtrack.jetbrains.com/issue/KT-90489) Rich TypeScript declarations ignore Long-as-BigInt enabled by target es2020
+- [`KT-89605`](https://youtrack.jetbrains.com/issue/KT-89605) Use nodeJsToolchain in all tasks for nodeExecutable
+- [`KT-90126`](https://youtrack.jetbrains.com/issue/KT-90126) FUS: configurationTimeMetrics fails with IllegalArgumentException for an unsupported browser test runner
+- [`KT-90286`](https://youtrack.jetbrains.com/issue/KT-90286) NodeJsExec ignores a custom executable
+- [`KT-89797`](https://youtrack.jetbrains.com/issue/KT-89797) KJS/KGP: Playwright tests fail to update after kotlin code changes
+- [`KT-90366`](https://youtrack.jetbrains.com/issue/KT-90366) -Xdts-use-unknown-instead-any is ignored by the new GenerateTypeScriptDefinitions task
+- [`KT-90519`](https://youtrack.jetbrains.com/issue/KT-90519) KGP and BTA do not preserve -XXLanguage settings for Analysis API-based TypeScript declaration generation
+- [`KT-90533`](https://youtrack.jetbrains.com/issue/KT-90533) -Xes-long-as-bigint=true is ignored by Analysis API-based TypeScript declaration generation
+- [`KT-90491`](https://youtrack.jetbrains.com/issue/KT-90491) GenerateTypeScriptDefinitions task generates UMD declarations for ES module when target is es2015 or higher and module kind is not set
 - [`KT-84724`](https://youtrack.jetbrains.com/issue/KT-84724) NPM dependency versions do not invalidate KotlinWebpack task cache key in kotlin multiplatform project
-- [`KT-84790`](https://youtrack.jetbrains.com/issue/KT-84790) Use package.json as 'source of truth' for KGP npm tooling dependencies
-- [`KT-87052`](https://youtrack.jetbrains.com/issue/KT-87052) JS tests: browser downloading hangs in Windows
-- [`KT-86958`](https://youtrack.jetbrains.com/issue/KT-86958) Unclear error for js test failure on timeout
-- [`KT-87674`](https://youtrack.jetbrains.com/issue/KT-87674) JsBrowserTestsIT test fails with an error on Linux
-- [`KT-86911`](https://youtrack.jetbrains.com/issue/KT-86911) Configured post-processing for playwright reports missing an input or output annotation
+- [`KT-85440`](https://youtrack.jetbrains.com/issue/KT-85440) Remove kotlin-js plugin
+- [`KT-89214`](https://youtrack.jetbrains.com/issue/KT-89214) Share JS/WasmJS npm dependencies through Gradle Configurations
+- [`KT-89404`](https://youtrack.jetbrains.com/issue/KT-89404) wasmJs browser test returns timeout and cant load mocha.js and mocha.css because they are missing in the ems bundle
+- [`KT-89508`](https://youtrack.jetbrains.com/issue/KT-89508) JS/Wasm: Remove deprecated properties in NodeJsRootExtension
+- [`KT-86683`](https://youtrack.jetbrains.com/issue/KT-86683) Use npm-installed mocha.js instead HTTP loaded variant in  JS Browser test pipeline
+- [`KT-89734`](https://youtrack.jetbrains.com/issue/KT-89734) Update JS tooling dependencies
+- [`KT-88592`](https://youtrack.jetbrains.com/issue/KT-88592) Reporter option 'alsoWithHtml' has no effect. Because custom reporterOptions.Base was provided. In node-js tests
+- [`KT-88431`](https://youtrack.jetbrains.com/issue/KT-88431) Playwright JS tests don't run on Linux/ARM
+- [`KT-90303`](https://youtrack.jetbrains.com/issue/KT-90303) Rename nodeJs toolchain gradle properties
+- [`KT-90287`](https://youtrack.jetbrains.com/issue/KT-90287) Node.js toolchain fails without an explicit installation directory
+- [`KT-90087`](https://youtrack.jetbrains.com/issue/KT-90087) JS_TEST_BROWSER_TYPE FUS metric is not reported when using the default Chromium browser in Playwright tests
+- [`KT-88718`](https://youtrack.jetbrains.com/issue/KT-88718) [TechDebt] Add dependsOnNpmTooling to simplify task dependency on NPM tooling
+- [`KT-84740`](https://youtrack.jetbrains.com/issue/KT-84740) Promote deprecation of NpmApiExecution#resolveRootProject to ERROR
+- [`KT-88709`](https://youtrack.jetbrains.com/issue/KT-88709) Deprecate NpmDependencyExtension
+- [`KT-87502`](https://youtrack.jetbrains.com/issue/KT-87502) Validate customBrowserExecutable path in new JS test DSL
+- [`KT-87641`](https://youtrack.jetbrains.com/issue/KT-87641) Having a few same js targets with configured tests leads to Cannot add task 'kotlinInstallPlaywrightBrowsers'
+- [`KT-87643`](https://youtrack.jetbrains.com/issue/KT-87643) jsBrowserTest for project with js and wasmJs fails on /build/kotlinJsTest/dist' which doesn't exist
+- [`KT-86112`](https://youtrack.jetbrains.com/issue/KT-86112) Promote KotlinJsIrTarget constructor deprecation from WARN to ERROR
+- [`KT-85179`](https://youtrack.jetbrains.com/issue/KT-85179) Remove NodeJsExec.create
+- [`KT-88597`](https://youtrack.jetbrains.com/issue/KT-88597) Fix failing Gradle Integration Tests Gradle Kotlin JS with Browser tests Linux
+- [`KT-88504`](https://youtrack.jetbrains.com/issue/KT-88504) Gradle Integration Tests Gradle Kotlin JS with Browser tests (Windows) fails after Gradle 9.7 Bump
+- [`KT-86797`](https://youtrack.jetbrains.com/issue/KT-86797) Failed JS tests don't report errors in the output
+- [`KT-86799`](https://youtrack.jetbrains.com/issue/KT-86799) Report browser environment to IJ
 - [`KT-87501`](https://youtrack.jetbrains.com/issue/KT-87501) Throw an error if new JS test DSL is used with Wasm
 - [`KT-87600`](https://youtrack.jetbrains.com/issue/KT-87600) Playwright install on multiple subprojects cause Gradle build to fail
-- [`KT-87023`](https://youtrack.jetbrains.com/issue/KT-87023) Add ability to change / set path to custom browser executable
-- [`KT-86922`](https://youtrack.jetbrains.com/issue/KT-86922) Correct browserDefaults timeout
-- [`KT-86106`](https://youtrack.jetbrains.com/issue/KT-86106) Fix task dependency in KGP lockfile generation
-- [`KT-86271`](https://youtrack.jetbrains.com/issue/KT-86271) [WasmJs/Js] 2.4.0-Beta2 - Node version not compatible with popular JS dependencies
+- [`KT-53687`](https://youtrack.jetbrains.com/issue/KT-53687) Don't trigger npm and yarn related tasks if it not relevant for assemble
 
 ### Tools. Gradle. Multiplatform
 
-- [`KT-82398`](https://youtrack.jetbrains.com/issue/KT-82398) KMP Separate Compilation: missing fragment dependencies to commonized cinterop
-- [`KT-88154`](https://youtrack.jetbrains.com/issue/KT-88154) Swift PM lock file is ignored on switching version from `exact` to `from`
-- [`KT-88107`](https://youtrack.jetbrains.com/issue/KT-88107) clean task leave swiftpm checkout in root build directory
-- [`KT-88104`](https://youtrack.jetbrains.com/issue/KT-88104) dumpXcodebuildArgs task fails if the root build directory is removed
+#### Performance Improvements
+
 - [`KT-87790`](https://youtrack.jetbrains.com/issue/KT-87790) Kotlin 2.4.0 increases Gradle sync times
-- [`KT-83917`](https://youtrack.jetbrains.com/issue/KT-83917) compileCommonMainKotlinMetadata fails in CMP core repository with Kotlin 2.3.20-Beta1
-- [`KT-81434`](https://youtrack.jetbrains.com/issue/KT-81434) [uklib] androidCompileClasspath resolves java compatibility variant instead of android for uklib library
+
+#### Fixes
+
+- [`KT-86666`](https://youtrack.jetbrains.com/issue/KT-86666) Metadata (aka e.g. commonMain) unique_name does not include group prefix
+- [`KT-87513`](https://youtrack.jetbrains.com/issue/KT-87513) Error deprecation for watchosArm32 target
+- [`KT-88590`](https://youtrack.jetbrains.com/issue/KT-88590) NoSuchElementException thrown with new KMP compilation scheme
+- [`KT-89848`](https://youtrack.jetbrains.com/issue/KT-89848) KAR: jsNpmAggregated fails on mixed legacy and archived artifacts in the classpath
+- [`KT-90544`](https://youtrack.jetbrains.com/issue/KT-90544) Gradle, Multiplatform: Publication iteration misses JS, Wasm and Native targets since 2.5.0-Beta2 (after Kotlin Archive publishing changes)
+- [`KT-89906`](https://youtrack.jetbrains.com/issue/KT-89906) KAR: incomplete publication may fail on metadata compilation if a cinterop used
+- [`KT-60724`](https://youtrack.jetbrains.com/issue/KT-60724) Legacy dependencies are not reported if used in tests
+- [`KT-89900`](https://youtrack.jetbrains.com/issue/KT-89900) Disable partial resolution diagnostic in large projects
+- [`KT-89563`](https://youtrack.jetbrains.com/issue/KT-89563) KGP doesn't work with the new xcproj Xcode project format
+- [`KT-84736`](https://youtrack.jetbrains.com/issue/KT-84736) SPM import: the package name for the included build is just an underscore
+- [`KT-86611`](https://youtrack.jetbrains.com/issue/KT-86611) Deprecate hidden kotlin.mpp.freeCompilerArgsForSourceSet property
+- [`KT-80897`](https://youtrack.jetbrains.com/issue/KT-80897) Drop implementationMetadataConfigurationName from KGP
+- [`KT-89878`](https://youtrack.jetbrains.com/issue/KT-89878) Raise deprecation to error for 'withJava()' API
+- [`KT-89413`](https://youtrack.jetbrains.com/issue/KT-89413) Multiplatform: jvmTest reports omit JUnit TestReporter.publishEntry entries on Gradle 9.4+
+- [`KT-89863`](https://youtrack.jetbrains.com/issue/KT-89863) KAR: npm dependencies are missed in publication
+- [`KT-89777`](https://youtrack.jetbrains.com/issue/KT-89777) KAR: publication reports potential issues in pom file
+- [`KT-89871`](https://youtrack.jetbrains.com/issue/KT-89871) KAR: source.jar always includes shared source sets sources
+- [`KT-89849`](https://youtrack.jetbrains.com/issue/KT-89849) KAR: WasmJs compilation fails on mixed legacy and archived artifacts in the classpath
+- [`KT-89817`](https://youtrack.jetbrains.com/issue/KT-89817) KAR library is ignored in framework exported dependency
+- [`KT-89815`](https://youtrack.jetbrains.com/issue/KT-89815) KAR: consumer's cinterop compilation reports used unsupported archive
+- [`KT-88890`](https://youtrack.jetbrains.com/issue/KT-88890) Stabilize MppIdeDependencyResolutionIT IDE resolution strict mode
+- [`KT-88839`](https://youtrack.jetbrains.com/issue/KT-88839) IDE reports NoSuchMethodException: org.jetbrains.kotlin.gradle.plugin.sources.DefaultLanguageSettingsBuilder.getEnabledLanguageFeatures()
+- [`KT-82417`](https://youtrack.jetbrains.com/issue/KT-82417) KMP Separate Compilation: missing fragment dependencies for custom darwin source set that mirrors appleMain
+- [`KT-87946`](https://youtrack.jetbrains.com/issue/KT-87946) Flaky JSBrowserTestsIT
 
 ### Tools. Gradle. Native
 
 #### New Features
 
 - [`KT-84852`](https://youtrack.jetbrains.com/issue/KT-84852) Wire linkage package integration check with Swift Export's embedAndSign
-- [`KT-84420`](https://youtrack.jetbrains.com/issue/KT-84420) Figure out the handling of XCFramework when SwiftPM dependencies are involved
-- [`KT-85797`](https://youtrack.jetbrains.com/issue/KT-85797) Use faster findMacros in SwiftPM import cinterops
-- [`KT-86155`](https://youtrack.jetbrains.com/issue/KT-86155) Print what changed in the linkage package
-- [`KT-86667`](https://youtrack.jetbrains.com/issue/KT-86667) Switch off sandboxing in integrateEmbedAndSign
-- [`KT-86047`](https://youtrack.jetbrains.com/issue/KT-86047) Suggest CocoaPods -> SwiftPM migration skill and documentation on cocoapods plugin application
 
 #### Fixes
 
-- [`KT-86995`](https://youtrack.jetbrains.com/issue/KT-86995) Cocoapods plugin: pass all frameworks to the compiler
-- [`KT-86015`](https://youtrack.jetbrains.com/issue/KT-86015) Swift export binary doesn't see main compilation cinterop output
+- [`KT-87873`](https://youtrack.jetbrains.com/issue/KT-87873) Deprecation warning on AndroidNative gradle DSL
+- [`KT-89622`](https://youtrack.jetbrains.com/issue/KT-89622) cleanSwiftImportFingerprintArtifacts fails to parse a fingerprint left by 2.4.20 after upgrading to 2.5.0-Beta1
+- [`KT-88813`](https://youtrack.jetbrains.com/issue/KT-88813) Delete native tasks API deprecated as ERROR
+- [`KT-89480`](https://youtrack.jetbrains.com/issue/KT-89480) Changing swift export visibility doesn't affect incremental builds
+- [`KT-89265`](https://youtrack.jetbrains.com/issue/KT-89265) K/N: Gradle 9.8 reports "Using the enum type KotlinNativeBundleArtifactsTypes as an attribute value type has been deprecated"
+- [`KT-87632`](https://youtrack.jetbrains.com/issue/KT-87632) Native test: empty unnamed Output tab appears in Test Results when test process exits abnormally
+- [`KT-76147`](https://youtrack.jetbrains.com/issue/KT-76147) Gradle Configuration Cache: 'compile*KotlinMetadata' caused invocation of 'Task.project' in 'commonizeCInterop'
+- [`KT-87576`](https://youtrack.jetbrains.com/issue/KT-87576) Simplify SwiftPM lock file sync by moving logic from sync tasks into fetch task
+- [`KT-87535`](https://youtrack.jetbrains.com/issue/KT-87535) Make SwiftPM fingerprint file structured
+- [`KT-53477`](https://youtrack.jetbrains.com/issue/KT-53477) Native: Gradle plugin doesn't add compiler plugin transitive dependencies to compiler plugin classpath
 - [`KT-85468`](https://youtrack.jetbrains.com/issue/KT-85468) Don't fail IDE import if the SwiftPM import pipeline has failed somewhere
-- [`KT-86288`](https://youtrack.jetbrains.com/issue/KT-86288) Eliminate redundant SwiftPM fetch tasks using shared fingerprinting strategy
-- [`KT-87196`](https://youtrack.jetbrains.com/issue/KT-87196) Ld override falls apart in Xcode 27
-- [`KT-87667`](https://youtrack.jetbrains.com/issue/KT-87667) SwiftPM import can deadlock when joiner tasks submit blocking workers before owner starts
-- [`KT-84223`](https://youtrack.jetbrains.com/issue/KT-84223) Move local SwiftPM package IO validation and name inference from configuration time to execution time
-- [`KT-85961`](https://youtrack.jetbrains.com/issue/KT-85961) integrateLinkagePackage without parameters fails with an obscure error
-- [`KT-84238`](https://youtrack.jetbrains.com/issue/KT-84238) SPM Import: Ensure generated Package.swift preserves symlinks in local package paths
+- [`KT-87394`](https://youtrack.jetbrains.com/issue/KT-87394) Publishing fails with FileNotFoundException: iosArm64 KLIB missing when compilation skipped due to cross-compilation disabled in a project dependency
+- [`KT-88008`](https://youtrack.jetbrains.com/issue/KT-88008) SwiftPM-import Gradle IT fails after watchosArm32 removal and platform-condition change
+- [`KT-27683`](https://youtrack.jetbrains.com/issue/KT-27683) Most Kotlin compiler plugins cannot be used in Gradle MPP with Kotlin/Native
+- [`KT-87630`](https://youtrack.jetbrains.com/issue/KT-87630) Lenient import doesn't work with awaits introduced in KT-85933
+
+### Tools. Gradle. Swift Export
+
+#### New Features
+
+- [`KT-78747`](https://youtrack.jetbrains.com/issue/KT-78747) Swift export for SPM
+- [`KT-89803`](https://youtrack.jetbrains.com/issue/KT-89803) Swift package generation for Swift Export
+- [`KT-85687`](https://youtrack.jetbrains.com/issue/KT-85687) [Swift Export - Gradle] Add exposed and hidden dependency visibility overrides
+
+#### Fixes
+
+- [`KT-89720`](https://youtrack.jetbrains.com/issue/KT-89720) Add Swift Export metadata artifact to .kar archive
+- [`KT-89805`](https://youtrack.jetbrains.com/issue/KT-89805) Wire settings from the new Swift Export DSL into the Swift Export run
+- [`KT-90738`](https://youtrack.jetbrains.com/issue/KT-90738) swiftPackageIntegration: Release build fails to link exported package (undefined symbol KotlinRuntimeSupport_linkAnchor)
+- [`KT-89812`](https://youtrack.jetbrains.com/issue/KT-89812) Run Swift Export once per target and declare the outputs of its tasks
+- [`KT-90132`](https://youtrack.jetbrains.com/issue/KT-90132) Swift Export: Swift package export fails when Apple targets export different modules
+- [`KT-89680`](https://youtrack.jetbrains.com/issue/KT-89680) [Swift Export] Types from a transitive spm dependency are not exported
+- [`KT-88987`](https://youtrack.jetbrains.com/issue/KT-88987) Add an example to the documentation for the export.swift.rootPackage DSL property
+- [`KT-89289`](https://youtrack.jetbrains.com/issue/KT-89289) Move SwiftExportConfigurationCompat into the internal package
+- [`KT-89379`](https://youtrack.jetbrains.com/issue/KT-89379) Remove the ExperimentalExportDsl opt-in annotation
+- [`KT-89354`](https://youtrack.jetbrains.com/issue/KT-89354) embedSwiftExportForXcode can never be a no-op
+- [`KT-89495`](https://youtrack.jetbrains.com/issue/KT-89495) Changes in published metadata not picked up by Swift Export task
+- [`KT-89393`](https://youtrack.jetbrains.com/issue/KT-89393) Report SwiftExportUnsupportedMetadataSchemaVersion when processing metadata from KotlinProjectSharedDataProvider
+- [`KT-90020`](https://youtrack.jetbrains.com/issue/KT-90020) Swift Export: OutOfMemoryError in SwiftExportAction because of default 512 MB worker heap
+- [`KT-90365`](https://youtrack.jetbrains.com/issue/KT-90365) Swift Export: rename Gradle properties to follow the naming conventions
+- [`KT-88672`](https://youtrack.jetbrains.com/issue/KT-88672) Gracefully fail embedSwiftExport task if the minimal target version is less then iOS 18
+- [`KT-89059`](https://youtrack.jetbrains.com/issue/KT-89059) Introduce a bridging layer between the legacy SwiftExportExtension and the new ExportExtension.SwiftExportConfiguration
+- [`KT-88523`](https://youtrack.jetbrains.com/issue/KT-88523) Introduce the new export extension with a swift configuration block
 
 ### Tools. Gradle. Wasm
 
 #### New Features
 
-- [`KT-86633`](https://youtrack.jetbrains.com/issue/KT-86633) K/Wasm: Introduce wasmtime support as a runtime for wasm-wasi target in KGP
-- [`KT-87258`](https://youtrack.jetbrains.com/issue/KT-87258) K/Wasm: Introduce a way to use multimodule compilation only for development
-- [`KT-86919`](https://youtrack.jetbrains.com/issue/KT-86919) K/Wasm: Allow to configure wasm compilation mode
+- [`KT-87082`](https://youtrack.jetbrains.com/issue/KT-87082) Support new playwright-based browser test DSL in wasmjs
+- [`KT-87136`](https://youtrack.jetbrains.com/issue/KT-87136) K/Wasm: Add possibility to have a distribution without webpack
 
 #### Fixes
 
+- [`KT-89832`](https://youtrack.jetbrains.com/issue/KT-89832) K/Wasm: deprecate node for wasmWasi
+- [`KT-87562`](https://youtrack.jetbrains.com/issue/KT-87562) K/Wasm: remove `ExperimentalWasmDsl` from wasm-js target-related declarations KGP
+- [`KT-89269`](https://youtrack.jetbrains.com/issue/KT-89269) KGP/JS/Playwright: "Failed to load Kotlin WASM JS tests entry point TypeError"
+- [`KT-89510`](https://youtrack.jetbrains.com/issue/KT-89510) Wasm: Promote declarations deprecations
+- [`KT-89813`](https://youtrack.jetbrains.com/issue/KT-89813) K/Wasm: Update wasmtime to 49.0.1
+- [`KT-89856`](https://youtrack.jetbrains.com/issue/KT-89856) K/Wasm: update Binaryen to 133
+- [`KT-84258`](https://youtrack.jetbrains.com/issue/KT-84258) K/Wasm: Remove deprecated properties in BinaryenExec
+- [`KT-89521`](https://youtrack.jetbrains.com/issue/KT-89521) wasmJsTestBundleAsEsm fails instead of being skipped when there are no test sources
+- [`KT-88115`](https://youtrack.jetbrains.com/issue/KT-88115) "Your lockfile needs to be updated": Outdated bundled yarn.lock breaks kotlinWasmToolingSetup with --frozen-lockfile
 - [`KT-88566`](https://youtrack.jetbrains.com/issue/KT-88566) K/Wasm: Webpack configuration generated after user defined chunks from the webpack.config.d directory
 - [`KT-88285`](https://youtrack.jetbrains.com/issue/KT-88285) WasmJS tooling version overrides are ignored
-- [`KT-88115`](https://youtrack.jetbrains.com/issue/KT-88115) "Your lockfile needs to be updated": Outdated bundled yarn.lock breaks kotlinWasmToolingSetup with --frozen-lockfile
-- [`KT-86878`](https://youtrack.jetbrains.com/issue/KT-86878) K/Wasm: Update wasmtime to 46.0.0
-- [`KT-86673`](https://youtrack.jetbrains.com/issue/KT-86673) K/Wasm: update binaryen to 130
-- [`KT-82419`](https://youtrack.jetbrains.com/issue/KT-82419) wasm failed to compile on windows arm64
-- [`KT-85688`](https://youtrack.jetbrains.com/issue/KT-85688) K/Wasm: Remove setting of failOnNoDiscoveredTests in Wasm Gradle tests
-- [`KT-86054`](https://youtrack.jetbrains.com/issue/KT-86054) K/Wasm: Not set sourceMapBaseDir if there is no sourceMap property in JS and Wasm
-- [`KT-85861`](https://youtrack.jetbrains.com/issue/KT-85861) K/Wasm: Upgrade NPM dependencies
-- [`KT-85806`](https://youtrack.jetbrains.com/issue/KT-85806) K/Wasm: Do not rewrite native_implementations.kt file path in source map
+- [`KT-86879`](https://youtrack.jetbrains.com/issue/KT-86879) K/Wasm: Update wasmtime to 47.0.0
+- [`KT-87831`](https://youtrack.jetbrains.com/issue/KT-87831) NPM install on Windows fails if project path contains braces
+- [`KT-87565`](https://youtrack.jetbrains.com/issue/KT-87565) Add validation for  kotlin.wasm.compilationMode Gradle property values
 
 ### Tools. Gradle. Xcode
 
-- [`KT-86858`](https://youtrack.jetbrains.com/issue/KT-86858) Eager SwiftPM check in XCFramework task crashes if Kotlin extension is not yet registered
+- [`KT-90520`](https://youtrack.jetbrains.com/issue/KT-90520) integrateLinkagePackage failing for json based xcproj with an existing spm dependency
 
 ### Tools. Incremental Compile
 
-- [`KT-85074`](https://youtrack.jetbrains.com/issue/KT-85074) IC: false build success when anonymous class fails to implement new abstract member from another module's interface
-- [`KT-86781`](https://youtrack.jetbrains.com/issue/KT-86781) Deprecate FIR based incremental runner
-- [`KT-87217`](https://youtrack.jetbrains.com/issue/KT-87217) JS/Wasm IC: "Could not close incremental caches" with "Storage is already registered"
-- [`KT-85241`](https://youtrack.jetbrains.com/issue/KT-85241) IC: star-import conflicts are not re-evaluated after adding new declarations, leading to missed ambiguity errors
-- [`KT-60584`](https://youtrack.jetbrains.com/issue/KT-60584) IC does not propagate RequiresOptIn level change effect transitively
-- [`KT-84271`](https://youtrack.jetbrains.com/issue/KT-84271) Kotlin Incremental compilation failure "The following FqNames can't be derived from DirtyData.dirtyLookupSymbols"
-- [`KT-85740`](https://youtrack.jetbrains.com/issue/KT-85740) Incremental compilation misses classpath removal when removed type is used only in a dependency's method signature
-- [`KT-85642`](https://youtrack.jetbrains.com/issue/KT-85642) IC:  Classpath snapshot cache may serve stale entries when snapshot file is overwritten at the same path
-
-### Tools. Kapt
-
-- [`KT-85195`](https://youtrack.jetbrains.com/issue/KT-85195) KAPT: IntroducedAt is not supported in KAPT
-- [`KT-86550`](https://youtrack.jetbrains.com/issue/KT-86550) Kapt: properties with context parameters are translated incorrectly
-- [`KT-86003`](https://youtrack.jetbrains.com/issue/KT-86003) Remove MessageCollector usage from kapt
-- [`KT-85453`](https://youtrack.jetbrains.com/issue/KT-85453) Make :kotlin-annotation-processing-cli:test cacheable
-
-### Tools. Maven
-
-- [`KT-83374`](https://youtrack.jetbrains.com/issue/KT-83374) CRI: it is not clear that CRI generation requires IC being enabled in Maven
-- [`KT-85622`](https://youtrack.jetbrains.com/issue/KT-85622) [Maven] setting kotlin.compiler.jdkRelease without explicit jvmTarget causes compilation failure due to conflicting default
-- [`KT-61667`](https://youtrack.jetbrains.com/issue/KT-61667) Maven: -Xjdk-release=20 leads to "'-Xjdk-release=20' option conflicts with '-jvm-target 1.8'. Please remove the '-jvm-target' option"
-- [`KT-84163`](https://youtrack.jetbrains.com/issue/KT-84163) Maven smart defaults: <sourceDirectory> and <testSourceDirectory> overrides not respected
-
-### Tools. Performance benchmarks
-
-- [`KT-85233`](https://youtrack.jetbrains.com/issue/KT-85233) Refine benchmarks module and add new custom long-running tests to it
-
-### Tools. REPL
-
-- [`KT-86290`](https://youtrack.jetbrains.com/issue/KT-86290) Drop GenericReplTest & LegacyReplTest
-
-### Tools. Scripts
-
-- [`KT-87958`](https://youtrack.jetbrains.com/issue/KT-87958) K2 scripting: FirPropertyImpl transformation crash when using class from `@file`:Import-ed script in 2.4.0+
-- [`KT-87041`](https://youtrack.jetbrains.com/issue/KT-87041) Scripting: classpath extraction fails to extract stdlib from kotlinc
-- [`KT-87331`](https://youtrack.jetbrains.com/issue/KT-87331) Scripting: compiling scripts with kotlinc doesn't update the compilation config after refinement
-- [`KT-87042`](https://youtrack.jetbrains.com/issue/KT-87042) Scripting cache test fails on the `kotlin` runner
-- [`KT-86391`](https://youtrack.jetbrains.com/issue/KT-86391) Drop SkipStandaloneScriptsInSourceRoots
-- [`KT-85105`](https://youtrack.jetbrains.com/issue/KT-85105) Scripts: JVM backend internal error (IR lowering) when scratch file contains anonymous object
-- [`KT-85103`](https://youtrack.jetbrains.com/issue/KT-85103) Exception while generating code when explain destructuring decls
-
-### Tools. Wasm
-
-- [`KT-86407`](https://youtrack.jetbrains.com/issue/KT-86407) Get rid of '-Xwasm' usages in Kotlin project
-- [`KT-83434`](https://youtrack.jetbrains.com/issue/KT-83434) K/Wasm: add wasm-wasi stdlib into compiler distribution (dist/)
-
-
-## 2.4.10
-
-### Backend. Wasm
-
-- [`KT-87066`](https://youtrack.jetbrains.com/issue/KT-87066) K/Wasm: Not all files are presented in compiler output directory with multimodule-closed-world and incremental compilation
-
-### Compiler
-
-- [`KT-86939`](https://youtrack.jetbrains.com/issue/KT-86939) JVM: IllegalStateException "No value for annotation parameter" when using const val in nested Java annotation array argument
-- [`KT-83766`](https://youtrack.jetbrains.com/issue/KT-83766) K2: Wrong sourcePsi is set for `SymbolPsiLiteral` in SLC for annotation arguments referencing a const val
-- [`KT-86728`](https://youtrack.jetbrains.com/issue/KT-86728) Reified type inference: expected type not propagated into inline call inside lambda with elvis operator
-
-### Compose Compiler
-
-- [`b/522127447`](https://issuetracker.google.com/issues/522127447) Compose Compiler 2.4: classes previously inferred `stable` now reported `runtime`/`Uncertain`
-
-### Klibs
-
-- [`KT-86501`](https://youtrack.jetbrains.com/issue/KT-86501) Native: IrTypeAliasSymbolImpl is already bound. Signature: kotlinx.datetime/Instant|null[0] on iosSimulatorArm64
-
-### Tools. CLI
-
-- [`KT-86930`](https://youtrack.jetbrains.com/issue/KT-86930) Introduce `kotlinr` in the Kotlin distribution
-
-### Tools. Gradle. BCV
-
-- [`KT-87223`](https://youtrack.jetbrains.com/issue/KT-87223) Gradle, BCV: open version range in kotlinAbiValidationCompatClasspath causes kotlin-build-tools-impl to resolve to 2.4.20-Beta1 instead of 2.4.0
-
-### Tools. Gradle. JS
-
-- [`KT-87304`](https://youtrack.jetbrains.com/issue/KT-87304) jsBrowserTest fails with "exited with errors (exit code: 1)"
-- [`KT-86057`](https://youtrack.jetbrains.com/issue/KT-86057) kotlinUpgradeYarnLock skips lock file regeneration when kotlinNpmInstall is up-to-date, causing kotlinStoreYarnLock to fail
-
-### Tools. Gradle. Multiplatform
-
-- [`KT-87084`](https://youtrack.jetbrains.com/issue/KT-87084) False positive warning for JS and Wasm compilations when CRI is enabled
-
-### Tools. Scripts
-
-- [`KT-87076`](https://youtrack.jetbrains.com/issue/KT-87076) `@file`:CompilerOptions("-jvm-target", ...) ignored in .main.kts scripts in Kotlin 2.4.0, falling back to JVM target 1.8
-- [`KT-86352`](https://youtrack.jetbrains.com/issue/KT-86352) K2 scripting: FirResolvedTypeRef exception when resolving extension functions from imported scripts
-
-
-## 2.4.0
-
-### Analysis API
-
-- [`KT-83867`](https://youtrack.jetbrains.com/issue/KT-83867) OVERLOAD_RESOLUTION_AMBIGUITY false positive with assertEquals in IJ repo 
-- [`KT-83723`](https://youtrack.jetbrains.com/issue/KT-83723) [Analysis API] Enable experimental KDoc resolver by default
-- [`KT-83388`](https://youtrack.jetbrains.com/issue/KT-83388) Analysis API: properly support KMP in KotlinPackageProvider
-- [`KT-65683`](https://youtrack.jetbrains.com/issue/KT-65683) Analysis API: Dangling file session creation causes a `computeIfAbsent` contract violation
-
-### Analysis API. Code Compilation
-
-- [`KT-78946`](https://youtrack.jetbrains.com/issue/KT-78946) Evaluation of variable with local class in type parameter leads to InventNamesForLocalClasses exception
-
-### Analysis API. FIR
-
-- [`KT-68260`](https://youtrack.jetbrains.com/issue/KT-68260) K2 AA: InvalidFirElementTypeException “For CALLABLE_REFERENCE_EXPRESSION with text `::lam1`, unexpected element of type: no element found” with illegal callable reference call
-- [`KT-70896`](https://youtrack.jetbrains.com/issue/KT-70896) AA: False positive deprecation warning with override of built-in method in JDK mapped class
-- [`KT-84711`](https://youtrack.jetbrains.com/issue/KT-84711) K2 IDE sometimes loses FIR plugin-generated declarations after file changes
-- [`KT-84625`](https://youtrack.jetbrains.com/issue/KT-84625) Analysis API: collectDesignationPath fails for nested classes inside plugin-generated top-level classes
-- [`KT-84596`](https://youtrack.jetbrains.com/issue/KT-84596) Improve K2 Jooq completion performance
-- [`KT-84525`](https://youtrack.jetbrains.com/issue/KT-84525) KaValueParameterSymbol#getHasSynthesizedName returns false for FirDeclarationOrigin.SubstitutionOverride.DeclarationSite
-- [`KT-83546`](https://youtrack.jetbrains.com/issue/KT-83546) Kotlin analysis reach ClsCustomNavigationPolicy
-- [`KT-84259`](https://youtrack.jetbrains.com/issue/KT-84259) Move CommonDefaultImportsProvider to the frontend independent module
-- [`KT-82945`](https://youtrack.jetbrains.com/issue/KT-82945) Analysis API: KotlinIllegalArgumentExceptionWithAttachments: Expected FirResolvedTypeRef with ConeKotlinType but was FirUserTypeRefImpl
-- [`KT-71135`](https://youtrack.jetbrains.com/issue/KT-71135) AA: exception from sealed inheritors checker when `analyzeCopy`
-
-### Analysis API. Infrastructure
-
-#### Fixes
-
-- [`KT-83905`](https://youtrack.jetbrains.com/issue/KT-83905) Analysis API: Improve UX with test data
-- [`KT-84913`](https://youtrack.jetbrains.com/issue/KT-84913) Extract compiler classes used by the PSI & Analysis API to a separate module
-- [`KT-64986`](https://youtrack.jetbrains.com/issue/KT-64986) Analysis API: Implement Analysis API tests for different KMP Platforms
-- [`KT-84776`](https://youtrack.jetbrains.com/issue/KT-84776) The test data manager misses the redundancy check in the update mode
-- [`KT-84962`](https://youtrack.jetbrains.com/issue/KT-84962) The test data manager misses -ea flag
-- [`KT-84388`](https://youtrack.jetbrains.com/issue/KT-84388) Preserve the EOF status in the test data manager to avoid extra changes
-- [`KT-84362`](https://youtrack.jetbrains.com/issue/KT-84362) Analysis API tests produce many warnings due to "not yet loaded registry"
-- [`KT-84279`](https://youtrack.jetbrains.com/issue/KT-84279) Test Data Manager fails on a clean build
-- [`KT-83913`](https://youtrack.jetbrains.com/issue/KT-83913) Exclude compiler-based Analysis API tests from Git tracking
-- [`KT-80379`](https://youtrack.jetbrains.com/issue/KT-80379) Extract per-module test generators for AA tests
-- [`KT-84120`](https://youtrack.jetbrains.com/issue/KT-84120) Move CLI modules out of kotlin-compiler-fe10-for-ide
-- [`KT-83200`](https://youtrack.jetbrains.com/issue/KT-83200) Track external dependencies of the Analysis API modules
-
-### Analysis API. Light Classes
-
-- [`KT-82434`](https://youtrack.jetbrains.com/issue/KT-82434) Light classes should prefer enum entries to properties
-- [`KT-84200`](https://youtrack.jetbrains.com/issue/KT-84200) SLC: return type is not boxed for delegated methods with generic original method
-- [`KT-72451`](https://youtrack.jetbrains.com/issue/KT-72451) "CCE: class PsiPrimitiveType cannot be cast to class PsiClassType" with same-named enum class and typealias
-
-### Analysis API. PSI
-
-- [`KT-84715`](https://youtrack.jetbrains.com/issue/KT-84715) removeModifier doesn't delete whitespaces around the removed modifier
-- [`KT-84564`](https://youtrack.jetbrains.com/issue/KT-84564) KtEnumEntry.delete deletes semicolon
-- [`KT-84781`](https://youtrack.jetbrains.com/issue/KT-84781) Use computed properties in KotlinElementTypeProviderImpl
-- [`KT-83846`](https://youtrack.jetbrains.com/issue/KT-83846) Set up guidelines for PSI
-- [`KT-84135`](https://youtrack.jetbrains.com/issue/KT-84135) Deprecate KtSelfType
-
-### Analysis API. Providers and Caches
-
-- [`KT-82731`](https://youtrack.jetbrains.com/issue/KT-82731) Analysis API: Limit granular tree change processing to a few files
-- [`KT-79234`](https://youtrack.jetbrains.com/issue/KT-79234) Analysis API: Usage of `asMap()` on Caffeine caches bypasses stats counters
-- [`KT-74090`](https://youtrack.jetbrains.com/issue/KT-74090) Analysis API: Support dumb mode (restricted analysis)
-
-### Analysis API. Standalone
-
-- [`KT-83801`](https://youtrack.jetbrains.com/issue/KT-83801) Nested typealiases are not correctly indexed in standalone mode
-
-### Analysis API. Stubs and Decompilation
-
-- [`KT-85371`](https://youtrack.jetbrains.com/issue/KT-85371) StackOverflowError from LLKotlinStubBasedLibrarySymbolProvider and StubBasedClassDeserialization
-- [`KT-83935`](https://youtrack.jetbrains.com/issue/KT-83935) Support KDoc loading in decompiled stubs
-
-### Analysis API. Surface
-
-#### New Features
-
-- [`KT-85239`](https://youtrack.jetbrains.com/issue/KT-85239) Streaming version of collectDiagnostics()
-- [`KT-82519`](https://youtrack.jetbrains.com/issue/KT-82519) Automatically recognize the appropriate analysis mode for in-memory file copies based on their content
-- [`KT-73534`](https://youtrack.jetbrains.com/issue/KT-73534) SAM method API
-- [`KT-82993`](https://youtrack.jetbrains.com/issue/KT-82993) Support explicit backing fields in the Analysis API
-
-#### Fixes
-
-- [`KT-79186`](https://youtrack.jetbrains.com/issue/KT-79186) KtCompletionExtensionCandidateChecker does not work for extensions when using callable references of a type
-- [`KT-83759`](https://youtrack.jetbrains.com/issue/KT-83759) Analysis API: Mark platform interface APIs with `@KaPlatformInterface`
-- [`KT-83921`](https://youtrack.jetbrains.com/issue/KT-83921) Extend KaKDocProvider to read Kdoc from KLIB metadata
-- [`KT-77426`](https://youtrack.jetbrains.com/issue/KT-77426) KaFirCompilerFacility uses an arbitrary JVM counterpart for common sources
-- [`KT-84737`](https://youtrack.jetbrains.com/issue/KT-84737) KaCallableSymbol#directlyOverriddenSymbols doesn't work for java overrides of kotlin properties
-- [`KT-84621`](https://youtrack.jetbrains.com/issue/KT-84621) Migrate symbol tests to ManagedTest properly
-- [`KT-80575`](https://youtrack.jetbrains.com/issue/KT-80575) KaFirJavaInteroperabilityComponent#getJavaGetterName should not throw exception on incomplete code
-- [`KT-84397`](https://youtrack.jetbrains.com/issue/KT-84397) KtDefaultAnnotationArgumentReference should return only results with value name
-- [`KT-84804`](https://youtrack.jetbrains.com/issue/KT-84804) buildSubstitutor does not work correctly with Java type parameters
-- [`KT-84389`](https://youtrack.jetbrains.com/issue/KT-84389) Cover references with ABI and documentation checks
-- [`KT-57042`](https://youtrack.jetbrains.com/issue/KT-57042) K2, Analysis API: KaJavaInteroperabilityComponent#callableSymbol returns null for a Java getter implementing Kotlin property
-- [`KT-80856`](https://youtrack.jetbrains.com/issue/KT-80856) Analysis API: `analysisContextModule` incorrectly determines the module of an original file when used for dangling file context assignment
-- [`KT-84363`](https://youtrack.jetbrains.com/issue/KT-84363) AA, isUsedAsExpression: Unhandled Non-KtExpression parent of KtExpression: class org.jetbrains.kotlin.psi.KtContractEffect
-- [`KT-70476`](https://youtrack.jetbrains.com/issue/KT-70476) Analysis API: "KtDefaultAnnotationArgumentReference.resolveToSymbols" does not work in FIR implementation
-- [`KT-68499`](https://youtrack.jetbrains.com/issue/KT-68499) Split KtDefaultAnnotationArgumentReference on K1 and K2 implementation
-- [`KT-70521`](https://youtrack.jetbrains.com/issue/KT-70521) Analysis API: Impossible to distinguish between 'iterator' operator calls dispatched with imports from objects
-- [`KT-77669`](https://youtrack.jetbrains.com/issue/KT-77669) Context arguments are missed on implicit invoke calls
-- [`KT-77670`](https://youtrack.jetbrains.com/issue/KT-77670) resolveToCall: extensionReceiver is incorrectly chosed due to a conflict with context parameters for an implicit `invoke` call
-- [`KT-68633`](https://youtrack.jetbrains.com/issue/KT-68633) K2 AA: IAE "Expected class KaClassSymbol instead of class KaFirEnumEntrySymbol" with enum entry initializer
-- [`KT-83777`](https://youtrack.jetbrains.com/issue/KT-83777) Analysis API: The resolution scope of a context module accepts elements from associated dangling files
-- [`KT-82571`](https://youtrack.jetbrains.com/issue/KT-82571) No expected type for overridden property without explicit type
-- [`KT-83223`](https://youtrack.jetbrains.com/issue/KT-83223) Support "Explicit context arguments" in the Analysis API
-- [`KT-65186`](https://youtrack.jetbrains.com/issue/KT-65186) K2: Analysis API: KtExpressionTypeProvider.getExpectedType works incorrectly for the right hand side of assignment expressions
-- [`KT-76011`](https://youtrack.jetbrains.com/issue/KT-76011) `KaFirNamedClassSymbol#companionObject` doesn't provide generated objects generated by compiled plugins
-- [`KT-73290`](https://youtrack.jetbrains.com/issue/KT-73290) Analysis API: Improve the architecture of content scopes and resolution scopes
-
-### Backend. J2KLIB
-
-- [`KT-86368`](https://youtrack.jetbrains.com/issue/KT-86368) [JKLIB] MetadataJVMModuleDeserializer tries to deserialize all symbols
-- [`KT-86367`](https://youtrack.jetbrains.com/issue/KT-86367) [JKLIB] kotlin.Cloneable built-in class not found
-- [`KT-84877`](https://youtrack.jetbrains.com/issue/KT-84877) [J2KLIB] Remove withKotlinBuiltinsHack present in JKlibIrLinker.kt
-- [`KT-85846`](https://youtrack.jetbrains.com/issue/KT-85846) Tests failing with fake override property missing accessors or backing field
-- [`KT-85717`](https://youtrack.jetbrains.com/issue/KT-85717)  IllegalStateException due to already bound symbol 
-- [`KT-86204`](https://youtrack.jetbrains.com/issue/KT-86204) [JKlib] Propagate private members from dependecies in the IR tree
-
-### Backend. Native. Debug
-
-- [`KT-83804`](https://youtrack.jetbrains.com/issue/KT-83804) Native: debug information generator converts relative paths to absolute ones
-
-### Backend. Wasm
-
-- [`KT-83162`](https://youtrack.jetbrains.com/issue/KT-83162) K/Wasm: renaming temporary and synthetic variables in the Chrome debugger
-- [`KT-85008`](https://youtrack.jetbrains.com/issue/KT-85008) Develop and publish a demo app using an early version of the component model support
-- [`KT-76205`](https://youtrack.jetbrains.com/issue/KT-76205) K/Wasm: stabilize and turn on incremental compilation by default
-- [`KT-83728`](https://youtrack.jetbrains.com/issue/KT-83728) [Wasm] Invalid Ir type while suspend call with blocked if null comprehansion
-- [`KT-81637`](https://youtrack.jetbrains.com/issue/KT-81637) K/JS/Wasm interop: Inconsistent behavior of `is`/`as` operations for `JsReference<C>` and `C`
-- [`KT-65030`](https://youtrack.jetbrains.com/issue/KT-65030) K/Wasm: memory allocator for Component Model ABI
-- [`KT-83607`](https://youtrack.jetbrains.com/issue/KT-83607) WasmJS: Production build eliminates 'else if' branch when 'else' is not wrapped with curly braces 
-- [`KT-82803`](https://youtrack.jetbrains.com/issue/KT-82803) Kotlin/WASM: Failed to compile the doResume function with if inside catch block
-- [`KT-83800`](https://youtrack.jetbrains.com/issue/KT-83800) [Wasm] Closed world per-module compilation
-
-### Compiler
-
-#### New Features
-
-- [`KT-84487`](https://youtrack.jetbrains.com/issue/KT-84487) "-Xcollection-literals" compiler flag
-- [`KT-84072`](https://youtrack.jetbrains.com/issue/KT-84072) Collection literals: treat visibility of `of` during resolve correctly
-- [`KT-83165`](https://youtrack.jetbrains.com/issue/KT-83165) Collection literals: treat Deprecated(HIDDEN) operators `of` reasonably
-- [`KT-80500`](https://youtrack.jetbrains.com/issue/KT-80500) Collection literals: Analyze `ConeCollectionLiteralAtom` in cases their expected type is not fully known
-- [`KT-80491`](https://youtrack.jetbrains.com/issue/KT-80491) Implement fallback mechanism for collection literals
-- [`KT-80490`](https://youtrack.jetbrains.com/issue/KT-80490) Implement overload resolution mechanism for collection literals
-- [`KT-84298`](https://youtrack.jetbrains.com/issue/KT-84298) K2: Generate IR for Companion Blocks & Extensions
-- [`KT-83765`](https://youtrack.jetbrains.com/issue/KT-83765) Make -Xsuppress-version-warnings have a diagnostic ID
-- [`KT-84484`](https://youtrack.jetbrains.com/issue/KT-84484) Companion Extensions Analysis & Resolution 
-- [`KT-84199`](https://youtrack.jetbrains.com/issue/KT-84199) Implement DontMakeExplicitNullableJavaTypeArgumentsFlexible feature
-- [`KT-84319`](https://youtrack.jetbrains.com/issue/KT-84319) Add JVM target bytecode version 26
-- [`KT-84297`](https://youtrack.jetbrains.com/issue/KT-84297) Serialize & Deserialize Companion Block Declarations & Extensions to/from Metadata
-- [`KT-84288`](https://youtrack.jetbrains.com/issue/KT-84288) Companion Blocks Analysis & Resolution 
-- [`KT-84286`](https://youtrack.jetbrains.com/issue/KT-84286) Parse Companion Blocks & Extensions
-- [`KT-84292`](https://youtrack.jetbrains.com/issue/KT-84292) Enforce Companion Blocks & Extensions Language Feature during Resolution
-- [`KT-84291`](https://youtrack.jetbrains.com/issue/KT-84291) Companion Blocks & Extensions Checkers
-- [`KT-84290`](https://youtrack.jetbrains.com/issue/KT-84290) Callable References to Companion Block Declarations & Extensions
-- [`KT-84287`](https://youtrack.jetbrains.com/issue/KT-84287) Build Raw FIR for Companion Blocks & Extensions
-- [`KT-73256`](https://youtrack.jetbrains.com/issue/KT-73256) Implement `all` meta-target for annotations
-- [`KT-66344`](https://youtrack.jetbrains.com/issue/KT-66344) K1 & K2: False positive WRONG_NUMBER_OF_TYPE_ARGUMENTS in callable reference to inner class member
-- [`KT-76766`](https://youtrack.jetbrains.com/issue/KT-76766) Warning is missing for wrong subclass checking 
-- [`KT-74049`](https://youtrack.jetbrains.com/issue/KT-74049) Introduce special override rule to allow overriding T! with T & Any
-
 #### Performance Improvements
 
-- [`KT-84941`](https://youtrack.jetbrains.com/issue/KT-84941) Skip linking klibs for generating ObjC headers
-- [`KT-80367`](https://youtrack.jetbrains.com/issue/KT-80367) Reduce memory consumption of DevirtualizationAnalysis 
-- [`KT-84412`](https://youtrack.jetbrains.com/issue/KT-84412) iOS release build time dramatically increases with 2.3.20-Beta2 compared to 2.3.10
-- [`KT-82559`](https://youtrack.jetbrains.com/issue/KT-82559) linkDebugTest*X64 tasks are slower for Kotlin 2.3 than for 2.2
-- [`KT-84095`](https://youtrack.jetbrains.com/issue/KT-84095) Improve Unit tail-call optimization to support inline generic functions similar to `suspendCoroutine`
+- [`KT-90019`](https://youtrack.jetbrains.com/issue/KT-90019) IC: Classpath snapshot shrinking builds the reverse-impact resolver even when no classpath classes are referenced
+- [`KT-89471`](https://youtrack.jetbrains.com/issue/KT-89471) Optimize allocations in ClasspathEntrySnapshotter.snapshot
 
 #### Fixes
 
-- [`KT-77726`](https://youtrack.jetbrains.com/issue/KT-77726) Move FirUnusedExpressionChecker to the default checkers list
-- [`KT-84841`](https://youtrack.jetbrains.com/issue/KT-84841) Collection literals: Drop special treatment of `when` with expected type
-- [`KT-84732`](https://youtrack.jetbrains.com/issue/KT-84732) Collection literals: "Expected `FirCollectionLiteralImpl` to be resolved" in RHS of equality operator
-- [`KT-84675`](https://youtrack.jetbrains.com/issue/KT-84675) Collection literals: 'Not singleClassifierType superType: TypeVariable(S)' in PCLA
-- [`KT-84559`](https://youtrack.jetbrains.com/issue/KT-84559) `@OptIn` on collection literal and context-sensitive does not work
-- [`KT-84547`](https://youtrack.jetbrains.com/issue/KT-84547) Collection literals: "Expected expression 'FirCollectionLiteralImpl' to be resolved" in elvis expression
-- [`KT-80489`](https://youtrack.jetbrains.com/issue/KT-80489) Collection literals: experimental version (Frontend)
-- [`KT-84768`](https://youtrack.jetbrains.com/issue/KT-84768) [K/N] switch thread state in `org_jetbrains_skia_Canvas__1nDrawPicture` to workaround the deadlock
-- [`KT-52673`](https://youtrack.jetbrains.com/issue/KT-52673) Don't report deprecation warning/error on last segments of imports
-- [`KT-83988`](https://youtrack.jetbrains.com/issue/KT-83988) Remove extraneous POP+GETSTATIC Unit for calls of Unit-returning suspend functions
-- [`KT-77584`](https://youtrack.jetbrains.com/issue/KT-77584) Support scripts built from LT in scripting API
-- [`KT-80113`](https://youtrack.jetbrains.com/issue/KT-80113) Consider improving diagnostic messages related to `==`/`===`/`is`/`as`
-- [`KT-85392`](https://youtrack.jetbrains.com/issue/KT-85392) Native: concurrency issues in per-file caches
-- [`KT-83938`](https://youtrack.jetbrains.com/issue/KT-83938) Missing Tail call optimization in reference classes returning Unit
-- [`KT-78432`](https://youtrack.jetbrains.com/issue/KT-78432) No-arg constructor should be generated for regular classes with a value class parameter in case of JvmExposeBoxed
-- [`KT-86130`](https://youtrack.jetbrains.com/issue/KT-86130) False positive UNINITIALIZED_ENUM_COMPANION on LV 2.3 and lower
-- [`KT-84860`](https://youtrack.jetbrains.com/issue/KT-84860) False positive UNINITIALIZED_ENUM_COMPANION in enum access with explicit receiver in enum initializer when enum class has a companion
-- [`KT-86210`](https://youtrack.jetbrains.com/issue/KT-86210) Update -Xannotation-default-target CLI parameter doc
-- [`KT-80590`](https://youtrack.jetbrains.com/issue/KT-80590) Drop language version 1.9 for JVM
-- [`KT-85948`](https://youtrack.jetbrains.com/issue/KT-85948) Contracts in 2.4 stdlib is not compatible with 2.3 compiler
-- [`KT-82123`](https://youtrack.jetbrains.com/issue/KT-82123) KDoc: references that goes after markdown blocks don't have links
-- [`KT-85957`](https://youtrack.jetbrains.com/issue/KT-85957) Contract on function is getting discarded if any of effect declarations is unknown
-- [`KT-84931`](https://youtrack.jetbrains.com/issue/KT-84931) Incorrect type nullability in SAM super type in anonymous class-based SAM conversion
-- [`KT-83766`](https://youtrack.jetbrains.com/issue/KT-83766) K2: Wrong sourcePsi is set for `SymbolPsiLiteral` in SLC for annotation arguments referencing a const val
-- [`KT-85062`](https://youtrack.jetbrains.com/issue/KT-85062) Deprecate language version 2.1
-- [`KT-79729`](https://youtrack.jetbrains.com/issue/KT-79729) Kotlin should warn about orphaned block expressions, e.g. // if () \n { .... }
-- [`KT-83884`](https://youtrack.jetbrains.com/issue/KT-83884) The unused return value checker doesn't report a coercion from reference to Unit
-- [`KT-85825`](https://youtrack.jetbrains.com/issue/KT-85825) Context parameter lambda loses context type when wrapped in nested `run` blocks
-- [`KT-37179`](https://youtrack.jetbrains.com/issue/KT-37179) false-positive shadowing warning on local and member extension functions in presence of member extension property with invoke operator
-- [`KT-84366`](https://youtrack.jetbrains.com/issue/KT-84366) Invalid name for captured `this` in bytecode
-- [`KT-84960`](https://youtrack.jetbrains.com/issue/KT-84960) Property contract leaks unsubstituted type parameter in smart cast 
-- [`KT-84281`](https://youtrack.jetbrains.com/issue/KT-84281) Standalone typealias-to-object qualifier allows type arguments and has type `Unit` in this case
-- [`KT-84280`](https://youtrack.jetbrains.com/issue/KT-84280) Standalone `Unit` qualifier allows type arguments: `Unit<Any>`
-- [`KT-84380`](https://youtrack.jetbrains.com/issue/KT-84380) Type alias to non-generic class can have (arbitrary number of) type arguments in LHS of `::class`
-- [`KT-84190`](https://youtrack.jetbrains.com/issue/KT-84190) Implement basic functionality for returnsResultOf contract
-- [`KT-83920`](https://youtrack.jetbrains.com/issue/KT-83920) False positive "modifier 'value' is not applicable to 'local variable'" with soft keyword in positional destructuring (square bracket) declaration
-- [`KT-84991`](https://youtrack.jetbrains.com/issue/KT-84991) Improve `Argument type mismatch` diagnostics
-- [`KT-82216`](https://youtrack.jetbrains.com/issue/KT-82216) Sanitize '.kotlin_module' filename
-- [`KT-85354`](https://youtrack.jetbrains.com/issue/KT-85354) checkPsiTypeConsistency: add psi text attachments
-- [`KT-85479`](https://youtrack.jetbrains.com/issue/KT-85479) Improve diagnostic messages for upper bound violations
-- [`KT-84585`](https://youtrack.jetbrains.com/issue/KT-84585) Upper bound violated warning for expansion of type alias in LHS
-- [`KT-84924`](https://youtrack.jetbrains.com/issue/KT-84924) Native: stdlib-cache.lock used by mulitple processes
-- [`KT-85244`](https://youtrack.jetbrains.com/issue/KT-85244) False positive DUPLICATE_BRANCH_CONDITION_IN_WHEN with guard condition
-- [`KT-85487`](https://youtrack.jetbrains.com/issue/KT-85487) Investigate why WrapContinuationForTailCallFunctions does not work in Android Test
-- [`KT-59633`](https://youtrack.jetbrains.com/issue/KT-59633) K2: Implement running AndroidRunner tests with FIR
-- [`KT-76237`](https://youtrack.jetbrains.com/issue/KT-76237) Store File-level annotations in KLIB metadata separately
-- [`KT-84198`](https://youtrack.jetbrains.com/issue/KT-84198) Support multiple embedded .let-like calls with returnsResultOf contract
-- [`KT-84196`](https://youtrack.jetbrains.com/issue/KT-84196) Handle multiple entry/exit points for returnsResultOf functions
-- [`KT-84195`](https://youtrack.jetbrains.com/issue/KT-84195) Handle function references in returnsResultOf
-- [`KT-85162`](https://youtrack.jetbrains.com/issue/KT-85162) Introduce diagnostics to refine numeric types casting
-- [`KT-80060`](https://youtrack.jetbrains.com/issue/KT-80060) False positive REDUNDANT_CALL_OF_CONVERSION_METHOD in case of overloads
-- [`KT-85289`](https://youtrack.jetbrains.com/issue/KT-85289) False-positive smartcast from == with type parameter based variable
-- [`KT-83890`](https://youtrack.jetbrains.com/issue/KT-83890) return-value-checker: false positive "Unused return value of 'context'" on kotlin.context() functions
-- [`KT-84106`](https://youtrack.jetbrains.com/issue/KT-84106) False negative "NON_EXHAUSTIVE_WHEN": "NoWhenBranchMatchedException" at runtime with sealed and platform type
-- [`KT-84717`](https://youtrack.jetbrains.com/issue/KT-84717) Provide information for qualified expressions that might be replaced with context-sensitive simple names in IDE mode
-- [`KT-38983`](https://youtrack.jetbrains.com/issue/KT-38983) Bridges are not generated in interfaces, which leads to counterintuitive behavior of java.lang.reflect.Proxy
-- [`KT-85005`](https://youtrack.jetbrains.com/issue/KT-85005) Consider `all:` target in the checker of repeatable annotations
-- [`KT-85210`](https://youtrack.jetbrains.com/issue/KT-85210) Enabling -XXLanguage:+IntrinsicConstEvaluation breaks highlighting on some broken code
-- [`KT-85217`](https://youtrack.jetbrains.com/issue/KT-85217) Rework implementation supporting simple-to-suspend function conversion
-- [`KT-85036`](https://youtrack.jetbrains.com/issue/KT-85036) Introduce a proper handling of optional expectation annotations in platform checkers during metadata compilation
-- [`KT-85086`](https://youtrack.jetbrains.com/issue/KT-85086) False-negative JVM_EXPOSE_BOXED_CANNOT_BE_THE_SAME
-- [`KT-84082`](https://youtrack.jetbrains.com/issue/KT-84082) [OPT_IN_USAGE_ERROR] duplicates for destructuring declaration 
-- [`KT-85007`](https://youtrack.jetbrains.com/issue/KT-85007) Properly implement special rules for `kotlin.Result` in `@JvmExposeBoxed` support
-- [`KT-74383`](https://youtrack.jetbrains.com/issue/KT-74383) Support new callable reference nodes in JVM backend
-- [`KT-84828`](https://youtrack.jetbrains.com/issue/KT-84828) Cleanup JVM backend from the old callable references-related code
-- [`KT-85006`](https://youtrack.jetbrains.com/issue/KT-85006) Refine error messages for `INAPPLICABLE_ALL_TARGET` diagnostic
-- [`KT-84296`](https://youtrack.jetbrains.com/issue/KT-84296) Support Companion Blocks in CFG
-- [`KT-85058`](https://youtrack.jetbrains.com/issue/KT-85058) Remove final field modification in DescriptorRendererOptionsImpl to prevent warnings on JDK 26+
-- [`KT-72710`](https://youtrack.jetbrains.com/issue/KT-72710) Incorrect behaviour of tail call suspend functions optimization
-- [`KT-84727`](https://youtrack.jetbrains.com/issue/KT-84727) [K/N] Segfault when returning null as generic Int type from dynamic framework
-- [`KT-83460`](https://youtrack.jetbrains.com/issue/KT-83460) Deprecation from `@all`:Deprecated is not propagated to property accessors/backing fields
-- [`KT-84859`](https://youtrack.jetbrains.com/issue/KT-84859) Skip deprecation phase for generic arguments in qualifier receiver of static call for companion block members and extensions
-- [`KT-85050`](https://youtrack.jetbrains.com/issue/KT-85050) [Swift Export] usage of inline classes with ref types crashes at runtime
-- [`KT-84983`](https://youtrack.jetbrains.com/issue/KT-84983) Type parameter annotations are lost for local functions
-- [`KT-78800`](https://youtrack.jetbrains.com/issue/KT-78800) Investigate FirMissingDependencySupertypeInQualifiedAccessExpressionsChecker
-- [`KT-73945`](https://youtrack.jetbrains.com/issue/KT-73945) K2 IDE: Duplicated inspections for redundant 'open' in interface member
-- [`KT-84294`](https://youtrack.jetbrains.com/issue/KT-84294) Ensure Context Sensitive Resolution works with Companion Blocks & Extensions
-- [`KT-83904`](https://youtrack.jetbrains.com/issue/KT-83904) [Inliner] Inline function overrides an abstract method with a default value in an inheritance chain
-- [`KT-81675`](https://youtrack.jetbrains.com/issue/KT-81675) Improve message for CONTEXTUAL_OVERLOAD_SHADOWED
-- [`KT-84994`](https://youtrack.jetbrains.com/issue/KT-84994) Rework optimization for companion extension resolution
-- [`KT-81598`](https://youtrack.jetbrains.com/issue/KT-81598) incorrect type mismatch error messages for generic calls with explicit type arguments
-- [`KT-84185`](https://youtrack.jetbrains.com/issue/KT-84185) Type arguments are wrongly allowed in receivers of static calls
-- [`KT-83441`](https://youtrack.jetbrains.com/issue/KT-83441) False positive: REDUNDANT_CALL_OF_CONVERSION_METHOD
-- [`KT-83587`](https://youtrack.jetbrains.com/issue/KT-83587) K2: Missing null-check when using == on Short! and Byte! platform types
-- [`KT-84405`](https://youtrack.jetbrains.com/issue/KT-84405) ClassCastException with conflicting projection on the LHS of a callable reference
-- [`KT-84866`](https://youtrack.jetbrains.com/issue/KT-84866) Reserve CoroutineContext as context parameter for future use
-- [`KT-65239`](https://youtrack.jetbrains.com/issue/KT-65239) K2: Render FIR declaration instead of IR-based descriptors in IR signature clash diagnostics
-- [`KT-84743`](https://youtrack.jetbrains.com/issue/KT-84743) Type parameter declared as 'in' can be used in 'out' position in DNN & flexible types
-- [`KT-84720`](https://youtrack.jetbrains.com/issue/KT-84720) "Unused return value" is not reported inside used if/when multi-statement blocks
-- [`KT-84310`](https://youtrack.jetbrains.com/issue/KT-84310) No Warning Emitted For Deprecated Java Enum Value Usage
-- [`KT-81871`](https://youtrack.jetbrains.com/issue/KT-81871) Drop context receiver tests
-- [`KT-84714`](https://youtrack.jetbrains.com/issue/KT-84714) KJS: Forbid exporting properties with context parameters
-- [`KT-80701`](https://youtrack.jetbrains.com/issue/KT-80701) Native: `-Xbinary=cCallMode` is not integrated with compiler caches
-- [`KT-84000`](https://youtrack.jetbrains.com/issue/KT-84000) Native: test pre-codegen inliner on CI
-- [`KT-57557`](https://youtrack.jetbrains.com/issue/KT-57557) Implement getAndSet for AtomicNativePtr via getAndSetField intrinsic
-- [`KT-84352`](https://youtrack.jetbrains.com/issue/KT-84352) `createUninitializedInstance` generates invalid LLVM for value classes
-- [`KT-84234`](https://youtrack.jetbrains.com/issue/KT-84234) Rename `CONST_VAL_WITHOUT_INITIALIZER` diagnostic for properties with EBF
-- [`KT-84411`](https://youtrack.jetbrains.com/issue/KT-84411) Confusing message for the class reference of the inner class with the type parameter
-- [`KT-84594`](https://youtrack.jetbrains.com/issue/KT-84594) EBF is smartcasted in inline function with `@PiblishedApi`
-- [`KT-83989`](https://youtrack.jetbrains.com/issue/KT-83989) Update coroutines-codegen.md after changes of Unit tailcall optimization
-- [`KT-84452`](https://youtrack.jetbrains.com/issue/KT-84452) EBF is smartcasted in the default argument with noinline modifier
-- [`KT-80925`](https://youtrack.jetbrains.com/issue/KT-80925) Replace "useless" in diagnostic messages
-- [`KT-83646`](https://youtrack.jetbrains.com/issue/KT-83646) Native: don't use `sun.misc.Unsafe` in `ByteArrayStream` when running on JVM 24+
-- [`KT-82122`](https://youtrack.jetbrains.com/issue/KT-82122) Prohibit arbitrary placement of type parameters in callable reference LHS
-- [`KT-82574`](https://youtrack.jetbrains.com/issue/KT-82574) Fixation: consider preferring EQUALS constraints to LOWER ones
-- [`KT-83564`](https://youtrack.jetbrains.com/issue/KT-83564) Consider dropping `HAS_PROPER_NON_NOTHING_NON_ILT_LOWER_CONSTRAINT`
-- [`KT-84213`](https://youtrack.jetbrains.com/issue/KT-84213) Flaky incremental compilation behaviour with EBF
-- [`KT-84133`](https://youtrack.jetbrains.com/issue/KT-84133) Adopt `initInstance` to handle value classes
-- [`KT-24840`](https://youtrack.jetbrains.com/issue/KT-24840) Square bracket escaping in KDoc
-- [`KT-84167`](https://youtrack.jetbrains.com/issue/KT-84167) Invalid type references with type arguments in package parts compile without diagnostics
-- [`KT-84209`](https://youtrack.jetbrains.com/issue/KT-84209) False negative ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT on context parameters of function types
-- [`KT-83354`](https://youtrack.jetbrains.com/issue/KT-83354) Wrong position for lambda context type error 
-- [`KT-84206`](https://youtrack.jetbrains.com/issue/KT-84206) Remove forcesPreReleaseBinaries = true from ExplicitBackingFields
-- [`KT-83524`](https://youtrack.jetbrains.com/issue/KT-83524) An anonymous function with named parameters throws FileAnalysisException
-- [`KT-84155`](https://youtrack.jetbrains.com/issue/KT-84155) K2: NO_CONTEXT_ARGUMENT caused by stale value in `NewConstraintSystemImpl.hasContradictionInForkPointsCache`
-- [`KT-83829`](https://youtrack.jetbrains.com/issue/KT-83829) False-negative INVALID_DEFAULT_FUNCTIONAL_PARAMETER_FOR_INLINE
-- [`KT-83842`](https://youtrack.jetbrains.com/issue/KT-83842) KIAEWA: Exception in expression checkers for `@OptIn`(markerClass=[…])
-- [`KT-84045`](https://youtrack.jetbrains.com/issue/KT-84045) Evaluate default arguments of annotation's parameters using FIR evaluator
-- [`KT-83987`](https://youtrack.jetbrains.com/issue/KT-83987) Refactor/fix CoroutineCodegen.isReadOfInlineLambda() 
-- [`KT-83772`](https://youtrack.jetbrains.com/issue/KT-83772) Create a language feature for wrapContinuationForTailCallFunctions
-- [`KT-84061`](https://youtrack.jetbrains.com/issue/KT-84061) K2: `IllegalStateException: FirResolvedNamedReference expected` on plusAssign for array element with unresolved initializer inside buildList
-- [`KT-83985`](https://youtrack.jetbrains.com/issue/KT-83985) Drop `arrayOf` check from `EscapeAnalysisChecker ` after bootstrap update
-- [`KT-78885`](https://youtrack.jetbrains.com/issue/KT-78885) Current frame disappears from stack trace when debugging inline-heavy suspend code
-- [`KT-78727`](https://youtrack.jetbrains.com/issue/KT-78727) Split KonanConfig into NativeFrontendConfig and NativeBackendConfig
-- [`KT-83755`](https://youtrack.jetbrains.com/issue/KT-83755) Support rendering of evaluated and original arguments in `FirAnnotationRenderer#renderAnnotation`
-- [`KT-17763`](https://youtrack.jetbrains.com/issue/KT-17763) Inner class constructor has incorrect generic signature in the bytecode
-- [`KT-83625`](https://youtrack.jetbrains.com/issue/KT-83625) Initialize annotations on Java record components
-- [`KT-83795`](https://youtrack.jetbrains.com/issue/KT-83795) Compiler crash on suspend lambda as default parameter of inline function
-- [`KT-72880`](https://youtrack.jetbrains.com/issue/KT-72880) Calls with incorrect VarHandle method signatures are generated with -Xjdk-release being used
-- [`KT-67809`](https://youtrack.jetbrains.com/issue/KT-67809) Native: remove support for non-opaque LLVM pointer types
-- [`KT-82148`](https://youtrack.jetbrains.com/issue/KT-82148) Suspend function returns the wrong value and not Unit
-- [`KT-55559`](https://youtrack.jetbrains.com/issue/KT-55559) JVM: ClassCastException with Unit returning suspend function and tail-call Non-Unit returning suspend function and callable reference
-- [`KT-70995`](https://youtrack.jetbrains.com/issue/KT-70995) Kotlin/Native: Treat all `@HasFinalizer` types as escaping in Escape Analysis
-- [`KT-83903`](https://youtrack.jetbrains.com/issue/KT-83903) 'when'  with 'val' does not take previous nullability check into account
-- [`KT-83952`](https://youtrack.jetbrains.com/issue/KT-83952) StackEntries for tail-call suspend functions have internal names for classes instead of FQ names
-- [`KT-83377`](https://youtrack.jetbrains.com/issue/KT-83377) Investigate usage of `declarationSymbols` in resolve of local user type
-- [`KT-83770`](https://youtrack.jetbrains.com/issue/KT-83770) Smartcast doesn't work for an explicit backing field with multiple intersections
-- [`KT-83650`](https://youtrack.jetbrains.com/issue/KT-83650) Native: don't use `sun.misc.Unsafe` in `CastsOptimization` when running on JVM 24+
-- [`KT-83754`](https://youtrack.jetbrains.com/issue/KT-83754) KotlinIllegalArgumentExceptionWithAttachments for explicit backing field with annotated type
-- [`KT-83756`](https://youtrack.jetbrains.com/issue/KT-83756) Error while resolving FirNamedFunctionImpl with explicit backing field and implicit type
-- [`KT-83563`](https://youtrack.jetbrains.com/issue/KT-83563) Consider dropping fixation readiness `REIFIED`
-- [`KT-83713`](https://youtrack.jetbrains.com/issue/KT-83713) K2: No error with `external` primary constructor parameter
-- [`KT-83104`](https://youtrack.jetbrains.com/issue/KT-83104) K2: No error with external enum entry
-- [`KT-83696`](https://youtrack.jetbrains.com/issue/KT-83696) Consider dropping HAS_NO_RELATION_TO_ANY_OUTPUT_TYPE readiness
-- [`KT-83308`](https://youtrack.jetbrains.com/issue/KT-83308) K/N: "IllegalArgumentException: An interface expected but was Any"
-- [`KT-81590`](https://youtrack.jetbrains.com/issue/KT-81590) Switch latest stable version in Kotlin project to 2.4
-- [`KT-66701`](https://youtrack.jetbrains.com/issue/KT-66701) K2: Java interface method override via Kotlin class rejected
-- [`KT-56563`](https://youtrack.jetbrains.com/issue/KT-56563) Inference within if stops working when changing expected type from Any to a different type
-- [`KT-261`](https://youtrack.jetbrains.com/issue/KT-261) Can't specify function return type in a subclass
-
-### Compose compiler
-
-#### New features
-- [`c1bbb47`](https://github.com/JetBrains/kotlin/commit/c1bbb479ed4d37b19407917bb7c3bad14f99406c) Started inferring the stability of all interfaces to be
-      `Stability.Unknown`, expect for those explicitly marked as known
-      stable.
-
-#### Fixes
-- [`b/511102714`](https://issuetracker.google.com/issues/511102714) Made the default stability of non-final classes `Unknown`
-      instead of `Stable`
-- [`b/509945632`](https://issuetracker.google.com/issues/509945632) Do not generate groups in inline lambdas without `@Composable` calls.
-- [`b/504284805`](https://issuetracker.google.com/issues/504284805) Fix indentation for generated proguard mappings.
-- [`b/422193018`](https://issuetracker.google.com/issues/422193018) Fix applier inference for nested composables of different types.
-- [`b/497751457`](https://issuetracker.google.com/issues/497751457) Prevent a `$stable` property from being added to any object.
-- [`b/427530633`](https://issuetracker.google.com/issues/427530633) Do not infer a getter call as static across when it is defined in another file.
-- [`b/427530633`](https://issuetracker.google.com/issues/427530633) Started using `Stability.Runtime` more broadly. Now, when an
-      element depends on the stability of an `internal` or `public` class
-      defined in another file, the element will no longer infer the
-      stability of that class and will depend on the runtime stability of
-      that class instead.
-
-### IR. Actualizer
-
-- [`KT-84293`](https://youtrack.jetbrains.com/issue/KT-84293) Expect Actual Matching for Companion Block Declarations & Extensions
-
-### IR. Inlining
-
-- [`KT-73708`](https://youtrack.jetbrains.com/issue/KT-73708) Use some marker in KLIBs produced with IR inliner
-- [`KT-85605`](https://youtrack.jetbrains.com/issue/KT-85605) "Local delegated property has not delegate" exception when calling inline function containing delegated property in a lambda from within an inline lambda
-- [`KT-84112`](https://youtrack.jetbrains.com/issue/KT-84112) Intra-module inliner: No container found for type parameter 'T'
-- [`KT-84416`](https://youtrack.jetbrains.com/issue/KT-84416) High memory usage for IrFileEntry after enabling inliner
-- [`KT-75396`](https://youtrack.jetbrains.com/issue/KT-75396) [IR] Pass LoweringContext to inline and serialization checkers
-
-### IR. Interpreter
-
-- [`KT-86083`](https://youtrack.jetbrains.com/issue/KT-86083) Create a new CLI flag to enable `IntrinsicConstEvaluation` feature
-- [`KT-80804`](https://youtrack.jetbrains.com/issue/KT-80804) Enable constant evaluation for more standard library
-- [`KT-83514`](https://youtrack.jetbrains.com/issue/KT-83514) Get rid of `EvaluatedConstTracker`
-- [`KT-84561`](https://youtrack.jetbrains.com/issue/KT-84561) K2: Convert evaluated constant by default in FIR2IR
-
-### IR. Tree
-
-- [`KT-79663`](https://youtrack.jetbrains.com/issue/KT-79663) KLIB-based compilers: Promote partial linkage to "always on"
-- [`KT-76934`](https://youtrack.jetbrains.com/issue/KT-76934) Drop old IR parameter API
-- [`KT-72950`](https://youtrack.jetbrains.com/issue/KT-72950) Partial Linkage: Change the semantics of `-Xpartial-linkage-loglevel`
-- [`KT-74763`](https://youtrack.jetbrains.com/issue/KT-74763) Build: refactor ':compiler:backend.common' and ':compiler:ir.backend.common' modules
-- [`KT-76634`](https://youtrack.jetbrains.com/issue/KT-76634) PL: Don't report warnings in cases that don't lead to runtime errors
-- [`KT-79801`](https://youtrack.jetbrains.com/issue/KT-79801) KLIBs: Implement checks for symbols loaded by the compiler on 1st and 2nd phases
-- [`KT-72812`](https://youtrack.jetbrains.com/issue/KT-72812) IR serializer: Don't serialize any cinterop fake overrides to Klibs
-
-### JVM. Reflection
-
-#### Fixes
-
-- [`KT-86017`](https://youtrack.jetbrains.com/issue/KT-86017) KClass.constructors returns all java.lang.String constructors for mapped type kotlin.String
-- [`KT-85550`](https://youtrack.jetbrains.com/issue/KT-85550) Reflection: KParameter.type.classifier returns boxed KClass for non-nullable primitive types
-- [`KT-82659`](https://youtrack.jetbrains.com/issue/KT-82659) Reflection: IAE on a call to a Java inner class constructor
-- [`KT-85999`](https://youtrack.jetbrains.com/issue/KT-85999) Reflection: ByteArray KType incorrectly has type arguments in Kotlin 2.4.0
-- [`KT-85285`](https://youtrack.jetbrains.com/issue/KT-85285) Reflection: InvocationTargetException (UInt cannot be cast to Integer) when reading UInt annotation property via getter
-- [`KT-85091`](https://youtrack.jetbrains.com/issue/KT-85091) Reflection: "KotlinReflectionInternalError: Unsupported parameter owner: null" on attempt to get annotations of annotation constructor parameter
-- [`KT-85322`](https://youtrack.jetbrains.com/issue/KT-85322) Reflection: KotlinReflectionInternalError when loading ProGuard-obfuscated code compiled before 2.3.20
-- [`KT-84679`](https://youtrack.jetbrains.com/issue/KT-84679) Reflection: confusing "Kotlin reflection is not yet supported for synthetic Java properties" for reference to Java enum's entries property
-- [`KT-85025`](https://youtrack.jetbrains.com/issue/KT-85025) `KTypeParameter` instances not equal to each other for the same type parameter in member specialization `KFunction`
-- [`KT-84796`](https://youtrack.jetbrains.com/issue/KT-84796) Reflection: mutable flexibility is lost for K1-based types in KClass.allSupertypes
-- [`KT-84494`](https://youtrack.jetbrains.com/issue/KT-84494) Reflection: Java Collections have differences in kotlin supertypes from old K1 reflection
-- [`KT-84382`](https://youtrack.jetbrains.com/issue/KT-84382) Reflection: raw list in Java type is transformed to List instead of MutableList
-- [`KT-84492`](https://youtrack.jetbrains.com/issue/KT-84492) Reflection: supertypes of raw list in Java type are not raw
-- [`KT-84076`](https://youtrack.jetbrains.com/issue/KT-84076) Reflection: list in Java type is transformed to flexible instead of mutable list
-- [`KT-14990`](https://youtrack.jetbrains.com/issue/KT-14990) 'callBy' for inner class constructor fails at run-time
-- [`KT-82881`](https://youtrack.jetbrains.com/issue/KT-82881) Reflection: update KCallable.callBy kdoc to mention vararg parameters
-- [`KT-84075`](https://youtrack.jetbrains.com/issue/KT-84075) Reflection: wildcard in Java type is transformed to `out Any!` instead of star projection
-
-### JavaScript
-
-#### New Features
-
-- [`KT-51292`](https://youtrack.jetbrains.com/issue/KT-51292) Proposed behavior of `@JsExport` on interfaces and classes with companion objects
-- [`KT-21626`](https://youtrack.jetbrains.com/issue/KT-21626) Support ES2015 syntax in `js` function
-- [`KT-83451`](https://youtrack.jetbrains.com/issue/KT-83451) K/JS: Support ES6 object destructuring in js() calls
-- [`KT-83452`](https://youtrack.jetbrains.com/issue/KT-83452) K/JS: Support ES6 array destructuring in js() calls
-- [`KT-82128`](https://youtrack.jetbrains.com/issue/KT-82128) [K/JS] Allow named companion objects in exported interfaces
-
-#### Performance Improvements
-
-- [`KT-77646`](https://youtrack.jetbrains.com/issue/KT-77646) KJS: optimize Byte/Char/Short/Int/Float/DoubleArray.copyOf(newSize)
-
-#### Fixes
-
-- [`KT-84332`](https://youtrack.jetbrains.com/issue/KT-84332) KJS: Reconsider disallowing nested classes in exported interfaces
-- [`KT-72198`](https://youtrack.jetbrains.com/issue/KT-72198) KJS: ES2015 interop with ValueClass
-- [`KT-84090`](https://youtrack.jetbrains.com/issue/KT-84090) Save variance in the generated TypeScript
-- [`KT-56618`](https://youtrack.jetbrains.com/issue/KT-56618) KJS/IR: Support external interfaces from common code (via annotation?)
-- [`KT-85038`](https://youtrack.jetbrains.com/issue/KT-85038) Kotlin/JS: `@JsExport` on sealed external interface with companion object causes NPE
-- [`KT-81787`](https://youtrack.jetbrains.com/issue/KT-81787) KJS: Value class type lost when using JsExport on interface
-- [`KT-85411`](https://youtrack.jetbrains.com/issue/KT-85411) Fix conversionCombinations.kt tests for the JS target
-- [`KT-83701`](https://youtrack.jetbrains.com/issue/KT-83701) Escaped identifier with a quote cause an invalid d.ts file
-- [`KT-68281`](https://youtrack.jetbrains.com/issue/KT-68281) K/JS: Order of classes in initMetadataForClass are not deterministic
-- [`KT-15101`](https://youtrack.jetbrains.com/issue/KT-15101) js: Same callable references are not equal
-- [`KT-84810`](https://youtrack.jetbrains.com/issue/KT-84810) [K/JS] Callable references operator produces duplicates
-- [`KT-85323`](https://youtrack.jetbrains.com/issue/KT-85323) JsClass optimization doesn't work well for primitives
-- [`KT-60651`](https://youtrack.jetbrains.com/issue/KT-60651) KJS / ES6: init block and constructor are not called
-- [`KT-84601`](https://youtrack.jetbrains.com/issue/KT-84601) K/JS: `KClass<>` reference doesn't work in JS counterside as a `new` target in ES6 mode
-- [`KT-85099`](https://youtrack.jetbrains.com/issue/KT-85099) KotlinJS: JsPlainObject from the js-plain-objects plugin does not respect overrides
-- [`KT-84615`](https://youtrack.jetbrains.com/issue/KT-84615) KJS: Forbid `@JsStatic` on extension functions/properties
-- [`KT-84002`](https://youtrack.jetbrains.com/issue/KT-84002) Bump version from 2.3 to 2.4 for JsNoRuntime-related annotations
-- [`KT-84474`](https://youtrack.jetbrains.com/issue/KT-84474) Kotlin/JS: Long::class becomes null when passing the value to a generic function with -Xes-long-as-bigint
-- [`KT-84647`](https://youtrack.jetbrains.com/issue/KT-84647) K/JS: Class expressions are not supported in js() calls
-- [`KT-84458`](https://youtrack.jetbrains.com/issue/KT-84458) KJS: Fully support `@JsStatic` in Analysis API-based TypeScript Export
-- [`KT-84454`](https://youtrack.jetbrains.com/issue/KT-84454) KJS: Generate protected overrides for abstract class inheritors in Analysis API-based TypeScript Export
-- [`KT-84490`](https://youtrack.jetbrains.com/issue/KT-84490) KJS: Fix mutability of exported top-level variables Analysis API-based TS export with ES modules
-- [`KT-84459`](https://youtrack.jetbrains.com/issue/KT-84459) KJS: Support default exportability in Analysis API-based TypeScript Export
-- [`KT-84456`](https://youtrack.jetbrains.com/issue/KT-84456) KJS: Support deprecation comments in Analysis API-based TypeScript export
-- [`KT-82264`](https://youtrack.jetbrains.com/issue/KT-82264) Implement exporting classes in Analysis API-based TypeScript Export
-- [`KT-84233`](https://youtrack.jetbrains.com/issue/KT-84233) K/JS: exported collection views doesn't provide Iterator methods
-- [`KT-82127`](https://youtrack.jetbrains.com/issue/KT-82127) Remove generator-based coroutines intrinsics after bootstrap
-- [`KT-84003`](https://youtrack.jetbrains.com/issue/KT-84003) Remove `@Suppress` from JsReference after bootstrap
-- [`KT-44753`](https://youtrack.jetbrains.com/issue/KT-44753) KJS / IR: `@JsExport` non-public fun exports nothing
-- [`KT-83992`](https://youtrack.jetbrains.com/issue/KT-83992) Drop K1 JS entry point and IC code
-- [`KT-83722`](https://youtrack.jetbrains.com/issue/KT-83722) K/JS: NON_EXPORTABLE_TYPE in the exported file with name-based destructuring declarations
-- [`KT-69353`](https://youtrack.jetbrains.com/issue/KT-69353) KJS / d.ts: Kotlin does not export base collection classes along with their mutable collection counterparts
-
-### Klibs
-
-#### Performance Improvements
-
-- [`KT-84415`](https://youtrack.jetbrains.com/issue/KT-84415) Ineffective hashMap usage in IrSymbolDeserializer
-- [`KT-80903`](https://youtrack.jetbrains.com/issue/KT-80903) [Klib] Optimize size of serialized IR element coordinates
-- [`KT-84451`](https://youtrack.jetbrains.com/issue/KT-84451) [Klib] Use varint encoding for element sizes in IR tables
-- [`KT-84400`](https://youtrack.jetbrains.com/issue/KT-84400) [Klib] Optimize size of serialized IrExpression
-- [`KT-79675`](https://youtrack.jetbrains.com/issue/KT-79675) K/N: Uncached ZipFIleSystemAccessor
-
-#### Fixes
-
-- [`KT-78188`](https://youtrack.jetbrains.com/issue/KT-78188) [JS] Klib backward and forward compatibility testing
-- [`KT-82471`](https://youtrack.jetbrains.com/issue/KT-82471) [K/N] Klib forward compatibility testing with codegen tests
-- [`KT-83929`](https://youtrack.jetbrains.com/issue/KT-83929) Add tests for IR signatures of static properties and functions
-- [`KT-81411`](https://youtrack.jetbrains.com/issue/KT-81411) Merge `KonanLibrary` to `KotlinLibrary` to simplify adoption of `KlibLoader` in the Kotlin/Native compiler
-- [`KT-82469`](https://youtrack.jetbrains.com/issue/KT-82469) [K/N] Klib backward compatibility testing with codegen tests
-- [`KT-84511`](https://youtrack.jetbrains.com/issue/KT-84511) [Native][Tests] Improve descriptor-related logic in NativeCliBasedFacades.kt
-- [`KT-85017`](https://youtrack.jetbrains.com/issue/KT-85017) [PL] Add test for added `internal abstract fun`
-- [`KT-84488`](https://youtrack.jetbrains.com/issue/KT-84488) Export in previous version: Prohibit using on 2nd stage
-- [`KT-85149`](https://youtrack.jetbrains.com/issue/KT-85149) Klib Dump parser: fix parsing of qualified names adjacent to vararg symbol
-- [`KT-85129`](https://youtrack.jetbrains.com/issue/KT-85129) Klib Dump parser: fix enum names parsing
-- [`KT-84684`](https://youtrack.jetbrains.com/issue/KT-84684) Remove `UserVisibleIrModulesSupport` from IR linker
-- [`KT-84820`](https://youtrack.jetbrains.com/issue/KT-84820) [K/N] Load `libcallbacks` and `libllvmstubs` from configured path 
-- [`KT-84819`](https://youtrack.jetbrains.com/issue/KT-84819) K/N: Segfault on xctest when using internal abstract on a parent class
-- [`KT-83807`](https://youtrack.jetbrains.com/issue/KT-83807) Restore non-nullability of symbols not available in 2.3.0 stdlib
-- [`KT-83012`](https://youtrack.jetbrains.com/issue/KT-83012) Export in previous version (Native): add the checker for incompatible Kotlin stdlib/compiler pairs
-- [`KT-84341`](https://youtrack.jetbrains.com/issue/KT-84341) Fix detection of box function in forward compatibility tests
-- [`KT-83748`](https://youtrack.jetbrains.com/issue/KT-83748) Bump versions in JS Klib compatibility testing
-- [`KT-83724`](https://youtrack.jetbrains.com/issue/KT-83724) Fix & unmute stdlib & kotlin-test compatibility tests
-- [`KT-83151`](https://youtrack.jetbrains.com/issue/KT-83151) Restore non-nullability of symbols available since 2.3
-
-### Language Design
-
-- [`KT-14663`](https://youtrack.jetbrains.com/issue/KT-14663) Support having a "public" and a "private" type for the same property
-- [`KT-80852`](https://youtrack.jetbrains.com/issue/KT-80852) Version overloading: generate overloads corresponding to different versions of a function whose parameters are annotated with `@IntroducedAt`(<version>)
-- [`KT-73821`](https://youtrack.jetbrains.com/issue/KT-73821) Decide the future of the ForbidUsingSupertypesWithInaccessibleContentInTypeArguments language feature
-- [`KT-85120`](https://youtrack.jetbrains.com/issue/KT-85120) `@IntroducedAt` on expect parameter cannot be properly actualized
-
-### Libraries
-
-#### New Features
-
-- [`KT-84921`](https://youtrack.jetbrains.com/issue/KT-84921) Add 'returnsResultOf' contract to appropriate declarations in the stdlib
-- [`KT-73111`](https://youtrack.jetbrains.com/issue/KT-73111) No UInt.toBigInteger() and ULong.toBigInteger() conversion function
-- [`KT-78499`](https://youtrack.jetbrains.com/issue/KT-78499) Add isSorted() extension to standard library
-
-#### Performance Improvements
-
-- [`KT-70750`](https://youtrack.jetbrains.com/issue/KT-70750) Kotlin's Regex implementation on Kotlin Native is painfully slow
-- [`KT-67731`](https://youtrack.jetbrains.com/issue/KT-67731) Regular expressions works slowly on iOS
-- [`KT-80772`](https://youtrack.jetbrains.com/issue/KT-80772) K/N: Regex: improve look behind matching performance for "fixed-length" patterns
-
-#### Fixes
-
-- [`KT-83525`](https://youtrack.jetbrains.com/issue/KT-83525) Introduce support window for Kotlin Stdlib versions
-- [`KT-86027`](https://youtrack.jetbrains.com/issue/KT-86027) Hide returnsResultOf under a separate flag and remove its usages from kotlin stdlib
-- [`KT-84818`](https://youtrack.jetbrains.com/issue/KT-84818) [Regex] Native and Wasm: Decomposed Unicode character are incorrectly process with CANON_EQ flag
-- [`KT-83131`](https://youtrack.jetbrains.com/issue/KT-83131) Testing: assertNull has no contract
-- [`KT-85122`](https://youtrack.jetbrains.com/issue/KT-85122) Deprecate kotlin.io.readLine with WARNING
-- [`KT-84970`](https://youtrack.jetbrains.com/issue/KT-84970) Deprecate AbstractCoroutineContextKey and associated API
-- [`KT-81395`](https://youtrack.jetbrains.com/issue/KT-81395) Stabilize kotlin.uuid.Uuid API
-- [`KT-85127`](https://youtrack.jetbrains.com/issue/KT-85127) Remove kotlin.test.assert*NoInline hidden functions
-- [`KT-84264`](https://youtrack.jetbrains.com/issue/KT-84264) Add appropiate `@SinceKotlin` to new contracts
-- [`KT-84697`](https://youtrack.jetbrains.com/issue/KT-84697) Update the list of JDKs the stdlib is tested with
-- [`KT-83956`](https://youtrack.jetbrains.com/issue/KT-83956) Clarify joinToString behavior when the receiver is empty
-- [`KT-61180`](https://youtrack.jetbrains.com/issue/KT-61180) kotlin.ArrayIndexOutOfBoundsException on Native with Regex, works on Android/JVM though
-- [`KT-84871`](https://youtrack.jetbrains.com/issue/KT-84871) compareValues, nullsFirst, nullsLast return 0 for -0.0 and 0.0 on JS
-- [`KT-84691`](https://youtrack.jetbrains.com/issue/KT-84691) Add samples for toBigInteger extension functions
-- [`KT-84372`](https://youtrack.jetbrains.com/issue/KT-84372) PathExtensionsTest.copyToRestrictedReadSource fails with JDK22+
-- [`KT-84369`](https://youtrack.jetbrains.com/issue/KT-84369) StringJVMTest.formatter fails with JDK13+
-- [`KT-84613`](https://youtrack.jetbrains.com/issue/KT-84613) String.toDouble() produces incorrect results on Wasm for large exponent values
-- [`KT-76905`](https://youtrack.jetbrains.com/issue/KT-76905) Add samples for kotlin.math functions
-- [`KT-84355`](https://youtrack.jetbrains.com/issue/KT-84355) Reduce the number of iterations for the removeHashAtStressTest
-- [`KT-83962`](https://youtrack.jetbrains.com/issue/KT-83962) List.listIterator(Int) KDoc's exception condition is incorrect
-- [`KT-83958`](https://youtrack.jetbrains.com/issue/KT-83958) Improve enumValueOf documentation
-- [`KT-83953`](https://youtrack.jetbrains.com/issue/KT-83953) Add samples for kotlin.time extension functions
-- [`KT-83951`](https://youtrack.jetbrains.com/issue/KT-83951) Rewrite stdlib samples to use assertPrints instead of assertEquals
-
-### Native
-
-#### New Features
-
-- [`KT-78686`](https://youtrack.jetbrains.com/issue/KT-78686) LLVM update Q1 2026
-- [`KT-84826`](https://youtrack.jetbrains.com/issue/KT-84826) Bump the minimum deployment version of Apple targets
-
-#### Fixes
-
-- [`KT-84686`](https://youtrack.jetbrains.com/issue/KT-84686) Removing x64 in gradle file breaks builds on certain platforms
-- [`KT-71278`](https://youtrack.jetbrains.com/issue/KT-71278) Enable Concurrent Mark and Sweep (CMS) GC by default
-- [`KT-81748`](https://youtrack.jetbrains.com/issue/KT-81748) Create a phased CLI for Native klib compilation
-- [`KT-84733`](https://youtrack.jetbrains.com/issue/KT-84733) LLVM Update: rebase LLVM once the upstream stabilizes
-- [`KT-83914`](https://youtrack.jetbrains.com/issue/KT-83914) Native: when loading JNI libraries, java.library.path can contain system directories with libraries with same names
-- [`KT-83133`](https://youtrack.jetbrains.com/issue/KT-83133) Native: don't use `sun.misc.Unsafe` in the compiler and cinterop when running on JDK 25+
-- [`KT-83648`](https://youtrack.jetbrains.com/issue/KT-83648) Native: don't use `sun.misc.Unsafe` in `NativeMemoryAllocator` when running on JDK 25+
-- [`KT-83647`](https://youtrack.jetbrains.com/issue/KT-83647) Native: don't use `sun.misc.Unsafe` in `nativeMemUtils` when running on JDK 25+
-- [`KT-82674`](https://youtrack.jetbrains.com/issue/KT-82674) Native: dyld[...]: Symbol not found: _mach_vm_reclaim_update_kernel_accounting_trap on macOS
-- [`KT-82879`](https://youtrack.jetbrains.com/issue/KT-82879) Native: DLLs in the Windows distribution are not reproducible
-- [`KT-83283`](https://youtrack.jetbrains.com/issue/KT-83283) Test Kotlin/Native performance tests compilation in Gradle 9.0
-- [`KT-82872`](https://youtrack.jetbrains.com/issue/KT-82872) Native: make Kotlin/Native distribution compiler cache reproducible for Linux
-- [`KT-82871`](https://youtrack.jetbrains.com/issue/KT-82871) Native: cstubs.bc for android_* platform libraries contain absolute paths in string literals
-- [`KT-34467`](https://youtrack.jetbrains.com/issue/KT-34467) Cinterop: Clang crashes when -fmodule-map-file is specified (SIGSEGV)
-
-### Native. Build Infrastructure
-
-- [`KT-85803`](https://youtrack.jetbrains.com/issue/KT-85803) K/N: build not reproducible - platformLibs caches
-- [`KT-84503`](https://youtrack.jetbrains.com/issue/KT-84503) Duplicate META-INF/serialization.shadow.kotlin_module entry in kotlin-native-compiler-embeddable jar
-- [`KT-85191`](https://youtrack.jetbrains.com/issue/KT-85191) K/N: Dependency cycle in libclangInterop
-- [`KT-84937`](https://youtrack.jetbrains.com/issue/KT-84937) Kotlin/Native: non-reproducible .bc for mingw_x64
-- [`KT-80072`](https://youtrack.jetbrains.com/issue/KT-80072) Make Kotlin/Native distribution reproducible
-- [`KT-81771`](https://youtrack.jetbrains.com/issue/KT-81771) konanc failing to load native libraries
-
-### Native. C Export
-
-- [`KT-61748`](https://youtrack.jetbrains.com/issue/KT-61748) KMM- warnings when compiling native targets (Kotlin 1.9.0)
-
-### Native. C and ObjC Import
-
-- [`KT-85705`](https://youtrack.jetbrains.com/issue/KT-85705) Swift-generated headers with external_source_symbol produce duplicate enum declarations 
-- [`KT-82379`](https://youtrack.jetbrains.com/issue/KT-82379) Introduce lenient modular cinterop mode
-- [`KT-81695`](https://youtrack.jetbrains.com/issue/KT-81695) Repeated typedefs across multiple clang modules break cinterop with -fmodules
-- [`KT-82766`](https://youtrack.jetbrains.com/issue/KT-82766) K/N: external_source_symbol clang attribute causes cinterops with -fmodules to downgrade to forward declaration
-- [`KT-84023`](https://youtrack.jetbrains.com/issue/KT-84023) Modular import fails with an obscure error when the failing module is not the last one
-- [`KT-81433`](https://youtrack.jetbrains.com/issue/KT-81433) Generate C-interop KLIBs in previous ABI version in Kotlin 2.4.0
-- [`KT-82402`](https://youtrack.jetbrains.com/issue/KT-82402) Inter-cinterop type reuse with -fmodules uses forward declaration when an actual declaration is available
-- [`KT-82377`](https://youtrack.jetbrains.com/issue/KT-82377) Fix ObjC forward declaration handling in modular cinterops
-- [`KT-81752`](https://youtrack.jetbrains.com/issue/KT-81752) Native: investigate and remove filtering of `-fmodule-map-file` in cinterop
-- [`KT-83814`](https://youtrack.jetbrains.com/issue/KT-83814) Native: includedHeaders= in platform libs manifests is not reproducible when modules= is used
-
-### Native. ObjC Export
-
-- [`KT-86068`](https://youtrack.jetbrains.com/issue/KT-86068) Native: add support for ObjCEnum.EntryName
-- [`KT-85171`](https://youtrack.jetbrains.com/issue/KT-85171) Red Swift code in Native UI Multiplatform App project from Template Gallery
-
-### Native. Runtime
-
-- [`KT-84331`](https://youtrack.jetbrains.com/issue/KT-84331) Kotlin/Native: RunLoopFinalizerProcessor needs initialized runtime before it has any jobs
-
-### Native. Runtime. Memory
-
-- [`KT-83670`](https://youtrack.jetbrains.com/issue/KT-83670) K/N: gc concurrent mark phase assert Failed to terminate mark in STW in a single iteration
-- [`KT-80770`](https://youtrack.jetbrains.com/issue/KT-80770) Kotlin/Native: revise ObjC refcount methods called in runnable state
-- [`KT-84640`](https://youtrack.jetbrains.com/issue/KT-84640) Native: comment for `kotlin.native.runtime.SweepStatistics` misses the word "number"
-
-### Native. Swift Export
-
-#### New Features
-
-- [`KT-84361`](https://youtrack.jetbrains.com/issue/KT-84361) [Swift Export] Preserve TypeInfo on StateFlow
-- [`KT-85130`](https://youtrack.jetbrains.com/issue/KT-85130) [Swift Export] Preserve TypeInfo on SharedFlow
-- [`KT-82705`](https://youtrack.jetbrains.com/issue/KT-82705) Support convenient export of Flow types in Swift export
-- [`KT-66821`](https://youtrack.jetbrains.com/issue/KT-66821) Swift Export: value class
-- [`KT-82598`](https://youtrack.jetbrains.com/issue/KT-82598) Swift Export: Custom name translation
-- [`KT-69431`](https://youtrack.jetbrains.com/issue/KT-69431) Swift export: inline functions
-- [`KT-84263`](https://youtrack.jetbrains.com/issue/KT-84263) [Swift Export] Context Parameters on Functional Types
-
-#### Fixes
-
-- [`KT-80305`](https://youtrack.jetbrains.com/issue/KT-80305) Support coroutines in Swift Export
-- [`KT-85380`](https://youtrack.jetbrains.com/issue/KT-85380) [Swift Export] Attempt to bridge unbridgeable type: SirUnsupportedType
-- [`KT-84317`](https://youtrack.jetbrains.com/issue/KT-84317) Swift Export: "protocol members can only be marked unavailable in an '`@objc`' protocol" in generated code for kotlinx-coroutines
-- [`KT-85704`](https://youtrack.jetbrains.com/issue/KT-85704) [Swift Export] cannot infer generic type of function returning a generic type
-- [`KT-85711`](https://youtrack.jetbrains.com/issue/KT-85711) [Swift Export] suspend function returning non-null generic fails to compile
-- [`KT-85715`](https://youtrack.jetbrains.com/issue/KT-85715) [Swift Export] generic interface in typealias fails to compile
-- [`KT-85714`](https://youtrack.jetbrains.com/issue/KT-85714) [Swift Export] unsupported input type param in functional receiver 
-- [`KT-83743`](https://youtrack.jetbrains.com/issue/KT-83743) Swift export: type arguments expected for generic typealias
-- [`KT-85458`](https://youtrack.jetbrains.com/issue/KT-85458) [Swift Export] value of a closure returning a closure generates invalid swift code
-- [`KT-85521`](https://youtrack.jetbrains.com/issue/KT-85521) [Swift Export] conflicting overloads for generated Kotlin bridges
-- [`KT-85293`](https://youtrack.jetbrains.com/issue/KT-85293) SwiftExportCoroutinesWithResultValidationTest.testCoroutines fails after cross-push
-- [`KT-84515`](https://youtrack.jetbrains.com/issue/KT-84515) [Swift Export] suspend functional parameter generates invalid Swift code
-- [`KT-82282`](https://youtrack.jetbrains.com/issue/KT-82282) Swift Export: suspend function returning Array leads to incompilable code 
-- [`KT-81540`](https://youtrack.jetbrains.com/issue/KT-81540) Swift Export: using interface in Set generates incompilable code
-- [`KT-66873`](https://youtrack.jetbrains.com/issue/KT-66873) Swift Export: suspendable contravariant functional type
-- [`KT-85272`](https://youtrack.jetbrains.com/issue/KT-85272) [Swift Export] conflicting imports for kotlinx-coroutines
-- [`KT-85163`](https://youtrack.jetbrains.com/issue/KT-85163) [Swift Export] Flow of Unit values crashes
-- [`KT-85159`](https://youtrack.jetbrains.com/issue/KT-85159) [Swift Export] Flow is not properly being cancelled
-- [`KT-84226`](https://youtrack.jetbrains.com/issue/KT-84226) [Swift Export] Flow in contrvariant position is not allowed
-- [`KT-84485`](https://youtrack.jetbrains.com/issue/KT-84485) [Swift Export] Flow with nullable elements
-- [`KT-83730`](https://youtrack.jetbrains.com/issue/KT-83730) Generated Swift switch on bridged Kotlin enum crashes with fatalError
-- [`KT-85016`](https://youtrack.jetbrains.com/issue/KT-85016) [Swift Export] it's not OK to expose Flow as AsyncSequence
-- [`KT-84979`](https://youtrack.jetbrains.com/issue/KT-84979) Swift Export Nullability: Unit
-- [`KT-83821`](https://youtrack.jetbrains.com/issue/KT-83821) Swift Export: suspend function returning Nothing leads to incompilable code
-- [`KT-81593`](https://youtrack.jetbrains.com/issue/KT-81593) Swift Export: suspend function returning Unit leads to incompilable code
-- [`KT-84359`](https://youtrack.jetbrains.com/issue/KT-84359) [Swift Export] nested functional type with Unit parameter
-- [`KT-84358`](https://youtrack.jetbrains.com/issue/KT-84358) [Swift Export] functional type with Unit parameter
-- [`KT-84356`](https://youtrack.jetbrains.com/issue/KT-84356) [Swift Export] functional type with single Unit parameter
-- [`KT-83567`](https://youtrack.jetbrains.com/issue/KT-83567) Swift Export: "IllegalStateException: Internal compiler error: doesn't correspond to any C type: kotlin.Unit": invalid closure is generated for suspend function which returns Unit
-- [`KT-83397`](https://youtrack.jetbrains.com/issue/KT-83397) [Swift Export] Functional return type with Unit parameter is emitted as invalid void parameter list ('void' must be the first and only parameter)
-- [`KT-84243`](https://youtrack.jetbrains.com/issue/KT-84243) [Swift Export] Returning value of suspending functional type from suspending function yields invalid code
-- [`KT-82568`](https://youtrack.jetbrains.com/issue/KT-82568) Swift Export: Context Parameters
-- [`KT-83398`](https://youtrack.jetbrains.com/issue/KT-83398) [Swift export] converting non-escaping parameter to generic parameter may allow it to escape
-- [`KT-83389`](https://youtrack.jetbrains.com/issue/KT-83389) Swift Export: "ClassCastException" caused by suspend fun throwing Error
-- [`KT-83116`](https://youtrack.jetbrains.com/issue/KT-83116) Swift export generates bridges incompatible with language version 2.4
-- [`KT-83749`](https://youtrack.jetbrains.com/issue/KT-83749) [Swift Export] varargs and List uses the same mangling on bridges
-- [`KT-83712`](https://youtrack.jetbrains.com/issue/KT-83712) Swift Export ignores internal setter and generates invalid bridge code
-
-### Tools. BCV
-
-- [`KT-83476`](https://youtrack.jetbrains.com/issue/KT-83476) Use Maven publications as dump input [ABI Validation]
-- [`KT-78341`](https://youtrack.jetbrains.com/issue/KT-78341) Outer scope's visibility is not considered when dumping const vals [ABI Validation JVM]
-- [`KT-78305`](https://youtrack.jetbrains.com/issue/KT-78305) Private constructor is written in ABI dump
-- [`KT-82724`](https://youtrack.jetbrains.com/issue/KT-82724) BCV incorrectly reports generated `@JvmOverloads` declarations as public
-- [`KT-78367`](https://youtrack.jetbrains.com/issue/KT-78367) Internal constructor infiltrated into a dump
-- [`KT-78366`](https://youtrack.jetbrains.com/issue/KT-78366) Protected method of enum should not be included into a dump
-
-### Tools. Build Tools API
-
-#### New Features
-
-- [`KT-83794`](https://youtrack.jetbrains.com/issue/KT-83794) Make BTA JVM Compiler Arguments Type-Safe
-- [`KT-80963`](https://youtrack.jetbrains.com/issue/KT-80963) BTA: Add structured information about reported messages to KotlinLogger
-- [`KT-73037`](https://youtrack.jetbrains.com/issue/KT-73037) Add input (like compiler arguments) changes tracking
-- [`KT-82791`](https://youtrack.jetbrains.com/issue/KT-82791) BTA: introduce an option for `ExecutionPolicy.WithDaemon` to control the daemon log files path
-- [`KT-84453`](https://youtrack.jetbrains.com/issue/KT-84453) SSoT: provide a unified way to convert Enums to Strings
-
-#### Fixes
-
-- [`KT-86395`](https://youtrack.jetbrains.com/issue/KT-86395) [BTA] forward-compatibility violation: NoSuchMethodError on JvmSnapshotBasedIncrementalCompilationConfiguration.<init> breaks IC
-- [`KT-80679`](https://youtrack.jetbrains.com/issue/KT-80679) Add support  for the Build Tools API [ABI Validation]
-- [`KT-85294`](https://youtrack.jetbrains.com/issue/KT-85294) BTA: Replace hardcoded `@since` in KDoc with dynamic versioning
-- [`KT-85035`](https://youtrack.jetbrains.com/issue/KT-85035) Don't expose X_COMPILER_PLUGIN_ORDER in CommonCompilerArguments
-- [`KT-85391`](https://youtrack.jetbrains.com/issue/KT-85391) [BTA] Hide boilerplate required to load isolated BTA implementation
-- [`KT-85447`](https://youtrack.jetbrains.com/issue/KT-85447) BTA: deprecate JvmCompilerArguments.contains (warning)
-- [`KT-82390`](https://youtrack.jetbrains.com/issue/KT-82390) [BTA] Remove deprecated non-builder factory functions and classes
-- [`KT-84850`](https://youtrack.jetbrains.com/issue/KT-84850) Make kotlin-home type safe
-- [`KT-84867`](https://youtrack.jetbrains.com/issue/KT-84867) Make Xphases-to-* arguments type-safe
-- [`KT-85094`](https://youtrack.jetbrains.com/issue/KT-85094) Make Xwarning-level type safe
-- [`KT-85205`](https://youtrack.jetbrains.com/issue/KT-85205) Make Xdump-perf type safe
-- [`KT-85204`](https://youtrack.jetbrains.com/issue/KT-85204) Make Xdump-directory type safe
-- [`KT-84906`](https://youtrack.jetbrains.com/issue/KT-84906) Make enum-based common arguments type-safe
-- [`KT-84322`](https://youtrack.jetbrains.com/issue/KT-84322) Make X_PROFILE BTA compiler argument type safe
-- [`KT-84825`](https://youtrack.jetbrains.com/issue/KT-84825) Make script-templates type safe
-- [`KT-84546`](https://youtrack.jetbrains.com/issue/KT-84546) Replace raw string path arguments with type-safe PathListType
-- [`KT-84705`](https://youtrack.jetbrains.com/issue/KT-84705) Make Xjdk-release to type-safe
-- [`KT-85167`](https://youtrack.jetbrains.com/issue/KT-85167) Make Xjsr305 type safe
-- [`KT-85069`](https://youtrack.jetbrains.com/issue/KT-85069) Make Xnullability-annotations type safe
-- [`KT-84738`](https://youtrack.jetbrains.com/issue/KT-84738) Make Xscript-resolver-environment type safe
-- [`KT-85082`](https://youtrack.jetbrains.com/issue/KT-85082) Make Xignored-annotations-for-bridges type safe
-- [`KT-84324`](https://youtrack.jetbrains.com/issue/KT-84324) Make X_ADD_MODULES BTA compiler argument type safe
-- [`KT-84338`](https://youtrack.jetbrains.com/issue/KT-84338) Make enum BTA JVM compiler argument type safe
-- [`KT-84325`](https://youtrack.jetbrains.com/issue/KT-84325) Make JVM_DEFAULT BTA compiler argument type safe
-- [`KT-75837`](https://youtrack.jetbrains.com/issue/KT-75837) IC: Shrunk classpath snapshot name is hardcoded
-- [`KT-84228`](https://youtrack.jetbrains.com/issue/KT-84228) BTA: Improving KDoc generation for Enums and Custom Types
-- [`KT-85738`](https://youtrack.jetbrains.com/issue/KT-85738) BTA forward compatibility: NoSuchFieldError on X_IGNORED_ANNOTATIONS_FOR_BRIDGES when API 2.3.0 is used with impl 2.4.0
-- [`KT-84436`](https://youtrack.jetbrains.com/issue/KT-84436) Сompiler warnings are missing under Gradle -q option with -Werror
-- [`KT-85072`](https://youtrack.jetbrains.com/issue/KT-85072) AbstractMethodError when calling discoverScriptExtensionsOperationBuilder with pre-2.4.0 compiler
-- [`KT-84523`](https://youtrack.jetbrains.com/issue/KT-84523) Add more forward compatibility tests
-- [`KT-84187`](https://youtrack.jetbrains.com/issue/KT-84187) [BTA] Add more build operation immutability tests
-- [`KT-84219`](https://youtrack.jetbrains.com/issue/KT-84219) [BTA] Add additional tests on basic metrics collection
-- [`KT-83781`](https://youtrack.jetbrains.com/issue/KT-83781) Add additional tests for KT-79975 (BTA ability to cancel build operations)
-- [`KT-85092`](https://youtrack.jetbrains.com/issue/KT-85092) [BTA] Update BTA Backward Compatibility Testing: 2.3.20-RC → 2.3.20
-- [`KT-85439`](https://youtrack.jetbrains.com/issue/KT-85439) BTA: Warn or error when incompatible compiler arguments are passed via applyArgumentStrings
-- [`KT-75540`](https://youtrack.jetbrains.com/issue/KT-75540) Build Tools API Should Reject -Xbuild-file Argument
-- [`KT-85333`](https://youtrack.jetbrains.com/issue/KT-85333) Add BTA tests for BACKUP_CLASSES and KEEP_IC_CACHES_IN_MEMORY behavior after compilation error
-- [`KT-84770`](https://youtrack.jetbrains.com/issue/KT-84770) BTA: default options cannot be retrieved from many option objects
-- [`KT-85224`](https://youtrack.jetbrains.com/issue/KT-85224) Add `@ExperimentalArgumentApi` to compiler argument DSL types
-- [`KT-84953`](https://youtrack.jetbrains.com/issue/KT-84953) Fail TC build if generated files change
-- [`KT-85189`](https://youtrack.jetbrains.com/issue/KT-85189) Refactor path argument types: flatten hierarchy and improve naming
-- [`KT-82335`](https://youtrack.jetbrains.com/issue/KT-82335) Promote the deprecation level for BTA prototype to the ERROR level
-- [`KT-84984`](https://youtrack.jetbrains.com/issue/KT-84984) Runtime NPEs caused by null return in CompilerMessageRenderer implementation
-- [`KT-84015`](https://youtrack.jetbrains.com/issue/KT-84015) Introduce detection of custom script names to new BTA API
-- [`KT-83972`](https://youtrack.jetbrains.com/issue/KT-83972) BTA: use isolated classloader for loading the BTA implementation in integration tests
-- [`KT-84181`](https://youtrack.jetbrains.com/issue/KT-84181) More verbose warning when CRI is enabled without using BTA
-- [`KT-84449`](https://youtrack.jetbrains.com/issue/KT-84449) Platform-Specific File.pathSeparator Hardcoded During SSOT Generation
-- [`KT-84249`](https://youtrack.jetbrains.com/issue/KT-84249) Fix hardcoded path separator in -Xprofile argument to support absolute paths on Windows
-
-### Tools. CLI
-
-#### Fixes
-
-- [`KT-84609`](https://youtrack.jetbrains.com/issue/KT-84609) Remove Nullability from Array-based CLI Compiler Arguments
-- [`KT-85414`](https://youtrack.jetbrains.com/issue/KT-85414) Argument DSL: `delimiter = KotlinCompilerArgument.Delimiter.PathSeparator` generates invalid Kotlin code
-- [`KT-85004`](https://youtrack.jetbrains.com/issue/KT-85004) Set proper since version for language feature about property annotation targeting
-- [`KT-84220`](https://youtrack.jetbrains.com/issue/KT-84220) Enable Context Parameters by default in LV 2.4
-- [`KT-84188`](https://youtrack.jetbrains.com/issue/KT-84188) Create CLI argument for explicit context parameters
-- [`KT-84999`](https://youtrack.jetbrains.com/issue/KT-84999) Don't poison binaries with `ImplicitJvmExposeBoxed` language feature
-- [`KT-85001`](https://youtrack.jetbrains.com/issue/KT-85001) Convert `ImplicitJvmExposeBoxed` language feature to analysis flag
-- [`KT-83341`](https://youtrack.jetbrains.com/issue/KT-83341) Don't use the extension point registration mechanism from Intellij for K2 extensions
-- [`KT-56850`](https://youtrack.jetbrains.com/issue/KT-56850) Separate K/Wasm CLI entry point from K/JS CLI
-- [`KT-84132`](https://youtrack.jetbrains.com/issue/KT-84132) CLI: regression in deduplication of same-value arguments
-- [`KT-83261`](https://youtrack.jetbrains.com/issue/KT-83261) No error if pass an arbitrary string to a CLI argument that changes language features 
-- [`KT-83172`](https://youtrack.jetbrains.com/issue/KT-83172) Boolean CLI argument for a language feature with explicit false value is allowed but has no effect
-
-### Tools. CLI. Native
-
-- [`KT-82482`](https://youtrack.jetbrains.com/issue/KT-82482) Compiler plugins are not propagated to frontend environment in ONE_STAGE_MULTI_MODULE Native mode
-
-### Tools. Compiler Plugin API
-
-- [`KT-85969`](https://youtrack.jetbrains.com/issue/KT-85969) KtLint incompatible with Kotlin 2.4.0-Beta2 (parsing errors / Extensions storage issue)
-- [`KT-85133`](https://youtrack.jetbrains.com/issue/KT-85133) Drop deprecated K1 specific methods from IrPluginContext
-
-### Tools. Compiler Plugins
-
-#### New Features
-
-- [`KT-66808`](https://youtrack.jetbrains.com/issue/KT-66808) PowerAssert: Add support for third-party assertion libraries
-- [`KT-69036`](https://youtrack.jetbrains.com/issue/KT-69036) Power-Assert indent multiline values
-- [`KT-75656`](https://youtrack.jetbrains.com/issue/KT-75656) PowerAssert: Create runtime library
-
-#### Fixes
-
-- [`KT-83931`](https://youtrack.jetbrains.com/issue/KT-83931) Power Assert: Compilation fails when using the metro plugin
-- [`KT-86170`](https://youtrack.jetbrains.com/issue/KT-86170) PowerAssert: Stabilize runtime ABI for initial release
-- [`KT-85250`](https://youtrack.jetbrains.com/issue/KT-85250) PowerAssert: Automatically add runtime library dependency
-- [`KT-75873`](https://youtrack.jetbrains.com/issue/KT-75873) PowerAssert: display callable reference value under '::'
-- [`KT-85151`](https://youtrack.jetbrains.com/issue/KT-85151) PowerAssert: Surround string and character values with quotes
-- [`KT-85184`](https://youtrack.jetbrains.com/issue/KT-85184) PowerAssert: Annotation may only be used on expect and non-override functions
-- [`KT-85178`](https://youtrack.jetbrains.com/issue/KT-85178) PowerAssert: Crash when transforming IrCall without CallableId
-- [`KT-66807`](https://youtrack.jetbrains.com/issue/KT-66807) PowerAssert: Improve output diagram formatting
-- [`KT-85089`](https://youtrack.jetbrains.com/issue/KT-85089) PowerAssert: Wasm CompileError when using `PowerAssert.explanation`
-- [`KT-75266`](https://youtrack.jetbrains.com/issue/KT-75266) PowerAssert: arrayOf() isn't displayed on the diagram
-- [`KT-67332`](https://youtrack.jetbrains.com/issue/KT-67332) "IndexOutOfBoundsException: Cannot pop operand off an empty stack." caused by function reference                                                                             
-- [`KT-83330`](https://youtrack.jetbrains.com/issue/KT-83330) Lombok.  An add methods with `@Singular` annotation in Java record doesn't work from kotlin
-- [`KT-83204`](https://youtrack.jetbrains.com/issue/KT-83204) Lombok. If `@Data` and `@NoArgsConstructor` are used together, then the constructor from `@Data` shouldn't be available
-- [`KT-83336`](https://youtrack.jetbrains.com/issue/KT-83336) Lombok. IllegalAccessError for constructor if `@Value` and `@Builder` are applied and used from another package
-- [`KT-83352`](https://youtrack.jetbrains.com/issue/KT-83352) Lombok. FileAnalysisException when `@SuperBuilder` is used with `@Builder`
-- [`KT-83325`](https://youtrack.jetbrains.com/issue/KT-83325) Lombok. Constructor with parameters is unavailable for a class with `@Builder`
-
-### Tools. Compiler plugins. Serialization
-
-- [`KT-85963`](https://youtrack.jetbrains.com/issue/KT-85963) `IncompatibleClassChangeError: Expected non-static field $stable` on deserialization of `@Serializable` data class when Compose compiler plugin is applied before Serialization plugin
-- [`KT-85554`](https://youtrack.jetbrains.com/issue/KT-85554) Serialization: "IndexOutOfBoundsException" on property generated by Compose plugin
-
-### Tools. Gradle
-
-#### New Features
-
-- [`KT-76197`](https://youtrack.jetbrains.com/issue/KT-76197) Write Kotlin compiler warnings and errors to Problems API
-
-#### Fixes
-
-- [`KT-86346`](https://youtrack.jetbrains.com/issue/KT-86346) Compiler warnings printed twice in console — once as `w:` and again as Gradle "Problem found:" block
-- [`KT-69701`](https://youtrack.jetbrains.com/issue/KT-69701) Gradle: module name is passed inconsistently to different types of compilations
-- [`KT-85373`](https://youtrack.jetbrains.com/issue/KT-85373) Compile against Gradle API 9.5.0
-- [`KT-85374`](https://youtrack.jetbrains.com/issue/KT-85374) Run tests against Gradle 9.5.0
-- [`KT-80448`](https://youtrack.jetbrains.com/issue/KT-80448) Remove internal & deprecated API from ExtrasProperty.kt
-- [`KT-69830`](https://youtrack.jetbrains.com/issue/KT-69830) Support Gradle `com.gradle.develocity` plugin in KGP
-- [`KT-85509`](https://youtrack.jetbrains.com/issue/KT-85509) Remove deprecated API in the 2.4.0 release
-- [`KT-83858`](https://youtrack.jetbrains.com/issue/KT-83858) Compatibility with Gradle 9.4.0 release
-- [`KT-84144`](https://youtrack.jetbrains.com/issue/KT-84144) Bump the minimal supported AGP version to 8.5.2
-- [`KT-85562`](https://youtrack.jetbrains.com/issue/KT-85562) Failed to invoke getCompilation on org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink_Decorated on project import
-- [`KT-85590`](https://youtrack.jetbrains.com/issue/KT-85590) Gradle: cannot create task MainKt.main() due to missing defaultSourceSetName
-- [`KT-74451`](https://youtrack.jetbrains.com/issue/KT-74451) Deprecate access to Kotlin source sets in Android extension
-- [`KT-82960`](https://youtrack.jetbrains.com/issue/KT-82960) Remove deprecated enableKotlinToolingMetadataArtifact in 2.4.0
-- [`KT-84377`](https://youtrack.jetbrains.com/issue/KT-84377) Broken package-list file on KGP/CMPG documentation page
-- [`KT-85412`](https://youtrack.jetbrains.com/issue/KT-85412) Module name is not sanitized with older Kotlin compiler versions
-- [`KT-65566`](https://youtrack.jetbrains.com/issue/KT-65566) Use the new ConfigurationContainer consumable method to create consumable configurations
-- [`KT-83775`](https://youtrack.jetbrains.com/issue/KT-83775) Migrate KGP functionalTest to junit5
-- [`KT-85433`](https://youtrack.jetbrains.com/issue/KT-85433) Gradle: deprecate non-BTA JVM compiler execution mode
-- [`KT-83860`](https://youtrack.jetbrains.com/issue/KT-83860) Run tests against Gradle 9.4.0
-- [`KT-75004`](https://youtrack.jetbrains.com/issue/KT-75004) KGP: improve messaging when multiplatform tasks are disabled on incompatible OSes
-- [`KT-83859`](https://youtrack.jetbrains.com/issue/KT-83859) Compile against Gradle API 9.4.0
-- [`KT-82847`](https://youtrack.jetbrains.com/issue/KT-82847) Raise deprecation to error for LanguageSettings.enableLanguageFeature DSL
-- [`KT-84053`](https://youtrack.jetbrains.com/issue/KT-84053) Deprecate support for Gradle 7.6-8.13 versions
-- [`KT-78659`](https://youtrack.jetbrains.com/issue/KT-78659) Remove 'kotlin-android-extensions' plugin id
-- [`KT-79924`](https://youtrack.jetbrains.com/issue/KT-79924) Make enableKotlinToolingMetadataArtifact deprecated
-- [`KT-82933`](https://youtrack.jetbrains.com/issue/KT-82933) Add a tab with results in TC
-- [`KT-83130`](https://youtrack.jetbrains.com/issue/KT-83130) [ToolingDiagnostic] incorrect problem ID formatting for acronyms and undefined locations in Gradle8 problems reports
-- [`KT-84143`](https://youtrack.jetbrains.com/issue/KT-84143) Reduce usage of Project in Tooling Diagnostics
-- [`KT-83126`](https://youtrack.jetbrains.com/issue/KT-83126) Remove out-of-process compilation mode
-- [`KT-80466`](https://youtrack.jetbrains.com/issue/KT-80466) Gradle: remove getPluginArtifactForNative()
-- [`KT-81834`](https://youtrack.jetbrains.com/issue/KT-81834) Compile against AGP 8.13 API
-- [`KT-77498`](https://youtrack.jetbrains.com/issue/KT-77498) Test .swiftmodules more accurate in SwiftExportIT
-- [`KT-84141`](https://youtrack.jetbrains.com/issue/KT-84141) Add convenient host check
-- [`KT-83592`](https://youtrack.jetbrains.com/issue/KT-83592) Enable AFU in FusStatisticsIT.testKotlinxPlugins test after next AFU release
-
-### Tools. Gradle. BCV
-
-- [`KT-86268`](https://youtrack.jetbrains.com/issue/KT-86268) ABI validation tasks fail with Unsupported platform toolchain type when using kotlin.compilerVersion pointing to an older compiler after BTA migration in 2.4.0-Beta2
-- [`KT-80685`](https://youtrack.jetbrains.com/issue/KT-80685) Simplify Gradle DSL [ABI Validation]
-- [`KT-83486`](https://youtrack.jetbrains.com/issue/KT-83486) Create tasks only if abiValidation block called explicitly [ABI Validation]
-- [`KT-82410`](https://youtrack.jetbrains.com/issue/KT-82410) Remove word `legacy` from  DSL [ABI Validation]
-- [`KT-83999`](https://youtrack.jetbrains.com/issue/KT-83999) ABI validation: Groovy DSL doesn’t deprecate included/excluded filters, allowing four filter configs instead of two
-- [`KT-84461`](https://youtrack.jetbrains.com/issue/KT-84461) Remove the use of abi-tools-api from KGP [ABI Validation]
-- [`KT-84100`](https://youtrack.jetbrains.com/issue/KT-84100) Add Deprecated annotation to legacyDump block and property [ABI Validation]
-- [`KT-84365`](https://youtrack.jetbrains.com/issue/KT-84365) Gradle plugin of abi-validation should precisely define output files
-- [`KT-83898`](https://youtrack.jetbrains.com/issue/KT-83898) Classes produced by JvmMultifileClass ignore filters
-
-### Tools. Gradle. Compiler plugins
-
-- [`KT-85343`](https://youtrack.jetbrains.com/issue/KT-85343) Update Compose Gradle plugin deprecations before 2.4
-
-### Tools. Gradle. Dokka
-
-- [`KT-82984`](https://youtrack.jetbrains.com/issue/KT-82984) Support AGP9 in Dokka Gradle Plugin
-
-### Tools. Gradle. JS
-
-- [`KT-81037`](https://youtrack.jetbrains.com/issue/KT-81037) K/JS, Wasm: Remove deprecated internal JS functions
-- [`KT-81034`](https://youtrack.jetbrains.com/issue/KT-81034) K/JS, Wasm: Remove deprecated public constructors of JS declarations
-- [`KT-81030`](https://youtrack.jetbrains.com/issue/KT-81030) K/JS, Wasm: remove deprecated NodeJsExec.create
-- [`KT-81036`](https://youtrack.jetbrains.com/issue/KT-81036) K/JS, Wasm: Remove deprecated ExperimentalDceDsl
-- [`KT-81040`](https://youtrack.jetbrains.com/issue/KT-81040) Gradle: Remove deprecated Kotlin/JS tasks constructors
-- [`KT-64275`](https://youtrack.jetbrains.com/issue/KT-64275) Gradle: remove deprecated symbols related to the legacy JS target
-- [`KT-84753`](https://youtrack.jetbrains.com/issue/KT-84753) Deprecate `KotlinJsCompilerType` and `KotlinProjectExtension` methods using it
-- [`KT-81033`](https://youtrack.jetbrains.com/issue/KT-81033) K/JS, Wasm: Remove deprecated wasm declarations in "js" package 
-
-### Tools. Gradle. Multiplatform
-
-#### Fixes
-
-- [`KT-84767`](https://youtrack.jetbrains.com/issue/KT-84767) K/N: associateWith triggers warning about friend-modules libs not included in -library argument
-- [`KT-82265`](https://youtrack.jetbrains.com/issue/KT-82265) Remove Android source set layout v1
-- [`KT-82230`](https://youtrack.jetbrains.com/issue/KT-82230) Cleanup 'org.jetbrains.gradle.apple.applePlugin' plugin usage
-- [`KT-81117`](https://youtrack.jetbrains.com/issue/KT-81117) With `android.builtInKotlin=true` (AGP 9.0), using `kotlin-multiplatform` plugin will fail with `Cannot add extension with name 'kotlin'`
-- [`KT-86174`](https://youtrack.jetbrains.com/issue/KT-86174) Project sync from cached checkout fails in convertSyntheticImportProjectIntoDefFileIphoneos with 'fatal: Needed a single revision'
-- [`KT-85877`](https://youtrack.jetbrains.com/issue/KT-85877) The number of SPM direct dependencies is multiplied on number on targets
-- [`KT-85706`](https://youtrack.jetbrains.com/issue/KT-85706) SwiftPM Import: Updating package version in build script updates version in the lock file
-- [`KT-84085`](https://youtrack.jetbrains.com/issue/KT-84085) Remove deprecated gradle property kotlin.kmp.isolated-projects.support
-- [`KT-83370`](https://youtrack.jetbrains.com/issue/KT-83370) Incorrect metadata transformation for stdlib's webMain source set
-- [`KT-69571`](https://youtrack.jetbrains.com/issue/KT-69571) compileNativeMainKotlinMetadata not handling project/prebuilt substitutions
-- [`KT-84533`](https://youtrack.jetbrains.com/issue/KT-84533) KMP: compileCommonMainKotlinMetadata: "Unresolved reference" for androidx.savedstate from Maven (works with project() dependency)
-- [`KT-84669`](https://youtrack.jetbrains.com/issue/KT-84669) SPM import: If iosApp dir located outside of the project, checkSyntheticImportProjectIsCorrectlyIntegrated will fail
-- [`KT-84597`](https://youtrack.jetbrains.com/issue/KT-84597) Remove trailing comma for dependencies blocks settings in Package.swift
-- [`KT-82895`](https://youtrack.jetbrains.com/issue/KT-82895) kotlin-stdlib import is flaky in commonTest in 2.1.21
-- [`KT-81958`](https://youtrack.jetbrains.com/issue/KT-81958) Redundant “android target already exists” error when migrating to com.android.kotlin.multiplatform.library with androidTarget {}
-
-### Tools. Gradle. Native
-
-#### New Features
-
-- [`KT-83873`](https://youtrack.jetbrains.com/issue/KT-83873) Redo how dynamic library linkage and promotion are handled
-- [`KT-83863`](https://youtrack.jetbrains.com/issue/KT-83863) Persist Package.resolved files and reuse them in incremental SwiftPM import
-
-#### Fixes
-
-- [`KT-85984`](https://youtrack.jetbrains.com/issue/KT-85984) linkReleaseFrameworkIosSimulatorArm64 is executed during Debug iOS build since 2.4.0-Beta2
-- [`KT-85510`](https://youtrack.jetbrains.com/issue/KT-85510) Cleanup native tasks API
-- [`KT-84656`](https://youtrack.jetbrains.com/issue/KT-84656) Concurrent issue in downloadKotlinNativeDistribution
-- [`KT-85502`](https://youtrack.jetbrains.com/issue/KT-85502) Swift PM Import: "Library not loaded": KotlinMultiplatformLinkedPackage.framework is not copied next to the executable
-- [`KT-85561`](https://youtrack.jetbrains.com/issue/KT-85561) SwiftPM lock-files metadata resolution fails with NoMatchingGraphVariantsException in external KMP projects 
-- [`KT-85128`](https://youtrack.jetbrains.com/issue/KT-85128) Refactor SwiftPM import lock tests and test utils
-- [`KT-83681`](https://youtrack.jetbrains.com/issue/KT-83681) Parallelize parts of SwiftPM import pipeline that are called during import
-- [`KT-83874`](https://youtrack.jetbrains.com/issue/KT-83874) Linker hack doesn't work when clang uses response files
-- [`KT-86024`](https://youtrack.jetbrains.com/issue/KT-86024) Empty main compilations cause w: [COMPILER_ARGUMENTS_WARNING] There are libraries in -friend-modules CLI argument that are not included in -library CLI argument:
-- [`KT-69896`](https://youtrack.jetbrains.com/issue/KT-69896) Native: output to stderr ends up in the Gradle log
-- [`KT-85708`](https://youtrack.jetbrains.com/issue/KT-85708) [KGP] dSYM copy task ignores `isStatic` due to eager read before framework configuration
-- [`KT-84262`](https://youtrack.jetbrains.com/issue/KT-84262) integrateEmbedAndSign produces an incorrect Gradle call for the root project
-- [`KT-84730`](https://youtrack.jetbrains.com/issue/KT-84730) Add Kdocs to SwiftPM import APIs
-- [`KT-84558`](https://youtrack.jetbrains.com/issue/KT-84558) Upstream SwiftPM import work
-- [`KT-82824`](https://youtrack.jetbrains.com/issue/KT-82824) Make linker hack path relative
-- [`KT-84508`](https://youtrack.jetbrains.com/issue/KT-84508) Add a warning on usage macos_x64 as host
-- [`KT-84692`](https://youtrack.jetbrains.com/issue/KT-84692) Misleading error message for disableNativeCache DSL without required Opt-In
-- [`KT-83680`](https://youtrack.jetbrains.com/issue/KT-83680) Remove trailing commas from the package manifest to be compatible with pre-16.3 Xcode
-
-### Tools. Gradle. Wasm
-
-- [`KT-86457`](https://youtrack.jetbrains.com/issue/KT-86457) [Wasm, Gradle] BinaryenExec.standardOutput is silently ignored after migration to Gradle Workers
-- [`KT-84137`](https://youtrack.jetbrains.com/issue/KT-84137) K/Wasm: Support binaryen run with multiple files
-- [`KT-85974`](https://youtrack.jetbrains.com/issue/KT-85974) K/Wasm: Do not set -Xir-per-module for Wasm tasks
-- [`KT-83566`](https://youtrack.jetbrains.com/issue/KT-83566) K/Wasm: Support Wasm per module/klib compilation in Gradle plugin
-- [`KT-85046`](https://youtrack.jetbrains.com/issue/KT-85046) K/Wasm: Wasm per-module Gradle integration tests on Windows
-- [`KT-84230`](https://youtrack.jetbrains.com/issue/KT-84230) Wasm: Fix test WasmYarnGradlePluginIT.testWasmUsePredefinedTooling
-
-### Tools. Incremental Compile
-
-- [`KT-85387`](https://youtrack.jetbrains.com/issue/KT-85387) BTA: switch the default value of `MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION` to `true`
-- [`KT-85386`](https://youtrack.jetbrains.com/issue/KT-85386) BTA JVM IC: 'moduleName' is null!
-- [`KT-84450`](https://youtrack.jetbrains.com/issue/KT-84450) Star imports are not reported via FirImportTrackerComponent
+- [`KT-88801`](https://youtrack.jetbrains.com/issue/KT-88801) Incremental compilation fails for a serializable class hierarchy in multiple files with private properties
+- [`KT-86121`](https://youtrack.jetbrains.com/issue/KT-86121) Incremental compilation fails for a serializable sealed inheritance chain in multiple files
+- [`KT-89336`](https://youtrack.jetbrains.com/issue/KT-89336) IC: inferred interface member return type is not recompiled when its underlying type changes
+- [`KT-89342`](https://youtrack.jetbrains.com/issue/KT-89342) Investigate potential performance improvement for IC classpath snapshotting
+- [`KT-88762`](https://youtrack.jetbrains.com/issue/KT-88762) Make kotlin.internal.jvm.enableUnsafeOptimizationsForMultiplatform a user-facing Gradle property
+- [`KT-91153`](https://youtrack.jetbrains.com/issue/KT-91153) Incremental compilation failed: The following FqNames can't be derived from DirtyData.dirtyLookupSymbols
+- [`KT-88997`](https://youtrack.jetbrains.com/issue/KT-88997) IC of common targeting JVM: IC crash on actualizing expect fake overrides when project contains intermediate jvm source-set
+- [`KT-89300`](https://youtrack.jetbrains.com/issue/KT-89300) K2 KMP JVM IC: Interface delegation causes IllegalStateException
+- [`KT-89044`](https://youtrack.jetbrains.com/issue/KT-89044) K2 KMP JVM IC: Actual typealias overload change ignored by incremental compilation
+- [`KT-89912`](https://youtrack.jetbrains.com/issue/KT-89912) Kotlin 2.4.20: JS/Wasm IC fails removing FIR-generated hint, then falls back to a full rebuild
+- [`KT-88539`](https://youtrack.jetbrains.com/issue/KT-88539) Incremental JS Klib compilation tests fail with LV 2.4+
+- [`KT-62686`](https://youtrack.jetbrains.com/issue/KT-62686) K2: Common module sees platform declarations in case of MPP project incremental compilation
 
 ### Tools. JPS
 
-- [`KT-81579`](https://youtrack.jetbrains.com/issue/KT-81579) JPS: -Xwarning-level=DEPRECATION:warning not supported
+- [`KT-88702`](https://youtrack.jetbrains.com/issue/KT-88702) Support incremental dumb-mode compiler execution with providing tracker data output for JPS
+- [`KT-89569`](https://youtrack.jetbrains.com/issue/KT-89569) Remove copied APIs from JPS
+- [`KT-89464`](https://youtrack.jetbrains.com/issue/KT-89464) Compilation fails with NoClassDefFoundError in UtilsKt
 
 ### Tools. Kapt
 
-- [`KT-84094`](https://youtrack.jetbrains.com/issue/KT-84094) Kotlin daemon holds file locks for too long
-- [`KT-32743`](https://youtrack.jetbrains.com/issue/KT-32743) Kapt, Maven: Do not include compile classpath entries in the annotation processing classpath
-- [`KT-41217`](https://youtrack.jetbrains.com/issue/KT-41217) Running kapt with Maven does not seem to include the compilation classpath
-- [`KT-80569`](https://youtrack.jetbrains.com/issue/KT-80569) K2 KAPT: Class Literals Missing in Explicit Annotation Value Parameters
-- [`KT-18791`](https://youtrack.jetbrains.com/issue/KT-18791) Kapt: Constants from R class should not be inlined
+- [`KT-71883`](https://youtrack.jetbrains.com/issue/KT-71883) Kapt: generate Java sources directly instead of using JCTree
+- [`KT-88608`](https://youtrack.jetbrains.com/issue/KT-88608) KAPT: Do not generate JTree in direct mode
+- [`KT-89349`](https://youtrack.jetbrains.com/issue/KT-89349) Investigate failures in KAPT tests if one enables `+CLBasedAnnotationResolution`
+- [`KT-70784`](https://youtrack.jetbrains.com/issue/KT-70784) Consider using LightTree instead of PSI in K2 Kapt
+- [`KT-88559`](https://youtrack.jetbrains.com/issue/KT-88559) KAPT: 'com.sun.tools.java.util.Context' class can't be found ('tools.jar' is absent in the plugin classpath) on 28-ea JDK
+- [`KT-85195`](https://youtrack.jetbrains.com/issue/KT-85195) KAPT: IntroducedAt is not supported in KAPT
+- [`KT-80882`](https://youtrack.jetbrains.com/issue/KT-80882) K2 KAPT: Dagger fails to process code annotated with `@Composable`
+- [`KT-87855`](https://youtrack.jetbrains.com/issue/KT-87855) Kapt: direct generation produces HEX for Float values
+- [`KT-70804`](https://youtrack.jetbrains.com/issue/KT-70804) Cleanup kapt implementations for K1 and K2
 
 ### Tools. Maven
 
-#### New Features
-
-- [`KT-85121`](https://youtrack.jetbrains.com/issue/KT-85121) Maven: enable configuration inputs tracking in BTA
-- [`KT-84386`](https://youtrack.jetbrains.com/issue/KT-84386) Support Maven Toolchains in kotlin-maven-plugin
-- [`KT-85317`](https://youtrack.jetbrains.com/issue/KT-85317) Auto‑align jvmTarget with the project’s Java level 
-
-#### Fixes
-
-- [`KT-74001`](https://youtrack.jetbrains.com/issue/KT-74001) Support monotonous dirtySet expansion in Maven
-- [`KT-76062`](https://youtrack.jetbrains.com/issue/KT-76062) Maven: remove Kotlin script execution support
-- [`KT-84101`](https://youtrack.jetbrains.com/issue/KT-84101) Maven: compile and test-compile handle sourceDirs inconsistently
-- [`KT-84653`](https://youtrack.jetbrains.com/issue/KT-84653) Add integration test for KAPT with smart defaults in mixed Kotlin+Java projects
-- [`KT-84778`](https://youtrack.jetbrains.com/issue/KT-84778) Add integration test for auto-bind execution order in mixed Kotlin+Java projects
-- [`KT-85146`](https://youtrack.jetbrains.com/issue/KT-85146) Maven: Adding stdlib as smart-default may break maven dependency resolution for other plugins
-- [`KT-84793`](https://youtrack.jetbrains.com/issue/KT-84793) Use kotlin bootstrap to build kotlin-maven-plugin
-- [`KT-83109`](https://youtrack.jetbrains.com/issue/KT-83109) Remove beanshell and groovy verification in kotlin-maven-plugin-test
-- [`KT-83110`](https://youtrack.jetbrains.com/issue/KT-83110) Remove dependency to intellij platform from kotlin-maven-plugin-test
-- [`KT-83113`](https://youtrack.jetbrains.com/issue/KT-83113) Configure kotlin.git/.idea to work nicely with maven-kotlin-plugin-test tests 
-- [`KT-83114`](https://youtrack.jetbrains.com/issue/KT-83114) Migrate kotlin-maven-plugin-test from maven.invoker to junit6 + maven-verifier
+- [`KT-90004`](https://youtrack.jetbrains.com/issue/KT-90004) Maven and Gradle tests fail after scripting runtime migration
+- [`KT-83374`](https://youtrack.jetbrains.com/issue/KT-83374) CRI: it is not clear that CRI generation requires IC being enabled in Maven
 
 ### Tools. Performance benchmarks
 
-- [`KT-82928`](https://youtrack.jetbrains.com/issue/KT-82928) Support local run for new benchmarks infra
-- [`KT-84283`](https://youtrack.jetbrains.com/issue/KT-84283) Add scenario generator for performance tests
-- [`KT-83257`](https://youtrack.jetbrains.com/issue/KT-83257) Parse gradle profile report
+- [`KT-87324`](https://youtrack.jetbrains.com/issue/KT-87324) K/N: Add runtime benchmarks for release caches
 
 ### Tools. REPL
 
-- [`KT-77816`](https://youtrack.jetbrains.com/issue/KT-77816) REPL: Support for `const` properties
-- [`KT-74683`](https://youtrack.jetbrains.com/issue/KT-74683) [K2 Repl] Does not support suspend functions
-- [`KT-84483`](https://youtrack.jetbrains.com/issue/KT-84483) [K2 Repl] NullPointerException in Analysis when using custom classes
-- [`KT-84803`](https://youtrack.jetbrains.com/issue/KT-84803) [REPL] FirReplSnippet: provide the eval function symbol instead of the name (`evalFunctionName`)
-- [`KT-84160`](https://youtrack.jetbrains.com/issue/KT-84160) [REPL] Resolve eval function during implicit body
-- [`KT-83689`](https://youtrack.jetbrains.com/issue/KT-83689) [K2 REPL] Create raw FIR tests for repl snippets
-- [`KT-82554`](https://youtrack.jetbrains.com/issue/KT-82554) [REPL] Fix unresolved reference when using dataframe compiler-plugin
-- [`KT-82578`](https://youtrack.jetbrains.com/issue/KT-82578) [K2 REPL] Split snippet property declaration and initialization
-- [`KT-82503`](https://youtrack.jetbrains.com/issue/KT-82503) [K2 Repl] Nested class annotations are not available in the next snippet
+- [`KT-89459`](https://youtrack.jetbrains.com/issue/KT-89459) Remove `-Xrepl` option from `kotlinc`
+- [`KT-87432`](https://youtrack.jetbrains.com/issue/KT-87432) Implement JSR-223 variant on K2 compiler that compiles out of process
+- [`KT-89749`](https://youtrack.jetbrains.com/issue/KT-89749) K2 REPL: UNRESOLVED_REFERENCE to a previous snippet's class in a function with an implicit return type
+- [`KT-89750`](https://youtrack.jetbrains.com/issue/KT-89750) K2 REPL: UNINITIALIZED_VARIABLE is not reported for snippet properties
+- [`KT-89747`](https://youtrack.jetbrains.com/issue/KT-89747) K2 REPL: a snippet failing after resolution stays in the history and consumes a snippet number
+- [`KT-89748`](https://youtrack.jetbrains.com/issue/KT-89748) K2 REPL tests: in-process and Analysis API REPL runners keep failed snippets in the history
+- [`KT-86291`](https://youtrack.jetbrains.com/issue/KT-86291) Drop GenericReplCompiler
 
-### Tools. Wasm
+### Tools. Scripts
 
-- [`KT-84396`](https://youtrack.jetbrains.com/issue/KT-84396) [Wasm] Support multimodule  in incremental compilation
-- [`KT-75086`](https://youtrack.jetbrains.com/issue/KT-75086) Wasm: Deprecate and remove D8 in js packages
+#### Performance Improvements
+
+- [`KT-90299`](https://youtrack.jetbrains.com/issue/KT-90299) JSR-223: post-GC heap growth per evaluated snippet is ~6x higher in 2.5.20-dev-1225 than in 2.4.10 and ~3x higher than in 2.5.0-Beta1
+
+#### Fixes
+
+- [`KT-89220`](https://youtrack.jetbrains.com/issue/KT-89220) JSR-223: generic Java bindings break all subsequent `eval()` calls
+- [`KT-74354`](https://youtrack.jetbrains.com/issue/KT-74354) Implement (and use) expected exceptions processing in K2 REPL tests
+- [`KT-89752`](https://youtrack.jetbrains.com/issue/KT-89752) JSR-223 (K2): the engine's snippet number (repl.currentSnippetNo) is ignored by the compiler
+- [`KT-90022`](https://youtrack.jetbrains.com/issue/KT-90022) The completion doesn't work in main-kts scripts in IJ
+- [`KT-42101`](https://youtrack.jetbrains.com/issue/KT-42101) Scripts: `@file`:Import() in kotlin-main-kts uses a stale cache
+- [`KT-89627`](https://youtrack.jetbrains.com/issue/KT-89627) K2: a script processed before its definition's package sources causes 'Unresolved reference' in that package
+- [`KT-90244`](https://youtrack.jetbrains.com/issue/KT-90244) Scripting, JSR-223: Each new ScriptEngine or ScriptContext retains its K2 compiler environment, leading to OutOfMemoryError
+- [`KT-90298`](https://youtrack.jetbrains.com/issue/KT-90298) JSR-223: ENGINE_SCOPE/GLOBAL_SCOPE bindings are lost after the ScriptContext is replaced
+- [`KT-88453`](https://youtrack.jetbrains.com/issue/KT-88453) `VirtualFileScriptSource.text` leaks an unclosed file stream — script source file handle held until GC, blocks file deletion on Windows
+- [`KT-89247`](https://youtrack.jetbrains.com/issue/KT-89247) Kotlin Script: NoClassDefFoundError on 2nd execution with transitive dependency from imported script
+- [`KT-87958`](https://youtrack.jetbrains.com/issue/KT-87958) K2 scripting: FirPropertyImpl transformation crash when using class from `@file`:Import-ed script in 2.4.0+
+- [`KT-87047`](https://youtrack.jetbrains.com/issue/KT-87047) Scripts: ClassNotFoundException for 'kotlin.script.experimental.dependencies.Repository' when compiling .main.kts with '-Xuse-fir-lt=false'
+- [`KT-87041`](https://youtrack.jetbrains.com/issue/KT-87041) Scripting: classpath extraction fails to extract stdlib from kotlinc
+- [`KT-76424`](https://youtrack.jetbrains.com/issue/KT-76424) Dependencies in main.kts not working with 2.1.20
+
+### Tools. Statistics (FUS)
+
+- [`KT-88758`](https://youtrack.jetbrains.com/issue/KT-88758) Enable FUS for all Gradle IT tests
+- [`KT-88686`](https://youtrack.jetbrains.com/issue/KT-88686) Add FUS metrics to the new Swift Export DSL
+
 
 ## Previous ChangeLogs:
+### [ChangeLog-2.4.X](docs/changelogs/ChangeLog-2.4.X.md)
 ### [ChangeLog-2.3.X](docs/changelogs/ChangeLog-2.3.X.md)
 ### [ChangeLog-2.2.X](docs/changelogs/ChangeLog-2.2.X.md)
 ### [ChangeLog-2.1.X](docs/changelogs/ChangeLog-2.1.X.md)
