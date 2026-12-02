@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.documentation
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -52,10 +53,14 @@ class KdRawHtml(val content: String) : KdDocNode
  * A link to a declaration: a KDoc Markdown link (`[Foo]`, `[label][Foo]`) or a JavaDoc
  * `{@link}`/`{@linkplain}` inline tag. [address] is `null` when the link target could not be
  * resolved.
+ *
+ * [address] always points to a declaration; [target] tells which part of it the link refers to,
+ * e.g. `[value]` in a function KDoc points to the function with [KdDocLinkTarget.ValueParameter].
  */
 @Serializable
 class KdDocumentationLink(
     val address: KdElementId?,
+    val target: KdDocLinkTarget = KdDocLinkTarget.Declaration,
     val children: List<KdDocNode> = emptyList(),
 ) : KdDocNode
 
@@ -116,6 +121,7 @@ class KdSnippetMarkupTag(
  *   the exception class name for `@throws`, the property name for `@property`, etc.
  * @param link the resolved declaration the tag points to (`@param`, `@throws`, `@see`, ...),
  *   or `null` if there is none or it could not be resolved.
+ * @param linkTarget the part of the [link] declaration the tag refers to, e.g. a value parameter for `@param`.
  * @param content the tag's description as a flat list of raw text runs and inline nodes.
  */
 @Serializable
@@ -123,5 +129,38 @@ class KdDocTag(
     val name: String,
     val subject: String? = null,
     val link: KdElementId? = null,
+    val linkTarget: KdDocLinkTarget = KdDocLinkTarget.Declaration,
     val content: List<KdDocNode> = emptyList(),
 )
+
+/**
+ * The part of a linked declaration a documentation link refers to: the declaration itself, or
+ * its extension receiver, or one of its parameters, identified by its index.
+ */
+@Serializable
+sealed interface KdDocLinkTarget {
+    /** The linked declaration itself. */
+    @Serializable
+    @SerialName("declaration")
+    data object Declaration : KdDocLinkTarget
+
+    /** The extension receiver of the linked callable, e.g. for a `@receiver` tag. */
+    @Serializable
+    @SerialName("receiver")
+    data object Receiver : KdDocLinkTarget
+
+    /** The value parameter at [index] of the linked callable or primary constructor. */
+    @Serializable
+    @SerialName("valueParameter")
+    data class ValueParameter(val index: Int) : KdDocLinkTarget
+
+    /** The context parameter at [index] of the linked callable. */
+    @Serializable
+    @SerialName("contextParameter")
+    data class ContextParameter(val index: Int) : KdDocLinkTarget
+
+    /** The type parameter at [index] of the linked declaration. */
+    @Serializable
+    @SerialName("typeParameter")
+    data class TypeParameter(val index: Int) : KdDocLinkTarget
+}
