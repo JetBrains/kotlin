@@ -64,6 +64,7 @@ import org.jetbrains.kotlin.util.getLinesPerSecond
 import org.jetbrains.kotlin.util.getValueOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.NotSerializableException
 import java.io.ObjectOutputStream
 import java.rmi.NoSuchObjectException
 import java.rmi.registry.Registry
@@ -1416,12 +1417,16 @@ private class MessageReportingLogger(override val isDebugEnabled: Boolean, priva
 
     private fun reportMessage(level: String, message: String, throwable: Throwable? = null) {
         val throwableBytes = if (throwable != null) {
-            ByteArrayOutputStream().use { bos ->
-                ObjectOutputStream(bos).use { oos ->
-                    oos.writeObject(throwable)
-                }
-                bos
-            }.toByteArray()
+            try {
+                ByteArrayOutputStream().use { bos ->
+                    ObjectOutputStream(bos).use { oos ->
+                        oos.writeObject(throwable)
+                    }
+                    bos
+                }.toByteArray()
+            } catch (_: Throwable) {
+                null
+            }
         } else null
         messageReporter(Message.Logger.LogLine(level, message, throwableBytes))
     }
