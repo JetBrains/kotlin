@@ -219,7 +219,7 @@ internal object ClasspathChangesComputer {
         previousClassSnapshots: List<KotlinClassSnapshot>,
     ): ProgramSymbolSet {
         val workingDir =
-            FileUtilKt.createTempDirectory(this::class.java.simpleName, "_WorkingDir_${UUID.randomUUID()}", /* deleteOnExit */ true)
+            FileUtilKt.createTempDirectory(this::class.java.simpleName, "_WorkingDir_${UUID.randomUUID()}", deleteOnExit = true)
         val icContext = IncrementalCompilationContext()
         val incrementalJvmCache = IncrementalJvmCache(workingDir, icContext, null)
 

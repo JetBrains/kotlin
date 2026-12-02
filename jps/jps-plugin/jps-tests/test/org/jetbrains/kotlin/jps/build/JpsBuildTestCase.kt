@@ -69,7 +69,7 @@ abstract class JpsBuildTestCase {
         this.testInfo = testInfo
         myModel = JpsElementFactory.getInstance().createModel()
         myProject = myModel.project
-        myDataStorageRoot = FileUtilKt.createTempDirectory("compile-server-" + this.projectName, null)
+        myDataStorageRoot = FileUtilKt.createTempDirectory("compile-server-" + this.projectName, suffix = null)
         myLogger = TestProjectBuilderLogger()
         myBuildParams = HashMap()
     }
@@ -267,7 +267,7 @@ abstract class JpsBuildTestCase {
 
     @Throws(IOException::class)
     protected open fun doGetProjectDir(): File? {
-        return FileUtilKt.createTempDirectory("prj", null)
+        return FileUtilKt.createTempDirectory("prj", suffix = null)
     }
 
     fun getAbsolutePath(pathRelativeToProjectRoot: String): String {
@@ -349,8 +349,7 @@ abstract class JpsBuildTestCase {
         protected fun delete(filePath: String) {
             val file = File(FileUtilKt.toSystemDependentName(filePath))
             assertTrue(file.exists(), "File ${file.absolutePath} doesn't exist")
-            val deleted = FileUtilKt.delete(file)
-            assertTrue(deleted, "Cannot delete file ${file.absolutePath}")
+            FileUtilKt.delete(file)
         }
 
         private fun <T : JpsElement?> setupModuleSdk(module: JpsModule, sdk: JpsSdk<T>) {

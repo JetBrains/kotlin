@@ -17,7 +17,7 @@ abstract class TestWithWorkingDir {
 
     @BeforeEach
     open fun setUp() {
-        workingDir = FileUtilKt.createTempDirectory(this::class.java.simpleName, null, /* deleteOnExit = */ true)
+        workingDir = FileUtilKt.createTempDirectory(this::class.java.simpleName, suffix = null, deleteOnExit = true)
     }
 
     @AfterEach

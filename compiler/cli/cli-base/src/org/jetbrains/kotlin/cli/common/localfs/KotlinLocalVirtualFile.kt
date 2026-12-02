@@ -17,6 +17,11 @@ class KotlinLocalVirtualFile(
     private val _fileSystem: KotlinLocalFileSystem,
     parent: KotlinLocalVirtualFile? = null,
 ) : VirtualFile() {
+    companion object {
+        // Safeguard against reading too large files into memory. Threshold is 2GB.
+        private val MAX_FILE_SIZE: Long = 2L * 1024 * 1024 * 1024
+    }
+
     // File system operations can be slow, so we're caching high-impact properties.
     private var _name: String? = null
     private var _parent: KotlinLocalVirtualFile? = parent
@@ -105,7 +110,10 @@ class KotlinLocalVirtualFile(
     }
 
     override fun contentsToByteArray(): ByteArray {
-        return FileUtilKt.loadFileBytes(file)
+        if (file.length() >= MAX_FILE_SIZE) {
+            throw IOException("File $file from classpath is too large to read into memory: ${file.length()} bytes")
+        }
+        return file.readBytes()
     }
 
     override fun getTimeStamp(): Long {
