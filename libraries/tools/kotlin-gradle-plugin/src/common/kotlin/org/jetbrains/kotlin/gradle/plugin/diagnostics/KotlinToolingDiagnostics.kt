@@ -2933,6 +2933,18 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
+    internal object NodeJsExecutableNotProvisioned : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
+        operator fun invoke() = build {
+            title("Node.js executable is not provisioned")
+                .description {
+                    "The Node.js toolchain service did not provide a Node.js executable for the requested Node.js."
+                }
+                .solution {
+                    "Check the configuration of the Node.js toolchain, or set 'kotlin.js.nodeJsToolchainMode=download' to let the Kotlin Gradle Plugin download Node.js."
+                }
+        }
+    }
+
     internal object SharedNpmProjectInvalidNpmDependencyReport : ToolingDiagnosticFactory(
         FATAL,
         DiagnosticGroup.Kgp.Misconfiguration,
