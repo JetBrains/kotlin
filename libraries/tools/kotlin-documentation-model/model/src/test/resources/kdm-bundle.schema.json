@@ -1085,6 +1085,9 @@
                         "null"
                     ]
                 },
+                "target": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocLinkTarget"
+                },
                 "children": {
                     "type": "array",
                     "items": {
@@ -1095,6 +1098,85 @@
             "required": [
                 "type",
                 "address"
+            ],
+            "additionalProperties": false
+        },
+        "org.jetbrains.kotlin.documentation.KdDocLinkTarget": {
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/contextParameter"
+                },
+                {
+                    "$ref": "#/$defs/declaration"
+                },
+                {
+                    "$ref": "#/$defs/receiver"
+                },
+                {
+                    "$ref": "#/$defs/typeParameter"
+                },
+                {
+                    "$ref": "#/$defs/valueParameter"
+                }
+            ]
+        },
+        "contextParameter": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "contextParameter"
+                },
+                "index": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "type",
+                "index"
+            ],
+            "additionalProperties": false
+        },
+        "declaration": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "declaration"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "additionalProperties": false
+        },
+        "receiver": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "receiver"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "additionalProperties": false
+        },
+        "valueParameter": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "valueParameter"
+                },
+                "index": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "type",
+                "index"
             ],
             "additionalProperties": false
         },
@@ -1266,6 +1348,9 @@
                         "string",
                         "null"
                     ]
+                },
+                "linkTarget": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocLinkTarget"
                 },
                 "content": {
                     "type": "array",
