@@ -1,8 +1,10 @@
 /noneApplicableMessageWithEscapedQuotes.kt:8:5: error: None of the following candidates is applicable for expression 'foo('a')':
 
-    fun foo(a: Int): Unit - in package 'root package' of module '<main>':
+    fun foo(a: Int): Unit - in package 'root package' of module '<main>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithEscapedQuotes/kotlin-sources/main/noneApplicableMessageWithEscapedQuotes.kt:4:1
         Expression ''a'' of type 'Char' does not conform to value parameter 'a' of type 'Int'.
 
-    fun foo(a: String): Unit - in package 'root package' of module '<main>':
+    fun foo(a: String): Unit - in package 'root package' of module '<main>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_TeststestNoneApplicableMessageWithEscapedQuotes/kotlin-sources/main/noneApplicableMessageWithEscapedQuotes.kt:5:1
         Expression ''a'' of type 'Char' does not conform to value parameter 'a' of type 'String'.
 

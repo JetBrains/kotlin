@@ -1,111 +1,167 @@
 /foo.kt:18:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/valueSeparateFiles.<get-valueSeparateFiles>|<get-valueSeparateFiles>(){}[0]):
     fun `<get-valueSeparateFiles>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:18:1
     fun `<get-valueSeparateFiles>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:32:1
 
 /foo.kt:18:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/valueSeparateFiles|{}valueSeparateFiles[0]):
     val valueSeparateFiles: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:18:1
     val valueSeparateFiles: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:32:1
 
 /foo.kt:20:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/myDelegated.<get-myDelegated>|<get-myDelegated>(){}[0]):
     fun `<get-myDelegated>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:37:1
     fun `<get-myDelegated>`(): Long - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:20:1
 
 /foo.kt:20:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/myDelegated|{}myDelegated[0]):
     val myDelegated: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:37:1
     val myDelegated: Long - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:20:1
 
 /foo.kt:22:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/extensionValue|@kotlin.Int{}extensionValue[0]):
     val Int.extensionValue: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:39:1
     var Int.extensionValue: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:22:1
 
 /foo.kt:24:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/extensionValue.<get-extensionValue>|<get-extensionValue>@kotlin.Int(){}[0]):
     fun `<get-extensionValue>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:24:1
     fun `<get-extensionValue>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:41:1
 
 /main.kt:32:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/valueSeparateFiles.<get-valueSeparateFiles>|<get-valueSeparateFiles>(){}[0]):
     fun `<get-valueSeparateFiles>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:18:1
     fun `<get-valueSeparateFiles>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:32:1
 
 /main.kt:32:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/valueSeparateFiles|{}valueSeparateFiles[0]):
     val valueSeparateFiles: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:18:1
     val valueSeparateFiles: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:32:1
 
 /main.kt:34:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/valueSingleFile.<get-valueSingleFile>|<get-valueSingleFile>(){}[0]):
     fun `<get-valueSingleFile>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:34:1
     fun `<get-valueSingleFile>`(): String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:35:1
 
 /main.kt:34:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/valueSingleFile|{}valueSingleFile[0]):
     val valueSingleFile: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:34:1
     val valueSingleFile: String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:35:1
 
 /main.kt:35:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/valueSingleFile.<get-valueSingleFile>|<get-valueSingleFile>(){}[0]):
     fun `<get-valueSingleFile>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:34:1
     fun `<get-valueSingleFile>`(): String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:35:1
 
 /main.kt:35:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/valueSingleFile|{}valueSingleFile[0]):
     val valueSingleFile: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:34:1
     val valueSingleFile: String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:35:1
 
 /main.kt:37:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/myDelegated.<get-myDelegated>|<get-myDelegated>(){}[0]):
     fun `<get-myDelegated>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:37:1
     fun `<get-myDelegated>`(): Long - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:20:1
 
 /main.kt:37:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/myDelegated|{}myDelegated[0]):
     val myDelegated: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:37:1
     val myDelegated: Long - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:20:1
 
 /main.kt:39:1: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/extensionValue|@kotlin.Int{}extensionValue[0]):
     val Int.extensionValue: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:39:1
     var Int.extensionValue: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:22:1
 
 /main.kt:41:1: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/extensionValue.<get-extensionValue>|<get-extensionValue>@kotlin.Int(){}[0]):
     fun `<get-extensionValue>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /foo.kt:24:1
     fun `<get-extensionValue>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:41:1
 
 /main.kt:44:5: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClass.<get-valueSameClass>|<get-valueSameClass>(){}[0]):
     fun `<get-valueSameClass>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:44:5
     fun `<get-valueSameClass>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:45:5
 
 /main.kt:44:5: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClass|{}valueSameClass[0]):
     val valueSameClass: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:44:5
     val valueSameClass: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:45:5
 
 /main.kt:45:5: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClass.<get-valueSameClass>|<get-valueSameClass>(){}[0]):
     fun `<get-valueSameClass>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:44:5
     fun `<get-valueSameClass>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:45:5
 
 /main.kt:45:5: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClass|{}valueSameClass[0]):
     val valueSameClass: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:44:5
     val valueSameClass: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:45:5
 
 /main.kt:48:9: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/Container.Companion.valueSameClassCompanion.<get-valueSameClassCompanion>|<get-valueSameClassCompanion>(){}[0]):
     fun `<get-valueSameClassCompanion>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:48:9
     fun `<get-valueSameClassCompanion>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:49:9
 
 /main.kt:48:9: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/Container.Companion.valueSameClassCompanion|{}valueSameClassCompanion[0]):
     val valueSameClassCompanion: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:48:9
     val valueSameClassCompanion: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:49:9
 
 /main.kt:49:9: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/Container.Companion.valueSameClassCompanion.<get-valueSameClassCompanion>|<get-valueSameClassCompanion>(){}[0]):
     fun `<get-valueSameClassCompanion>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:48:9
     fun `<get-valueSameClassCompanion>`(): Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:49:9
 
 /main.kt:49:9: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/Container.Companion.valueSameClassCompanion|{}valueSameClassCompanion[0]):
     val valueSameClassCompanion: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:48:9
     val valueSameClassCompanion: Int - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:49:9
 
 /main.kt:52:5: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClassExtension|@kotlin.String{}valueSameClassExtension[0]):
     val String.valueSameClassExtension: String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:52:5
     val String.valueSameClassExtension: String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:53:5
 
 /main.kt:52:75: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClassExtension.<get-valueSameClassExtension>|<get-valueSameClassExtension>@kotlin.String(){}[0]):
     fun `<get-valueSameClassExtension>`(): String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:52:75
     fun `<get-valueSameClassExtension>`(): String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:53:75
 
 /main.kt:53:5: error: Platform declaration clash: The following properties have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClassExtension|@kotlin.String{}valueSameClassExtension[0]):
     val String.valueSameClassExtension: String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:52:5
     val String.valueSameClassExtension: String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:53:5
 
 /main.kt:53:75: error: Platform declaration clash: The following functions have the same IR signature (com.example.klib.serialization.diagnostics/Container.valueSameClassExtension.<get-valueSameClassExtension>|<get-valueSameClassExtension>@kotlin.String(){}[0]):
     fun `<get-valueSameClassExtension>`(): String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:52:75
     fun `<get-valueSameClassExtension>`(): String - in package 'com.example.klib.serialization.diagnostics' of module '<main>'
+        --> /main.kt:53:75

@@ -1,21 +1,21 @@
 compiler/testData/cli/jvm/readingConfigFromEnvironment/simple.kt:2:15: error: [NONE_APPLICABLE] None of the following candidates is applicable for expression '1 + ""':
 
-    fun plus(other: Int): Int - in package 'kotlin' of module '<regular dependencies of main>':
+    fun plus(other: Int): Int - in package 'kotlin' of module '<regular dependencies of main>'
         Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Int'.
 
-    fun plus(other: Byte): Int - in package 'kotlin' of module '<regular dependencies of main>':
+    fun plus(other: Byte): Int - in package 'kotlin' of module '<regular dependencies of main>'
         Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Byte'.
 
-    fun plus(other: Short): Int - in package 'kotlin' of module '<regular dependencies of main>':
+    fun plus(other: Short): Int - in package 'kotlin' of module '<regular dependencies of main>'
         Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Short'.
 
-    fun plus(other: Long): Long - in package 'kotlin' of module '<regular dependencies of main>':
+    fun plus(other: Long): Long - in package 'kotlin' of module '<regular dependencies of main>'
         Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Long'.
 
-    fun plus(other: Float): Float - in package 'kotlin' of module '<regular dependencies of main>':
+    fun plus(other: Float): Float - in package 'kotlin' of module '<regular dependencies of main>'
         Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Float'.
 
-    fun plus(other: Double): Double - in package 'kotlin' of module '<regular dependencies of main>':
+    fun plus(other: Double): Double - in package 'kotlin' of module '<regular dependencies of main>'
         Expression '""' of type 'String' does not conform to value parameter 'other' of type 'Double'.
 
     val x = 1 + ""

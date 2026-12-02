@@ -4,35 +4,51 @@ Module: common
 
 /common.kt:9:1: error: Platform declaration clash: The following functions have the same IR signature (/foo|foo(){}[0]):
     fun foo(): Int - in package 'root package' of module '<platform>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/platform/platform.kt:19:1
     fun foo(): String - in package 'root package' of module '<common>'
+        --> /common.kt:9:1
 
 /common.kt:12:1: error: Conflicting overloads:
     fun bar(x: B): Int
 
 /common.kt:12:1: error: Platform declaration clash: The following functions have the same IR signature (/bar|bar(B){}[0]):
     fun bar(x: A): Int - in package 'root package' of module '<common>'
+        --> /common.kt:12:1
     fun bar(x: B): Int - in package 'root package' of module '<platform>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/platform/platform.kt:23:1
 
 /common.kt:14:1: error: Platform declaration clash: The following functions have the same IR signature (/param.<get-param>|<get-param>(){}[0]):
     fun `<get-param>`(): Int - in package 'root package' of module '<common>'
+        --> /common.kt:14:1
     fun `<get-param>`(): Int - in package 'root package' of module '<platform>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/platform/platform.kt:25:1
 
 /common.kt:14:1: error: Platform declaration clash: The following properties have the same IR signature (/param|{}param[0]):
     val param: Int - in package 'root package' of module '<common>'
+        --> /common.kt:14:1
     val param: Int - in package 'root package' of module '<platform>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/platform/platform.kt:25:1
 Module: platform
 /platform.kt:19:1: error: Platform declaration clash: The following functions have the same IR signature (/foo|foo(){}[0]):
     fun foo(): Int - in package 'root package' of module '<platform>'
+        --> /platform.kt:19:1
     fun foo(): String - in package 'root package' of module '<common>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/common/common.kt:9:1
 
 /platform.kt:23:1: error: Platform declaration clash: The following functions have the same IR signature (/bar|bar(B){}[0]):
     fun bar(x: A): Int - in package 'root package' of module '<common>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/common/common.kt:12:1
     fun bar(x: B): Int - in package 'root package' of module '<platform>'
+        --> /platform.kt:23:1
 
 /platform.kt:25:1: error: Platform declaration clash: The following functions have the same IR signature (/param.<get-param>|<get-param>(){}[0]):
     fun `<get-param>`(): Int - in package 'root package' of module '<common>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/common/common.kt:14:1
     fun `<get-param>`(): Int - in package 'root package' of module '<platform>'
+        --> /platform.kt:25:1
 
 /platform.kt:25:1: error: Platform declaration clash: The following properties have the same IR signature (/param|{}param[0]):
     val param: Int - in package 'root package' of module '<common>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/js.testsProject_test_9319006736302696249/org.jetbrains.kotlin.js.test.runners.LightTreeJsKlibDiagnosticsTestGenerated_KlibSerializationTeststestSignatureClash_MPP/kotlin-sources/common/common.kt:14:1
     val param: Int - in package 'root package' of module '<platform>'
+        --> /platform.kt:25:1

@@ -2,7 +2,7 @@
 
     static fun createWrap(type: Int, wrapFirstElement: Boolean): Unit - in package 'root package' of module '<main>'
 
-    static fun createWrap(type: String!, wrapFirstElement: Boolean): Unit - in package 'root package' of module '<main>':
+    static fun createWrap(type: String!, wrapFirstElement: Boolean): Unit - in package 'root package' of module '<main>'
         Expression '1' of type 'Int' does not conform to value parameter 'type' of type 'String!'.
 
 

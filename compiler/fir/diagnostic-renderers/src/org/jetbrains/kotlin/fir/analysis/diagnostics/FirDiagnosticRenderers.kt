@@ -122,7 +122,10 @@ object FirDiagnosticRenderers {
                 val packageName = if (symbol.packageFqName().isRoot) "root package" else symbol.packageFqName().render()
                 val moduleName = symbol.moduleData.name
 
-                "$elementRender - in package '$packageName' of module '$moduleName'"
+                val mainLine = "$elementRender - in package '$packageName' of module '$moduleName'"
+                val fileLine = symbol.toPhysicalLocation()?.let { (filePath, line, column) -> "\n$INDENT$INDENT--> $filePath:$line:$column" }
+
+                mainLine + fileLine.orEmpty()
             }
             is FirTypeParameterSymbol -> symbol.name.asString()
             else -> ""
@@ -542,17 +545,14 @@ object FirDiagnosticRenderers {
                 appendLine()
                 append(INDENT)
                 append(SYMBOL_WITH_LOCATION.render(symbol))
+                appendLine()
 
                 if (diagnostics.isNotEmpty()) {
-                    appendLine(":")
-
                     diagnostics.forEach {
                         append(INDENT)
                         append(INDENT)
                         appendLine(it)
                     }
-                } else {
-                    appendLine()
                 }
             }
         }

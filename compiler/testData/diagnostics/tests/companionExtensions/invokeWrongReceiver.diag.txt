@@ -20,10 +20,12 @@
 
 /invokeWrongReceiver.kt:37:23: error: None of the following candidates is applicable for expression 'Function1.a15(1.0)':
 
-    companion fun Function1.a15(x: Int): Unit - in package 'root package' of module '<main>':
+    companion fun Function1.a15(x: Int): Unit - in package 'root package' of module '<main>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_Tests_CompanionExtensionstestInvokeWrongReceiver/kotlin-sources/main/invokeWrongReceiver.kt:35:1
         Expression '1.0' of type 'Double' does not conform to value parameter 'x' of type 'Int'.
 
-    companion fun Function1.a15(x: String): Unit - in package 'root package' of module '<main>':
+    companion fun Function1.a15(x: String): Unit - in package 'root package' of module '<main>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_Tests_CompanionExtensionstestInvokeWrongReceiver/kotlin-sources/main/invokeWrongReceiver.kt:36:1
         Expression '1.0' of type 'Double' does not conform to value parameter 'x' of type 'String'.
 
 
@@ -37,10 +39,12 @@
 
 /invokeWrongReceiver.kt:52:23: error: None of the following candidates is applicable for expression 'Function0.a25()':
 
-    companion fun Function1.a25(): Unit - in package 'root package' of module '<main>':
+    companion fun Function1.a25(): Unit - in package 'root package' of module '<main>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_Tests_CompanionExtensionstestInvokeWrongReceiver/kotlin-sources/main/invokeWrongReceiver.kt:50:1
         Companion extension 'companion fun Function1.a25(): Unit' cannot be called on receiver class 'kotlin.Function0'.
 
-    companion fun Function2.a25(): Unit - in package 'root package' of module '<main>':
+    companion fun Function2.a25(): Unit - in package 'root package' of module '<main>'
+        --> /private/var/folders/5r/wwlpp6t51j3910jcq7298jx40000kt/T/jvm.testsProject_test_15372092569279622146/org.jetbrains.kotlin.test.runners.PhasedJvmDiagnosticLightTreeTestGenerated_Tests_CompanionExtensionstestInvokeWrongReceiver/kotlin-sources/main/invokeWrongReceiver.kt:51:1
         Companion extension 'companion fun Function2.a25(): Unit' cannot be called on receiver class 'kotlin.Function0'.
 
 
