@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.name.Name
 /**
  * Works as composite scope that only looks to the second scope if the first one is empty.
  * It's necessary, e.g. to make sure we don't look for java.lang.String classifier/constructors once we've found kotlin.String one.
- * @see org.jetbrains.kotlin.resolve.lazy.LazyImportScope that produces similar semantics
  */
 class FirDefaultStarImportingScope(
     val first: FirSingleLevelDefaultStarImportingScope,

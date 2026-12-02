@@ -308,8 +308,6 @@ class FirCallCompleter(
     /**
      * For synthetic functions (when, try, !!, but **not** elvis), we need to add an equality constraint for the expected type
      * so that some type variables aren't inferred to `Nothing` that appears in one of the branches.
-     *
-     * @See org.jetbrains.kotlin.types.expressions.ControlStructureTypingUtils.createKnownTypeParameterSubstitutorForSpecialCall
      */
     private fun Candidate.isSyntheticFunctionCallThatShouldUseEqualityConstraint(expectedType: ConeKotlinType): Boolean {
         // If we're inside an assignment's RHS, we mustn't add an equality constraint because it might prevent smartcasts.
