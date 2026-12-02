@@ -33,8 +33,10 @@ class JavaTest : BaseAbstractTest() {
                 sourceRoots = listOf("src/")
                 analysisPlatform = Platform.jvm.toString()
                 classpath += jvmStdlibPath!!
-                documentedVisibilities = KdVisibility.javaVisibilities
             }
+        }
+        filters {
+            visibilities = KdVisibility.javaVisibilities
         }
     }
 

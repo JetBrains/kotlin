@@ -36,7 +36,6 @@ private fun KdAnalyzerSourceSet.toDokkaSourceSet(scopeId: String): DokkaSourceSe
     sourceRoots = sourceRoots.mapTo(linkedSetOf()) { it.toFile() },
     dependentSourceSets = dependsOn.map { DokkaSourceSetID(scopeId, it) }.toSet(),
     analysisPlatform = platform.toDokkaPlatform(),
-    documentedVisibilities = KdVisibility.entries.toSet(), // TODO KT-90416
     skipEmptyPackages = false,
 )
 

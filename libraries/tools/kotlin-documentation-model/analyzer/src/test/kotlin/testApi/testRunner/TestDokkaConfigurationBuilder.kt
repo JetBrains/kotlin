@@ -43,6 +43,8 @@ internal class TestDokkaConfigurationBuilder {
     public var includes: List<File> = emptyList()
     private val lazySourceSets = mutableListOf<Lazy<DokkaSourceSetImpl>>()
 
+    public var filters: KdAnalyzerFilters = KdAnalyzerFilters()
+
     public fun build(): DokkaConfigurationImpl = DokkaConfigurationImpl(
         moduleName = moduleName,
         moduleVersion = moduleVersion,
@@ -55,7 +57,7 @@ internal class TestDokkaConfigurationBuilder {
         suppressObviousFunctions = suppressObviousFunctions,
         includes = includes.toSet(),
         disposeGlobalAnalysisServices = false,
-        filters = KdAnalyzerFilters(visibilities = KdVisibility.entries.toSet()),
+        filters = filters,
     )
 
     public fun sourceSets(block: SourceSetsBuilder.() -> Unit) {
@@ -70,6 +72,10 @@ internal class TestDokkaConfigurationBuilder {
 
     public fun unattachedSourceSet(block: DokkaSourceSetBuilder.() -> Unit): DokkaSourceSetImpl {
         return DokkaSourceSetBuilder(moduleName).apply(block).build()
+    }
+
+    public fun filters(block: KdAnalyzerFiltersBuilder.() -> Unit) {
+        filters = KdAnalyzerFiltersBuilder().apply(block).build()
     }
 }
 
@@ -92,7 +98,6 @@ internal class DokkaSourceSetBuilder(
     public var dependentSourceSets: Set<DokkaSourceSetID> = emptySet(),
     public var samples: List<String> = emptyList(),
     public var includes: List<String> = emptyList(),
-    public var documentedVisibilities: Set<KdVisibility> = DokkaDefaults.documentedVisibilities,
     public var reportUndocumented: Boolean = false,
     public var skipEmptyPackages: Boolean = false,
     public var skipDeprecated: Boolean = false,
@@ -114,7 +119,6 @@ internal class DokkaSourceSetBuilder(
             dependentSourceSets = dependentSourceSets,
             samples = samples.map(::File).toSet(),
             includes = includes.map(::File).toSet(),
-            documentedVisibilities = documentedVisibilities,
             reportUndocumented = reportUndocumented,
             skipEmptyPackages = skipEmptyPackages,
             skipDeprecated = skipDeprecated,
@@ -129,6 +133,14 @@ internal class DokkaSourceSetBuilder(
     }
 }
 
+
+@DokkaConfigurationDsl
+internal class KdAnalyzerFiltersBuilder(
+    var visibilities: Set<KdVisibility> = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
+) {
+    public fun build(): KdAnalyzerFilters = KdAnalyzerFilters(visibilities)
+}
+
 internal val defaultSourceSet: DokkaSourceSetImpl = DokkaSourceSetImpl(
     displayName = "DEFAULT",
     sourceSetID = DokkaSourceSetID("DEFAULT", "DEFAULT"),
@@ -137,7 +149,6 @@ internal val defaultSourceSet: DokkaSourceSetImpl = DokkaSourceSetImpl(
     dependentSourceSets = emptySet(),
     samples = emptySet(),
     includes = emptySet(),
-    documentedVisibilities = DokkaDefaults.documentedVisibilities,
     reportUndocumented = false,
     skipEmptyPackages = true,
     skipDeprecated = false,

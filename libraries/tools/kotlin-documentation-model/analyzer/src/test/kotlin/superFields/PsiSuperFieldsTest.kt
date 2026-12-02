@@ -26,8 +26,10 @@ class PsiSuperFieldsTest : BaseAbstractTest() {
                 sourceRoots = listOf("src/")
                 analysisPlatform = "jvm"
                 name = "jvm"
-                documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PRIVATE)
             }
+        }
+        filters {
+            visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PRIVATE)
         }
     }
 

@@ -24,8 +24,10 @@ class JavadocInheritedDocTagsTest : BaseAbstractTest() {
         sourceSets {
             sourceSet {
                 sourceRoots = listOf("src/main/java")
-                documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
             }
+        }
+        filters {
+            visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
         }
     }
 

@@ -914,11 +914,9 @@ class ReportUndocumentedTransformerTest : BaseAbstractTest() {
         reportUndocumented: Boolean?,
         skipDeprecated: Boolean = false,
         suppress: Boolean = false,
-        documentedVisibilities: Set<KdVisibility> = DokkaDefaults.documentedVisibilities
     ) = PackageOptionsImpl(
         matchingRegex = matchingRegex,
         reportUndocumented = reportUndocumented,
-        documentedVisibilities = documentedVisibilities,
         skipDeprecated = skipDeprecated,
         suppress = suppress
     )
