@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 
 private val FOLDED_SAFE_CALL by IrStatementOriginImpl
+private val FOLDED_ELVIS by IrStatementOriginImpl
 
 /**
  * Folds safe call chains to more compact forms and avoid extra boxing for primitives.
@@ -108,7 +109,7 @@ private class Transformer(private val builtIns: IrBuiltIns) : IrElementTransform
 
         val tmpValInitializer = safeCallTmpVal.initializer
         if (tmpValInitializer is IrReturnableBlock && tmpValInitializer.origin == FOLDED_SAFE_CALL) {
-            // this is a call of a()?.b()... where a() is a first expression in the chain
+            // this is a call of a()?.b()... where a() is not a first expression in the chain
             val statements = tmpValInitializer.statements
             val lastResultValue = (statements.removeAt(statements.lastIndex) as IrReturn).value
             val lastResultValueType = lastResultValue.type
@@ -119,7 +120,7 @@ private class Transformer(private val builtIns: IrBuiltIns) : IrElementTransform
 
             statements += safeCallTmpVal
 
-            if (lastResultValueType.isNullable()) {
+            val chainResult = if (lastResultValueType.isNullable()) {
                 // This is a call of ...a()?.b()... where a() is nullable
                 statements += IrWhenImpl(startOffset, endOffset, builtIns.unitType).apply {
                     branches += IrBranchImpl(
@@ -133,6 +134,7 @@ private class Transformer(private val builtIns: IrBuiltIns) : IrElementTransform
                         ),
                     )
                 }
+                safeCallInfo.ifNotNullBranch.result
             } else {
                 // This is a call of ...a()?.b()... where a() is not nullable
                 val smartCastRemover = object : IrElementTransformerVoid() {
@@ -156,7 +158,7 @@ private class Transformer(private val builtIns: IrBuiltIns) : IrElementTransform
                         return super.visitGetValue(expression)
                     }
                 }
-                smartCastRemover.visitElement(safeCallInfo.ifNotNullBranch.result)
+                safeCallInfo.ifNotNullBranch.result.transform(smartCastRemover, null)
             }
 
             statements += IrReturnImpl(
@@ -164,12 +166,12 @@ private class Transformer(private val builtIns: IrBuiltIns) : IrElementTransform
                 endOffset = endOffset,
                 type = builtIns.nothingType,
                 returnTargetSymbol = tmpValInitializer.symbol,
-                value = safeCallInfo.ifNotNullBranch.result
+                value = chainResult
             )
 
             return tmpValInitializer
         } else {
-            // this is a call of ...a()?.b()... where a() is a not first expression in the chain
+            // this is a call of a()?.b()... where a() is a first expression in the chain
             val symbol = IrReturnableBlockSymbolImpl()
             val newBlock = IrReturnableBlockImpl(startOffset, endOffset, safeCallType, symbol, FOLDED_SAFE_CALL).apply {
                 statements += safeCallTmpVal
@@ -214,7 +216,7 @@ private class Transformer(private val builtIns: IrBuiltIns) : IrElementTransform
      * ```
      * is transformed to:
      * ```
-     * FOLDED_SAFE_CALL@L2 {
+     * FOLDED_ELVIS@L2 {
      *     FOLDED_SAFE_CALL@L1 {
      *         <statements> // `return@L1 null` exits only the inner block and falls through to <elvis_rhs>
      *         return@L2 <chain_result>
@@ -237,7 +239,7 @@ private class Transformer(private val builtIns: IrBuiltIns) : IrElementTransform
             if (lastReturn.value.type.isNullable()) return elvisBlock
 
             val symbol = IrReturnableBlockSymbolImpl()
-            val newBlock = IrReturnableBlockImpl(startOffset, endOffset, elvisType, symbol, FOLDED_SAFE_CALL).apply {
+            val newBlock = IrReturnableBlockImpl(startOffset, endOffset, elvisType, symbol, FOLDED_ELVIS).apply {
                 statements += elvisLhs
                 lastReturn.returnTargetSymbol = symbol
                 statements += IrReturnImpl(
