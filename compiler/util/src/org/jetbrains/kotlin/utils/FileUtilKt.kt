@@ -4,19 +4,18 @@
  */
 package org.jetbrains.kotlin.utils
 
-import org.jetbrains.annotations.NonNls
 import java.io.*
 import java.nio.charset.Charset
-import java.nio.charset.StandardCharsets
-import java.nio.file.*
-import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.Files
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermission
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.function.Predicate
-import java.util.logging.Level
-import java.util.logging.Logger
 import java.util.regex.Pattern
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
 import kotlin.math.max
 import kotlin.math.min
 
@@ -24,8 +23,6 @@ import kotlin.math.min
  * A copy of the subset of `com.intellij.openapi.util.io.FileUtil`/`FileUtilRt` used by the compiler.
  */
 object FileUtilKt {
-    private val LOG: Logger = Logger.getLogger(FileUtilKt::class.java.getName())
-
     private val OS_NAME = System.getProperty("os.name").lowercase()
     private val IS_WINDOWS = OS_NAME.startsWith("windows")
     private val IS_MAC = OS_NAME.startsWith("mac")
@@ -45,8 +42,6 @@ object FileUtilKt {
      */
     val LARGE_FOR_CONTENT_LOADING: Int = max(20 * MEGABYTE, max(userFileSizeLimit, userContentLoadLimit))
 
-    private const val MAX_FILE_IO_ATTEMPTS = 10
-    private val TRY_GC_IF_FILE_DELETE_FAILS = "true" == System.getProperty("idea.fs.try-gc-if-file-delete-fails", "true")
     private val USE_FILE_CHANNELS = "true".equals(System.getProperty("idea.fs.useChannels"), ignoreCase = true)
 
     private var ourCanonicalTempPathCache: String? = null
@@ -73,6 +68,7 @@ object FileUtilKt {
      * instead of character-to-character matching, the paths are compared as ["a", "b"] vs. ["a.b"].
      */
     private val OS_AGNOSTIC_PATH_COMPARATOR = Comparator { path1: String?, path2: String? ->
+        @Suppress("StringReferentialEquality")
         if (path1 === path2) return@Comparator 0
         if (path1 == null) return@Comparator -1
         if (path2 == null) return@Comparator 1
@@ -83,8 +79,8 @@ object FileUtilKt {
 
         var pos = 0
         while (pos < length1 && pos < length2) {
-            val ch1 = path1.get(pos)
-            val ch2 = path2.get(pos)
+            val ch1 = path1[pos]
+            val ch2 = path2[pos]
             if (ch1 == ch2) {
                 pos++
                 continue
@@ -110,7 +106,7 @@ object FileUtilKt {
             }
             pos++
         }
-        Integer.compare(length1, length2)
+        length1.compareTo(length2)
     }
 
     /*
@@ -118,7 +114,7 @@ object FileUtilKt {
      */
     private fun toUpperCase(ch: Char): Char {
         if (ch.code <= 0x7F) {
-            if (ch >= 'a' && ch <= 'z') {
+            if (ch in 'a'..'z') {
                 //in ASCII lower and upper case letters differ by a single bit:
                 return (ch.code and 223).toChar()
             }
@@ -129,7 +125,7 @@ object FileUtilKt {
 
     private fun toLowerCase(ch: Char): Char {
         if (ch.code <= 0x7F) {
-            if (ch >= 'A' && ch <= 'Z') {
+            if (ch in 'A'..'Z') {
                 //in ASCII lower and upper case letters differ by a single bit:
                 return (ch.code or 32).toChar()
             }
@@ -165,30 +161,10 @@ object FileUtilKt {
         return d
     }
 
-    private fun lastIndexOf(s: CharSequence, c: Char, start: Int, end: Int): Int {
-        var start = start
-        start = max(start, 0)
-        for (i in min(end, s.length) - 1 downTo start) {
-            if (s.get(i) == c) return i
-        }
-        return -1
-    }
-
-    private fun endsWith(text: CharSequence, suffix: CharSequence): Boolean {
-        val l1 = text.length
-        val l2 = suffix.length
-        if (l1 < l2) return false
-
-        for (i in l1 - 1 downTo l1 - l2) {
-            if (text.get(i) != suffix.get(i + l2 - l1)) return false
-        }
-        return true
-    }
-
     private fun stringHashCodeInsensitive(chars: CharSequence): Int {
         var h = 0
-        for (off in 0..<chars.length) {
-            h = 31 * h + toLowerCase(chars.get(off)).code
+        for (off in chars.indices) {
+            h = 31 * h + toLowerCase(chars[off]).code
         }
         return h
     }
@@ -197,7 +173,6 @@ object FileUtilKt {
      * Path and name utilities.
      */
     @JvmStatic
-    @NonNls
     fun toSystemIndependentName(path: String): String {
         return path.replace('\\', '/')
     }
@@ -208,29 +183,22 @@ object FileUtilKt {
     }
 
     fun getNameWithoutExtension(name: String): String {
-        return getNameWithoutExtension(name as CharSequence).toString()
-    }
-
-    private fun getNameWithoutExtension(name: CharSequence): CharSequence {
-        val i = lastIndexOf(name, '.', 0, name.length)
-        return if (i < 0) name else name.subSequence(0, i)
+        return name.substringBeforeLast('.')
     }
 
     fun getExtension(fileName: String): String {
-        val index = fileName.lastIndexOf('.')
-        if (index < 0) return ""
-        return fileName.substring(index + 1)
+        return fileName.substringAfterLast('.', missingDelimiterValue = "")
     }
 
     @JvmStatic
-    fun extensionEquals(@NonNls filePath: String, @NonNls extension: String): Boolean {
+    fun extensionEquals(filePath: String, extension: String): Boolean {
         val extLen = extension.length
         if (extLen == 0) {
             val lastSlash = max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'))
             return filePath.indexOf('.', lastSlash + 1) == -1
         }
         val extStart = filePath.length - extLen
-        return extStart >= 1 && filePath.get(extStart - 1) == '.' && filePath.regionMatches(
+        return extStart >= 1 && filePath[extStart - 1] == '.' && filePath.regionMatches(
             extStart,
             extension,
             0,
@@ -246,18 +214,18 @@ object FileUtilKt {
      * consider using [File.getCanonicalPath] instead.
      */
     @JvmStatic
-    fun toCanonicalPath(path: String?): String? {
+    fun toCanonicalPath(path: String): String {
         var path = path
         val separatorChar = File.separatorChar
         val removeLastSlash = true
-        if (path == null || path.isEmpty()) {
+        if (path.isEmpty()) {
             return path
         }
-        if (path.get(0) == '.') {
+        if (path[0] == '.') {
             if (path.length == 1) {
                 return ""
             }
-            val c = path.get(1)
+            val c = path[1]
             if (c == '/' || c == separatorChar) {
                 path = path.substring(2)
             }
@@ -270,11 +238,12 @@ object FileUtilKt {
         var index = -1
         do {
             index = path.indexOf('/', index + 1)
-            val next = if (index == path.length - 1) 0.toChar() else path.get(index + 1)
+            val next = if (index == path.length - 1) 0.toChar() else path[index + 1]
             if (next == '.' || next == '/') {
                 break
             }
         } while (index != -1)
+
         if (index == -1) {
             val start = processRoot(path, NULL_APPENDABLE)
             val slashIndex = path.lastIndexOf('/')
@@ -290,27 +259,30 @@ object FileUtilKt {
         var separator = true
 
         for (i in start..<path.length) {
-            val c = path.get(i)
-            if (c == '/') {
-                if (!separator) {
-                    processDots(result, dots, start)
-                    dots = 0
+            when (val c = path[i]) {
+                '/' -> {
+                    if (!separator) {
+                        processDots(result, dots, start)
+                        dots = 0
+                    }
+                    separator = true
                 }
-                separator = true
-            } else if (c == '.') {
-                if (separator || dots > 0) {
-                    ++dots
-                } else {
-                    result.append('.')
+                '.' -> {
+                    if (separator || dots > 0) {
+                        ++dots
+                    } else {
+                        result.append('.')
+                    }
+                    separator = false
                 }
-                separator = false
-            } else {
-                while (dots > 0) {
-                    result.append('.')
-                    dots--
+                else -> {
+                    while (dots > 0) {
+                        result.append('.')
+                        dots--
+                    }
+                    result.append(c)
+                    separator = false
                 }
-                result.append(c)
-                separator = false
             }
         }
 
@@ -319,7 +291,7 @@ object FileUtilKt {
         }
 
         val lastChar = result.length - 1
-        if (removeLastSlash && lastChar >= 0 && result.get(lastChar) == '/' && lastChar > start) {
+        if (removeLastSlash && lastChar >= 0 && result[lastChar] == '/' && lastChar > start) {
             result.deleteCharAt(lastChar)
         }
 
@@ -327,55 +299,51 @@ object FileUtilKt {
     }
 
     private fun processRoot(path: String, result: Appendable): Int {
-        try {
-            if (IS_WINDOWS && path.length > 1 && path.get(0) == '/' && path.get(1) == '/') {
-                result.append("//")
+        if (IS_WINDOWS && path.length > 1 && path[0] == '/' && path[1] == '/') {
+            result.append("//")
 
-                var hostStart = 2
-                while (hostStart < path.length && path.get(hostStart) == '/') hostStart++
-                if (hostStart == path.length) return hostStart
-                var hostEnd = path.indexOf('/', hostStart)
-                if (hostEnd < 0) hostEnd = path.length
-                result.append(path, hostStart, hostEnd)
-                result.append('/')
+            var hostStart = 2
+            while (hostStart < path.length && path[hostStart] == '/') hostStart++
+            if (hostStart == path.length) return hostStart
+            var hostEnd = path.indexOf('/', hostStart)
+            if (hostEnd < 0) hostEnd = path.length
+            result.append(path, hostStart, hostEnd)
+            result.append('/')
 
-                var shareStart = hostEnd
-                while (shareStart < path.length && path.get(shareStart) == '/') shareStart++
-                if (shareStart == path.length) return shareStart
-                var shareEnd = path.indexOf('/', shareStart)
-                if (shareEnd < 0) shareEnd = path.length
-                result.append(path, shareStart, shareEnd)
-                result.append('/')
+            var shareStart = hostEnd
+            while (shareStart < path.length && path[shareStart] == '/') shareStart++
+            if (shareStart == path.length) return shareStart
+            var shareEnd = path.indexOf('/', shareStart)
+            if (shareEnd < 0) shareEnd = path.length
+            result.append(path, shareStart, shareEnd)
+            result.append('/')
 
-                return shareEnd
-            }
-
-            if (!path.isEmpty() && path.get(0) == '/') {
-                result.append('/')
-                return 1
-            }
-
-            if (path.length > 2 && path.get(1) == ':' && path.get(2) == '/') {
-                result.append(path, 0, 3)
-                return 3
-            }
-
-            return 0
-        } catch (e: IOException) {
-            throw RuntimeException(e)
+            return shareEnd
         }
+
+        if (path.isNotEmpty() && path[0] == '/') {
+            result.append('/')
+            return 1
+        }
+
+        if (path.length > 2 && path[1] == ':' && path[2] == '/') {
+            result.append(path, 0, 3)
+            return 3
+        }
+
+        return 0
     }
 
     private fun processDots(result: StringBuilder, dots: Int, start: Int) {
         if (dots == 2) {
             var pos = -1
-            if (!endsWith(result, "/../") && !"../".contentEquals(result)) {
-                pos = lastIndexOf(result, '/', start, result.length - 1)
+            if (!result.endsWith("/../") && !"../".contentEquals(result)) {
+                pos = result.dropLast(1).lastIndexOf('/', start)
                 if (pos >= 0) {
                     ++pos // separator found, trim to next char
                 } else if (start > 0) {
                     pos = start // path is absolute, trim to root ('/..' -> '/')
-                } else if (result.length > 0) {
+                } else if (result.isNotEmpty()) {
                     pos = 0 // path is relative, trim to default ('a/..' -> '')
                 }
             }
@@ -385,7 +353,7 @@ object FileUtilKt {
                 result.append("../") // impossible to traverse, keep as-is
             }
         } else if (dots != 1) {
-            for (i in 0..<dots) {
+            repeat(dots) {
                 result.append('.')
             }
             result.append('/')
@@ -393,18 +361,16 @@ object FileUtilKt {
     }
 
     @JvmStatic
-    fun pathHashCode(path: String?): Int {
-        var path = path
-        if (path == null || path.isEmpty()) {
-            return 0
-        }
-        path = toCanonicalPath(path)
-        return if (IS_FILE_SYSTEM_CASE_SENSITIVE) path.hashCode() else stringHashCodeInsensitive(path!!)
+    fun pathHashCode(path: String): Int {
+        if (path.isEmpty()) return 0
+        val path = toCanonicalPath(path)
+        return if (IS_FILE_SYSTEM_CASE_SENSITIVE) path.hashCode() else stringHashCodeInsensitive(path)
     }
 
     fun pathsEqual(path1: String?, path2: String?): Boolean {
         var path1 = path1
         var path2 = path2
+        @Suppress("StringReferentialEquality")
         if (path1 === path2) {
             return true
         }
@@ -414,22 +380,14 @@ object FileUtilKt {
 
         path1 = toCanonicalPath(path1)
         path2 = toCanonicalPath(path2)
-        if (IS_FILE_SYSTEM_CASE_SENSITIVE) {
-            return path1 == path2
+        return if (IS_FILE_SYSTEM_CASE_SENSITIVE) {
+            path1 == path2
         } else {
-            return path1.equals(path2, ignoreCase = true)
+            path1.equals(path2, ignoreCase = true)
         }
     }
 
-    private fun filesEqual(file1: File?, file2: File?): Boolean {
-        // on macOS java.io.File.equals() is incorrectly case-sensitive
-        return pathsEqual(
-            if (file1 == null) null else file1.getPath(),
-            if (file2 == null) null else file2.getPath()
-        )
-    }
-
-    fun comparePaths(path1: String?, path2: String?): Int {
+    fun comparePaths(path1: String, path2: String): Int {
         return OS_AGNOSTIC_PATH_COMPARATOR.compare(path1, path2)
     }
 
@@ -450,16 +408,20 @@ object FileUtilKt {
         }
 
         for (i in start..<path.length) {
-            val c = path.get(i)
-            if (c == '/') {
-                if (separator) {
-                    return normalizeTail(i, path, true)
+            val c = path[i]
+            when (c) {
+                '/' -> {
+                    if (separator) {
+                        return normalizeTail(i, path, true)
+                    }
+                    separator = true
                 }
-                separator = true
-            } else if (c == '\\') {
-                return normalizeTail(i, path, separator)
-            } else {
-                separator = false
+                '\\' -> {
+                    return normalizeTail(i, path, separator)
+                }
+                else -> {
+                    separator = false
+                }
             }
         }
 
@@ -478,7 +440,7 @@ object FileUtilKt {
         }
 
         for (i in start..<path.length) {
-            val c = path.get(i)
+            val c = path[i]
             if (c == '/' || c == '\\') {
                 if (!separator) result.append('/')
                 separator = true
@@ -497,9 +459,9 @@ object FileUtilKt {
         var last = 0
         val length = name.length
         for (i in 0..<length) {
-            val c = name.get(i)
+            val c = name[i]
             var appendReplacement = true
-            if (c.code > 0 && c.code < 255) {
+            if (c.code in 1..<255) {
                 if (Character.isLetterOrDigit(c) || c == '_') {
                     continue
                 }
@@ -546,7 +508,7 @@ object FileUtilKt {
             }
         } catch (_: IOException) {
         }
-        return file.getAbsolutePath()
+        return file.absolutePath
     }
 
     @JvmStatic
@@ -562,81 +524,15 @@ object FileUtilKt {
     @JvmOverloads
     @Throws(IOException::class)
     fun loadFile(file: File, encoding: String? = null, convertLineSeparators: Boolean = false): String {
-        val s = String(loadFileText(file, encoding))
-        return if (convertLineSeparators) StringUtilsKt.convertLineSeparators(s) else s
+        val charset = encoding?.let { Charset.forName(encoding) } ?: Charset.defaultCharset()
+        val text = file.readText(charset)
+        return if (convertLineSeparators) StringUtilsKt.convertLineSeparators(text) else text
     }
 
     @JvmStatic
     @Throws(IOException::class)
     fun loadFile(file: File, encoding: Charset): String {
-        return String(loadFileText(file, encoding))
-    }
-
-    @Throws(IOException::class)
-    private fun loadFileText(file: File, encoding: String?): CharArray {
-        val stream: InputStream = FileInputStream(file)
-        val reader = if (encoding == null)
-            InputStreamReader(stream, Charset.defaultCharset())
-        else
-            InputStreamReader(stream, encoding)
-        return reader.use { reader ->
-            loadText(reader, file.length().toInt())
-        }
-    }
-
-    @Throws(IOException::class)
-    private fun loadFileText(file: File, encoding: Charset): CharArray {
-        InputStreamReader(FileInputStream(file), encoding).use { reader ->
-            return loadText(reader, file.length().toInt())
-        }
-    }
-
-    @Throws(IOException::class)
-    private fun loadText(reader: Reader, length: Int): CharArray {
-        val chars = CharArray(length)
-        var count = 0
-        while (count < chars.size) {
-            val n = reader.read(chars, count, chars.size - count)
-            if (n <= 0) break
-            count += n
-        }
-        if (count == chars.size) {
-            return chars
-        } else {
-            return chars.copyOf(count)
-        }
-    }
-
-    @Throws(IOException::class)
-    fun loadFileBytes(file: File): ByteArray {
-        val bytes: ByteArray
-        FileInputStream(file).use { stream ->
-            val len = file.length()
-            if (isTooLarge(len)) {
-                throw IOException("Attempt to load '" + file + "' in memory buffer, file length is " + len + " bytes.")
-            }
-            bytes = loadBytes(stream, len.toInt())
-        }
-        return bytes
-    }
-
-    private fun isTooLarge(len: Long): Boolean {
-        return len > LARGE_FOR_CONTENT_LOADING
-    }
-
-    @Throws(IOException::class)
-    private fun loadBytes(stream: InputStream, length: Int): ByteArray {
-        if (length == 0) {
-            return ByteArray(0)
-        }
-        val bytes = ByteArray(length)
-        var count = 0
-        while (count < length) {
-            val n = stream.read(bytes, count, length - count)
-            if (n <= 0) break
-            count += n
-        }
-        return bytes
+        return file.readText(encoding)
     }
 
     private val userFileSizeLimit: Int
@@ -661,16 +557,14 @@ object FileUtilKt {
     @JvmStatic
     @Throws(IOException::class)
     fun writeToFile(file: File, text: String) {
-        writeToFile(file, text.toByteArray(StandardCharsets.UTF_8))
+        createParentDirs(file)
+        file.writeText(text)
     }
 
     @Throws(IOException::class)
     fun writeToFile(file: File, content: ByteArray) {
         createParentDirs(file)
-
-        FileOutputStream(file).use { stream ->
-            stream.write(content)
-        }
+        file.writeBytes(content)
     }
 
     private fun createParentDirs(file: File) {
@@ -688,147 +582,10 @@ object FileUtilKt {
      * Deleting.
      */
     @JvmStatic
-    fun delete(file: File): Boolean {
-        try {
-            deleteRecursively(file.toPath())
-            return true
-        } catch (_: IOException) {
-            return false
-        } catch (e: Exception) {
-            LOG.log(Level.INFO, "Failed to delete " + file, e)
-            return false
-        }
+    fun delete(file: File) {
+        @OptIn(ExperimentalPathApi::class)
+        file.toPath().deleteRecursively()
     }
-
-    @Throws(IOException::class)
-    private fun deleteRecursively(path: Path) {
-        if (!Files.exists(path, NOFOLLOW_LINKS)) {
-            return
-        }
-
-        try {
-            Files.walkFileTree(path, object : SimpleFileVisitor<Path>() {
-                @Throws(IOException::class)
-                override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
-                    if (IS_WINDOWS && attrs.isOther()) {
-                        // probably an NTFS reparse point
-                        doDelete(dir)
-                        return SKIP_SUBTREE
-                    } else {
-                        return CONTINUE
-                    }
-                }
-
-                @Throws(IOException::class)
-                override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
-                    doDelete(file)
-                    return CONTINUE
-                }
-
-                @Throws(IOException::class)
-                override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult {
-                    try {
-                        doDelete(dir)
-                        return CONTINUE
-                    } catch (e: IOException) {
-                        if (exc != null) {
-                            exc.addSuppressed(e)
-                            throw exc
-                        } else {
-                            throw e
-                        }
-                    }
-                }
-
-                @Throws(IOException::class)
-                override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult {
-                    if (IS_WINDOWS && exc is NoSuchFileException) {
-                        // could be an aimless junction
-                        doDelete(file)
-                        return CONTINUE
-                    } else {
-                        throw exc
-                    }
-                }
-            })
-        } catch (_: NoSuchFileException) {
-        }
-    }
-
-    @Throws(IOException::class)
-    private fun doDelete(path: Path) {
-        //Issues with file removal usually happen on Windows, *nix-type OSes usually don't need >1 attempt:
-        val attemptsCount = if (IS_WINDOWS) MAX_FILE_IO_ATTEMPTS else 1
-        var previousException: IOException? = null
-        for (attemptsLeft in attemptsCount - 1 downTo 0) {
-            try {
-                Files.deleteIfExists(path)
-                return
-            } catch (e: IOException) {
-                if (previousException != null && previousException.javaClass != e.javaClass) {
-                    //throttle suppressed exceptions by .getClass(): exceptions of the same class usually carries no additional info
-                    e.addSuppressed(previousException)
-                }
-                previousException = e
-
-                if (attemptsLeft == 0) { // ==last attempt
-                    if (e is DirectoryNotEmptyException) {
-                        //add the directory content to the exception:
-                        val replacingEx = directoryNotEmptyExceptionWithMoreDiagnostic(path)
-                        replacingEx.addSuppressed(e)
-                        throw replacingEx
-                    }
-                    throw e
-                }
-
-                //OS is Windows below:
-                if (e is AccessDeniedException) {
-                    // a file could be read-only, then fallback to legacy java.io API helps
-                    try {
-                        // Dos readonly Attribute isn't cleared since JDK 25
-                        Files.setAttribute(path, "dos:readonly", false)
-                        val file = path.toFile()
-                        if (file.delete() || !file.exists()) {
-                            return  // success!
-                        }
-                    } catch (t: Throwable) {
-                        e.addSuppressed(t)
-                    }
-
-                    if (TRY_GC_IF_FILE_DELETE_FAILS && attemptsLeft == attemptsCount / 2) {
-                        //Non-closed stream/channel, or not-yet-unmapped memory-mapped buffer could be a reason for
-                        // AccessDeniedException on an attempt to delete file on Windows.
-                        // => kick in GC/finalizers to collect that is not yet collected.
-                        //
-                        // Those are quite heavy, system-wide operations, which is why we fall back to them only after
-                        // several attempts to delete the file already failed. But we don't do it at the _last_ attempt
-                        // either, because GC/finalizers tasks could run async/background and may need some time to
-                        // finish.
-
-                        System.gc()
-                        System.runFinalization()
-                    }
-                }
-            }
-
-            try {
-                Thread.sleep(10)
-            } catch (_: InterruptedException) {
-            }
-        }
-    }
-
-    @Throws(IOException::class)
-    private fun directoryNotEmptyExceptionWithMoreDiagnostic(path: Path): DirectoryNotEmptyException {
-        Files.newDirectoryStream(path).use { children ->
-            val sb = StringBuilder()
-            for (child in children) {
-                sb.append(child.getFileName()).append(", ")
-            }
-            return DirectoryNotEmptyException(path.toAbsolutePath().toString() + " (children: " + sb + ")")
-        }
-    }
-
     /*
      * Temporary files and directories.
      */
@@ -843,18 +600,14 @@ object FileUtilKt {
     @JvmStatic
     @JvmOverloads
     @Throws(IOException::class)
-    fun createTempDirectory(
-        dir: File,
-        prefix: String, suffix: String?,
-        deleteOnExit: Boolean = true
-    ): File {
+    fun createTempDirectory(dir: File, prefix: String, suffix: String?, deleteOnExit: Boolean = true): File {
         val file = doCreateTempFile(dir, prefix, suffix, true)
         if (deleteOnExit) {
             // default deleteOnExit does not remove dirs if they are not empty
-            FilesToDeleteHolder.ourFilesToDelete.add(file.getPath())
+            FilesToDeleteHolder.ourFilesToDelete.add(file.path)
         }
         if (!file.isDirectory()) {
-            throw IOException("Cannot create a directory: " + file)
+            throw IOException("Cannot create a directory: $file")
         }
         return file
     }
@@ -862,7 +615,7 @@ object FileUtilKt {
     @Throws(IOException::class)
     fun createTempFile(prefix: String, suffix: String?): File {
         val dir = File(getTempDirectory())
-        return doCreateTempFile(dir, prefix, suffix, false)
+        return doCreateTempFile(dir, prefix, suffix, isDirectory = false)
     }
 
     @Throws(IOException::class)
@@ -897,16 +650,19 @@ object FileUtilKt {
                 exception = e
             }
             attempts++
+
+            @Suppress("LocalVariableName")
             val MAX_ATTEMPTS = 100
+
             if (attempts > maxFileNumber / 2 || attempts > MAX_ATTEMPTS) {
                 val children = dir.list()
-                val size = if (children == null) 0 else children.size
+                val size = children?.size ?: 0
                 maxFileNumber = max(10, size * 10) // if too many files are in tmp dir, we need a bigger random range than a meager 10
                 if (attempts > MAX_ATTEMPTS) {
-                    throw if (exception != null) exception else IOException(
-                        "Unable to create a temporary file " + f + "\nDirectory '" + dir +
-                                "' list (" + size + " children): " + children.contentToString()
-                    )
+                    throw exception ?: IOException(
+                            "Unable to create a temporary file " + f + "\nDirectory '" + dir +
+                                    "' list (" + size + " children): " + children.contentToString()
+                        )
                 }
             }
 
@@ -929,7 +685,7 @@ object FileUtilKt {
         val name = prefix + suffix
         val f = File(dir, name)
         if (name != f.getName()) {
-            throw IOException("A generated name is malformed: '" + name + "' (" + f + ")")
+            throw IOException("A generated name is malformed: '$name' ($f)")
         }
         return f
     }
@@ -937,7 +693,7 @@ object FileUtilKt {
     @Throws(IOException::class)
     private fun normalizeFile(temp: File): File {
         val canonical = temp.getCanonicalFile()
-        return if (IS_WINDOWS && canonical.getAbsolutePath().contains(" ")) temp.getAbsoluteFile() else canonical
+        return if (IS_WINDOWS && canonical.absolutePath.contains(" ")) temp.getAbsoluteFile() else canonical
     }
 
     /*
@@ -947,8 +703,8 @@ object FileUtilKt {
     @Throws(IOException::class)
     fun copy(inputStream: InputStream, outputStream: OutputStream) {
         if (USE_FILE_CHANNELS && inputStream is FileInputStream && outputStream is FileOutputStream) {
-            inputStream.getChannel().use { fromChannel ->
-                outputStream.getChannel().use { toChannel ->
+            inputStream.channel.use { fromChannel ->
+                outputStream.channel.use { toChannel ->
                     fromChannel.transferTo(0, MAX_VALUE, toChannel)
                 }
             }
@@ -972,9 +728,12 @@ object FileUtilKt {
         performCopy(fromFile, toFile, false)
     }
 
+    @Suppress("LocalVariableName")
     @Throws(IOException::class)
     private fun performCopy(_fromFile: File, _toFile: File, syncTimestamp: Boolean) {
-        if (filesEqual(_fromFile, _toFile)) return
+        if (// on macOS java.io.File.equals() is incorrectly case-sensitive
+            pathsEqual(_fromFile.path, _toFile.path)
+        ) return
 
         val fromFile = _fromFile.toPath()
         val toFile = _toFile.toPath()
@@ -992,13 +751,11 @@ object FileUtilKt {
             try {
                 val timeStamp = Files.getLastModifiedTime(fromFile)
                 Files.setLastModifiedTime(toFile, timeStamp)
-            } catch (_: IOException) {
-                LOG.warning("Unable to set timestamp of '" + toFile + "'")
-            }
+            } catch (_: IOException) {}
         }
 
         if (IS_UNIX) {
-            val exec: MutableSet<PosixFilePermission?> = EnumSet.of<PosixFilePermission?>(
+            val exec: MutableSet<PosixFilePermission?> = EnumSet.of(
                 PosixFilePermission.OWNER_EXECUTE,
                 PosixFilePermission.GROUP_EXECUTE,
                 PosixFilePermission.OTHERS_EXECUTE
@@ -1019,9 +776,7 @@ object FileUtilKt {
                     }
                     Files.setPosixFilePermissions(toFile, toSet)
                 }
-            } catch (_: IOException) {
-                LOG.warning("Unable to set permissions of '" + toFile + "'")
-            }
+            } catch (_: IOException) {}
         }
     }
 
@@ -1030,10 +785,7 @@ object FileUtilKt {
         try {
             return Files.newOutputStream(file)
         } catch (e: NoSuchFileException) {
-            val parentDir = file.getParent()
-            if (parentDir == null) {
-                throw IOException("Parent file is null for " + file, e)
-            }
+            val parentDir = file.parent ?: throw IOException("Parent file is null for $file", e)
             Files.createDirectories(parentDir)
             return Files.newOutputStream(file)
         }
@@ -1041,24 +793,15 @@ object FileUtilKt {
 
     @Throws(IOException::class)
     fun copyDir(fromDir: File, toDir: File) {
-        copyDir(fromDir, toDir, null)
-    }
-
-    @Throws(IOException::class)
-    private fun copyDir(fromDir: File, toDir: File, filter: FileFilter?) {
         ensureExists(toDir)
         if (isAncestor(fromDir, toDir, true)) {
-            throw IOException(fromDir.getAbsolutePath() + " is ancestor of " + toDir + ". Can't copy to itself.")
+            throw IOException("${fromDir.absolutePath} is ancestor of $toDir. Can't copy to itself.")
         }
-        val files = fromDir.listFiles()
-        if (files == null) throw IOException("Directory is invalid " + fromDir.getPath())
-        if (!fromDir.canRead()) throw IOException("Directory is not readable " + fromDir.getPath())
+        val files = fromDir.listFiles() ?: throw IOException("Directory is invalid ${fromDir.path}")
+        if (!fromDir.canRead()) throw IOException("Directory is not readable " + fromDir.path)
         for (file in files) {
-            if (filter != null && !filter.accept(file)) {
-                continue
-            }
             if (file!!.isDirectory()) {
-                copyDir(file, File(toDir, file.getName()), filter)
+                copyDir(file, File(toDir, file.getName()))
             } else {
                 copy(file, File(toDir, file.getName()))
             }
@@ -1068,7 +811,7 @@ object FileUtilKt {
     @Throws(IOException::class)
     fun ensureExists(dir: File) {
         if (!dir.exists() && !dir.mkdirs()) {
-            throw IOException("Cannot create directory " + dir.getPath())
+            throw IOException("Cannot create directory ${dir.path}")
         }
     }
 
@@ -1094,9 +837,9 @@ object FileUtilKt {
      */
     @JvmStatic
     fun isAncestor(ancestor: File, file: File, strict: Boolean): Boolean {
-        val ancestorPath = toCanonicalPath(ancestor.getPath())
-        val filePath = toCanonicalPath(file.getPath())
-        return startsWith(filePath!!, ancestorPath!!, strict) != NO
+        val ancestorPath = toCanonicalPath(ancestor.path)
+        val filePath = toCanonicalPath(file.path)
+        return startsWith(filePath, ancestorPath, strict) != NO
     }
 
     private fun startsWith(path: String, prefix: String, strict: Boolean): ThreeState {
@@ -1108,12 +851,12 @@ object FileUtilKt {
         if (pathLength == prefixLength) {
             return if (strict) NO else YES
         }
-        val lastPrefixChar = prefix.get(prefixLength - 1)
+        val lastPrefixChar = prefix[prefixLength - 1]
         var slashOrSeparatorIdx = prefixLength
         if (lastPrefixChar == '/' || lastPrefixChar == File.separatorChar) {
             slashOrSeparatorIdx = prefixLength - 1
         }
-        val next = path.get(slashOrSeparatorIdx)
+        val next = path[slashOrSeparatorIdx]
         if (next == '/' || next == File.separatorChar) {
             if (slashOrSeparatorIdx == pathLength - 1) return YES
             var idxNext = path.indexOf(next, slashOrSeparatorIdx + 1)
@@ -1140,27 +883,23 @@ object FileUtilKt {
 
         if (base == file) return "."
 
-        val filePath = file.getAbsolutePath()
-        var basePath = base.getAbsolutePath()
+        val filePath = file.absolutePath
+        var basePath = base.absolutePath
         basePath = ensureEndsWithSeparator(basePath)
 
-        if (if (IS_FILE_SYSTEM_CASE_SENSITIVE)
-                (basePath == ensureEndsWithSeparator(filePath))
-            else
-                basePath.equals(
-                    ensureEndsWithSeparator(
-                        filePath
-                    ), ignoreCase = true
-                )
-        ) {
-            return "."
+        val basePathIsCurDir = if (IS_FILE_SYSTEM_CASE_SENSITIVE) {
+            (basePath == ensureEndsWithSeparator(filePath))
+        } else {
+            basePath.equals(ensureEndsWithSeparator(filePath), ignoreCase = true)
         }
+
+        if (basePathIsCurDir) return "."
 
         var len = 0
         var lastSeparatorIndex = 0 // need this for cases like this: base="/temp/abc/base" and file="/temp/ab"
         val strategy: CharComparingStrategy = if (IS_FILE_SYSTEM_CASE_SENSITIVE) IDENTITY else CASE_INSENSITIVE
-        while (len < filePath.length && len < basePath.length && strategy.charsEqual(filePath.get(len), basePath.get(len))) {
-            if (basePath.get(len) == File.separatorChar) {
+        while (len < filePath.length && len < basePath.length && strategy.charsEqual(filePath[len], basePath[len])) {
+            if (basePath[len] == File.separatorChar) {
                 lastSeparatorIndex = len
             }
             len++
@@ -1170,7 +909,7 @@ object FileUtilKt {
 
         val relativePath = StringBuilder()
         for (i in len..<basePath.length) {
-            if (basePath.get(i) == File.separatorChar) {
+            if (basePath[i] == File.separatorChar) {
                 relativePath.append("..")
                 relativePath.append(File.separatorChar)
             }
@@ -1181,7 +920,7 @@ object FileUtilKt {
     }
 
     private fun ensureEndsWithSeparator(s: String): String {
-        if (!s.isEmpty() && s.get(s.length - 1) == File.separatorChar) {
+        if (s.isNotEmpty() && s[s.length - 1] == File.separatorChar) {
             return s
         }
         return s + File.separatorChar
@@ -1216,7 +955,7 @@ object FileUtilKt {
         val children = root.listFiles()
         if (children != null) {
             for (child in children) {
-                if (!visitFiles(child!!, processor)) {
+                if (!visitFiles(child, processor)) {
                     return false
                 }
             }

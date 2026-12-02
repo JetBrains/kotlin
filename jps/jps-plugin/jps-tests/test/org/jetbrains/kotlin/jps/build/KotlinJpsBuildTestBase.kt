@@ -45,7 +45,7 @@ abstract class KotlinJpsBuildTestBase : AbstractKotlinJpsBuildTestCase() {
 
     protected open fun copyTestDataToTmpDir(testDataDir: File): File {
         assert(testDataDir.exists()) { "Cannot find source folder " + testDataDir.absolutePath }
-        val tmpDir = FileUtilKt.createTempDirectory("kjbtb-jps-build", null)
+        val tmpDir = FileUtilKt.createTempDirectory("kjbtb-jps-build", suffix = null)
         FileUtilKt.copyDir(testDataDir, tmpDir)
         return tmpDir
     }
