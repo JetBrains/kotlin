@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.targets.js.npm.tasks
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
@@ -20,7 +21,11 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject.Companion.PACKAGE_J
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules.Companion.JS_SUFFIX
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isCurrentHostOsWindows
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmLockFile
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.utils.getFile
 import java.io.File
@@ -246,9 +251,23 @@ internal fun KotlinJsIrCompilation.locateOrRegisterImportMapGenerateTask(): Task
     project.locateOrRegisterTask<KotlinImportMapGenerateTask>(npmProject.generateImportMapTaskName) {
         it.nodeModulesDirectory.set(npmProject.nodeModulesDir)
         it.rootDirectory.set(project.rootDir)
-        it.installArtifacts.from(nodeJsRoot().npmInstallTaskProvider.map { it.additionalFiles })
+        it.installArtifacts.from(npmInstallArtifacts())
         it.inputDirectory.set(npmProject.dir)
         it.importMapFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
         it.importMapLoaderFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
         it.getIsWindows.set(project.providers.isCurrentHostOsWindows())
+    }
+
+/**
+ * Task input to use in place of `node_modules`.
+ * It changes when the installed dependencies change and carries the task dependency on the install.
+ *
+ * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmLockFile].
+ */
+internal fun KotlinJsIrCompilation.npmInstallArtifacts(): FileCollection =
+    when (project.webIsolatedProjectsSupport) {
+        WebIsolatedProjectsSupport.Off -> project.files(nodeJsRoot().npmInstallTaskProvider.map { it.additionalFiles })
+        WebIsolatedProjectsSupport.Preview -> project.sharedNpmLockFile(
+            checkNotNull(target.webPlatformType) { "$this does not use npm" }
+        )
     }

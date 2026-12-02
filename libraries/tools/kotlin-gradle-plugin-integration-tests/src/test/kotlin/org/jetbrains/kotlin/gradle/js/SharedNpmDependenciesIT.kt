@@ -931,6 +931,52 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("Node.js tests of a project with JS targets run against the shared npm project installed by another project")
+    @GradleTest
+    fun testNodeJsTestsRunAgainstSharedNpmProject(gradleVersion: GradleVersion) {
+        project(
+            "emptyKts",
+            gradleVersion,
+            // Proves that projects with targets resolve the shared npm project without accessing the project that installs it.
+            buildOptions = defaultBuildOptions.enableIsolatedProjects(),
+        ) {
+            setupSharedNpmProjectForInstall()
+            val libA = subProject("lib-a")
+            libA.buildScriptInjection {
+                kotlinMultiplatform.sourceSets.getByName("jsTest").dependencies {
+                    implementation(kotlin("test"))
+                }
+            }
+            libA.kotlinSourcesDir("jsTest").resolve("IsEvenTest.kt").apply { parent.createDirectories() }.writeText(
+                """
+                |import kotlin.test.Test
+                |import kotlin.test.assertTrue
+                |
+                |@JsModule("is-even")
+                |@JsNonModule
+                |external fun isEven(value: Int): Boolean
+                |
+                |class IsEvenTest {
+                |    @Test
+                |    fun fourIsEven() {
+                |        assertTrue(isEven(4))
+                |    }
+                |}
+                |""".trimMargin()
+            )
+
+            build(":lib-a:jsNodeTest", nodeJsToolchainDownload) {
+                assertTasksExecuted(":kotlinJsSetupSharedNpmProject", ":kotlinInstallJsNpmDependencies", ":lib-a:jsNodeTest")
+                assertConfigurationCacheStored()
+            }
+
+            build(":lib-a:jsNodeTest", nodeJsToolchainDownload) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(":kotlinJsSetupSharedNpmProject", ":kotlinInstallJsNpmDependencies", ":lib-a:jsNodeTest")
+            }
+        }
+    }
+
     @DisplayName("Installing a shared npm project with an unknown npm package fails")
     @GradleTest
     fun testSharedNpmProjectInstallFailsForUnknownPackage(gradleVersion: GradleVersion) {
@@ -979,13 +1025,14 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                     wasmJs { nodejs() }
                     sourceSets.getByName("commonMain").dependencies {
                         npm("is-even", "1.0.0")
-                        if (project.hasProperty("addLeftPad")) {
+                        // Not `project.hasProperty`: it looks up the parent project, which Isolated Projects forbids.
+                        if (project.providers.gradleProperty("addLeftPad").isPresent) {
                             npm("left-pad", "1.3.0")
                         }
-                        project.findProperty("leftPadVersion")?.let { leftPadVersion ->
-                            npm("left-pad", leftPadVersion.toString())
+                        project.providers.gradleProperty("leftPadVersion").orNull?.let { leftPadVersion ->
+                            npm("left-pad", leftPadVersion)
                         }
-                        if (project.hasProperty("addUnknownPackage")) {
+                        if (project.providers.gradleProperty("addUnknownPackage").isPresent) {
                             npm("kotlin-shared-npm-project-unknown-package-kt-91655", "1.0.0")
                         }
                     }

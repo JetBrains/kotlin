@@ -21,10 +21,12 @@ import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmInstallDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.checkWebIsolatedProjectsSupportOff
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
-import org.jetbrains.kotlin.gradle.targets.web.providerRequiringWebIsolatedProjectsSupportOff
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
 import java.io.File
@@ -64,6 +66,9 @@ open class KotlinJsIrCompilation @Inject internal constructor(
  *   The directory is not shared with other compilations, but the parent directory
  *   is shared with all compilations in a single Gradle build.
  *
+ * With [WebIsolatedProjectsSupport.Preview] it is the compilation's workspace in the shared npm project for JS and WasmJS alike,
+ * because npm tooling is a dev dependency of every workspace.
+ *
  * ### Custom location
  *
  * It is possible for users to override the directory,
@@ -77,8 +82,10 @@ internal fun KotlinJsIrCompilation.npmToolingDir(): Provider<Directory> {
     val npmToolingDir: Provider<File> = webTargetVariant(
         jsVariant = { npmProject.dir.map { it.asFile } },
         wasmVariant = {
-            project.providerRequiringWebIsolatedProjectsSupportOff("$name npm tooling directory") {
-                (nodeJsRoot() as WasmNodeJsRootExtension).npmTooling.map { it.dir }
+            when (project.webIsolatedProjectsSupport) {
+                WebIsolatedProjectsSupport.Off -> (nodeJsRoot() as WasmNodeJsRootExtension).npmTooling.map { it.dir }
+                // The npm tooling dependencies are dev dependencies of each workspace of the shared npm project.
+                WebIsolatedProjectsSupport.Preview -> sharedNpmWorkspaceDirectory().map { it.asFile }
             }
         },
     )
@@ -121,6 +128,19 @@ internal fun KotlinJsIrCompilation.npmVersions(): NpmVersions =
     when (project.webIsolatedProjectsSupport) {
         WebIsolatedProjectsSupport.Off -> nodeJsRoot().versions
         WebIsolatedProjectsSupport.Preview -> NpmVersions()
+    }
+
+/**
+ * The npm project whose `node_modules` holds this compilation's npm dependencies.
+ *
+ * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmInstallDirectory] and [nodeJsRoot] is not accessed.
+ */
+internal fun KotlinJsIrCompilation.npmRootPackageDirectory(): Provider<Directory> =
+    when (project.webIsolatedProjectsSupport) {
+        WebIsolatedProjectsSupport.Off -> nodeJsRoot().rootPackageDirectory
+        WebIsolatedProjectsSupport.Preview -> project.sharedNpmInstallDirectory(
+            checkNotNull(target.webPlatformType) { "$this does not use npm" }
+        )
     }
 
 /**
