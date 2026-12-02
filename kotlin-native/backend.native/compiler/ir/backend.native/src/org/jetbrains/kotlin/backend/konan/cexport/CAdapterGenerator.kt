@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.types.typeUtil.isUnit
 private fun isExportedFunction(descriptor: FunctionDescriptor): Boolean {
     if (!descriptor.isEffectivelyPublicApi || !descriptor.kind.isReal || descriptor.isExpect)
         return false
+    if (descriptor.isHiddenFromC()) return false
     if (descriptor.isSuspend)
         return false
     if (descriptor.contextReceiverParameters.any())
@@ -49,7 +50,7 @@ private fun isExportedFunction(descriptor: FunctionDescriptor): Boolean {
 }
 
 private fun isExportedClass(descriptor: ClassDescriptor): Boolean {
-    if (!descriptor.isEffectivelyPublicApi) return false
+    if (!descriptor.isEffectivelyPublicApi || descriptor.isHiddenFromC()) return false
     // No sense to export annotations.
     if (DescriptorUtils.isAnnotationClass(descriptor)) return false
     // Do not export expect classes.
@@ -289,7 +290,7 @@ internal class CAdapterGenerator(
     }
 
     override fun visitPropertyDescriptor(descriptor: PropertyDescriptor, ignored: Void?): Boolean {
-        if (descriptor.isExpect) return true
+        if (descriptor.isExpect || descriptor.isHiddenFromC()) return true
         descriptor.getter?.let { visitChildren(it) }
         descriptor.setter?.let { visitChildren(it) }
         return true

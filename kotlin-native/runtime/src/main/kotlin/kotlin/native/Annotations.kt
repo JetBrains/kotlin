@@ -191,6 +191,33 @@ public actual annotation class HidesFromObjC
 public actual annotation class HiddenFromObjC
 
 /**
+ * Meta-annotation that excludes declarations annotated with this annotation from the generated C API.
+ *
+ * Only annotations targeting classes, functions, or properties are supported.
+ * This does not affect Kotlin visibility or Objective-C export.
+ */
+@Target(AnnotationTarget.ANNOTATION_CLASS)
+@Retention(AnnotationRetention.BINARY)
+@MustBeDocumented
+@ExperimentalNativeApi
+@SinceKotlin("2.5")
+public actual annotation class HidesFromC
+
+/**
+ * Excludes this class, function, or property from the generated C API.
+ *
+ * The declaration remains accessible from Kotlin. This does not affect Objective-C export.
+ * Annotating a class also excludes its constructors, members, and nested classes from C export.
+ */
+@HidesFromC
+@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
+@Retention(AnnotationRetention.BINARY)
+@MustBeDocumented
+@ExperimentalNativeApi
+@SinceKotlin("2.5")
+public actual annotation class HiddenFromC
+
+/**
  * Meta-annotation that instructs the Kotlin compiler to mark the annotated function or property as
  * `swift_private` in the generated Objective-C API.
  *
