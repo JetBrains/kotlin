@@ -288,7 +288,7 @@ class KotlinDeclarationInCompiledFileSearcher {
 
     private fun KtCallableDeclaration.extractContextParameterNames(to: MutableList<String>) {
         modifierList?.contextParameterList?.let { contextParameterList ->
-            // A legacy context receiver is a context parameter without a name
+            // A context parameter without a name, such as a context receiver from old metadata, has no name to compare
             contextParameterList.contextParameters.forEach { parameter -> parameter.name?.let(to::add) }
         }
 
