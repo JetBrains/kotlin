@@ -6,8 +6,6 @@
 package org.jetbrains.kotlin.backend.konan.cache
 
 import org.jetbrains.kotlin.analyzer.CompilationErrorException
-import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromKlibWithIndices
-import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromRegularKlib
 import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
 import org.jetbrains.kotlin.backend.common.serialization.SerializedIrFileFingerprint
 import org.jetbrains.kotlin.backend.common.serialization.SerializedKlibFingerprint
@@ -26,7 +24,6 @@ import org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions
 import org.jetbrains.kotlin.konan.config.*
 import org.jetbrains.kotlin.konan.library.isExplicitlySpecifiedByUserInCLIArgument
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
-import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.konan.target.isFullCache
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isNativeStdlib
@@ -266,7 +263,7 @@ class CacheBuilder(
                 if (config.klibDag.getAllDependencies(library).any { it !in cacheRootDirectories }) continue
                 buildSingleLibraryCacheFor(library, isExternal = true)
             }
-            recordBuiltBatch(tryBuildExternalMonolithicCacheBatch(externalLibrariesToCache, rebuiltLibraries))
+            recordBuiltBatch(tryBuildExternalMonolithicCacheBatches(externalLibrariesToCache, rebuiltLibraries))
         }
 
         for (library in externalLibrariesToCache) {
@@ -441,7 +438,7 @@ class CacheBuilder(
         }
 
         if (config.batchedCacheBuild) {
-            val builtCacheBatch = tryBuildCacheBatch(icedLibraries, needFullRebuild, dirtyFilesToCache, rebuiltLibraries)
+            val builtCacheBatch = tryBuildPerFileCacheBatches(icedLibraries, needFullRebuild, dirtyFilesToCache, rebuiltLibraries)
             recordBuiltBatch(builtCacheBatch)
         }
 
@@ -458,50 +455,73 @@ class CacheBuilder(
         dumpLastRebuiltArchivesToDisk(lastRebuiltArchives)
     }
 
-    private fun tryBuildExternalMonolithicCacheBatch(
-            libraries: List<KotlinLibrary>,
-            rebuiltLibraries: Set<KotlinLibrary>
+    /**
+     * Common batch planning and execution pipeline shared by monolithic and per-file cache batching:
+     * filters [candidates] whose transitive dependencies are either in the candidate set or satisfy [isDependencyUpToDate],
+     * splits them into signature-conflict-free groups (further subdivided via [subdivideGroup]), and runs [buildGroup]
+     * on each resulting group if at least one group contains [MIN_BATCH_SIZE] or more libraries.
+     */
+    private fun tryBuildCacheBatches(
+            candidates: List<KotlinLibrary>,
+            isDependencyUpToDate: (KotlinLibrary) -> Boolean,
+            batchDescription: String,
+            subdivideGroup: (List<KotlinLibrary>) -> List<List<KotlinLibrary>> = ::listOf,
+            buildGroup: (List<KotlinLibrary>) -> Map<KotlinLibrary, List<Path>>,
     ): BatchBuildResult? {
-        if (monolithicCacheBatchBudget <= 0L) return null // With no meaningful budget, there is nothing we can build
-
-        val candidates = libraries.filter { it !in rebuiltLibraries && it.isBatchableExternalMonolithic }
-        if (candidates.size < MIN_BATCH_SIZE) return null
+        if (candidates.size < MIN_BATCH_SIZE) return null // No benefit from batching build.
 
         val candidatesSet = candidates.toSet()
-
+        // A batch member may only depend on other members - a dependency with pending rebuilds is rebuilt by
+        // the very same batched compilation when it is a member itself - and on up-to-date caches. A dependency
+        // with pending rebuilds left out of the batch must be rebuilt before its dependents (which the
+        // per-library loop does by following the reverse topo-order), so its dependents cannot be batched.
         val batch = candidates.filter { candidate ->
-            val candidateDependencies = config.klibDag.getAllDependencies(candidate)
-            candidateDependencies.all { dependency ->
-                dependency in candidatesSet || dependency in rebuiltLibraries || dependency in cacheRootDirectories
+            config.klibDag.getAllDependencies(candidate).all { dependency ->
+                dependency in candidatesSet || isDependencyUpToDate(dependency)
             }
         }
         val batchSet = batch.toSet()
-        val excludedFromBatch = (candidates - batchSet)
-        if (excludedFromBatch.isNotEmpty()) {
-            configuration.reportLog("EXCLUDED FROM MONOLITHIC BATCH (a dependency has pending rebuilds): " +
-                    excludedFromBatch.joinToString { it.uniqueName })
+        val excludedLibraries = candidates - batchSet
+        if (excludedLibraries.isNotEmpty()) {
+            configuration.reportLog(
+                    "EXCLUDED FROM $batchDescription (a dependency has pending rebuilds): ${excludedLibraries.joinToString { it.uniqueName }}"
+            )
         }
         if (batch.size < MIN_BATCH_SIZE) return null
 
-        val nonConflictingGroups = splitIntoNonConflictingGroups(batch, batchSet)
-        val costs = batch.associateWith { it.monolithicBatchCost() }
-        val batchGroups = nonConflictingGroups.flatMap { group ->
-            createBatchGroups(group, monolithicCacheBatchBudget, costs::getValue)
-        }
-        if (batchGroups.all { it.size < MIN_BATCH_SIZE }) return null
+        val groups = context(configuration) {
+            splitIntoNonConflictingGroups(config.klibDag, batch)
+        }.flatMap(subdivideGroup)
+        if (groups.all { it.size < MIN_BATCH_SIZE }) return null // Nothing left to batch.
 
         val builtArchivesByLibrary = buildMap {
-            for (subBatch in batchGroups) {
-                if (subBatch.size == 1) {
-                    val library = subBatch.single()
-                    put(library, buildLibraryCache(library, isExternal = true, filesToCache = emptyList()))
-                } else {
-                    putAll(buildMonolithicCacheBatch(subBatch))
-                }
+            for (group in groups) {
+                putAll(buildGroup(group))
             }
         }
-
         return BatchBuildResult(builtArchivesByLibrary)
+    }
+
+    private fun tryBuildExternalMonolithicCacheBatches(
+            libraries: List<KotlinLibrary>,
+            rebuiltLibraries: Set<KotlinLibrary>,
+    ): BatchBuildResult? {
+        if (monolithicCacheBatchBudget <= 0L) return null // With no meaningful budget, there is nothing we can build.
+
+        val candidates = libraries.filter { it !in rebuiltLibraries && it.isBatchableExternalMonolithic }
+        return tryBuildCacheBatches(
+                candidates = candidates,
+                isDependencyUpToDate = { it in rebuiltLibraries || it in cacheRootDirectories },
+                batchDescription = "MONOLITHIC BATCH",
+                subdivideGroup = { group -> createBatchGroups(group, monolithicCacheBatchBudget, KotlinLibrary::monolithicBatchCost) },
+        ) { subBatch ->
+            if (subBatch.size == 1) {
+                val library = subBatch.single()
+                mapOf(library to buildLibraryCache(library, isExternal = true, filesToCache = emptyList()))
+            } else {
+                buildMonolithicCacheBatch(subBatch)
+            }
+        }
     }
 
     private fun buildMonolithicCacheBatch(batch: List<KotlinLibrary>): Map<KotlinLibrary, List<Path>> {
@@ -510,22 +530,15 @@ class CacheBuilder(
         }
         val cacheDirectories = locations.mapValues { it.value.cacheDirectory }
         val outputs = locations.mapValues { it.value.cacheOutput }
-        // Prepare the file-system by creating cache directories
+        // Prepare the file-system by creating cache directories.
         cacheDirectories.values.forEach { it.createDirectories() }
 
-        // Cache building can happening in other Kotlin/Native processes as well. Therefore conflicts may appear.
-        // To avoid so, we lock the flocks in canonical sorted path order.
-        val lockFiles = outputs.values
-                .map { it.lockFilePath() }
-                .distinct()
-                .sortedBy { it.absolutePathString() }
-
+        val lockFiles = outputs.values.map { it.lockFilePath() }
         withExclusiveFileLocks(lockFiles) {
             val librariesToBuild = buildList {
                 for (library in batch) {
-                    val output = outputs[library]!!
-                    // Maybe another process built that library, we need to update our internal state
-                    // if that is the case
+                    val output = outputs.getValue(library)
+                    // Another process may have already built this library; update our state and skip it.
                     if (output.exists()) {
                         cacheRootDirectories[library] = output.absolutePathString()
                     } else {
@@ -539,48 +552,26 @@ class CacheBuilder(
                 librariesToBuild.size == 1 -> {
                     val library = librariesToBuild.single()
                     val dependencies = config.klibDag.getAllDependencies(library).toList()
-                    val dependencyCaches = dependencies.map { cacheRootDirectories[it]!! }
+                    val dependencyCaches = dependencies.map { cacheRootDirectories.getValue(it) }
                     configuration.reportLog("CACHING ${library.path}")
                     tryBuildingLibraryCache(
                             library = library,
                             dependencies = dependencies,
                             dependencyCaches = dependencyCaches,
-                            libraryCacheDirectory = cacheDirectories[library]!!,
+                            libraryCacheDirectory = cacheDirectories.getValue(library),
                             makePerFileCache = false,
-                            filesToCache = [],
-                            libraryCache = outputs[library]!!,
+                            filesToCache = emptyList(),
+                            libraryCache = outputs.getValue(library),
                     )
                 }
                 else -> {
-                    val librariesToBuildSet = librariesToBuild.toSet()
-                    val dependencies = librariesToBuild.flatMap { config.klibDag.getAllDependencies(it) }
-                            .distinct()
-                            .filter { it !in librariesToBuildSet }
-                    val dependencyCaches = dependencies.map { cacheRootDirectories[it]!! }
-
-                    configuration.reportLog("CACHING BATCH: ${librariesToBuild.joinToString { it.uniqueName }}")
-                    librariesToBuild.forEach { library -> configuration.reportLog("    ${library.path}") }
-
-                    trySpawningCacheBuild(
+                    spawnCacheBatch(
                             libraries = librariesToBuild,
-                            dependencies = dependencies,
-                            dependencyCaches = dependencyCaches,
+                            outputs = outputs,
                             cacheDirectory = config.autoCacheDirectory,
                             makePerFileCache = false,
-                            outputs = librariesToBuild.map { outputs[it]!! },
-                    ) {
-                        val cacheBatch = librariesToBuild.associate { kotlinLibrary ->
-                            kotlinLibrary.canonicalPath.pathString to CacheBatchMember.Monolithic(
-                                    outputCacheDirectory = cacheDirectories[kotlinLibrary]!!,
-                            )
-                        }
-                        put(CACHE_BATCH, cacheBatch)
-                        putIfNotNull(DEBUG_PREFIX_MAP, config.configuration[DEBUG_PREFIX_MAP])
-                    }
-
-                    for (library in librariesToBuildSet) {
-                        cacheRootDirectories[library] = outputs.getValue(library).absolutePathString()
-                        recordRebuiltCacheFiles(library, makePerFileCache = false, emptyList())
+                    ) { kotlinLibrary ->
+                        CacheBatchMember.Monolithic(outputCacheDirectory = cacheDirectories.getValue(kotlinLibrary))
                     }
                 }
             }
@@ -588,16 +579,6 @@ class CacheBuilder(
 
         return batch.associateWith { library ->
             library.getMonolithicCachedBinaryFilePaths(outputs.getValue(library).absolute())
-        }
-    }
-
-    private fun withExclusiveFileLocks(lockFiles: List<Path>, index: Int = 0, action: () -> Unit) {
-        if (index !in lockFiles.indices) {
-            action()
-            return
-        }
-        withExclusiveFileLock(lockFiles[index], retryTimeout = 200.milliseconds) {
-            withExclusiveFileLocks(lockFiles, index + 1, action) // Try acquiring next file lock
         }
     }
 
@@ -618,7 +599,7 @@ class CacheBuilder(
      *
      * Returns the libraries built together with their binary archives, or null if batching is not applicable.
      */
-    private fun tryBuildCacheBatch(
+    private fun tryBuildPerFileCacheBatches(
             libraries: List<KotlinLibrary>,
             needFullRebuild: Set<KotlinLibrary>,
             dirtyFilesToCache: Map<KotlinLibrary, List<String>>,
@@ -631,141 +612,33 @@ class CacheBuilder(
                     && (it !in caches || it in needFullRebuild || it in dirtyFilesToCache)
                     && !it.needsDedicatedTestRunner
         }
-        if (candidates.size < MIN_BATCH_SIZE) return null // No benefit from batching build.
-        val candidatesSet = candidates.toSet()
         val dirtyLibraries = dirtyFilesToCache.keys
-        // A batch member may only depend on other members - a dependency with pending rebuilds is rebuilt by
-        // the very same batched compilation when it is a member itself - and on up-to-date caches. A dependency
-        // with pending rebuilds left out of the batch must be rebuilt before its dependents (which the
-        // per-library loop does by following the reverse topo-order), so its dependents cannot be batched.
-        val batch = candidates.filter { candidate ->
-            config.klibDag.getAllDependencies(candidate).all { dependency ->
-                dependency in candidatesSet || dependency in rebuiltLibraries
-                        || (dependency in cacheRootDirectories && dependency !in dirtyLibraries && dependency !in needFullRebuild)
-            }
+        return tryBuildCacheBatches(
+                candidates = candidates,
+                isDependencyUpToDate = { dependency ->
+                    dependency in rebuiltLibraries ||
+                            (dependency in cacheRootDirectories && dependency !in dirtyLibraries && dependency !in needFullRebuild)
+                },
+                batchDescription = "BATCH",
+        ) { group ->
+            buildPerFileCacheBatch(group, dirtyFilesToCache)
         }
-        val batchSet = batch.toSet()
-        (candidates - batchSet).takeIf { it.isNotEmpty() }?.let { excluded ->
-            configuration.reportLog("EXCLUDED FROM BATCH (a dependency has pending rebuilds): ${excluded.joinToString { it.uniqueName }}")
-        }
-        if (batch.size < MIN_BATCH_SIZE) return null
-
-        val groups = splitIntoNonConflictingGroups(batch, batchSet)
-        if (groups.all { it.size < MIN_BATCH_SIZE }) return null // Nothing left to batch.
-
-        val builtArchivesByLibrary = buildMap {
-            for (group in groups) {
-                putAll(buildCacheBatch(group, dirtyFilesToCache))
-            }
-        }
-        return BatchBuildResult(builtArchivesByLibrary)
     }
-
-    /**
-     * Splits [batch] (in the reverse topo-order) into groups having no common cross-library top-level signatures.
-     * The groups are ordered so that each library goes after all its dependencies from [batch]: a library joins
-     * the first group it does not conflict with among the groups not preceding those of its dependencies.
-     *
-     * The check covers everything a group's compilation loads, i.e. the members together with their (cached)
-     * dependencies: a dependency with the same signature as a library from another member's closure would be resolved
-     * to whichever of the two got deserialized first (e.g. inside a cached inline function body), silently binding to the
-     * wrong body. Each per-library build loads only its own closure, so a clash within a single closure is pre-existing
-     * and not of the batching's concern. However, which of the clashing declarations gets reached depends on what else
-     * is compiled alongside (only one of them might be reached by the library's own build). Thus, a group whose loaded
-     * libraries share a signature conservatively doesn't grow any further.
-     */
-    private fun splitIntoNonConflictingGroups(batch: List<KotlinLibrary>, batchSet: Set<KotlinLibrary>): List<List<KotlinLibrary>> {
-        class Group {
-            val libraries = mutableListOf<KotlinLibrary>()
-            val loadedLibraries = mutableSetOf<KotlinLibrary>()
-            val signatureOwners = mutableMapOf<IdSignature, KotlinLibrary>()
-            var sealed = false // Some of the loaded libraries share a signature.
-        }
-
-        val signaturesCache = mutableMapOf<KotlinLibrary, Set<IdSignature>>()
-        fun KotlinLibrary.signatures() = signaturesCache.getOrPut(this) { getTopLevelNonPrivateSignatures() }
-
-        fun KotlinLibrary.loadedClosure(): List<KotlinLibrary> =
-                listOf(this) + config.klibDag.getAllDependencies(this).filter {
-                    !it.isImplicitlyLoadedFromKotlinNativeDistribution && !it.isNativeStdlib && !it.isCInteropLibrary()
-                }
-
-        // The groups are built in order (groups[0] is built first, groups[1] is the next, ...)
-        val groups = mutableListOf(Group()) // The list always contains one dummy group at the end to not bother with empty list.
-        val groupIndices = mutableMapOf<KotlinLibrary, Int>()
-        for (library in batch) {
-            val closure = library.loadedClosure()
-            val firstAllowedIndex = config.klibDag.getAllDependencies(library)
-                    .filter { it in batchSet }
-                    // A library can't be placed into a group built before its dependencies.
-                    .maxOfOrNull { groupIndices.getValue(it) } ?: 0
-            var groupIdx = firstAllowedIndex
-            do {
-                val group = groups[groupIdx++]
-                var hasConflicts = group.sealed
-                if (hasConflicts) continue // A sealed group has conflicts by definition.
-                var index = 0
-                do {
-                    val loaded = closure[index++]
-                    if (loaded in group.loadedLibraries) continue // The already loaded libraries are the same ones, not clashing.
-                    val conflict = loaded.signatures().firstOrNull { it in group.signatureOwners } ?: continue
-                    hasConflicts = true
-                    val owner = group.signatureOwners[conflict]!!
-                    val ownerMember = group.libraries.first { owner == it || owner in config.klibDag.getAllDependencies(it) }
-                    configuration.reportLog(
-                            "SPLITTING BATCH: ${library.uniqueName} and ${ownerMember.uniqueName} share a top-level signature: $conflict" +
-                                    (if (loaded != library || owner != ownerMember) " (via ${loaded.uniqueName} and ${owner.uniqueName})" else ""))
-                } while (index < closure.size && !hasConflicts)
-            } while (groupIdx < groups.size && hasConflicts)
-            if (groupIdx == groups.size)
-                groups.add(Group()) // The dummy group has been used - add a new one.
-            val group = groups[--groupIdx]
-            group.libraries.add(library)
-            groupIndices[library] = groupIdx
-            // Note: A clash inside the closure itself is pre-existing (see above), so the closure is added unconditionally,
-            // but the group gets sealed.
-            for (loaded in closure) {
-                if (!group.loadedLibraries.add(loaded)) continue // Already added by other group's member.
-                for (signature in loaded.signatures()) {
-                    // Note: although here group-wide signatureOwners is used, a conflict can only be inside the closure because
-                    // otherwise it would have been found in the previous loop and current group wouldn't have been picked.
-                    val owner = group.signatureOwners.putIfAbsent(signature, loaded) ?: continue
-                    if (!group.sealed) {
-                        group.sealed = true
-                        configuration.reportLog(
-                                "SEALING BATCH: ${library.uniqueName} loads ${owner.uniqueName} and ${loaded.uniqueName}" +
-                                        " sharing a top-level signature: $signature")
-                    }
-                }
-            }
-        }
-
-        groups.removeLast() // Remove the (empty) dummy group.
-        return groups.map { it.libraries }
-    }
-
-    /**
-     * The signatures of the library's top-level declarations that might clash across libraries.
-     */
-    private fun KotlinLibrary.getTopLevelNonPrivateSignatures(): Set<IdSignature> =
-            IdSignaturesExtractorFromKlibWithIndices(this, IdSignaturesExtractorFromRegularKlib(this))
-                    .extractOnlyTopLevelPublicSignatures() // Internal are also included in the result.
-                    .declaredSignatures
 
     /**
      * Builds the per-file caches of [batch] (whole libraries or only the files in [dirtyFilesToCache]) in a single
-     * spawned compilation and returns the rebuilt binary archives.
+     * spawned compilation and returns the built binary archives per library.
      */
     @OptIn(ExperimentalPathApi::class)
-    private fun buildCacheBatch(
+    private fun buildPerFileCacheBatch(
             batch: List<KotlinLibrary>,
             dirtyFilesToCache: Map<KotlinLibrary, List<String>>,
     ): Map<KotlinLibrary, List<Path>> {
-        val batchSet = batch.toSet()
-        val cacheDirectory = config.incrementalCacheDirectory!!
+        val cacheDirectory = config.incrementalCacheDirectory!!.also {
+            it.createDirectories()
+        }
         val outputs = batch.associateWith { it.libraryCacheLocation(isExternal = false, makePerFileCache = true).cacheOutput }
         val filesToCache = batch.associateWith { dirtyFilesToCache[it].orEmpty() }
-        val dependencies = batch.flatMap { config.klibDag.getAllDependencies(it) }.distinct().filter { it !in batchSet }
         // The members built whole are built from scratch: drop the stale caches of the [needFullRebuild] ones
         // as well as any incomplete leftovers of an interrupted build. The other members are rebuilt in place:
         // their caches must survive, both for this compilation (it loads the not rebuilt files from them)
@@ -775,38 +648,63 @@ class CacheBuilder(
             output.deleteRecursively()
             caches.remove(library)
         }
-        cacheDirectory.createDirectories()
-        configuration.reportLog("CACHING BATCH: ${batch.joinToString { it.uniqueName }}")
-        batch.forEach { library ->
-            configuration.reportLog("    ${library.path}")
-            filesToCache.getValue(library).forEach { configuration.reportLog("        $it") }
-        }
-        trySpawningCacheBuild(
+
+        spawnCacheBatch(
                 libraries = batch,
-                dependencies = dependencies,
-                dependencyCaches = dependencies.map { cacheRootDirectories.getValue(it) },
+                outputs = outputs,
                 cacheDirectory = cacheDirectory,
                 makePerFileCache = true,
-                outputs = outputs.values.toList(),
+        ) { kotlinLibrary ->
+            CacheBatchMember.PerFile(
+                    dependenciesFingerprint = computeDependenciesFingerprint(kotlinLibrary),
+                    filesToCache = filesToCache.getValue(kotlinLibrary),
+            )
+        }
+
+        return outputs.mapValues { [library, output] ->
+            library.getPerFileCachedBinaryFilePaths(output, filesToCache.getValue(library))
+        }
+    }
+
+    private fun spawnCacheBatch(
+            libraries: List<KotlinLibrary>,
+            outputs: Map<KotlinLibrary, Path>,
+            cacheDirectory: Path,
+            makePerFileCache: Boolean,
+            batchMemberOf: (KotlinLibrary) -> CacheBatchMember,
+    ) {
+        val librariesSet = libraries.toSet()
+        val dependencies = libraries.flatMap { config.klibDag.getAllDependencies(it) }
+                .distinct()
+                .filter { it !in librariesSet }
+        val dependencyCaches = dependencies.map { cacheRootDirectories.getValue(it) }
+        val membersByLibrary = libraries.associateWith(batchMemberOf)
+
+        configuration.reportLog("CACHING BATCH: ${libraries.joinToString { it.uniqueName }}")
+        for (library in libraries) {
+            configuration.reportLog("    ${library.path}")
+            (membersByLibrary.getValue(library) as? CacheBatchMember.PerFile)
+                    ?.filesToCache
+                    ?.forEach { configuration.reportLog("        $it") }
+        }
+
+        trySpawningCacheBuild(
+                libraries = libraries,
+                dependencies = dependencies,
+                dependencyCaches = dependencyCaches,
+                cacheDirectory = cacheDirectory,
+                makePerFileCache = makePerFileCache,
+                outputs = libraries.map { outputs.getValue(it) },
         ) {
-            val cacheBatch = batch.associate { kotlinLibrary ->
-                kotlinLibrary.canonicalPath.pathString to CacheBatchMember.PerFile(
-                        dependenciesFingerprint = computeDependenciesFingerprint(kotlinLibrary),
-                        filesToCache = filesToCache.getValue(kotlinLibrary)
-                )
-            }
+            val cacheBatch = membersByLibrary.mapKeys { [library, _] -> library.canonicalPath.pathString }
             put(CACHE_BATCH, cacheBatch)
             putIfNotNull(DEBUG_PREFIX_MAP, config.configuration[DEBUG_PREFIX_MAP])
         }
 
-        return buildMap {
-            outputs.forEach { [library, output] ->
-                cacheRootDirectories[library] = output.absolutePathString()
-                val files = filesToCache.getValue(library)
-                put(library, library.getPerFileCachedBinaryFilePaths(output, files))
-
-                recordRebuiltCacheFiles(library, makePerFileCache = true, files)
-            }
+        for (library in libraries) {
+            cacheRootDirectories[library] = outputs.getValue(library).absolutePathString()
+            val files = (membersByLibrary.getValue(library) as? CacheBatchMember.PerFile)?.filesToCache.orEmpty()
+            recordRebuiltCacheFiles(library, makePerFileCache, files)
         }
     }
 
@@ -869,20 +767,23 @@ class CacheBuilder(
          * mechanisms in the compiler) but may take up a lot of memory (especially when building stdlib cache). In particular,
          * this happens during some tests which specify certain binary options which won't allow to use the precompiled caches.
          */
-        val lockFilePath = if (isExternal) {
-            // External (system/auto) caches are shared between processes and may be built
-            // in parallel so guard their construction with a file lock.
-            libraryCache.lockFilePath()
-        } else {
-            // Incremental caches live in a per-project directory and are never built in parallel.
-            null
+        val lockFiles = when {
+            isExternal -> {
+                // External (system/auto) caches are shared between processes and may be built
+                // in parallel so guard their construction with a file lock.
+                [libraryCache.lockFilePath()]
+            }
+            else -> {
+                // Incremental caches live in a per-project directory and are never built in parallel.
+                []
+            }
         }
 
-        buildUnderFileLock(lockFilePath, skipBuildAction = {
-            libraryCache.exists().also {
-                if (it) cacheRootDirectories[library] = libraryCache.absolutePathString()
+        withExclusiveFileLocks(lockFiles) {
+            if (isExternal && libraryCache.exists()) {
+                cacheRootDirectories[library] = libraryCache.absolutePathString()
+                return@withExclusiveFileLocks
             }
-        }) {
             tryBuildingLibraryCache(library, dependencies, dependencyCaches, libraryCacheDirectory, makePerFileCache, filesToCache, libraryCache)
         }
 
@@ -896,27 +797,23 @@ class CacheBuilder(
     }
 
     /**
-     * If [lockFile] is `null`, performs [buildAction] without any synchronization.
-     * Otherwise, acquires an OS-level file lock on [lockFile] (see [withExclusiveFileLock]), calls [skipBuildAction]
-     * under the lock to check whether the build should be skipped (e.g. the cache was already built by another process),
-     * and if not, runs [buildAction] under the lock.
-     *
-     * Note: it is not absolutely necessary to always achieve mutual exclusion: the [buildAction] is
-     * thread-safe and idempotent. The goal of the synchronization is to avoid memory pressure
-     * caused by simultaneous build of the cache for a large library like stdlib.
+     * Acquires OS-level exclusive locks on [lockFiles] (deduplicated and sorted by absolute path to avoid deadlocks
+     * between concurrent processes), then runs [action]. If [lockFiles] is empty, runs [action] directly.
      */
-    private fun buildUnderFileLock(
-            lockFile: Path?,
-            skipBuildAction: () -> Boolean,
-            buildAction: () -> Unit,
-    ) {
-        if (lockFile == null) return buildAction()
-        withExclusiveFileLock(lockFile, retryTimeout = 200.milliseconds) {
-            if (!skipBuildAction()) buildAction()
+    private fun withExclusiveFileLocks(lockFiles: List<Path>, action: () -> Unit) {
+        val orderedLocks = lockFiles.distinct().sortedBy { it.absolutePathString() }
+        fun acquireFrom(index: Int) {
+            if (index !in orderedLocks.indices) {
+                action()
+                return
+            }
+            withExclusiveFileLock(orderedLocks[index], retryTimeout = 200.milliseconds) {
+                acquireFrom(index + 1)
+            }
         }
+        acquireFrom(0)
     }
 
-    @OptIn(ExperimentalPathApi::class)
     private fun tryBuildingLibraryCache(
             library: KotlinLibrary,
             dependencies: List<KotlinLibrary>,
