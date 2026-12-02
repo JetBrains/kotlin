@@ -138,10 +138,7 @@ class KaptStubDirectConverter(
         packageName: String,
         clazz: ClassNode,
     ): KaptStub? {
-        val [simpleName, classText] = convertClass(clazz, lineMappings, packageName) ?: return null
-
-        val firFile = findFirFile(declaration)
-        val imports: List<String> = convertImports(firFile, simpleName)
+        val [simpleName, classText, imports] = convertClassWithImports(clazz, lineMappings, packageName, declaration) ?: return null
 
         val text = buildString {
             if (packageName.isNotEmpty()) {
@@ -374,9 +371,9 @@ class KaptStubDirectConverter(
 
     override fun makeType(asmType: Type): String = treeMaker.convertAsmTypeToJavaText(asmType)
 
-    override fun makeQualifiedName(javaName: String): String = treeMaker.getQualifiedName(javaName)
+    override fun makeQualifiedName(javaName: String): String = treeMaker.getQualifiedNameForTypeRendering(javaName)
 
-    override fun makeQualifiedName(fqName: FqName): String = fqName.asString()
+    override fun makeQualifiedName(fqName: FqName): String = treeMaker.getQualifiedNameForTypeRendering(fqName.asString())
 
     override fun isNonExistentClass(type: String): Boolean = type == NON_EXISTENT_CLASS_NAME.asString()
 
