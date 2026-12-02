@@ -29,7 +29,7 @@ internal fun removeInterfacesFromMockJdkClassfiles(mockJdkRuntimeJar: File) {
         File(System.getProperty("java.io.tmpdir")),
         "mockJdk",
         "",
-        true
+        deleteOnExit = true
     )
     val copyJar = File(tmpdir, "rt.jar")
     FileUtilKt.copy(mockJdkRuntimeJar, copyJar)

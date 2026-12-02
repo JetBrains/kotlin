@@ -69,7 +69,7 @@ abstract class JpsBuildTestCase {
         this.testInfo = testInfo
         myModel = JpsElementFactory.getInstance().createModel()
         myProject = myModel.project
-        myDataStorageRoot = FileUtilKt.createTempDirectory("compile-server-" + this.projectName, null)
+        myDataStorageRoot = FileUtilKt.createTempDirectory("compile-server-" + this.projectName, suffix = null)
         myLogger = TestProjectBuilderLogger()
         myBuildParams = HashMap()
     }
@@ -267,7 +267,7 @@ abstract class JpsBuildTestCase {
 
     @Throws(IOException::class)
     protected open fun doGetProjectDir(): File? {
-        return FileUtilKt.createTempDirectory("prj", null)
+        return FileUtilKt.createTempDirectory("prj", suffix = null)
     }
 
     fun getAbsolutePath(pathRelativeToProjectRoot: String): String {

@@ -305,7 +305,7 @@ abstract class AbstractIncrementalJpsTest(
 
     private fun executeTest(testDataPath: String) {
         testDataDir = File(testDataPath)
-        workDir = FileUtilKt.createTempDirectory(TEMP_DIRECTORY_TO_USE, "aijt-jps-build", null)
+        workDir = FileUtilKt.createTempDirectory(TEMP_DIRECTORY_TO_USE, "aijt-jps-build", suffix = null)
         additionalCommandLineArguments = parseAdditionalArgs(File(testDataPath))
         val buildLogFile = buildLogFinder.findBuildLog(testDataDir)
         Disposer.register(testRootDisposable) { FileUtilKt.delete(workDir) }

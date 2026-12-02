@@ -331,7 +331,7 @@ private class AnalyzedModules(
                 firTransformationPhase = TestPatchingPipelinePhase.takeIf { !isDependencyModule },
             )
 
-            val compiledDependenciesRoot = FileUtilKt.createTempDirectory(moduleName, null)
+            val compiledDependenciesRoot = FileUtilKt.createTempDirectory(moduleName, suffix = null)
 
             configuration.metadataDestinationDirectory = File(compiledDependenciesRoot.path + File.pathSeparator + moduleName)
             val destination = MetadataKlibFileWriterPhase.executePhase(serializationArtifact).destination

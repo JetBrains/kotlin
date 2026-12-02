@@ -109,7 +109,7 @@ class CodegenTestsOnAndroidGenerator private constructor(private val pathManager
     private val flavorOutputLocks = ConcurrentHashMap<String, Any>()
 
     private val patchedSourcesRoot: File by lazy {
-        FileUtilKt.createTempDirectory("android-test-sources", "", /* deleteOnExit = */ true).canonicalFile
+        FileUtilKt.createTempDirectory("android-test-sources", "", deleteOnExit = true).canonicalFile
     }
 
     //keep it globally to avoid test grouping on TC

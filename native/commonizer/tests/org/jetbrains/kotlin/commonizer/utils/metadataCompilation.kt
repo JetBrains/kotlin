@@ -93,13 +93,13 @@ fun createModule(
     module: InlineSourceBuilder.Module,
     disposable: Disposable,
 ): Pair<CompilerConfiguration, MetadataInMemorySerializationArtifact> {
-    val moduleRoot = FileUtilKt.createTempDirectory(module.name, null)
+    val moduleRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
     module.sourceFiles.forEach { sourceFile ->
         moduleRoot.resolve(sourceFile.name).writeText(sourceFile.content)
     }
 
     val dependencyToMetadata = mutableMapOf<InlineSourceBuilder.Module, CompiledDependency>()
-    val compiledDependenciesRoot = FileUtilKt.createTempDirectory(module.name, null)
+    val compiledDependenciesRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
 
     // TODO: avoid recompiling the same dependencies of dependencies multiple times, see use sites of `createModule()`
     return serializeModuleAndAllDependenciesToMetadata(module, disposable, dependencyToMetadata, compiledDependenciesRoot)
@@ -111,7 +111,7 @@ fun serializeModuleAndAllDependenciesToMetadata(
     dependencyToMetadata: MutableMap<InlineSourceBuilder.Module, CompiledDependency>,
     compiledDependenciesRoot: File,
 ): Pair<CompilerConfiguration, MetadataInMemorySerializationArtifact> {
-    val moduleRoot = FileUtilKt.createTempDirectory(module.name, null)
+    val moduleRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
 
     module.sourceFiles.forEach { sourceFile ->
         moduleRoot.resolve(sourceFile.name).writeText(sourceFile.content)

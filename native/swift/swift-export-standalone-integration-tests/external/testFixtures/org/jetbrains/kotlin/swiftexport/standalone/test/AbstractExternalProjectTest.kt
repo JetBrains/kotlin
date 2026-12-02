@@ -69,7 +69,7 @@ abstract class AbstractExternalProjectTest : AbstractSwiftExportTest() {
         runTest(coroutines, "kotlinx-coroutines-core")
     }
 
-    private val tmpdir = FileUtilKt.createTempDirectory("SwiftExportIntegrationTests", null, false)
+    private val tmpdir = FileUtilKt.createTempDirectory("SwiftExportIntegrationTests", suffix = null, deleteOnExit = false)
 
     private fun runTest(
         klib: KlibExportSettings,

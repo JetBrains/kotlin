@@ -17,7 +17,7 @@ class ClassesFqNamesTest {
 
     @BeforeEach
     fun setUp() {
-        workingDir = FileUtilKt.createTempDirectory("ClassesFqNamesTest", null)
+        workingDir = FileUtilKt.createTempDirectory("ClassesFqNamesTest", suffix = null)
     }
 
     @AfterEach

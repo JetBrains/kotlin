@@ -94,7 +94,7 @@ private fun compileTestModuleKlib(
         else -> error("Dependency klibs of the test module have mixed targets: $targets")
     }
 
-    val outputKlib = FileUtilKt.createTempDirectory("objcExportTestModule", null).resolve("testModule.klib")
+    val outputKlib = FileUtilKt.createTempDirectory("objcExportTestModule", suffix = null).resolve("testModule.klib")
 
     val arguments = K2NativeCompilerArguments().apply {
         disableDefaultScriptingPlugin = true

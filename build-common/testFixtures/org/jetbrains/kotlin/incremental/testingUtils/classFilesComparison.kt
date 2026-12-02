@@ -140,7 +140,7 @@ private fun getDirectoryString(
 private fun getAllRelativePaths(dir: File): Set<String> {
     val result = HashSet<String>()
     FileUtilKt.processFilesRecursively(dir) {
-        if (it!!.isFile) {
+        if (it.isFile) {
             result.add(FileUtilKt.getRelativePath(dir, it)!!)
         }
 

@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.utils.FileUtilKt
 
 class InlineSourceBuilderImpl(private val disposable: Disposable) : InlineSourceBuilder {
     override fun createCirTree(module: InlineSourceBuilder.Module): CirTreeModule {
-        val compiledDependenciesRoot = FileUtilKt.createTempDirectory(module.name, null)
+        val compiledDependenciesRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
 
         val dependencyToMetadata = mutableMapOf<InlineSourceBuilder.Module, CompiledDependency>()
         val [configuration, artifact] = serializeModuleAndAllDependenciesToMetadata(
