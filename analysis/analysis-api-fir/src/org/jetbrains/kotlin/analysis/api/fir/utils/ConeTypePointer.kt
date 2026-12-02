@@ -203,6 +203,7 @@ private class ConeClassLikeTypePointer(
     private val isNullable = coneType.isMarkedNullable
     private val abbreviatedTypePointer = coneType.abbreviatedType?.createPointer(guard, analysisSession = analysisSession)
     private val isTypeAlias = lookupTag.toSymbol(analysisSession.firSession) is FirTypeAliasSymbol
+    private val isRaw = coneType.isRaw()
 
     // function types-specific attributes
     private val hasReceiverType = coneType.receiverType(analysisSession.firSession) != null
@@ -222,6 +223,9 @@ private class ConeClassLikeTypePointer(
         val attributes = buildList {
             if (abbreviatedType != null) {
                 add(AbbreviatedTypeAttribute(abbreviatedType))
+            }
+            if (isRaw) {
+                add(CompilerConeAttributes.RawType)
             }
             if (hasReceiverType) {
                 add(CompilerConeAttributes.ExtensionFunctionType)
