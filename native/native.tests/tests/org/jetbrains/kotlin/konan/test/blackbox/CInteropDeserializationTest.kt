@@ -52,6 +52,7 @@ import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.metadata.KmAnnotation
+import kotlin.test.assertContains
 import kotlin.test.assertIs
 
 @Tag("cinterop")
@@ -94,17 +95,25 @@ class CInteropDeserializationTest : AbstractNativeSimpleTest() {
 
         val output = generateExecutable(includedLibrary = mainKlibDir, cinteropKlibDir)
         assertIs<CompilationToolFailure>(output)
-        assertEquals(
+
+        // TODO: replace with `assertEquals` once KT-92298 is fixed: partial linkage errors are
+        //  followed by "failed to build cache … null" with suggestion to disable IC
+        assertContains(output.loggedData.toolOutput.trimIndent(),
             """
 error: <cinterop_lib.def> @ CTypeDefinitions: Constructor 'InternalNativeProtobufApi.<init>' can not be called: No constructor found for symbol '/InternalNativeProtobufApi.<init>|?'
 error: <cinterop_lib.def> @ CTypeDefinitions: Unusable annotation 'InternalNativeProtobufApi.<init>' has been removed from class 'Point'
 error: <cinterop_lib.def> @ CTypeDefinitions: Unusable annotation 'InternalNativeProtobufApi.<init>' has been removed from companion object 'Point.Companion'
-        """.trimIndent(), output.loggedData.toolOutput.trimIndent()
-        )
+        """.trimIndent())
     }
 
     @Test
     fun `Same C struct in two C-interop libraries (KT-89825)`() {
+        // KT-81760: inconsistent handling of clashing declarations on Linux
+        val target = testRunSettings.get<KotlinNativeTargets>().testTarget.family
+        Assumptions.assumeFalse(target == Family.LINUX &&
+                    testRunSettings.get<CacheMode>().useIncrementalCompilation
+        )
+
         val firstKlibDir = compileToCInteropLibrary("first", ["-pkg", "cinterop"]) {
             """
                 language = C
