@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.constant.ConstantValue
 import org.jetbrains.kotlin.constant.EnumValue
 import org.jetbrains.kotlin.constant.IntValue
 import org.jetbrains.kotlin.descriptors.*
-import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.comparators.FirCallableDeclarationComparator
@@ -497,10 +496,7 @@ class FirElementSerializer private constructor(
 
         val propertyAnnotations = property.nonSourceAnnotations(session).let { annotations ->
             if (property.isLateinitValWithoutSetterDeclaration) {
-                annotations.filter {
-                    it.useSiteTarget != AnnotationUseSiteTarget.PROPERTY_SETTER &&
-                            it.useSiteTarget != AnnotationUseSiteTarget.SETTER_PARAMETER
-                }
+                annotations.withoutSetterAndSetterParameterTargeted()
             } else {
                 annotations
             }
@@ -558,9 +554,9 @@ class FirElementSerializer private constructor(
                     visibility = visibility,
                     propertySymbol = symbol,
                     modality = modality,
-                    parameterAnnotations = annotations.filter { it.useSiteTarget == AnnotationUseSiteTarget.SETTER_PARAMETER },
+                    parameterAnnotations = annotations.onlySetterParameterTargeted(),
                 ).apply {
-                    replaceAnnotations(property.annotations.filter { it.useSiteTarget == AnnotationUseSiteTarget.PROPERTY_SETTER })
+                    replaceAnnotations(property.annotations.onlySetterTargeted())
                 }
             } else null
         }
