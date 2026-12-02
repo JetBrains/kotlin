@@ -71,6 +71,7 @@ import java.rmi.server.UnicastRemoteObject
 import java.util.*
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentSkipListMap
+import java.util.concurrent.ConcurrentSkipListSet
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -998,10 +999,8 @@ class CompileServiceImpl(
 
     override fun cancelCompilation(sessionId: Int, compilationId: Int): CompileService.CallResult<Nothing> = ifAlive {
         withValidClientOrSessionProxy(sessionId) { session: ClientOrSessionProxy<Any>? ->
-            if ((session?.data as? CompileSessionData)?.runningCompilations?.remove(compilationId) == true)
-                CompileService.CallResult.Ok()
-            else
-                CompileService.CallResult.Error("Compilation $compilationId not found or has not started yet")
+            (session?.data as? CompileSessionData)?.runningCompilations?.cancel(compilationId)
+            return CompileService.CallResult.Ok()
         }
     }
 
@@ -1073,7 +1072,6 @@ class CompileServiceImpl(
         loggerDebugEnabled: Boolean,
     ): CompileService.CallResult<SerializedDataContainer> = ifAlive {
         maybeWaitForTestStart()
-        log.info { "Executing operation $compilationId" }
         withValidClientOrSessionProxy(sessionId) { session: ClientOrSessionProxy<Any>? ->
             val buildOperation = serializerFormat.deserialize<HasSerializationHooks>(operation) as BuildOperation<*>
             require(buildOperation is SupportsNewDaemonMode<*>)
@@ -1082,7 +1080,6 @@ class CompileServiceImpl(
             val disposable = if (buildOperation is CancellableBuildOperation<*>) {
                 object : Disposable {
                     override fun dispose() {
-                        log.info { "Dispose: canceling operation $compilationId" }
                         buildOperation.cancel()
                     }
                 }
@@ -1136,7 +1133,7 @@ class CompileServiceImpl(
         }
     }
 
-    fun <B, T> B.executeAndSerializeResult(
+    private fun <B, T> B.executeAndSerializeResult(
         session: KotlinToolchains.BuildSession,
         logger: KotlinLogger
     ): SerializedDataContainer where B : BuildOperation<T>, B : SupportsNewDaemonMode<T> {
@@ -1416,7 +1413,7 @@ class CompileServiceImpl(
     }
 }
 
-class MessageReportingLogger(override val isDebugEnabled: Boolean, private val messageReporter: (Message) -> Unit) : KotlinLogger {
+private class MessageReportingLogger(override val isDebugEnabled: Boolean, private val messageReporter: (Message) -> Unit) : KotlinLogger {
 
     private fun reportMessage(level: String, message: String, throwable: Throwable? = null) {
         val throwableBytes = if (throwable != null) {
@@ -1472,19 +1469,34 @@ internal class CompileSessionData(private val kotlinToolchainsHolder: Lazy<Kotli
 @PublishedApi
 internal class RunningCompilations {
     private val compilations = ConcurrentSkipListMap<Int, Disposable>()
+    private val cancelledCompilations = ConcurrentSkipListSet<Int>()
 
-    fun remove(compilationId: Int) =
-        compilations.remove(compilationId).let { disposable: Disposable? ->
+    fun remove(compilationId: Int) {
+        compilations.remove(compilationId)
+    }
+
+    @Synchronized
+    fun cancel(compilationId: Int) {
+        return compilations.remove(compilationId).let { disposable: Disposable? ->
             if (disposable != null) {
                 Disposer.dispose(disposable)
-                true
             } else {
-                false
+                cancelledCompilations.add(compilationId)
             }
         }
+    }
 
+    @Synchronized
     fun add(compilationId: Int, disposable: Disposable? = null) {
-        compilations[compilationId] = disposable ?: Disposer.newDisposable("Empty disposable for running compilation")
+        if (cancelledCompilations.remove(compilationId)) {
+            // operation was cancelled before it even started
+            try {
+                disposable?.let { Disposer.dispose(it) }
+            } catch (_: Throwable) {
+            }
+        } else {
+            compilations[compilationId] = disposable ?: Disposer.newDisposable("Empty disposable for running compilation")
+        }
     }
 
     fun getCompilationCanceledStatus(compilationId: Int) = object : CompilationCanceledStatus {
@@ -1495,11 +1507,16 @@ internal class RunningCompilations {
         }
     }
 
+    @Synchronized
     fun cancelAll() {
         val iter = compilations.iterator()
         while (iter.hasNext()) {
             val item = iter.next()
-            Disposer.dispose(item.value)
+            try {
+                Disposer.dispose(item.value)
+            } catch (_: Throwable) {
+                // to not fail the whole loop
+            }
             iter.remove()
         }
     }
@@ -1542,7 +1559,7 @@ internal class RemoteLookupTracker(private val servicesFacade: CompilerServicesF
  *
  * That way, BTA can remain optional and is only required when using the CompileService.execute method.
  */
-class KotlinToolchainsHolder(classloader: ClassLoader) {
+internal class KotlinToolchainsHolder(classloader: ClassLoader) {
     val executor: ExecutorService = Executors.newCachedThreadPool()
     val kotlinToolchains: KotlinToolchains = KotlinToolchains.loadImplementation(classloader).apply {
         setExecutorService(executor)
