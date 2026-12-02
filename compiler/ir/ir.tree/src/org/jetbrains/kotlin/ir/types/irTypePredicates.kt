@@ -163,6 +163,7 @@ fun IrType.isMarkedNullable(): Boolean = (this as? IrSimpleType)?.nullability ==
 fun IrSimpleType.isMarkedNullable(): Boolean = nullability == SimpleTypeNullability.MARKED_NULLABLE
 
 fun IrType.canBeNull(): Boolean = when (this) {
+    is IrSimpleType if nullability == DEFINITELY_NOT_NULL -> false
     is IrSimpleType -> isMarkedNullable() || when (this) {
         is IrCapturedType -> constructor.superTypes.any { it.canBeNull() }
         else -> (classifier as? IrTypeParameterSymbol)?.owner?.superTypes?.all { it.canBeNull() } ?: false
