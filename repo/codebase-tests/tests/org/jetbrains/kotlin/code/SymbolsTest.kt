@@ -50,7 +50,6 @@ class SymbolsTest {
         val filesWhereConfusableLettersAllowed = FileMatcher(
             File("."),
             listOf(
-                "ChangeLog.md",
                 "compiler/psi/psi-api/tests/org/jetbrains/kotlin/psi/PsiApiTest.kt",
                 "compiler/testData/codegen/box/function/referenceBigArity.kt",
                 "compiler/testData/codegen/boxWasmJsInterop/wasmJsStringBuiltins/jsOperationsJsString.kt",
