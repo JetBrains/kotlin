@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
+import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.PsiSpecificApi
 import org.jetbrains.kotlin.cli.common.arguments.Argument
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
@@ -15,7 +17,6 @@ import org.jetbrains.kotlin.diagnostics.KtDiagnostic
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithSource
 import org.jetbrains.kotlin.diagnostics.Severity
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.scripting.definitions.MessageReporter
 import kotlin.reflect.KMutableProperty1
 import kotlin.reflect.jvm.javaField
@@ -224,8 +225,12 @@ fun KtDiagnostic.asScriptDiagnostic(sourceCode: SourceCode): ScriptDiagnostic {
     } else {
         val firstRange = textRanges.first()
         val lastRange = textRanges.last()
+        val codeLocationId = with(context.parseTreeKind) {
+            @OptIn(PsiSpecificApi::class)
+            (this@asScriptDiagnostic.element as? KtSourceElement)?.psiContainingFilePath ?: sourceCode.locationId.orEmpty()
+        }
         SourceCode.LocationWithId(
-            element.psi?.containingFile?.virtualFile?.path ?: sourceCode.locationId.orEmpty(),
+            codeLocationId,
             SourceCode.Location(
                 firstRange.startOffset.toSourceCodePosition(sourceCode),
                 lastRange.endOffset.toSourceCodePosition(sourceCode)

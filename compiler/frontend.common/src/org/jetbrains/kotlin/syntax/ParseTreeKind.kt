@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.syntax
 
+import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.PsiSpecificApi
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.PositioningStrategy
 import org.jetbrains.kotlin.diagnostics.PositioningStrategyKind
@@ -26,6 +28,18 @@ abstract class ParseTreeKind {
     abstract val PositioningStrategyKind.positioningStrategy: PositioningStrategy
 
     abstract fun createSourcesToPathsMapper(): SourcesToPathsMapper
+
+    /**
+     * Returns whether the element belongs to the file with the [fileSource] source.
+     * Both the element and [fileSource] must be based on this parse tree.
+     */
+    abstract fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean
+
+    /**
+     * The path of the PSI file that contains the element, or `null` if the element isn't based on PSI.
+     */
+    @PsiSpecificApi
+    abstract val KtSourceElement.psiContainingFilePath: String?
 }
 
 object NoParseTreeKind : ParseTreeKind() {
@@ -35,4 +49,8 @@ object NoParseTreeKind : ParseTreeKind() {
     override val isKmp: Boolean get() = shouldNotBeCalled(REASON)
     override val PositioningStrategyKind.positioningStrategy: PositioningStrategy get() = shouldNotBeCalled(REASON)
     override fun createSourcesToPathsMapper(): SourcesToPathsMapper = shouldNotBeCalled(REASON)
+    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean = shouldNotBeCalled(REASON)
+
+    @PsiSpecificApi
+    override val KtSourceElement.psiContainingFilePath: String get() = shouldNotBeCalled(REASON)
 }

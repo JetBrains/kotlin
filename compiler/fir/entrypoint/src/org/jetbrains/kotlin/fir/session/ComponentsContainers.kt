@@ -125,14 +125,18 @@ val firCachesFactoryForCliMode: FirCachesFactory
     get() = FirThreadUnsafeCachesFactory
 
 @OptIn(SessionConfiguration::class)
-fun FirSession.registerCliCompilerAndCommonComponents(languageVersionSettings: LanguageVersionSettings, isMetadataCompilation: Boolean) {
+fun FirSession.registerCliCompilerAndCommonComponents(
+    languageVersionSettings: LanguageVersionSettings,
+    isMetadataCompilation: Boolean,
+    parseTreeKind: ParseTreeKind,
+) {
     register(FirCachesFactory::class, firCachesFactoryForCliMode)
 
     registerCommonComponents(languageVersionSettings, isMetadataCompilation)
 
     register(SealedClassInheritorsProvider::class, SealedClassInheritorsProviderImpl)
     register(FirLazyDeclarationResolver::class, FirDummyCompilerLazyDeclarationResolver)
-    register(FirExceptionHandler::class, FirCliExceptionHandler)
+    register(FirExceptionHandler::class, FirCliExceptionHandler(parseTreeKind))
     register(
         FirLookupDefaultStarImportsInSourcesSettingHolder::class,
         FirLookupDefaultStarImportsInSourcesSettingHolder.createDefault(languageVersionSettings)

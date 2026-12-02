@@ -69,7 +69,7 @@ internal fun createScriptingAdditionalLibrariesSession(
         ?.let { paths -> JvmClasspath.Roots(paths.map(JvmClasspathRootId::of)) }
         ?: sessionFactoryContext.librariesClasspath
 
-    registerCliCompilerAndCommonComponents(compilerConfiguration.languageVersionSettings, false)
+    registerCliCompilerAndCommonComponents(compilerConfiguration.languageVersionSettings, false, compilerConfiguration.parseTreeKind)
     registerLibrarySessionComponents(sessionFactoryContext)
     register(FirBuiltinSyntheticFunctionInterfaceProvider::class, sharedLibrarySession.syntheticFunctionInterfacesSymbolProvider)
 
@@ -139,7 +139,9 @@ internal fun createScriptAnnotationResolutionSession(
     return FirCliSession(FirSession.Kind.Source).apply session@{
         moduleData.bindSession(this@session)
         registerModuleData(moduleData)
-        registerCliCompilerAndCommonComponents(configuration.languageVersionSettings, isMetadataCompilation = false)
+        registerCliCompilerAndCommonComponents(
+            configuration.languageVersionSettings, isMetadataCompilation = false, configuration.parseTreeKind,
+        )
         registerResolveComponents(configuration.parseTreeKind)
         registerCliCompilerOnlyResolveComponents(
             configuration.diagnosticFactoriesStorage ?: error("diagnosticFactoriesStorage is not registered in the configuration")
