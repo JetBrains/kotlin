@@ -15,18 +15,29 @@ import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.importmodels.KotlinGradleModel
 import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.ModelRequest
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitId
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModelKt.parameters
 import org.jetbrains.kotlin.importmodels.proto.Error
+import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
 import org.jetbrains.kotlin.importmodels.proto.compilationUnitId
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import org.junit.jupiter.api.DisplayName
 import java.nio.file.Path
 import kotlin.io.path.div
+import kotlin.test.assertContains
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+
+// The main compilation unit id of a single-project root build
+private const val MAIN_UNIT_ID = ":|:|jvm|main"
 
 @MustRunOnChangesInGradle
 class KotlinImportModelsToolingApiIT : KGPBaseTest() {
@@ -46,7 +57,7 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
                 // A probe with an unknown field in the parameters rides the tolerated field,
                 // so the last probe answers a model, not an error
                 val toleratedParameters = parameters {
-                    compilationUnitId = compilationUnitId { value = ":|:|jvm|main" }
+                    compilationUnitId = compilationUnitId { value = MAIN_UNIT_ID }
                 }.toByteArray() + byteArrayOf(0xf8.toByte(), 0x07, 0x01)
                 val action = KotlinImportModelsBuildAction(
                     probeRequests = listOf(
@@ -148,6 +159,76 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
             assertIs<UnknownModelException>(failure.cause)
         }
     }
+
+    @GradleTest
+    @JvmGradlePluginTests
+    @DisplayName("serves a subproject's own unit ids and rejects a sibling project's")
+    fun `a subproject serves its own units and rejects a sibling's`(gradleVersion: GradleVersion) {
+        // CRI off, so the served models stay the same locally and on CI
+        modelRetrievalBuildOptions().map { it.copy(generateCompilerRefIndex = false) }.forEach { buildOptions ->
+            project(projectName = "importModelsJvmSubprojects", gradleVersion = gradleVersion, buildOptions = buildOptions) {
+                subprojects("appA", "appB").forEach {
+                    it.exposeKotlinImportModelRequests()
+                    it.failWhenRealizedUnrelatedTask()
+                }
+
+                val appAMainId = mainCompilationIdOf("appA")
+                val appBMainId = mainCompilationIdOf("appB")
+                assertNotEquals(appAMainId, appBMainId)
+
+                assertServesOwnUnitsAndRejectsSibling(
+                    serveUnitsOf(subproject = "appA", ownId = appAMainId, foreignId = appBMainId),
+                    ownRoot = "src/a/kotlin",
+                    siblingRoot = "src/b/kotlin",
+                    siblingRootRelativeToProject = "../appB/src/b/kotlin",
+                )
+                assertServesOwnUnitsAndRejectsSibling(
+                    serveUnitsOf(subproject = "appB", ownId = appBMainId, foreignId = appAMainId),
+                    ownRoot = "src/b/kotlin",
+                    siblingRoot = "src/a/kotlin",
+                    siblingRootRelativeToProject = "../appA/src/a/kotlin",
+                )
+            }
+        }
+    }
+
+    @GradleTest
+    @JvmGradlePluginTests
+    @DisplayName("reports the compiler release the compilerVersion extension property selects")
+    fun `a compilation unit reports the compiler release the extension selects`(gradleVersion: GradleVersion) {
+        // CRI off: the selected release may not support it
+        val selectedRelease = TestVersions.Kotlin.STABLE_RELEASE
+        project(
+            projectName = "simpleProject",
+            gradleVersion = gradleVersion,
+            buildOptions = defaultBuildOptions.copy(generateCompilerRefIndex = false),
+            compilerVersion = selectedRelease,
+        ) {
+            assertNotEquals(buildOptions.kotlinVersion, selectedRelease)
+            exposeKotlinImportModelRequests()
+            failWhenRealizedUnrelatedTask()
+
+            val walk = runBuildAction(
+                KotlinImportModelsBuildAction(
+                    probeRequests = listOf(
+                        KotlinImportModelRequestImpl(
+                            KotlinImportModelIds.COMPILATION_UNIT,
+                            parameters { compilationUnitId = compilationUnitId { value = MAIN_UNIT_ID } }.toByteArray(),
+                        ),
+                    ),
+                ),
+            )
+
+            val compilerVersion = Result.parseFrom(walk.probeResponses.single().resultBytes)
+                .model.unpack(CompilationUnitModel::class.java).compilerVersion
+            val expected = KotlinToolingVersion(selectedRelease)
+            assertEquals(expected.major, compilerVersion.major)
+            assertEquals(expected.minor, compilerVersion.minor)
+            assertEquals(expected.patch, compilerVersion.patch)
+            // A stable release carries no classifier
+            assertFalse(compilerVersion.hasClassifier())
+        }
+    }
 }
 
 // Retrieval realizes no task beyond the models' needs: an unrelated task whose
@@ -156,6 +237,56 @@ private fun GradleProject.failWhenRealizedUnrelatedTask() = buildScriptInjection
     project.tasks.register("unrelatedFailsWhenRealized") {
         throw GradleException("the import model retrieval realized an unrelated task")
     }
+}
+
+private fun TestProject.probeSubprojectModels(
+    subproject: String,
+    probeRequests: List<KotlinImportModelRequest>,
+): KotlinImportModelsBuildActionResult = runBuildAction(
+    KotlinImportModelsBuildAction(probeRequests),
+    targetProjectDir = projectPath.resolve(subproject).toFile(),
+)
+
+private fun TestProject.mainCompilationIdOf(subproject: String): CompilationUnitId =
+    Result.parseFrom(
+        probeSubprojectModels(subproject, listOf(KotlinImportModelRequestImpl(KotlinImportModelIds.PROJECT_INFORMATION, null)))
+            .probeResponses.single().resultBytes,
+    )
+        .model.unpack(ProjectModel::class.java)
+        .compilationUnitIdsList.single { it.value.endsWith("|main") }
+
+private fun TestProject.serveUnitsOf(
+    subproject: String,
+    ownId: CompilationUnitId,
+    foreignId: CompilationUnitId,
+): KotlinImportModelsBuildActionResult = probeSubprojectModels(
+    subproject,
+    listOf(
+        KotlinImportModelRequestImpl(KotlinImportModelIds.COMPILATION_UNIT, unitParametersOf(ownId)),
+        KotlinImportModelRequestImpl(KotlinImportModelIds.COMPILATION_UNIT, unitParametersOf(foreignId)),
+    ),
+)
+
+private fun unitParametersOf(unitId: CompilationUnitId): ByteArray = parameters { compilationUnitId = unitId }.toByteArray()
+
+// The first probe response serves the own unit, the last the foreign one
+private fun assertServesOwnUnitsAndRejectsSibling(
+    walk: KotlinImportModelsBuildActionResult,
+    ownRoot: String,
+    siblingRoot: String,
+    siblingRootRelativeToProject: String,
+) {
+    val ownModel = Result.parseFrom(walk.probeResponses.first().resultBytes)
+        .model.unpack(CompilationUnitModel::class.java)
+    val roots = ownModel.sourceRootsList.map { it.path }
+    assertContains(roots, ownRoot)
+    assertFalse(roots.contains(siblingRoot), "sibling root leaked into the served roots: $roots")
+    // A leaked sibling root serializes relative to the serving project
+    assertFalse(
+        roots.contains(siblingRootRelativeToProject),
+        "sibling root leaked into the served roots: $roots",
+    )
+    assertEquals(Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS, walk.probeResponses.last().errorType())
 }
 
 private class KotlinGradleModelBuildAction : BuildAction<ByteArray> {
