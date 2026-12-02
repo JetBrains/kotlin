@@ -1579,6 +1579,32 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
   }
 
   @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/contextCollector/partiallyResolvedBody")
+  @TestDataPath("$PROJECT_ROOT")
+  public class PartiallyResolvedBody {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/contextCollector/partiallyResolvedBody/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInPartiallyResolvedBody() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/contextCollector/partiallyResolvedBody"), Pattern.compile("^(.+)\\.(kt)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("assignmentAfterPosition.kt")
+    public void testAssignmentAfterPosition() {
+      run("assignmentAfterPosition.kt");
+    }
+
+    @Test
+    @TestMetadata("positionInLambdaBeforeAssignment.kt")
+    public void testPositionInLambdaBeforeAssignment() {
+      run("positionInLambdaBeforeAssignment.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/low-level-api-fir/testData/contextCollector/scripts")
   @TestDataPath("$PROJECT_ROOT")
   public class Scripts {
