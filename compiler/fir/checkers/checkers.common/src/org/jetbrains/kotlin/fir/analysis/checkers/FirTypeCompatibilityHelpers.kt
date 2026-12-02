@@ -142,9 +142,6 @@ internal fun FirExpression.toArgumentInfo(): ArgumentInfo {
 private fun ConeKotlinType.getCounterpartRelativelyToPlatform(session: FirSession): ConeKotlinType? =
     toKotlinTypeIfPlatform(session) ?: toPlatformTypeIfKotlin(session)
 
-/**
- * This function de-facto replicates a single-side check from [org.jetbrains.kotlin.types.CastDiagnosticsUtil.isRelated].
- */
 context(context: CheckerContext)
 private fun TypeInfo.isSubtypeOf(other: TypeInfo): Boolean {
     val isDirectSubtype = notNullType.isSubtypeOf(other.notNullType)

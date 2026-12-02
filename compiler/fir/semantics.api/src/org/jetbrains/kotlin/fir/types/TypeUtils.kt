@@ -867,9 +867,6 @@ fun FirCallableDeclaration.isSubtypeOf(
 fun ConeKotlinType.canHaveSubtypesAccordingToK1(session: FirSession): Boolean =
     hasSubtypesAboveNothingAccordingToK1(session)
 
-/**
- * The original K1 function: [org.jetbrains.kotlin.types.TypeUtils.canHaveSubtypes].
- */
 private fun ConeKotlinType.hasSubtypesAboveNothingAccordingToK1(session: FirSession): Boolean {
     val expandedType = fullyExpandedType(session)
     if (expandedType.isMarkedNullable) {
@@ -910,7 +907,6 @@ private fun ConeKotlinType.hasSubtypesAboveNothingAccordingToK1(session: FirSess
 }
 
 /**
- * The original K1 function: [org.jetbrains.kotlin.types.TypeUtils.lowerThanBound].
  * This function returns `true` if `argument` suits any bound rather than the
  * intersection of them all, and it expects there to be at least a single bound.
  */

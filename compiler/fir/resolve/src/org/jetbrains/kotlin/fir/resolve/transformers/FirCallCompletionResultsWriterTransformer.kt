@@ -546,8 +546,6 @@ class FirCallCompletionResultsWriterTransformer(
      * But at the same time, for constructors we'd like to see the invariant `typeOf<JavaClass<T>()> := JavaClass<T>`,
      * and not `JavaClass<T!>`.
      *
-     * See K1 counterpart at [org.jetbrains.kotlin.resolve.calls.tower.NewAbstractResolvedCall.getSubstitutorWithoutFlexibleTypes].
-     *
      * TODO: consider dropping this function once [LanguageFeature.DontMakeExplicitNullableJavaTypeArgumentsFlexible] is removed.
      * As a variant, we could consider applying similar transformation inside CreateFreshTypeVariableSubstitutorStage
      * together with changing constructor's return type.

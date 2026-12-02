@@ -80,9 +80,6 @@ class ConeOverloadConflictResolver(
         discriminateGenerics = candidates.first().callInfo.callSite !is FirCallableReferenceAccess,
     )
 
-    /**
-     * Partial mirror of [org.jetbrains.kotlin.resolve.calls.results.OverloadingConflictResolver.chooseMaximallySpecificCandidates]
-     */
     private fun chooseMaximallySpecificCandidates(
         candidates: Set<Candidate>,
         // Set to 'false' only for the property-for-invoke case

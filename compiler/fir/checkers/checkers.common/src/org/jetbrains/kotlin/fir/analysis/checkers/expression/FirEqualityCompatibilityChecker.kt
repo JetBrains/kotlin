@@ -376,8 +376,6 @@ object FirEqualityCompatibilityChecker : FirEqualityOperatorCallChecker(MppCheck
  * allow subtypes, so it won't report
  * empty intersections for them regardless
  * the bounds.
- *
- * See: [org.jetbrains.kotlin.types.TypeIntersector.intersectTypes]
  */
 internal fun isCaseMissedByK1Intersector(a: TypeInfo, b: TypeInfo): Boolean =
     a.canHaveSubtypesAccordingToK1 && b.canHaveSubtypesAccordingToK1
@@ -386,8 +384,6 @@ internal fun isCaseMissedByK1Intersector(a: TypeInfo, b: TypeInfo): Boolean =
  * This function simply replicates `if` with
  * early returns from the corresponding function
  * in K1.
- *
- * See: [org.jetbrains.kotlin.types.isIncompatibleEnums]
  */
 internal fun isCaseMissedByAdditionalK1IncompatibleEnumsCheck(a: ConeKotlinType, b: ConeKotlinType, session: FirSession): Boolean {
     return when {
