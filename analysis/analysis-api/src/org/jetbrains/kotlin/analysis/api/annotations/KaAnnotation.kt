@@ -59,6 +59,8 @@ public interface KaAnnotation : KaLifetimeOwner {
     /**
      * The list of annotation arguments passed to the [annotation constructor](https://kotlinlang.org/docs/annotations.html#constructors) in
      * the form of [KaNamedAnnotationValue]s.
+     *
+     * A `vararg` parameter without a default value that the annotation application omits gets an empty array argument.
      */
     public val arguments: List<KaNamedAnnotationValue>
 

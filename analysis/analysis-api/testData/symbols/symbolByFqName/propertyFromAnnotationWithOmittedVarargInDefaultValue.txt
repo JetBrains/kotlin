@@ -82,7 +82,7 @@ KaKotlinPropertySymbol:
   hasBackingField: true
   hasGetter: true
   hasSetter: false
-  initializer: KaConstantValueForAnnotation(/Inner)
+  initializer: KaConstantValueForAnnotation(/Inner(value = [], ))
   isActual: false
   isCompanion: false
   isConst: false

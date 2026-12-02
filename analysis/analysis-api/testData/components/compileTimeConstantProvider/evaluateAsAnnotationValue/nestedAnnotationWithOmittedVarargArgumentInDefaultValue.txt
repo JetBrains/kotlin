@@ -1,5 +1,5 @@
 expression: Inner()
-annotationValue: /Inner
+annotationValue: /Inner(value = [], )
 annotationValueKind: NestedAnnotationValue
 annotationValueSource: CALL_EXPRESSION
 annotationValueSourceText: Inner()

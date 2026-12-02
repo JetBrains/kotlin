@@ -2,6 +2,6 @@ KtDeclaration: KtClass Foo
 annotations: [
   WithExpectDefault()
     psi: KtAnnotationEntry
-  WithoutExpectDefault()
+  WithoutExpectDefault(value = [])
     psi: KtAnnotationEntry
 ]

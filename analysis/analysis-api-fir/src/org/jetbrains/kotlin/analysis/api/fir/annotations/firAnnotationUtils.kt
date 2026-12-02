@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaNamedAnnotationValue
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.evaluate.FirAnnotationValueConverter
 import org.jetbrains.kotlin.analysis.api.fir.toKaAnnotation
+import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
 import org.jetbrains.kotlin.fir.FirAnnotationContainer
 import org.jetbrains.kotlin.fir.FirSession
@@ -74,9 +75,12 @@ internal fun annotationsByClassId(
 }
 
 context(analysisSession: KaFirSession)
-internal fun computeAnnotationArguments(annotation: FirAnnotation): List<KaNamedAnnotationValue> {
+internal fun computeAnnotationArguments(
+    annotation: FirAnnotation,
+    constructorSymbol: KaConstructorSymbol?,
+): List<KaNamedAnnotationValue> {
     if (annotation is FirAnnotationCall) {
-        if (annotation.arguments.isEmpty()) return emptyList()
+        if (annotation.arguments.isEmpty()) return FirAnnotationValueConverter.toNamedConstantValue(emptyMap(), constructorSymbol)
 
         val symbol = annotation.containingDeclarationSymbol
         if (symbol.fir.resolvePhase < FirResolvePhase.ANNOTATION_ARGUMENTS) {
@@ -89,7 +93,7 @@ internal fun computeAnnotationArguments(annotation: FirAnnotation): List<KaNamed
         symbol.lazyResolveToPhase(FirResolvePhase.ANNOTATION_ARGUMENTS)
     }
 
-    return FirAnnotationValueConverter.toNamedConstantValue(mapAnnotationParameters(annotation))
+    return FirAnnotationValueConverter.toNamedConstantValue(mapAnnotationParameters(annotation), constructorSymbol)
 }
 
 context(analysisSession: KaFirSession)

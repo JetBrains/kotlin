@@ -1,21 +1,21 @@
 KtDeclaration: KtClass Foo
 annotations: [
-  KtVararg()
+  KtVararg(value = [])
     psi: KtAnnotationEntry
-  KtVarargWithParentheses()
+  KtVarargWithParentheses(value = [])
     psi: KtAnnotationEntry
   KtVarargWithDefault()
     psi: KtAnnotationEntry
-  KtVarargAfterParameter(a = 1)
+  KtVarargAfterParameter(a = 1, value = [])
     psi: KtAnnotationEntry
-  KtVarargBeforeParameter(a = 1)
+  KtVarargBeforeParameter(a = 1, value = [])
     psi: KtAnnotationEntry
-  KtVarargForAlias()
+  KtVarargForAlias(value = [])
     psi: KtAnnotationEntry
-  JavaArray()
+  JavaArray(value = [])
     psi: KtAnnotationEntry
   JavaArrayWithDefault()
     psi: KtAnnotationEntry
-  JavaArrayBeforeParameter(a = 1)
+  JavaArrayBeforeParameter(a = 1, value = [])
     psi: KtAnnotationEntry
 ]

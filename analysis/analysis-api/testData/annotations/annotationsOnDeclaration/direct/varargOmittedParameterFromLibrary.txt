@@ -1,10 +1,10 @@
 KtDeclaration: KtClass Foo
 annotations: [
-  KtVararg()
+  KtVararg(value = [])
     psi: KtAnnotationEntry
   KtVarargWithDefault()
     psi: KtAnnotationEntry
-  JavaArray()
+  JavaArray(value = [])
     psi: KtAnnotationEntry
   JavaArrayWithDefault()
     psi: KtAnnotationEntry
