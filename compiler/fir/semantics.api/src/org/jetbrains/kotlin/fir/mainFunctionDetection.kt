@@ -21,8 +21,8 @@ import org.jetbrains.kotlin.types.Variance
  * Returns true if the receiver is a main-like function with the correct parameters and return type
  * Namely the following variants are considered valid:
  *   - fun main(): Unit - iff top-level
- *   - fun main(args: Array<[out] String>): Unit - including vararg case
- *   - fun Array<[out] String>.main(): Unit - see #KTIJ-7949
+ *   - fun main(args: Array<(out) String>): Unit - including vararg case
+ *   - fun Array<(out) String>.main(): Unit - see #KTIJ-7949
  * where "main" name is checked against either platform name or the "main" string literally.
  * In addition, the function is assumed valid if it is a top-level one or is marked as platform static.
  *
