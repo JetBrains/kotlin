@@ -15,6 +15,8 @@ import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.*
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.statistics.NodeJsToolchainServiceMetrics
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
@@ -210,6 +212,7 @@ internal fun Provider<out NodeJsToolchainService<*>>.resolvePackageManagerEnviro
     nodeJsRoot: BaseNodeJsRootExtension,
     nodeJs: BaseNodeJsEnvSpec,
     nodeJsRequest: Provider<NodeJsRequest>,
+    reportDiagnostic: (ToolingDiagnostic) -> Unit,
 ): Provider<Pair<NodeJsEnvironment, PackageManagerEnvironment>> {
     // Don't capture the extensions in the lambda below: they are not compatible with the configuration cache
     val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
@@ -225,7 +228,13 @@ internal fun Provider<out NodeJsToolchainService<*>>.resolvePackageManagerEnviro
         }
 
         val provisionedNodeJs = service.request(nodeJsRequest.get()).get()
-        val nodeExecutable = provisionedNodeJs.executable.orNull ?: error("Node js executable should be provisioned")
+
+        val nodeExecutable = provisionedNodeJs.executable.orNull
+        if (nodeExecutable == null) {
+            reportDiagnostic(KotlinToolingDiagnostics.NodeJsExecutableNotProvisioned())
+            return@map null
+        }
+
         val npmCli = provisionedNodeJs.findBundledNpmCliFile()
 
         val packageManagerEnv = if (legacyPackageManagerEnv is NpmEnvironment && npmCli != null) {

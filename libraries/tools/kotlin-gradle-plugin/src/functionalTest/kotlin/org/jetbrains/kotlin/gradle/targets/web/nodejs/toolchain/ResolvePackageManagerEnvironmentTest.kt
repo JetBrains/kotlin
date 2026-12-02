@@ -13,6 +13,8 @@ import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.*
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension
@@ -29,8 +31,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class ResolvePackageManagerEnvironmentTest {
@@ -58,7 +60,13 @@ class ResolvePackageManagerEnvironmentTest {
         }
 
         fun resolve(service: NodeJsToolchainService<*>): Pair<NodeJsEnvironment, PackageManagerEnvironment> =
-            project.provider { service }.resolvePackageManagerEnvironment(nodeJsRoot, nodeJs, nodeJsRequest).get()
+            resolveOrNull(service) ?: error("No environment was resolved")
+
+        fun resolveOrNull(
+            service: NodeJsToolchainService<*>,
+            reportDiagnostic: (ToolingDiagnostic) -> Unit = {},
+        ): Pair<NodeJsEnvironment, PackageManagerEnvironment>? =
+            project.provider { service }.resolvePackageManagerEnvironment(nodeJsRoot, nodeJs, nodeJsRequest, reportDiagnostic).orNull
     }
 
     private fun jsProject(yarn: Boolean = false): JsProject {
@@ -187,11 +195,14 @@ class ResolvePackageManagerEnvironmentTest {
     }
 
     @Test
-    fun `fails when the toolchain does not provision a node js executable`() {
+    fun `reports a diagnostic when the toolchain does not provision a node js executable`() {
         val js = jsProject()
         val service = NodeJsToolchainMockService(js.project, executable = null)
+        val reportedDiagnostics = mutableListOf<ToolingDiagnostic>()
 
-        val error = assertFailsWith<IllegalStateException> { js.resolve(service) }
-        assertEquals("Node js executable should be provisioned", error.message)
+        val environments = js.resolveOrNull(service) { reportedDiagnostics.add(it) }
+
+        assertNull(environments)
+        assertEquals(listOf(KotlinToolingDiagnostics.NodeJsExecutableNotProvisioned.id), reportedDiagnostics.map { it.id })
     }
 }

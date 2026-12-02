@@ -16,6 +16,9 @@ import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportOncePerGradleBuild
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.toolingDiagnosticsContext
 import org.jetbrains.kotlin.gradle.targets.js.internal.checkIsJsToolingProject
 import org.jetbrains.kotlin.gradle.targets.js.internal.jsToolingProject
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
@@ -182,8 +185,6 @@ internal class NodeJsRootPluginApplier(
                     nodeJsRoot.packageManagerExtension.map { it.additionalInstallOutput }
                 ).disallowChanges()
 
-                // Use the legacy environment: input files are resolved when the configuration cache is stored,
-                // and resolving npmInstall.nodeJsEnvironment would provision Node.js during configuration.
                 npmInstall.preparedFiles.from(
                     nodeJsRoot.packageManagerExtension.zip(legacyNodeJsEnvironment(nodeJsRoot, nodeJs)) { npmApiExt, nodeJsEnvironment ->
                         npmApiExt.packageManager.preparedFiles(nodeJsEnvironment)
@@ -382,11 +383,15 @@ internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
     nodeJsRoot: BaseNodeJsRootExtension,
     nodeJs: BaseNodeJsEnvSpec,
 ) {
+    val diagnosticsCollector = project.kotlinToolingDiagnosticsCollectorProvider
+    val diagnosticsContext = project.toolingDiagnosticsContext
     val environments = nodeJsToolchainService.resolvePackageManagerEnvironment(
         nodeJsRoot,
         nodeJs,
-        project.requestDefaultNodeJs(),
-    )
+        nodeJsRequest,
+    ) { diagnostic ->
+        diagnosticsCollector.get().reportOncePerGradleBuild(diagnosticsContext, diagnostic)
+    }
 
     nodeJsEnvironment
         .value(environments.map { it.first })
