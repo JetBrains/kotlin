@@ -285,6 +285,25 @@ class LauncherScriptTest : TestCaseWithTmpdir() {
         )
     }
 
+    /**
+     * See: [org.jetbrains.kotlin.cli.common.messages.MessageRenderer.GRADLE_STYLE]
+     */
+    @Test
+    fun testCompilerErrorUseSitePreview() {
+        runProcess(
+            "kotlinc",
+            "$testDataDirectory/typeMismatch.kt",
+            K2JVMCompilerArguments::destination.cliArgument, tmpdir.path,
+            "-J-Dorg.jetbrains.kotlin.cliMessageRenderer=GradleStyle",
+            expectedStderr = $$"""
+                e: file://$TESTDATA_DIR$/typeMismatch.kt:3:31 initializer type mismatch: expected 'String', actual 'Int'.
+                fun main() { val text: String = 42 }
+                                              ^
+            """.trimIndent(),
+            expectedExitCode = 1
+        )
+    }
+
     @Test
     fun testNoClassDefFoundErrorWhenClassInDefaultPackage() {
         val testDir = File("$tmpdir/test")
