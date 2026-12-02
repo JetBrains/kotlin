@@ -14,13 +14,13 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.symbols.samConstructor
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.extensions.FirExtensionApiInternals
 import org.jetbrains.kotlin.fir.extensions.FirFunctionCallRefinementExtension
 import org.jetbrains.kotlin.fir.extensions.callRefinementExtensions
 import org.jetbrains.kotlin.fir.extensions.extensionService
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
@@ -86,7 +86,7 @@ private fun KaFirNamedClassSymbolBase<*>.createPointerForGeneratedLocalClass(): 
             val element = anchor.psi
             checkWithAttachment(
                 element is KtElement,
-                { "Element should be ${KtElement::class.simpleName} but was `${element?.let { it::class }}`" }
+                { "Element should be ${KtElement::class.simpleName} but was `${element::class}`" }
             ) {
                 withSymbolAttachment("symbol", this@createPointerForGeneratedLocalClass)
                 withPsiEntry("element", element)

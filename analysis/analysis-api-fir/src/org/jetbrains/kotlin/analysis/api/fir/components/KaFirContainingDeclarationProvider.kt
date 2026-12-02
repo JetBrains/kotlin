@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.getContainingFile
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.fir.FirElementWithResolveState
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.containingClassForLocalAttr
@@ -40,7 +41,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirDanglingModifierSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.ir.util.kotlinPackageFqn
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.psi.psiUtil.parents
@@ -253,9 +253,6 @@ private fun getContainingPsi(symbol: KaSymbol): KtDeclaration? {
     getContainingPsiForFakeSource(source)?.let { return it }
 
     val psi = source.psi
-        ?: errorWithAttachment("PSI not found for source kind '${source.kind}'") {
-            withSymbolAttachment("symbolForContainingPsi", symbol)
-        }
 
     if (source.kind != KtRealSourceElementKind) {
         errorWithAttachment("Cannot compute containing PSI for unknown source kind '${source.kind}' (${psi::class.simpleName})") {
@@ -319,7 +316,7 @@ private fun getContainingPsiForFakeSource(source: KtSourceElement): KtDeclaratio
     return when (source.kind) {
         KtFakeSourceElementKind.ImplicitConstructor -> source.psi as KtDeclaration
         // A property synthesized from a constructor parameter is still a class member, not a constructor member.
-        KtFakeSourceElementKind.PropertyFromParameter -> source.psi?.parentOfType<KtClassOrObject>()!!
+        KtFakeSourceElementKind.PropertyFromParameter -> source.psi.parentOfType<KtClassOrObject>()!!
         KtFakeSourceElementKind.EnumInitializer -> source.psi as KtEnumEntry
         is KtFakeSourceElementKind.EnumGeneratedDeclaration -> source.psi as KtDeclaration
         is KtFakeSourceElementKind.ScriptParameter -> source.psi as KtScript

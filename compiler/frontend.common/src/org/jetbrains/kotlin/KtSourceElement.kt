@@ -1339,8 +1339,6 @@ class KtLightSourceElement(
         get() = treeStructure.toString(lighterASTNode)
 }
 
-val AbstractKtSourceElement?.psi: PsiElement? get() = (this as? KtPsiSourceElement)?.psi
-
 @Suppress("NOTHING_TO_INLINE")
 inline fun PsiElement.toKtPsiSourceElement(kind: KtSourceElementKind = KtRealSourceElementKind): KtPsiSourceElement = when (kind) {
     is KtRealSourceElementKind -> KtRealPsiSourceElement(this)
