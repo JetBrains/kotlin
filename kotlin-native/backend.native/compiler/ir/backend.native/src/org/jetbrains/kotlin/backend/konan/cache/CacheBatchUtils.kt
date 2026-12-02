@@ -135,40 +135,40 @@ internal fun splitIntoNonConflictingGroups(klibDag: KlibDAG, batch: List<KotlinL
     return groups.map { it.libraries }
 }
 
-internal fun createBatchGroups(
-        libraries: List<KotlinLibrary>,
+internal fun <T> createBatchGroups(
+        items: List<T>,
         startingBudget: Long,
-        costOf: (KotlinLibrary) -> Long,
-): List<List<KotlinLibrary>> {
+        costOf: (T) -> Long,
+): List<List<T>> {
     require(startingBudget > 0) {
         "Batch groups can be computed only with a positive budget value"
     }
-    val groups = mutableListOf<List<KotlinLibrary>>()
-    var currentBatchGroup = mutableListOf<KotlinLibrary>()
+    val groups = mutableListOf<List<T>>()
+    var currentBatchGroup = mutableListOf<T>()
     var currentBudget = startingBudget
 
-    for (lib in libraries) {
-        val libCost = costOf(lib)
-        if (libCost >= startingBudget) {
+    for (item in items) {
+        val itemCost = costOf(item)
+        if (itemCost >= startingBudget) {
             if (currentBatchGroup.isNotEmpty()) {
                 groups.add(currentBatchGroup)
                 currentBatchGroup = mutableListOf()
                 currentBudget = startingBudget
             }
-            groups.add([lib])
+            groups.add([item])
             continue
         }
-        if (currentBudget - libCost >= 0) {
-            currentBatchGroup.add(lib)
-            currentBudget -= libCost
+        if (currentBudget - itemCost >= 0) {
+            currentBatchGroup.add(item)
+            currentBudget -= itemCost
             continue
         }
 
         if (currentBatchGroup.isNotEmpty()) {
             groups.add(currentBatchGroup)
         }
-        currentBatchGroup = mutableListOf(lib)
-        currentBudget = startingBudget - libCost
+        currentBatchGroup = mutableListOf(item)
+        currentBudget = startingBudget - itemCost
     }
     if (currentBatchGroup.isNotEmpty()) {
         groups.add(currentBatchGroup)

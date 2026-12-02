@@ -70,6 +70,8 @@ class CacheBuilder(
     private val caches = mutableMapOf<KotlinLibrary, CachedLibraries.Cache>()
     private val cacheRootDirectories = mutableMapOf<KotlinLibrary, String>()
 
+    private val isMonolithicCacheBudgetEnabled: Boolean
+        get() = config.batchedCacheBuild && configuration[BinaryOptions.monolithicCacheBatchBudget] != null
     private val monolithicCacheBatchBudget: Long =
             configuration[BinaryOptions.monolithicCacheBatchBudget]?.toLong() ?: DEFAULT_MONOLITHIC_BATCH_BUDGET_BYTES
 
@@ -257,7 +259,7 @@ class CacheBuilder(
         }
 
         // Let's check if we can batch the external libraries to be built
-        if (config.batchedCacheBuild && externalLibrariesToCache.size >= MIN_BATCH_SIZE) {
+        if (isMonolithicCacheBudgetEnabled && externalLibrariesToCache.size >= MIN_BATCH_SIZE) {
             for (library in externalLibrariesToCache) {
                 if (library.isBatchableExternalMonolithic) continue
                 if (config.klibDag.getAllDependencies(library).any { it !in cacheRootDirectories }) continue
