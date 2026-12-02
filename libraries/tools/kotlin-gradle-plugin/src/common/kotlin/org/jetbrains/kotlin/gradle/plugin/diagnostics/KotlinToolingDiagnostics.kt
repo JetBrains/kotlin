@@ -2947,6 +2947,27 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
+    internal object SharedNpmProjectDuplicateWorkspace : ToolingDiagnosticFactory(
+        FATAL,
+        DiagnosticGroup.Kgp.Misconfiguration,
+    ) {
+        operator fun invoke(reportsByWorkspace: Map<String, List<File>>) = build {
+            title { "Duplicate npm workspace names" }
+                .description {
+                    // TODO "Several compilations" - can they be named?
+                    "Several compilations use the same output module name, ignoring case, so they would share a workspace in the shared npm project:\n" +
+                            reportsByWorkspace.entries.joinToString("\n") { (workspace, reports) ->
+                                "  - '$workspace', from the npm dependency reports:\n" + reports.joinToString("\n") { "      $it" }
+                            }
+                }
+                .solution {
+                    "Give each JS target an 'outputModuleName' that differs, ignoring case, from those of the other JS targets in the build, " +
+                            "in this project and all other projects. The same applies to WasmJS targets. " +
+                            "JS and WasmJS targets may share a name, because they use separate shared npm projects."
+                }
+        }
+    }
+
     internal object SharedNpmProjectRegisteredTooLate : ToolingDiagnosticFactory(
         WARNING,
         DiagnosticGroup.Kgp.Misconfiguration,
