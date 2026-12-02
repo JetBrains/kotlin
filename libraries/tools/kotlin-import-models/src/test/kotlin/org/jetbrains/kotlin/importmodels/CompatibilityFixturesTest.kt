@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.importmodels
 
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 import org.jetbrains.kotlin.importmodels.proto.ProjectModel
 import org.jetbrains.kotlin.importmodels.proto.Result
@@ -25,6 +26,12 @@ class CompatibilityFixturesTest {
             listOf(":|:|jvm|main"),
             projectResult.model.unpack(ProjectModel::class.java).compilationUnitIdsList.map { it.value },
         )
+    }
+
+    @Test
+    fun `reads compilation unit parameters`() {
+        val parameters = CompilationUnitModel.Parameters.parseFrom(fixture("compilation-unit-parameters.bin"))
+        assertEquals(":|:|jvm|main", parameters.compilationUnitId.value)
     }
 
     @Test
