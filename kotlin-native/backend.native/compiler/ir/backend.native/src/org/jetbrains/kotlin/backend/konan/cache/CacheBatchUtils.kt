@@ -15,6 +15,8 @@ import java.nio.file.Path
 
 internal const val DEFAULT_MONOLITHIC_BATCH_BUDGET_BYTES: Long = 15L * 1024 * 1024 // 15MB
 
+internal const val MIN_BATCH_SIZE: Int = 2
+
 /** Libraries whose caches are built by a single batched compilation, keyed by canonical klib path. */
 internal val CACHE_BATCH = CompilerConfigurationKey.create<Map<String, CacheBatchMember>>("Internal configuration key for cache batches")
 
