@@ -10,6 +10,7 @@ import org.gradle.kotlin.dsl.support.serviceOf
 import org.gradle.tooling.BuildAction
 import org.gradle.tooling.BuildController
 import org.gradle.tooling.provider.model.ToolingModelBuilderRegistry
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.importmodel.KotlinImportModelProducer
 import org.jetbrains.kotlin.importmodels.KotlinGradleModel
 import org.jetbrains.kotlin.importmodels.ModelRequest
@@ -106,6 +107,31 @@ fun GradleProject.exposeKotlinImportModelRequests() = buildScriptInjection {
             )
         }
     )
+}
+
+/**
+ * Wires a generator task that produces Kotlin sources into the main generatedKotlin
+ * directories: the generated-source shape the import models goldens cover.
+ */
+@OptIn(ExperimentalKotlinGradlePluginApi::class)
+fun GradleProject.generateImportModelsSources() = buildScriptInjection {
+    val generatorTask = project.tasks.register("generateKotlin") { task ->
+        val outputDirectory = task.project.layout.buildDirectory.dir("generated/kotlin")
+        task.outputs.dir(outputDirectory)
+        task.doLast {
+            val generatedPackage = outputDirectory.get().asFile.resolve("importModelsJvmProject")
+            generatedPackage.mkdirs()
+            generatedPackage.resolve("Generated.kt").writeText(
+                //language=kotlin
+                """
+                package importModelsJvmProject
+
+                class Generated
+                """.trimIndent()
+            )
+        }
+    }
+    kotlinJvm.sourceSets.getByName("main").generatedKotlin.srcDir(generatorTask)
 }
 
 /**

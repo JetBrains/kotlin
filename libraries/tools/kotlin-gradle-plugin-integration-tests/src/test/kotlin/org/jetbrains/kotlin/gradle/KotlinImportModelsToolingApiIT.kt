@@ -119,6 +119,26 @@ class KotlinImportModelsToolingApiIT : KGPBaseTest() {
 
     @GradleTest
     @JvmGradlePluginTests
+    fun `serves the units of a project with generated sources and test fixtures`(gradleVersion: GradleVersion) {
+        modelRetrievalBuildOptions().forEach { buildOptions ->
+            project(projectName = "importModelsJvmProject", gradleVersion = gradleVersion, buildOptions = buildOptions) {
+                generateImportModelsSources()
+                exposeKotlinImportModelRequests()
+                failWhenRealizedUnrelatedTask()
+
+                val first = runBuildAction(KotlinImportModelsBuildAction())
+
+                // Every request of the richer shape serves its golden, parameters echoed
+                first.enumeratedResponses.forEach { response ->
+                    assertServesItsGolden(response, projectPath, "importModelsJvmProject")
+                }
+                assertServesEveryGoldenOnce(first, "importModelsJvmProject")
+            }
+        }
+    }
+
+    @GradleTest
+    @JvmGradlePluginTests
     fun `a project without the Kotlin plugin serves no model`(gradleVersion: GradleVersion) {
         project(projectName = "empty", gradleVersion = gradleVersion) {
             // assertFailsWith would catch the Windows abort, so the skip must come before it

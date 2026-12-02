@@ -1,0 +1,3 @@
+package importModelsJvmProject
+
+class ProjectClass
