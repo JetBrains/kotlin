@@ -162,6 +162,7 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
                     daemon.compileService.cancelCompilation(daemon.sessionId, operationCopy.compilationId)
                 }
             }
+            val facade = createCompilerServicesFacade(logger, createMessageCollector(logger))
 
             val result = try {
                 val callResult = daemon.compileService.execute(
@@ -169,7 +170,7 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
                     operationCopy.compilationId,
                     serializedOperation,
                     callbackChannel,
-                    createCompilerServicesFacade(logger, createMessageCollector(logger)),
+                    facade,
                     loggerDebugEnabled = logger.isDebugEnabled,
                 )
                 if (callResult is CompileService.CallResult.Error) {
@@ -189,6 +190,7 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
                     }
                 }
                 UnicastRemoteObject.unexportObject(callbackChannel, true)
+                facade?.let { UnicastRemoteObject.unexportObject(it, true) }
             }
             return deserializeResult(result)
         }
