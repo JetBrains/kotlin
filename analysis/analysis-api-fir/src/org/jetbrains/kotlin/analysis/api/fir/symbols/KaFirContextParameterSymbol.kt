@@ -40,10 +40,7 @@ internal class KaFirContextParameterSymbol private constructor(
     )
 
     override val name: Name
-        get() = entryPointImplementation {
-            // A compiled context parameter without a name is a legacy context receiver, which the deserializers name `<unused var>`
-            backingPsi?.takeIf { it.name != null }?.parameterName ?: firSymbol.name
-        }
+        get() = entryPointImplementation { backingPsi?.parameterName ?: firSymbol.name }
 
     override val returnType: KaType
         get() = entryPointImplementation { firSymbol.returnType() }
