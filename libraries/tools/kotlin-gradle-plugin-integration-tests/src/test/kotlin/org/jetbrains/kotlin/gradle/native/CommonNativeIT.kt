@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.native
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.capitalize
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 
@@ -19,6 +20,7 @@ class CommonNativeIT : KGPBaseTest() {
     private val String.withPrefix get() = "native-apple-devices-common/$this"
 
     @DisplayName("Common ios")
+    @Disabled("Gradle 8.14 with isolated projects does not emit the build-script lifecycle output these assertions rely on")
     @GradleTest
     fun testCommonIos(gradleVersion: GradleVersion) {
         doCommonNativeTest(
@@ -30,6 +32,7 @@ class CommonNativeIT : KGPBaseTest() {
     }
 
     @DisplayName("Common watchos")
+    @Disabled("Gradle 8.14 with isolated projects does not emit the build-script lifecycle output these assertions rely on")
     @GradleTest
     fun testCommonWatchos(gradleVersion: GradleVersion) {
         doCommonNativeTest(
@@ -41,6 +44,7 @@ class CommonNativeIT : KGPBaseTest() {
     }
 
     @DisplayName("Common tvos")
+    @Disabled("Gradle 8.14 with isolated projects does not emit the build-script lifecycle output these assertions rely on")
     @GradleTest
     fun testCommonTvos(gradleVersion: GradleVersion) {
         doCommonNativeTest(

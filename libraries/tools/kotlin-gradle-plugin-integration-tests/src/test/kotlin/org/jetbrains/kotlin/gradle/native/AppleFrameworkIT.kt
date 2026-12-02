@@ -9,6 +9,7 @@ import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.replaceText
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.io.TempDir
@@ -563,6 +564,7 @@ class AppleFrameworkIT : KGPBaseTest() {
     }
 
     @DisplayName("Frameworks can be consumed from other gradle project")
+    @Disabled("Gradle 8.14 with isolated projects does not emit the consumer's RESOLUTION_SUCCESS output; test removed on master (KT-82230)")
     @GradleTest
     fun shouldCheckFrameworksCanBeConsumedFromOtherGradleProjects(gradleVersion: GradleVersion) {
         nativeProject("consumableAppleFrameworks", gradleVersion) {
