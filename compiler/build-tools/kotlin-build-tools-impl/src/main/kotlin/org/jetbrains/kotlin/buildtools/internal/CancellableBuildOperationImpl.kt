@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.buildtools.internal
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import org.jetbrains.kotlin.buildtools.api.*
+import org.jetbrains.kotlin.buildtools.internal.daemon.AtomicBooleanSerializer
 import org.jetbrains.kotlin.progress.CompilationCanceledException
 import org.jetbrains.kotlin.progress.CompilationCanceledStatus
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -20,7 +21,7 @@ internal abstract class CancellableBuildOperationImpl<R> : BuildOperationImpl<R>
     protected constructor() : super()
     protected constructor(other: CancellableBuildOperationImpl<R>) : super(other)
 
-    @Transient
+    @Serializable(with = AtomicBooleanSerializer::class)
     private val isCancelled: AtomicBoolean = AtomicBoolean(false)
 
     @Transient
@@ -61,9 +62,20 @@ internal abstract class CancellableBuildOperationImpl<R> : BuildOperationImpl<R>
         logger: KotlinLogger?,
         executionContext: ExecutionContext,
     ): R {
+        requireNotCancelled()
         val returnValue = executeCancellableImpl(projectId, executionPolicy, logger, executionContext)
         requireNotCancelled()
         return returnValue
+    }
+
+    override fun executeInDaemon(
+        projectId: ProjectId,
+        executionPolicy: DaemonExecutionPolicyImpl,
+        logger: KotlinLogger,
+        executionContext: ExecutionContext
+    ): R {
+        requireNotCancelled()
+        return super.executeInDaemon(projectId, executionPolicy, logger, executionContext).also { requireNotCancelled() }
     }
 
     private fun requireNotCancelled() {
