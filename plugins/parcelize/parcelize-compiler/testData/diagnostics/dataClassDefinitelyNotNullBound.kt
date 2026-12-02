@@ -29,16 +29,16 @@ data class ChainOk<U : Color?, T : U & Any>(val x: T)
 
 @Parcelize
 class P(
-    val node: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass Node<!>,
-    val selfRec: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass SelfRec<*><!>,
-    val chainNode: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass ChainNode<!>,
-    val inNode: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass InNode<!>,
-    val rawNode: @RawValue @DataClass Node,
-    val rawSelfRec: @RawValue @DataClass SelfRec<*>,
-    val rawChainNode: @RawValue @DataClass ChainNode,
-    val rawInNode: @RawValue @DataClass InNode,
-    val data: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass BoundedData<*><!>,
-    val int: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass BoundedInt<*><!>,
-    val nestedBox: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass BoundedNestedBox<*><!>,
-    val chainOk: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass ChainOk<*, *><!>,
+    val node: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@DataClass Node<!>,
+    val selfRec: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@DataClass SelfRec<*><!>,
+    val chainNode: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@DataClass ChainNode<!>,
+    val inNode: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@DataClass InNode<!>,
+    val rawNode: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@RawValue @DataClass Node<!>,
+    val rawSelfRec: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@RawValue @DataClass SelfRec<*><!>,
+    val rawChainNode: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@RawValue @DataClass ChainNode<!>,
+    val rawInNode: <!PARCELABLE_RECURSIVE_DATA_CLASS_NOT_SUPPORTED!>@RawValue @DataClass InNode<!>,
+    val data: @DataClass BoundedData<*>,
+    val int: @DataClass BoundedInt<*>,
+    val nestedBox: @DataClass BoundedNestedBox<*>,
+    val chainOk: @DataClass ChainOk<*, *>,
 ) : Parcelable

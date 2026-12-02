@@ -316,6 +316,9 @@ object FirParcelizePropertyChecker : FirPropertyChecker(MppCheckerKind.Platform)
                 representativeBound.coneType.getErasedUpperBound(session)
             }
 
+            is ConeDefinitelyNotNullType ->
+                original.getErasedUpperBound(session)
+
             else ->
                 null
         }

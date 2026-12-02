@@ -24,5 +24,5 @@ import kotlinx.parcelize.RawValue
 @Parcelize
 class P(
     val p: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@DataClass BoundedPrivate<*><!>,
-    val rawP: @RawValue @DataClass BoundedPrivate<*>,
+    val rawP: <!PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED!>@RawValue @DataClass BoundedPrivate<*><!>,
 ) : Parcelable
