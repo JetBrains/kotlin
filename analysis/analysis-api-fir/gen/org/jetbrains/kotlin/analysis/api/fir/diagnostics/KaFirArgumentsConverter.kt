@@ -8,7 +8,6 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.diagnostics
 
-import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder
@@ -19,6 +18,7 @@ import org.jetbrains.kotlin.analysis.api.fir.contracts.description.toKaContractI
 import org.jetbrains.kotlin.analysis.api.fir.symbols.asKaSymbolVisibility
 import org.jetbrains.kotlin.analysis.api.fir.types.KaFirFunctionTypeFamily
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedClassSymbol
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.contracts.description.EventOccurrencesRange
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -56,7 +56,6 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeReceiverInfo
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement.Version
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.resolve.ForbiddenNamedArgumentsTarget
 import org.jetbrains.kotlin.resolve.ReturnValueStatus
@@ -227,7 +226,7 @@ private fun convertArgument(argument: FirTypeRef, firSymbolBuilder: KaSymbolByFi
 }
 
 private fun convertArgument(argument: KtSourceElement, firSymbolBuilder: KaSymbolByFirBuilder): Any? {
-    return (argument as KtPsiSourceElement).psi
+    return argument.psi
 }
 
 private fun convertArgument(argument: WhenMissingCase, firSymbolBuilder: KaSymbolByFirBuilder): Any? {
