@@ -5,7 +5,6 @@
 package filter
 
 import org.jetbrains.dokka.DokkaDefaults
-import org.jetbrains.dokka.PackageOptionsImpl
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.model.DEnum
@@ -262,92 +261,15 @@ class VisibilityFilterTest : BaseAbstractTest() {
     }
 
     @Test
-    fun `should ignore visibility settings for another package`() {
-        val configuration = dokkaConfiguration {
-            sourceSets {
-                sourceSet {
-                    perPackageOptions = listOf(
-                        PackageOptionsImpl(
-                            matchingRegex = "other",
-                            documentedVisibilities = setOf(KdVisibility.PRIVATE),
-                            reportUndocumented = false,
-                            skipDeprecated = false,
-                            suppress = false
-                        )
-                    )
-                    sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
-                }
-            }
-        }
-
-        testInline(
-            """
-            |/src/main/kotlin/basic/Test.kt
-            |package example
-            |
-            | fun publicFun() { }
-            |
-            | private fun privateFun() { }
-            |
-        """.trimMargin(),
-            configuration
-        ) {
-            preMergeDocumentablesTransformationStage = {
-                val functions = it.first().packages.first().functions
-                assertEquals(1, functions.size)
-                assertEquals("publicFun", functions[0].name)
-            }
-        }
-    }
-
-    @Test
-    fun `should choose package visibility settings over global`() {
-        val configuration = dokkaConfiguration {
-            sourceSets {
-                sourceSet {
-                    documentedVisibilities = setOf(KdVisibility.INTERNAL)
-                    perPackageOptions = listOf(
-                        PackageOptionsImpl(
-                            matchingRegex = "example",
-                            documentedVisibilities = setOf(KdVisibility.PRIVATE),
-                            reportUndocumented = false,
-                            skipDeprecated = false,
-                            suppress = false
-                        )
-                    )
-                    sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
-                }
-            }
-        }
-
-        testInline(
-            """
-            |/src/main/kotlin/basic/Test.kt
-            |package example
-            |
-            | internal fun internalFun() { }
-            | 
-            | private fun privateFun() { }
-            |
-        """.trimMargin(),
-            configuration
-        ) {
-            preMergeDocumentablesTransformationStage = {
-                val functions = it.first().packages.first().functions
-                assertEquals(1, functions.size)
-                assertEquals("privateFun", functions[0].name)
-            }
-        }
-    }
-
-    @Test
     fun `private setter should be hidden if only PUBLIC is documented`() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC)
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC)
             }
         }
 
@@ -438,8 +360,10 @@ class VisibilityFilterTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
-                    documentedVisibilities = setOf(KdVisibility.PRIVATE)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PRIVATE)
             }
         }
 
@@ -494,100 +418,20 @@ class VisibilityFilterTest : BaseAbstractTest() {
     }
 
     @Test
-    fun `includeNonPublic - private function with false global true package`() {
-        @Suppress("DEPRECATION")
-        val configuration = dokkaConfiguration {
-            sourceSets {
-                sourceSet {
-                    sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
-                    perPackageOptions = mutableListOf(
-                        PackageOptionsImpl(
-                            "example",
-                            true,
-                            false,
-                            false,
-                            setOf(
-                                KdVisibility.PRIVATE,
-                            )
-                        )
-                    )
-                }
-            }
-        }
-
-        testInline(
-            """
-            |/src/main/kotlin/basic/Test.kt
-            |package example
-            |
-            |private fun testFunction() { }
-            |
-            |
-            |
-        """.trimMargin(),
-            configuration
-        ) {
-            preMergeDocumentablesTransformationStage = {
-                assertTrue(
-                    it.first().packages.first().functions.size == 1
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `includeNonPublic - private function with true global false package`() {
-        val configuration = dokkaConfiguration {
-            sourceSets {
-                sourceSet {
-                    sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
-                    documentedVisibilities = KdVisibility.javaVisibilities
-                    perPackageOptions = mutableListOf(
-                        PackageOptionsImpl(
-                            "example",
-                            false,
-                            false,
-                            false,
-                            DokkaDefaults.documentedVisibilities
-                        )
-                    )
-                }
-            }
-        }
-
-        testInline(
-            """
-            |/src/main/kotlin/basic/Test.kt
-            |package example
-            |
-            |private fun testFunction() { }
-            |
-            |
-            |
-        """.trimMargin(),
-            configuration
-        ) {
-            preMergeDocumentablesTransformationStage = {
-                assertTrue(
-                    it.first().packages.first().functions.isEmpty()
-                )
-            }
-        }
-    }
-
-    @Test
     fun `includeNonPublic - private typealias should be skipped`() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(
-                        KdVisibility.PUBLIC,
-                        KdVisibility.PROTECTED,
-                        KdVisibility.PACKAGE_PRIVATE,
-                        KdVisibility.INTERNAL,
-                    )
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
+            }
+            filters {
+                visibilities = setOf(
+                    KdVisibility.PUBLIC,
+                    KdVisibility.PROTECTED,
+                    KdVisibility.PACKAGE_PRIVATE,
+                    KdVisibility.INTERNAL,
+                )
             }
         }
 
@@ -612,14 +456,16 @@ class VisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(
-                        KdVisibility.PUBLIC,
-                        KdVisibility.PROTECTED,
-                        KdVisibility.PACKAGE_PRIVATE,
-                        KdVisibility.INTERNAL,
-                    )
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
+            }
+            filters {
+                visibilities = setOf(
+                    KdVisibility.PUBLIC,
+                    KdVisibility.PROTECTED,
+                    KdVisibility.PACKAGE_PRIVATE,
+                    KdVisibility.INTERNAL,
+                )
             }
         }
 
@@ -646,9 +492,11 @@ class VisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = KdVisibility.javaVisibilities
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
+            }
+            filters {
+                visibilities = KdVisibility.javaVisibilities
             }
         }
         testInline(
@@ -686,16 +534,18 @@ class VisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = setOf(
-                        KdVisibility.PUBLIC,
-                        KdVisibility.PRIVATE,
-                        KdVisibility.INTERNAL,
-                        KdVisibility.PROTECTED,
-                        KdVisibility.PACKAGE_PRIVATE,
-                    )
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                     classpath = listOfNotNull(jvmStdlibPath)
                 }
+            }
+            filters {
+                visibilities = setOf(
+                    KdVisibility.PUBLIC,
+                    KdVisibility.PRIVATE,
+                    KdVisibility.INTERNAL,
+                    KdVisibility.PROTECTED,
+                    KdVisibility.PACKAGE_PRIVATE,
+                )
             }
         }
         testInline(
@@ -736,9 +586,11 @@ class VisibilityFilterTest : BaseAbstractTest() {
         val configuration = dokkaConfiguration {
             sourceSets {
                 sourceSet {
-                    documentedVisibilities = visibilities
                     sourceRoots = listOf("src/main/kotlin/basic/Test.kt")
                 }
+            }
+            filters {
+                this.visibilities = visibilities
             }
         }
 

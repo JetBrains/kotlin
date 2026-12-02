@@ -33,8 +33,10 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
         sourceSets {
             sourceSet {
                 sourceRoots = listOf("src/main/java")
-                documentedVisibilities = KdVisibility.javaVisibilities
             }
+        }
+        filters {
+            visibilities = KdVisibility.javaVisibilities
         }
     }
 
@@ -235,8 +237,10 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/kotlin")
-                    documentedVisibilities = setOf(KdVisibility.PRIVATE, KdVisibility.INTERNAL)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PRIVATE, KdVisibility.INTERNAL)
             }
         }
 

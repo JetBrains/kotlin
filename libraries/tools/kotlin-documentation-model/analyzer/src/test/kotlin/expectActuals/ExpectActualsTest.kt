@@ -11,12 +11,8 @@ import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.links.PointingToContextParameters
 import org.jetbrains.dokka.model.DClass
-import org.jetbrains.dokka.model.DFunction
-import org.jetbrains.dokka.model.DProperty
-import org.jetbrains.dokka.model.dfs
 import org.jetbrains.dokka.transformers.documentation.ClashingDriIdentifier
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
-import org.junit.jupiter.api.Nested
 import translators.findClasslike
 import kotlin.test.Test
 import kotlin.test.assertEquals

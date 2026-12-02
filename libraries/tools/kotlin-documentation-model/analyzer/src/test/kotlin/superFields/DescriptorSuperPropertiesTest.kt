@@ -178,6 +178,7 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
             }
         }
     }
+
     @Test
     fun `kotlin inheriting java should have a synthetic property whenever field is public api`() {
         val configuration = dokkaConfiguration {
@@ -186,11 +187,10 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                     sourceRoots = listOf("src/")
                     analysisPlatform = "jvm"
                     name = "jvm"
-                    documentedVisibilities = setOf(
-                        KdVisibility.PUBLIC,
-                        KdVisibility.PROTECTED
-                    )
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
 
@@ -240,8 +240,10 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                     sourceRoots = listOf("src/")
                     analysisPlatform = "jvm"
                     name = "jvm"
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
 
@@ -295,8 +297,10 @@ class DescriptorSuperPropertiesTest : BaseAbstractTest() {
                     sourceRoots = listOf("src/")
                     analysisPlatform = "jvm"
                     name = "jvm"
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
 

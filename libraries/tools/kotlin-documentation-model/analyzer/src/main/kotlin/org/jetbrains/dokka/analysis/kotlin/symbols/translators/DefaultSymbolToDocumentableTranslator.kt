@@ -153,6 +153,12 @@ internal class DokkaSymbolVisitor(
     ): Sequence<T> =
         filterSymbolsByVisibility(parentSymbol, isJavaContext)
 
+    context(_: KaSession)
+    private fun <T : KaDeclarationSymbol> T.isNotFiltered(
+        parentSymbol: KaDeclarationSymbol? = null,
+        isJavaContext: Boolean? = null
+    ): Boolean = sequenceOf(this).filterSymbols(parentSymbol, isJavaContext).count() > 0
+
     fun visitModule(): DModule {
         val sourceModule = analysisContext.getModule(sourceSet)
         val sourceFiles = analysisContext.modulesWithFiles[sourceModule]
@@ -201,9 +207,14 @@ internal class DokkaSymbolVisitor(
     ): DPackage {
         val dri = getDRIFromPackage(packageSymbol)
         val scope = packageSymbol.packageScope
-        val callables = scope.callables.filterSymbolsInSourceSet(moduleKtFiles, moduleJavaFiles).filterSymbols().toList()
-        val classifiers =
-            scope.classifiers.filterSymbolsInSourceSet(moduleKtFiles + ancestorKtFiles, moduleJavaFiles).filterSymbols().toList()
+        val callables = scope.callables
+            .filterSymbolsInSourceSet(moduleKtFiles, moduleJavaFiles)
+            .filterSymbols()
+            .toList()
+        val classifiers = scope.classifiers
+            .filterSymbolsInSourceSet(moduleKtFiles + ancestorKtFiles, moduleJavaFiles)
+            .filterSymbols()
+            .toList()
 
         val functions =
             callables.filterIsInstance<KaNamedFunctionSymbol>().map { visitFunctionSymbol(it, dri, isJavaContext = it.isJavaSource()) }
@@ -277,21 +288,19 @@ internal class DokkaSymbolVisitor(
     ): DClasslike = withExceptionCatcher(namedClassSymbol) {
         val name = namedClassSymbol.name.asString()
         val dri = parent.withClass(name)
+        val isJavaContext = namedClassSymbol.isJavaSource()
 
         val isExpect = namedClassSymbol.isExpect
         val isActual = namedClassSymbol.isActual
         val documentation = getDocumentation(namedClassSymbol)?.toSourceSetDependent() ?: emptyMap()
 
         val (constructors, functions, properties, classlikesWithoutCompanion, typeAliases) = getDokkaScopeFrom(
-            namedClassSymbol, dri, isJavaContext = namedClassSymbol.isJavaSource()
+            namedClassSymbol, dri, isJavaContext = isJavaContext
         )
 
-        val companionObject = namedClassSymbol.companionObject?.let {
-            visitClassSymbol(
-                it,
-                dri
-            )
-        } as? DObject
+        val companionObject = namedClassSymbol.companionObject
+            ?.takeIf { it.isNotFiltered(namedClassSymbol, isJavaContext) }
+            ?.let { visitClassSymbol(it, dri) } as? DObject
         val classlikes = if (companionObject == null) classlikesWithoutCompanion else classlikesWithoutCompanion + companionObject
 
         val generics = namedClassSymbol.typeParameters.mapIndexed { index, symbol ->
@@ -310,7 +319,6 @@ internal class DokkaSymbolVisitor(
                 .toList()
                 .toSourceSetDependent()
 
-        val isJavaContext = namedClassSymbol.isJavaSource()
         return@withExceptionCatcher when (namedClassSymbol.classKind) {
             KaClassKind.OBJECT, KaClassKind.COMPANION_OBJECT ->
                 DObject(
@@ -515,13 +523,18 @@ internal class DokkaSymbolVisitor(
         // getCombinedMemberScope additionally includes a static scope, see [getCombinedMemberScope]
         // e.g. getStaticMemberScope contains `valueOf`, `values` and `entries` members for Enum
         val scope = if (includeStaticScope) namedClassOrObjectSymbol.combinedMemberScope else namedClassOrObjectSymbol.memberScope
-        val constructors = scope.constructors.filterSymbols(namedClassOrObjectSymbol, isJavaContext).map { visitConstructorSymbol(it, isJavaContext) }.toList()
+        val constructors = scope.constructors
+            .filterSymbols(namedClassOrObjectSymbol, isJavaContext)
+            .map { visitConstructorSymbol(it, isJavaContext) }
+            .toList()
         val callables = scope.callables.filterSymbols(namedClassOrObjectSymbol, isJavaContext).toList()
 
         // Dokka K1 does not show inherited nested and inner classes,
         // so it should show only classifiers (classes and objects) explicitly declared
         val classifiers = when {
-            includeStaticScope -> namedClassOrObjectSymbol.staticMemberScope.classifiers.filterSymbols(namedClassOrObjectSymbol, isJavaContext).toList()
+            includeStaticScope -> namedClassOrObjectSymbol.staticMemberScope.classifiers
+                .filterSymbols(namedClassOrObjectSymbol, isJavaContext)
+                .toList()
             else -> emptyList()
         }
 
@@ -632,12 +645,14 @@ internal class DokkaSymbolVisitor(
                 contextParameters = @OptIn(KaExperimentalApi::class) propertySymbol.contextParameters
                     .mapIndexed { index, symbol -> visitContextParameter(index, symbol, dri) },
                 sources = getSource(propertySymbol),
-                getter = if (isJvmField) null else propertySymbol.getter?.let {
-                    visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext)
-                },
-                setter = if (isJvmField) null else propertySymbol.setter?.let {
-                    visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext)
-                },
+                getter = propertySymbol.getter
+                    ?.takeIf { !isJvmField }
+                    ?.takeIf { it.isNotFiltered(propertySymbol, isJavaContext) }
+                    ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
+                setter = propertySymbol.setter
+                    ?.takeIf { !isJvmField }
+                    ?.takeIf { it.isNotFiltered(propertySymbol, isJavaContext) }
+                    ?.let { visitPropertyAccessor(it, propertySymbol, dri, parent, isJavaContext) },
                 visibility = propertySymbol.kdVisibility(isJavaContext).toSourceSetDependent(),
                 documentation = getDocumentation(propertySymbol)?.toSourceSetDependent() ?: emptyMap(), // TODO
                 modifier = propertySymbol.getDokkaModality().toSourceSetDependent(),

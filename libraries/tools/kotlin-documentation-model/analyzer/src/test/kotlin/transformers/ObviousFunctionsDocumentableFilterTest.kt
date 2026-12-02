@@ -6,6 +6,7 @@ package transformers
 
 import org.jetbrains.dokka.DokkaConfigurationImpl
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import testApi.testRunner.dokkaConfiguration
@@ -21,6 +22,9 @@ class ObviousFunctionsDocumentableFilterTest : BaseAbstractTest() {
                 sourceSet {
                     sourceRoots = listOf("src")
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC)
             }
         })
 

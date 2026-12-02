@@ -563,8 +563,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/")
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
             }
         }
         testInline(
@@ -917,8 +919,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/java")
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PACKAGE_PRIVATE)
             }
         }
 
@@ -946,8 +950,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/java")
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
             }
         }
 
@@ -977,8 +983,10 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/java")
-                    documentedVisibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PRIVATE)
             }
         }
 
