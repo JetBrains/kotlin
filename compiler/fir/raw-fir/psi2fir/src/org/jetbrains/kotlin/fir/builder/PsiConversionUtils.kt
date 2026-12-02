@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.builder
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
@@ -25,7 +26,6 @@ import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitTypeRefImplWithoutSource
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingScript
 import org.jetbrains.kotlin.toKtPsiSourceElement
@@ -88,7 +88,7 @@ internal fun Array<KtWhenCondition>.toFirWhenCondition(
 
 internal fun generateTemporaryVariable(
     moduleData: FirModuleData,
-    source: KtSourceElement?,
+    source: KtPsiSourceElement,
     name: Name,
     initializer: FirExpression,
     typeRef: FirTypeRef? = null,
@@ -111,7 +111,7 @@ internal fun generateTemporaryVariable(
 
 internal fun generateDestructuringContainerVariable(
     moduleData: FirModuleData,
-    source: KtSourceElement?,
+    source: KtPsiSourceElement,
     initializer: FirExpression,
     origin: FirDeclarationOrigin = FirDeclarationOrigin.Source,
     extractAnnotationsTo: (KtAnnotated.(FirAnnotationContainerBuilder) -> Unit),
