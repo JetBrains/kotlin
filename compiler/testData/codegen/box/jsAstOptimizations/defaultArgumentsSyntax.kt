@@ -73,7 +73,8 @@ var log = ""
 // FUNCTION_HAS_EFFECTS: function=identity PURE
 fun <T> identity(x: T) = x
 
-// EXPECT_GENERATED_JS: expect=defaultArgumentSyntax.out.js function=withAnonymousObject;triggeringTopLevelConstInitializer;triggeringTopLevelPureInitializer;triggeringTopLevelEffectfulInitializer;referencingOtherParameters;simpleConditional;complexConditional class=Animal;Cat
+// EXPECT_GENERATED_JS: expect=defaultArgumentSyntax.out.js function=withAnonymousObject;triggeringTopLevelConstInitializer;triggeringTopLevelPureInitializer;triggeringTopLevelEffectfulInitializer;referencingOtherParameters;simpleConditional;complexConditional class=Animal;Cat IGNORED_MODES=USE_CONST_AND_LET_FOR_VARIABLES
+// EXPECT_GENERATED_JS: expect=defaultArgumentSyntax.out.constLet.js function=withAnonymousObject;triggeringTopLevelConstInitializer;triggeringTopLevelPureInitializer;triggeringTopLevelEffectfulInitializer;referencingOtherParameters;simpleConditional;complexConditional class=Animal;Cat TARGET_MODES=USE_CONST_AND_LET_FOR_VARIABLES
 fun box(): String {
     assertEquals("Makise Kurisu", withAnonymousObject())
     assertEquals(
