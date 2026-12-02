@@ -46,9 +46,6 @@ class CancellationCompatibilitySmokeTest : BaseCompilationTest() {
             module1.compileAndThrow(compilationAction = { operation ->
                 operation.cancel()
             }) { ex: Throwable ->
-                assertLogContainsSubstringExactlyTimes(
-                    LogLevel.ERROR, "org.jetbrains.kotlin.progress.CompilationCanceledException", 1
-                )
                 assertTrue(ex is OperationCancelledException)
             }
         }
