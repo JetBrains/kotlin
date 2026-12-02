@@ -45,7 +45,8 @@ import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
  * - [ConeResolutionAtomWithSingleChild] used for expressions, which wrap some other expression. Atom of underlying expression
  *     is stored inside [ConeResolutionAtomWithSingleChild.subAtom]
  * - [ConeResolutionAtomWithPostponedChild] is created for postponed arguments at the first stage of argument processing
- *     and contain mutable [subAtom] property for more specific [ConePostponedResolvedAtom] which will be initialized later
+ *     and contain mutable [ConeResolutionAtomWithPostponedChild.subAtom] property for more specific [ConePostponedResolvedAtom]
+ *     which will be initialized later
  * - [ConePostponedResolvedAtom] and its inheritors are special atoms for proper lambda and callable reference resolution
  * - [ConeSimpleLeafResolutionAtom] is an atom for regular already completed expressions
  */

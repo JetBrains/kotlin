@@ -20,7 +20,7 @@ import kotlin.reflect.KClass
  * It contains two generic functions, which are invoked on all kinds of declarations:
  * - [transformCallableStatus]
  * - [transformClassLikeStatus]
- * And a bunch of specific [transformXXXStatus] for specific declarations, which could be overridden for more
+ * And a bunch of specific `transformXXXStatus` for specific declarations, which could be overridden for more
  * granular execution.
  *
  * The compiler itself invokes these specific functions, and by default they delegate to corresponding generic functions.

@@ -240,7 +240,7 @@ val FirResolvePhase.isBodyResolve: Boolean
 /**
  * See [FirResolvePhase] KDoc for more details about resolution contacts.
  *
- * @param this The current phase
+ * @receiver The current phase
  * @param requestedPhase The requested phase
  *
  * @see FirResolvePhase

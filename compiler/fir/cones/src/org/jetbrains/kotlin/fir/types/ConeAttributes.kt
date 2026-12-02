@@ -175,7 +175,7 @@ class ConeAttributes private constructor(attributes: List<ConeAttribute<*>>) : A
      * A return value of `false` doesn't guarantee that the instances are equal because [ConeAttribute.implementsEquality] is optional,
      * i.e., not all attributes can be compared structurally.
      *
-     * @see org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl.equals
+     * @see org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl.equals
      */
     infix fun definitelyDifferFrom(other: ConeAttributes): Boolean {
         if (this === other) return false
