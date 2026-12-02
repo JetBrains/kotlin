@@ -639,6 +639,15 @@ val kgpTestingUtilities = configurations.detachedConfiguration(
     it.isTransitive = false
 }
 
+val buildScriptInjectionsJar = tasks.register<Jar>("buildScriptInjectionsJar") {
+    description = "Packages test classes into a JAR for build script injections (see `testGradleBuildInjection.kt`)."
+    // A JAR is better than the classes dirs.
+    // Using classes dirs means Gradle spends 2+ seconds resolving buildscript classpath on every build that uses build script injection.
+    from(kotlin.target.compilations.named("test").map { it.output.classesDirs })
+    destinationDirectory.set(temporaryDir)
+    archiveBaseName.set("test-classes")
+}
+
 /**
  * Configures this test task to run the KGP integration tests of the default 'test' suite: the IT runtime
  * classpath, the dependencies on the KGP installations, the system properties expected by the tests, and
@@ -755,8 +764,11 @@ fun Test.applyIntegrationTestConfiguration() {
     // This is a classpath that the injections will see
     val buildScriptInjectionsClasspath = files(
         kgpTestingUtilities,
-        kotlin.target.compilations.getByName("test").output.classesDirs,
+        buildScriptInjectionsJar,
     )
+    inputs.files(buildScriptInjectionsClasspath)
+        .withPropertyName("buildScriptInjectionsClasspath")
+        .withNormalizer(ClasspathNormalizer::class.java)
     doFirst {
         systemProperty("buildScriptInjectionsClasspath", buildScriptInjectionsClasspath.joinToString(":"))
     }
