@@ -7,6 +7,7 @@ KaErrorType:
   isMarkedNullable: false
   isNullable: false
   hasFlexibleNullability: false
+  isRaw: false
 
 Rendered type:
 ERROR
