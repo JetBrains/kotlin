@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.js.test.handlers
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.js.test.utils.getOnlyJsFilesForRunner
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
@@ -16,6 +15,7 @@ import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurato
 import org.jetbrains.kotlin.test.services.configuration.extractTestPackage
 import org.jetbrains.kotlin.test.services.defaultsProvider
 import org.jetbrains.kotlin.test.services.moduleStructure
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 // Only generate "node.js" file, execution is handled by 'runMocha' task
@@ -44,13 +44,13 @@ class NodeJsGeneratorHandler(testServices: TestServices) : AbstractJsArtifactsCo
         val nodeRunnerText = generateNodeRunner(allJsFiles, outputDir, mainModuleName, ignored, testPackage)
 
         val nodeRunnerName = JsEnvironmentConfigurator.getJsModuleArtifactPath(testServices, mainModuleName) + ".node.js"
-        FileUtil.writeToFile(File(nodeRunnerName), nodeRunnerText)
+        FileUtilKt.writeToFile(File(nodeRunnerName), nodeRunnerText)
     }
 
     private fun generateNodeRunner(files: Collection<String>, dir: File, moduleName: String, ignored: Boolean, testPackage: FqName): String {
         val filesToLoad = files.map {
             val relativePath = when {
-                it.startsWith(dir.absolutePath) -> FileUtil.getRelativePath(dir, File(it))!!
+                it.startsWith(dir.absolutePath) -> FileUtilKt.getRelativePath(dir, File(it))!!
                 else -> it
             }
             "\"${relativePath.replace(File.separatorChar, '/')}\""

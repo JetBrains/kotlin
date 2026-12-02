@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.generators.frontend;
 
-import com.intellij.openapi.util.io.FileUtil;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.StringUtilsKt;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +18,7 @@ public class GenerateKeywordStringsTest {
     public void testGeneratedDataIsUpToDate() throws IOException {
         String text = GenerateKeywordStrings.generate();
         assertEquals(StringUtilsKt.convertLineSeparators(text),
-                     FileUtil.loadFile(GenerateKeywordStrings.DEST_FILE, true),
+                     FileUtilKt.loadFile(GenerateKeywordStrings.DEST_FILE, true),
                      "Contents differ. Regenerate " + GenerateKeywordStrings.class.getName());
     }
 }

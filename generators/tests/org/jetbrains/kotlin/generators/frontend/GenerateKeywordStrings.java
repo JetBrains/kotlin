@@ -5,12 +5,12 @@
 
 package org.jetbrains.kotlin.generators.frontend;
 
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.psi.tree.IElementType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.generators.util.GeneratorsFileUtil;
 import org.jetbrains.kotlin.lexer.KtKeywordToken;
 import org.jetbrains.kotlin.lexer.KtTokens;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.Printer;
 
 import java.io.File;
@@ -27,7 +27,7 @@ public class GenerateKeywordStrings {
         StringBuilder sb = new StringBuilder();
         Printer p = new Printer(sb);
 
-        p.println(FileUtil.loadFile(new File("license/COPYRIGHT_HEADER.txt")));
+        p.println(FileUtilKt.loadFile(new File("license/COPYRIGHT_HEADER.txt")));
         p.println();
         p.println("package org.jetbrains.kotlin.renderer;");
         p.println();

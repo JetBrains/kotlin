@@ -16,10 +16,10 @@
 
 package org.jetbrains.kotlin.jvm.compiler;
 
-import com.intellij.openapi.util.io.FileUtil;
 import org.jetbrains.kotlin.cli.common.ExitCode;
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler;
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,7 +34,7 @@ public class CompileEnvironmentTest {
 
     @Test
     public void testSmokeWithCompilerOutput() throws IOException {
-        File tempDir = FileUtil.createTempDirectory("compilerTest", "compilerTest");
+        File tempDir = FileUtilKt.createTempDirectory("compilerTest", "compilerTest");
         try {
             File out = new File(tempDir, "out");
             File stdlib = ForTestCompileRuntime.runtimeJarForTests();
@@ -53,7 +53,7 @@ public class CompileEnvironmentTest {
             assertEquals(1, files[1].listFiles().length); // SmokeKt
         }
         finally {
-            FileUtil.delete(tempDir);
+            FileUtilKt.delete(tempDir);
         }
     }
 

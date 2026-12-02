@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin
 
-import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
@@ -69,7 +69,7 @@ class KtIoFileSourceFile(val file: File) : KtSourceFile {
     override val name: String
         get() = file.name
     override val path: String
-        get() = FileUtilRt.toSystemIndependentName(file.path)
+        get() = FileUtilKt.toSystemIndependentName(file.path)
     override val extension: String
         get() = file.extension
 

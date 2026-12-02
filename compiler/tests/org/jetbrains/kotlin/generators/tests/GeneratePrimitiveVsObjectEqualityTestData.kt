@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.generators.tests
 
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.io.PrintWriter
 
@@ -203,7 +203,7 @@ object GeneratePrimitiveVsObjectEqualityTestData {
     fun main(args: Array<String>) {
         if (!TEST_DATA_DIR.exists()) throw AssertionError("${TEST_DATA_DIR.path} doesn't exist")
 
-        FileUtil.delete(GENERATED_DIR)
+        FileUtilKt.delete(GENERATED_DIR)
         GENERATED_DIR.mkdirs()
 
         generateBoxedVsPrimitiveTest(

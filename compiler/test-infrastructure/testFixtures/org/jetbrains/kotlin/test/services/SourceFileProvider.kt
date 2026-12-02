@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.test.services
 
 import com.intellij.codeInsight.ExternalAnnotationsManager
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.psi.PsiJavaModule
 import com.intellij.psi.PsiManager
@@ -20,6 +19,7 @@ import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.model.TestFile
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 abstract class SourceFilePreprocessor(val testServices: TestServices) {
@@ -192,7 +192,7 @@ fun SourceFileProvider.getRealJavaFiles(module: TestModule): List<File> {
 
 fun TestModule.independentSourceDirectoryPath(testServices: TestServices): String {
     val path = testServices.sourceFileProvider.getKotlinSourceDirectoryForModule(this).canonicalPath
-    return FileUtil.toSystemIndependentName(path)
+    return FileUtilKt.toSystemIndependentName(path)
 }
 
 fun TestModule.independentSourceDirectoryPathsTransitive(testServices: TestServices): List<String> {

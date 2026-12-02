@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.js.test.handlers
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.ir.backend.js.transformers.irToJs.TranslationMode
 import org.jetbrains.kotlin.js.test.converters.augmentWithModuleName
 import org.jetbrains.kotlin.test.backend.handlers.JsBinaryArtifactHandler
@@ -15,6 +14,7 @@ import org.jetbrains.kotlin.test.model.JsIrArtifact
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 class JsIrRecompiledArtifactsIdentityHandler(testServices: TestServices) : JsBinaryArtifactHandler(testServices) {
@@ -59,8 +59,8 @@ class JsIrRecompiledArtifactsIdentityHandler(testServices: TestServices) : JsBin
         for ([originalFile, recompiledFile] in originalFilesToCheck.zip(recompiledFilesToCheck)) {
             testServices.assertions.assertEquals(originalFile.name, recompiledFile.name)
 
-            val originalOutput = FileUtil.loadFile(originalFile)
-            val recompiledOutput = FileUtil.loadFile(recompiledFile)
+            val originalOutput = FileUtilKt.loadFile(originalFile)
+            val recompiledOutput = FileUtilKt.loadFile(recompiledFile)
 
             testServices.assertions.assertEquals(originalOutput, recompiledOutput) {
                 "Output file changed after recompilation"
