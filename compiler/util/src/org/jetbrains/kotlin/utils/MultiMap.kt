@@ -34,7 +34,6 @@ interface MultiMap<K, out V, out C : Collection<V>> : Iterable<Map.Entry<K, C>> 
     operator fun contains(key: K): Boolean
     val keys: Set<K>
     val values: Collection<V>
-    val size: Int
 
     override operator fun iterator(): Iterator<Map.Entry<K, C>>
     fun asMap(): Map<K, C>
@@ -54,8 +53,6 @@ interface MutableMultiMap<K, V, C : Collection<V>> : MultiMap<K, V, C> {
 
 abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> : MutableMultiMap<K, V, C> {
     private val map: MutableMap<K, MC> = mutableMapOf()
-    final override var size = 0
-        private set
     protected abstract fun createContainer(): MC
     protected abstract fun createEmptyContainer(): C
 
@@ -83,16 +80,12 @@ abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> 
 
     override fun put(key: K, value: V) {
         val container = map.getOrPut(key) { createContainer() }
-        if (container.add(value)) {
-            size++
-        }
+        container.add(value)
     }
 
     override fun remove(key: K, value: V) {
         val collection = map[key] ?: return
-        if (collection.remove(value)) {
-            size--
-        }
+        collection.remove(value)
         if (collection.isEmpty()) {
             map.remove(key)
         }
@@ -105,7 +98,6 @@ abstract class BaseMultiMap<K, V, C : Collection<V>, MC : MutableCollection<V>> 
 
     override fun clear() {
         map.clear()
-        size = 0
     }
 
     override fun iterator(): Iterator<Map.Entry<K, C>> {
@@ -129,6 +121,24 @@ class SetMultiMap<K, V> : BaseMultiMap<K, V, Set<V>, MutableSet<V>>() {
     }
 }
 
+class SmartSetMultiMap<K, V> : BaseMultiMap<K, V, Set<V>, MutableSet<V>>() {
+    override fun createContainer(): MutableSet<V> {
+        return SmartSet.create()
+    }
+
+    override fun createEmptyContainer(): Set<V> {
+        return emptySet()
+    }
+
+    override fun remove(key: K, value: V) {
+        error("SmartSetMultiMap does not support remove operation")
+    }
+
+    override fun removeKey(key: K): Set<V> {
+        error("SmartSetMultiMap does not support remove operation")
+    }
+}
+
 class ListMultiMap<K, V> : BaseMultiMap<K, V, List<V>, MutableList<V>>() {
     override fun createContainer(): MutableList<V> {
         return SmartList()
@@ -140,6 +150,7 @@ class ListMultiMap<K, V> : BaseMultiMap<K, V, List<V>, MutableList<V>>() {
 }
 
 fun <K, V> setMultiMapOf(): SetMultiMap<K, V> = SetMultiMap()
+fun <K, V> smartSetMultiMapOf(): SmartSetMultiMap<K, V> = SmartSetMultiMap()
 fun <K, V> listMultiMapOf(): ListMultiMap<K, V> = ListMultiMap()
 
 operator fun <K, V> MutableMultiMap<K, V, *>.plusAssign(map: Map<K, Collection<V>>) {

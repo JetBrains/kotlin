@@ -325,6 +325,6 @@ abstract class IncrementalJvmCompilerRunnerBase(
         subtypesFile.appendBytes(serializer.serializeSubtypes(subtypes))
 
         reporter.info { "Compiler Reference Index data saved to ${lookupsFile.path}, ${fileIdsToPathsFile.path}, ${subtypesFile.path}" }
-        reporter.debug { "Lookups stored: ${lookupTracker.lookups.size}, subtypes stored: ${subtypes.size}" }
+        reporter.debug { "Lookups stored: ${lookupTracker.lookups.keys.size}, subtypes stored: ${subtypes.size}" }
     }
 }

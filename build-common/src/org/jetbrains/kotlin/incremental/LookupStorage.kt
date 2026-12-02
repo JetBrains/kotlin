@@ -22,12 +22,7 @@ import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.components.Position
 import org.jetbrains.kotlin.incremental.components.ScopeKind
 import org.jetbrains.kotlin.incremental.storage.*
-import org.jetbrains.kotlin.utils.ListMultiMap
-import org.jetbrains.kotlin.utils.Printer
-import org.jetbrains.kotlin.utils.SetMultiMap
-import org.jetbrains.kotlin.utils.createStringInterner
-import org.jetbrains.kotlin.utils.keysToMap
-import org.jetbrains.kotlin.utils.setMultiMapOf
+import org.jetbrains.kotlin.utils.*
 import java.io.File
 import java.io.IOException
 import java.util.*
@@ -115,7 +110,7 @@ open class LookupStorage(
     }
 
     @Synchronized
-    fun addAll(lookups: SetMultiMap<LookupSymbol, String>, allPaths: Set<String>) {
+    fun addAll(lookups: SmartSetMultiMap<LookupSymbol, String>, allPaths: Set<String>) {
         val pathToId = allPaths.sorted().keysToMap { addFileIfNeeded(File(it)) }
 
         for (lookupSymbol in lookups.keys.sorted()) {
@@ -235,7 +230,7 @@ open class LookupStorage(
 }
 
 class LookupTrackerImpl(private val delegate: LookupTracker) : LookupTracker {
-    val lookups: SetMultiMap<LookupSymbol, String> = setMultiMapOf()
+    val lookups: SmartSetMultiMap<LookupSymbol, String> = smartSetMultiMapOf()
     val pathInterner = createStringInterner()
     private val interner = createStringInterner()
 
