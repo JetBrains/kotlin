@@ -46,6 +46,7 @@ dependencies {
     testImplementation(kotlinTest("junit5"))
     testImplementation(project(":compiler:config.jvm"))
     testImplementation(project(":native:kotlin-native-utils"))
+    testImplementation(project(":native:kotlin-konan-targets-generator"))
 
     testCompileOnly(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
@@ -56,7 +57,9 @@ dependencies {
 }
 
 projectTests {
-    testTask()
+    testTask {
+        addFileProperty(kotlinNativeTargetsFile, "kotlin.native.targets.file")
+    }
 }
 
 val generateJson = tasks.register<JavaExec>("generateJson") {
