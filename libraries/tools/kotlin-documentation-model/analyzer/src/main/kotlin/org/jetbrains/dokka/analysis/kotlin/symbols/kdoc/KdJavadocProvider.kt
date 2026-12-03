@@ -191,10 +191,11 @@ private fun PsiMarkdownReferenceLink.resolveKdElementId(): KdElementId? {
         ?.let { DRI.from(it).toKdElementId() }
 }
 
+/** The subject text of a block tag, or `null` for a tag without a subject (e.g. a bare `@param`). */
 private fun PsiElement.kdSubjectText(): String? = when (this) {
     is PsiMarkdownReferenceLink -> label?.text
     else -> text
-}
+}?.trim()?.ifEmpty { null }
 
 private fun String.withoutMarkdownLinePrefixSpacing(): String =
     if (startsWith(" ")) drop(1) else this

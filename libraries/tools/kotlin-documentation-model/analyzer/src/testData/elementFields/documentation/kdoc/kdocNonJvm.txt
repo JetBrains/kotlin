@@ -1,0 +1,30 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Documented class on a non-JVM platform. "
+    }
+  ]
+}
+
+fun documented(): Unit [sample/Test/documented/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Documented function. "
+    }
+  ]
+}
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Documented class on a non-JVM platform. "
+    }
+  ]
+}
