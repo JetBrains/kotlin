@@ -179,6 +179,17 @@ extension Swift.String: KotlinRuntimeSupport._KotlinBridgeable {
     }
 }
 
+// MARK: - _KotlinBridgeable conformance for Never
+
+extension Swift.Never: KotlinRuntimeSupport._KotlinBridgeable {
+    public init(__externalRCRefUnsafe ref: UnsafeMutableRawPointer, options: KotlinRuntime.KotlinBaseConstructionOptions) {
+        self = fatalError("Never cannot be instantiated using an externalRCRef")
+    }
+    public func __externalRCRef() -> UnsafeMutableRawPointer {
+        fatalError("Never does not have an externalRCRef")
+    }
+}
+
 // MARK: - _KotlinBridgeable conformances for collection types
 
 extension Swift.Array: KotlinRuntimeSupport._KotlinBridgeable {
