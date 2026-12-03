@@ -48,6 +48,7 @@ object WasmJsDeclarationCheckers : DeclarationCheckers() {
         FirJsQualifierChecker,
         FirWasmExternalFileChecker,
         FirWasmJsAssociatedObjectChecker,
+        FirWasmJsNameChecker,
         FirJsNameOnOverrideChecker,
     )
 

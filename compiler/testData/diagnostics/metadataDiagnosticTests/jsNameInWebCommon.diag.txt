@@ -1,0 +1,33 @@
+/jsNameInWebCommon.kt:15:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameInWebCommon.kt:16:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameInWebCommon.kt:22:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:22:9: error: '@JsName' is prohibited for overridden members.
+
+/jsNameInWebCommon.kt:26:18: error: '@JsName' annotation is prohibited for primary constructors.
+
+/jsNameInWebCommon.kt:26:18: warning: '@JsName' has no effect on constructors in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:27:5: warning: '@JsName' has no effect on constructors in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:34:5: error: All property accessors must be annotated with '@JsName'.
+
+/jsNameInWebCommon.kt:35:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:39:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:40:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:43:9: error: '@JsName' can be either on a property or its accessors, not both of them.
+
+/jsNameInWebCommon.kt:43:9: warning: '@JsName' has no effect on property accessors in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:48:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:50:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameInWebCommon.kt:50:1: error: '@JsName' is prohibited for extension properties.
+
+/jsNameInWebCommon.kt:53:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.

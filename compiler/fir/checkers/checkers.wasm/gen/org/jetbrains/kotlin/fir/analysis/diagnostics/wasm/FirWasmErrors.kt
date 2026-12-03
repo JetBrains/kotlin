@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer
 import org.jetbrains.kotlin.diagnostics.PositioningStrategyKinds
 import org.jetbrains.kotlin.diagnostics.Severity.ERROR
+import org.jetbrains.kotlin.diagnostics.Severity.WARNING
 import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
 import org.jetbrains.kotlin.fir.analysis.diagnostics.*
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -27,6 +28,11 @@ object FirWasmErrors : KtDiagnosticsContainer() {
 
     // JsFun
     val WRONG_JS_FUN_TARGET: KtDiagnosticFactory0 = KtDiagnosticFactory0("WRONG_JS_FUN_TARGET", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+
+    // JsName
+    val JS_NAME_ON_PROPERTY_ACCESSOR: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_ON_PROPERTY_ACCESSOR", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val JS_NAME_ON_CONSTRUCTOR: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_ON_CONSTRUCTOR", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val JS_NAME_ON_NON_EXTERNAL_DECLARATION: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_ON_NON_EXTERNAL_DECLARATION", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
 
     // JsCode
     val JSCODE_WRONG_CONTEXT: KtDiagnosticFactory0 = KtDiagnosticFactory0("JSCODE_WRONG_CONTEXT", ERROR, PositioningStrategyKinds.NAME_IDENTIFIER, getRendererFactory())

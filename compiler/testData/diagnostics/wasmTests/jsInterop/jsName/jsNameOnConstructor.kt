@@ -1,22 +1,23 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// Primary constructor: should report JS_NAME_ON_PRIMARY_CONSTRUCTOR_PROHIBITED,
-// like K/JS (testsWithJsStdLib/name/jsNamePrihibitedOnPrimaryConstructor.kt).
-// Secondary constructor: on external classes, @JsName is silently ignored, `new B(...)` is always called.
+// RENDER_DIAGNOSTICS_FULL_TEXT
+// ISSUE: KT-88726
+// @JsName has no effect on any constructor, primary or secondary, external or not:
+// an external class is always instantiated as `new <class JS name>(...)`.
 package foo
 
 // Primary constructor
-external class A @JsName("A_") constructor()
+external class A <!JS_NAME_ON_CONSTRUCTOR!>@JsName("A_")<!> constructor()
 
 // Secondary constructors
 class B(x: Int) {
-    @JsName("fromString") constructor(s: String) : this(s.length)
+    <!JS_NAME_ON_NON_EXTERNAL_DECLARATION!>@JsName("fromString")<!> constructor(s: String) : this(s.length)
 }
 
 external class C(x: Int) {
-    @JsName("fromString") constructor(s: String)
+    <!JS_NAME_ON_CONSTRUCTOR!>@JsName("fromString")<!> constructor(s: String)
 }
 
 external class D {
-    @JsName("fromInt") constructor(x: Int)
-    @JsName("fromString") constructor(s: String)
+    <!JS_NAME_ON_CONSTRUCTOR!>@JsName("fromInt")<!> constructor(x: Int)
+    <!JS_NAME_ON_CONSTRUCTOR!>@JsName("fromString")<!> constructor(s: String)
 }

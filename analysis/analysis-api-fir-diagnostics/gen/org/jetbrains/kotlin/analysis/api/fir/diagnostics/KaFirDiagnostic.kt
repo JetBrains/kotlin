@@ -10707,6 +10707,27 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameOnPropertyAccessor : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameOnPropertyAccessor>
+            get() = JsNameOnPropertyAccessor::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameOnConstructor : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameOnConstructor>
+            get() = JsNameOnConstructor::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameOnNonExternalDeclaration : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameOnNonExternalDeclaration>
+            get() = JsNameOnNonExternalDeclaration::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface NestedWasmExport : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<NestedWasmExport>
             get() = NestedWasmExport::class

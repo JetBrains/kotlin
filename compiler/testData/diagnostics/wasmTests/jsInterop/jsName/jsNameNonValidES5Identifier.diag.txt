@@ -1,0 +1,1 @@
+/jsNameNonValidES5Identifier.kt:22:1: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.

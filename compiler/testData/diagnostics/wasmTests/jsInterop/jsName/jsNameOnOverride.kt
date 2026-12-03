@@ -12,7 +12,7 @@ open external class A {
     @JsName("bar_") open val bar: Int
 
     open val baz: Int
-        @JsName("getBaz_") get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("getBaz_")<!> get
 }
 
 external class B : A {
@@ -21,7 +21,7 @@ external class B : A {
     <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("bar__")<!> override val bar: Int
 
     override val baz: Int
-        <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("getBaz__")<!> get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR, JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("getBaz__")<!> get
 }
 
 // @JsName only on the open declaration
@@ -31,7 +31,7 @@ open external class C {
     @JsName("bar_") open val bar: Int
 
     open val baz: Int
-        @JsName("getBaz_") get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("getBaz_")<!> get
 }
 
 external class D : C {
@@ -57,5 +57,5 @@ external class F : E {
     <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("bar_")<!> override val bar: Int
 
     override val baz: Int
-        <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("getBaz_")<!> get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR, JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("getBaz_")<!> get
 }

@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
+// RENDER_DIAGNOSTICS_FULL_TEXT
 // @JsName on declarations that are external through the nesting: members of external classes, objects and interfaces,
 // and their nested classifiers.
 package foo
@@ -13,8 +14,8 @@ package foo
             @JsName("deeplyNestedFoo_") fun deeplyNestedFoo(): Int
 
             var deeplyNestedVar: Int
-                @JsName("getDeeplyNestedVar_") get
-                @JsName("setDeeplyNestedVar_") set
+                <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("getDeeplyNestedVar_")<!> get
+                <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("setDeeplyNestedVar_")<!> set
         }
     }
 
@@ -63,6 +64,6 @@ package foo
     @JsName("interfaceVal_") val interfaceVal: Int
 
     var interfaceVar: Int
-        @JsName("getInterfaceVar_") get
-        @JsName("setInterfaceVar_") set
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("getInterfaceVar_")<!> get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("setInterfaceVar_")<!> set
 }

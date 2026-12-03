@@ -1,6 +1,8 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// On Wasm, @JsName is going to be allowed only on properties.
-// Any @JsName on a property accessor, written directly or with the `get:`/`set:` use-site target, will be prohibited.
+// RENDER_DIAGNOSTICS_FULL_TEXT
+// ISSUE: KT-88726
+// On Wasm, only @JsName on a property defines its JS name.
+// @JsName on a property accessor, written directly or with the `get:`/`set:` use-site target, has no effect and is reported.
 package foo
 
 external class A {
@@ -11,43 +13,43 @@ external class A {
 
     // Only on accessors
     var x: Int
-        @JsName("get_x") get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("get_x")<!> get
         set
 
     var y: Int
         get
-        @JsName("set_y") set
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("set_y")<!> set
 
     var z: Int
-        @JsName("get_z") get
-        @JsName("set_z") set
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("get_z")<!> get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("set_z")<!> set
 
     // On the property and its accessors
     @JsName("v_") val v: Int
-        @JsName("get_v") get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("get_v")<!> get
 
     @JsName("m_") var m: Int
-        @JsName("get_m") get
-        @JsName("set_m") set
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("get_m")<!> get
+        <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("set_m")<!> set
 
     // Use-site targets
-    @property:JsName("p_") @get:JsName("getP_") val p: Int
+    @property:JsName("p_") <!JS_NAME_ON_PROPERTY_ACCESSOR!>@get:JsName("getP_")<!> val p: Int
 
-    @get:JsName("getQ_") @set:JsName("setQ_") var q: Int
+    <!JS_NAME_ON_PROPERTY_ACCESSOR!>@get:JsName("getQ_")<!> <!JS_NAME_ON_PROPERTY_ACCESSOR!>@set:JsName("setQ_")<!> var q: Int
 }
 
 // Top level
 @JsName("aa_") external val aa: Int
 
 external var xx: Int
-    @JsName("get_xx") get
+    <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("get_xx")<!> get
     set
 
 @JsName("vv_") external val vv: Int
-    @JsName("get_vv") get
+    <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("get_vv")<!> get
 
 @JsName("mm_") external var mm: Int
-    @JsName("get_mm") get
-    @JsName("set_mm") set
+    <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("get_mm")<!> get
+    <!JS_NAME_ON_PROPERTY_ACCESSOR!>@JsName("set_mm")<!> set
 
-@get:JsName("getQq_") external var qq: Int
+<!JS_NAME_ON_PROPERTY_ACCESSOR!>@get:JsName("getQq_")<!> external var qq: Int
