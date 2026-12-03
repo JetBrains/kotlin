@@ -11,6 +11,7 @@ import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import java.io.File
 import java.util.zip.ZipEntry
@@ -26,6 +27,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @DisplayName("KT-90678: module path of a compilation with module-info.java")
+@MustRunOnChangesInGradle
 @JvmGradlePluginTests
 @JdkVersions(versions = [JavaVersion.VERSION_17])
 class JpmsModulePathIT : KGPBaseTest() {
