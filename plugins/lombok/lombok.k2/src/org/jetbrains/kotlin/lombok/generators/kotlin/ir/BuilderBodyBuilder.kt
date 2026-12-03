@@ -6,7 +6,10 @@
 package org.jetbrains.kotlin.lombok.generators.kotlin.ir
 
 import org.jetbrains.kotlin.backend.common.ir.ValueRemapper
+import org.jetbrains.kotlin.fir.backend.FirMetadataSource
+import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.IrStatement
@@ -35,6 +38,8 @@ import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
 import org.jetbrains.kotlin.lombok.LombokNames
+import org.jetbrains.kotlin.lombok.generators.AbstractBuilderGenerator.Companion.whyNotIncludedInBuilder
+import org.jetbrains.kotlin.lombok.generators.correspondingPropertyForBuilderSetter
 import org.jetbrains.kotlin.lombok.generators.decapitalize
 import org.jetbrains.kotlin.mpp.DeclarationSymbolMarker
 import org.jetbrains.kotlin.name.CallableId
@@ -98,6 +103,10 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     private fun IrBlockBodyBuilder.buildSetter(declaration: IrSimpleFunction, parameter: IrValueParameter) {
         val builderClass = declaration.parent as IrClass
         val thisParameter = declaration.dispatchReceiverParameter!!
+        if (declaration.correspondsToForPropertyWhichIsNotIncludedIntoBuilder) {
+            +irReturn(irGet(thisParameter))
+            return
+        }
         val field = builderClass.findBuilderField(parameter.name) ?: return
 
         +irSetField(irGet(thisParameter), field, irGet(parameter))
@@ -158,6 +167,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         // Code for regular properties: generate values ...
         for (builderProperty in builderProperties) {
             if (builderProperty.name in processedNames) continue
+            if (builderProperty.correspondsToForPropertyWhichIsNotIncludedIntoBuilder) continue
             val entityProperty = entityProperties.firstOrNull { it.name == builderProperty.name } ?: continue
             if (!entityProperty.isVar) continue
             val value = buildSingularOrRegularValue(
@@ -919,4 +929,11 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             arguments[0] = receiver
         }
     }
+
+    private val IrMetadataSourceOwner.correspondsToForPropertyWhichIsNotIncludedIntoBuilder: Boolean
+        get() {
+            val fir = (metadata as? FirMetadataSource)?.fir as? FirCallableDeclaration ?: return false
+            val property = fir.correspondingPropertyForBuilderSetter as? FirPropertySymbol ?: return false
+            return property.whyNotIncludedInBuilder(parameterNames = emptySet(), resolveInProcess = false) != null
+        }
 }

@@ -158,6 +158,9 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
         HAS_IMPLICIT_RETURN_TYPE(
             "its type must not be implicit. Specify a type explicitly to include property in builder"
         ),
+        HAS_NO_BACKING_FIELD(
+            "properties without backing fields cannot be initialized in builder and thus are not included into it"
+        ),
 
         /**
          * We still don't include this property into builder, but don't report about it
