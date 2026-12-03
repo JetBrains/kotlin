@@ -213,7 +213,14 @@ public class KtPsiUtil {
     /**
      * Returns the topmost ancestor of {@code element} (or the enclosing file) whose type is one of {@code parentTypes}, or {@code null} if
      * there is none.
+     *
+     * @deprecated Use {@link PsiTreeUtil#getTopmostParentOfType(PsiElement, Class)} instead, or walk up the parents of the element.
      */
+    @kotlin.Deprecated(
+            message = "Use 'PsiTreeUtil.getTopmostParentOfType()' or 'parents.lastOrNull { ... }' instead.",
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     @SafeVarargs
     @Contract("null, _ -> null")
@@ -898,7 +905,20 @@ public class KtPsiUtil {
         return getEnclosingElementForLocalDeclaration(declaration) != null;
     }
 
-    /** Returns the operation token of {@code expression} (for example, {@code PLUS}), or {@code null} if unavailable. */
+    /**
+     * Returns the operation token of {@code expression} (for example, {@code PLUS}), or {@code null} if unavailable.
+     *
+     * @deprecated Use {@code expression.getOperationReference().getReferencedNameElementType()} instead.
+     */
+    @kotlin.Deprecated(
+            message = "Use 'expression.operationReference.getReferencedNameElementType()' instead.",
+            replaceWith = @ReplaceWith(
+                    expression = "expression.operationReference.getReferencedNameElementType()",
+                    imports = {}
+            ),
+            level = DeprecationLevel.WARNING
+    )
+    @Deprecated
     @Nullable
     public static KtToken getOperationToken(@NotNull KtOperationExpression expression) {
         KtSimpleNameExpression operationExpression = expression.getOperationReference();

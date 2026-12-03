@@ -16,7 +16,6 @@ org.jetbrains.kotlin.types.expressions.OperatorConventions:ASSIGNMENT_OPERATIONS
 org.jetbrains.kotlin.types.expressions.OperatorConventions:ASSIGNMENT_OPERATION_COUNTERPARTS
 org.jetbrains.kotlin.types.expressions.OperatorConventions:ASSIGN_METHOD
 org.jetbrains.kotlin.types.expressions.OperatorConventions:BINARY_OPERATION_NAMES
-org.jetbrains.kotlin.types.expressions.OperatorConventions:BOOLEAN_OPERATIONS
 org.jetbrains.kotlin.types.expressions.OperatorConventions:BYTE
 org.jetbrains.kotlin.types.expressions.OperatorConventions:CHAR
 org.jetbrains.kotlin.types.expressions.OperatorConventions:COMPARISON_OPERATIONS
