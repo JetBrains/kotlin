@@ -455,6 +455,12 @@ public class SymbolLightClassesByPsiForLibraryTestGenerated extends AbstractSymb
   }
 
   @Test
+  @TestMetadata("sinceKotlinDeprecation.kt")
+  public void testSinceKotlinDeprecation() {
+    run("sinceKotlinDeprecation.kt");
+  }
+
+  @Test
   @TestMetadata("staticMethodsForOverrides.kt")
   public void testStaticMethodsForOverrides() {
     run("staticMethodsForOverrides.kt");
