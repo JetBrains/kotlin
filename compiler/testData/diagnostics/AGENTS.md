@@ -111,7 +111,7 @@ These tests are managed by the [test data manager](../../../analysis/test-data-m
 - The LL diagnostic tests (`:analysis:low-level-api-fir:low-level-api-fir-compiler-tests`): `LLDiagnosticsTestGenerated`,
   `LLReversedDiagnosticsTestGenerated`, `LLPartialDiagnosticsTestGenerated`, and their JS and Wasm suites over `testsWithJsStdLib/`,
   `wasmTests/` and `wasmWasiTests/` (`LLJsDiagnosticsFe10TestGenerated`, `LLWasmJsDiagnosticsFe10TestGenerated`, …).
-- The spec diagnostic tests over `compiler/tests-spec/testData/diagnostics`: `FirLightTreeDiagnosticTestSpecGenerated` (golden),
+- The spec diagnostic tests over `compiler/testData/diagnostics/specTests`: `FirLightTreeDiagnosticTestSpecGenerated` (golden),
   `LLSpecTestGenerated`, `LLReversedSpecTestGenerated`.
 - The diagnostic tests of the compiler plugins with their LL counterparts.
 
