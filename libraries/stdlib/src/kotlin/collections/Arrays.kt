@@ -85,7 +85,6 @@ public inline fun <C, R> C.ifEmpty(defaultValue: () -> R): R where C : Array<*>,
 @SinceKotlin("1.3")
 @PublishedApi
 @kotlin.jvm.JvmName("contentDeepEquals")
-@kotlin.js.JsName("contentDeepEqualsImpl")
 internal fun <T> Array<out T>?.contentDeepEqualsImpl(other: Array<out T>?): Boolean {
     if (this === other) return true
     if (this == null || other == null || this.size != other.size) return false
@@ -126,7 +125,6 @@ internal fun <T> Array<out T>?.contentDeepEqualsImpl(other: Array<out T>?): Bool
 @SinceKotlin("1.3")
 @PublishedApi
 @kotlin.jvm.JvmName("contentDeepToString")
-@kotlin.js.JsName("contentDeepToStringImpl")
 internal fun <T> Array<out T>?.contentDeepToStringImpl(): String {
     if (this == null) return "null"
     val length = size.coerceAtMost((Int.MAX_VALUE - 2) / 5) * 5 + 2 // in order not to overflow Int.MAX_VALUE

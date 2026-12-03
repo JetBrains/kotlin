@@ -26,11 +26,13 @@ public actual inline fun <T> Array<out T>?.orEmpty(): Array<out T> = this ?: emp
 @kotlin.internal.InlineOnly
 public actual inline fun <T> Collection<T>.toTypedArray(): Array<T> = copyToArray(this)
 
+@Suppress("INVISIBLE_REFERENCE")
 @JsName("copyToArray")
 @PublishedApi
 internal fun <T> copyToArray(collection: Collection<T>): Array<T> {
-    return if (collection.asDynamic().toArray !== undefined)
-        collection.asDynamic().toArray().unsafeCast<Array<T>>()
+    return if (collection is AbstractCollection<T>)
+    //TODO: Find more proper way to call abstract collection's toArray
+        collection.toArray().unsafeCast<Array<T>>()
     else
         collectionToArray(collection).unsafeCast<Array<T>>()
 }
