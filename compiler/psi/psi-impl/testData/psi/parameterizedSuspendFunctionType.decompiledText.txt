@@ -12,4 +12,9 @@ public val explicitAny: suspend () -> kotlin.Any? /* from: test.MySuspendAlias<k
 public val explicitStar: suspend () -> kotlin.Any? /* from: test.MySuspendAlias<*> */ /* compiled code */
     public final get() { /* compiled code */ }
 
+public val consumerStar: suspend kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.MySuspendConsumer<*> */ /* compiled code */
+    public final get() { /* compiled code */ }
+
 public typealias MySuspendAlias<T> = suspend () -> T
+
+public typealias MySuspendConsumer<T> = suspend (T) -> kotlin.Unit

@@ -54,3 +54,28 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.ParameterizedSuspendFunct
       POSTFIX_EXPRESSION
         NULL[kind=NULL, value=null]
         OPERATION_REFERENCE[operationToken=EXCLEXCL, referencedName=!!]
+  TYPEALIAS[classId=test/MySuspendConsumer, fqName=test.MySuspendConsumer, isTopLevel=true, name=MySuspendConsumer]
+    TYPE_PARAMETER_LIST
+      TYPE_PARAMETER[fqName=null, name=T]
+    TYPE_REFERENCE
+      MODIFIER_LIST[suspend]
+      FUNCTION_TYPE
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=T]
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=Unit]
+  PROPERTY[fqName=test.consumerStar, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=consumerStar]
+    TYPE_REFERENCE
+      USER_TYPE
+        REFERENCE_EXPRESSION[referencedName=MySuspendConsumer]
+        TYPE_ARGUMENT_LIST
+          TYPE_PROJECTION[projectionKind=STAR]
+    PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=false, isGetter=true, mayHaveContract=false]
+      VALUE_PARAMETER_LIST
+      POSTFIX_EXPRESSION
+        NULL[kind=NULL, value=null]
+        OPERATION_REFERENCE[operationToken=EXCLEXCL, referencedName=!!]
