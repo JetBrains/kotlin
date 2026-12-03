@@ -78,10 +78,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
     ) {
         val unionAnnotations = loadUnionTypeAnnotations(type).filterLoadedForTypes()
         val annotations = additionalAnnotations + unionAnnotations.map { AnnotationWithTarget(it, null) }
-        if (annotations.isNotEmpty()) {
-            val modifierList = KotlinModifierListStubImpl(parent = typeReference, mask = ModifierMaskUtils.computeMask { false })
-            createTargetedAnnotationStubs(annotations, modifierList)
-        }
+        createTypeAnnotationStubs(typeReference, annotations, typeModifiers = emptySet())
 
         val unionType = KotlinUnionTypeStubImpl(
             parent = typeReference,
@@ -225,12 +222,23 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
             return
         }
 
-        createTypeAnnotationStubs(parent, type, annotations)
+        // A function type can't have star-projected parameters, so a suspend one is written as its `SuspendFunctionN` type,
+        // like its bean
+        val isSuspendFunctionType = Flags.SUSPEND_TYPE.get(type.flags) && isBuiltinFunctionClass(classId)
+        val [typeClassId, typeArguments] = if (isSuspendFunctionType) {
+            val arguments = suspendFunctionTypeArguments(type)
+            StandardNames.getSuspendFunctionClassId(arguments.size - 1) to arguments
+        } else {
+            classId to type.argumentList
+        }
+
+        val typeModifiers = if (isSuspendFunctionType) emptySet() else getTypeModifiersAsWritten(type)
+        createTypeAnnotationStubs(parent, annotations, typeModifiers)
 
         val outerTypeChain = generateSequence(type) { it.outerType(c.typeTable) }.toList()
 
         createStubForTypeName(
-            classId,
+            typeClassId,
             nullableTypeParent(parent, type),
             abbreviatedType = abbreviatedType,
             upperBoundFun = { level ->
@@ -241,7 +249,8 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
                 }
             },
             bindTypeArguments = { userTypeStub, index ->
-                outerTypeChain.getOrNull(index)?.let { createTypeArgumentListStub(userTypeStub, it.argumentList) }
+                val arguments = if (index == 0) typeArguments else outerTypeChain.getOrNull(index)?.argumentList
+                arguments?.let { createTypeArgumentListStub(userTypeStub, it) }
             },
         )
     }
@@ -332,18 +341,26 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
         abbreviatedType: KotlinClassTypeBean?,
         annotations: List<KotlinAnnotationBean>,
     ): KotlinClassTypeBean {
-        val arguments = type.argumentList
-        val continuationType = arguments.getOrNull(arguments.size - 2)?.type(c.typeTable)?.takeIf { it.isContinuationType() }
-        val parameters = arguments.dropLast(if (continuationType != null) 2 else 1)
-        val returnType = continuationType?.getArgument(0) ?: arguments.last()
-
+        val arguments = suspendFunctionTypeArguments(type)
         return KotlinClassTypeBean(
-            classId = StandardNames.getSuspendFunctionClassId(parameters.size),
-            arguments = (parameters + returnType).map(::createTypeArgumentBean),
+            classId = StandardNames.getSuspendFunctionClassId(arguments.size - 1),
+            arguments = arguments.map(::createTypeArgumentBean),
             nullable = type.nullable,
             abbreviatedType = abbreviatedType,
             annotations = annotations,
         )
+    }
+
+    /**
+     * Returns the type arguments of the `SuspendFunctionN` type of the suspend function [type]: its parameters and its return type,
+     * without the `Continuation` parameter of its metadata `FunctionN` type.
+     */
+    private fun suspendFunctionTypeArguments(type: Type): List<Type.Argument> {
+        val arguments = type.argumentList
+        val continuationType = arguments.getOrNull(arguments.size - 2)?.type(c.typeTable)?.takeIf { it.isContinuationType() }
+        val parameters = arguments.dropLast(if (continuationType != null) 2 else 1)
+        val returnType = continuationType?.getArgument(0) ?: arguments.last()
+        return parameters + returnType
     }
 
     private fun Type.isContinuationType(): Boolean = hasClassName() && argumentCount == 1 &&
@@ -358,7 +375,14 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
     }
 
     private fun createTypeAnnotationStubs(parent: KotlinStubBaseImpl<*>, type: Type, annotations: List<AnnotationWithTarget>) {
-        val typeModifiers = getTypeModifiersAsWritten(type)
+        createTypeAnnotationStubs(parent, annotations, getTypeModifiersAsWritten(type))
+    }
+
+    private fun createTypeAnnotationStubs(
+        parent: KotlinStubBaseImpl<*>,
+        annotations: List<AnnotationWithTarget>,
+        typeModifiers: Set<KtModifierKeywordToken>,
+    ) {
         if (annotations.isEmpty() && typeModifiers.isEmpty()) return
         val typeModifiersMask = ModifierMaskUtils.computeMask { it in typeModifiers }
         val modifiersList = KotlinModifierListStubImpl(parent = parent, mask = typeModifiersMask)

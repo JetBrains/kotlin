@@ -86,7 +86,7 @@ UnionTypeAliasesKt.class:
 
   public fun annotatedAlias(): @test.Ann (@test.Ann kotlin.String | test.Foo) /* from: test.AnnotatedRes */ { /* compiled code */ }
 
-  public fun starSuspendInAliasArgument(l: kotlin.collections.List<suspend kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> /* from: test.L<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> */): kotlin.Unit { /* compiled code */ }
+  public fun starSuspendInAliasArgument(l: kotlin.collections.List<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> /* from: test.L<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> */): kotlin.Unit { /* compiled code */ }
 
   public typealias Errs = kotlin.Nothing | test.Foo | test.Bar
 
