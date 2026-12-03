@@ -629,11 +629,13 @@ fun BodyResolveComponents.transformExpressionUsingSmartcastInfo(
 }
 
 context(holder: SessionHolder)
-private fun ConeUnionType.subtract(lowerTypes: List<ConeKotlinType>): ConeKotlinType {
+fun ConeUnionType.subtract(lowerTypes: List<ConeKotlinType>): ConeKotlinType {
     return ConeTypeUnionizer.unionize(
-        primaryType.takeUnless { type -> lowerTypes.any { type.isSubtypeOf(it) } }
-            ?: StandardTypes.Nothing,
-        richErrorTypes.filterNot { type -> lowerTypes.any { type.isSubtypeOf(it) } },
+        ([nonErrorComponent()] + errorComponents()).filterNot { type ->
+            // We take the upper bound so that `Nothing! | E1 | E2 - E1 != E2`.
+            val upperBoundIfFlexible = type.upperBoundIfFlexible()
+            lowerTypes.any { upperBoundIfFlexible.isSubtypeOf(it) }
+        },
         attributes,
         holder.session.typeContext,
     )
@@ -662,9 +664,9 @@ fun FirCheckedSafeCallSubject.propagateTypeFromOriginalReceiver(
     val safeReceiverType = when (kind) {
         NullSafe -> receiverType.makeConeTypeDefinitelyNotNullOrNotNull(session.typeContext)
         ErrorSafe -> if (receiverType is ConeUnionType) {
-            // Mostly an optimization, though it also behaves differently if primaryType is Nothing
+            // Mostly an optimization, though it also behaves differently if the union has only error components
             // until we teach ConeTypeIntersector to handle unions.
-            receiverType.primaryType
+            receiverType.nonErrorComponent(session)
         } else {
             ConeTypeIntersector.intersectTypes(session.typeContext, [receiverType, StandardTypes.NullableNonError])
         }
@@ -686,8 +688,10 @@ fun FirSafeCallExpression.propagateTypeFromQualifiedAccessAfterNullCheck(
             when (kind) {
                 NullSafe -> type.withNullability(nullable = true, session.typeContext)
                 ErrorSafe -> {
-                    val richErrors = receiver.resolvedType.unionSuperTypeOrNull(session)?.richErrorTypes ?: [StandardTypes.RichError]
-                    ConeTypeUnionizer.unionize(type, richErrors, attributes = ConeAttributes.Empty, session.typeContext)
+                    val richErrorsFromReceiver =
+                        receiver.resolvedType.unionSuperTypeOrNull(session)?.errorComponents(session) ?: [StandardTypes.RichError]
+                    val filteredErrors = richErrorsFromReceiver.filterNot { it.isSubtypeOf(type, session) }
+                    ConeTypeUnionizer.unionize([type] + filteredErrors, attributes = ConeAttributes.Empty, session.typeContext)
                 }
             }
         }

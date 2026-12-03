@@ -9,7 +9,7 @@ class C : I<<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | ArgTa<!>>
 fun f(i: I<String | E1>) {}
 
 fun test(c: C) {
-    f(c)
+    f(<!ARGUMENT_TYPE_MISMATCH!>c<!>)
 }
 
 typealias ArgTa = String

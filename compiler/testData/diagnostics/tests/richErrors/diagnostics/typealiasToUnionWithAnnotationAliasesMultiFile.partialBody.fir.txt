@@ -1,0 +1,46 @@
+FILE: a.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final typealias Sink<T> = R|(@R|UV|()  T) -> union(kotlin/String | E1)|
+    public final typealias PlainSink<T> = R|(@R|UV|()  T) -> kotlin/String|
+    public abstract interface Variance<out T> : R|kotlin/Any| {
+        public abstract fun sink(): R|{Sink<T>=} (@R|UV|()  T) -> union(kotlin/String | E1)|
+
+        public abstract fun plainSink(): R|{PlainSink<T>=} (@R|UV|()  T) -> kotlin/String|
+
+    }
+    public final typealias ExtensionUnion = R|union(@R|Ext|()  (kotlin/String) -> kotlin/Unit | E1)|
+    public final typealias ExtensionPlain = R|kotlin/String.() -> kotlin/Unit|
+    public final class Cov<out X> : R|kotlin/Any| {
+        public constructor<out X>(): R|Cov<X>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Contra<in X> : R|kotlin/Any| {
+        public constructor<in X>(): R|Contra<X>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Two<out A, out B> : R|kotlin/Any| {
+        public constructor<out A, out B>(): R|Two<A, B>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final typealias Both<T> = R|Two<Cov<T>, Contra<@R|RepeatedUV|()  T>>|
+    public final typealias ExtensionPair = R|Two<(kotlin/String) -> kotlin/Unit, (kotlin/String) -> kotlin/Unit>|
+    public abstract interface RepeatedVariance<out T> : R|kotlin/Any| {
+        public abstract fun both(): R|{Both<T>=} Two<Cov<T>, Contra<@R|RepeatedUV|()  T>>|
+
+    }
+FILE: b.kt
+    public final typealias UV = R|kotlin/UnsafeVariance|
+    public final typealias Ext = R|kotlin/ExtensionFunctionType|
+    public final typealias RepeatedUV = R|kotlin/UnsafeVariance|
+    public final typealias RepeatedExt = R|kotlin/ExtensionFunctionType|

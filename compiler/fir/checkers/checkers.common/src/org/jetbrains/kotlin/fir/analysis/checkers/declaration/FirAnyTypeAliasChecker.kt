@@ -64,8 +64,7 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
     fun checkForbiddenExpansion(fullyExpandedType: ConeKotlinType, source: KtSourceElement?, expandsToTypeAlias: Boolean) {
         if (fullyExpandedType.hasError()) return
         if (fullyExpandedType is ConeUnionType) {
-            checkForbiddenExpansion(fullyExpandedType.primaryType, source, expandsToTypeAlias)
-            fullyExpandedType.richErrorTypes.forEach { checkForbiddenExpansion(it, source, expandsToTypeAlias) }
+            fullyExpandedType.components.forEach { checkForbiddenExpansion(it, source, expandsToTypeAlias) }
             return
         }
 
@@ -94,8 +93,7 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
 
         fun checkRecursively(coneType: ConeKotlinType) {
             if (coneType is ConeUnionType) {
-                checkRecursively(coneType.primaryType)
-                coneType.richErrorTypes.forEach(::checkRecursively)
+                coneType.components.forEach(::checkRecursively)
                 return
             }
 

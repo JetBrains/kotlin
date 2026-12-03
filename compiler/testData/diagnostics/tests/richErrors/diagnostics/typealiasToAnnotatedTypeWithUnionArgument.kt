@@ -1,16 +1,16 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 error class E1
 
 @Target(AnnotationTarget.TYPE)
 annotation class Tag<T>
 
 // The expansion has a union only in the type argument of a type annotation, and `TB2` is declared later
-typealias T3 = @Tag<E1 | TB2> Int
+typealias T3 = @Tag<<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE, NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB2<!>> Int
 
 class Two<out A, out B>
 
 // The same type comes first without the type annotation, and `TB4` is declared later and used nowhere else
-typealias T4 = Two<Int, @Tag<E1 | TB4> Int>
+typealias T4 = Two<Int, @Tag<<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE, NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB4<!>> Int>
 typealias TB2 = String
 typealias TB4 = String
 

@@ -55,9 +55,9 @@ public fun extensionFunctionTypePrimary(): (kotlin.String.(kotlin.Int) -> kotlin
 
 public fun <T> definitelyNotNullReceiverPrimary(): ((T & kotlin.Any).() -> kotlin.Unit) | test.Foo { /* compiled code */ }
 
-public fun errorsOnly(): kotlin.Nothing | test.Foo | test.Bar { /* compiled code */ }
+public fun errorsOnly(): test.Foo | test.Bar { /* compiled code */ }
 
-public fun nullableErrorsOnly(): kotlin.Nothing? | test.Foo | test.Bar { /* compiled code */ }
+public fun nullableErrorsOnly(): test.Foo? | test.Bar { /* compiled code */ }
 
 public fun severalErrors(): kotlin.Int | test.Foo | test.Bar { /* compiled code */ }
 
@@ -65,7 +65,7 @@ public fun richErrorComponent(): kotlin.Int | kotlin.RichError { /* compiled cod
 
 public fun <E : kotlin.RichError> typeParameterError(e: E): kotlin.String | E | test.Foo { /* compiled code */ }
 
-public fun <E : kotlin.RichError> typeParameterErrorOnly(e: E): kotlin.Nothing | E | test.Foo { /* compiled code */ }
+public fun <E : kotlin.RichError> typeParameterErrorOnly(e: E): E | test.Foo { /* compiled code */ }
 
 public fun annotatedPrimary(): @test.Ann kotlin.String | test.Foo { /* compiled code */ }
 

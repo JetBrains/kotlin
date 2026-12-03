@@ -29,7 +29,6 @@ abstract class FirTypeResolver : FirSessionComponent {
         resolveDeprecations: Boolean,
         supertypeSupplier: SupertypeSupplier,
         expandTypeAliases: Boolean = true,
-        expandUnionComponents: Boolean = expandTypeAliases,
     ): FirTypeResolutionResult
 
     abstract fun resolveTypeOnDoubleColonLhs(

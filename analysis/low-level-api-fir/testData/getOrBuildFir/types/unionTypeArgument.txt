@@ -13,4 +13,4 @@ FILE: [ResolvedTo(IMPORTS)] unionTypeArgument.kt
         }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|kotlin/collections/List<union(primary=kotlin/String, errors=Foo)>|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|kotlin/collections/List<union(kotlin/String | Foo)>|): R|kotlin/Unit| { LAZY_BLOCK }

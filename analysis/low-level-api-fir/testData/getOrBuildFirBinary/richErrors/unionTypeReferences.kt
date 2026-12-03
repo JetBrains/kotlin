@@ -18,4 +18,5 @@ interface TypeReferences {
     fun nullableUnion(p: (S | Foo)?)
     fun aliasToUnion(p: Errs, q: Res<S>)
     fun <T> typeParameterComponent(p: T | Foo): Map<S, T | Foo>
+    fun writtenDuplicates(p: Foo? | Foo | Bar)
 }

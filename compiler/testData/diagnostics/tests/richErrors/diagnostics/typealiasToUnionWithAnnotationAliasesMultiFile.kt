@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // FIR_DUMP
-// MUTE_LL_FIR: KT-91920, KT-91352 the attributes of annotation aliases depend on whether the alias is already resolved
 // FILE: a.kt
 error class E1
 

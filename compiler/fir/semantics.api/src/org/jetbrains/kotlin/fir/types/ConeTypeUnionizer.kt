@@ -5,115 +5,150 @@
 
 package org.jetbrains.kotlin.fir.types
 
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.StandardTypes
-import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.resolve.isBoundedByRichError
 
 object ConeTypeUnionizer {
-    fun unionize(
-        primaryType: ConeKotlinType,
-        richErrorTypes: List<ConeKotlinType>,
-        attributes: ConeAttributes,
-        typeContext: ConeTypeContext,
-    ): ConeKotlinType {
-        return when (primaryType) {
-            is ConeRigidType -> unionize(primaryType, richErrorTypes, attributes, typeContext)
-            is ConeFlexibleType -> unionize(primaryType, richErrorTypes, attributes, typeContext)
-        }
-    }
-
-    private fun unionize(
-        primaryType: ConeFlexibleType,
-        richErrorTypes: List<ConeKotlinType>,
-        attributes: ConeAttributes,
-        typeContext: ConeTypeContext,
-    ): ConeKotlinType {
-        val lowerBound = primaryType.lowerBound
-        if (lowerBound is ConeUnionType) {
-            val upperBound = primaryType.upperBound
-            check(upperBound is ConeUnionType) { "Lower bound is a union type but upper bound isn't: $primaryType" }
-            val flexiblePrimaryType =
-                coneFlexibleOrSimpleType(typeContext, lowerBound.primaryType, upperBound.primaryType, primaryType.isTrivial)
-            return unionize(flexiblePrimaryType, lowerBound.richErrorTypes, attributes, typeContext)
-        }
-
-        return unifyWithoutFlatteningPrimary(primaryType, attributes, richErrorTypes)
-    }
-
-    private fun unionize(
-        primaryType: ConeRigidType,
-        richErrorTypes: List<ConeKotlinType>,
-        attributes: ConeAttributes,
-        typeContext: ConeTypeContext,
-    ): ConeKotlinType {
-        if (richErrorTypes.isEmpty()) return primaryType.withAttributes(attributes)
-
-        if (primaryType is ConeUnionType) {
-            val filteredAttributes = primaryType.attributes.removeIf { it is ConeAttributeWithConeType }
-            return unionize(
-                primaryType.primaryType.withAttributes(filteredAttributes),
-                primaryType.richErrorTypes.map { it.withAttributes(filteredAttributes) } + richErrorTypes,
-                attributes,
-                typeContext
-            )
-        }
-
-        if (primaryType.isMarkedNullable) {
-            val nonNullablePrimary = primaryType.withNullability(false, typeContext)
-            if (nonNullablePrimary.isBoundedByRichError(typeContext.session)) {
-                return unionize(StandardTypes.NullableNothing, [nonNullablePrimary] + richErrorTypes, attributes, typeContext)
-            }
-        }
-
-        return unifyWithoutFlatteningPrimary(primaryType, attributes, richErrorTypes)
-    }
-
+    /**
+     * Creates a union type from the given [components] in their order.
+     *
+     * - Nested union types are flattened, flexible types with union bounds are converted to union types with flexible components.
+     * - If only one component remains, it's returned instead of a union type.
+     * - If any component except the first one is an error type, the union is wrapped into an error type.
+     *
+     * `Nothing` is neither removed nor added, this means multiple representations of the same type are possible, e.g.
+     * `Nothing | MyError | MyOtherError` and `MyError | MyOtherError` or
+     * `Nothing? | MyError | MyOtherError` and `MyError? | MyOtherError`.
+     *
+     * Duplicate components aren't removed either, e.g. `MyError | MyError | MyOtherError` and `MyError | MyOtherError`
+     * are different representations of the same type.
+     *
+     * The well-formedness of the resulting union type is not checked.
+     * It's checked by `FirResolvedUnionTypeRefChecker` for explicitly written union types.
+     */
     @OptIn(DelicateUnionConstructor::class)
-    private fun unifyWithoutFlatteningPrimary(
-        primaryType: ConeKotlinType,
+    fun unionize(
+        components: List<ConeKotlinType>,
         attributes: ConeAttributes,
-        richErrorTypes: List<ConeKotlinType>,
+        typeContext: ConeTypeContext,
     ): ConeKotlinType {
-        require(primaryType !is ConeUnionType) { "Primary type must not be a union type" }
-
-        val flattenedErrorTypes = richErrorTypes.flatMap { it.flattenRecursively() }
-
-        if (flattenedErrorTypes.size == 1 && primaryType.isNothing) {
-            return flattenedErrorTypes.single().withAttributes(attributes)
+        val flattened = mutableListOf<ConeKotlinType>()
+        for (component in components) {
+            flattened.addFlattened(component, typeContext)
         }
 
-        val unionType = ConeUnionType(primaryType, flattenedErrorTypes.distinctBy { it.lookupTagIfAny }, attributes)
+        when (flattened.size) {
+            0 -> return StandardTypes.Nothing.withAttributes(attributes)
+            1 -> return flattened.single().withAttributes(attributes)
+        }
 
-        for (richError in flattenedErrorTypes) {
-            if (richError is ConeErrorType) return ConeErrorType(richError.diagnostic, delegatedType = unionType)
-            if (richError.isMarkedNullable) return ConeErrorType(NullableErrorComponentInUnionTypeDiagnostic, delegatedType = unionType)
+        val unionType = ConeUnionType(flattened.toList(), attributes)
+
+        for ([index, component] in flattened.withIndex()) {
+            if (index > 0 && component is ConeErrorType) {
+                return ConeErrorType(component.diagnostic, delegatedType = unionType)
+            }
         }
 
         return unionType
     }
 
-    private fun ConeKotlinType.flattenRecursively(): List<ConeKotlinType> {
-        return if (this is ConeUnionType) {
-            if (!primaryType.isNothing) {
-                val diagnostic = when {
-                    primaryType.isNullableNothing -> NullableNestedUnionTypeDiagnostic
-                    else -> NonErrorComponentInNestedUnionTypeDiagnostic
-                }
-                return [ConeErrorType(diagnostic, delegatedType = this)]
+    private fun MutableList<ConeKotlinType>.addFlattened(component: ConeKotlinType, typeContext: ConeTypeContext) {
+        if (component is ConeUnionType) {
+            val filteredAttributes = component.attributes.removeIf { it is ConeAttributeWithConeType }
+            for (nestedComponent in component.components) {
+                // According to ConeUnionType contract, components cannot be union types themselves.
+                add(nestedComponent.withAttributes(filteredAttributes))
             }
-            val filteredAttributes = attributes.removeIf { it is ConeAttributeWithConeType }
-            richErrorTypes.flatMap { it.withAttributes(filteredAttributes).flattenRecursively() }
-        } else {
-            [this]
+            return
+        }
+
+        if (component is ConeFlexibleType && component.lowerBound is ConeUnionType) {
+            val lowerBound = component.lowerBound as ConeUnionType
+            val upperBound = component.upperBound
+            check(upperBound is ConeUnionType) { "Lower bound is a union type but upper bound isn't: $component" }
+            add(coneFlexibleOrSimpleType(typeContext, lowerBound.components.first(), upperBound.components.first(), component.isTrivial))
+            lowerBound.components.drop(1).forEach(::add)
+            return
+        }
+
+        add(component)
+    }
+}
+
+private fun ConeKotlinType.isBoundedByRichErrorIgnoringNullability(session: FirSession): Boolean {
+    return withNullability(false, session.typeContext).isBoundedByRichError(session)
+}
+
+/**
+ * Returns the non-error component of the union type, e.g., `String?` for `String? | E1 | E2`.
+ *
+ * If the first component is a nullable or flexible error component,
+ * returns `Nothing` with the nullability and attributes of the first component,
+ * e.g., `@A Nothing?` for `@A E1? | E2`.
+ *
+ * If the first component is a non-nullable error component, returns `Nothing`.
+ */
+fun ConeUnionType.nonErrorComponent(session: FirSession): ConeKotlinType {
+    val first = components.first()
+    if (first.isBoundedByRichErrorIgnoringNullability(session)) {
+        return when {
+            first.hasFlexibleMarkedNullability ->
+                StandardTypes.Nothing.toTrivialFlexibleType(session.typeContext).withAttributes(first.attributes)
+            first.isMarkedNullable -> StandardTypes.NullableNothing.withAttributes(first.attributes)
+            else -> StandardTypes.Nothing
         }
     }
+    return first
+}
 
-    val NullableErrorComponentInUnionTypeDiagnostic: ConeSimpleDiagnostic =
-        ConeSimpleDiagnostic("Nullable error component", NullableErrorComponentInUnionType)
-    val NullableNestedUnionTypeDiagnostic: ConeSimpleDiagnostic =
-        ConeSimpleDiagnostic("Nullable nested union type", NullableNestedUnionType)
-    val NonErrorComponentInNestedUnionTypeDiagnostic: ConeSimpleDiagnostic =
-        ConeSimpleDiagnostic("Non-error component in nested union type", NonErrorComponentInNestedUnionType)
-    val NonErrorComponentWrongPositionInUnionTypeDiagnostic: ConeSimpleDiagnostic =
-        ConeSimpleDiagnostic("Non-error component must appear first", NonErrorComponentWrongPositionInUnionType)
+/**
+ * Returns the non-error component of the union type, e.g., `String?` for `String? | E1 | E2`.
+ *
+ *  If the first component is a nullable or flexible error component,
+ * returns `Nothing` with the nullability and attributes of the first component,
+ * e.g., `@A Nothing?` for `@A E1? | E2`.
+ *
+ * If the first component is a non-nullable error component, returns `Nothing`.
+ */
+context(sessionHolder: SessionHolder)
+fun ConeUnionType.nonErrorComponent(): ConeKotlinType {
+    return nonErrorComponent(session = sessionHolder.session)
+}
+
+/**
+ * Returns the non-nullable error components of the union type, e.g., `[E1, E2]` for `String? | E1 | E2` and `E1? | E2?`.
+ *
+ * Duplicate components are kept, e.g., `[E1, E1, E2]` for `E1? | E1 | E2`.
+ */
+fun ConeUnionType.errorComponents(session: FirSession): List<ConeKotlinType> {
+    val errorComponents = if (components.first().isBoundedByRichErrorIgnoringNullability(session)) components else components.drop(1)
+    return errorComponents.map { it.withNullability(false, session.typeContext) }
+}
+
+/**
+ * Returns the non-nullable error components of the union type, e.g., `[E1, E2]` for `String? | E1 | E2` and `E1? | E2?`.
+ *
+ * Duplicate components are kept, e.g., `[E1, E1, E2]` for `E1? | E1 | E2`.
+ */
+context(sessionHolder: SessionHolder)
+fun ConeUnionType.errorComponents(): List<ConeKotlinType> {
+    return errorComponents(session = sessionHolder.session)
+}
+
+/**
+ * Returns [nonErrorComponent] if this is a union type, otherwise returns this type.
+ */
+fun ConeKotlinType.nonErrorComponentIfUnion(session: FirSession): ConeKotlinType {
+    return if (this is ConeUnionType) nonErrorComponent(session) else this
+}
+
+/**
+ * Returns [nonErrorComponent] if this is a union type, otherwise returns this type.
+ */
+context(sessionHolder: SessionHolder)
+fun ConeKotlinType.nonErrorComponentIfUnion(): ConeKotlinType {
+    return nonErrorComponentIfUnion(session = sessionHolder.session)
 }

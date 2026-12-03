@@ -706,7 +706,7 @@ abstract class AbstractFirSpecificAnnotationResolveTransformer(
         }
     }
 
-    // TODO: KT-91908 use the shared raw type ref copier `copyWithUnresolvedTypeRefs`
+    // TODO: KT-91908 also copy function, union and intersection type refs
     private fun createDeepCopyOfTypeRef(original: FirUserTypeRef): FirUserTypeRef = buildUserTypeRef {
         source = original.source
         isMarkedNullable = original.isMarkedNullable

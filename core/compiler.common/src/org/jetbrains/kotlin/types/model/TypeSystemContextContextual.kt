@@ -190,10 +190,7 @@ context(c: TypeSystemContext)
 fun TypeConstructorMarker.isUnion(): Boolean = with(c) { isUnion() }
 
 context(c: TypeSystemContext)
-fun TypeConstructorMarker.getPrimaryTypeOfUnion(): KotlinTypeMarker? = with(c) { getPrimaryTypeOfUnion() }
-
-context(c: TypeSystemContext)
-fun TypeConstructorMarker.getRichErrorsOfUnion(): List<KotlinTypeMarker> = with(c) { getRichErrorsOfUnion() }
+fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> = with(c) { getUnionComponents() }
 
 context(c: TypeSystemContext)
 fun TypeConstructorMarker.isClassTypeConstructor(): Boolean = with(c) { isClassTypeConstructor() }

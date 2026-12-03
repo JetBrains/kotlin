@@ -380,18 +380,13 @@ open class ConeTypeRenderer(
 
     protected open fun render(type: ConeUnionType) {
         builder.append("union(")
-        type.primaryType.takeUnless { it.isNothing }?.let {
-            builder.append("primary=")
-            if (it.classId?.isFunctionType() == true) it.renderNonCompilerAttributes()
-            this.render(it)
-            builder.append(", ")
-        }
-        builder.append("errors=")
-        for ([index, intersected] in type.richErrorTypes.withIndex()) {
+        for ([index, component] in type.components.withIndex()) {
             if (index > 0) {
                 builder.append(" | ")
+            } else if (component.classId?.isFunctionType() == true) {
+                component.renderNonCompilerAttributes()
             }
-            this.render(intersected)
+            this.render(component)
         }
         builder.append(")")
     }

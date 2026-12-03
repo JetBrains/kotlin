@@ -5,12 +5,12 @@ error class E1
 interface I<T>
 
 // `ArgTa` is declared in a later file
-class C : I<E1 | ArgTa>
+class C : I<<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | ArgTa<!>>
 
 typealias Parent<T> = I<T>
 
 // `ArgTa2` is declared in a later file and comes only in the arguments of `Parent`
-class C2 : Parent<E1 | ArgTa2>
+class C2 : Parent<<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | ArgTa2<!>>
 
 fun f(i: I<String | E1>) {}
 

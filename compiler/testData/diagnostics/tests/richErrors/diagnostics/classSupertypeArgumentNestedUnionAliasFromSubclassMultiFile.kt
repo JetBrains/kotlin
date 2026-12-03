@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // FILE: a.kt
 error class E1
 error class E2
@@ -9,7 +9,7 @@ interface I<T>
 // which is declared in a later file and expands to a union with a non-error type
 class Child : C()
 
-open class C : I<E1 | A>
+open class C : I<<!NON_ERROR_COMPONENT_IN_NESTED_UNION_TYPE!>E1 | A<!>>
 
 // FILE: b.kt
 typealias A = Text | E2
