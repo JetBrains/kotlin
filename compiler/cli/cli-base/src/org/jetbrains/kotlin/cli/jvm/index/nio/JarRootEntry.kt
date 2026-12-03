@@ -67,6 +67,24 @@ class JarRootEntry private constructor(
 
     internal fun sibling(name: String): JarRootEntry? = parent?.findChild(name)
 
+    /** The hash code of [relativePath], computed without building the path. */
+    internal fun pathHashCode(): Int {
+        val parent = parent ?: return 0
+        var hash = parent.pathHashCode()
+        if (parent.parent != null) hash = 31 * hash + '/'.code
+        for (i in 0 until nameSequence.length) hash = 31 * hash + nameSequence[i].code
+        return hash
+    }
+
+    /** Whether [other], possibly of another tree of the archive, is at the same path. */
+    internal fun hasSamePathAs(other: JarRootEntry): Boolean {
+        if (this === other) return true
+        val parent = parent
+        val otherParent = other.parent
+        if (parent == null || otherParent == null) return parent == null && otherParent == null
+        return nameSequence.contentEquals(other.nameSequence) && parent.hasSamePathAs(otherParent)
+    }
+
     internal val pathForDiagnostics: String
         get() = JvmClasspathRootId.of(jar).id + JAR_SEPARATOR + relativePath
 
@@ -99,11 +117,10 @@ class JarRootEntry private constructor(
 
 /**
  * The [BinaryClassFileHandle] of a [JarRootEntry]. Two handles are equal when they have the same root id and the same path in the archive,
- * even if their entries are of different trees of the archive, e.g. of two indexes.
+ * even if their entries are of different trees of the archive, e.g. of two indexes. The path is compared through the entries,
+ * without building it.
  */
 class JarClassFileHandle internal constructor(private val entry: JarRootEntry, private val root: JavaRoot) : BinaryClassFileHandle {
-    private val pathInArchive: String = entry.relativePath
-
     override val nameWithoutExtension: String
         get() = entry.nameWithoutExtension
 
@@ -128,10 +145,10 @@ class JarClassFileHandle internal constructor(private val entry: JarRootEntry, p
         this === other ||
                 other is JarClassFileHandle &&
                 root.id == other.root.id &&
-                pathInArchive == other.pathInArchive &&
+                entry.hasSamePathAs(other.entry) &&
                 entry.jar == other.entry.jar
 
-    override fun hashCode(): Int = 31 * root.id.hashCode() + pathInArchive.hashCode()
+    override fun hashCode(): Int = 31 * root.id.hashCode() + entry.pathHashCode()
 
     override fun toString(): String = pathForDiagnostics
 }
