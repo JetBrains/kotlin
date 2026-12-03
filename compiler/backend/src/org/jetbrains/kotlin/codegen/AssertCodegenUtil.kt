@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.codegen
 
 import org.jetbrains.kotlin.codegen.optimization.common.findPreviousOrNull
 import org.jetbrains.org.objectweb.asm.Label
-import org.jetbrains.org.objectweb.asm.MethodVisitor
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.commons.InstructionAdapter
@@ -21,13 +20,14 @@ const val ASSERTIONS_DISABLED_FIELD_NAME = "\$assertionsDisabled"
 fun FieldInsnNode.isCheckAssertionsStatus() =
     opcode == Opcodes.GETSTATIC && name == ASSERTIONS_DISABLED_FIELD_NAME && desc == Type.BOOLEAN_TYPE.descriptor
 
-fun generateAssertionsDisabledFieldInitialization(classBuilder: ClassBuilder, clInitBuilder: MethodVisitor, className: String) {
+fun generateAssertionsDisabledFieldInitialization(classBuilder: ClassBuilder, classInitializer: MethodNode, className: String) {
     classBuilder.newField(
         null, Opcodes.ACC_STATIC or Opcodes.ACC_FINAL or Opcodes.ACC_SYNTHETIC, ASSERTIONS_DISABLED_FIELD_NAME, "Z", null, null,
     )
     val thenLabel = Label()
     val elseLabel = Label()
-    with(InstructionAdapter(clInitBuilder)) {
+    val assertionsInitializer = MethodNode()
+    with(InstructionAdapter(assertionsInitializer)) {
         mark(Label())
         aconst(Type.getObjectType(className))
         invokevirtual("java/lang/Class", "desiredAssertionStatus", "()Z", false)
@@ -41,6 +41,7 @@ fun generateAssertionsDisabledFieldInitialization(classBuilder: ClassBuilder, cl
         mark(elseLabel)
         putstatic(classBuilder.thisName, ASSERTIONS_DISABLED_FIELD_NAME, "Z")
     }
+    classInitializer.instructions.insert(assertionsInitializer.instructions)
 }
 
 fun rewriteAssertionsDisabledFieldInitialization(methodNode: MethodNode, className: String) {
