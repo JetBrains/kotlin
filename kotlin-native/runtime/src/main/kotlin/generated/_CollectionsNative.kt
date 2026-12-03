@@ -38,11 +38,7 @@ public actual fun <T> Iterable<T>.toList(): List<T> {
         if (this is ArrayList) {
             return if (this.size == 1) listOf(this[0]) else this.toMutableList()
         }
-        val iterator = iterator()
-        if (!iterator.hasNext()) return emptyList()
-        val first = iterator.next()
-        if (!iterator.hasNext()) return listOf(first)
-        return this.toMutableList(first, iterator)
+        return this.toMutableList().optimizeReadOnlyList()
     }
     return this.toMutableList().optimizeReadOnlyList()
 }

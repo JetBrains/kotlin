@@ -50,7 +50,7 @@ object Snapshots : TemplateGroupBase() {
         return dst
         """
 
-    private fun iterableToListJvmNativeBody(isNative: Boolean) =
+    private fun iterableToListJvmBody() =
         """
         if (this is Collection) {
             if (isEmpty()) return emptyList()
@@ -62,7 +62,20 @@ object Snapshots : TemplateGroupBase() {
             if (!iterator.hasNext()) return emptyList()
             val first = iterator.next()
             if (!iterator.hasNext()) return listOf(first)
-            return ${if (isNative) "this.toMutableList(first, iterator)" else "this.toMutableList()"}
+            return this.toMutableList()
+        }
+        return this.toMutableList().optimizeReadOnlyList()
+        """
+
+    private fun iterableToListNativeBody() =
+        """
+        if (this is Collection) {
+            if (isEmpty()) return emptyList()
+            // Avoid iterator allocation for ArrayList
+            if (this is ArrayList) {
+                return if (this.size == 1) listOf(this[0]) else this.toMutableList()
+            }
+            return this.toMutableList().optimizeReadOnlyList()
         }
         return this.toMutableList().optimizeReadOnlyList()
         """
@@ -235,11 +248,11 @@ object Snapshots : TemplateGroupBase() {
 
         specialFor(Iterables) {
             on(Platform.JVM) {
-                body { iterableToListJvmNativeBody(isNative = false) }
+                body { iterableToListJvmBody() }
             }
             on(Platform.Native) {
                 on(Backend.IR) {
-                    body { iterableToListJvmNativeBody(isNative = true) }
+                    body { iterableToListNativeBody() }
                 }
                 on(Backend.Wasm) {
                     body { iterableToListJsWasmBody() }
