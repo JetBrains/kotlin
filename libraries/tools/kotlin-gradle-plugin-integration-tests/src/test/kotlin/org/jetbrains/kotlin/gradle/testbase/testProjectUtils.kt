@@ -17,8 +17,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.consumption.KmpResolutionStrategy
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.publication.KmpPublicationStrategy
 import org.jetbrains.kotlin.internal.compilerRunner.native.nativeCompilerClasspath
 import java.io.File
 import java.io.FileOutputStream
@@ -59,10 +57,8 @@ data class PublishedProject(
         private val artifactsPrefix: String,
     ) {
         val pom: File get() = path.resolve("${artifactsPrefix}.pom")
-        val uklib: File get() = path.resolve("${artifactsPrefix}.uklib")
         val jar: File get() = path.resolve("${artifactsPrefix}.jar")
         val sourcesJar: File get() = path.resolve("${artifactsPrefix}-sources.jar")
-        val psmJar: File get() = path.resolve("${artifactsPrefix}-psm.jar")
         val gradleMetadata: File get() = path.resolve("${artifactsPrefix}.module")
         val swiftPmMetadata: File get() = path.resolve("${artifactsPrefix}-swiftpm-metadata.json")
         val swiftExportMetadata: File get() = path.resolve("${artifactsPrefix}-swift-export-metadata.json")
@@ -328,24 +324,6 @@ fun TestProject.dumpKlibMetadataSignatures(klib: File): String {
 
 val Project.propertiesExtension: ExtraPropertiesExtension
     get() = extensions.getByType(ExtraPropertiesExtension::class.java)
-
-internal fun Project.setUklibPublicationStrategy(strategy: KmpPublicationStrategy = KmpPublicationStrategy.UklibPublicationInASingleComponentWithKMPPublication) {
-    propertiesExtension.set(
-        PropertiesProvider.PropertyNames.KOTLIN_KMP_PUBLICATION_STRATEGY,
-        strategy.propertyName,
-    )
-    when (strategy) {
-        KmpPublicationStrategy.UklibPublicationInASingleComponentWithKMPPublication -> Unit
-        KmpPublicationStrategy.StandardKMPPublication -> Unit
-    }
-}
-
-internal fun Project.setUklibResolutionStrategy(strategy: KmpResolutionStrategy = KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs) {
-    propertiesExtension.set(
-        PropertiesProvider.PropertyNames.KOTLIN_KMP_RESOLUTION_STRATEGY,
-        strategy.propertyName,
-    )
-}
 
 internal fun Project.enableCinteropCommonization() {
     propertiesExtension.set(

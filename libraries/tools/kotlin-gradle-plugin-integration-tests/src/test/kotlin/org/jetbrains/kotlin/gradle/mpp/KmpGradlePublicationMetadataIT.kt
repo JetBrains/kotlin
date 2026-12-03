@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.gradle.mpp
 
-import com.android.build.gradle.LibraryExtension
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
@@ -14,7 +13,6 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testing.prettyPrinted
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import kotlin.test.assertEquals
@@ -42,7 +40,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         ).publish()
         assertEquals(
             GradleMetadata(
-                variants = rootVariantsSharedByAllPublications + standardKmpPublicationMetadataVariants + jvmSubcomponentVariants,
+                variants = rootSubcomponentVariants + standardKmpPublicationMetadataVariants + jvmSubcomponentVariants,
             ).prettyPrinted,
             producer.rootComponent.gradleMetadata.inputStream().use {
                 json.decodeFromStream<GradleMetadata>(it).prettyPrinted
@@ -50,144 +48,15 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
         )
     }
 
-    @Disabled("KT-91874: The Uklib prototype is going to be removed")
-    @GradleTest
-    fun `kmp publication with uklibs - with jvm target`(version: GradleVersion) {
-        val producer = kmpProducer(
-            version,
-            withJvm = true,
-        ) {
-            project.setUklibPublicationStrategy()
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications + uklibCompatibilityMetadataVariants + uklibVariants + uklibJvmVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
-            }
-        )
-    }
-
-    @Disabled("KT-91874: The Uklib prototype is going to be removed")
-    @GradleTest
-    fun `kmp publication with uklibs - with stub jvm target`(version: GradleVersion) {
-        val producer = kmpProducer(
-            version,
-            withJvm = false,
-        ) {
-            project.setUklibPublicationStrategy()
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications + uklibCompatibilityMetadataVariants + uklibVariants + uklibJvmStubVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
-            }
-        )
-    }
-
-    @Disabled("KT-91874: The Uklib prototype is going to be removed")
-    @GradleAndroidTest
-    @AndroidTestVersions(
-        minVersion = TestVersions.AGP.AGP_88,
-        maxVersion = TestVersions.AGP.AGP_813,
-    )
-    fun `kmp publication with uklibs - with stub jvm target - with KMP android library target`(
-        version: GradleVersion,
-        androidVersion: String,
-    ) {
-        val producer = kmpProducer(
-            version,
-            withJvm = false,
-            androidVersion = androidVersion,
-            enableLegacyAgpDsl = false,
-        ) {
-            project.setUklibPublicationStrategy()
-            project.plugins.apply("com.android.kotlin.multiplatform.library")
-            project.applyMultiplatform {
-                val target = targets.getByName("android")
-                val klass = target::class.java.classLoader.loadClass("com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension")
-                val compileSdk = klass.getMethod("setCompileSdk", Int::class.javaObjectType)
-                compileSdk.invoke(target, 31)
-                val namespace = klass.getMethod("setNamespace", String::class.java)
-                namespace.invoke(target, "foo")
-            }
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications
-                        + uklibCompatibilityMetadataVariants
-                        + uklibVariants
-                        + uklibJvmStubVariants
-                        + kmpAndroidLibraryVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
-            }
-        )
-    }
-
-    @Disabled("KT-91874: The Uklib prototype is going to be removed")
-    @GradleAndroidTest
-    fun `kmp publication with uklibs - with stub jvm target - with legacy android library target`(
-        version: GradleVersion,
-        androidVersion: String,
-    ) {
-        val producer = kmpProducer(
-            version,
-            withJvm = false,
-            androidVersion = androidVersion,
-        ) {
-            project.setUklibPublicationStrategy()
-            project.plugins.apply("com.android.library")
-            (project.extensions.getByName("android") as LibraryExtension).apply {
-                compileSdk = 31
-                namespace = "foo"
-            }
-            project.applyMultiplatform {
-                @Suppress("DEPRECATION")
-                androidTarget {
-                    publishLibraryVariants("debug", "release")
-                }
-            }
-        }.publish()
-        assertEquals(
-            GradleMetadata(
-                variants = rootVariantsSharedByAllPublications
-                        + uklibCompatibilityMetadataVariants
-                        + uklibVariants
-                        + uklibJvmStubVariants
-                        + androidLibraryDebugVariants
-                        + androidLibraryReleaseVariants,
-            ).prettyPrinted,
-            producer.rootComponent.gradleMetadata.inputStream().use { input ->
-                json.decodeFromStream<GradleMetadata>(input).prettyPrinted
-            }
-        )
-    }
-
     private fun kmpProducer(
         version: GradleVersion,
         withJvm: Boolean,
-        androidVersion: String? = null,
-        enableLegacyAgpDsl: Boolean = true,
-        configuration: GradleProjectBuildScriptInjectionContext.() -> Unit = {},
     ) = project(
         "empty",
         version,
-        buildOptions = defaultBuildOptions.copy(
-            androidVersion = androidVersion,
-            enableLegacyAgpDsl = enableLegacyAgpDsl,
-        ),
     ).apply {
-        if (androidVersion != null) {
-            addAgpToBuildScriptCompilationClasspath(androidVersion)
-        }
         addKgpToBuildScriptCompilationClasspath()
         buildScriptInjection {
-            configuration()
             project.applyMultiplatform {
                 iosArm64()
                 // fixme: KT-89587 Clean up tests after iosX64 target deprecation
@@ -207,7 +76,7 @@ class KmpGradlePublicationMetadataIT : KGPBaseTest() {
     }
 }
 
-private val rootVariantsSharedByAllPublications = mutableSetOf(
+private val rootSubcomponentVariants = mutableSetOf(
     Variant(
         attributes = mutableMapOf(
             "org.gradle.category" to "library",
@@ -593,259 +462,5 @@ private val jvmSubcomponentVariants = mutableSetOf(
         files = mutableListOf(
         ),
         name = "jvmSourcesElements-published",
-    ),
-)
-
-private val uklibVariants = mutableSetOf(
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.usage" to "kotlin-uklib-runtime",
-            "org.jetbrains.kotlin.uklib" to "true",
-        ),
-        availableAt = null,
-        files = mutableListOf(
-            VariantFile(
-                name = "empty.uklib",
-                url = "empty-1.0.uklib",
-            ),
-        ),
-        name = "uklibRuntimeElements",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.usage" to "kotlin-uklib-api",
-            "org.jetbrains.kotlin.uklib" to "true",
-        ),
-        availableAt = null,
-        files = mutableListOf(
-            VariantFile(
-                name = "empty.uklib",
-                url = "empty-1.0.uklib",
-            ),
-        ),
-        name = "uklibApiElements",
-    ),
-)
-
-private val uklibJvmStubVariants = mutableSetOf(
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.usage" to "java-api",
-            "org.gradle.jvm.environment" to "standard-jvm",
-        ),
-        availableAt = null,
-        files = mutableListOf(
-            VariantFile(
-                name = "empty-1.0.jar",
-                url = "empty-1.0.jar",
-            ),
-        ),
-        name = "javaApiElements",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.usage" to "java-runtime",
-            "org.gradle.jvm.environment" to "standard-jvm",
-        ),
-        availableAt = null,
-        files = mutableListOf(
-            VariantFile(
-                name = "empty-1.0.jar",
-                url = "empty-1.0.jar",
-            ),
-        ),
-        name = "javaRuntimeElements",
-    ),
-)
-
-private val uklibJvmVariants = jvmSubcomponentVariants
-
-private val uklibCompatibilityMetadataVariants = mutableSetOf(
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.jvm.environment" to "non-jvm",
-            "org.gradle.usage" to "kotlin-metadata",
-            "org.jetbrains.kotlin.platform.type" to "common",
-        ),
-        availableAt = null,
-        files = mutableListOf(
-            VariantFile(
-                name = "empty-metadata-1.0-psm.jar",
-                url = "empty-1.0-psm.jar",
-            ),
-        ),
-        name = "metadataApiElements",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "documentation",
-            "org.gradle.dependency.bundling" to "external",
-            "org.gradle.docstype" to "sources",
-            "org.gradle.jvm.environment" to "non-jvm",
-            "org.gradle.usage" to "kotlin-runtime",
-            "org.jetbrains.kotlin.platform.type" to "common",
-        ),
-        availableAt = null,
-        files = mutableListOf(
-            VariantFile(
-                name = "empty-kotlin-1.0-sources.jar",
-                url = "empty-1.0-metadata-sources.jar",
-            ),
-        ),
-        name = "metadataSourcesElements",
-    ),
-)
-
-private val kmpAndroidLibraryVariants = mutableSetOf(
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.libraryelements" to "aar",
-            "org.gradle.usage" to "java-api",
-            "org.jetbrains.kotlin.platform.type" to "jvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android/1.0/empty-android-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "androidApiElements-published",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.libraryelements" to "aar",
-            "org.gradle.usage" to "java-runtime",
-            "org.jetbrains.kotlin.platform.type" to "jvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android/1.0/empty-android-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "androidRuntimeElements-published",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "documentation",
-            "org.gradle.dependency.bundling" to "external",
-            "org.gradle.docstype" to "sources",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.libraryelements" to "jar",
-            "org.gradle.usage" to "java-runtime",
-            "org.jetbrains.kotlin.platform.type" to "jvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android/1.0/empty-android-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "androidSourcesElements-published",
-    ),
-)
-
-private val androidLibraryDebugVariants = mutableSetOf(
-    Variant(
-        attributes = mutableMapOf(
-            "com.android.build.api.attributes.BuildTypeAttr" to "debug",
-            "org.gradle.category" to "library",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.usage" to "java-api",
-            "org.jetbrains.kotlin.platform.type" to "androidJvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android-debug/1.0/empty-android-debug-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "debugApiElements-published",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "com.android.build.api.attributes.BuildTypeAttr" to "debug",
-            "org.gradle.category" to "library",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.usage" to "java-runtime",
-            "org.jetbrains.kotlin.platform.type" to "androidJvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android-debug/1.0/empty-android-debug-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "debugRuntimeElements-published",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "com.android.build.api.attributes.BuildTypeAttr" to "debug",
-            "org.gradle.category" to "documentation",
-            "org.gradle.dependency.bundling" to "external",
-            "org.gradle.docstype" to "sources",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.libraryelements" to "jar",
-            "org.gradle.usage" to "java-runtime",
-            "org.jetbrains.kotlin.platform.type" to "androidJvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android-debug/1.0/empty-android-debug-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "debugSourcesElements-published",
-    ),
-)
-
-private val androidLibraryReleaseVariants = mutableSetOf(
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.usage" to "java-api",
-            "org.jetbrains.kotlin.platform.type" to "androidJvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android/1.0/empty-android-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "releaseApiElements-published",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "library",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.usage" to "java-runtime",
-            "org.jetbrains.kotlin.platform.type" to "androidJvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android/1.0/empty-android-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "releaseRuntimeElements-published",
-    ),
-    Variant(
-        attributes = mutableMapOf(
-            "org.gradle.category" to "documentation",
-            "org.gradle.dependency.bundling" to "external",
-            "org.gradle.docstype" to "sources",
-            "org.gradle.jvm.environment" to "android",
-            "org.gradle.libraryelements" to "jar",
-            "org.gradle.usage" to "java-runtime",
-            "org.jetbrains.kotlin.platform.type" to "androidJvm",
-        ),
-        availableAt = ComponentPointer(
-            url = "../../empty-android/1.0/empty-android-1.0.module",
-        ),
-        files = mutableListOf(
-        ),
-        name = "releaseSourcesElements-published",
     ),
 )
