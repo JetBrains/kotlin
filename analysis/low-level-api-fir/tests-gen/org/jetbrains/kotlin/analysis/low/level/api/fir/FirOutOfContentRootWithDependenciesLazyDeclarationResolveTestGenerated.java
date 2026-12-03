@@ -3278,9 +3278,27 @@ public class FirOutOfContentRootWithDependenciesLazyDeclarationResolveTestGenera
     }
 
     @Test
+    @TestMetadata("needsCompanionObjectExplicitNested.kt")
+    public void testNeedsCompanionObjectExplicitNested() {
+      run("needsCompanionObjectExplicitNested.kt");
+    }
+
+    @Test
     @TestMetadata("needsCompanionObjectImplicit.kt")
     public void testNeedsCompanionObjectImplicit() {
       run("needsCompanionObjectImplicit.kt");
+    }
+
+    @Test
+    @TestMetadata("needsCompanionObjectImplicitDuplicatedOwner.kt")
+    public void testNeedsCompanionObjectImplicitDuplicatedOwner() {
+      run("needsCompanionObjectImplicitDuplicatedOwner.kt");
+    }
+
+    @Test
+    @TestMetadata("needsCompanionObjectImplicitNested.kt")
+    public void testNeedsCompanionObjectImplicitNested() {
+      run("needsCompanionObjectImplicitNested.kt");
     }
 
     @Test
