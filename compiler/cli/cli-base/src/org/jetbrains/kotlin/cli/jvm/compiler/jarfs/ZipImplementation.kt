@@ -10,7 +10,7 @@ import java.nio.ByteBuffer
 import java.util.zip.Inflater
 
 class ZipEntryDescription(
-    val relativePath: CharSequence,
+    val relativePath: ZipArchiveFileNameRef,
     val compressedSize: Long,
     val uncompressedSize: Long,
     val offsetInFile: Long,
@@ -111,13 +111,7 @@ internal fun LargeDynamicMappedBuffer.parseCentralDirectory(): List<ZipEntryDesc
             val uncompressedSize = uncompressedSize32.toLongOrNextZip64ExtrField()
             val offsetOfFileData = offsetOfFileData32.toLongOrNextZip64ExtrField()
 
-            val bytesForName = getBytes(46, fileNameLength)
-
-            val name =
-                if (bytesForName.all { it >= 0 })
-                    ByteArrayCharSequence(bytesForName)
-                else
-                    String(bytesForName, Charsets.UTF_8)
+            val name = ZipArchiveFileNameRef(getBytes(46, fileNameLength))
             currentStart += 46 + fileNameLength + extraLength + fileCommentLength
 
             // We support version needed to extract 1.0, 2.0 and 4.5. However, there are zip
