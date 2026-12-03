@@ -68,6 +68,7 @@ public class KtForExpression extends KtLoopExpression implements KtResolvableCal
     }
 
     /** Returns the {@code for} keyword. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @NotNull
     public PsiElement getForKeyword() {
         return findChildByType(KtTokens.FOR_KEYWORD);

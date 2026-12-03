@@ -93,6 +93,7 @@ public class KtValueArgument extends KtElementImplStub<KotlinValueArgumentStub<?
     }
 
     /** Returns the {@code =} token of a named argument ({@code name = value}), or {@code null} if this argument is positional. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getEqualsToken() {
         return findChildByType(KtTokens.EQ);

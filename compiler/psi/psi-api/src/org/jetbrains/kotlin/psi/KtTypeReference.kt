@@ -99,6 +99,7 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
      * Returns `true` if this type reference is wrapped in parentheses (as in `(Int) -> String` written as `((Int)) -> String`, or a
      * parenthesized nullable function type).
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun hasParentheses(): Boolean {
         return findChildByType<PsiElement>(KtTokens.LPAR) != null && findChildByType<PsiElement>(KtTokens.RPAR) != null
     }
@@ -113,6 +114,7 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
      * Returns fully qualified presentable text for the underlying type based on stubs when provided.
      * No decompilation happens if [KtTypeReference] represents compiled code.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getTypeText(): String {
         return stub?.let { getTypeText(typeElement, ::getQualifiedName) } ?: text
     }

@@ -349,6 +349,7 @@ class BuilderByPattern<TElement> {
     }
 
     /** Appends [text] as an argument spliced in as-is, without reformatting. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun appendNonFormattedText(text: String): BuilderByPattern<TElement> {
         patternBuilder.append("$" + arguments.size)
         arguments.add(text)
@@ -368,6 +369,7 @@ class BuilderByPattern<TElement> {
      * Appends the given [expressions], placing [separator] between each pair of iterable positions. A `null` position emits no expression
      * but still participates in separator placement, so `null` entries can produce leading, trailing, or repeated separators.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun appendExpressions(expressions: Iterable<KtExpression?>, separator: String = ","): BuilderByPattern<TElement> {
         for ([index, expression] in expressions.withIndex()) {
             if (index > 0) {
@@ -379,6 +381,7 @@ class BuilderByPattern<TElement> {
     }
 
     /** Appends [typeRef] as an argument, or nothing if it is `null`. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun appendTypeReference(typeRef: KtTypeReference?): BuilderByPattern<TElement> {
         if (typeRef != null) {
             patternBuilder.append("$" + arguments.size)
@@ -395,6 +398,7 @@ class BuilderByPattern<TElement> {
     }
 
     /** Appends the given child [range] as an argument. */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun appendChildRange(range: PsiChildRange): BuilderByPattern<TElement> {
         patternBuilder.append("$" + arguments.size)
         arguments.add(range)
@@ -413,16 +417,19 @@ fun KtPsiFactory.buildExpression(reformat: Boolean = true, build: BuilderByPatte
 }
 
 /** Builds a value argument list using a [BuilderByPattern] configured by [build]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtPsiFactory.buildValueArgumentList(build: BuilderByPattern<KtValueArgumentList>.() -> Unit): KtValueArgumentList {
     return buildByPattern({ pattern, args -> this.createValueArgumentListByPattern(pattern, *args) }, build)
 }
 
 /** Builds a declaration using a [BuilderByPattern] configured by [build]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtPsiFactory.buildDeclaration(build: BuilderByPattern<KtDeclaration>.() -> Unit): KtDeclaration {
     return buildByPattern({ pattern, args -> this.createDeclarationByPattern(pattern, *args) }, build)
 }
 
 /** Builds a destructuring declaration using a [BuilderByPattern] configured by [build]. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtPsiFactory.buildDestructuringDeclaration(build: BuilderByPattern<KtDestructuringDeclaration>.() -> Unit): KtDestructuringDeclaration {
     return buildByPattern({ pattern, args -> this.createDestructuringDeclarationByPattern(pattern, *args) }, build)
 }

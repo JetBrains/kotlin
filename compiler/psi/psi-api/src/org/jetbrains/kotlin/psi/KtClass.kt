@@ -89,6 +89,7 @@ open class KtClass : KtClassOrObject {
     /**
      * Returns the `class` or `interface` keyword introducing this declaration, or `null` if it is absent in incomplete code.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getClassOrInterfaceKeyword(): PsiElement? = findChildByType(classInterfaceTokenSet)
 
     /**
@@ -100,6 +101,7 @@ open class KtClass : KtClassOrObject {
      * Returns the `fun` keyword of a functional (SAM) interface (`fun interface`), or `null` if this declaration is not a
      * functional interface.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getFunKeyword(): PsiElement? = modifierList?.getModifier(KtTokens.FUN_KEYWORD)
 }
 

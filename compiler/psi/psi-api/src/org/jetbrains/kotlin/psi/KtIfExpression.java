@@ -41,12 +41,14 @@ public class KtIfExpression extends KtExpressionImpl {
     }
 
     /** Returns the opening parenthesis around the condition, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable @IfNotParsed
     public PsiElement getLeftParenthesis() {
         return findChildByType(KtTokens.LPAR);
     }
 
     /** Returns the closing parenthesis around the condition, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable @IfNotParsed
     public PsiElement getRightParenthesis() {
         return findChildByType(KtTokens.RPAR);

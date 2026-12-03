@@ -36,6 +36,7 @@ public abstract class KtLoopExpression extends KtExpressionImpl implements KtSta
     }
 
     /** Returns the opening parenthesis of the loop header, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     @IfNotParsed
     public PsiElement getLeftParenthesis() {
@@ -43,6 +44,7 @@ public abstract class KtLoopExpression extends KtExpressionImpl implements KtSta
     }
 
     /** Returns the closing parenthesis of the loop header, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable @IfNotParsed
     public PsiElement getRightParenthesis() {
         return findChildByType(KtTokens.RPAR);

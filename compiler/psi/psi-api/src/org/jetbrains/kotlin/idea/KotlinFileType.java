@@ -16,6 +16,7 @@ public class KotlinFileType extends LanguageFileType {
     public static final String DOT_DEFAULT_EXTENSION = "." + EXTENSION;
 
     public static final String SCRIPT_EXTENSION = "kts";
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static final String DOT_SCRIPT_EXTENSION = "." + SCRIPT_EXTENSION;
 
     public static final KotlinFileType INSTANCE = new KotlinFileType();

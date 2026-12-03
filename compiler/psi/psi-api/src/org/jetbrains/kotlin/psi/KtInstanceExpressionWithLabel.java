@@ -50,6 +50,7 @@ public abstract class KtInstanceExpressionWithLabel extends KtExpressionWithLabe
     /**
      * Returns the reference expression corresponding to the {@code this} or {@code super} keyword itself.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @NotNull
     public KtReferenceExpression getInstanceReference() {
         return Objects.requireNonNull(findChildByType(KtNodeTypes.REFERENCE_EXPRESSION));

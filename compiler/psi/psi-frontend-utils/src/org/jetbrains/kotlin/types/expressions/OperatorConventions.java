@@ -50,6 +50,7 @@ public class OperatorConventions {
     public static final ImmutableSet<KtSingleValueToken> COMPARISON_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.COMPARISON_OPERATIONS);
 
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static final ImmutableSet<KtSingleValueToken> EQUALS_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.EQUALS_OPERATIONS);
 
@@ -78,6 +79,7 @@ public class OperatorConventions {
     public static final ImmutableSet<Name> CONVENTION_NAMES =
             ImmutableSet.copyOf(OperatorTokens.CONVENTION_NAMES);
 
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static Name getNameForOperationSymbol(@NotNull KtToken token) {
         return OperatorTokens.operationName(token);
@@ -88,6 +90,7 @@ public class OperatorConventions {
         return OperatorTokens.operationName(token, unaryOperations, binaryOperations);
     }
 
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static KtToken getOperationSymbolForName(@NotNull Name name) {
         return OperatorTokens.operationToken(name);

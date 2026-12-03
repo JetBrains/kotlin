@@ -62,6 +62,7 @@ public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub
     }
 
     /** Returns the opening parenthesis, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getLeftParenthesis() {
         return findChildByType(KtTokens.LPAR);
