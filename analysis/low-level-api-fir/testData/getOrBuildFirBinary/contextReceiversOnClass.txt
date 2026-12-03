@@ -1,0 +1,14 @@
+KT element: KtClass
+KT element text:
+context(A, B)
+public final class C public constructor() {
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+context([ResolvedTo(BODY_RESOLVE)] R|A|, [ResolvedTo(BODY_RESOLVE)] R|B|)
+public final [ResolvedTo(BODY_RESOLVE)] class C : R|kotlin/Any| {
+    context([ResolvedTo(BODY_RESOLVE)] R|A|, [ResolvedTo(BODY_RESOLVE)] R|B|)
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=C] constructor(): R|C|
+
+}

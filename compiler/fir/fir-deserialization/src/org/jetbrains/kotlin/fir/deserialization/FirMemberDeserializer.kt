@@ -618,6 +618,13 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         }
     }
 
+    /**
+     * Loads a legacy context receiver as a context parameter named [SpecialNames.NO_NAME_PROVIDED], like a context parameter without a name
+     * in sources or in decompiled code.
+     *
+     * The metadata has context receivers and no context parameters for a class, and for a callable compiled by K1 or before Kotlin 2.2.0.
+     * K2 writes context parameters to the metadata of callables since 2.2.0 (KT-74546).
+     */
     fun loadLegacyContextReceiver(
         proto: ProtoBuf.Type,
         origin: FirDeclarationOrigin,
@@ -627,11 +634,11 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
         return buildValueParameter {
             this.moduleData = c.moduleData
             this.origin = origin
-            this.name = SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
+            this.name = SpecialNames.NO_NAME_PROVIDED
             this.symbol = FirValueParameterSymbol()
             this.returnTypeRef = typeRef
             this.containingDeclarationSymbol = containingDeclarationSymbol
-            this.valueParameterKind = FirValueParameterKind.LegacyContextReceiver
+            this.valueParameterKind = FirValueParameterKind.ContextParameter
             resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
         }
     }

@@ -77,6 +77,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("contextReceiversOnClass.kt")
+  public void testContextReceiversOnClass() {
+    run("contextReceiversOnClass.kt");
+  }
+
+  @Test
   @TestMetadata("dataClass.kt")
   public void testDataClass() {
     run("dataClass.kt");

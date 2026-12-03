@@ -432,11 +432,13 @@ interface KotlinScriptStub : KotlinStubWithFqName<KtScript> {
     override val fqName: FqName
 }
 
+@Deprecated(
+    message = "This interface is obsolete because 'KtContextReceiver' is obsolete.",
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("DEPRECATION")
 @SubclassOptInRequired(KtImplementationDetail::class)
-interface KotlinContextReceiverStub : KotlinStubElement<KtContextReceiver> {
-    @KtImplementationDetail
-    val label: String?
-}
+interface KotlinContextReceiverStub : KotlinStubElement<KtContextReceiver>
 
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinStringInterpolationPrefixStub : KotlinStubElement<KtStringInterpolationPrefix> {

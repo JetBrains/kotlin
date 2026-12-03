@@ -326,6 +326,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleLegacyRenderingTestGenerated ex
     }
 
     @Test
+    @TestMetadata("contextReceivers.kt")
+    public void testContextReceivers() {
+      run("contextReceivers.kt");
+    }
+
+    @Test
     @TestMetadata("defaultParameterValues.kt")
     public void testDefaultParameterValues() {
       run("defaultParameterValues.kt");
