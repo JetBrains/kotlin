@@ -30,6 +30,7 @@ import java.util.*
 // ----------- Calls and qualified expressions ---------------------------------------------------------------------------------------------
 
 /** Returns the simple-name reference of this call's callee (its function or constructor name), or `null`. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtCallElement.getCallNameExpression(): KtSimpleNameExpression? {
     val calleeExpression = calleeExpression ?: return null
 
@@ -57,6 +58,7 @@ fun KtSimpleNameExpression.getQualifiedElement(): KtElement {
 /**
  * Like [getQualifiedElement], but also returns the enclosing [KtCallableReferenceExpression] when this name is its callable reference.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtSimpleNameExpression.getQualifiedElementOrCallableRef(): KtElement {
     val parent = parent
     if (parent is KtCallableReferenceExpression && parent.callableReference == this) return parent
@@ -145,15 +147,18 @@ fun KtExpression.getQualifiedExpressionForReceiver(): KtQualifiedExpression? {
 }
 
 /** Returns the qualified expression in which this expression is the receiver, or this expression itself otherwise. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtExpression.getQualifiedExpressionForReceiverOrThis(): KtExpression {
     return getQualifiedExpressionForReceiver() ?: this
 }
 
 /** Returns `true` if this expression is the receiver of an enclosing dot-qualified expression. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtExpression.isDotReceiver(): Boolean =
     (parent as? KtDotQualifiedExpression)?.receiverExpression == this
 
 /** Returns `true` if this expression is the selector of an enclosing dot-qualified expression. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtExpression.isDotSelector(): Boolean =
     (parent as? KtDotQualifiedExpression)?.selectorExpression == this
 
@@ -167,16 +172,19 @@ fun KtExpression.getPossiblyQualifiedCallExpression(): KtCallExpression? =
 // ---------- Block expression -------------------------------------------------------------------------------------------------------------
 
 /** Returns the statements of this element if it is a block, otherwise a single-element sequence of this element. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtElement.blockExpressionsOrSingle(): Sequence<KtElement> =
     if (this is KtBlockExpression) statements.asSequence() else sequenceOf(this)
 
 /** Returns the last statement if this expression is a block, otherwise this expression itself. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtExpression.lastBlockStatementOrThis(): KtExpression = (this as? KtBlockExpression)?.statements?.lastOrNull() ?: this
 
 /**
  * Returns the range of direct PSI children between this block's braces after excluding outer whitespace. The range may contain comments
  * and other non-statement elements. Returns an empty range if either brace is missing or no non-whitespace content remains.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtBlockExpression.contentRange(): PsiChildRange {
     val lBrace = this.lBrace ?: return PsiChildRange.EMPTY
     val rBrace = this.rBrace ?: return PsiChildRange.EMPTY
@@ -392,6 +400,7 @@ fun KtElement.isFirstStatement(): Boolean {
  * `accountClass.effectiveDeclarations().mapNotNull { it.name }` returns `listOf("save", "id")`: `id` is included because it declares a
  * property, while the ordinary constructor parameter `name` is not.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtClassOrObject.effectiveDeclarations(): List<KtDeclaration> {
     return when (this) {
         is KtClass -> getDeclarations() + getPrimaryConstructorParameters().filter { p -> p.hasValOrVar() }
@@ -467,12 +476,14 @@ fun PsiElement.parameterIndex(): Int {
 }
 
 /** The index of this argument within its enclosing value argument list. */
+@Suppress("unused") // Used in IntelliJ IDEA
 val KtValueArgument.argumentIndex: Int get() = (parent as KtValueArgumentList).arguments.indexOf(this)
 
 /** Returns `true` if this declaration has the `private` modifier. */
 fun KtModifierListOwner.isPrivate(): Boolean = hasModifier(KtTokens.PRIVATE_KEYWORD)
 
 /** Returns `true` if this declaration has the `protected` modifier. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtModifierListOwner.isProtected(): Boolean = hasModifier(KtTokens.PROTECTED_KEYWORD)
 
 /** Returns `true` if this name is part of an `import` directive. */
@@ -583,6 +594,7 @@ fun KtStringTemplateExpression.isSingleQuoted(): Boolean =
     node.findChildByType(KtTokens.OPEN_QUOTE)?.textLength == 1
 
 /** `true` if this is a private nested (non-top-level) class or object. */
+@Suppress("unused") // Used in IntelliJ IDEA
 val KtNamedDeclaration.isPrivateNestedClassOrObject: Boolean get() = this is KtClassOrObject && isPrivate() && !isTopLevel()
 
 /** Returns the value parameters of this declaration (constructor value parameters for a class), or an empty list. */
@@ -600,6 +612,7 @@ fun KtNamedDeclaration.getValueParameterList(): KtParameterList? {
 }
 
 /** Returns this expression as a [KtBinaryExpression] if it is an assignment, or `null` otherwise. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtExpression.asAssignment(): KtBinaryExpression? =
     if (KtPsiUtil.isAssignment(this)) this as KtBinaryExpression else null
 
@@ -617,6 +630,7 @@ private fun KtModifierListOwner.modifierFromTokenSet(set: TokenSet) = modifierLi
 fun KtModifierList.visibilityModifier() = modifierFromTokenSet(KtTokens.VISIBILITY_MODIFIERS)
 
 /** Returns the type of the visibility modifier, or `null` if none is present. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtModifierList.visibilityModifierType(): KtModifierKeywordToken? = visibilityModifier()?.node?.elementType as KtModifierKeywordToken?
 
 /** Returns the visibility modifier token of this declaration, or `null` if none is present. */
@@ -635,6 +649,7 @@ fun KtModifierListOwner.visibilityModifierType(): KtModifierKeywordToken? =
     visibilityModifier()?.node?.elementType as KtModifierKeywordToken?
 
 /** Returns the type of this declaration's visibility modifier, or the default visibility (`public`) if none is present. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtModifierListOwner.visibilityModifierTypeOrDefault(): KtModifierKeywordToken =
     visibilityModifierType() ?: KtTokens.PUBLIC_KEYWORD
 
@@ -642,12 +657,15 @@ fun KtModifierListOwner.visibilityModifierTypeOrDefault(): KtModifierKeywordToke
 fun KtDeclaration.modalityModifier() = modifierFromTokenSet(MODALITY_MODIFIERS)
 
 /** Returns the type of this declaration's modality modifier, or `null` if none is present. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtDeclaration.modalityModifierType(): KtModifierKeywordToken? = modalityModifier()?.node?.elementType as KtModifierKeywordToken?
 
 /** Returns `true` if this string consists only of literal text, with no interpolation or escape sequences. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtStringTemplateExpression.isPlain() = entries.all { it is KtLiteralStringTemplateEntry }
 
 /** Returns `true` if this string consists only of literal text and escape sequences, with no interpolation. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtStringTemplateExpression.isPlainWithEscapes() =
     entries.all { it is KtLiteralStringTemplateEntry || it is KtEscapeStringTemplateEntry }
 
@@ -807,6 +825,7 @@ fun KtExpression.getOutermostParenthesizerOrThis(): KtExpression {
  * Returns `true` if this element is an anonymous function, such as the `fun` expression in
  * `val predicate = fun(x: Int): Boolean = x > 0`.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun PsiElement.isFunctionalExpression(): Boolean = this is KtNamedFunction && nameIdentifier == null
 
 private val BAD_NEIGHBOUR_FOR_SIMPLE_TEMPLATE_ENTRY_PATTERN = Regex("([a-zA-Z0-9_]|[^\\p{ASCII}]).*")
@@ -815,6 +834,7 @@ private val BAD_NEIGHBOUR_FOR_SIMPLE_TEMPLATE_ENTRY_PATTERN = Regex("([a-zA-Z0-9
  * Returns `true` if placing text after a `$name` simple-name template entry would not accidentally extend the name, that is, [element] does
  * not begin with an identifier character.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun canPlaceAfterSimpleNameEntry(element: PsiElement?): Boolean {
     val entryText = element?.text ?: return true
     return !BAD_NEIGHBOUR_FOR_SIMPLE_TEMPLATE_ENTRY_PATTERN.matches(entryText)
@@ -840,6 +860,7 @@ fun canPlaceAfterSimpleNameEntry(element: PsiElement?): Boolean {
  * `targetFunction.nonStaticOuterClasses().mapNotNull { it.name }.toList()` returns `listOf("Inner", "Boundary")`. The sequence stops at
  * `Boundary` because it is not an `inner` class, so its instances do not retain an `Outer` instance.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtElement.nonStaticOuterClasses(): Sequence<KtClass> {
     return generateSequence(containingClass()) { if (it.isInner()) it.containingClass() else null }
 }
@@ -848,17 +869,20 @@ fun KtElement.nonStaticOuterClasses(): Sequence<KtClass> {
 fun KtElement.containingClass(): KtClass? = getStrictParentOfType()
 
 /** Returns the member property (or primary-constructor property parameter) with the given [name], or `null`. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtClassOrObject.findPropertyByName(name: String): KtNamedDeclaration? {
     return declarations.firstOrNull { it is KtProperty && it.name == name } as KtNamedDeclaration?
         ?: primaryConstructorParameters.firstOrNull { it.hasValOrVar() && it.name == name }
 }
 
 /** Returns the member function with the given [name], or `null` if there is none. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtClassOrObject.findFunctionByName(name: String): KtNamedDeclaration? {
     return declarations.firstOrNull { it is KtNamedFunction && it.name == name } as KtNamedDeclaration?
 }
 
 /** Returns `true` if [e] is the reference expression naming the classifier in a user type. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun isTypeConstructorReference(e: PsiElement): Boolean {
     val parent = e.parent
     return parent is KtUserType && parent.referenceExpression == e
@@ -868,6 +892,7 @@ fun isTypeConstructorReference(e: PsiElement): Boolean {
 fun KtParameter.isPropertyParameter() = ownerFunction is KtPrimaryConstructor && hasValOrVar()
 
 /** Returns `true` if [expression] is the receiver of an enclosing `::` (callable reference or class literal) expression. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun isDoubleColonReceiver(expression: KtExpression) =
     expression.getParentOfTypeAndBranch<KtDoubleColonExpression> { this.receiverExpression } != null
 
@@ -898,6 +923,7 @@ fun KtFunctionLiteral.getOrCreateParameterList(): KtParameterList =
  * For the first function literal, this returns the inferred label `forEach` and its call. For the explicitly labeled literal, it returns
  * `itemLoop` and the call. For the literal assigned to `standalone`, it returns `(null, null)`.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtFunctionLiteral.findLabelAndCall(): Pair<Name?, KtCallExpression?> {
     val literalParent = (this.parent as KtLambdaExpression).parent
 
@@ -1088,6 +1114,7 @@ fun KtNamedDeclaration.safeFqNameForLazyResolve(): FqName? {
 }
 
 /** Returns `true` if [element] is a top-level element of a file or a top-level statement of a script. */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun isTopLevelInFileOrScript(element: PsiElement): Boolean {
     val parent = element.parent
     return when (parent) {
@@ -1116,6 +1143,7 @@ fun KtFile.getFileOrScriptDeclarations() = if (isScript()) script!!.declarations
  * Calling this function on the `load` callee reference returns the full `(service.load()) as Result` cast expression. Calling it on the
  * `service` receiver returns `null` because the receiver is not a direct child of the call expression.
  */
+@Suppress("unused") // Used in IntelliJ IDEA
 fun KtExpression.getBinaryWithTypeParent(): KtBinaryExpressionWithTypeRHS? {
     val callExpression = parent as? KtCallExpression ?: return null
     val possibleQualifiedExpression = callExpression.parent

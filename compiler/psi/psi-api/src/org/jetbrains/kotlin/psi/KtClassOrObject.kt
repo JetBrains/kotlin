@@ -51,6 +51,7 @@ abstract class KtClassOrObject :
     /**
      * Returns the colon token separating the declaration from its supertype list, or `null` if there is no supertype list.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun getColon(): PsiElement? = findChildByType(KtTokens.COLON)
 
     /**

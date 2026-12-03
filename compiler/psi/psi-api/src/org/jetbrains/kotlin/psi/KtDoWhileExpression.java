@@ -37,6 +37,7 @@ public class KtDoWhileExpression extends KtWhileExpressionBase {
     }
 
     /** Returns the {@code while} keyword, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     @IfNotParsed
     public PsiElement getWhileKeyword() {

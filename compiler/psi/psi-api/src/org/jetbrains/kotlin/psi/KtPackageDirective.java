@@ -181,6 +181,7 @@ public class KtPackageDirective extends KtModifierListOwnerStub<KotlinPlaceHolde
     }
 
     /** Returns the {@code package} keyword token, or {@code null} if it is absent (for an implicit root package). */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getPackageKeyword() {
         return findChildByType(KtTokens.PACKAGE_KEYWORD);

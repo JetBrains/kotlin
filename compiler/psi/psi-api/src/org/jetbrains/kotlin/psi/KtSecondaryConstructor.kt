@@ -61,6 +61,7 @@ class KtSecondaryConstructor : KtConstructor<KtSecondaryConstructor> {
     /**
      * Returns `true` if the delegation call is implicit, that is, not written in the source.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun hasImplicitDelegationCall(): Boolean = getDelegationCall().isImplicit
 
     @Deprecated(

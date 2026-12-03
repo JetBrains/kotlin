@@ -244,17 +244,20 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code expression} (after deparenthesizing) is the {@code null} literal. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isNullConstant(@NotNull KtExpression expression) {
         KtExpression deparenthesized = deparenthesize(expression);
         return deparenthesized instanceof KtConstantExpression && deparenthesized.getNode().getElementType() == KtNodeTypes.NULL;
     }
 
     /** Returns {@code true} if {@code condition} is the boolean literal {@code true}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isTrueConstant(@Nullable KtExpression condition) {
         return isBooleanConstant(condition) && condition.getNode().findChildByType(KtTokens.TRUE_KEYWORD) != null;
     }
 
     /** Returns {@code true} if {@code condition} is the boolean literal {@code false}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isFalseConstant(@Nullable KtExpression condition) {
         return isBooleanConstant(condition) && condition.getNode().findChildByType(KtTokens.FALSE_KEYWORD) != null;
     }
@@ -612,11 +615,13 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code expression} is an unsafe cast ({@code as}). */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isUnsafeCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
         return expression.getOperationReference().getReferencedNameElementType() == KtTokens.AS_KEYWORD;
     }
 
     /** Returns {@code true} if {@code block} contains a variable declaration named {@code varName}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean checkVariableDeclarationInBlock(@NotNull KtBlockExpression block, @NotNull String varName) {
         for (KtExpression element : block.getStatements()) {
             if (element instanceof KtVariableDeclaration) {
@@ -630,6 +635,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code whenExpression} has exactly one {@code else} branch. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean checkWhenExpressionHasSingleElse(@NotNull KtWhenExpression whenExpression) {
         int elseCount = 0;
         for (KtWhenEntry entry : whenExpression.getEntries()) {
@@ -641,6 +647,7 @@ public class KtPsiUtil {
     }
 
     /** Returns the first following sibling of {@code element} that is neither whitespace nor a comment, or {@code null}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static PsiElement skipTrailingWhitespacesAndComments(@Nullable PsiElement element)  {
         return PsiTreeUtil.skipSiblingsForward(element, PsiWhiteSpace.class, PsiComment.class);
@@ -660,6 +667,7 @@ public class KtPsiUtil {
      * Returns the outermost ancestor of {@code element} that is still a direct child of {@code upperBound}, or {@code null}. When
      * {@code strict} is {@code false}, {@code element} itself is considered.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static PsiElement getOutermostParent(@NotNull PsiElement element, @NotNull PsiElement upperBound, boolean strict) {
         PsiElement parent = strict ? element.getParent() : element;
@@ -672,7 +680,7 @@ public class KtPsiUtil {
 
     /** Returns the last direct child of {@code root} whose type is one of {@code elementTypes}, or {@code null} if there is none. */
     @SafeVarargs
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "unused"}) // Used in IntelliJ IDEA
     public static <T extends PsiElement> T getLastChildByType(@NotNull PsiElement root, @NotNull Class<? extends T>... elementTypes) {
         PsiElement[] children = root.getChildren();
 
@@ -706,6 +714,7 @@ public class KtPsiUtil {
      *
      * <p>{@code Nested} is not considered because the traversal does not descend into {@code First} after it matches.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static KtElement getOutermostDescendantElement(
             @Nullable PsiElement root,
@@ -744,6 +753,7 @@ public class KtPsiUtil {
     }
 
     /** Returns the first preceding sibling of {@code element} not matched by {@code elementsToSkip}, or {@code null}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static PsiElement skipSiblingsBackwardByPredicate(@Nullable PsiElement element, Predicate<PsiElement> elementsToSkip) {
         if (element == null) return null;
@@ -774,6 +784,7 @@ public class KtPsiUtil {
     }
 
     /** Returns the dot-separated package name of the file containing {@code element}, or {@code null} if unavailable. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static String getPackageName(@NotNull KtElement element) {
         KtFile file = element.getContainingKtFile();
@@ -931,6 +942,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code element} is a label reference expression. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isLabelIdentifierExpression(PsiElement element) {
         return element instanceof KtLabelReferenceExpression;
     }
@@ -949,6 +961,7 @@ public class KtPsiUtil {
      * casts and parentheses are skipped. For the second statement, calling it on {@code left} returns the nearer binary expression
      * {@code left + right} rather than the outer {@code consume(...)} call.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public static KtExpression getParentCallIfPresent(@NotNull KtExpression expression) {
         PsiElement parent = expression.getParent();
@@ -999,11 +1012,13 @@ public class KtPsiUtil {
      * Returns {@code true} if {@code element} appears in a statement position (its parent is a
      * {@link #isStatementContainer statement container}).
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isStatement(@NotNull PsiElement element) {
         return isStatementContainer(element.getParent());
     }
 
     /** Returns {@code true} if {@code binaryExpression} is an {@code in} or {@code !in} membership check. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public static boolean isInOrNotInOperation(@NotNull KtBinaryExpression binaryExpression) {
         return isInOperation(binaryExpression) || isNotInOperation(binaryExpression);
     }

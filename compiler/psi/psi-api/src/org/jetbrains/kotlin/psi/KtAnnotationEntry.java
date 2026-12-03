@@ -119,6 +119,7 @@ public class KtAnnotationEntry extends KtElementImplStub<KotlinAnnotationEntrySt
      * Returns the {@code @} symbol of the annotation, or {@code null} if it is omitted (for example, in an annotation grouped under a
      * shared use-site target, or in an array of annotation arguments).
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getAtSymbol() {
         return findChildByType(KtTokens.AT);

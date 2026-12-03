@@ -72,30 +72,35 @@ public class KtWhenExpression extends KtExpressionImpl {
     }
 
     /** Returns the closing brace of the {@code when} block, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getCloseBrace() {
         return findChildByType(KtTokens.RBRACE);
     }
 
     /** Returns the opening brace of the {@code when} block, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getOpenBrace() {
         return findChildByType(KtTokens.LBRACE);
     }
 
     /** Returns the opening parenthesis around the subject, or {@code null} for a subjectless {@code when}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getLeftParenthesis() {
         return findChildByType(KtTokens.LPAR);
     }
 
     /** Returns the closing parenthesis around the subject, or {@code null} for a subjectless {@code when}. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public PsiElement getRightParenthesis() {
         return findChildByType(KtTokens.RPAR);
     }
 
     /** Returns the expression of the {@code else} branch, or {@code null} if this {@code when} has no {@code else} branch. */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     @Nullable
     public KtExpression getElseExpression() {
         for (KtWhenEntry entry : getEntries()) {

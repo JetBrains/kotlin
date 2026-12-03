@@ -102,6 +102,7 @@ public class KtStringTemplateExpression extends KtExpressionImplStub<KotlinPlace
      * Returns {@code true} if this string contains at least one interpolated expression ({@code $name} or {@code ${...}}), as opposed to a
      * plain string literal.
      */
+    @SuppressWarnings("unused") // Used in IntelliJ IDEA
     public boolean hasInterpolation() {
         for (PsiElement child : getChildren()) {
             if (child instanceof KtSimpleNameStringTemplateEntry || child instanceof KtBlockStringTemplateEntry) {

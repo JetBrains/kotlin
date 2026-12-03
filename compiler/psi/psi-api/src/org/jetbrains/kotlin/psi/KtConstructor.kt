@@ -160,6 +160,7 @@ abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<KotlinCon
     /**
      * Returns `true` if this constructor has the `constructor` keyword.
      */
+    @Suppress("unused") // Used in IntelliJ IDEA
     fun hasConstructorKeyword(): Boolean = stub != null || getConstructorKeyword() != null
 
     override fun mayHaveContract(): Boolean {
