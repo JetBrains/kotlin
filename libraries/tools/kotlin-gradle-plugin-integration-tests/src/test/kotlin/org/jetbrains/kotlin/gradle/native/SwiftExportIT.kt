@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.gradle.apple.createLocalSwiftPackage
 import org.jetbrains.kotlin.gradle.apple.describeSwiftPackage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.include
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.include
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi

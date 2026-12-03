@@ -12,10 +12,10 @@ import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMDependency
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.PublisherConfiguration
-import org.jetbrains.kotlin.gradle.uklibs.addPublishedProjectToRepositories
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.publish
+import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
+import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.condition.OS
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMImportMetadata

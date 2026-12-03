@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.gradle.testbase.buildXcodeProject
 import org.jetbrains.kotlin.gradle.testbase.compileSource
 import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testbase.project
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.runProcess
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle

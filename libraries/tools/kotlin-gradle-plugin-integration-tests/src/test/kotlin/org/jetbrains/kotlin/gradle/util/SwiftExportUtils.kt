@@ -36,13 +36,13 @@ import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.testbase.settingsBuildScriptInjection
 import org.jetbrains.kotlin.gradle.testing.prettyPrinted
-import org.jetbrains.kotlin.gradle.uklibs.GradleMetadata
-import org.jetbrains.kotlin.gradle.uklibs.PublishedProject
-import org.jetbrains.kotlin.gradle.uklibs.PublisherConfiguration
-import org.jetbrains.kotlin.gradle.uklibs.Variant
-import org.jetbrains.kotlin.gradle.uklibs.VariantFile
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.publish
+import org.jetbrains.kotlin.gradle.testbase.GradleMetadata
+import org.jetbrains.kotlin.gradle.testbase.PublishedProject
+import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
+import org.jetbrains.kotlin.gradle.testbase.Variant
+import org.jetbrains.kotlin.gradle.testbase.VariantFile
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
 
 @OptIn(EnvironmentalVariablesOverride::class)

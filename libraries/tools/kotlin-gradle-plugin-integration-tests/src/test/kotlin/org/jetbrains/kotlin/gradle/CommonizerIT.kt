@@ -30,10 +30,10 @@ import org.jetbrains.kotlin.gradle.targets.native.internal.commonizedOutputLibra
 import org.jetbrains.kotlin.gradle.targets.native.internal.from
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.dumpKlibMetadataSignatures
-import org.jetbrains.kotlin.gradle.uklibs.ignoreAccessViolations
-import org.jetbrains.kotlin.gradle.uklibs.include
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.dumpKlibMetadataSignatures
+import org.jetbrains.kotlin.gradle.testbase.ignoreAccessViolations
+import org.jetbrains.kotlin.gradle.testbase.include
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.reportSourceSetCommonizerDependencies
 import org.jetbrains.kotlin.gradle.util.resolveIdeDependencies
