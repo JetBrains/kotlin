@@ -46,6 +46,23 @@ fun Project.generatedConfigurationKeys(
 }
 
 /**
+ * This function creates [taskName], which generates sources of the current module from [kotlinNativeTargetsFile],
+ *   the single source of truth for Kotlin/Native targets and hosts. See native/targets/generator/README.md.
+ *
+ * @param [output] the generator's output mode, such as `konan-targets`
+ */
+fun Project.generatedKotlinNativeTargetsSources(taskName: String, output: String): TaskProvider<JavaExec> {
+    val nativeTargetsFile = kotlinNativeTargetsFile
+    return generatedSourcesTask(
+        taskName = taskName,
+        generatorProject = ":native:kotlin-konan-targets-generator",
+        generatorMainClass = "org.jetbrains.kotlin.konan.target.generator.MainKt",
+        argsProvider = { generationRoot -> listOf(output, nativeTargetsFile.asFile.path, generationRoot.toString()) },
+        additionalInputsToTrack = { it.from(nativeTargetsFile) },
+    )
+}
+
+/**
  * This utility function creates [taskName] task, which invokes specified code generator which produces some new
  *   sources for the current module in the directory ./gen
  *

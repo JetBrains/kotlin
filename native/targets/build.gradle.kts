@@ -5,6 +5,7 @@ plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
+    id("generated-sources")
     id("kotlin-git.gradle-build-conventions.foreign-class-usage-checker")
 }
 
@@ -26,6 +27,9 @@ sourceSets {
 }
 
 configureKotlinCompileTasksGradleCompatibility()
+
+// `KonanTarget.kt` is generated from kotlin-native-targets.yaml. See generator/README.md.
+generatedKotlinNativeTargetsSources(taskName = "generateKonanTargets", output = "konan-targets")
 
 publish()
 
