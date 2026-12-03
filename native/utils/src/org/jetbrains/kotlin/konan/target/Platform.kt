@@ -56,10 +56,8 @@ class PlatformManager private constructor(private val serialized: Serialized) :
     private val distribution by serialized::distribution
 
     /**
-     * Targets this host can build caches for but not binaries: on a Linux host, the Apple targets whose runtime the
-     * distribution contains. Their caches need LLVM only, not Xcode: the compiler's LLVM generates their code, the C stubs
-     * need no SDK (see [ClangArgs.CStubs]), and llvm-libtool-darwin can write the cache archive.
-     * Only a distribution built on macOS contains the runtime of Apple targets.
+     * Targets this host can build static caches for but not binaries: on a Linux host, the Apple targets whose runtime
+     * the distribution contains.
      */
     val cacheOnlyTargets: List<KonanTarget> = if (!hostIsLinux) emptyList() else appleTargets.filter {
         File(distribution.defaultNatives(it)).isDirectory
@@ -67,7 +65,8 @@ class PlatformManager private constructor(private val serialized: Serialized) :
 
     /**
      * Fails with an explanation unless this host can produce [outputKind] for [target]: a library for any target,
-     * a cache for an [enabled] target or one of [cacheOnlyTargets], and anything else for an [enabled] target only.
+     * a static cache for an [enabled] target or one of [cacheOnlyTargets], and anything else for an [enabled] target
+     * only.
      */
     fun checkCanProduce(outputKind: CompilerOutputKind, target: KonanTarget) {
         val isStaticCache = outputKind == CompilerOutputKind.STATIC_CACHE || outputKind == CompilerOutputKind.HEADER_CACHE
