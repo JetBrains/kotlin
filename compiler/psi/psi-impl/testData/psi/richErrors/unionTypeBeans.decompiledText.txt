@@ -16,6 +16,8 @@ Abbreviations.class:
       public final fun extensionInAliasArgument(l: kotlin.collections.List<kotlin.String.() -> kotlin.Unit> /* from: L<kotlin.Function1<kotlin.String, kotlin.Unit>> */): kotlin.Unit { /* compiled code */ }
 
       public final fun namedParameterInAliasArgument(l: kotlin.collections.List<(kotlin.String) -> kotlin.Unit> /* from: L<kotlin.Function1<kotlin.String, kotlin.Unit>> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun nestedAnnotationInAliasArgument(l: kotlin.collections.List<@AnnWithNested(nested = Nested(count = 1)) kotlin.String> /* from: L<kotlin.String> */): kotlin.Unit { /* compiled code */ }
   }
 
 Ann.class:
@@ -37,6 +39,16 @@ AnnWithArguments.class:
       public final val count: kotlin.Int,
 
       public final val level: Level,
+  ) : kotlin.Annotation {
+  }
+
+AnnWithNested.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  @kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+  public final annotation class AnnWithNested public constructor(
+      public final val nested: Nested,
   ) : kotlin.Annotation {
   }
 
@@ -78,6 +90,15 @@ Level.class:
       LOW,
 
       HIGH;
+  }
+
+Nested.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final annotation class Nested public constructor(
+      public final val count: kotlin.Int,
+  ) : kotlin.Annotation {
   }
 
 Outer.class:
