@@ -64,6 +64,12 @@ public class OperatorConventions {
 
     public static final Name ASSIGN_METHOD = Name.identifier("assign");
 
+    /**
+     * Maps {@code &&} and {@code ||} to the names {@code and} and {@code or}.
+     *
+     * @deprecated {@code &&} and {@code ||} can't be overloaded, so this map is obsolete and will be removed.
+     */
+    @Deprecated
     public static final ImmutableBiMap<KtSingleValueToken, Name> BOOLEAN_OPERATIONS = ImmutableBiMap.<KtSingleValueToken, Name>builder()
              .put(KtTokens.ANDAND, AND)
              .put(KtTokens.OROR, OR)

@@ -475,12 +475,27 @@ fun KtModifierListOwner.isPrivate(): Boolean = hasModifier(KtTokens.PRIVATE_KEYW
 fun KtModifierListOwner.isProtected(): Boolean = hasModifier(KtTokens.PROTECTED_KEYWORD)
 
 /** Returns `true` if this name is part of an `import` directive. */
+@Deprecated(
+    message = "Use 'isInImportDirective()' instead. This function returns 'false' for some qualifier names in an import directive.",
+    replaceWith = ReplaceWith("isInImportDirective()", "org.jetbrains.kotlin.psi.psiUtil.isInImportDirective"),
+    level = DeprecationLevel.WARNING,
+)
 fun KtSimpleNameExpression.isImportDirectiveExpression(): Boolean {
     val parent = parent
     return parent is KtImportDirective || parent.parent is KtImportDirective
 }
 
 /** Returns `true` if this name is part of a `package` directive. */
+@Deprecated(
+    message = "Use 'getStrictParentOfType<KtPackageDirective>() != null' instead. " +
+            "This function returns 'false' for some qualifier names in a package directive.",
+    replaceWith = ReplaceWith(
+        "getStrictParentOfType<KtPackageDirective>() != null",
+        "org.jetbrains.kotlin.psi.KtPackageDirective",
+        "org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType",
+    ),
+    level = DeprecationLevel.WARNING,
+)
 fun KtSimpleNameExpression.isPackageDirectiveExpression(): Boolean {
     val parent = parent
     return parent is KtPackageDirective || parent.parent is KtPackageDirective
