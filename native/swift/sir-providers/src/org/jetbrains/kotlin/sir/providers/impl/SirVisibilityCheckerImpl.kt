@@ -15,11 +15,11 @@ import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.sir.SirAvailability
 import org.jetbrains.kotlin.sir.SirVisibility
 import org.jetbrains.kotlin.sir.providers.SirSession
 import org.jetbrains.kotlin.sir.providers.SirVisibilityChecker
+import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.SirCustomTypeTranslatorImpl
 import org.jetbrains.kotlin.sir.providers.sirModule
 import org.jetbrains.kotlin.sir.providers.utils.*
 import org.jetbrains.kotlin.sir.providers.withSessions
@@ -297,41 +297,102 @@ private fun containsHidesFromObjCAnnotation(symbol: KaAnnotatedSymbol): Boolean 
 
 private val SUPPORTED_SYMBOL_ORIGINS = setOf(KaSymbolOrigin.SOURCE, KaSymbolOrigin.LIBRARY)
 
-context(ka: KaSession, sirSession: SirSession)
+context(ka: KaSession)
 private fun hasUnsupportedInputTypeParameters(ktSymbol: KaCallableSymbol): Boolean =
-    ktSymbol.allParameters.map { it.returnType }.any {
-        hasUnboundInputTypeParameters(it, false)
-    } || hasUnboundInputTypeParameters(ktSymbol.returnType, true)
+    ktSymbol.allParameters.any { it.returnType.hasTypeArgumentsNarrowerThanBounds(isReturnType = false) } ||
+            ktSymbol.returnType.hasTypeArgumentsNarrowerThanBounds(isReturnType = true)
 
-context(ka: KaSession, sirSession: SirSession)
-private fun hasUnboundInputTypeParameters(
-    type: KaType,
-    isReturnType: Boolean
-): Boolean = (type.resolveUpperBound()?.fullyExpandedType as? KaClassType)?.let { classType ->
-    if (sirSession.isTypeSupported(classType)) return@let false
-    // TODO: Make custom typed check generic KT-88831
-    if (classType.classId in SirTypeProviderImpl.FLOW_CLASS_IDS) return@let false
-    if (classType.classId in listOf(StandardClassIds.List, StandardClassIds.MutableList)) return@let false
-    if (classType is KaFunctionType) {
-        return@let buildList {
-            addAll(classType.contextParameterTypes)
-            classType.receiverType?.let(::add)
-            addAll(classType.parameterTypes)
-        }.any {
-            hasUnboundInputTypeParameters(it, false)
-        } || hasUnboundInputTypeParameters(classType.returnType, isReturnType)
-    } else if (isReturnType) {
-        return@let false
+/**
+ * Checks whether this type depends on type arguments that are erased in Swift.
+ *
+ * Generic Kotlin classes are exported to Swift without their type arguments (`Box<String>` becomes `Box`),
+ * so a value coming from Swift can only be restored as `Box<upper bound of T>`,
+ * so it can NOT be proven to be of this (narrower) type.
+ * The same goes for typealiases, see [KaTypeAliasSymbol.hasTypeArgumentsNarrowerThanBounds].
+ * Only the types bridged to Swift generic types keep their type arguments, see [keepsTypeArgumentsInSwift].
+ *
+ * Values in return position only go from Kotlin to Swift, so they are fine,
+ * except for function types, which still receive their parameters from the caller.
+ */
+context(ka: KaSession)
+private fun KaType.hasTypeArgumentsNarrowerThanBounds(isReturnType: Boolean): Boolean {
+    val type = resolveUpperBound() ?: return false
+    type.abbreviation?.let { abbreviation ->
+        val typeAlias = abbreviation.symbol as? KaTypeAliasSymbol
+        if (typeAlias != null) return typeAlias.hasTypeArgumentsNarrowerThanBounds(abbreviation.typeArguments, isReturnType)
     }
-    val typeParameters = classType.symbol.typeParameters
-    if (typeParameters.isEmpty()) return@let false
-    typeParameters.zipIfSizesAreEqual(classType.typeArguments)?.any { [param, arg] ->
-        if (param.variance == Variance.IN_VARIANCE) return@any false
-        val upperBound = param.resolveUpperBound() ?: builtinTypes.nullableAny
-        val type = arg.type?.let { it.resolveUpperBound() ?: builtinTypes.nullableAny }
-        type?.let { it != upperBound } ?: false // .type == null indicates star projection
+    val classType = type.fullyExpandedType as? KaClassType ?: return false
+    return when {
+        classType is KaFunctionType ->
+            classType.allParameterTypes.any { it.hasTypeArgumentsNarrowerThanBounds(isReturnType = false) } ||
+                    classType.returnType.hasTypeArgumentsNarrowerThanBounds(isReturnType)
+        classType.keepsTypeArgumentsInSwift() ->
+            classType.typeArguments.any { it.type?.hasTypeArgumentsNarrowerThanBounds(isReturnType) == true }
+        isReturnType -> false
+        else -> classType.hasArgumentsNarrowerThanParameterBounds()
+    }
+}
+
+/**
+ * Swift sees a typealias usage as the Swift typealias, which is declared once,
+ * with the typealias type parameters replaced by their bounds: the use-site [typeArguments] are erased.
+ */
+context(ka: KaSession)
+private fun KaTypeAliasSymbol.hasTypeArgumentsNarrowerThanBounds(typeArguments: List<KaTypeProjection>, isReturnType: Boolean): Boolean {
+    // The Swift typealias itself: its type parameters resolve to their bounds.
+    if (expandedType.hasTypeArgumentsNarrowerThanBounds(isReturnType)) return true
+    // A narrower use-site argument only matters where a value comes from Swift.
+    val narrowedParameters = typeParameters.zipIfSizesAreEqual(typeArguments)
+        ?.filter { [parameter, argument] -> argument.isNarrowerThanBoundOf(parameter) }
+        ?.mapTo(mutableSetOf()) { it.first }
+        ?: return false
+    return narrowedParameters.isNotEmpty() && expandedType.mentionsInInputPosition(narrowedParameters, isReturnType)
+}
+
+/**
+ * Whether this type is bridged to a Swift generic type, which keeps its type arguments:
+ * `List<T>` becomes `[T]`, `Flow<T>` becomes `KotlinTypedFlow<T>`, `ClosedRange<Int>` becomes `ClosedRange<Int32>`.
+ * Other generic types, including mutable collections and ranges of other types,
+ * are exported as erased classes and protocols, e.g. `any MutableList`.
+ */
+private fun KaClassType.keepsTypeArgumentsInSwift(): Boolean =
+    classId in SirTypeProviderImpl.COLLECTION_CLASS_IDS ||
+            classId in SirTypeProviderImpl.FLOW_CLASS_IDS ||
+            SirCustomTypeTranslatorImpl.isBridgedToSwiftRange(this)
+
+context(ka: KaSession)
+private fun KaClassType.hasArgumentsNarrowerThanParameterBounds(): Boolean =
+    symbol.typeParameters.zipIfSizesAreEqual(typeArguments)?.any { [parameter, argument] ->
+        // A consumer of the bound also consumes anything narrower.
+        parameter.variance != Variance.IN_VARIANCE && argument.isNarrowerThanBoundOf(parameter)
     } ?: false
-} ?: false
+
+/**
+ * Checks whether this argument is narrower than the bound of [parameter],
+ * which is all that an erased value can be restored as. A star projection accepts any value.
+ */
+context(ka: KaSession)
+private fun KaTypeProjection.isNarrowerThanBoundOf(parameter: KaTypeParameterSymbol): Boolean {
+    val argumentType = type ?: return false
+    val argumentBound = argumentType.resolveUpperBound() ?: builtinTypes.nullableAny
+    val parameterBound = parameter.resolveUpperBound() ?: builtinTypes.nullableAny
+    return !argumentBound.semanticallyEquals(parameterBound)
+}
+
+/**
+ * Checks whether any of [parameters] occurs in this type at a position where a value comes from Swift.
+ */
+private fun KaType.mentionsInInputPosition(parameters: Set<KaTypeParameterSymbol>, isReturnType: Boolean): Boolean = when (this) {
+    is KaTypeParameterType -> !isReturnType && symbol in parameters
+    is KaFunctionType ->
+        allParameterTypes.any { it.mentionsInInputPosition(parameters, isReturnType = false) } ||
+                returnType.mentionsInInputPosition(parameters, isReturnType)
+    is KaClassType -> typeArguments.any { it.type?.mentionsInInputPosition(parameters, isReturnType) == true }
+    else -> false
+}
+
+private val KaFunctionType.allParameterTypes: List<KaType>
+    get() = contextParameterTypes + listOfNotNull(receiverType) + parameterTypes
 
 private val KaCallableSymbol.allParameters: List<KaParameterSymbol>
     get() = buildList {

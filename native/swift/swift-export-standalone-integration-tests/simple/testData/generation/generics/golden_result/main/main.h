@@ -17,6 +17,8 @@ void * _Nullable Producer_produce__reverse_swift(void * self);
 
 NSString * StringProducer_produce__reverse_swift(void * self);
 
+NSArray<NSString *> * main_internal_functional_type_callee_SwiftU2EArrayU3CSwiftU2EStringU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * pointerToClosure);
+
 _Bool main_internal_functional_type_callee_SwiftU2EBool__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * pointerToClosure, void * _Nullable _1);
 
 _Bool main_internal_functional_type_callee_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_main_Box__(void * pointerToClosure, void * _1);
@@ -139,7 +141,15 @@ void * __root___returnBoxFun();
 
 void * _Nullable __root___returnGenericConstraintToGeneric__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * _Nullable arg1, void * _Nullable arg2);
 
+NSArray<id> * __root___returnListAlias();
+
+void * __root___returnMutableList();
+
+void * __root___returnRetListAlias();
+
 void * __root___returnSomeBoxForArg__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * _Nullable arg);
+
+void * __root___returnTakeList();
 
 _Bool __root___takeBoxStarProjection__TypesOfArguments__main_Box__(void * box);
 
@@ -147,7 +157,21 @@ _Bool __root___takeBoxUpperBound__TypesOfArguments__main_Box__(void * box);
 
 _Bool __root___takeBoxUpperBoundClosure__TypesOfArguments__U2829202D_U20main_Box__(void * box);
 
+_Bool __root___takeListAliasUpperBound__TypesOfArguments__Swift_Array_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____(NSArray<id> * list);
+
+_Bool __root___takeListOfStrings__TypesOfArguments__Swift_Array_Swift_String___(NSArray<NSString *> * list);
+
+_Bool __root___takeMutableListStarProjection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__(void * list);
+
+_Bool __root___takeMutableListUpperBound__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList__(void * list);
+
+_Bool __root___takeRetList__TypesOfArguments__U2829202D_U20Swift_Array_Swift_String___(void * f);
+
+NSArray<id> * main_internal_functional_type_caller_SwiftU2EArrayU3CSwiftU2EOptionalU3CanyU20KotlinRuntimeSupportU2E_KotlinBridgeableU3E3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * pointerToBlock);
+
 _Bool main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20main_B__(void * pointerToBlock, void * _1);
+
+_Bool main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Array_Swift_String___(void * pointerToBlock, NSArray<NSString *> * _1);
 
 void * main_internal_functional_type_caller_mainU2EBox__TypesOfArguments__Swift_UnsafeMutableRawPointer__(void * pointerToBlock);
 

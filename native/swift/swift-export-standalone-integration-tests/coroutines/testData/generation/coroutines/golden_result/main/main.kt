@@ -1,4 +1,5 @@
 @file:kotlin.Suppress("DEPRECATION_ERROR")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Box::class, "4main3BoxC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(Foo::class, "4main3FooC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(FunctionalInterfaceWithSuspendFunction::class, "_main_FunctionalInterfaceWithSuspendFunction")
 
@@ -68,6 +69,13 @@ internal external fun main_internal_functional_type_callee_async_SwiftU2EInt32__
 @ImportedBridge("main_internal_functional_type_callee_async_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer__")
 internal external fun main_internal_functional_type_callee_async_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToClosure: kotlin.native.internal.NativePtr, continuation: kotlin.native.internal.NativePtr, exception: kotlin.native.internal.NativePtr, cancellation: kotlin.native.internal.NativePtr): Boolean
 
+@ExportedBridge("Box_t_get")
+public fun Box_t_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Box<kotlin.Any?>
+    val _result = __self.t
+    return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
 @ExportedBridge("FunctionalInterfaceWithSuspendFunction_emit")
 public fun FunctionalInterfaceWithSuspendFunction_emit(self: kotlin.native.internal.NativePtr, continuation: kotlin.native.internal.NativePtr, exception: kotlin.native.internal.NativePtr, cancellation: kotlin.native.internal.NativePtr): Unit {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as FunctionalInterfaceWithSuspendFunction
@@ -93,6 +101,20 @@ public fun FunctionalInterfaceWithSuspendFunction_emit(self: kotlin.native.inter
     swiftCoroutine(__continuation, __exception, __cancellation) {
         __self.emit()
     }
+}
+
+@ExportedBridge("__root___Box_init_allocate")
+public fun __root___Box_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<Box<kotlin.Any?>>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
+public fun __root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt: kotlin.native.internal.NativePtr, t: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    val __t = if (t == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(t) as kotlin.Any
+    kotlin.native.internal.initInstance(____kt, Box<kotlin.Any?>(__t))
+    return true
 }
 
 @ExportedBridge("__root___Foo_init_allocate")
@@ -191,6 +213,13 @@ public fun __root___closure_returning_flow__TypesOfArguments__U28anyU20KotlinCor
 public fun __root___consume_flow__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Foo___(flow: kotlin.native.internal.NativePtr): Boolean {
     val __flow = kotlin.native.internal.ref.dereferenceExternalRCRef(flow) as kotlinx.coroutines.flow.Flow<Foo>
     consume_flow(__flow)
+    return true
+}
+
+@ExportedBridge("__root___consume_flow_of_upper_bound_boxes__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Box___")
+public fun __root___consume_flow_of_upper_bound_boxes__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Box___(flow: kotlin.native.internal.NativePtr): Boolean {
+    val __flow = kotlin.native.internal.ref.dereferenceExternalRCRef(flow) as kotlinx.coroutines.flow.Flow<Box<kotlin.Any?>>
+    consume_flow_of_upper_bound_boxes(__flow)
     return true
 }
 

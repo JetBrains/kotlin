@@ -144,6 +144,54 @@ interface Foo
 
 abstract class Bar<A : Foo, B : A>
 
+// Mutable collections are exported as erased protocols, so their type arguments can't be proven from Swift (KT-92013)
+
+fun takeMutableList(list: MutableList<String>): Unit = TODO() // unsupported input generic
+
+fun takeMutableListUpperBound(list: MutableList<Any?>): Unit = TODO()
+
+fun takeMutableListStarProjection(list: MutableList<*>): Unit = TODO()
+
+fun returnMutableList(): MutableList<String> = TODO()
+
+fun takeMutableMapOfMutableLists(map: MutableMap<String, MutableList<String>>): Unit = TODO() // unsupported input generic
+
+fun <T, K, M : MutableMap<in K, MutableList<T>>> groupByTo(destination: M, keySelector: (T) -> K): M = TODO() // unsupported input generic
+
+fun <K> takeMutableMapWithInKey(map: MutableMap<in K, Long>): Unit = TODO() // unsupported input generic
+
+// Immutable collections are bridged to Swift collections, so only their elements are checked
+
+fun takeListOfStrings(list: List<String>): Unit = TODO()
+
+fun takeListOfBoxes(list: List<Box<String>>): Unit = TODO() // unsupported input generic
+
+fun takeMapOfMutableLists(map: Map<String, MutableList<String>>): Unit = TODO() // unsupported input generic
+
+// Typealiases are exported with their type parameters replaced by their bounds, so their use-site type arguments are erased
+
+typealias ListAlias<T> = List<T>
+
+fun takeListAlias(list: ListAlias<String>): Unit = TODO() // unsupported input generic
+
+fun takeListAliasUpperBound(list: ListAlias<Any?>): Unit = TODO()
+
+fun returnListAlias(): ListAlias<String> = TODO()
+
+typealias RetList<T> = () -> List<T>
+
+fun takeRetList(f: () -> List<String>): Unit = TODO()
+
+fun takeRetListAlias(f: RetList<String>): Unit = TODO() // unsupported input generic
+
+fun returnRetListAlias(): RetList<String> = TODO()
+
+typealias TakeList<T> = (List<T>) -> Unit
+
+fun returnTakeList(): (List<String>) -> Unit = TODO()
+
+fun returnTakeListAlias(): TakeList<String> = TODO() // unsupported input generic
+
 // MODULE: f_bounded_type
 // EXPORT_TO_SWIFT
 // FILE: f_bounded_type.kt
