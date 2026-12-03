@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.test.model.ArtifactKinds
 import org.jetbrains.kotlin.test.model.BinaryArtifacts
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKinds
+import org.jetbrains.kotlin.test.services.JavaDirectWithPsiParserSuppressor
 import org.jetbrains.kotlin.test.services.configuration.CommonEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.JvmEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.JvmForeignAnnotationsConfigurator
@@ -105,7 +106,7 @@ private fun TestConfigurationBuilder.commonServicesConfigurationForCodegenAndDeb
         ::CoroutineHelpersSourceFilesProvider,
     )
 
-    useMetaTestConfigurators(::FirSpecificParserSuppressor)
+    useMetaTestConfigurators(::FirSpecificParserSuppressor, ::JavaDirectWithPsiParserSuppressor)
 }
 
 /**
