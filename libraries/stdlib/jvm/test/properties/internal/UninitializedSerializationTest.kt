@@ -6,7 +6,7 @@
 package test.properties.internal
 
 import java.io.*
-import kotlin.properties.internal.UNINITIALIZED
+import kotlin.properties.internal.getUninitializedSentinelObject
 import kotlin.test.Test
 import kotlin.test.assertSame
 
@@ -15,10 +15,10 @@ class UninitializedSerializationTest {
     fun testSerialization() {
         val out = ByteArrayOutputStream()
         ObjectOutputStream(out).use {
-            it.writeObject(UNINITIALIZED)
+            it.writeObject(getUninitializedSentinelObject())
         }
         ObjectInputStream(ByteArrayInputStream(out.toByteArray())).use {
-            assertSame(UNINITIALIZED, it.readObject())
+            assertSame(getUninitializedSentinelObject(), it.readObject())
         }
     }
 }
