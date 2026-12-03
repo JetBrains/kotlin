@@ -30,6 +30,7 @@ internal class LazyKlibSnapshot(
     private var computedShrunkSnapshotAgainstPreviousLookups: List<KlibFileSnapshot>? = null
     private var savedShrunkSnapshot: List<KlibFileSnapshot>? = null
 
+    // TODO(KT-92323): Cache the loaded snapshots across builds, like `CachedClasspathSnapshotSerializer`
     fun getCurrentKlibSnapshot(metricToReportIfComputing: LazySnapshotLoadingMetrics): List<KlibFileSnapshot> {
         currentSnapshot?.let { return it }
 
