@@ -21,6 +21,21 @@ fun test(a: A, n: Int | A) {
 // `TB` is declared after `B`, so it has to be resolved on demand during the SUPER_TYPES phase
 // to detect the non-error component in the wrong position.
 typealias B = <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB<!>
+
+// The same inside each kind of type reference that may hold the union
+class Outer<T> {
+    inner class Inner
+}
+
+typealias FunctionParameter = (<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB<!>) -> Unit
+typealias FunctionReceiver = <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>(E1 | TB)<!>.() -> Unit
+typealias FunctionReturn = () -> <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB<!>
+typealias FunctionContext = context(<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB<!>) () -> Unit
+typealias OutProjection = MutableList<out <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB<!>>
+typealias NullableUnion = <!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>(E1 | TB)?<!>
+typealias InnerType = Outer<<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB<!>>.Inner
+class SupertypeArgument : I<(<!NON_ERROR_COMPONENT_WRONG_POSITION_IN_UNION_TYPE!>E1 | TB<!>) -> Unit>
+
 typealias TB = String
 
 typealias X1 = <!NON_ERROR_COMPONENT_IN_NESTED_UNION_TYPE!>String | X2<!>
