@@ -44,3 +44,16 @@ inline fun buildUnionTypeRef(init: FirUnionTypeRefBuilder.() -> Unit): FirUnionT
     }
     return FirUnionTypeRefBuilder().apply(init).build()
 }
+
+@OptIn(ExperimentalContracts::class)
+inline fun buildUnionTypeRefCopy(original: FirUnionTypeRef, init: FirUnionTypeRefBuilder.() -> Unit): FirUnionTypeRef {
+    contract {
+        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
+    }
+    val copyBuilder = FirUnionTypeRefBuilder()
+    copyBuilder.annotations.addAll(original.annotations)
+    copyBuilder.source = original.source
+    copyBuilder.isMarkedNullable = original.isMarkedNullable
+    copyBuilder.types.addAll(original.types)
+    return copyBuilder.apply(init).build()
+}
