@@ -298,12 +298,24 @@ val nativeImageDistSbomTask = configureSbom(
     gradleConfigurations = setOf(nativeImageClasspath.name),
 )
 
+val writeNativeImageDistVersion = tasks.register("writeNativeImageDistVersion") {
+    description = "Writes the compiler version file for the native image distribution"
+    val versionFile = layout.buildDirectory.file("nativeImageVersion/compiler.version")
+    val compilerVersion = kotlinBuildProperties.kotlinVersion
+    inputs.property("compilerVersion", compilerVersion)
+    outputs.file(versionFile)
+    doLast {
+        versionFile.get().asFile.writeText(compilerVersion.get())
+    }
+}
+
 val kotlincNativeImageDist = tasks.register<Sync>("kotlincNativeImageDist") {
     description = "Build the kotlin-compiler-embeddable native distribution"
     duplicatesStrategy = DuplicatesStrategy.FAIL
     rename(quote("-${version}"), "")
     rename(quote("-${bootstrapKotlinVersion}"), "")
     destinationDir = layout.buildDirectory.dir("dist").get().asFile
+    from(writeNativeImageDistVersion)
     val wrapperScriptFiles = files("bin/kotlinc-native-image.sh", "bin/kotlinc-native-image.bat")
     into("bin") {
         from(kotlincNativeImageTask)
