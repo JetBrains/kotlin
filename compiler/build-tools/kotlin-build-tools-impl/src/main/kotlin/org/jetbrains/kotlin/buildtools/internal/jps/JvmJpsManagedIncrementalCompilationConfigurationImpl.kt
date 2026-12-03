@@ -7,7 +7,6 @@
 
 package org.jetbrains.kotlin.buildtools.internal.jps
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import org.jetbrains.kotlin.buildtools.api.DelicateBuildToolsApi
@@ -284,7 +283,6 @@ internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private cons
         }
     }
 
-    @SerialName("LOOKUP_TRACKER")
     @Transient
     var lookupTracker: CompilerLookupTracker? = null
         set(value) {
@@ -292,10 +290,8 @@ internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private cons
             field = value
         }
 
-    @SerialName("HAS_LOOKUP_TRACKER")
     private var hasLookupTracker: Boolean = false
 
-    @SerialName("FILE_MAPPING_TRACKER")
     @Transient
     var fileMappingTracker: CompilerFileMappingTracker? = null
         set(value) {
@@ -303,10 +299,8 @@ internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private cons
             field = value
         }
 
-    @SerialName("HAS_FILE_MAPPING_TRACKER")
     private var hasFileMappingTracker: Boolean = false
 
-    @SerialName("ENUM_WHEN_TRACKER")
     @Transient
     var enumWhenTracker: CompilerEnumWhenTracker? = null
         set(value) {
@@ -314,10 +308,8 @@ internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private cons
             field = value
         }
 
-    @SerialName("HAS_ENUM_WHEN_TRACKER")
     private var hasEnumWhenTracker: Boolean = false
 
-    @SerialName("IMPORT_TRACKER")
     @Transient
     var importTracker: CompilerImportTracker? = null
         set(value) {
@@ -325,10 +317,8 @@ internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private cons
             field = value
         }
 
-    @SerialName("HAS_IMPORT_TRACKER")
     private var hasImportTracker: Boolean = false
 
-    @SerialName("INLINE_CONST_TRACKER")
     @Transient
     var inlineConstTracker: CompilerInlineConstTracker? = null
         set(value) {
@@ -336,7 +326,6 @@ internal class JvmJpsManagedIncrementalCompilationConfigurationImpl private cons
             field = value
         }
 
-    @SerialName("HAS_INLINE_CONST_TRACKER")
     private var hasInlineConstTracker: Boolean = false
 }
 
