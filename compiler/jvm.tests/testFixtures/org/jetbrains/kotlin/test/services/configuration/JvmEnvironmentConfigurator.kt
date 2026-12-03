@@ -84,6 +84,18 @@ open class JvmEnvironmentConfigurator(testServices: TestServices) : EnvironmentC
 
         private const val JAVA_BINARIES_JAR_NAME = "java-binaries"
 
+        /** Unless `USE_PSI_JAVA_FACADE` says otherwise, java-direct is used with every parser except the PSI one. */
+        fun usesJavaDirect(moduleDirectives: RegisteredDirectives): Boolean {
+            if (USE_PSI_JAVA_FACADE !in moduleDirectives) {
+                return moduleDirectives.singleOrZeroValue(FIR_PARSER) != FirParser.Psi
+            }
+            val values = moduleDirectives[USE_PSI_JAVA_FACADE]
+            check(values.isEmpty() || values == listOf("true") || values == listOf("false")) {
+                "USE_PSI_JAVA_FACADE expects no value, true, or false, but got ${values.joinToString()}"
+            }
+            return values == listOf("false")
+        }
+
         fun extractConfigurationKind(registeredDirectives: RegisteredDirectives): ConfigurationKind {
             val withStdlib = ConfigurationDirectives.WITH_STDLIB in registeredDirectives
             val withReflect = JvmEnvironmentConfigurationDirectives.WITH_REFLECT in registeredDirectives
@@ -217,16 +229,7 @@ open class JvmEnvironmentConfigurator(testServices: TestServices) : EnvironmentC
         if (!module.targetPlatform(testServices).isJvm()) return
         configureDefaultJvmTarget(configuration)
         val registeredDirectives = module.directives
-        val usePsiJavaFacade = if (USE_PSI_JAVA_FACADE in registeredDirectives) {
-            val values = registeredDirectives[USE_PSI_JAVA_FACADE]
-            check(values.isEmpty() || values == listOf("true") || values == listOf("false")) {
-                "USE_PSI_JAVA_FACADE expects no value, true, or false, but got ${values.joinToString()}"
-            }
-            values != listOf("false")
-        } else {
-            registeredDirectives.singleOrZeroValue(FIR_PARSER) == FirParser.Psi
-        }
-        configuration.put(JVMConfigurationKeys.USE_JAVA_DIRECT, !usePsiJavaFacade)
+        configuration.put(JVMConfigurationKeys.USE_JAVA_DIRECT, usesJavaDirect(registeredDirectives))
         configuration.configureJavaModuleInfoSourceReader()
 
         if (ConfigurationDirectives.WITH_KOTLIN_JVM_ANNOTATIONS in module.directives) {
