@@ -1,0 +1,34 @@
+@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)
+  context -> FirNamedFunctionSymbol /impl
+  anchor -> [FirNamedFunctionSymbol /foo]
+
+@R|Anno|(LAZY_EXPRESSION)  E
+  context -> FirNamedFunctionSymbol /impl
+  anchor -> [FirNamedFunctionSymbol /foo]
+
+@R|Anno|(LAZY_EXPRESSION)  kotlin/String
+  context -> FirNamedFunctionSymbol /impl
+  anchor -> [FirNamedFunctionSymbol /foo]
+
+FILE: [ResolvedTo(IMPORTS)] unionType.kt
+    @R|kotlin/annotation/Target|[CompilerRequiredAnnotations](AnnotationTarget#.TYPE#) [compilerRequired = (allowedTargets = vararg(R|kotlin/annotation/AnnotationTarget.TYPE|))] public final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] annotation class Anno : R|kotlin/Annotation| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Anno] constructor([ResolvedTo(RAW_FIR)] [CorrespondingProperty=/Anno.position] position: String): R|Anno| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+        public? final? [ResolvedTo(RAW_FIR)] [IsFromPrimaryConstructor=true] val position: String = R|<local>/position|
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Anno] get(): String
+
+    }
+    public? final? const [ResolvedTo(RAW_FIR)] val prop: <implicit> = LAZY_EXPRESSION
+        public? [ResolvedTo(RAW_FIR)] get(): <implicit>
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(STATUS)] fun foo(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| { LAZY_BLOCK }
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [PostponedSymbolsForAnnotationResolutionKey=[FirNamedFunctionSymbol /foo]] fun impl(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| {
+        ^impl R|/foo|()
+    }

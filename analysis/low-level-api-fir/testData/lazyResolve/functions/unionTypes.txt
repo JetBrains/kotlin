@@ -1,0 +1,171 @@
+RAW_FIR:
+FILE: [ResolvedTo(RAW_FIR)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public? final? [ResolvedTo(RAW_FIR)] fun <[ResolvedTo(RAW_FIR)] T : A | E> f([ResolvedTo(RAW_FIR)] a: String | E, [ResolvedTo(RAW_FIR)] b: (String | E)?, [ResolvedTo(RAW_FIR)] c: List<String | E>): A | E { LAZY_BLOCK }
+
+IMPORTS:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public? final? [ResolvedTo(RAW_FIR)] fun <[ResolvedTo(RAW_FIR)] T : A | E> f([ResolvedTo(RAW_FIR)] a: String | E, [ResolvedTo(RAW_FIR)] b: (String | E)?, [ResolvedTo(RAW_FIR)] c: List<String | E>): A | E { LAZY_BLOCK }
+
+COMPILER_REQUIRED_ANNOTATIONS:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public? final? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] fun <[ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] T : A | E> f([ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] a: String | E, [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] b: (String | E)?, [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] c: List<String | E>): A | E { LAZY_BLOCK }
+
+COMPANION_GENERATION:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public? final? [ResolvedTo(COMPANION_GENERATION)] fun <[ResolvedTo(COMPANION_GENERATION)] T : A | E> f([ResolvedTo(COMPANION_GENERATION)] a: String | E, [ResolvedTo(COMPANION_GENERATION)] b: (String | E)?, [ResolvedTo(COMPANION_GENERATION)] c: List<String | E>): A | E { LAZY_BLOCK }
+
+SUPER_TYPES:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public? final? [ResolvedTo(SUPER_TYPES)] fun <[ResolvedTo(SUPER_TYPES)] T : A | E> f([ResolvedTo(SUPER_TYPES)] a: String | E, [ResolvedTo(SUPER_TYPES)] b: (String | E)?, [ResolvedTo(SUPER_TYPES)] c: List<String | E>): A | E { LAZY_BLOCK }
+
+TYPES:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(TYPES)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(TYPES)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(TYPES)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| { LAZY_BLOCK }
+
+STATUS:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(STATUS)] fun <[ResolvedTo(STATUS)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(STATUS)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(STATUS)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(STATUS)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| { LAZY_BLOCK }
+
+EXPECT_ACTUAL_MATCHING:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] fun <[ResolvedTo(EXPECT_ACTUAL_MATCHING)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(EXPECT_ACTUAL_MATCHING)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(EXPECT_ACTUAL_MATCHING)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(EXPECT_ACTUAL_MATCHING)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| { LAZY_BLOCK }
+
+CONTRACTS:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(CONTRACTS)] fun <[ResolvedTo(CONTRACTS)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(CONTRACTS)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(CONTRACTS)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(CONTRACTS)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| { LAZY_BLOCK }
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun <[ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| { LAZY_BLOCK }
+
+CONSTANT_EVALUATION:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(CONSTANT_EVALUATION)] fun <[ResolvedTo(CONSTANT_EVALUATION)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(CONSTANT_EVALUATION)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(CONSTANT_EVALUATION)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(CONSTANT_EVALUATION)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| { LAZY_BLOCK }
+
+ANNOTATION_ARGUMENTS:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun <[ResolvedTo(ANNOTATION_ARGUMENTS)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(ANNOTATION_ARGUMENTS)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(ANNOTATION_ARGUMENTS)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(ANNOTATION_ARGUMENTS)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| { LAZY_BLOCK }
+
+BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] unionTypes.kt
+    public final? [ResolvedTo(RAW_FIR)] interface A : R|kotlin/Any| {
+    }
+    public final error [ResolvedTo(STATUS)] class E : R|kotlin/RichError| {
+        public [ResolvedTo(STATUS)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(BODY_RESOLVE)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(BODY_RESOLVE)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(BODY_RESOLVE)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| {
+        ^f R|/E.E|()
+    }
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] unionTypes.kt
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface A : R|kotlin/Any| {
+    }
+    public final error [ResolvedTo(BODY_RESOLVE)] class E : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] constructor(): R|E| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=A, errors=E)|> f([ResolvedTo(BODY_RESOLVE)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(BODY_RESOLVE)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(BODY_RESOLVE)] c: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=A, errors=E)| {
+        ^f R|/E.E|()
+    }

@@ -220,6 +220,12 @@ public class SourceLikeInBlockModificationTestGenerated extends AbstractSourceLi
   }
 
   @Test
+  @TestMetadata("localUnionType.kt")
+  public void testLocalUnionType() {
+    run("localUnionType.kt");
+  }
+
+  @Test
   @TestMetadata("memberFunWithBodyWithContract.kt")
   public void testMemberFunWithBodyWithContract() {
     run("memberFunWithBodyWithContract.kt");

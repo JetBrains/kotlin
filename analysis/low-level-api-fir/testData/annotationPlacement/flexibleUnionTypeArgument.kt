@@ -1,0 +1,18 @@
+// LANGUAGE: +RichErrors
+// FILE: main.kt
+@Target(AnnotationTarget.TYPE)
+annotation class A
+
+error class E
+class Box<T>(t: T)
+
+fun test(x: @A String | E) {
+    <expr>Box(JavaClass.id(x))</expr>
+}
+
+// FILE: JavaClass.java
+public class JavaClass {
+    public static <T> T id(T t) {
+        return t;
+    }
+}

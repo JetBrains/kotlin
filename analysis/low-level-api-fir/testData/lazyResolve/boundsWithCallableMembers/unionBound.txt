@@ -1,0 +1,270 @@
+RAW_FIR:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+IMPORTS:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+COMPILER_REQUIRED_ANNOTATIONS:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+COMPANION_GENERATION:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+SUPER_TYPES:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+TYPES:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+STATUS:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+EXPECT_ACTUAL_MATCHING:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+CONTRACTS:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+IMPLICIT_TYPES_BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+CONSTANT_EVALUATION:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+ANNOTATION_ARGUMENTS:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+BODY_RESOLVE:
+FILE: [ResolvedTo(IMPORTS)] unionBound.kt
+    public final? error [ResolvedTo(RAW_FIR)] class E : R|kotlin/RichError| {
+        public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=E] constructor(): R|E| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface Base : R|kotlin/Any| {
+        public? final? [ResolvedTo(RAW_FIR)] fun baseFunction(): <implicit> { LAZY_BLOCK }
+
+    }
+    public final? [ResolvedTo(RAW_FIR)] interface A : Base {
+        public? final? [ResolvedTo(RAW_FIR)] val property: <implicit>
+            public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
+
+    }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+
+FILE RAW TO BODY:
+FILE: [ResolvedTo(BODY_RESOLVE)] unionBound.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class E : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=E] constructor(): R|E| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface Base : R|kotlin/Any| {
+        public open [ResolvedTo(BODY_RESOLVE)] fun baseFunction(): R|kotlin/Int| {
+            ^baseFunction Int(1)
+        }
+
+    }
+    public abstract [ResolvedTo(BODY_RESOLVE)] interface A : R|Base| {
+        public open [ResolvedTo(BODY_RESOLVE)] val property: R|kotlin/String|
+            public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=A] get(): R|kotlin/String| {
+                ^ String()
+            }
+
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(BODY_RESOLVE)] t: R|T|): R|kotlin/Unit| {
+    }

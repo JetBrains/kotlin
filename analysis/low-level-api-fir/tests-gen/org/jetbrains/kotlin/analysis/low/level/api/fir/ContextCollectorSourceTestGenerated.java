@@ -1798,6 +1798,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     }
 
     @Test
+    @TestMetadata("nonErrorSmartCast.kt")
+    public void testNonErrorSmartCast() {
+      run("nonErrorSmartCast.kt");
+    }
+
+    @Test
     @TestMetadata("onLabel.kt")
     public void testOnLabel() {
       run("onLabel.kt");
