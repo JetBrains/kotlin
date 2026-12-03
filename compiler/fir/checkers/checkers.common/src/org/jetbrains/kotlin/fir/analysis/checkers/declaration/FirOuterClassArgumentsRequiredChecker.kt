@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 
-@OptIn(OnlyForDefaultLanguageFeatureDisabled::class)
+@OptIn(OnlyForDefaultLanguageFeatureDisabled::class) // ImprovedTypeParameterCapturing
 object FirOuterClassArgumentsRequiredChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {

@@ -200,7 +200,10 @@ data class FirTowerDataContext private constructor(
         return addNonLocalScope(scope)
     }
 
-    fun addCompanionAndStaticScopes(towerElementsForClass: TowerElementsForClass, outerTypeParametersCaptured: Boolean): FirTowerDataContext {
+    fun addCompanionAndStaticScopes(
+        towerElementsForClass: TowerElementsForClass,
+        outerTypeParametersCaptured: Boolean,
+    ): FirTowerDataContext {
         return if (towerElementsForClass.companionStaticScope != null) {
             if (towerElementsForClass.hasStaticScopeOrOwnerSymbol) {
                 addNonLocalScopeElements(

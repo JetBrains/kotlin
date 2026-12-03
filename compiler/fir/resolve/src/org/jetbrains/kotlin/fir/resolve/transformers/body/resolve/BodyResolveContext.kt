@@ -595,7 +595,8 @@ class BodyResolveContext(
         val type = owner.defaultType()
         val towerElementsForClass = holder.collectTowerDataElementsForClass(owner, type)
 
-        val base = towerDataContext.addNonLocalTowerDataElements(towerElementsForClass.superClassesStaticsAndCompanionReceiversWithoutSubstitutors)
+        val base =
+            towerDataContext.addNonLocalTowerDataElements(towerElementsForClass.superClassesStaticsAndCompanionReceiversWithoutSubstitutors)
 
         val statics = base.addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = false)
 
