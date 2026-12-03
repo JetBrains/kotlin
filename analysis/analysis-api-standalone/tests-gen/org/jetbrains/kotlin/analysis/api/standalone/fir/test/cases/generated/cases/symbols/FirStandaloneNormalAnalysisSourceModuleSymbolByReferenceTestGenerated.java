@@ -477,6 +477,18 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   }
 
   @Test
+  @TestMetadata("javaSyntheticPropertyWithSetterFromGenericSubclassOfGetterClass.kt")
+  public void testJavaSyntheticPropertyWithSetterFromGenericSubclassOfGetterClass() {
+    run("javaSyntheticPropertyWithSetterFromGenericSubclassOfGetterClass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithSetterInAnonymousObject.kt")
+  public void testJavaSyntheticPropertyWithSetterInAnonymousObject() {
+    run("javaSyntheticPropertyWithSetterInAnonymousObject.kt");
+  }
+
+  @Test
   @TestMetadata("javaSyntheticPropertyWithSetterInImplementingClass.kt")
   public void testJavaSyntheticPropertyWithSetterInImplementingClass() {
     run("javaSyntheticPropertyWithSetterInImplementingClass.kt");
@@ -498,6 +510,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   @TestMetadata("javaSyntheticProperty_intersectionOverride.kt")
   public void testJavaSyntheticProperty_intersectionOverride() {
     run("javaSyntheticProperty_intersectionOverride.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticProperty_intersectionOverrideOfGenericSubclass.kt")
+  public void testJavaSyntheticProperty_intersectionOverrideOfGenericSubclass() {
+    run("javaSyntheticProperty_intersectionOverrideOfGenericSubclass.kt");
   }
 
   @Test
