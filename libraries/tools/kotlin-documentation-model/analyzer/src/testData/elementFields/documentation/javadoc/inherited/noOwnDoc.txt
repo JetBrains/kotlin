@@ -1,0 +1,84 @@
+fragment main
+fun m(): Int [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base return"
+        }
+      ]
+    }
+  ]
+}
+
+fun m(): Int [sample/Impl/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base return"
+        }
+      ]
+    }
+  ]
+}
+
+fun m(): Int [sample/Base/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base return"
+        }
+      ]
+    }
+  ]
+}
+
+fun m(): Int [sample/Middle/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base return"
+        }
+      ]
+    }
+  ]
+}

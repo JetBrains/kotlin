@@ -1,0 +1,41 @@
+fragment main
+fun m(): Int [sample/KotlinImpl/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Own KDoc. "
+    }
+  ]
+}
+
+fun m(): Int [sample/Impl/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Own doc."
+    }
+  ]
+}
+
+fun m(): Int [sample/Base/m/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawHtml",
+      "content": "Base doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "return",
+      "content": [
+        {
+          "kind": "rawHtml",
+          "content": "base return"
+        }
+      ]
+    }
+  ]
+}
