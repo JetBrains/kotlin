@@ -4158,6 +4158,12 @@ public class FirSourceLikeLazyDeclarationResolveTestGenerated extends AbstractFi
     }
 
     @Test
+    @TestMetadata("typeAliasToUnionAnnotatedForwardReference.kt")
+    public void testTypeAliasToUnionAnnotatedForwardReference() {
+      run("typeAliasToUnionAnnotatedForwardReference.kt");
+    }
+
+    @Test
     @TestMetadata("typeAliasToUnionForwardReference.kt")
     public void testTypeAliasToUnionForwardReference() {
       run("typeAliasToUnionForwardReference.kt");

@@ -1,0 +1,16 @@
+FILE: typealiasToUnionForwardReferenceAnnotated.reversed.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    @R|kotlin/annotation/Target|(allowedTargets = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|) [evaluated = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|)]) public final annotation class Ann : R|kotlin/Annotation| {
+        public constructor(): R|Ann| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final typealias AnnAlias = R|Ann|
+    public final typealias Annotated = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final typealias TB = R|kotlin/String|
