@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.packageName
 import org.jetbrains.kotlin.resolve.ReturnValueStatus
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.util.OperatorNameConventions.STATEMENT_LIKE_OPERATORS
 import org.jetbrains.kotlin.util.wrapIntoFileAnalysisExceptionIfNeeded
@@ -337,7 +338,7 @@ abstract class FirExceptionHandler : FirSessionComponent {
 
 val FirSession.exceptionHandler: FirExceptionHandler by FirSession.sessionComponentAccessor()
 
-object FirCliExceptionHandler : FirExceptionHandler() {
+class FirCliExceptionHandler(private val parseTreeKind: ParseTreeKind) : FirExceptionHandler() {
     override fun handleExceptionOnElementAnalysis(element: FirElement, throwable: Throwable): Nothing {
         /*
          * If exception was caused by lack of static memory (e.g. `StackOverflowError`), the memory
@@ -353,10 +354,9 @@ object FirCliExceptionHandler : FirExceptionHandler() {
 
     override fun handleExceptionOnFileAnalysis(file: FirFile, throwable: Throwable): Nothing {
         if (throwable is VirtualMachineError) throw throwable
-        throw throwable.wrapIntoFileAnalysisExceptionIfNeeded(
-            file.sourceFile?.path,
-            file.source,
-        ) { file.sourceFileLinesMapping?.getLineAndColumnByOffset(it) }
+        throw throwable.wrapIntoFileAnalysisExceptionIfNeeded(file.sourceFile?.path, file.source, parseTreeKind) {
+            file.sourceFileLinesMapping?.getLineAndColumnByOffset(it)
+        }
     }
 }
 

@@ -150,6 +150,10 @@ open class PsiRawFirBuilder(
         }
     }
 
+    override fun KtSourceElement.isChildInParentheses(): Boolean {
+        return (this as KtPsiSourceElement).psi.parent is KtParenthesizedExpression
+    }
+
     /**
      * See [UNWRAPPABLE_TOKEN_TYPES][org.jetbrains.kotlin.psi.psiUtil.UNWRAPPABLE_TOKEN_TYPES]
      */
@@ -557,7 +561,7 @@ open class PsiRawFirBuilder(
                 val contractDescription = if (!hasContractEffectList() && mayHaveContract()) {
                     buildOrLazy(
                         build = {
-                            val blockSourcePsi = block.source?.psi
+                            val blockSourcePsi = (block.source as? KtPsiSourceElement)?.psi
                             val diagnostic = when {
                                 blockSourcePsi == null || !isCallTheFirstStatement(blockSourcePsi) -> ConeContractShouldBeFirstStatement
                                 functionCallHasLabel(blockSourcePsi) -> ConeContractMayNotHaveLabel

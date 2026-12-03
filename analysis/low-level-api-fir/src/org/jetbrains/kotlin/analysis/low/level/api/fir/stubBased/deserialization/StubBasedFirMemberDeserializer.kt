@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinModifierListStub
 import org.jetbrains.kotlin.psi.stubs.impl.*
 import org.jetbrains.kotlin.resolve.ReturnValueStatus
 import org.jetbrains.kotlin.serialization.deserialization.descriptors.DeserializedContainerSource
+import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.addToStdlib.runUnless
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
@@ -993,6 +994,14 @@ internal class StubBasedFirMemberDeserializer(
             attributes.applyKDoc(enumEntryStub.kdocText)
         }.apply {
             containingClassForStaticMemberAttr = c.dispatchReceiver!!.lookupTag
+
+            val deprecationsProvider = getDeprecationsProvider(c.session)
+            if (deprecationsProvider !is EmptyDeprecationsProvider) {
+                @OptIn(OnlyForDefaultLanguageFeatureDisabled::class)
+                isDeserializedEnumEntryWithDeprecations = true
+            }
+
+            replaceDeprecationsProvider(deprecationsProvider)
         }
         return enumEntry
     }

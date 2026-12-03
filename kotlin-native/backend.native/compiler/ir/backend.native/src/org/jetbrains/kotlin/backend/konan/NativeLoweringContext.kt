@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.backend.common.CommonBackendContext
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.ir.BackendNativeSymbols
 import org.jetbrains.kotlin.backend.konan.lower.BridgesSupport
-import org.jetbrains.kotlin.backend.konan.lower.CachesAbiSupport
 import org.jetbrains.kotlin.backend.konan.lower.EnumsSupport
 import org.jetbrains.kotlin.ir.util.ReferenceSymbolTable
 
@@ -26,5 +25,4 @@ internal interface NativeLoweringContext : CommonBackendContext, NativeBackendPh
     val symbolTable: ReferenceSymbolTable
     val bridgesSupport: BridgesSupport
     val enumsSupport: EnumsSupport
-    val cachesAbiSupport: CachesAbiSupport
 }

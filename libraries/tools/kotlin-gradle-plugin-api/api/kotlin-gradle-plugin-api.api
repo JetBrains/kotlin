@@ -1881,14 +1881,6 @@ public abstract interface class org/jetbrains/kotlin/gradle/tasks/nodejs/UsesNod
 	public abstract fun getNodeJsToolchainService ()Lorg/gradle/api/provider/Property;
 }
 
-public abstract interface class org/jetbrains/kotlin/gradle/tasks/wasiadapter/UsesWasiAdapterToolchainService : org/gradle/api/Task {
-	public abstract fun getWasiAdapterToolchainService ()Lorg/gradle/api/provider/Property;
-}
-
-public abstract interface class org/jetbrains/kotlin/gradle/tasks/wasmtools/UsesWasmToolsToolchainService : org/gradle/api/Task {
-	public abstract fun getWasmToolsToolchainService ()Lorg/gradle/api/provider/Property;
-}
-
 public abstract interface class org/jetbrains/kotlin/project/model/LanguageSettings {
 	public abstract fun getApiVersion ()Ljava/lang/String;
 	public abstract fun getEnabledLanguageFeatures ()Ljava/util/Set;

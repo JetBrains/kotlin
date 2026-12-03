@@ -5,11 +5,10 @@
 
 package org.jetbrains.kotlin.util
 
-import com.intellij.lang.LighterASTNode
-import com.intellij.util.diff.FlyweightCapableTreeStructure
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.psi
+import org.jetbrains.kotlin.PsiSpecificApi
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.utils.exceptions.shouldIjPlatformExceptionBeRethrown
 
 val Throwable.classNameAndMessage get() = "${this::class.qualifiedName}: $message"
@@ -17,7 +16,6 @@ val Throwable.classNameAndMessage get() = "${this::class.qualifiedName}: $messag
 class SourceCodeAnalysisException(val source: KtSourceElement, override val cause: Throwable) : Exception() {
     override val message get() = cause.classNameAndMessage
 }
-
 
 fun Throwable.wrapIntoSourceCodeAnalysisExceptionIfNeeded(element: KtSourceElement?): Throwable =
     if (this is SourceCodeAnalysisException || shouldIjPlatformExceptionBeRethrown(this) || this is VirtualMachineError) {
@@ -44,6 +42,7 @@ class FileAnalysisException(
 fun Throwable.wrapIntoFileAnalysisExceptionIfNeeded(
     filePath: String?,
     fileSource: KtSourceElement?,
+    parseTreeKind: ParseTreeKind,
     linesMapping: (Int) -> Pair<Int, Int>?,
 ) = when {
     filePath == null || fileSource == null -> when (this) {
@@ -52,7 +51,7 @@ fun Throwable.wrapIntoFileAnalysisExceptionIfNeeded(
     }
     this is SourceCodeAnalysisException -> when {
         fileSource == source -> FileAnalysisException(filePath, cause)
-        source.isDefinitelyNotInsideFile(fileSource) -> reportFileMismatch(source, fileSource, cause)
+        !with(parseTreeKind) { source.isInsideFile(fileSource) } -> reportFileMismatch(source, fileSource, parseTreeKind, cause)
         else -> FileAnalysisException(filePath, cause, linesMapping(source.startOffset))
     }
     shouldIjPlatformExceptionBeRethrown(this) -> this
@@ -61,24 +60,18 @@ fun Throwable.wrapIntoFileAnalysisExceptionIfNeeded(
     else -> FileAnalysisException(filePath, this)
 }
 
-private fun KtSourceElement.isDefinitelyNotInsideFile(fileSource: KtSourceElement): Boolean {
-    val thisPsi = psi
-    val otherPsi = fileSource.psi
-
-    return when {
-        thisPsi != null && otherPsi != null -> thisPsi.containingFile != otherPsi
-        else -> !lighterASTNode.isInside(fileSource.lighterASTNode, treeStructure)
-    }
-}
-
-private fun reportFileMismatch(source: KtSourceElement, fileSource: KtSourceElement, cause: Throwable): Throwable {
-    val thisPsi = source.psi
-    val otherPsi = fileSource.psi
+@OptIn(PsiSpecificApi::class)
+private fun reportFileMismatch(
+    source: KtSourceElement,
+    fileSource: KtSourceElement,
+    parseTreeKind: ParseTreeKind,
+    cause: Throwable
+): Throwable {
+    val actualPath = with(parseTreeKind) { source.psiContainingFilePath }
+    val expectedPath = with(parseTreeKind) { fileSource.psiContainingFilePath }
     val comparison = "This:\n\n${source.text.asQuote}\n\n...is not present in"
 
-    val expectedFileMessage = if (thisPsi != null && otherPsi != null) {
-        val actualPath = thisPsi.containingFile.virtualFile.path
-        val expectedPath = otherPsi.containingFile.virtualFile.path
+    val expectedFileMessage = if (actualPath != null && expectedPath != null) {
         "$expectedPath, but rather in $actualPath"
     } else {
         "...${fileSource.text.asQuote}"
@@ -92,10 +85,6 @@ private fun reportFileMismatch(source: KtSourceElement, fileSource: KtSourceElem
 
 private val CharSequence.asQuote: String
     get() = split("\n").joinToString("\n") { "> $it" }
-
-private fun LighterASTNode.isInside(other: LighterASTNode, tree: FlyweightCapableTreeStructure<LighterASTNode>): Boolean {
-    return generateSequence(tree.getParent(this)) { tree.getParent(it) }.any { it == other }
-}
 
 inline fun <R> withSourceCodeAnalysisExceptionUnwrapping(block: () -> R): R {
     return try {

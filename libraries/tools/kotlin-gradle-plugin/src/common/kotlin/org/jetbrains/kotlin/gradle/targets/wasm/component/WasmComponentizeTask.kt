@@ -21,11 +21,11 @@ import org.jetbrains.kotlin.gradle.dsl.toolchain.wasiadapter.WasiAdapterRequest
 import org.jetbrains.kotlin.gradle.dsl.toolchain.wasmtools.WasmToolsRequest
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.wasm.component.internal.witDirectories
+import org.jetbrains.kotlin.gradle.targets.wasm.wasiadapter.toolchain.UsesWasiAdapterToolchainService
 import org.jetbrains.kotlin.gradle.targets.wasm.wasiadapter.toolchain.requestDefaultWasiAdapter
+import org.jetbrains.kotlin.gradle.targets.wasm.wasmtools.toolchain.UsesWasmToolsToolchainService
 import org.jetbrains.kotlin.gradle.targets.wasm.wasmtools.toolchain.requestDefaultWasmTools
 import org.jetbrains.kotlin.gradle.tasks.registerTask
-import org.jetbrains.kotlin.gradle.tasks.wasiadapter.UsesWasiAdapterToolchainService
-import org.jetbrains.kotlin.gradle.tasks.wasmtools.UsesWasmToolsToolchainService
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.listFilesOrEmpty
 import java.io.File

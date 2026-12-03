@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanionExtension
+import org.jetbrains.kotlin.fir.declarations.utils.isDeserializedEnumEntryWithDeprecations
 import org.jetbrains.kotlin.fir.declarations.utils.isInfix
 import org.jetbrains.kotlin.fir.declarations.utils.isOperator
 import org.jetbrains.kotlin.fir.declarations.utils.modality
@@ -1072,6 +1073,15 @@ internal object CheckHiddenDeclaration : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
     override suspend fun check(candidate: Candidate) {
         val symbol = candidate.symbol
+
+        // During the deprecation period, for deserialized enum entries
+        // we must ignore that they are HIDDEN. Otherwise, we will
+        // report UNRESOLVED_REFERENCE for them instead of (downgraded)
+        // DEPRECATION_ERROR_MIGRATION_PERIOD_WARNING.
+        @OptIn(OnlyForDefaultLanguageFeatureDisabled::class)
+        if ((symbol as? FirEnumEntrySymbol)?.isDeserializedEnumEntryWithDeprecations == true &&
+            LanguageFeature.ReportDeprecationsOnDeserializedEnumEntries.isDisabled()
+        ) return
 
         if (symbol !is FirCallableSymbol<*>) {
             if (symbol.isDeprecatedHidden(candidate.callInfo) && LanguageFeature.SkipHiddenObjectsInResolution.isEnabled()) {

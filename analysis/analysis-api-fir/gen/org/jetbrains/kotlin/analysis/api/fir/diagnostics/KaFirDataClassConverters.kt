@@ -9,13 +9,13 @@ package org.jetbrains.kotlin.analysis.api.fir.diagnostics
 
 import com.intellij.psi.PsiElement
 import com.intellij.psi.impl.source.tree.LeafPsiElement
-import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.analysis.api.fir.components.toKaDeprecation
 import org.jetbrains.kotlin.analysis.api.fir.components.toKaReturnValueStatus
 import org.jetbrains.kotlin.analysis.api.fir.components.toKaWhenMissingCase
 import org.jetbrains.kotlin.analysis.api.fir.contracts.description.toKaContractInvocationKind
 import org.jetbrains.kotlin.analysis.api.fir.symbols.asKaSymbolVisibility
 import org.jetbrains.kotlin.analysis.api.fir.types.KaFirFunctionTypeFamily
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithSource
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.analysis.diagnostics.js.FirJsErrors
@@ -26,7 +26,6 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErro
 import org.jetbrains.kotlin.fir.builder.FirSyntaxErrors
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtAnonymousInitializer
 import org.jetbrains.kotlin.psi.KtArrayAccessExpression
@@ -7923,7 +7922,7 @@ private fun KaDiagnosticConverterBuilder.addConversions159() {
         ActualAnnotationsNotMatchExpectImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
             firSymbolBuilder.buildSymbol(firDiagnostic.b),
-            (firDiagnostic.c as? KtPsiSourceElement)?.psi,
+            firDiagnostic.c?.psi,
             firDiagnostic.d.toKaExpectActualAnnotationsIncompatibilityType(firSymbolBuilder),
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -8305,10 +8304,10 @@ private fun KaDiagnosticConverterBuilder.addConversions167() {
     add(FirErrors.UNREACHABLE_CODE) { firDiagnostic ->
         UnreachableCodeImpl(
             firDiagnostic.a.map { ktSourceElement ->
-                (ktSourceElement as KtPsiSourceElement).psi
+                ktSourceElement.psi
             },
             firDiagnostic.b.map { ktSourceElement ->
-                (ktSourceElement as KtPsiSourceElement).psi
+                ktSourceElement.psi
             },
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -8420,7 +8419,7 @@ private fun KaDiagnosticConverterBuilder.addConversions169() {
                                     string
                                 }
             },
-            (firDiagnostic.b as? KtPsiSourceElement)?.psi,
+            firDiagnostic.b?.psi,
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

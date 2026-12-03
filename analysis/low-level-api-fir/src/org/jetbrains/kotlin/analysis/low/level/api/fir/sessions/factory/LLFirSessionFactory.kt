@@ -65,6 +65,7 @@ import org.jetbrains.kotlin.platform.jvm.isJvm
 import org.jetbrains.kotlin.psi.KtCodeFragment
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
@@ -719,7 +720,7 @@ internal class LLFirSessionFactory(
     ) {
         registerIdeComponents(project, languageVersionSettings, annotationSearchScope)
         registerCommonComponents(languageVersionSettings, isMetadataCompilation = isMetadataSession)
-        registerResolveComponents()
+        registerResolveComponents(PsiParseTreeKind)
     }
 
     private fun LLFirSession.registerSourceLikeComponents(conflictsExtension: LLFirConflictsFromDifferentModuleExtension? = null) {

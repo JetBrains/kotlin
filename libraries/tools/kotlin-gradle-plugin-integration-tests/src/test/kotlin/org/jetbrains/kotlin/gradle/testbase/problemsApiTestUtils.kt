@@ -11,6 +11,7 @@ import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import java.io.File
 import java.net.URI
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -35,45 +36,108 @@ internal object ProblemsApiTestUtils {
         scriptContent: String,
         gradleVersion: GradleVersion,
     ): ProblemReport<*> {
-        val jsonRegex = """// begin-report-data\s*(\{.*\})\s*// end-report-data""".toRegex(RegexOption.DOT_MATCHES_ALL)
-        val matchResult = jsonRegex.find(scriptContent)
-            ?: throw IllegalArgumentException("Could not extract JSON from script")
-
         val json = Json {
             isLenient = true
             ignoreUnknownKeys = true
         }
 
-        return if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_4)) {
-            json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG811>>(matchResult.groupValues[1])
-        } else {
-            json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG94>>(matchResult.groupValues[1])
+        val legacyRegex = """// begin-report-data\s*(\{.*\})\s*// end-report-data""".toRegex(RegexOption.DOT_MATCHES_ALL)
+        val legacyMatch = legacyRegex.find(scriptContent)
+        if (legacyMatch != null) {
+            val data = legacyMatch.groupValues[1]
+            return if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_4)) {
+                json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG811>>(data)
+            } else {
+                json.decodeFromString<ProblemReport<ProblemsApiDiagnosticG94>>(data)
+            }
         }
+
+        // Since Gradle 9.9 the report data is stored in separate <script type="application/json"> elements
+        val diagnostics = extractJsonScript(scriptContent, "diagnostics")
+        val summary = extractJsonScript(scriptContent, "problems-summary")
+        return ProblemReport(
+            diagnostics = json.decodeFromString<List<ProblemsApiDiagnosticG94>>(diagnostics),
+            problemsReport = json.decodeFromString<ProblemsReportSummary>(summary),
+        )
+    }
+
+    private fun extractJsonScript(content: String, id: String): String {
+        val regex = """<script type="application/json" id="${Regex.escape(id)}">\s*(.*?)\s*</script>""".toRegex(RegexOption.DOT_MATCHES_ALL)
+        return regex.find(content)?.groupValues?.get(1)
+            ?: throw IllegalArgumentException("Could not extract JSON from script")
     }
 }
 
-internal fun BuildResult.assertProblemsReportContainsDiagnostic(
-    expectedProblemId: String,
-    expectedMessageSubstring: String,
-    gradleVersion: GradleVersion,
-) {
+private fun BuildResult.readProblemsReport(gradleVersion: GradleVersion): ProblemReport<*> {
     val reportUrl = ProblemsApiTestUtils.extractProblemReportUrl(output)
     assertNotNull(reportUrl, "Problems API HTML report URL not found in build output")
 
     val reportContent = ProblemsApiTestUtils.readProblemReportContent(reportUrl)
-    val report = ProblemsApiTestUtils.parseProblemReportFromScript(reportContent, gradleVersion)
+    return ProblemsApiTestUtils.parseProblemReportFromScript(reportContent, gradleVersion)
+}
 
-    val matchingDiagnostics = report.diagnostics.filter { diagnostic ->
-        diagnostic.problemId.any { it.name == expectedProblemId } &&
-                (diagnostic.problemDetailsActual.contains(expectedMessageSubstring) ||
-                        diagnostic.contextualLabel.contains(expectedMessageSubstring))
+private fun ProblemReport<*>.findDiagnostics(
+    expectedProblemId: String,
+    expectedMessageSubstring: String,
+    taskPath: String?,
+): List<ProblemDiagnostic> = diagnostics.filter { diagnostic ->
+    diagnostic.problemId.any { it.name == expectedProblemId } &&
+            (diagnostic.problemDetailsActual.contains(expectedMessageSubstring) ||
+                    diagnostic.contextualLabel.contains(expectedMessageSubstring)) &&
+            (taskPath == null || diagnostic.locations.any { it.taskPath == taskPath })
+}
+
+private fun ProblemReport<*>.describeDiagnostics(): String =
+    diagnostics.joinToString(prefix = "[", postfix = "]") { d ->
+        val taskPaths = d.locations.mapNotNull { it.taskPath }
+        "${d.problemId.map { it.name }} -> details: ${d.problemDetailsActual}" +
+                if (taskPaths.isNotEmpty()) ", tasks: $taskPaths" else ""
     }
+
+private fun describeExpectation(expectedProblemId: String, expectedMessageSubstring: String, taskPath: String?): String =
+    "a '$expectedProblemId' diagnostic with message containing '$expectedMessageSubstring'" +
+            if (taskPath != null) " reported by '$taskPath' task" else ""
+
+/**
+ * Asserts the Problems API HTML report contains a diagnostic with [expectedProblemId] and [expectedMessageSubstring].
+ *
+ * @param taskPath if set, the diagnostic must be also reported by the task with the given path
+ */
+internal fun BuildResult.assertProblemsReportContainsDiagnostic(
+    expectedProblemId: String,
+    expectedMessageSubstring: String,
+    gradleVersion: GradleVersion,
+    taskPath: String? = null,
+) {
+    val report = readProblemsReport(gradleVersion)
+    val matchingDiagnostics = report.findDiagnostics(expectedProblemId, expectedMessageSubstring, taskPath)
 
     assertTrue(
         matchingDiagnostics.isNotEmpty(),
-        "Expected Problems API HTML report to contain a '$expectedProblemId' diagnostic " +
-                "with message containing '$expectedMessageSubstring', but none found.\n" +
-                "Report diagnostics: ${report.diagnostics.map { d -> "${d.problemId.map { it.name }} -> details: ${d.problemDetailsActual}}" }}"
+        "Expected Problems API HTML report to contain ${describeExpectation(expectedProblemId, expectedMessageSubstring, taskPath)}, " +
+                "but none found.\n" +
+                "Report diagnostics: ${report.describeDiagnostics()}"
+    )
+}
+
+/**
+ * Asserts the Problems API HTML report does not contain a diagnostic with [expectedProblemId] and [expectedMessageSubstring].
+ *
+ * @param taskPath if set, only diagnostics reported by the task with the given path are considered
+ */
+internal fun BuildResult.assertProblemsReportDoesNotContainDiagnostic(
+    expectedProblemId: String,
+    expectedMessageSubstring: String,
+    gradleVersion: GradleVersion,
+    taskPath: String? = null,
+) {
+    val report = readProblemsReport(gradleVersion)
+    val matchingDiagnostics = report.findDiagnostics(expectedProblemId, expectedMessageSubstring, taskPath)
+
+    assertFalse(
+        matchingDiagnostics.isNotEmpty(),
+        "Expected Problems API HTML report not to contain ${describeExpectation(expectedProblemId, expectedMessageSubstring, taskPath)}.\n" +
+                "Report diagnostics: ${report.describeDiagnostics()}"
     )
 }
 
@@ -133,7 +197,10 @@ internal data class ProblemsApiDiagnosticG94(
 internal data class TextWrapper(val text: String)
 
 @Serializable
-internal data class ProblemsApiLocation(val pluginId: String = "")
+internal data class ProblemsApiLocation(
+    val pluginId: String = "",
+    val taskPath: String? = null,
+)
 
 @Serializable
 internal data class ProblemIdentifier(
@@ -143,11 +210,12 @@ internal data class ProblemIdentifier(
 
 @Serializable
 internal data class ProblemsReportSummary(
-    val totalProblemCount: Int,
+    // Missing since Gradle 9.9
+    val totalProblemCount: Int = 0,
     // Missing in Gradle 8.14
     val buildName: String? = null,
-    val requestedTasks: String,
-    val documentationLink: String,
+    val requestedTasks: String = "",
+    val documentationLink: String = "",
     // Missing since Gradle 9.4
     val documentationLinkCaption: String? = null,
     val summaries: List<String> = emptyList(),

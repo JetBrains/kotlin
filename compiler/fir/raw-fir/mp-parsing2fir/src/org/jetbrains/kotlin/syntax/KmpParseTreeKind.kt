@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.syntax
 
+import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.PsiSpecificApi
 import org.jetbrains.kotlin.diagnostics.PositioningStrategyKind
 import org.jetbrains.kotlin.diagnostics.KmpPositioningStrategies
 import org.jetbrains.kotlin.diagnostics.KmpPositioningStrategy
@@ -16,4 +18,12 @@ object KmpParseTreeKind : ParseTreeKind() {
 
     override val PositioningStrategyKind.positioningStrategy: KmpPositioningStrategy
         get() = KmpPositioningStrategies[this]
+
+    override fun createSourcesToPathsMapper(): KmpSourcesToPathsMapper = KmpSourcesToPathsMapper()
+
+    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean = TODO("KT-91322")
+
+    @PsiSpecificApi
+    override val KtSourceElement.psiContainingFilePath: String?
+        get() = null
 }

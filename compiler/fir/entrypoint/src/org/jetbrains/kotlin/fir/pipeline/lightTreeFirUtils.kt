@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.fir.syntax.FirSyntaxComponent
 import org.jetbrains.kotlin.readSourceFileWithMapping
 import org.jetbrains.kotlin.syntax.KmpParseTreeKind
 import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
+import org.jetbrains.kotlin.syntax.NonPsiSourcesToPathsMapper
 import org.jetbrains.kotlin.syntax.ParseTreeKind
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 
@@ -77,6 +78,7 @@ fun FirSession.buildFirViaLightTree(
         }
         builder.buildFirFile(code, file, linesMapping).also { firFile ->
             firProvider.recordFile(firFile)
+            require(sourcesToPathsMapper is NonPsiSourcesToPathsMapper<*>)
             sourcesToPathsMapper.registerFileSource(firFile.source!!, file.path ?: file.name, linesMapping)
         }
     }

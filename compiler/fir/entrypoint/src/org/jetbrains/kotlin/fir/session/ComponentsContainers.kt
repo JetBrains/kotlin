@@ -73,6 +73,8 @@ import org.jetbrains.kotlin.load.java.JavaTypeEnhancementState
 import org.jetbrains.kotlin.resolve.jvm.JvmConstants
 import org.jetbrains.kotlin.resolve.jvm.JvmTypeSpecificityComparator
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
+import org.jetbrains.kotlin.syntax.NonPsiSourcesToPathsMapper
+import org.jetbrains.kotlin.syntax.ParseTreeKind
 
 // -------------------------- Required components --------------------------
 
@@ -123,14 +125,18 @@ val firCachesFactoryForCliMode: FirCachesFactory
     get() = FirThreadUnsafeCachesFactory
 
 @OptIn(SessionConfiguration::class)
-fun FirSession.registerCliCompilerAndCommonComponents(languageVersionSettings: LanguageVersionSettings, isMetadataCompilation: Boolean) {
+fun FirSession.registerCliCompilerAndCommonComponents(
+    languageVersionSettings: LanguageVersionSettings,
+    isMetadataCompilation: Boolean,
+    parseTreeKind: ParseTreeKind,
+) {
     register(FirCachesFactory::class, firCachesFactoryForCliMode)
 
     registerCommonComponents(languageVersionSettings, isMetadataCompilation)
 
     register(SealedClassInheritorsProvider::class, SealedClassInheritorsProviderImpl)
     register(FirLazyDeclarationResolver::class, FirDummyCompilerLazyDeclarationResolver)
-    register(FirExceptionHandler::class, FirCliExceptionHandler)
+    register(FirExceptionHandler::class, FirCliExceptionHandler(parseTreeKind))
     register(
         FirLookupDefaultStarImportsInSourcesSettingHolder::class,
         FirLookupDefaultStarImportsInSourcesSettingHolder.createDefault(languageVersionSettings)
@@ -210,6 +216,7 @@ fun FirSession.registerJavaComponents(
  */
 @OptIn(SessionConfiguration::class)
 fun FirSession.registerResolveComponents(
+    parseTreeKind: ParseTreeKind,
     lookupTracker: LookupTracker? = null,
     enumWhenTracker: EnumWhenTracker? = null,
     importTracker: ImportTracker? = null,
@@ -218,13 +225,13 @@ fun FirSession.registerResolveComponents(
     register(FirQualifierResolver::class, FirQualifierResolverImpl(this))
     register(FirTypeResolver::class, FirTypeResolverImpl(this))
     register(FirModuleVisibilityChecker::class, FirModuleVisibilityChecker.Standard(this))
-    register(SourcesToPathsMapper::class, SourcesToPathsMapper())
+    register(FirSourcesToPathsMapperHolder::class, FirSourcesToPathsMapperHolder(parseTreeKind.createSourcesToPathsMapper()))
     if (lookupTracker != null) {
         val firFileToPath: (KtSourceElement) -> String? = {
             sourcesToPathsMapper.getSourceFilePath(it)
         }
         val firFileToLinesMapping: (KtSourceElement) -> KtSourceFileLinesMapping? = {
-            sourcesToPathsMapper.getSourceFileLinesMapping(it)
+            (sourcesToPathsMapper as? NonPsiSourcesToPathsMapper<*>)?.getSourceFileLinesMapping(it)
         }
         register(
             FirLookupTrackerComponent::class,

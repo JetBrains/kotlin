@@ -593,6 +593,7 @@ enum class LanguageFeature(
     ReportUpperBoundViolatedWithSamTypealiasedConstructors(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, "KTLC-435"),
     ProperlyUnwrapTypealiasedSamConstructorsWhenBuildingFreshVariables(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, "KTLC-436"),
     JsIntegerDivisionCheck(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KT-17719"),
+    ReportDeprecationsOnDeserializedEnumEntries(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KTLC-437"),
     ReportDeprecationsOnSamConstructorCalls(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KTLC-433"),
     ReportMissingErrorsOnForLoopOperatorCalls(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KTLC-432"),
     ProhibitVarInJsModuleFile(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KT-88343"),

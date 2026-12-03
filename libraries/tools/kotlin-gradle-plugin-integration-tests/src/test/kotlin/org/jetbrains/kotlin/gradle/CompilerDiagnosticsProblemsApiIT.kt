@@ -127,4 +127,76 @@ class CompilerDiagnosticsProblemsApiIT : KGPBaseTest() {
             }
         }
     }
+
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.G_9_6)
+    @DisplayName("KT-89618: Test every compiler error appears in Problems API report with --warning-mode=all")
+    fun testEveryCompilerErrorAppearsInProblemsReportWithWarningModeAll(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("jvm")
+            }
+
+            kotlinSourcesDir().source("twoErrors.kt") {
+                //language=kotlin
+                """
+                fun first(): Int = "not an Int"
+
+                fun second(): Int = "not an Int either"
+                """.trimIndent()
+            }
+
+            gradleProperties.append("\norg.gradle.warning.mode=all\n")
+            buildAndFail("compileKotlin") {
+                assertProblemsReportContainsDiagnostic(
+                    "RETURN_TYPE_MISMATCH",
+                    "function 'first'",
+                    gradleVersion,
+                )
+                assertProblemsReportContainsDiagnostic(
+                    "RETURN_TYPE_MISMATCH",
+                    "function 'second'",
+                    gradleVersion,
+                )
+            }
+        }
+    }
+
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.G_9_6)
+    @DisplayName("KT-89618: Test compiler warning appears in Problems API report with warning-as-errors option enabled and --warning-mode=all")
+    fun testCompilerWarningAppearsInProblemsReportWithWerrorAndWarningModeAll(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("jvm")
+            }
+            buildScriptInjection {
+                kotlinJvm.compilerOptions.allWarningsAsErrors.set(true)
+            }
+
+            kotlinSourcesDir().source("deprecatedCall.kt") {
+                //language=kotlin
+                """
+                @Deprecated("Use newFunction instead")
+                fun oldFunction(): String = "old"
+
+                fun callerOfOldFunction(): String = oldFunction()
+                """.trimIndent()
+            }
+
+            gradleProperties.append("\norg.gradle.warning.mode=all\n")
+            buildAndFail("compileKotlin") {
+                assertProblemsReportContainsDiagnostic(
+                    "compiler-error",
+                    "warnings found and -Werror specified",
+                    gradleVersion,
+                )
+                assertProblemsReportContainsDiagnostic(
+                    "DEPRECATION",
+                    "Use newFunction instead",
+                    gradleVersion,
+                )
+            }
+        }
+    }
 }

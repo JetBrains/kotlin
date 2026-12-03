@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.cfg.UnreachableCode
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.lexer.KtTokens.*
-import org.jetbrains.kotlin.psi
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.*
 import org.jetbrains.kotlin.utils.addToStdlib.UnsafeCastFunction
@@ -1199,7 +1198,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
         override fun markDiagnostic(diagnostic: KtDiagnosticWithSource): List<TextRange> {
             //todo it is better to implement arguments extraction in KtDiagnosticFactory, but kotlin struggle with checking types in it atm
             @Suppress("UNCHECKED_CAST")
-            val typed = diagnostic as KtDiagnosticWithParameters2<Set<KtSourceElement>, Set<KtSourceElement>>
+            val typed = diagnostic as KtDiagnosticWithParameters2<Set<KtPsiSourceElement>, Set<KtPsiSourceElement>>
             val source = diagnostic.element as KtPsiSourceElement
             return UnreachableCode.getUnreachableTextRanges(
                 source.psi as KtElement,
@@ -1211,7 +1210,7 @@ object PsiPositioningStrategies : PositioningStrategyRegistry<PsiPositioningStra
 
     val ACTUAL_DECLARATION_NAME = object : PsiPositioningStrategy<PsiElement>() {
         override fun markDiagnostic(diagnostic: KtDiagnosticWithSource): List<TextRange> {
-            val element = diagnostic.element.psi ?: return emptyList()
+            val element = (diagnostic.element as KtPsiSourceElement).psi
             (element as? KtNamedDeclaration)?.nameIdentifier?.let { nameIdentifier ->
                 return mark(nameIdentifier)
             }

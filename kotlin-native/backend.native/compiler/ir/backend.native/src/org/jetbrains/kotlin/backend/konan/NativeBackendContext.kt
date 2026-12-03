@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.backend.konan.ir.ClassLayoutBuilder
 import org.jetbrains.kotlin.backend.konan.ir.GlobalHierarchyAnalysisResult
 import org.jetbrains.kotlin.backend.konan.llvm.KonanMetadata
 import org.jetbrains.kotlin.backend.konan.lower.BridgesSupport
-import org.jetbrains.kotlin.backend.konan.lower.CachesAbiSupport
 import org.jetbrains.kotlin.backend.konan.lower.EnumsSupport
 import org.jetbrains.kotlin.backend.konan.lower.NativeInnerClassesSupport
 import org.jetbrains.kotlin.backend.konan.objcexport.ObjCExportCodeSpec
@@ -72,7 +71,6 @@ internal class NativeBackendContext(
     override val innerClassesSupport: NativeInnerClassesSupport by lazy { NativeInnerClassesSupport(irFactory) }
     override val bridgesSupport by lazy { BridgesSupport(irBuiltIns, symbols, irFactory) }
     override val enumsSupport by lazy { EnumsSupport(irBuiltIns, irFactory) }
-    override val cachesAbiSupport by lazy { CachesAbiSupport(irFactory) }
 
     override val sharedVariablesManager by lazy {
         // Creating lazily because builtIns module seems to be incomplete during `link` test;

@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.gradle.tasks.wasiadapter
+package org.jetbrains.kotlin.gradle.targets.wasm.wasiadapter.toolchain
 
 import org.gradle.api.Task
 import org.gradle.api.provider.Property
@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.gradle.dsl.toolchain.wasiadapter.WasiAdapterToolchai
  * The Kotlin Gradle Plugin will set [wasiAdapterToolchainService] to the [UsesWasiAdapterToolchainService] tasks.
  */
 @ExperimentalWasmDsl
-interface UsesWasiAdapterToolchainService : Task {
+internal interface UsesWasiAdapterToolchainService : Task {
 
     /**
      * The [WasiAdapterToolchainService] used for WASI preview1 adapter provisioning.

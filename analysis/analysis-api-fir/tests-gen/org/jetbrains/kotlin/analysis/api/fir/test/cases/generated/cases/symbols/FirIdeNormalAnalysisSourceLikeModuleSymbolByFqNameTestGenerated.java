@@ -81,6 +81,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
   }
 
   @Test
+  @TestMetadata("enumEntryDeprecationFromLibrary.kt")
+  public void testEnumEntryDeprecationFromLibrary() {
+    run("enumEntryDeprecationFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("enumEntryWithAnnotationsFromLibrary.kt")
   public void testEnumEntryWithAnnotationsFromLibrary() {
     run("enumEntryWithAnnotationsFromLibrary.kt");
