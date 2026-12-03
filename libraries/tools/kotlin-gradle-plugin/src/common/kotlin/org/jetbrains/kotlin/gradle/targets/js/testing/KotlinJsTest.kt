@@ -16,13 +16,14 @@ import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.testing.karma.KotlinKarma
 import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
-import org.jetbrains.kotlin.gradle.targets.js.testing.playwright.KotlinPlaywrightJsTestFramework
+import org.jetbrains.kotlin.gradle.targets.wasm.testing.KotlinWasmtime
 import org.jetbrains.kotlin.gradle.tasks.KotlinTest
 import org.jetbrains.kotlin.gradle.utils.domainObjectSet
 import org.jetbrains.kotlin.gradle.utils.newFileProperty
@@ -170,12 +171,12 @@ internal constructor(
         val testFramework = testFramework!!
 
         val args = mutableListOf<String>()
-        when (testFramework) {
-            is KotlinKarma, is KotlinMocha, is KotlinPlaywrightJsTestFramework ->
-                @Suppress("DEPRECATION")
-                args.addAll(nodeJsArgs)
+        @OptIn(ExperimentalWasmDsl::class)
+        if (testFramework !is KotlinWasmtime && testFramework !is KotlinWasmD8) {
+            @Suppress("DEPRECATION")
+            args.addAll(nodeJsArgs)
         }
-        args.addAll(toolArgs.get())
+        args.addAll(toolArgs.getOrElse(emptyList()))
 
         return testFramework.createTestExecutionSpec(
             task = this,
