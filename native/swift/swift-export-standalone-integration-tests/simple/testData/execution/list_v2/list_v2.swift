@@ -112,15 +112,16 @@ func testOptArray() throws {
     try assertReversed(reversed: reverseOptListInt(l: originalSome)!, original: originalSome)
 }
 
-// TODO: Vararg of Nothing is not allowed KT-88831
-// @Test
-// func testArrayOfNever() throws {
-//     let neverArray: [Never] = []
-//     try #require(reverseListNothing(l: neverArray).isEmpty)
-//
-//     let optNeverArray: [Never?] = [.none, .none, .none]
-//     try assertReversed(reversed: reverseListOptNothing(l: optNeverArray), original: optNeverArray)
-// }
+@Test
+func testArrayOfNever() throws {
+    let neverArray: [Never] = []
+    try #require(reverseListNothing(l: neverArray.toList()).isEmpty)
+
+    // TODO: Never? doesn't conform to _KotlinBridgeable KT-88831
+    let optNeverArray: [Never?] = [.none, .none, .none]
+    let expected = ExportedKotlinPackages.kotlin.collections.listOf(elements: optNeverArray[0], optNeverArray[1], optNeverArray[2])
+    try assertReversed(reversed: reverseListOptNothing(l: expected), original: expected)
+}
 
 @Test
 func testExtArrayOrInt() throws {
