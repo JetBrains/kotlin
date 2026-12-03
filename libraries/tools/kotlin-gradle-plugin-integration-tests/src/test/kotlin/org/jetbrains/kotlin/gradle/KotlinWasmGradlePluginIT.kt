@@ -641,7 +641,6 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
     @OptIn(ExperimentalWasmDsl::class)
     @DisplayName("Check that toolArgs are passed to wasmtime")
     @GradleTest
-    @TestMetadata("wasm-wasmtime-test")
     fun wasiWasmtimeTestToolArgs(gradleVersion: GradleVersion) {
         project("empty", gradleVersion) {
             plugins {
@@ -689,7 +688,8 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
             build(":wasmWasiTest") {
                 assertTasksExecuted(":kotlinWasmWasmtimeSetup")
                 assertTasksExecuted(":wasmWasiWasmtimeTest")
-                assertOutputContains("wasmtime -D logging=y")
+                // Don't include the executable name: it is `wasmtime.exe` on Windows
+                assertOutputContains("-D logging=y --invoke")
             }
         }
     }
@@ -759,7 +759,6 @@ class KotlinWasmPerModuleGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
     fun testMultiModuleWasmDist(gradleVersion: GradleVersion) {
         testMultiModuleWasmDistDoTest(gradleVersion, "bar")
     }
-
 }
 
 abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
