@@ -43,14 +43,16 @@ private val activeGCM = mutableMapOf<Session, GCMResult>()
 fun <T> Session.withGCM(action: context(GCMResult) () -> T): T {
     // TODO require no dad nodes
     val existingGcmResult = activeGCM[this]
-    if (existingGcmResult != null) {
-        return context(existingGcmResult) { action() }
+    return if (existingGcmResult != null) {
+        context(existingGcmResult) { action() }
     } else {
         val gcmResult = performGCM(this)
         activeGCM[this] = gcmResult
-        val result = context(gcmResult) { action() }
-        activeGCM.remove(this)
-        return result
+        try {
+            context(gcmResult) { action() }
+        } finally {
+            activeGCM.remove(this)
+        }
     }
 }
 
