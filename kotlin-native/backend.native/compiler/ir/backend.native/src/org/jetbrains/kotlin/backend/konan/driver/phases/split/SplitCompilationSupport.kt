@@ -31,6 +31,10 @@ import kotlin.io.path.*
 
 private const val HOST_MODULE_NAME: String = "split_host"
 
+private val HostObjectFilePhase = createObjectFilesPhase("HostObjectFile")
+
+private val BootstrapObjectFilePhase = createObjectFilesPhase("BootstrapObjectFile")
+
 sealed interface SplitCompilationOutput {
     val bootstrapBitcodePath: Path
     val dependenciesTrackingResult: DependenciesTrackingResult
@@ -155,11 +159,11 @@ internal fun PhaseEngine<NativeGenerationState>.compileAndLinkForSplitHost(
     val configurables = context.config.platform.configurables
     val outputName = Path(outputFiles.outputName).nameWithoutExtension
     val hostObjectFile = temporaryFiles.create(outputName, ".host.o")
-    runAndMeasurePhase(ObjectFilesPhase, ObjectFilesPhaseInput(splitCompilationOutput.hostBitcodePath, hostObjectFile))
+    runAndMeasurePhase(HostObjectFilePhase, ObjectFilesPhaseInput(splitCompilationOutput.hostBitcodePath, hostObjectFile))
 
     val bootstrapObjectPath = temporaryFiles.create(outputName, ".bootstrap.o")
     runAndMeasurePhase(
-            ObjectFilesPhase,
+            BootstrapObjectFilePhase,
             ObjectFilesPhaseInput(splitCompilationOutput.bootstrapBitcodePath, bootstrapObjectPath),
     )
 
@@ -194,8 +198,9 @@ internal fun PhaseEngine<NativeGenerationState>.compileAndLinkSplitFramework(
     // The user code in the binary is dead weight, live execution goes through HotReload runtime module.
     val configurables = context.config.platform.configurables
 
-    val bootstrapObjectPath = temporaryFiles.create(outputFiles.outputName, ".bootstrap.o")
-    runAndMeasurePhase(ObjectFilesPhase, ObjectFilesPhaseInput(moduleOutput.bitcodePath, bootstrapObjectPath))
+    val outputName = Path(outputFiles.outputName).nameWithoutExtension
+    val bootstrapObjectPath = temporaryFiles.create(outputName, ".bootstrap.o")
+    runAndMeasurePhase(BootstrapObjectFilePhase, ObjectFilesPhaseInput(moduleOutput.bitcodePath, bootstrapObjectPath))
 
     val manifest = resolveBootstrapMetadata(moduleOutput.dependenciesTrackingResult, bootstrapObjectPath)
     val manifestObjectPath = generateManifestObject(manifest, temporaryFiles)

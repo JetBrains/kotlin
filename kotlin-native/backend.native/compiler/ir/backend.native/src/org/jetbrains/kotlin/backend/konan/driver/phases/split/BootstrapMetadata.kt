@@ -34,6 +34,8 @@ private const val FORMAT_IDENTIFIER: String = "KALD0"
 private const val MANIFEST_HEADER_SIZE: Long = 5L + Long.SIZE_BYTES + Long.SIZE_BYTES + Int.SIZE_BYTES
 private const val MANIFEST_ENTRY_SIZE: Long = 1L + Long.SIZE_BYTES + Long.SIZE_BYTES
 
+private val ManifestObjectFilePhase = createObjectFilesPhase("ManifestObjectFile")
+
 internal data class BootstrapCompilationMetadata(
         val forceLoadCaches: List<ResolvedLibraryCacheBinaries>,
         val payloadsToLoadAtRuntime: List<String>,
@@ -189,6 +191,6 @@ internal fun PhaseEngine<NativeGenerationState>.generateManifestObject(
         embedBootstrapManifest(context.llvmContext, context.config.configuration, manifest)
     }
     runAndMeasurePhase(WriteBitcodeFilePhase, WriteBitcodeFileInput(manifestModule, manifestBitcodePath))
-    runAndMeasurePhase(ObjectFilesPhase, ObjectFilesPhaseInput(manifestBitcodePath, manifestObjectPath))
+    runAndMeasurePhase(ManifestObjectFilePhase, ObjectFilesPhaseInput(manifestBitcodePath, manifestObjectPath))
     return manifestObjectPath
 }

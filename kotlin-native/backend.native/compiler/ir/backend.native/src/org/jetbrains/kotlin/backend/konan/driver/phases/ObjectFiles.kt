@@ -15,8 +15,10 @@ internal data class ObjectFilesPhaseInput(
         val objectFile: Path,
 )
 
-internal val ObjectFilesPhase = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, ObjectFilesPhaseInput>(
-        name = "ObjectFiles",
+internal fun createObjectFilesPhase(name: String) = createSimpleNamedCompilerPhase<NativeBackendPhaseContext, ObjectFilesPhaseInput>(
+        name = name,
 ) { context, input ->
     BitcodeCompiler(context).makeObjectFile(input.bitcodeFile, input.objectFile)
 }
+
+internal val ObjectFilesPhase = createObjectFilesPhase("ObjectFiles")
