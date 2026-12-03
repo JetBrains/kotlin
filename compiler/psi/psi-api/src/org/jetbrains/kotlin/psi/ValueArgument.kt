@@ -58,23 +58,6 @@ interface ValueArgument {
 }
 
 /**
- * A synthetic positional [ValueArgument] used when modeling the arguments of a callable reference, where arguments have no corresponding
- * source PSI.
- */
-interface FakePositionalValueArgumentForCallableReference : ValueArgument {
-    /** The zero-based position of this argument. */
-    val index: Int
-}
-
-/**
- * A synthetic spread [ValueArgument] used when modeling the implicit vararg spread of a callable reference.
- */
-interface FakeImplicitSpreadValueArgumentForCallableReference : ValueArgument {
-    /** The wrapped argument that is being spread. */
-    val expression: ValueArgument
-}
-
-/**
  * A [ValueArgument] that is a trailing lambda passed outside the call parentheses, as in `list.forEach { ... }`.
  */
 interface LambdaArgument : ValueArgument {

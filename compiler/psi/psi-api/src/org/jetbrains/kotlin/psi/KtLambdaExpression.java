@@ -65,20 +65,6 @@ public class KtLambdaExpression extends LazyParseablePsiElement implements KtExp
         return getFunctionLiteral().getBodyExpression();
     }
 
-    /**
-     * Returns {@code true} if the underlying function literal has a return type reference. Valid lambda syntax cannot declare an explicit
-     * return type, so this can only be {@code true} for inconsistent PSI.
-     */
-    public boolean hasDeclaredReturnType() {
-        return getFunctionLiteral().getTypeReference() != null;
-    }
-
-    /** Returns this expression as a {@link KtElement}. Provided for uniformity with other callee/argument abstractions. */
-    @NotNull
-    public KtElement asElement() {
-        return this;
-    }
-
     /** Returns the AST node of the lambda's opening brace <code>{</code>. */
     @NotNull
     public ASTNode getLeftCurlyBrace() {

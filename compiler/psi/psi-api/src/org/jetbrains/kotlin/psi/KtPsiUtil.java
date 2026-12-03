@@ -28,8 +28,6 @@ import org.jetbrains.kotlin.name.Name;
 import org.jetbrains.kotlin.name.SpecialNames;
 import org.jetbrains.kotlin.name.StandardClassIds;
 import org.jetbrains.kotlin.psi.psiUtil.KtPsiUtilKt;
-import org.jetbrains.kotlin.resolve.StatementFilter;
-import org.jetbrains.kotlin.resolve.StatementFilterKt;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,12 +47,6 @@ public class KtPsiUtil {
     private static final Name DEPRECATED_ANNOTATION_SHORT_NAME = Name.identifier("Deprecated");
 
     private KtPsiUtil() {
-    }
-
-    /** An element that wraps a base expression, such as a parenthesized or annotated expression. */
-    public interface KtExpressionWrapper {
-        /** Returns the wrapped base expression. */
-        KtExpression getBaseExpression();
     }
 
     /** Dispatches each direct {@link KtElement} child of the given {@code element} to the {@code visitor}. */
@@ -122,9 +114,6 @@ public class KtPsiUtil {
         }
         else if (expression instanceof KtLabeledExpression) {
             return ((KtLabeledExpression) expression).getBaseExpression();
-        }
-        else if (expression instanceof KtExpressionWrapper) {
-            return ((KtExpressionWrapper) expression).getBaseExpression();
         }
         else if (expression instanceof KtParenthesizedExpression) {
             return ((KtParenthesizedExpression) expression).getExpression();
@@ -207,47 +196,6 @@ public class KtPsiUtil {
         return false;
     }
 
-    /**
-     * Returns the enclosing element of type {@code aClass} for which {@code block} is a direct body (an {@code if} branch, a {@code when}
-     * entry, a lambda body, or a {@code try}/{@code catch} body), or {@code null} otherwise.
-     */
-    @Nullable
-    public static <T extends PsiElement> T getDirectParentOfTypeForBlock(@NotNull KtBlockExpression block, @NotNull Class<T> aClass) {
-        T parent = PsiTreeUtil.getParentOfType(block, aClass);
-        if (parent instanceof KtIfExpression) {
-            KtIfExpression ifExpression = (KtIfExpression) parent;
-            if (ifExpression.getElse() == block || ifExpression.getThen() == block) {
-                return parent;
-            }
-        }
-        if (parent instanceof KtWhenExpression) {
-            KtWhenExpression whenExpression = (KtWhenExpression) parent;
-            for (KtWhenEntry whenEntry : whenExpression.getEntries()) {
-                if (whenEntry.getExpression() == block) {
-                    return parent;
-                }
-            }
-        }
-        if (parent instanceof KtFunctionLiteral) {
-            KtFunctionLiteral functionLiteral = (KtFunctionLiteral) parent;
-            if (functionLiteral.getBodyExpression() == block) {
-                return parent;
-            }
-        }
-        if (parent instanceof KtTryExpression) {
-            KtTryExpression tryExpression = (KtTryExpression) parent;
-            if (tryExpression.getTryBlock() == block) {
-                return parent;
-            }
-            for (KtCatchClause clause : tryExpression.getCatchClauses()) {
-                if (clause.getCatchBody() == block) {
-                    return parent;
-                }
-            }
-        }
-        return null;
-    }
-
     /** Returns the last (rightmost) simple-name reference of the given qualified {@code importedReference}, or {@code null}. */
     @Nullable
     public static KtSimpleNameExpression getLastReference(@NotNull KtExpression importedReference) {
@@ -260,46 +208,6 @@ public class KtPsiUtil {
         KtElement qualifiedElement = KtPsiUtilKt.getQualifiedElement(nameExpression);
         return qualifiedElement instanceof KtQualifiedExpression
                || ((qualifiedElement instanceof KtUserType) && ((KtUserType) qualifiedElement).getQualifier() != null);
-    }
-
-    /**
-     * Returns {@code true} if {@code expression} is on the left-hand side (the receiver) of a qualified {@code .}/{@code ?.} expression.
-     */
-    public static boolean isLHSOfDot(@NotNull KtExpression expression) {
-        PsiElement parent = expression.getParent();
-        if (!(parent instanceof KtQualifiedExpression)) return false;
-        KtQualifiedExpression qualifiedParent = (KtQualifiedExpression) parent;
-        return qualifiedParent.getReceiverExpression() == expression || isLHSOfDot(qualifiedParent);
-    }
-
-    /** Returns {@code true} if {@code namedDeclaration} is a top-level declaration of a script. */
-    public static boolean isScriptDeclaration(@NotNull KtDeclaration namedDeclaration) {
-        return getScript(namedDeclaration) != null;
-    }
-
-    /** Returns the script this declaration is a top-level member of, or {@code null} if it is not in a script. */
-    @Nullable
-    public static KtScript getScript(@NotNull KtDeclaration namedDeclaration) {
-        PsiElement parent = namedDeclaration.getParent();
-        if (parent != null && parent.getParent() instanceof KtScript) {
-            return (KtScript) parent.getParent();
-        }
-        else {
-            return null;
-        }
-    }
-
-    /**
-     * Returns {@code true} if {@code declaration} has a PSI form supported by unused-variable cleanup: a property can be removed and a
-     * destructuring entry can be replaced with {@code _}. This is a syntactic classification; it does not determine whether the declaration
-     * is unused or whether removing it preserves behavior.
-     */
-    public static boolean isRemovableVariableDeclaration(@NotNull KtDeclaration declaration) {
-        if (!(declaration instanceof KtVariableDeclaration)) return false;
-        if (declaration instanceof KtProperty) return true;
-        assert declaration instanceof KtDestructuringDeclarationEntry;
-        // We can always replace destructuring entry with _
-        return true;
     }
 
     /**
@@ -355,23 +263,6 @@ public class KtPsiUtil {
      */
     public static boolean isAbstract(@NotNull KtDeclarationWithBody declaration) {
         return declaration.getBodyExpression() == null;
-    }
-
-    /** Returns the last statement of {@code expression} if it is a block, otherwise {@code expression} itself. */
-    @Nullable
-    public static KtExpression getExpressionOrLastStatementInBlock(@Nullable KtExpression expression) {
-        if (expression instanceof KtBlockExpression) {
-            return getLastStatementInABlock((KtBlockExpression) expression);
-        }
-        return expression;
-    }
-
-    /** Returns the last statement of the given block, or {@code null} if the block is {@code null} or empty. */
-    @Nullable
-    public static KtExpression getLastStatementInABlock(@Nullable KtBlockExpression blockExpression) {
-        if (blockExpression == null) return null;
-        List<KtExpression> statements = blockExpression.getStatements();
-        return statements.isEmpty() ? null : statements.get(statements.size() - 1);
     }
 
     /** Returns {@code true} if {@code classOrObject} is an interface. */
@@ -707,17 +598,6 @@ public class KtPsiUtil {
                KtTokens.ALL_ASSIGNMENTS.contains(((KtBinaryExpression) element).getOperationToken());
     }
 
-    /** Returns {@code true} if {@code element} is a plain assignment ({@code =}), excluding augmented assignments. */
-    public static boolean isOrdinaryAssignment(@NotNull PsiElement element) {
-        return element instanceof KtBinaryExpression &&
-               ((KtBinaryExpression) element).getOperationToken().equals(KtTokens.EQ);
-    }
-
-    /** Returns {@code true} if {@code expression} is a cast, whether safe ({@code as?}) or unsafe ({@code as}). */
-    public static boolean isCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
-        return isSafeCast(expression) || isUnsafeCast(expression);
-    }
-
     /** Returns {@code true} if {@code expression} is a safe cast ({@code as?}). */
     public static boolean isSafeCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
         return expression.getOperationReference().getReferencedNameElementType() == KtTokens.AS_SAFE;
@@ -756,39 +636,6 @@ public class KtPsiUtil {
     @Nullable
     public static PsiElement skipTrailingWhitespacesAndComments(@Nullable PsiElement element)  {
         return PsiTreeUtil.skipSiblingsForward(element, PsiWhiteSpace.class, PsiComment.class);
-    }
-
-    /** Returns the previous leaf before {@code element}, skipping whitespace and comments, or {@code null}. */
-    @Nullable
-    public static PsiElement prevLeafIgnoringWhitespaceAndComments(@NotNull PsiElement element) {
-        PsiElement prev = PsiTreeUtil.prevLeaf(element, true);
-        while (prev != null && KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET.contains(prev.getNode().getElementType())) {
-            prev = PsiTreeUtil.prevLeaf(prev, true);
-        }
-        return prev;
-    }
-
-    /** Returns the previous leaf if it is the identifier {@code word} (skipping whitespace and comments), or {@code null}. */
-    @Nullable
-    public static PsiElement getPreviousWord(@NotNull PsiElement element, @NotNull String word) {
-        PsiElement prev = prevLeafIgnoringWhitespaceAndComments(element);
-        if (prev != null && prev.getNode().getElementType() == KtTokens.IDENTIFIER && word.equals(prev.getText())) {
-            return prev;
-        }
-
-        return null;
-    }
-
-    /** Returns the text of {@code element}, or an empty string if {@code element} is {@code null}. */
-    @NotNull
-    public static String getText(@Nullable PsiElement element) {
-        return element != null ? element.getText() : "";
-    }
-
-    /** Returns the text of {@code element}, or {@code null} if {@code element} is {@code null}. */
-    @Nullable
-    public static String getNullableText(@Nullable PsiElement element) {
-        return element != null ? element.getText() : null;
     }
 
     /**
@@ -897,14 +744,6 @@ public class KtPsiUtil {
             return e;
         }
         return null;
-    }
-
-    /** If {@code element} is a property accessor, returns its owning property; otherwise returns {@code element} unchanged. */
-    public static PsiElement ascendIfPropertyAccessor(PsiElement element) {
-        if (element instanceof KtPropertyAccessor) {
-            return element.getParent();
-        }
-        return element;
     }
 
     /**
@@ -1123,36 +962,6 @@ public class KtPsiUtil {
             }
         }
         return null;
-    }
-
-    /** Returns {@code true} if {@code functionLiteral}'s enclosing lambda expression carries a label. */
-    public static boolean isLabeledFunctionLiteral(@NotNull KtFunctionLiteral functionLiteral) {
-        // KtFunctionLiteral -> KtLambdaExpression -> KtLabeledExpression
-        return functionLiteral.getParent().getParent() instanceof KtLabeledExpression;
-    }
-
-    /**
-     * Deparenthesizes {@code expression} and, if it is a block, recurses into the block's last statement (respecting
-     * {@code statementFilter}), returning the innermost "result" expression.
-     */
-    @Nullable
-    public static KtExpression getLastElementDeparenthesized(
-            @Nullable KtExpression expression,
-            @NotNull StatementFilter statementFilter
-    ) {
-        KtExpression deparenthesizedExpression = deparenthesize(expression);
-        if (deparenthesizedExpression instanceof KtBlockExpression) {
-            KtBlockExpression blockExpression = (KtBlockExpression) deparenthesizedExpression;
-            // todo
-            // This case is a temporary hack for 'if' branches.
-            // The right way to implement this logic is to interpret 'if' branches as function literals with explicitly-typed signatures
-            // (no arguments and no receiver) and therefore analyze them straight away (not in the 'complete' phase).
-            KtExpression lastStatementInABlock = StatementFilterKt.getLastStatementInABlock(statementFilter, blockExpression);
-            if (lastStatementInABlock != null) {
-                return getLastElementDeparenthesized(lastStatementInABlock, statementFilter);
-            }
-        }
-        return deparenthesizedExpression;
     }
 
     /**

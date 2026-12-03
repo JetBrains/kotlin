@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Represents the list of super types after the colon in a class header.
@@ -30,8 +29,6 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
 public class KtSuperTypeList extends KtElementImplStub<KotlinPlaceHolderStub<KtSuperTypeList>> {
-    private final AtomicLong modificationStamp = new AtomicLong();
-
     @KtImplementationDetail
     public KtSuperTypeList(@NotNull ASTNode node) {
         super(node);
@@ -97,17 +94,5 @@ public class KtSuperTypeList extends KtElementImplStub<KotlinPlaceHolderStub<KtS
     /** Returns the entries of the super type list, in source order; empty if there are none. */
     public List<KtSuperTypeListEntry> getEntries() {
         return Arrays.asList(getStubOrPsiChildren(KtTokenSets.SUPER_TYPE_LIST_ENTRIES, KtSuperTypeListEntry.ARRAY_FACTORY));
-    }
-
-
-    @Override
-    public void subtreeChanged() {
-        super.subtreeChanged();
-        modificationStamp.getAndIncrement();
-    }
-
-    /** Returns a stamp that is incremented whenever this super type list's subtree changes, allowing callers to detect modifications. */
-    public long getModificationStamp() {
-        return modificationStamp.get();
     }
 }

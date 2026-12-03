@@ -12,8 +12,6 @@ import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.KtNodeTypes;
-import org.jetbrains.kotlin.lexer.KtToken;
-import org.jetbrains.kotlin.lexer.KtTokens;
 import org.jetbrains.kotlin.psi.stubs.KotlinFunctionTypeStub;
 import org.jetbrains.kotlin.resolution.KtResolvable;
 
@@ -32,9 +30,6 @@ import java.util.List;
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
 public class KtFunctionType extends KtElementImplStub<KotlinFunctionTypeStub> implements KtTypeElement, KtResolvable {
-
-    /** The token that separates the parameter list from the return type in a function type (the {@code ->} arrow). */
-    public static final KtToken RETURN_TYPE_SEPARATOR = KtTokens.ARROW;
 
     @KtImplementationDetail
     public KtFunctionType(@NotNull ASTNode node) {

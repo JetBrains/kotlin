@@ -232,27 +232,6 @@ abstract class KtCodeFragment(
 
     override fun getExceptionHandler() = exceptionHandler
 
-    /**
-     * Returns the [KtFile] that ultimately contains this fragment's context (see [getOriginalContext]), or `null` if the context is invalid
-     * or not a Kotlin element.
-     */
-    fun getContextContainingFile(): KtFile? {
-        return getOriginalContext()?.takeIf { it.isValid }?.containingKtFile
-    }
-
-    /**
-     * Returns the original context element, unwrapping nested code fragments so that the result is a real source element rather than
-     * another fragment's context, or `null` if there is no Kotlin context.
-     */
-    fun getOriginalContext(): KtElement? {
-        val contextElement = getContext() as? KtElement
-        val contextFile = contextElement?.containingFile as? KtFile
-        if (contextFile is KtCodeFragment) {
-            return contextFile.getOriginalContext()
-        }
-        return contextElement
-    }
-
     companion object {
         /**
          * The separator between individual imports in the raw import string accepted by a code fragment.

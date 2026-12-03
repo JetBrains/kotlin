@@ -64,14 +64,6 @@ fun KtSimpleNameExpression.getQualifiedElementOrCallableRef(): KtElement {
     return getQualifiedElement()
 }
 
-/** Returns the outermost qualified expression in which this name is (transitively) the selector, or `null`. */
-fun KtSimpleNameExpression.getTopmostParentQualifiedExpressionForSelector(): KtQualifiedExpression? {
-    return generateSequence<KtExpression>(this) {
-        val parentQualified = it.parent as? KtQualifiedExpression
-        if (parentQualified?.selectorExpression == it) parentQualified else null
-    }.last() as? KtQualifiedExpression
-}
-
 /**
  * Returns the rightmost selector of this qualified element, or `null` if there is no such selector.
  */
@@ -303,32 +295,6 @@ private fun KtAnnotationsContainer.collectAnnotationEntriesFromPsi(): List<KtAnn
 
 // -------- Recursive tree visiting --------------------------------------------------------------------------------------------------------
 
-/**
- * Returns a recursive visitor that calls [block] on each visited element of type [T], including the element passed to `accept`. Calls
- * happen in DFS-exit order, so deeper nodes are visited before their ancestors.
- */
-inline fun <reified T : KtElement> forEachDescendantOfTypeVisitor(noinline block: (T) -> Unit): KtVisitorVoid {
-    return object : KtTreeVisitorVoid() {
-        override fun visitKtElement(element: KtElement) {
-            super.visitKtElement(element)
-            if (element is T) {
-                block(element)
-            }
-        }
-    }
-}
-
-/**
- * Returns a recursive visitor that maps each visited element of type [T], including the element passed to `accept`, and adds all results
- * to [accumulator] in DFS-exit order.
- */
-inline fun <reified T : KtElement, R> flatMapDescendantsOfTypeVisitor(
-    accumulator: MutableCollection<R>,
-    noinline map: (T) -> Collection<R>,
-): KtVisitorVoid {
-    return forEachDescendantOfTypeVisitor<T> { accumulator.addAll(map(it)) }
-}
-
 // ----------- Contracts -------------------------------------------------------------------------------------------------------------------
 
 /**
@@ -466,18 +432,6 @@ internal fun KtDeclaration.isImplicitlyActualDeclaration(): Boolean = when (this
 }
 
 internal fun KtClass.allowsImplicitlyActualConstructor() = isAnnotation() || isValue() || isInline()
-
-/**
- * Returns `true` if this callable, class, or object declares at least one legacy context receiver. Named context parameters are ignored.
- */
-fun KtElement.isContextualDeclaration(): Boolean {
-    val contextReceivers = when (this) {
-        is KtCallableDeclaration -> contextReceivers
-        is KtClassOrObject -> contextReceivers
-        else -> emptyList()
-    }
-    return contextReceivers.isNotEmpty()
-}
 
 /** Returns `true` if this is the body of an object literal (`object : Foo { ... }`). */
 fun KtClassOrObject.isObjectLiteral(): Boolean = this is KtObjectDeclaration && isObjectLiteral()
@@ -1183,10 +1137,6 @@ fun getTrailingCommaByElementsList(elementList: PsiElement?): PsiElement? {
     val lastChild = elementList?.lastChild?.let { if (it !is PsiComment) it else it.getPrevSiblingIgnoringWhitespaceAndComments() }
     return lastChild?.takeIf { it.node.elementType == KtTokens.COMMA }
 }
-
-/** `true` if this reference is the backtick-escaped underscore identifier `` `_` `` (distinct from the plain `_` placeholder). */
-val KtNameReferenceExpression.isUnderscoreInBackticks
-    get() = getReferencedName() == "`_`"
 
 /**
  * Returns this type after stripping all outer [KtNullableType] layers. Returns `null` only if a nullable-type node is malformed and has no

@@ -16,8 +16,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.kdoc.psi.api.KDoc;
 import org.jetbrains.kotlin.psi.findDocComment.FindDocCommentKt;
 
-import java.util.concurrent.atomic.AtomicLong;
-
 /**
  * Base implementation of {@link KtDeclaration} that may be backed either by the AST tree or by a stub.
  *
@@ -28,8 +26,6 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
 public abstract class KtDeclarationStub<T extends StubElement<?>> extends KtModifierListOwnerStub<T> implements KtDeclaration {
-    private final AtomicLong modificationStamp = new AtomicLong();
-
     @KtImplementationDetail
     public KtDeclarationStub(@NotNull T stub, @NotNull IElementType nodeType) {
         super(stub, nodeType);
@@ -38,17 +34,6 @@ public abstract class KtDeclarationStub<T extends StubElement<?>> extends KtModi
     @KtImplementationDetail
     public KtDeclarationStub(@NotNull ASTNode node) {
         super(node);
-    }
-
-    @Override
-    public void subtreeChanged() {
-        super.subtreeChanged();
-        modificationStamp.getAndIncrement();
-    }
-
-    /** Returns a stamp that is incremented whenever this declaration's subtree changes, allowing callers to detect modifications. */
-    public long getModificationStamp() {
-        return modificationStamp.get();
     }
 
     @Nullable

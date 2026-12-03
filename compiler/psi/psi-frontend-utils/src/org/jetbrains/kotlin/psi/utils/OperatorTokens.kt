@@ -97,17 +97,6 @@ object OperatorTokens {
     )
 
     /**
-     * The referential equality operator tokens (`===` and `!==`).
-     */
-    @JvmField
-    val IDENTITY_EQUALS_OPERATIONS: Set<KtSingleValueToken> = Collections.unmodifiableSet(
-        setOf(
-            KtTokens.EQEQEQ,
-            KtTokens.EXCLEQEQEQ
-        )
-    )
-
-    /**
      * The containment operator tokens (`in` and `!in`), which desugar to `contains`.
      */
     @JvmField
@@ -152,13 +141,6 @@ object OperatorTokens {
             KtTokens.MINUSEQ to KtTokens.MINUS,
         )
     )
-
-    /**
-     * The inverse of [OPERATIONS_FOR_ASSIGNMENTS]: maps each binary operator token (such as `+`) to the corresponding augmented assignment
-     * token (such as `+=`).
-     */
-    @JvmField
-    val ASSIGNMENTS_FOR_OPERATIONS: Map<KtSingleValueToken, KtSingleValueToken> = OPERATIONS_FOR_ASSIGNMENTS.inverted()
 
     /**
      * The set of fixed function names that carry a special operator meaning in Kotlin. This includes names such as `get`, `set`,
