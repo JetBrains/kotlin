@@ -101,7 +101,7 @@ interface EventManager {
     fun onCompilationFinished(f: () -> Unit)
 }
 
-class EventManagerImpl : EventManager {
+class EventManagerImpl : EventManager, AutoCloseable {
     val onCompilationFinished = arrayListOf<() -> Unit>()
 
     override fun onCompilationFinished(f: () -> Unit) {
@@ -111,6 +111,8 @@ class EventManagerImpl : EventManager {
     fun fireCompilationFinished() {
         onCompilationFinished.forEach { it() }
     }
+
+    override fun close() = fireCompilationFinished()
 }
 
 abstract class CompileServiceImplBase(
@@ -1086,49 +1088,47 @@ class CompileServiceImpl(
             } else null
             val sessionData = session?.data as? CompileSessionData
             sessionData?.runningCompilations?.add(compilationId, disposable)
-            val eventManager = EventManagerImpl()
-            val rpcProfiler = if (daemonOptions.reportPerf) WallAndThreadTotalProfiler() else DummyProfiler()
-            val bufferingMessageReporter =
-                BufferingMessageReporter(callbackChannel, serializerFormat, rpcProfiler, kotlinToolchainsHolder.value.executor)
-            val messageSender = { message: Message ->
-                bufferingMessageReporter.report(message)
-            }
-            val logger = MessageReportingLogger(loggerDebugEnabled, messageSender)
             try {
-                checkedCompile(object : DaemonMessageReporter {
-                    override fun report(severity: ReportSeverity, message: String) {
-                        when (severity) {
-                            ReportSeverity.INFO -> logger.info(message)
-                            ReportSeverity.WARNING -> logger.warn(message)
-                            ReportSeverity.ERROR -> logger.error(message)
-                            ReportSeverity.DEBUG -> logger.debug(message)
+                val rpcProfiler = if (daemonOptions.reportPerf) WallAndThreadTotalProfiler() else DummyProfiler()
+                BufferingMessageReporter(
+                    callbackChannel,
+                    serializerFormat,
+                    rpcProfiler,
+                    kotlinToolchainsHolder.value.executor
+                ).use { bufferingMessageReporter ->
+                    EventManagerImpl().use { eventManager ->
+                        val messageSender = { message: Message ->
+                            bufferingMessageReporter.report(message)
                         }
-                    }
-                }, rpcProfiler) {
-                    try {
-                        buildOperation.afterDeserialization(
-                            messageSender,
-                            servicesFacade
-                        ) { onCompilationFinishedAction -> eventManager.onCompilationFinished(onCompilationFinishedAction) }
-
-                        val result = if (sessionData != null) {
-                            buildOperation.executeAndSerializeResult(sessionData.buildSessionHolder.buildSession, logger)
-                        } else {
-                            kotlinToolchainsHolder.value.kotlinToolchains.createBuildSession().use { buildSession ->
-                                buildOperation.executeAndSerializeResult(buildSession, logger)
+                        val logger = MessageReportingLogger(loggerDebugEnabled, messageSender)
+                        checkedCompile(object : DaemonMessageReporter {
+                            override fun report(severity: ReportSeverity, message: String) {
+                                when (severity) {
+                                    ReportSeverity.INFO -> logger.info(message)
+                                    ReportSeverity.WARNING -> logger.warn(message)
+                                    ReportSeverity.ERROR -> logger.error(message)
+                                    ReportSeverity.DEBUG -> logger.debug(message)
+                                }
                             }
-                        }
-                        CompileService.CallResult.Good(result)
-                    } finally {
-                        try {
-                            eventManager.fireCompilationFinished()
-                        } finally {
-                            sessionData?.runningCompilations?.remove(compilationId)
+                        }, rpcProfiler) {
+                            buildOperation.afterDeserialization(
+                                messageSender,
+                                servicesFacade
+                            ) { onCompilationFinishedAction -> eventManager.onCompilationFinished(onCompilationFinishedAction) }
+
+                            val result = if (sessionData != null) {
+                                buildOperation.executeAndSerializeResult(sessionData.buildSessionHolder.buildSession, logger)
+                            } else {
+                                kotlinToolchainsHolder.value.kotlinToolchains.createBuildSession().use { buildSession ->
+                                    buildOperation.executeAndSerializeResult(buildSession, logger)
+                                }
+                            }
+                            CompileService.CallResult.Good(result)
                         }
                     }
                 }
             } finally {
-                bufferingMessageReporter.close()
+                sessionData?.runningCompilations?.remove(compilationId)
             }
         }
     }
@@ -1585,13 +1585,13 @@ private class BufferingMessageReporter(
     val serializationFormat: SerializationFormat,
     val rpcProfiler: Profiler,
     executor: ExecutorService,
-) {
+) : AutoCloseable {
     private val messageQueue = ArrayBlockingQueue<Message>(CALLBACK_BUFFER_SIZE)
 
     @Volatile
     private var isActive = true
 
-    private val thread = executor.submit {
+    private val future = executor.submit {
         val buffer = ArrayList<Message>(CALLBACK_BUFFER_SIZE)
         while (!executor.isShutdown) {
             val item: Message = messageQueue.take()
@@ -1629,11 +1629,11 @@ private class BufferingMessageReporter(
         }
     }
 
-    fun close() {
+    override fun close() {
         if (isActive) {
             isActive = false
             messageQueue.put(Message.EndOfMessagesSentinel)
-            thread.get()
+            future.get()
         }
     }
 }
