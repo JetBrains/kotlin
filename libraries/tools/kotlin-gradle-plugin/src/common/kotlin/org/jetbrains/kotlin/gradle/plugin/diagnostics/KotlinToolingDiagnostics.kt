@@ -3018,7 +3018,7 @@ internal object KotlinToolingDiagnostics {
     ) {
         operator fun invoke(taskPath: String) = build {
             title { "Node.js toolchain is disabled" }
-                .description { "Task '$taskPath' cannot install the npm dependencies of the shared npm project, because it requires Node.js provisioned by the Node.js toolchain." }
+                .description { "Task '$taskPath' cannot install the npm dependencies. It requires Node.js provided by the Node.js toolchain service." }
                 .solution { "Set the Gradle property 'kotlin.js.nodeJsToolchainMode' to 'download' or 'preinstalled'." }
         }
     }

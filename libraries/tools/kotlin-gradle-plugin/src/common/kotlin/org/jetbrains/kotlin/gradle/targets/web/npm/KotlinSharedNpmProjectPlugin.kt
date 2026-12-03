@@ -105,7 +105,7 @@ internal constructor(
                 task.usesService(nodeJsToolchainService)
             }
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
-            task.manifestDirectory.convention(setupSharedNpmProjectTask.flatMap { it.outputDirectory })
+            task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.outputDirectory })
             task.lockFile.from(layout.projectDirectory.file(storedLockFilePath))
             task.args.convention(emptyList())
             task.ignoreScripts.convention(true)

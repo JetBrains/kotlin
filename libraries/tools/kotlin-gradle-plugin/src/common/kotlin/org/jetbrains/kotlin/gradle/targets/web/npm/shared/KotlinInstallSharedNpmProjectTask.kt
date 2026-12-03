@@ -61,7 +61,7 @@ internal constructor(
     @get:InputDirectory
     @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val manifestDirectory: DirectoryProperty
+    abstract val sharedNpmProjectDirectory: DirectoryProperty
 
     /**
      * The stored `package-lock.json` to install the dependencies from.
@@ -84,7 +84,7 @@ internal constructor(
 
     /**
      * The KGP version. The JS shared npm project contains the npm tooling dependencies of KGP,
-     * so the dependencies must be installed again when KGP is upgraded.
+     * so the dependencies must be installed again when is upgraded.
      */
     @get:Input
     internal abstract val kotlinPluginVersion: Property<String>
@@ -133,9 +133,9 @@ internal constructor(
         // Sync the manifests to remove the workspaces that are no longer declared,
         // but keep the installed packages and the lock file of the previous installation.
         fileSystemOperations.sync { spec ->
-            spec.from(manifestDirectory)
+            spec.from(sharedNpmProjectDirectory)
             spec.into(installDirectory)
-            spec.preserve { it.include("$NODE_MODULES/**", LockCopyTask.PACKAGE_LOCK) }
+            spec.preserve { it.include("$NODE_MODULES/**", LockCopyTask.PACKAGE_LOCK, "packages/*/kotlin/**") }
         }
 
         // The stored lock file wins over the lock file of the previous installation.
@@ -145,25 +145,24 @@ internal constructor(
         val nodeJs = toolchainService.request(nodeJsRequest.get()).get()
         val npmCli = nodeJs.findBundledNpmCliFile()
 
-        val (executable, npmCliArg, nodeBinDir) = if (npmCli != null) {
+        val npmCommand = if (npmCli != null) {
             val executable = nodeJs.executable.get()
-            Triple(executable, listOf(npmCli.absolutePath), File(executable).parentFile)
+            NpmCommand(executable, listOf(npmCli.absolutePath), File(executable).parentFile)
         } else {
-            Triple(if (nodeJs.platform.get().isWindows) "npm.cmd" else "npm", emptyList(), null)
+            NpmCommand(if (nodeJs.platform.get().isWindows) "npm.cmd" else "npm", emptyList(), null)
         }
 
-
         execWithProgress(objects.newBuildOpLogger(), "npm install in $installDirectory", execOps = execOperations) { execSpec ->
-            execSpec.executable = executable
+            execSpec.executable = npmCommand.executable
             execSpec.args = buildList {
-                addAll(npmCliArg)
+                addAll(npmCommand.cliArgs)
                 add("install")
                 addAll(args.get())
                 if (logger.isDebugEnabled) add("--verbose")
                 if (ignoreScripts.get()) add("--ignore-scripts")
                 if (offline.get()) add("--offline")
             }
-            nodeBinDir?.let { nodeBinDir ->
+            npmCommand.nodeBinDir?.let { nodeBinDir ->
                 val path = execSpec.environment["PATH"] ?: System.getenv("PATH")
                 execSpec.environment["PATH"] = listOfNotNull(nodeBinDir.absolutePath, path).joinToString(File.pathSeparator)
             }
@@ -175,6 +174,11 @@ internal constructor(
         nodeModulesDirectory.get().asFile.mkdirs()
     }
 
+    private data class NpmCommand(
+        val executable: String,
+        val cliArgs: List<String>,
+        val nodeBinDir: File?,
+    )
 }
 
 private const val NODE_MODULES = "node_modules"
