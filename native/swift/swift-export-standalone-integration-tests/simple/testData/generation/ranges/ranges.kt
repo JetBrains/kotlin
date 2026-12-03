@@ -20,6 +20,8 @@ fun acceptClosed(range: ClosedRange<Int>): OpenEndRange<Int> = range.start ..< r
 
 fun unsupported(): ClosedRange<String> = "alpha" .. "omega"
 
+fun acceptUnsupported(range: ClosedRange<String>): Unit = TODO() // unsupported input generic: exported as an erased protocol
+
 // MODULE: another
 // FILE: another.kt
 

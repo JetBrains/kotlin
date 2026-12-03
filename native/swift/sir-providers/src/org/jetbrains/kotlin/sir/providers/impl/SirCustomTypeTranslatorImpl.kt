@@ -376,6 +376,14 @@ public class SirCustomTypeTranslatorImpl(
             ClassId.fromString("kotlin/UByte") to Pair(KotlinType.UByte, CType.UInt8),
         )
 
+        /**
+         * Checks whether [type] is bridged to a Swift range by [RangeBridge], keeping its element type.
+         * Ranges of other element types are exported as erased Kotlin protocols, e.g. `any ClosedRange`.
+         */
+        internal fun isBridgedToSwiftRange(type: KaClassType): Boolean =
+            (type.classId == ClassId.topLevel(openEndRangeFqName) || type.classId == ClassId.topLevel(closedRangeFqName)) &&
+                    (type.typeArguments.singleOrNull()?.type as? KaUsualClassType)?.classId in classIdToWrapperMap
+
         private fun BidirectionalBridge.wrapper(): SirCustomTypeTranslator.BridgeWrapper = SirCustomTypeTranslator.BridgeWrapper(this)
     }
 }

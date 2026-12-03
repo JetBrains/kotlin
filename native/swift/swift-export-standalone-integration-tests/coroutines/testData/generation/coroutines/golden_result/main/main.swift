@@ -14,6 +14,26 @@ public protocol _FunctionalInterfaceWithSuspendFunction {
 }
 public protocol __FunctionalInterfaceWithSuspendFunction: KotlinRuntimeSupport._KotlinBridgeable {
 }
+public final class Box: KotlinRuntime.KotlinBase {
+    public var t: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch Box_t_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+    public init(
+        t: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) {
+        let __kt = __root___Box_init_allocate()
+        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+        { __root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt, t.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+}
 public final class Foo: KotlinRuntime.KotlinBase {
     public override init() {
         let __kt = __root___Foo_init_allocate()
@@ -51,6 +71,11 @@ public func consume_flow(
     flow: any KotlinCoroutineSupport.KotlinTypedFlow<main.Foo>
 ) -> Swift.Void {
     return { __root___consume_flow__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Foo___(flow.wrapped.__externalRCRef()); return () }()
+}
+public func consume_flow_of_upper_bound_boxes(
+    flow: any KotlinCoroutineSupport.KotlinTypedFlow<main.Box>
+) -> Swift.Void {
+    return { __root___consume_flow_of_upper_bound_boxes__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Box___(flow.wrapped.__externalRCRef()); return () }()
 }
 public func demo() -> any KotlinCoroutineSupport.KotlinTypedFlow<main.Foo> {
     return KotlinCoroutineSupport._KotlinTypedFlowImpl<main.Foo>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___demo(), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, main.Foo.Type.self)
