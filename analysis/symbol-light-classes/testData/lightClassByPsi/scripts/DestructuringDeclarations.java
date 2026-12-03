@@ -1,4 +1,6 @@
 public final class DestructuringDeclarations /* DestructuringDeclarations*/ extends kotlin.script.experimental.templates.ScriptWithArgs {
+  /* deprecated */ public final int getG();//  getG()
+
   @org.jetbrains.annotations.NotNull()
   public final @org.jetbrains.annotations.NotNull() java.lang.String getB();//  getB()
 
@@ -18,8 +20,6 @@ public final class DestructuringDeclarations /* DestructuringDeclarations*/ exte
   public final int getC();//  getC()
 
   public final int getE();//  getE()
-
-  public final int getG();//  getG()
 
   public final void setC(int);//  setC(int)
 
