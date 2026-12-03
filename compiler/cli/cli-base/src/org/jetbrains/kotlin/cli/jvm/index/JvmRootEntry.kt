@@ -23,10 +23,9 @@ interface JvmRootEntry {
     /** Whether the entry still exists. Within the lifetime of an index, entries of the index's roots are expected to stay valid. */
     val isValid: Boolean
 
-    /** Finds the direct child with exactly the given [name] (case-sensitive). */
+    /** Finds the direct child with exactly the given [name], matched case-sensitively even on case-insensitive hosts. */
     fun findChild(name: String): JvmRootEntry?
 
-    /** The direct children of this entry; empty for files. */
     val children: Collection<JvmRootEntry>
 
     /** Whether this entry or any entry below it, a file or a directory, has the given [extension]. */
