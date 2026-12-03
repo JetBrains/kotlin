@@ -75,6 +75,16 @@ class PathRootEntry private constructor(
 
     internal fun sibling(name: String): PathRootEntry? = parent?.contents?.get(name)
 
+    internal fun pathHashCode(): Int = parent?.let { 31 * it.pathHashCode() + name.hashCode() } ?: 0
+
+    internal fun hasSamePathAs(other: PathRootEntry): Boolean {
+        if (this === other) return true
+        val parent = parent
+        val otherParent = other.parent
+        if (parent == null || otherParent == null) return parent == null && otherParent == null
+        return name == other.name && parent.hasSamePathAs(otherParent)
+    }
+
     internal val pathForDiagnostics: String
         get() = when {
             rootPathForDiagnostics == null -> path.invariantSeparatorsPathString

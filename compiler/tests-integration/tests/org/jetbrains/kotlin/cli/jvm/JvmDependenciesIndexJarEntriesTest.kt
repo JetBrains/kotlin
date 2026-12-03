@@ -22,6 +22,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
@@ -167,6 +168,22 @@ class JvmDependenciesIndexJarEntriesTest : JvmDependenciesIndexContractTestBase(
         } finally {
             otherFileSystem.clearHandlersCache()
         }
+    }
+
+    @Test
+    fun handlesOfDifferentFilesInOneDirectoryAreNotEqual() {
+        val index = index(jar("lib.jar", "p/A.class", "p/B.class").jarRoot())
+        val a = index.findClassFiles(classId("p/A"), CLASS).single()
+        val b = index.findClassFiles(classId("p/B"), CLASS).single()
+        assertNotEquals(a, b)
+    }
+
+    @Test
+    fun handlesOfSameNamedFilesInDifferentDirectoriesAreNotEqual() {
+        val index = index(jar("lib.jar", "p/A.class", "q/A.class").jarRoot())
+        val p = index.findClassFiles(classId("p/A"), CLASS).single()
+        val q = index.findClassFiles(classId("q/A"), CLASS).single()
+        assertNotEquals(p, q)
     }
 
     @Test
