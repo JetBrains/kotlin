@@ -791,6 +791,18 @@ public class FirOutOfContentRootLazyDeclarationResolveTestGenerated extends Abst
   }
 
   @Test
+  @TestMetadata("superTypeAnnotationArgumentWithTypeRef.kt")
+  public void testSuperTypeAnnotationArgumentWithTypeRef() {
+    run("superTypeAnnotationArgumentWithTypeRef.kt");
+  }
+
+  @Test
+  @TestMetadata("superTypeErrorAnnotationArgumentWithTypeRef.kt")
+  public void testSuperTypeErrorAnnotationArgumentWithTypeRef() {
+    run("superTypeErrorAnnotationArgumentWithTypeRef.kt");
+  }
+
+  @Test
   @TestMetadata("superTypes.kt")
   public void testSuperTypes() {
     run("superTypes.kt");
@@ -3129,6 +3141,18 @@ public class FirOutOfContentRootLazyDeclarationResolveTestGenerated extends Abst
     @TestMetadata("typeAliasToUnionAnnotatedForwardReference.kt")
     public void testTypeAliasToUnionAnnotatedForwardReference() {
       run("typeAliasToUnionAnnotatedForwardReference.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionAnnotationArgumentWithTypeRef.kt")
+    public void testTypeAliasToUnionAnnotationArgumentWithTypeRef() {
+      run("typeAliasToUnionAnnotationArgumentWithTypeRef.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnionErrorAnnotationArgumentWithTypeRef.kt")
+    public void testTypeAliasToUnionErrorAnnotationArgumentWithTypeRef() {
+      run("typeAliasToUnionErrorAnnotationArgumentWithTypeRef.kt");
     }
 
     @Test
