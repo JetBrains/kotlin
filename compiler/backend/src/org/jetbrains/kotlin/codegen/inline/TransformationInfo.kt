@@ -17,6 +17,7 @@
 package org.jetbrains.kotlin.codegen.inline
 
 import org.jetbrains.kotlin.codegen.state.GenerationState
+import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.tree.FieldInsnNode
 
 interface TransformationInfo {
@@ -42,7 +43,6 @@ class WhenMappingTransformationInfo(
     private val alreadyRegenerated: Boolean,
     val fieldNode: FieldInsnNode
 ) : TransformationInfo {
-
     override val nameGenerator by lazy {
         parentNameGenerator.subGenerator(false, oldClassName.substringAfterLast("/").substringAfterLast(TRANSFORMED_WHEN_MAPPING_MARKER))
     }
@@ -76,6 +76,9 @@ class AnonymousObjectTransformationInfo internal constructor(
     private val capturesAnonymousObjectThatMustBeRegenerated: Boolean = false
 ) : TransformationInfo {
 
+    var hasRestoredSingletonInstance: Boolean = false
+        private set
+
     override val nameGenerator by lazy {
         parentNameGenerator.subGenerator(true, null)
     }
@@ -85,6 +88,12 @@ class AnonymousObjectTransformationInfo internal constructor(
     lateinit var allRecapturedParameters: List<CapturedParamDesc>
 
     lateinit var capturedLambdasToInline: Map<String, LambdaInfo>
+
+    fun computeHasRestoredSingletonInstance() {
+        hasRestoredSingletonInstance =
+            constructorDesc != null &&
+            Type.getArgumentTypes(newConstructorDescriptor).isEmpty()
+    }
 
     constructor(
         ownerInternalName: String,

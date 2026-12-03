@@ -247,6 +247,10 @@ class MethodInliner(
             override fun anew(type: Type) {
                 if (isSamWrapper(type.internalName) || isAnonymousClass(type.internalName)) {
                     handleAnonymousObjectRegeneration()
+                    if ((transformationInfo as? AnonymousObjectTransformationInfo)?.hasRestoredSingletonInstance == true) {
+                        super.visitFieldInsn(Opcodes.GETSTATIC, type.internalName, JvmAbi.INSTANCE_FIELD, type.descriptor)
+                        return
+                    }
                 }
 
                 //in case of regenerated transformationInfo type would be remapped to new one via remappingMethodAdapter
@@ -399,18 +403,25 @@ class MethodInliner(
                             as AnonymousObjectTransformationInfo?
                     val info = existingInfo ?: newInfo
                     if (info.shouldRegenerate(isSameModule)) {
-                        for (capturedParamDesc in info.allRecapturedParameters) {
-                            val realDesc = if (existingInfo != null && capturedParamDesc.fieldName == AsmUtil.THIS) {
-                                // The captures in `info` are relative to the parent context, so a normal `this` there
-                                // is a captured outer `this` here.
-                                CapturedParamDesc(Type.getObjectType(owner), AsmUtil.CAPTURED_THIS_FIELD, capturedParamDesc.type)
-                            } else capturedParamDesc
-                            visitFieldInsn(
-                                Opcodes.GETSTATIC, realDesc.containingLambdaName,
-                                foldName(realDesc.fieldName), realDesc.type.descriptor
-                            )
+                        if (existingInfo == null && info.hasRestoredSingletonInstance) {
+                            // Original creation was "NEW Class + DUP + [captures] + INVOKESPECIAL Class.<init>"
+                            //   At this point NEW is replaced with "GETSTATIC Class.INSTANCE" and captures are eliminated
+                            //   Now restore stack after DUP and skip the constructor call
+                            visitInsn(Opcodes.POP)
+                        } else {
+                            for (capturedParamDesc in info.allRecapturedParameters) {
+                                val realDesc = if (existingInfo != null && capturedParamDesc.fieldName == AsmUtil.THIS) {
+                                    // The captures in `info` are relative to the parent context, so a normal `this` there
+                                    // is a captured outer `this` here.
+                                    CapturedParamDesc(Type.getObjectType(owner), AsmUtil.CAPTURED_THIS_FIELD, capturedParamDesc.type)
+                                } else capturedParamDesc
+                                visitFieldInsn(
+                                    Opcodes.GETSTATIC, realDesc.containingLambdaName,
+                                    foldName(realDesc.fieldName), realDesc.type.descriptor
+                                )
+                            }
+                            super.visitMethodInsn(opcode, info.newClassName, name, info.newConstructorDescriptor, itf)
                         }
-                        super.visitMethodInsn(opcode, info.newClassName, name, info.newConstructorDescriptor, itf)
 
                         //TODO: add new inner class also for other contexts
                         if (inliningContext.parent is RegeneratedClassContext) {

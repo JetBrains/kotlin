@@ -1,7 +1,9 @@
 public final class CodeFragment$run$$inlined$perform$1 {
     // source: 'kotlinAdapter.kt'
     enclosing method CodeFragment.run()V
+    public final static field INSTANCE: CodeFragment$run$$inlined$perform$1
     inner (anonymous) class CodeFragment$run$$inlined$perform$1
+    static method <clinit>(): void
     public method <init>(): void
     public final method run(): void
 }
