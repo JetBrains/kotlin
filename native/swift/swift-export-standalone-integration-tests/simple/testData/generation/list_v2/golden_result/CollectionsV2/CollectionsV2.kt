@@ -1,6 +1,8 @@
 @file:kotlin.Suppress("DEPRECATION_ERROR")
 @file:kotlin.native.internal.objc.BindClassToObjCName(MyListImpl::class, "13CollectionsV210MyListImplC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(MyMutableListImpl::class, "13CollectionsV217MyMutableListImplC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Tagged::class, "13CollectionsV26TaggedC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Wrapper::class, "13CollectionsV27WrapperC")
 
 import kotlin.native.internal.objc.BindReverseBridgeToMethod
 import kotlin.native.internal.ImportedBridge
@@ -458,6 +460,105 @@ public fun MyMutableListImpl_subList__TypesOfArguments__Swift_Int32_Swift_Int32_
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
+@ExportedBridge("Tagged_contains__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
+public fun Tagged_contains__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self: kotlin.native.internal.NativePtr, element: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val __element = if (element == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(element) as kotlin.Any
+    val _result = __self.contains(__element)
+    return _result
+}
+
+@ExportedBridge("Tagged_containsAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__")
+public fun Tagged_containsAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self: kotlin.native.internal.NativePtr, elements: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val __elements = kotlin.native.internal.ref.dereferenceExternalRCRef(elements) as kotlin.collections.Collection<kotlin.Any?>
+    val _result = __self.containsAll(__elements)
+    return _result
+}
+
+@ExportedBridge("Tagged_get__TypesOfArguments__Swift_Int32__")
+public fun Tagged_get__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, index: Int): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val __index = index
+    val _result = __self.`get`(__index)
+    return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Tagged_indexOf__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
+public fun Tagged_indexOf__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self: kotlin.native.internal.NativePtr, element: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val __element = if (element == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(element) as kotlin.Any
+    val _result = __self.indexOf(__element)
+    return _result
+}
+
+@ExportedBridge("Tagged_isEmpty")
+public fun Tagged_isEmpty(self: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val _result = __self.isEmpty()
+    return _result
+}
+
+@ExportedBridge("Tagged_iterator")
+public fun Tagged_iterator(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val _result = __self.iterator()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Tagged_lastIndexOf__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
+public fun Tagged_lastIndexOf__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self: kotlin.native.internal.NativePtr, element: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val __element = if (element == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(element) as kotlin.Any
+    val _result = __self.lastIndexOf(__element)
+    return _result
+}
+
+@ExportedBridge("Tagged_listIterator")
+public fun Tagged_listIterator(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val _result = __self.listIterator()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Tagged_listIterator__TypesOfArguments__Swift_Int32__")
+public fun Tagged_listIterator__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, index: Int): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val __index = index
+    val _result = __self.listIterator(__index)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Tagged_size_get")
+public fun Tagged_size_get(self: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val _result = __self.size
+    return _result
+}
+
+@ExportedBridge("Tagged_subList__TypesOfArguments__Swift_Int32_Swift_Int32__")
+public fun Tagged_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(self: kotlin.native.internal.NativePtr, fromIndex: Int, toIndex: Int): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val __fromIndex = fromIndex
+    val __toIndex = toIndex
+    val _result = __self.subList(__fromIndex, __toIndex)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Tagged_tag_get")
+public fun Tagged_tag_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Tagged<kotlin.Any?, kotlin.Any?>
+    val _result = __self.tag
+    return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("Wrapper_t_get")
+public fun Wrapper_t_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Wrapper<kotlin.Any?>
+    val _result = __self.t
+    return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
 @ExportedBridge("__root___MyListImpl_init_allocate")
 public fun __root___MyListImpl_init_allocate(): kotlin.native.internal.NativePtr {
     val _result = kotlin.native.internal.createUninitializedInstance<MyListImpl<kotlin.Any?>>()
@@ -483,6 +584,42 @@ public fun __root___MyMutableListImpl_init_initialize__TypesOfArguments__Swift_U
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __impl = kotlin.native.internal.ref.dereferenceExternalRCRef(impl) as kotlin.collections.MutableList<kotlin.Any?>
     kotlin.native.internal.initInstance(____kt, MyMutableListImpl<kotlin.Any?>(__impl))
+    return true
+}
+
+@ExportedBridge("__root___Tagged_init_allocate")
+public fun __root___Tagged_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<Tagged<kotlin.Any?, kotlin.Any?>>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___Tagged_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_collections_List_Typed_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
+public fun __root___Tagged_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_collections_List_Typed_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt: kotlin.native.internal.NativePtr, impl: kotlin.native.internal.NativePtr, tag: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    val __impl = kotlin.native.internal.ref.dereferenceExternalRCRef(impl) as kotlin.collections.List<kotlin.Any?>
+    val __tag = if (tag == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(tag) as kotlin.Any
+    kotlin.native.internal.initInstance(____kt, Tagged<kotlin.Any?, kotlin.Any?>(__impl, __tag))
+    return true
+}
+
+@ExportedBridge("__root___Wrapper_init_allocate")
+public fun __root___Wrapper_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<Wrapper<kotlin.Any?>>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___Wrapper_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
+public fun __root___Wrapper_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt: kotlin.native.internal.NativePtr, t: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    val __t = if (t == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(t) as kotlin.Any
+    kotlin.native.internal.initInstance(____kt, Wrapper<kotlin.Any?>(__t))
+    return true
+}
+
+@ExportedBridge("__root___takeTaggedUpperBound__TypesOfArguments__anyU20CollectionsV2_Tagged_Typed_Swift_String___")
+public fun __root___takeTaggedUpperBound__TypesOfArguments__anyU20CollectionsV2_Tagged_Typed_Swift_String___(l: kotlin.native.internal.NativePtr): Boolean {
+    val __l = kotlin.native.internal.ref.dereferenceExternalRCRef(l) as Tagged<kotlin.String, kotlin.Any?>
+    takeTaggedUpperBound(__l)
     return true
 }
 

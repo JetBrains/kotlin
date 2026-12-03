@@ -15,12 +15,14 @@ import org.jetbrains.kotlin.analysis.api.types.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.sir.SirAvailability
+import org.jetbrains.kotlin.sir.SirTypeVariance
 import org.jetbrains.kotlin.sir.SirVisibility
 import org.jetbrains.kotlin.sir.providers.SirSession
+import org.jetbrains.kotlin.sir.providers.SirTypeProvider
 import org.jetbrains.kotlin.sir.providers.SirVisibilityChecker
 import org.jetbrains.kotlin.sir.providers.sirModule
+import org.jetbrains.kotlin.sir.providers.typeParametersKeptInSwift
 import org.jetbrains.kotlin.sir.providers.utils.*
 import org.jetbrains.kotlin.sir.providers.withSessions
 import org.jetbrains.kotlin.sir.util.SirPlatformModule
@@ -78,8 +80,8 @@ public class SirVisibilityCheckerImpl(
         if (deprecatedAnnotation?.level == DeprecationLevel.ERROR && (ktSymbol.containingDeclaration as? KaNamedClassSymbol)?.classKind == KaClassKind.INTERFACE) {
             return@withSessions SirAvailability.Unavailable("Protocol members with DeprecationLevel.ERROR are unsupported")
         }
-        if (ktSymbol is KaCallableSymbol && hasUnsupportedInputTypeParameters(ktSymbol)) {
-            return@withSessions SirAvailability.Unavailable("Callables with parameters unbound generic types are not supported yet")
+        if (ktSymbol is KaCallableSymbol && ktSymbol.dependsOnTypeArgumentsErasedInSwift()) {
+            return@withSessions SirAvailability.Unavailable("Callables that depend on type arguments erased in Swift are not supported yet")
         }
         if (ktSymbol is KaCallableSymbol && ktSymbol.typeParameters.hasUnsupportedFBoundedTypeParameters()) {
             return@withSessions SirAvailability.Unavailable("Callables with F-bounded generics are not supported yet")
@@ -125,14 +127,8 @@ public class SirVisibilityCheckerImpl(
             is KaPropertySetterSymbol -> SirVisibility.PUBLIC
             is KaTypeAliasSymbol -> ktSymbol.expandedType.fullyExpandedType.let { type ->
                 if (type is KaFunctionType) {
-                    val types = buildList {
-                        addAll(type.contextParameterTypes)
-                        addIfNotNull(type.receiverType)
-                        addAll(type.parameterTypes)
-                        add(type.returnType)
-                    }
                     var visibility = SirVisibility.PUBLIC
-                    for (type in types) {
+                    for (type in type.allParameterTypes + type.returnType) {
                         when (val availability = type.availability()) {
                             is SirAvailability.Available -> visibility = minOf(visibility, availability.visibility)
                             is SirAvailability.Hidden -> return@withSessions SirAvailability.Hidden("Type in functional typealias is hidden")
@@ -297,53 +293,169 @@ private fun containsHidesFromObjCAnnotation(symbol: KaAnnotatedSymbol): Boolean 
 
 private val SUPPORTED_SYMBOL_ORIGINS = setOf(KaSymbolOrigin.SOURCE, KaSymbolOrigin.LIBRARY)
 
+/**
+ * Checks whether Swift can pass this callable a value whose type arguments Kotlin can't prove, because Swift doesn't see them:
+ * ```kotlin
+ * class Box<T>(val t: T)
+ * fun takeBox(box: Box<String>)    // Swift: func takeBox(box: Box), which accepts any Box: unavailable
+ * fun takeAnyBox(box: Box<Any?>)   // fine
+ * fun returnBox(): Box<String>     // fine: the value goes from Kotlin to Swift
+ * ```
+ */
 context(ka: KaSession, sirSession: SirSession)
-private fun hasUnsupportedInputTypeParameters(ktSymbol: KaCallableSymbol): Boolean =
-    ktSymbol.allParameters.map { it.returnType }.any {
-        hasUnboundInputTypeParameters(it, false)
-    } || hasUnboundInputTypeParameters(ktSymbol.returnType, true)
+private fun KaCallableSymbol.dependsOnTypeArgumentsErasedInSwift(): Boolean {
+    val parameterPosition = if (isOverridableInSwift) SirTypeVariance.INVARIANT else SirTypeVariance.CONTRAVARIANT
+    return allParameters.any { it.returnType.dependsOnTypeArgumentsErasedInSwift(parameterPosition) } ||
+            // Known gap: the result of a Swift override goes from Swift to Kotlin, see [isOverridableInSwift].
+            returnType.dependsOnTypeArgumentsErasedInSwift(SirTypeVariance.COVARIANT)
+}
 
-context(ka: KaSession, sirSession: SirSession)
-private fun hasUnboundInputTypeParameters(
-    type: KaType,
-    isReturnType: Boolean
-): Boolean = (type.resolveUpperBound().fullyExpandedType as? KaClassType)?.let { classType ->
-    if (sirSession.isTypeSupported(classType)) return@let false
-    if (classType.classId in SirTypeProviderImpl.FLOW_CLASS_IDS) return@let false
-    if (classType is KaFunctionType) {
-        return@let buildList {
-            addAll(classType.contextParameterTypes)
-            classType.receiverType?.let(::add)
-            addAll(classType.parameterTypes)
-        }.any {
-            hasUnboundInputTypeParameters(it, false)
-        } || hasUnboundInputTypeParameters(classType.returnType, isReturnType)
-    } else if (isReturnType) {
-        return@let false
-    }
-    val typeParameters = classType.symbol.typeParameters
-    if (typeParameters.isEmpty()) return@let false
-    val supportedTypeParameters = when (sirSession.collectionsV2) {
-        false -> emptySet()
-        true -> {
-            val types = sequence {
-                val defaultType = classType.symbol.defaultType
-                yield(defaultType)
-                yieldAll(defaultType.allSupertypes)
-            }
-            val listElementTypeParam = types.filterIsInstance<KaClassType>().firstOrNull { it.classId == StandardClassIds.List }
-                ?.typeArguments?.single()?.type?.let { it as? KaTypeParameterType }?.symbol
-            setOfNotNull(listElementTypeParam)
+/**
+ * Checks whether Swift can override this member: Swift classes can implement exported interfaces and subclass open classes,
+ * and Kotlin calls such overrides through reverse bridges (see `needsReverseBridge` in sir-light-classes).
+ *
+ * Kotlin passes its own arguments to a Swift override, so the parameters are checked in both directions:
+ * ```kotlin
+ * fun register(callback: (Box<String>) -> Unit)      // fine: only Kotlin calls `callback`
+ *
+ * interface Registry {
+ *     fun register(callback: (Box<String>) -> Unit)  // unavailable: a Swift override can call `callback` with any Box
+ * }
+ * ```
+ * The result of a Swift override isn't checked, so that such members stay available for Kotlin implementations.
+ * This is a known gap:
+ * ```kotlin
+ * interface Source {
+ *     fun box(): Box<String>  // available, but a Swift override can return any Box
+ * }
+ * ```
+ */
+context(ka: KaSession)
+private val KaCallableSymbol.isOverridableInSwift: Boolean
+    get() {
+        if (modality == KaSymbolModality.FINAL) return false
+        val owner = containingDeclaration as? KaNamedClassSymbol ?: return false
+        return when (owner.classKind) {
+            KaClassKind.INTERFACE -> true
+            KaClassKind.CLASS -> owner.modality != KaSymbolModality.FINAL
+            else -> false
         }
     }
-    typeParameters.zipIfSizesAreEqual(classType.typeArguments)?.any { [param, arg] ->
-        if (param.variance == Variance.IN_VARIANCE) return@any false
-        if (param in supportedTypeParameters) return@any false
-        val upperBound = param.resolveUpperBound()
-        val type = arg.type?.resolveUpperBound()
-        type?.let { it != upperBound } ?: false // .type == null indicates star projection
-    } ?: false
-} ?: false
+
+/**
+ * Checks whether a value of this type, crossing the Swift–Kotlin boundary at [position],
+ * can come from Swift with type arguments that Kotlin can't prove.
+ *
+ * Swift erases the type arguments of most generic types, see [SirTypeProvider.typeParametersKeptInSwift],
+ * so a value from Swift can only be restored with the bounds of its type parameters, see [isNarrowerThanBoundOf]:
+ * ```kotlin
+ * fun takeBox(box: Box<String>)  // bridge: dereferenceExternalRCRef(box) as Box<kotlin.Any?>
+ * ```
+ * Only values coming from Swift matter, so nothing in [SirTypeVariance.COVARIANT] position is checked,
+ * except for the parameters of function types, which go in the opposite direction:
+ * ```kotlin
+ * fun takeCallback(callback: (Box<String>) -> Unit)  // fine: Kotlin calls `callback` with its own Box<String>
+ * fun returnCallback(): (Box<String>) -> Unit        // unavailable: Swift calls the result with any Box
+ * ```
+ */
+context(ka: KaSession, sirSession: SirSession)
+private fun KaType.dependsOnTypeArgumentsErasedInSwift(position: SirTypeVariance): Boolean {
+    val type = resolveUpperBound()
+    type.abbreviation?.let { abbreviation ->
+        val typeAlias = abbreviation.symbol as? KaTypeAliasSymbol
+        if (typeAlias != null) return typeAlias.dependsOnTypeArgumentsErasedInSwift(abbreviation.typeArguments, position)
+    }
+    val classType = type.fullyExpandedType as? KaClassType ?: return false
+    return when {
+        classType is KaFunctionType ->
+            classType.allParameterTypes.any { it.dependsOnTypeArgumentsErasedInSwift(position.flip()) } ||
+                    classType.returnType.dependsOnTypeArgumentsErasedInSwift(position)
+        else -> classType.typeArgumentsDependOnErasure(position)
+    }
+}
+
+/**
+ * Swift sees a typealias usage as the Swift typealias, which is declared once, with the type parameters replaced by their bounds.
+ * So the use-site [typeArguments] are erased, even if the expanded type keeps them:
+ * ```kotlin
+ * typealias ListAlias<T> = List<T>            // Swift: typealias ListAlias = [(any _KotlinBridgeable)?]
+ * fun takeListAlias(list: ListAlias<String>)  // unavailable: Swift passes any list
+ * fun returnListAlias(): ListAlias<String>    // fine
+ * ```
+ */
+context(ka: KaSession, sirSession: SirSession)
+private fun KaTypeAliasSymbol.dependsOnTypeArgumentsErasedInSwift(
+    typeArguments: List<KaTypeProjection>,
+    position: SirTypeVariance,
+): Boolean {
+    // The Swift typealias itself, where the type parameters stand for their bounds.
+    if (expandedType.dependsOnTypeArgumentsErasedInSwift(position)) return true
+    // The use-site arguments, which only matter if they are narrower than their bounds and occur where values come from Swift.
+    val narrowedParameters = typeParameters.zipIfSizesAreEqual(typeArguments).orEmpty()
+        .filter { [parameter, argument] -> argument.isNarrowerThanBoundOf(parameter) }
+        .mapTo(mutableSetOf()) { it.first }
+    return narrowedParameters.isNotEmpty() && expandedType.mentionsWhereValuesComeFromSwift(narrowedParameters, position)
+}
+
+/**
+ * Checks the type arguments of this class type. An argument that Swift keeps is checked like any other type,
+ * see [SirTypeProvider.typeParametersKeptInSwift]. An erased argument only matters where values come from Swift,
+ * and only if it's narrower than its bound:
+ * ```kotlin
+ * fun take(list: List<Box<String>>)  // unavailable: Swift keeps the element, but the Box inside is erased
+ * fun take(box: Box<String>)         // unavailable: Swift erases the argument of Box
+ * fun take(box: Box<Any?>)           // fine
+ * ```
+ * The variance of the type parameter doesn't matter. An erased value from Swift is a `Comparable<X>` for an unknown `X`,
+ * not a `Comparable<Any?>`, so even a consumer can't be proven to accept a narrower type:
+ * ```kotlin
+ * class Version : Comparable<Version>
+ * fun takeComparable(c: Comparable<String>) = c.compareTo("x")
+ * // Swift: takeComparable(c: Version()) would call `Version.compareTo` with a String
+ * ```
+ */
+context(ka: KaSession, sirSession: SirSession)
+private fun KaClassType.typeArgumentsDependOnErasure(position: SirTypeVariance): Boolean {
+    val keptTypeParameters = typeParametersKeptInSwift()
+    return symbol.typeParameters.zipIfSizesAreEqual(typeArguments).orEmpty().any { [parameter, argument] ->
+        when (parameter) {
+            in keptTypeParameters -> argument.type?.dependsOnTypeArgumentsErasedInSwift(position) == true
+            else -> position != SirTypeVariance.COVARIANT && argument.isNarrowerThanBoundOf(parameter)
+        }
+    }
+}
+
+/**
+ * Checks whether this argument is narrower than the bound of [parameter], which is all that an erased value can be restored as:
+ * ```kotlin
+ * class Box<T>
+ * Box<Any?>    // not narrower
+ * Box<*>       // not narrower: a star projection accepts any value
+ * Box<String>  // narrower
+ * ```
+ */
+context(ka: KaSession)
+private fun KaTypeProjection.isNarrowerThanBoundOf(parameter: KaTypeParameterSymbol): Boolean {
+    val argumentType = type ?: return false
+    return !argumentType.resolveUpperBound().semanticallyEquals(parameter.resolveUpperBound())
+}
+
+/**
+ * Checks whether any of [parameters] occurs in this type where values come from Swift,
+ * flipping [position] for function type parameters like [dependsOnTypeArgumentsErasedInSwift] does.
+ */
+private fun KaType.mentionsWhereValuesComeFromSwift(parameters: Set<KaTypeParameterSymbol>, position: SirTypeVariance): Boolean =
+    when (this) {
+        is KaTypeParameterType -> position != SirTypeVariance.COVARIANT && symbol in parameters
+        is KaFunctionType ->
+            allParameterTypes.any { it.mentionsWhereValuesComeFromSwift(parameters, position.flip()) } ||
+                    returnType.mentionsWhereValuesComeFromSwift(parameters, position)
+        is KaClassType -> typeArguments.any { it.type?.mentionsWhereValuesComeFromSwift(parameters, position) == true }
+        else -> false
+    }
+
+private val KaFunctionType.allParameterTypes: List<KaType>
+    get() = contextParameterTypes + listOfNotNull(receiverType) + parameterTypes
 
 private val KaCallableSymbol.allParameters: List<KaParameterSymbol>
     get() = buildList {

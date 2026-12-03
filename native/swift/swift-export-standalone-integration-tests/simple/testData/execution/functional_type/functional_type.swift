@@ -223,3 +223,31 @@ func testListOfClosuresProducedByKotlin() throws {
     try #require(blocks[0]() == 1)
     try #require(blocks[1]() == 2)
 }
+
+// Closures whose parameters are generic classes, called by Kotlin with its own `Box<String>`.
+
+@Test
+func testClosureReceivesGenericClassFromKotlin() throws {
+    #expect(produceBox { box in box.t as? String ?? "not a String" } == "plain")
+}
+
+@Test
+func testReceiverClosureReceivesGenericClassFromKotlin() throws {
+    #expect(produceExtBox { box in box.t as? String ?? "not a String" } == "receiver")
+}
+
+@Test
+func testContextClosureReceivesGenericClassFromKotlin() throws {
+    #expect(produceCtxBox { box in box.t as? String ?? "not a String" } == "context")
+}
+
+@Test
+func testTypealiasedClosureReceivesListOfGenericClassesFromKotlin() throws {
+    #expect(takeTakeListAliasOfBoxes { list in list.map { ($0 as? Box)?.t as? String ?? "?" }.joined(separator: ",") } == "a,b")
+}
+
+@Test
+func testClosureReturnedByKotlinPassesGenericClassToSwiftClosure() throws {
+    let produce = returnProduceBoxToCallback()
+    #expect(produce { box in box.t as? String ?? "not a String" } == "nested")
+}
