@@ -17,7 +17,7 @@ import kotlin.reflect.KClass
  * For every `visitX(T, D)` method of [KtVisitor], [KtVisitorVoid] has to declare:
  *
  * - `visitX(T)`, the method to override;
- * - a final override `visitX(T, Void)`, which passes the element to `visitX(T)`.
+ * - an override `visitX(T, Void)`, which passes the element to `visitX(T)`. It is final unless listed in [nonFinalOverrides].
  *
  * All three methods have to carry the same annotations, such as [KtExperimentalApi] and [Deprecated].
  *
@@ -34,16 +34,21 @@ class KtVisitorConsistencyTest {
     /** The `visitX(T, Void)` methods of [KtVisitorVoid] by [id]. */
     private val overrides = KtVisitorVoid::class.java.visitMethods(parameterCount = 2)
 
+    /**
+     * The [id]s of the overrides that stay non-final: before KT-92363, [KtVisitorVoid] had no single-argument methods for these
+     * elements, so subclasses had to override the two-argument ones.
+     */
+    private val nonFinalOverrides = setOf(
+        "visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget)",
+        "visitBackingField(KtBackingField)",
+        "visitFileAnnotationList(KtFileAnnotationList)",
+        "visitStringInterpolationPrefix(KtStringInterpolationPrefix)",
+    )
+
     @Test
     fun testSingleArgumentMethods() {
-        // KT-92363: `KtVisitorVoid` should have these methods
         assertEquals(
-            listOf(
-                "visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget)",
-                "visitBackingField(KtBackingField)",
-                "visitFileAnnotationList(KtFileAnnotationList)",
-                "visitStringInterpolationPrefix(KtStringInterpolationPrefix)",
-            ),
+            emptyList<String>(),
             (visitorMethods.keys - singleArgumentMethods.keys).sorted(),
             "`KtVisitor` methods without a single-argument method in `KtVisitorVoid`",
         )
@@ -73,8 +78,8 @@ class KtVisitorConsistencyTest {
     @Test
     fun testTwoArgumentOverridesAreFinal() {
         assertEquals(
-            emptyList<String>(),
-            overrides.filterValues { !Modifier.isFinal(it.modifiers) }.keys.sorted(),
+            nonFinalOverrides,
+            overrides.filterValues { !Modifier.isFinal(it.modifiers) }.keys,
             "Non-final two-argument overrides in `KtVisitorVoid`",
         )
     }

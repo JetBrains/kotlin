@@ -87,6 +87,10 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         super.visitImportList(importList, null);
     }
 
+    public void visitFileAnnotationList(@NotNull KtFileAnnotationList fileAnnotationList) {
+        super.visitFileAnnotationList(fileAnnotationList, null);
+    }
+
     public void visitClassBody(@NotNull KtClassBody classBody) {
         super.visitClassBody(classBody, null);
     }
@@ -106,6 +110,10 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     public void visitAnnotationEntry(@NotNull KtAnnotationEntry annotationEntry) {
         super.visitAnnotationEntry(annotationEntry, null);
+    }
+
+    public void visitAnnotationUseSiteTarget(@NotNull KtAnnotationUseSiteTarget annotationTarget) {
+        super.visitAnnotationUseSiteTarget(annotationTarget, null);
     }
 
     public void visitConstructorCalleeExpression(@NotNull KtConstructorCalleeExpression constructorCalleeExpression) {
@@ -374,6 +382,10 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         super.visitPropertyAccessor(accessor, null);
     }
 
+    public void visitBackingField(@NotNull KtBackingField backingField) {
+        super.visitBackingField(backingField, null);
+    }
+
     public void visitTypeConstraintList(@NotNull KtTypeConstraintList list) {
         super.visitTypeConstraintList(list, null);
     }
@@ -412,6 +424,11 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     public void visitStringTemplateExpression(@NotNull KtStringTemplateExpression expression) {
         super.visitStringTemplateExpression(expression, null);
+    }
+
+    /** @see KtStringInterpolationPrefix */
+    public void visitStringInterpolationPrefix(@NotNull KtStringInterpolationPrefix prefix) {
+        super.visitStringInterpolationPrefix(prefix, null);
     }
 
     public void visitNamedDeclaration(@NotNull KtNamedDeclaration declaration) {
@@ -590,6 +607,16 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         return null;
     }
 
+    /**
+     * Override {@link #visitFileAnnotationList(KtFileAnnotationList)} instead.
+     * This method is not final for backwards compatibility.
+     */
+    @Override
+    public Void visitFileAnnotationList(@NotNull KtFileAnnotationList fileAnnotationList, Void data) {
+        visitFileAnnotationList(fileAnnotationList);
+        return null;
+    }
+
     @Override
     public final Void visitClassBody(@NotNull KtClassBody classBody, Void data) {
         visitClassBody(classBody);
@@ -618,6 +645,16 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     @Override
     public final Void visitAnnotationEntry(@NotNull KtAnnotationEntry annotationEntry, Void data) {
         visitAnnotationEntry(annotationEntry);
+        return null;
+    }
+
+    /**
+     * Override {@link #visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget)} instead.
+     * This method is not final for backwards compatibility.
+     */
+    @Override
+    public Void visitAnnotationUseSiteTarget(@NotNull KtAnnotationUseSiteTarget annotationTarget, Void data) {
+        visitAnnotationUseSiteTarget(annotationTarget);
         return null;
     }
 
@@ -1002,6 +1039,16 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
         return null;
     }
 
+    /**
+     * Override {@link #visitBackingField(KtBackingField)} instead.
+     * This method is not final for backwards compatibility.
+     */
+    @Override
+    public Void visitBackingField(@NotNull KtBackingField backingField, Void data) {
+        visitBackingField(backingField);
+        return null;
+    }
+
     @Override
     public final Void visitTypeConstraintList(@NotNull KtTypeConstraintList list, Void data) {
         visitTypeConstraintList(list);
@@ -1056,6 +1103,16 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     @Override
     public final Void visitStringTemplateExpression(@NotNull KtStringTemplateExpression expression, Void data) {
         visitStringTemplateExpression(expression);
+        return null;
+    }
+
+    /**
+     * Override {@link #visitStringInterpolationPrefix(KtStringInterpolationPrefix)} instead.
+     * This method is not final for backwards compatibility.
+     */
+    @Override
+    public Void visitStringInterpolationPrefix(@NotNull KtStringInterpolationPrefix prefix, Void data) {
+        visitStringInterpolationPrefix(prefix);
         return null;
     }
 
