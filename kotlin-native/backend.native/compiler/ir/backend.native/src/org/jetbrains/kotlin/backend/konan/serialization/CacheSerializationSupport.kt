@@ -183,11 +183,11 @@ internal class CachedEagerInitializedFiles(
     }
 }
 
-internal fun buildSerializedClassFields(
+internal fun buildSerializedClassInfo(
         irClass: IrClass,
         fields: List<ClassLayoutBuilder.FieldInfo>,
         deserializer: KonanPartialModuleDeserializer
-): SerializedClassFields {
+): SerializedClassInfo {
     val signature = irClass.symbol.signature
             ?: error("No signature for ${irClass.render()}")
     val fileDeserializationState = deserializer.getFileDeserializationState(signature.topLevelSignature())
@@ -196,7 +196,7 @@ internal fun buildSerializedClassFields(
     require(outerClasses.first().parent is IrFile) { "Local classes are not supported: ${irClass.render()}" }
 
     val outerThisIndex = fields.indexOfFirst { it.irField?.origin == IrDeclarationOrigin.FIELD_FOR_OUTER_THIS }
-    return SerializedClassFields(
+    return SerializedClassInfo(
             SerializedFileReference(fileDeserializationState.file),
             signature,
             outerThisIndex,
@@ -227,7 +227,7 @@ internal fun buildSerializedClassFields(
             })
 }
 
-internal class ClassFieldsDeserializer(
+internal class ClassInfoDeserializer(
         private val cachedLibraries: CachedLibraries,
         private val builtIns: IrBuiltIns,
         private val deserializer: KonanPartialModuleDeserializer,
@@ -237,8 +237,8 @@ internal class ClassFieldsDeserializer(
     fun deserializeClassFields(irClass: IrClass, outerThisFieldInfo: ClassLayoutBuilder.FieldInfo?): List<ClassLayoutBuilder.FieldInfo> = synchronized(lock) {
         val signature = irClass.symbol.signature
                 ?: error("No signature for ${irClass.render()}")
-        val serializedClassFields = classesFields[signature]
-                ?: error("No class fields for ${irClass.render()}, sig = ${signature.render()}")
+        val serializedClassInfo = classInfos[signature]
+                ?: error("No class info for ${irClass.render()}, sig = ${signature.render()}")
 
         check(irClass.getPackageFragment() !is IrExternalPackageFragment) {
             "Unexpected external package fragment: ${irClass.render()}"
@@ -250,8 +250,8 @@ internal class ClassFieldsDeserializer(
                     ?: error("Failed to deserialize class: $classId")
         }
 
-        return serializedClassFields.fields.mapIndexed { index, field ->
-            if (index == serializedClassFields.outerThisIndex) {
+        return serializedClassInfo.fields.mapIndexed { index, field ->
+            if (index == serializedClassInfo.outerThisIndex) {
                 require(irClass.isInner) { "Expected an inner class: ${irClass.render()}" }
                 require(outerThisFieldInfo != null) { "For an inner class ${irClass.render()} there should be <outer this> field" }
                 outerThisFieldInfo.also {
@@ -284,10 +284,10 @@ internal class ClassFieldsDeserializer(
         }
     }
 
-    private val classesFields by lazy {
+    private val classInfos by lazy {
         val cache = cachedLibraries.getLibraryCache(deserializer.klib, allowIncomplete = true)
                 ?: error("No cache for ${deserializer.klib.path}")
-        cache.serializedClassFields.associateBy {
+        cache.serializedClassInfos.associateBy {
             it.classSignature
         }
     }
@@ -360,7 +360,7 @@ class SerializedClassFieldInfo(val name: String, val binaryType: Int, val flags:
     }
 }
 
-class SerializedClassFields(
+class SerializedClassInfo(
         file: SerializedFileReference, val classSignature: IdSignature,
         val outerThisIndex: Int, val fields: Array<SerializedClassFieldInfo>
 ) : FileAwareSerializedData(file)
@@ -457,10 +457,10 @@ private fun signaturesOnlyLibraryFile(
     override fun debugInfo(index: Int): String = deserializeString(index)
 }
 
-internal object ClassFieldsSerializer : IdSignatureAwareSerializer<SerializedClassFields>() {
-    override fun signatureOf(item: SerializedClassFields) = item.classSignature
+internal object ClassInfoSerializer : IdSignatureAwareSerializer<SerializedClassInfo>() {
+    override fun signatureOf(item: SerializedClassInfo) = item.classSignature
 
-    override fun writeStrings(item: SerializedClassFields, builder: StringTableBuilder) {
+    override fun writeStrings(item: SerializedClassInfo, builder: StringTableBuilder) {
         super.writeStrings(item, builder)
 
         with(builder) {
@@ -468,10 +468,10 @@ internal object ClassFieldsSerializer : IdSignatureAwareSerializer<SerializedCla
         }
     }
 
-    override fun extraPayloadSize(item: SerializedClassFields): Int =
+    override fun extraPayloadSize(item: SerializedClassInfo): Int =
             Int.SIZE_BYTES * (2 + item.fields.size * 4)
 
-    override fun ByteArrayStream.writeExtraPayload(stringTable: StringTable, item: SerializedClassFields) {
+    override fun ByteArrayStream.writeExtraPayload(stringTable: StringTable, item: SerializedClassInfo) {
         writeInt(item.outerThisIndex)
         writeInt(item.fields.size)
         item.fields.forEach { field ->
@@ -486,7 +486,7 @@ internal object ClassFieldsSerializer : IdSignatureAwareSerializer<SerializedCla
             stringTable: Array<String>,
             file: SerializedFileReference,
             signature: IdSignature,
-    ): SerializedClassFields {
+    ): SerializedClassInfo {
         val outerThisIndex = readInt()
         val fieldsCount = readInt()
         val fields = Array(fieldsCount) {
@@ -496,7 +496,7 @@ internal object ClassFieldsSerializer : IdSignatureAwareSerializer<SerializedCla
             val alignment = readInt()
             SerializedClassFieldInfo(name, binaryType, flags, alignment)
         }
-        return SerializedClassFields(file, signature, outerThisIndex, fields)
+        return SerializedClassInfo(file, signature, outerThisIndex, fields)
     }
 }
 

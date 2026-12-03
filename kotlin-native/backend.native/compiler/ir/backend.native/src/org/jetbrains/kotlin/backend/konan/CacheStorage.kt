@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadata
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadataSerializer
-import org.jetbrains.kotlin.backend.konan.serialization.ClassFieldsSerializer
+import org.jetbrains.kotlin.backend.konan.serialization.ClassInfoSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ClassHierarchySerializer
 import org.jetbrains.kotlin.backend.konan.serialization.EagerInitializedPropertySerializer
 import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionBodyReferenceSerializer
@@ -87,7 +87,7 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         }
         saveInlineFunctionBodies()
         saveCacheBitcodeDependencies()
-        saveClassFields()
+        saveClassInfos()
         saveEagerInitializedProperties()
         saveRawValGetters()
         saveObjCAdapters()
@@ -111,9 +111,9 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
                 InlineFunctionBodyReferenceSerializer.serialize(generationState.inlineFunctionBodies))
     }
 
-    private fun saveClassFields() {
-        outputFiles.classFieldsFile!!.writeBytes(
-                ClassFieldsSerializer.serialize(generationState.classFields))
+    private fun saveClassInfos() {
+        outputFiles.classInfoFile!!.writeBytes(
+                ClassInfoSerializer.serialize(generationState.classInfos))
     }
 
     private fun saveEagerInitializedProperties() {
