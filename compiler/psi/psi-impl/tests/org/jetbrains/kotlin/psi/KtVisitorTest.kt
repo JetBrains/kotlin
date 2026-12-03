@@ -52,8 +52,7 @@ class KtVisitorTest : KotlinTestWithEnvironment() {
             }
         })
 
-        // KT-92349: `visitImportAlias` should be called first
-        assertEquals(listOf("visitKtElement"), calledMethods)
+        assertEquals(listOf("visitImportAlias", "visitKtElement"), calledMethods)
     }
 
     @Test

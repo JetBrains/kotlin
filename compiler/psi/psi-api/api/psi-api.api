@@ -3033,6 +3033,8 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public synthetic fun visitIfExpression (Lorg/jetbrains/kotlin/psi/KtIfExpression;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitIfExpression (Lorg/jetbrains/kotlin/psi/KtIfExpression;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitImportAlias (Lorg/jetbrains/kotlin/psi/KtImportAlias;)V
+	public synthetic fun visitImportAlias (Lorg/jetbrains/kotlin/psi/KtImportAlias;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun visitImportAlias (Lorg/jetbrains/kotlin/psi/KtImportAlias;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitImportDirective (Lorg/jetbrains/kotlin/psi/KtImportDirective;)V
 	public synthetic fun visitImportDirective (Lorg/jetbrains/kotlin/psi/KtImportDirective;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitImportDirective (Lorg/jetbrains/kotlin/psi/KtImportDirective;Ljava/lang/Void;)Ljava/lang/Void;
