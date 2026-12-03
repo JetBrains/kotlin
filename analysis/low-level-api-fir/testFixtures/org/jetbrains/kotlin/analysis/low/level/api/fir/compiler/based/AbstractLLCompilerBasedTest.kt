@@ -101,7 +101,7 @@ abstract class AbstractLLCompilerBasedTest : AbstractKotlinCompilerTest() {
         }
 
         FirLowLevelCompilerBasedTestConfigurator.configureTest(this, disposable)
-        // Should run before `PsiLightTreeMetaInfoProcessor` from `configure`, which re-adds unreported diagnostics with the `LT`/`PSI` tags
+        // Should run before `ParseTreeMetaInfoProcessor` from `configure`, which re-adds unreported diagnostics with the parse tree tags
         useMetaInfoProcessors(::LLKmpMetaInfoProcessor)
         configure(this)
         defaultConfiguration(this)
