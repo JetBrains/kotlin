@@ -10,5 +10,3 @@ class AnyBoundsWithJvmName {
 
     fun <T : java.lang.Object> javaObjectBound(t: T) {}
 }
-
-// DECLARATIONS_NO_LIGHT_ELEMENTS: AnyBoundsWithJvmName.class[javaObjectBound]

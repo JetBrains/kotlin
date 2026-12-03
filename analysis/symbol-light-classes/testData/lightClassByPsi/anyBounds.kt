@@ -18,4 +18,4 @@ class AnyBounds {
     fun <T> anyBoundWithInterface(t: T) where T : Comparable<T>, T : Any {}
 }
 
-// DECLARATIONS_NO_LIGHT_ELEMENTS: AnyBounds.class[aliasToAnyBound;anyBound;anyBoundWithInterface], AnyBoundsKt.class[AnyAlias]
+// DECLARATIONS_NO_LIGHT_ELEMENTS: AnyBoundsKt.class[AnyAlias]
