@@ -270,7 +270,7 @@ class FirTypeDeserializer(
             @OptIn(DelicateUnionConstructor::class)
             ConeUnionType(
                 primaryType = this,
-                richErrorTypes = richErrors.map { type(it) },
+                richErrorTypes = richErrors.mapTo(LinkedHashSet()) { type(it) },
                 attributes = loadAnnotationsFromMetadata(moduleData.session, proto.unionTypeAnnotationList, nameResolver)
                     .computeTypeAttributes(moduleData.session, shouldExpandTypeAliases = false)
             )

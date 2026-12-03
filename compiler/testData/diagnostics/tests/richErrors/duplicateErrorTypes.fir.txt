@@ -1,0 +1,25 @@
+FILE: duplicateErrorTypes.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final val a1: R|union(primary=kotlin/String, errors=E1)| = String()
+        public get(): R|union(primary=kotlin/String, errors=E1)|
+    public final val a2: R|union(primary=kotlin/String, errors=E1 | E2)| = String()
+        public get(): R|union(primary=kotlin/String, errors=E1 | E2)|
+    public final val a3: R|E1| = R|/E1.E1|()
+        public get(): R|E1|
+    public final val a4: R|union(primary=kotlin/Nothing?, errors=E1)| = R|/E1.E1|()
+        public get(): R|union(primary=kotlin/Nothing?, errors=E1)|
+    public final val a5: R|union(errors=E1 | E2)| = R|/E1.E1|()
+        public get(): R|union(errors=E1 | E2)|
+    public final val a6: R|union(primary=kotlin/Nothing?, errors=E1 | E2)| = R|/E1.E1|()
+        public get(): R|union(primary=kotlin/Nothing?, errors=E1 | E2)|

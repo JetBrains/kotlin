@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.fir.resolve.isBoundedByRichError
 object ConeTypeUnifier {
     fun unify(
         primaryType: ConeKotlinType,
-        richErrorTypes: List<ConeKotlinType>,
+        richErrorTypes: Collection<ConeKotlinType>,
         attributes: ConeAttributes,
         typeContext: ConeTypeContext,
     ): ConeKotlinType {
@@ -24,7 +24,7 @@ object ConeTypeUnifier {
 
     private fun unify(
         primaryType: ConeFlexibleType,
-        richErrorTypes: List<ConeKotlinType>,
+        richErrorTypes: Collection<ConeKotlinType>,
         attributes: ConeAttributes,
         typeContext: ConeTypeContext,
     ): ConeKotlinType {
@@ -42,7 +42,7 @@ object ConeTypeUnifier {
 
     private fun unify(
         primaryType: ConeRigidType,
-        richErrorTypes: List<ConeKotlinType>,
+        richErrorTypes: Collection<ConeKotlinType>,
         attributes: ConeAttributes,
         typeContext: ConeTypeContext,
     ): ConeKotlinType {
@@ -72,17 +72,17 @@ object ConeTypeUnifier {
     private fun unifyWithoutFlatteningPrimary(
         primaryType: ConeKotlinType,
         attributes: ConeAttributes,
-        richErrorTypes: List<ConeKotlinType>,
+        richErrorTypes: Collection<ConeKotlinType>,
     ): ConeKotlinType {
         require(primaryType !is ConeUnionType) { "Primary type must not be a union type" }
 
-        val flattenedErrorTypes = richErrorTypes.flatMap { it.flattenRecursively() }
+        val flattenedErrorTypes = LinkedHashSet(richErrorTypes.flatMap { it.flattenRecursively() })
 
         if (flattenedErrorTypes.size == 1 && primaryType.isNothing) {
             return flattenedErrorTypes.single().withAttributes(attributes)
         }
 
-        val unionType = ConeUnionType(primaryType, flattenedErrorTypes.distinctBy { it.lookupTagIfAny }, attributes)
+        val unionType = ConeUnionType(primaryType, flattenedErrorTypes, attributes)
 
         for (richError in flattenedErrorTypes) {
             if (richError is ConeErrorType) return ConeErrorType(richError.diagnostic, delegatedType = unionType)
