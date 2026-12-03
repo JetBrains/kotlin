@@ -9,7 +9,10 @@ import org.jetbrains.kotlin.generators.gradle.dsl.NativeFQNames.Presets
 import org.jetbrains.kotlin.generators.gradle.dsl.NativeFQNames.Targets
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.konan.target.generator.NativeTargetsParser
+import org.jetbrains.kotlin.konan.target.generator.TestKind
 import org.jetbrains.kotlin.konan.target.presetName
+import kotlin.io.path.Path
 
 internal class KotlinPresetEntry(
     val presetName: String,
@@ -69,30 +72,23 @@ internal val androidTargetPresetEntry = KotlinPresetEntry(
     """.trimIndent(),
 )
 
-// Note: modifying these sets should also be reflected in the MPP plugin code, see 'setupDefaultPresets'
-private val nativeTargetsWithHostTests =
-    setOf(KonanTarget.LINUX_X64, KonanTarget.MACOS_X64, KonanTarget.MACOS_ARM64, KonanTarget.MINGW_X64)
-private val nativeTargetsWithSimulatorTests =
-    setOf(
-        KonanTarget.IOS_X64,
-        KonanTarget.IOS_SIMULATOR_ARM64,
-
-        KonanTarget.WATCHOS_X64,
-        KonanTarget.WATCHOS_SIMULATOR_ARM64,
-
-        KonanTarget.TVOS_X64,
-        KonanTarget.TVOS_SIMULATOR_ARM64
-    )
+// The test kind of each target comes from native/targets/kotlin-native-targets.yaml.
+// Note: it should also be reflected in the MPP plugin code, see 'setupDefaultPresets'
+private val nativeTargets by lazy {
+    val file = System.getProperty("org.jetbrains.kotlin.generators.gradle.dsl.nativeTargetsFile")
+        ?: error("'org.jetbrains.kotlin.generators.gradle.dsl.nativeTargetsFile' is not set. Run the generator with Gradle.")
+    NativeTargetsParser.parse(Path(file))
+}
 
 internal val nativePresetEntries = HostManager().targets
     .map { [_, target] ->
 
-        val [presetType, targetType] = when (target) {
-            in nativeTargetsWithHostTests ->
+        val [presetType, targetType] = when (nativeTargets.target(target.name).tests) {
+            TestKind.HOST ->
                 Presets.withHostTests to Targets.withHostTests
-            in nativeTargetsWithSimulatorTests ->
+            TestKind.SIMULATOR ->
                 Presets.withSimulatorTests to Targets.withSimulatorTests
-            else ->
+            TestKind.NONE ->
                 Presets.simple to Targets.base
         }
 

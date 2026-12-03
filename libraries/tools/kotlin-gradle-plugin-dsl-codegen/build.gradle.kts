@@ -10,6 +10,7 @@ dependencies {
     api(gradleApi())
     api(project(":kotlin-gradle-plugin-api"))
     api(project(":native:kotlin-native-utils"))
+    implementation(project(":native:kotlin-konan-targets-generator"))
     implementation(testFixtures(project(":generators")))
     implementation(project(":core:util.runtime"))
     testImplementation(libs.junit.jupiter.api)
@@ -19,6 +20,7 @@ dependencies {
 }
 
 val generateGroupName = "Generate"
+val nativeTargetsFileProperty = "org.jetbrains.kotlin.generators.gradle.dsl.nativeTargetsFile"
 
 val generateMppTargetContainerWithPresets by generator(
     "org.jetbrains.kotlin.generators.gradle.dsl.MppPresetFunctionsCodegenKt",
@@ -26,6 +28,7 @@ val generateMppTargetContainerWithPresets by generator(
 ) {
     group = generateGroupName
     setKGPSourceRootPaths()
+    setNativeTargetsFile()
 }
 
 val generateAbstractBinaryContainer by generator(
@@ -34,6 +37,7 @@ val generateAbstractBinaryContainer by generator(
 ) {
     group = generateGroupName
     setKGPSourceRootPaths()
+    setNativeTargetsFile()
 }
 
 val generateMppSourceSetConventions by generator(
@@ -42,8 +46,16 @@ val generateMppSourceSetConventions by generator(
 ) {
     group = generateGroupName
     setKGPSourceRootPaths()
+    setNativeTargetsFile()
 }
 
+fun JavaExec.setNativeTargetsFile() {
+    inputs.file(kotlinNativeTargetsFile)
+        .normalizeLineEndings()
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("nativeTargetsFile")
+    systemProperty(nativeTargetsFileProperty, kotlinNativeTargetsFile.asFile.absolutePath)
+}
 
 fun JavaForkOptions.setKGPSourceRootPaths() {
     systemProperty(
@@ -60,6 +72,7 @@ fun JavaForkOptions.setKGPSourceRootPaths() {
 projectTests {
     testTask {
         setKGPSourceRootPaths()
+        addFileProperty(kotlinNativeTargetsFile, nativeTargetsFileProperty)
 
         testFederation {
             smokeTests()
