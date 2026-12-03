@@ -13,7 +13,7 @@ AnnotatedAnyBound.class:
 
   package test
 
-  public final class AnnotatedAnyBound<H> public constructor() {
+  public final class AnnotatedAnyBound<H : @test.TypeAnn kotlin.Any?> public constructor() {
   }
 
 T.class:
@@ -41,5 +41,5 @@ TypeBoundsAndDelegationSpecifiers.class:
 
   package test
 
-  public final class TypeBoundsAndDelegationSpecifiers<H, G : kotlin.Any, C : test.T> public constructor() : test.A, test.T where H : kotlin.collections.List<kotlin.String>, G : kotlin.CharSequence, C : kotlin.Any? {
+  public final class TypeBoundsAndDelegationSpecifiers<H : kotlin.Any?, G : kotlin.Any, C : test.T> public constructor() : test.A, test.T where H : kotlin.collections.List<kotlin.String>, G : kotlin.CharSequence, C : kotlin.Any? {
   }
