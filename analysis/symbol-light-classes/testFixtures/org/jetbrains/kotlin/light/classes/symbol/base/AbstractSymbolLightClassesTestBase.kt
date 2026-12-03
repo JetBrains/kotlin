@@ -60,9 +60,28 @@ abstract class AbstractSymbolLightClassesTestBase(
 
     override fun doTestByMainModuleAndOptionalMainFile(mainFile: KtFile?, mainModule: KtTestModule, testServices: TestServices) {
         val ktFiles = mainModule.ktFiles
+        if (isSymbolBased && Directives.IGNORE_SYMBOL_LIGHT_CLASSES in mainModule.testModule.directives) {
+            try {
+                doLightClassTest(ktFiles, mainModule, testServices)
+            } catch (e: TestAbortedException) {
+                throw e
+            } catch (_: Throwable) {
+                return
+            }
+
+            throwTestIsPassingException(Directives.IGNORE_SYMBOL_LIGHT_CLASSES)
+        }
+
         doLightClassTest(ktFiles, mainModule, testServices)
         runSupplementaryChecks(ktFiles, mainModule, testServices)
     }
+
+    /**
+     * Whether the light classes of this test are built from Analysis API symbols: all of them except the JVM library ones,
+     * which are built from class files.
+     */
+    private val isSymbolBased: Boolean
+        get() = !isTestAgainstCompiledCode || !configurator.defaultTargetPlatform.has<JvmPlatform>()
 
     /**
      * Light classes to be passed to the supplementary checks, or `null` if the test has no supplementary checks.
@@ -253,6 +272,10 @@ abstract class AbstractSymbolLightClassesTestBase(
 
         val IGNORE_LIBRARY_EXCEPTIONS by stringDirective(
             description = "Ignore the test for decompiled-based implementation of LC"
+        )
+
+        val IGNORE_SYMBOL_LIGHT_CLASSES by stringDirective(
+            description = "Ignore the test for light classes built from symbols, that is, all except the JVM library ones"
         )
     }
 }
