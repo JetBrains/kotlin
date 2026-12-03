@@ -28,6 +28,9 @@ class ByteArrayCharSequence(
     }
 
     override fun toString(): String {
+        // Without negative bytes, each byte is its char, so the string can be decoded directly, without a char array.
+        if (hasNoNegativeBytes()) return String(bytes, start, length, Charsets.ISO_8859_1)
+
         val chars = CharArray(length)
 
         for (i in 0 until length) {
@@ -35,6 +38,13 @@ class ByteArrayCharSequence(
         }
 
         return String(chars)
+    }
+
+    private fun hasNoNegativeBytes(): Boolean {
+        for (i in start until end) {
+            if (bytes[i] < 0) return false
+        }
+        return true
     }
 }
 
