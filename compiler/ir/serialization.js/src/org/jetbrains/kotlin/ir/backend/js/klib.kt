@@ -272,30 +272,7 @@ fun serializeModuleIntoKlib(
                 )
             },
             metadataSerializer = metadataSerializer,
-            processCompiledFileData = incrementalResultsConsumer?.let { icConsumer ->
-                fun SerializedIrFile.processIrFile(ioFile: File, process: ProcessFun) {
-                    process(
-                        ioFile,
-                        fileData,
-                        types,
-                        signatures,
-                        strings,
-                        declarations,
-                        bodies,
-                        fqName.toByteArray(),
-                        debugInfo,
-                        fileEntries,
-                    )
-                }
-
-                { ioFile, compiledFile, inlineIds ->
-                    icConsumer.processPackagePart(ioFile, compiledFile.metadata)
-                    compiledFile.irData!!.processIrFile(ioFile, icConsumer::processIrFile)
-                    compiledFile.irInlineData?.processIrFile(ioFile, icConsumer::processIrInlineFile)
-                    icConsumer.processIrInlineIds(ioFile, inlineIds)
-                    compiledFile.signatureIndex?.let { icConsumer.processSignatureIndex(ioFile, it) }
-                }
-            },
+            icConsumer = incrementalResultsConsumer,
         )
     }
     val fullSerializedIr = serializerOutput.serializedIr ?: error("Metadata-only KLIBs are not supported in Kotlin/JS")
