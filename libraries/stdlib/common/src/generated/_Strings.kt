@@ -2558,7 +2558,7 @@ public fun CharSequence.zipWithNext(): List<Pair<Char, Char>> {
 
 /**
  * Returns a list containing the results of applying the given [transform] function
- * to an each pair of two adjacent characters in this char sequence.
+ * to each pair of two adjacent characters in this char sequence.
  * 
  * The returned list is empty if this char sequence contains less than two characters.
  * 

@@ -925,7 +925,7 @@ object Generators : TemplateGroupBase() {
         doc {
             """
             Returns a ${f.mapResult} containing the results of applying the given [transform] function
-            to an each pair of two adjacent ${f.element.pluralize()} in this ${f.collection}.
+            to each pair of two adjacent ${f.element.pluralize()} in this ${f.collection}.
 
             The returned ${f.mapResult} is empty if this ${f.collection} contains less than two ${f.element.pluralize()}.
             """

@@ -3900,7 +3900,7 @@ public fun <T> Iterable<T>.zipWithNext(): List<Pair<T, T>> {
 
 /**
  * Returns a list containing the results of applying the given [transform] function
- * to an each pair of two adjacent elements in this collection.
+ * to each pair of two adjacent elements in this collection.
  * 
  * The returned list is empty if this collection contains less than two elements.
  * 
