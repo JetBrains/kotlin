@@ -512,7 +512,7 @@ internal constructor(
     }
 
     private fun resolveLanguageVersion() =
-        compilerOptions.languageVersion.orNull?.version?.let { v -> KotlinVersion.fromVersion(v) }
+        compilerOptions.languageVersionFromFreeArgsOrOptions()
 
 }
 

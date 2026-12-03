@@ -5,9 +5,11 @@
 
 package org.jetbrains.kotlin.gradle.plugin
 
+import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.ContributeCompilerArgumentsContext
+import org.jetbrains.kotlin.gradle.utils.overrideLanguageAndApiVersionIfSetInFreeArgs
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 
@@ -75,6 +77,7 @@ private class CreateCompilerArgumentsContextImpl(
             ?: throw IllegalArgumentException("'${type.qualifiedName}' does not have an empty constructor")
         val arguments = type.cast(constructor.newInstance())
         ContributeCompilerArgumentsContextImpl(arguments, includeArgumentTypes, isLenient).also(action)
+        if (arguments is CommonCompilerArguments) arguments.overrideLanguageAndApiVersionIfSetInFreeArgs()
         return arguments
     }
 

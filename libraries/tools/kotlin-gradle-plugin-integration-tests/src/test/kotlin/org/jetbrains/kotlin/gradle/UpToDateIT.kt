@@ -30,7 +30,6 @@ class UpToDateIT : KGPBaseTest() {
             gradleVersion,
             propertyMutationChain(
                 "compileKotlin.kotlinOptions.languageVersion",
-                "null",
                 KotlinVersion.DEFAULT.version,
                 KotlinVersion.firstNonDeprecated.version,
                 KotlinVersion.firstSupported.version,
@@ -47,7 +46,6 @@ class UpToDateIT : KGPBaseTest() {
             gradleVersion,
             propertyMutationChain(
                 "compileKotlin.kotlinOptions.apiVersion",
-                "null",
                 KotlinVersion.DEFAULT.version,
                 KotlinVersion.firstNonDeprecated.version,
                 KotlinVersion.firstSupported.version,

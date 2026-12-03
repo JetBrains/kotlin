@@ -150,6 +150,14 @@ internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStu
                 into = kaptGenerateStubsTask.compilerOptions
             )
 
+            val apiVersionCappedByStubsLanguageVersion =
+                taskCompilerOptions.apiVersion.zip(kaptGenerateStubsTask.compilerOptions.languageVersion) { apiVersion, languageVersion ->
+                    minOf(apiVersion, languageVersion)
+                }
+            kaptGenerateStubsTask.compilerOptions.apiVersion.convention(
+                apiVersionCappedByStubsLanguageVersion.orElse(taskCompilerOptions.apiVersion)
+            )
+
             // This task should not sync any freeCompilerArgs from relevant KotlinCompile task
             // when someone explicitly configures any value for this task as well.
             // Here we reset any configured value and say that use KotlinCompile freeCompilerArgs as convention
