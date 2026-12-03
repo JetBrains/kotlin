@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.config.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode
 import org.jetbrains.kotlin.gradle.internal.UnsupportedKotlinLanguageVersionsMetadata
+import org.jetbrains.kotlin.gradle.internal.UnsupportedKotlinLanguageVersionsMetadata.UnsupportedKotlinLanguageVersionMetadata
 import org.jetbrains.kotlin.gradle.internal.tasks.allOutputFiles
 import org.jetbrains.kotlin.gradle.logging.GradleErrorMessageCollector
 import org.jetbrains.kotlin.gradle.logging.GradlePrintingMessageCollector
@@ -137,6 +138,9 @@ abstract class KotlinCompile @Inject constructor(
 
     @get:Internal
     internal abstract val kotlinCompilerVersion: Property<KotlinToolingVersion>
+
+    @get:Internal
+    internal abstract val kotlinPluginVersion: Property<KotlinToolingVersion>
 
     @get:Input
     @get:Optional
@@ -295,54 +299,41 @@ abstract class KotlinCompile @Inject constructor(
      * The check itself together with the related code generator may look overcomplicated.
      * Though, they are such to properly check in regard to a custom compiler version set via BTA.
      *
-     * Considering BTA follows the policy to provide proper support only up to 1 version forward,
-     * the only case we may lose is the used Kotlin version is deprecated in a version that this version of KGP wasn't aware of.
-     * In this case, we'll lose only deprecation, so it will continue working with a warning from the compiler itself.
-     * It sounds fine as it's impossible that the used version is completely dropped, and we don't catch it by this validation.
+     * KT-80931: For a compiler newer than KGP, deprecations missing from the metadata are predicted.
+     * Removals are left to the compiler.
      *
      * @param args Kotlin JVM compiler options used to determine API and language versions.
      */
     private fun validateKotlinVersionsInPresenceOfKotlinDslPlugin(args: KotlinJvmCompilerOptions) {
         if (!kotlinDslPluginIsPresent.get()) return
 
-        fun KotlinVersion?.unsupportedLevel(): KotlinToolingDiagnosticsSeverity? {
-            if (this == null) return null
-            val metadata = UnsupportedKotlinLanguageVersionsMetadata.unsupportedPerVersion[this]
-            return when {
-                metadata == null -> null
-                metadata.removalVersion != null && metadata.removalVersion <= kotlinCompilerVersion.get() -> KotlinToolingDiagnosticsSeverity.STRONG_WARNING
-                metadata.deprecationVersion <= kotlinCompilerVersion.get() -> KotlinToolingDiagnosticsSeverity.WARNING
-                else -> null
-            }
-        }
+        val pluginVersion = kotlinPluginVersion.get()
+        val compilerVersion = kotlinCompilerVersion.orNull ?: pluginVersion
 
-        val versions = buildList {
+        val deprecatedVersions = buildList {
             // null means the default version which is always supported
             val apiVersion = args.apiVersion.orNull
-            val apiVersionUnsupportedLevel = apiVersion.unsupportedLevel()
-            if (apiVersion != null && apiVersionUnsupportedLevel != null) {
-                add(DeprecatedKotlinVersionKotlinDsl.VersionMetadata(apiVersion, "API", "apiVersion", apiVersionUnsupportedLevel))
+            val apiVersionSeverity = apiVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
+            if (apiVersion != null && apiVersionSeverity != null) {
+                add(DeprecatedKotlinVersionKotlinDsl.VersionMetadata(apiVersion, "API", "apiVersion", apiVersionSeverity))
             }
             // null means the default version which is always supported
             val languageVersion = args.languageVersion.orNull
-            val languageVersionUnsupportedLevel = languageVersion.unsupportedLevel()
-            if (languageVersion != null && languageVersionUnsupportedLevel != null) {
+            val languageVersionSeverity = languageVersion?.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion)
+            if (languageVersion != null && languageVersionSeverity != null) {
                 add(
                     DeprecatedKotlinVersionKotlinDsl.VersionMetadata(
                         languageVersion,
                         "language",
                         "languageVersion",
-                        languageVersionUnsupportedLevel
+                        languageVersionSeverity
                     )
                 )
             }
         }
 
-        if (versions.isNotEmpty()) {
-            val unsupportedVersionsMetadata = KotlinVersion.values().first {
-                UnsupportedKotlinLanguageVersionsMetadata.unsupportedPerVersion[it] == null
-            }
-            reportDiagnostic(DeprecatedKotlinVersionKotlinDsl(versions, unsupportedVersionsMetadata))
+        if (deprecatedVersions.isNotEmpty()) {
+            reportDiagnostic(DeprecatedKotlinVersionKotlinDsl(deprecatedVersions, firstNonDeprecatedVersion(compilerVersion, pluginVersion)))
         }
     }
 
@@ -541,4 +532,41 @@ abstract class KotlinCompile @Inject constructor(
             else -> ToBeComputedByIncrementalCompiler(classpathSnapshotFiles)
         }
     }
+}
+
+// So far, compiler 2.N deprecates API and language version 2.(N-3).
+internal const val DEPRECATION_WINDOW = 3
+
+internal fun KotlinVersion.kotlinDslDeprecationSeverity(
+    compilerVersion: KotlinToolingVersion,
+    pluginVersion: KotlinToolingVersion,
+    knownDeprecations: Map<KotlinVersion, UnsupportedKotlinLanguageVersionMetadata> =
+        UnsupportedKotlinLanguageVersionsMetadata.unsupportedPerVersion,
+): KotlinToolingDiagnosticsSeverity? {
+    val knownDeprecation = knownDeprecations[this]
+    return when {
+        // Unknown to this KGP, may be deprecated by a newer compiler.
+        knownDeprecation == null -> if (willBeDeprecatedIfNewerCompiler(compilerVersion, pluginVersion)) KotlinToolingDiagnosticsSeverity.WARNING else null
+        knownDeprecation.removalVersion != null && knownDeprecation.removalVersion <= compilerVersion -> KotlinToolingDiagnosticsSeverity.STRONG_WARNING
+        knownDeprecation.deprecationVersion <= compilerVersion -> KotlinToolingDiagnosticsSeverity.WARNING
+        else -> null
+    }
+}
+
+internal fun firstNonDeprecatedVersion(
+    compilerVersion: KotlinToolingVersion,
+    pluginVersion: KotlinToolingVersion,
+    knownDeprecations: Map<KotlinVersion, UnsupportedKotlinLanguageVersionMetadata> =
+        UnsupportedKotlinLanguageVersionsMetadata.unsupportedPerVersion,
+): KotlinVersion? = KotlinVersion.entries.firstOrNull {
+    it.kotlinDslDeprecationSeverity(compilerVersion, pluginVersion, knownDeprecations) == null
+}
+
+private fun KotlinVersion.willBeDeprecatedIfNewerCompiler(
+    compilerVersion: KotlinToolingVersion,
+    pluginVersion: KotlinToolingVersion,
+): Boolean {
+    if (compilerVersion <= pluginVersion) return false
+    val kotlinVersion = KotlinToolingVersion(version)
+    return kotlinVersion.major == compilerVersion.major && kotlinVersion.minor <= compilerVersion.minor - DEPRECATION_WINDOW
 }
