@@ -1,0 +1,17 @@
+// RUN_PIPELINE_TILL: CODEGEN
+error class E1
+
+@Target(AnnotationTarget.TYPE)
+annotation class Tag<T>
+
+// The expansion has a union only in the type argument of a type annotation, and `TB2` is declared later
+typealias T3 = @Tag<E1 | TB2> Int
+
+class Two<out A, out B>
+
+// The same type comes first without the type annotation, and `TB4` is declared later and used nowhere else
+typealias T4 = Two<Int, @Tag<E1 | TB4> Int>
+typealias TB2 = String
+typealias TB4 = String
+
+/* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, nullableType, typeAliasDeclaration, typeParameter */

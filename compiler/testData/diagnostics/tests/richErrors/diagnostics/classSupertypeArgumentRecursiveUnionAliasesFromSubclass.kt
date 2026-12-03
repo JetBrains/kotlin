@@ -1,0 +1,17 @@
+// RUN_PIPELINE_TILL: FRONTEND
+error class E1
+error class E2
+error class E3
+
+interface I<T>
+
+// The loop check reaches `C` from its subclass, before the type aliases of the union in its supertype argument,
+// which are declared later and expand to each other
+class Child : C()
+
+open class C : I<E1 | A>
+
+typealias A = B | E2
+typealias B = A | E3
+
+/* GENERATED_FIR_TAGS: classDeclaration, interfaceDeclaration, nullableType, typeAliasDeclaration, typeParameter */
