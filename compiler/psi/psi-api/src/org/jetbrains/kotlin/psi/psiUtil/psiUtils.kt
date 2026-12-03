@@ -699,6 +699,7 @@ fun PsiElement.startsWithComment(): Boolean = firstChild is PsiComment
 fun PsiElement.getElementTextWithContext(): String = org.jetbrains.kotlin.utils.getElementTextWithContext(this)
 
 /** Returns this element's text together with its source location, for use in diagnostics and log messages. */
+@Suppress("unused") // Used externally
 fun PsiElement.getTextWithLocation(): String = "'${this.text}' at ${PsiDiagnosticUtils.atLocation(this)}"
 
 @Deprecated(
@@ -753,6 +754,7 @@ fun KtModifierList.hasActualModifier() = hasModifier(KtTokens.ACTUAL_KEYWORD)
 fun KtModifierList.hasSuspendModifier() = hasModifier(KtTokens.SUSPEND_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `fun` modifier (a functional interface). */
+@Suppress("unused") // Used externally
 fun KtModifierList.hasFunModifier() = hasModifier(KtTokens.FUN_KEYWORD)
 
 /** Returns `true` if this modifier list contains the `value` modifier (a value class). */

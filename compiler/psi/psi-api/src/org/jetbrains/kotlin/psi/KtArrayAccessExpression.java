@@ -62,6 +62,7 @@ public class KtArrayAccessExpression extends KtExpressionImpl implements KtRefer
     }
 
     /** Returns the opening bracket {@code [}, or {@code null} if it is absent in incomplete code. */
+    @SuppressWarnings("unused") // Kept for symmetry with getRightBracket()
     @Nullable
     public PsiElement getLeftBracket() {
         return getIndicesNode().findChildByType(KtTokens.LBRACKET);

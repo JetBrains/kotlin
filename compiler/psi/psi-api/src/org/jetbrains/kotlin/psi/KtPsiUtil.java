@@ -606,6 +606,7 @@ public class KtPsiUtil {
     }
 
     /** Returns {@code true} if {@code expression} is a safe cast ({@code as?}). */
+    @SuppressWarnings("unused") // Kept for symmetry with isUnsafeCast()
     public static boolean isSafeCast(@NotNull KtBinaryExpressionWithTypeRHS expression) {
         return expression.getOperationReference().getReferencedNameElementType() == KtTokens.AS_SAFE;
     }
