@@ -9,11 +9,9 @@ import org.jetbrains.kotlin.build.report.BuildReporter
 import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
 import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
+import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
-import org.jetbrains.kotlin.incremental.IncrementalCompilationContext
-import org.jetbrains.kotlin.incremental.IncrementalCompilationFeatures
-import org.jetbrains.kotlin.incremental.IncrementalKlibCachesManager
-import org.jetbrains.kotlin.incremental.IncrementalKlibCompilerRunner
+import org.jetbrains.kotlin.incremental.*
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker.DO_NOTHING
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistory
@@ -37,6 +35,17 @@ class IncrementalNativeCompilerRunner(
     pluginsLoader,
     lookupTrackerDelegate,
 ) {
+    override fun calculateSourcesToCompile(
+        caches: IncrementalKlibCachesManager,
+        changedFiles: ChangedFiles.DeterminableFiles.Known,
+        args: K2NativeCompilerArguments,
+        messageCollector: MessageCollector,
+    ): CompilationMode {
+        // TODO KT-92480 Move this check into NativeKlibCompilationOperationImpl.shouldCompileIncrementally
+        if (args.headerKlibPath.isNullOrEmpty()) return CompilationMode.Rebuild(KLIB_HEADER_MODE_IS_NOT_SUPPORTED)
+        return super.calculateSourcesToCompile(caches, changedFiles, args, messageCollector)
+    }
+
     override fun createCacheManager(
         icContext: IncrementalCompilationContext, args: K2NativeCompilerArguments
     ): IncrementalKlibCachesManager {
