@@ -22,3 +22,5 @@ value class SecondaryClaims(val a: UInt) {
 }
 
 // LIGHT_ELEMENTS_NO_DECLARATION: Implicit.class[constructor-impl;constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl], PrimaryClaims.class[constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl], SecondaryClaims.class[constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl]
+
+// DECLARATIONS_NO_LIGHT_ELEMENTS: Implicit.class[<init>]

@@ -38,4 +38,4 @@ class UnionConstructor(p: Int) {
     constructor(p: String | Foo) : this(0)
 }
 
-// DECLARATIONS_NO_LIGHT_ELEMENTS: UnionTypes.class[aliasParameter;bound;boundWithInterface;classAndUnionBound;parameter], UnionTypesKt.class[Errs]
+// DECLARATIONS_NO_LIGHT_ELEMENTS: UnionConstructor.class[<init>], UnionTypes.class[aliasParameter;bound;boundWithInterface;classAndUnionBound;parameter], UnionTypesKt.class[Errs]
