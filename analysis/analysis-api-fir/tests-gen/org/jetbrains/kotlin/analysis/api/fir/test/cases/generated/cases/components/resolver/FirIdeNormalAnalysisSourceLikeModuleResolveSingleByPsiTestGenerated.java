@@ -3006,6 +3006,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleResolveSingleByPsiTestGenerated
     }
 
     @Test
+    @TestMetadata("annotationArgumentCallInContextParameterOfFunctionType.kt")
+    public void testAnnotationArgumentCallInContextParameterOfFunctionType() {
+      run("annotationArgumentCallInContextParameterOfFunctionType.kt");
+    }
+
+    @Test
+    @TestMetadata("annotationArgumentCallInValueParameterOfFunctionType.kt")
+    public void testAnnotationArgumentCallInValueParameterOfFunctionType() {
+      run("annotationArgumentCallInValueParameterOfFunctionType.kt");
+    }
+
+    @Test
     @TestMetadata("callableReferenceOnFunctionWithContextParameters.kt")
     public void testCallableReferenceOnFunctionWithContextParameters() {
       run("callableReferenceOnFunctionWithContextParameters.kt");
