@@ -1,0 +1,32 @@
+fragment main
+fun codeBlocks(p: Int): Unit [sample//codeBlocks/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Code blocks.\n\nA tab-indented code block:\n\n    val tab = \"indented\"\n        val nested = 1\n\nA fenced code block with blank lines:\n```\nval first = 1\n\n  val second = 2\n```\n\nAn empty fenced code block:\n```\n\n```\n\n- list item\n     indented continuation\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "param"
+    },
+    {
+      "name": "throws"
+    },
+    {
+      "name": "sample",
+      "subject": "sample.plain",
+      "link": "sample//plain/#/PointingToDeclaration/"
+    },
+    {
+      "name": "customTag",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "custom content"
+        }
+      ]
+    }
+  ]
+}
