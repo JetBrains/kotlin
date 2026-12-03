@@ -30,12 +30,12 @@ object FirMissingDependencySupertypeInDeclarationsChecker : FirBasicDeclarationC
         if (declaration is FirTypeParameterRefsOwner) {
             for (typeParameter in declaration.typeParameters) {
                 for (upperBound in typeParameter.toConeType().collectUpperBounds(context.session.typeContext)) {
-                    @Suppress("SuspiciousWhenOverConeKotlinType")
-                    val typesToCheck = when (upperBound) {
-                        is ConeUnionType -> upperBound.richErrorTypes + upperBound.primaryType
-                        else -> listOf(upperBound)
+                    if (upperBound is ConeUnionType) {
+                        checkMissingDependencySuperTypes(upperBound.primaryType, typeParameter.source)
+                        upperBound.richErrorTypes.forEach { checkMissingDependencySuperTypes(it, typeParameter.source) }
+                    } else {
+                        checkMissingDependencySuperTypes(upperBound, typeParameter.source)
                     }
-                    typesToCheck.forEach { checkMissingDependencySuperTypes(it, typeParameter.source) }
                 }
             }
         }
