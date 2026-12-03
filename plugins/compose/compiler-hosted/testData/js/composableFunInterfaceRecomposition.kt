@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 
-private object TestFrameClock : MonotonicFrameClock {
+private object TestFrameClock : MonotonicFrameClock { // TODO: use the applier, nodes and composition driver from runtime-test-utils as CompositionTests do once mock is available on every backend
     override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = onFrame(0L)
 }
 
