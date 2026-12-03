@@ -1,0 +1,1 @@
+fun expectedInitLog() = "Base Derived"
