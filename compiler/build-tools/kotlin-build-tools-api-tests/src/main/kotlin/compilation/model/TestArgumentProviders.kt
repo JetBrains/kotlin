@@ -52,7 +52,6 @@ class BtaV2StrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
                             this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
                                 "Duser.dir=${newUserDir.absolute()}"
                             )
-//                        connectToDebugServer()
                         }
                     }
                 )
@@ -117,7 +116,6 @@ class DefaultStrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider
                                             "Duser.dir=${newUserDir.absolute()}"
                                         )
                                     }
-//                                    connectToDebugServer()
                                 }
                             }
                         }
