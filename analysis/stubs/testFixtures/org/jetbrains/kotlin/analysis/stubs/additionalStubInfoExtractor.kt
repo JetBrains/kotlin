@@ -200,6 +200,23 @@ private fun IndentedTextBuilder.appendTypeInfo(typeBean: KotlinTypeBean) {
             append(" .. ")
             appendTypeInfo(typeBean.upperBound)
         }
+
+        is KotlinUnionTypeBean -> {
+            append("(")
+            appendTypeInfo(typeBean.primaryType)
+            for (errorType in typeBean.errorTypes) {
+                append(" | ")
+                appendTypeInfo(errorType)
+            }
+            append(")")
+
+            val abbreviatedType = typeBean.abbreviatedType
+            if (abbreviatedType != null) {
+                append(" (abbreviatedType: ")
+                appendTypeInfo(abbreviatedType)
+                append(")")
+            }
+        }
     }
 }
 

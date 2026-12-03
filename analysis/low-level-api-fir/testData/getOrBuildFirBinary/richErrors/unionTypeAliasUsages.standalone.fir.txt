@@ -1,41 +1,41 @@
 KT element: KtClass
 KT element text:
 public interface AliasUsages {
-    public abstract fun errs(): kotlin.Nothing
+    public abstract fun errs(): (kotlin.Nothing | test.Foo | test.Bar) /* from: test.Errs */
 
-    public abstract fun nullableErrs(): kotlin.Nothing?
+    public abstract fun nullableErrs(): (kotlin.Nothing? | test.Foo | test.Bar) /* from: test.Errs? */
 
-    public abstract fun res(r: kotlin.collections.List<kotlin.String>): kotlin.collections.List<kotlin.String /* from: test.S */>
+    public abstract fun res(r: (kotlin.collections.List<kotlin.String> | test.Foo) /* from: test.Res<kotlin.String> */): (kotlin.collections.List<kotlin.String /* from: test.S */> | test.Foo) /* from: test.Res<kotlin.String /* from: test.S */> */
 
-    public abstract fun nullableRes(r: kotlin.collections.List<kotlin.Int>?): kotlin.Unit
+    public abstract fun nullableRes(r: (kotlin.collections.List<kotlin.Int>? | test.Foo) /* from: test.Res<kotlin.Int>? */): kotlin.Unit
 
-    public abstract fun <T> genericRes(r: kotlin.collections.List<T>): kotlin.collections.List<T>
+    public abstract fun <T> genericRes(r: (kotlin.collections.List<T> | test.Foo) /* from: test.Res<T> */): (kotlin.collections.List<T> | test.Foo) /* from: test.Res<T> */
 
-    public abstract fun nestedRes(r: kotlin.collections.List<kotlin.collections.List<kotlin.Int>>): kotlin.Unit
+    public abstract fun nestedRes(r: (kotlin.collections.List<(kotlin.collections.List<kotlin.Int> | test.Foo) /* from: test.Res<kotlin.Int> */> | test.Foo) /* from: test.Res<(kotlin.collections.List<kotlin.Int> | test.Foo) /* from: test.Res<kotlin.Int> */> */): kotlin.Unit
 
-    public abstract fun unionInAliasArgument(l: kotlin.collections.List<kotlin.String> /* from: test.L<kotlin.String> */): kotlin.Unit
+    public abstract fun unionInAliasArgument(l: kotlin.collections.List<kotlin.String | test.Foo> /* from: test.L<kotlin.String | test.Foo> */): kotlin.Unit
 
-    public abstract fun suspendInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: test.L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>> */): kotlin.Unit
+    public abstract fun suspendInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: test.L<kotlin.coroutines.SuspendFunction0<kotlin.Unit>> */): kotlin.Unit
 
-    public abstract fun suspendUnionInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: test.L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>> */): kotlin.Unit
+    public abstract fun suspendUnionInAliasArgument(l: kotlin.collections.List<(suspend () -> kotlin.Unit) | test.Foo> /* from: test.L<kotlin.coroutines.SuspendFunction0<kotlin.Unit> | test.Foo> */): kotlin.Unit
 
-    public abstract fun primaryAlias(): kotlin.String /* from: test.S */
+    public abstract fun primaryAlias(): kotlin.String /* from: test.S */ | test.Foo
 
-    public abstract fun aliasOfAliases(): kotlin.String /* from: test.S */
+    public abstract fun aliasOfAliases(): (kotlin.String /* from: test.S */ | test.Foo | test.Bar) /* from: test.SErrs */
 
-    public abstract fun aliasToAlias(): kotlin.Nothing
+    public abstract fun aliasToAlias(): (kotlin.Nothing | test.Foo | test.Bar) /* from: test.ErrsAlias */
 
-    public abstract fun aliasInUnion(): kotlin.String
+    public abstract fun aliasInUnion(): kotlin.String | test.Foo | test.Bar
 
-    public abstract fun nullableAliasInUnion(): kotlin.Nothing?
+    public abstract fun nullableAliasInUnion(): kotlin.Nothing? | test.Foo | test.Bar | test.Baz
 
-    public abstract fun nullablePrimaryAlias(): kotlin.Int?
+    public abstract fun nullablePrimaryAlias(): (kotlin.Int? | test.Foo) /* from: test.NullableRes */
 
-    public abstract fun functionAlias(): () -> kotlin.Unit
+    public abstract fun functionAlias(): ((() -> kotlin.Unit) | test.Foo) /* from: test.FunctionRes */
 
-    public abstract fun annotatedAlias(): @test.Ann kotlin.String
+    public abstract fun annotatedAlias(): @test.Ann (@test.Ann kotlin.String | test.Foo) /* from: test.AnnotatedRes */
 
-    public abstract fun starSuspendInAliasArgument(l: kotlin.collections.List<suspend kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> /* from: test.L<kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> */): kotlin.Unit
+    public abstract fun starSuspendInAliasArgument(l: kotlin.collections.List<suspend kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> /* from: test.L<kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.Work<*> */> */): kotlin.Unit
 }
 FIR element: FirRegularClassImpl
 

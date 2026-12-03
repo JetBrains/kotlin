@@ -1,6 +1,6 @@
 KT element: KtClass
 KT element text:
-public final class Foo public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
+public final error class Foo public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
     public final val code: kotlin.Int /* compiled code */
 
     private final val details: kotlin.String /* compiled code */
@@ -19,7 +19,7 @@ public final class Foo public constructor(code: kotlin.Int, details: kotlin.Stri
 FIR element: FirRegularClassImpl
 
 FIR element rendered:
-public final [ResolvedTo(BODY_RESOLVE)] class Foo : R|kotlin/RichError| {
+public final error [ResolvedTo(BODY_RESOLVE)] class Foo : R|kotlin/RichError| {
     public final [ResolvedTo(BODY_RESOLVE)] fun describe(): R|kotlin/Int|
 
     public open operator [ResolvedTo(BODY_RESOLVE)] fun equals([ResolvedTo(BODY_RESOLVE)] other: R|kotlin/Any?|): R|kotlin/Boolean|

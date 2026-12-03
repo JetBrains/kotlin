@@ -1,9 +1,9 @@
 KT element: KtClass
 KT element text:
 public final class Outer public constructor() {
-    public final fun nested(): kotlin.String { /* compiled code */ }
+    public final fun nested(): kotlin.String | test.Outer.Nested | test.Outer.NestedObject { /* compiled code */ }
 
-    public final class Nested public constructor(code: kotlin.Int) : kotlin.RichError {
+    public final error class Nested public constructor(code: kotlin.Int) : kotlin.RichError {
         public final val code: kotlin.Int /* compiled code */
 
         public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
@@ -13,7 +13,7 @@ public final class Outer public constructor() {
         public open fun toString(): kotlin.String { /* compiled code */ }
     }
 
-    public object NestedObject : kotlin.RichError {
+    public error object NestedObject : kotlin.RichError {
         public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
 
         public open fun hashCode(): kotlin.Int { /* compiled code */ }

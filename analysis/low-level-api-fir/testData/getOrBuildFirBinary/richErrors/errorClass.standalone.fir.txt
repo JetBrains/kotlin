@@ -1,6 +1,6 @@
 KT element: KtClass
 KT element text:
-public final class Foo public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
+public final error class Foo public constructor(code: kotlin.Int, details: kotlin.String) : kotlin.RichError {
     public final val code: kotlin.Int /* compiled code */
 
     private final val details: kotlin.String /* compiled code */

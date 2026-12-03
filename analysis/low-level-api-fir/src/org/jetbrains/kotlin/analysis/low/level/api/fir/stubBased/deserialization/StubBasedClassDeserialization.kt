@@ -152,6 +152,7 @@ internal fun deserializeClassToSymbol(
         isInline = classOrObject.hasModifier(KtTokens.INLINE_KEYWORD)
         isFun = classOrObject.hasModifier(KtTokens.FUN_KEYWORD)
         isExternal = classOrObject.hasModifier(KtTokens.EXTERNAL_KEYWORD)
+        isRichError = classOrObject.hasModifier(KtTokens.ERROR_KEYWORD)
     }
     val annotationDeserializer = defaultAnnotationDeserializer ?: StubBasedAnnotationDeserializer(session)
     val context =

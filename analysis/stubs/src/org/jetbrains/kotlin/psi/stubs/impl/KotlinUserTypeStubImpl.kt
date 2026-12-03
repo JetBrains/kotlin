@@ -110,6 +110,22 @@ data class KotlinClassTypeBean(
     val abbreviatedType: KotlinClassTypeBean?,
 ) : KotlinRigidTypeBean, SimpleTypeMarker
 
+/**
+ * A union type of [primaryType] and [errorTypes], where [primaryType] is `Nothing` if the union consists of error types only.
+ *
+ * @param abbreviatedType The type alias application from which this union was originally expanded, similar to
+ *  [KotlinUnionTypeStubImpl.abbreviatedType].
+ */
+@KtImplementationDetail
+data class KotlinUnionTypeBean(
+    val primaryType: KotlinRigidTypeBean,
+    val errorTypes: List<KotlinTypeBean>,
+    val abbreviatedType: KotlinClassTypeBean?,
+) : KotlinRigidTypeBean, SimpleTypeMarker {
+    override val nullable: Boolean
+        get() = primaryType.nullable
+}
+
 @KtImplementationDetail
 data class KotlinTypeArgumentBean(val projectionKind: KtProjectionKind, val type: KotlinTypeBean?) : TypeArgumentMarker
 

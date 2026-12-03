@@ -1,23 +1,23 @@
 KT element: KtClass
 KT element text:
 public final class Aliases public constructor() {
-    public typealias Errs = kotlin.Nothing
+    public typealias Errs = kotlin.Nothing | test.Foo | test.Bar
 
-    public typealias Res<T> = kotlin.collections.List<T>
+    public typealias Res<T> = kotlin.collections.List<T> | test.Foo
 
     public typealias S = kotlin.String
 
-    public typealias SErrs = kotlin.String /* from: test.Aliases.S */
+    public typealias SErrs = kotlin.String /* from: test.Aliases.S */ | test.Foo | test.Bar
 
     public typealias ErrsAlias = test.Aliases.Errs
 
-    public typealias NullableRes = kotlin.Int?
+    public typealias NullableRes = kotlin.Int? | test.Foo
 
     public typealias NullableErrs = test.Aliases.Errs?
 
-    public typealias FunctionRes = suspend () -> kotlin.Unit
+    public typealias FunctionRes = (suspend () -> kotlin.Unit) | test.Foo
 
-    public typealias AnnotatedRes = @test.Ann kotlin.String
+    public typealias AnnotatedRes = @test.Ann (@test.Ann kotlin.String | test.Foo)
 }
 FIR element: FirRegularClassImpl
 

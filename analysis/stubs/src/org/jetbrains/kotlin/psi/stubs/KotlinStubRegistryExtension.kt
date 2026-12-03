@@ -206,9 +206,9 @@ internal object KtStubElementFactories {
             psiFactory = ::KtIntersectionType,
         )
 
-        registerPlaceHolderFactory(
+        registerStubSerializingFactory(
             type = KtStubElementTypes.UNION_TYPE,
-            psiFactory = { stub -> elementFactory.createUnionType(stub) },
+            factory = KtUnionTypeStubSerializingElementFactory(psiFactory = { stub -> elementFactory.createUnionType(stub) }),
         )
 
         registerPlaceHolderFactory(

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.psi.KtCompanionBlock
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtUnionType
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
+import org.jetbrains.kotlin.psi.stubs.KotlinUnionTypeStub
 
 /**
  * Creates stub-based PSI elements whose implementations are internal to the PSI.
@@ -23,11 +24,11 @@ interface KotlinElementFactory {
     /**
      * Creates a [KtUnionType] from its stub.
      */
-    fun createUnionType(stub: KotlinPlaceHolderStub<KtUnionType>): KtUnionType
+    fun createUnionType(stub: KotlinUnionTypeStub): KtUnionType
 }
 
 internal class KotlinElementFactoryImpl : KotlinElementFactory {
     override fun createCompanionBlock(stub: KotlinPlaceHolderStub<KtCompanionBlock>): KtCompanionBlock = KtCompanionBlockImpl(stub)
 
-    override fun createUnionType(stub: KotlinPlaceHolderStub<KtUnionType>): KtUnionType = KtUnionTypeImpl(stub)
+    override fun createUnionType(stub: KotlinUnionTypeStub): KtUnionType = KtUnionTypeImpl(stub)
 }

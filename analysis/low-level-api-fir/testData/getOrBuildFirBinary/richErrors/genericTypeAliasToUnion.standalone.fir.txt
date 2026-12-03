@@ -1,7 +1,0 @@
-KT element: KtTypeAlias
-KT element text:
-public typealias Res<T> = kotlin.collections.List<T>
-FIR element: FirTypeAliasImpl
-
-FIR element rendered:
-public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(primary=kotlin/collections/List<T>, errors=test/Foo)|

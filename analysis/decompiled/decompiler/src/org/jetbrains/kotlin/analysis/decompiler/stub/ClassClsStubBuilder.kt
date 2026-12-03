@@ -120,6 +120,7 @@ private class ClassClsStubBuilder(
             DATA,
             VALUE_CLASS,
             FUN_INTERFACE,
+            RICH_ERROR,
         )
 
         when {

@@ -426,6 +426,13 @@ interface KotlinUserTypeStub : KotlinStubElement<KtUserType>
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinFunctionTypeStub : KotlinStubElement<KtFunctionType>
 
+/**
+ * A stub of [KtUnionType].
+ */
+@KtExperimentalApi
+@SubclassOptInRequired(KtImplementationDetail::class)
+interface KotlinUnionTypeStub : KotlinStubElement<KtUnionType>
+
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinScriptStub : KotlinStubWithFqName<KtScript> {
     @KtIdeApi

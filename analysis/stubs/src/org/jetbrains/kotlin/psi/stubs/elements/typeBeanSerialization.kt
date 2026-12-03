@@ -16,14 +16,16 @@ internal enum class KotlinTypeBeanKind {
     CLASS,
     TYPE_PARAMETER,
     FLEXIBLE,
-    NONE;
+    NONE,
+    UNION;
 
     companion object {
         fun fromBean(typeBean: KotlinTypeBean?): KotlinTypeBeanKind = when (typeBean) {
             null -> NONE
             is KotlinTypeParameterTypeBean -> TYPE_PARAMETER
             is KotlinClassTypeBean -> CLASS
-            else -> FLEXIBLE
+            is KotlinFlexibleTypeBean -> FLEXIBLE
+            is KotlinUnionTypeBean -> UNION
         }
     }
 }
@@ -56,6 +58,15 @@ internal fun serializeTypeBean(dataStream: StubOutputStream, type: KotlinTypeBea
         is KotlinFlexibleTypeBean -> {
             serializeTypeBean(dataStream, type.lowerBound)
             serializeTypeBean(dataStream, type.upperBound)
+        }
+
+        is KotlinUnionTypeBean -> {
+            serializeTypeBean(dataStream, type.primaryType)
+            dataStream.writeVarInt(type.errorTypes.size)
+            for (errorType in type.errorTypes) {
+                serializeTypeBean(dataStream, errorType)
+            }
+            serializeTypeBean(dataStream, type.abbreviatedType)
         }
     }
 }
@@ -95,6 +106,19 @@ internal fun deserializeTypeBean(dataStream: StubInputStream): KotlinTypeBean? {
             requireNotNull(deserializeTypeBean(dataStream)),
             requireNotNull(deserializeTypeBean(dataStream)),
         )
+
+        KotlinTypeBeanKind.UNION -> {
+            val primaryType = requireNotNull(deserializeTypeBean(dataStream)) as KotlinRigidTypeBean
+            val count = dataStream.readVarInt()
+            val errorTypes = buildList {
+                repeat(count) {
+                    add(requireNotNull(deserializeTypeBean(dataStream)))
+                }
+            }
+            val abbreviatedType = deserializeClassTypeBean(dataStream)
+
+            KotlinUnionTypeBean(primaryType, errorTypes, abbreviatedType)
+        }
 
         KotlinTypeBeanKind.NONE -> null
     }
