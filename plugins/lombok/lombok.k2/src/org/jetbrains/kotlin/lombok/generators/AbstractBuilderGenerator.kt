@@ -129,9 +129,9 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             // If we have parameters, we never include any properties,
             // but we don't report ones that have matching names (as in fact they are INCLUDED as parameters).
             name in parameterNames -> NotIncludedReason.NOT_REPORTED
-            // Don't report and don't include static properties, independent of whether we have constructor parameters.
-            isStatic -> NotIncludedReason.NOT_REPORTED
-            // Don't include properties in presence of parameters.
+            // Don't report and don't include static properties or properties whose names start with a dollar sign,
+            // independent of whether we have constructor parameters.
+            isStatic || isExcludedByDollarPrefix -> NotIncludedReason.NOT_REPORTED
             // Here we may move @Builder to a constructor to avoid the diagnostics.
             parameterNames.isNotEmpty() -> NotIncludedReason.CLASS_PROPERTY_IN_PRESENCE_OF_PARAMETERS
             isVal -> NotIncludedReason.VAL_BODY_PROPERTY
@@ -268,8 +268,10 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 val declarations = entityClass.declarations
                 if (entityClass is FirJavaClass && !entityClass.isRecord) {
                     declarations.mapNotNull { declaration ->
-                        // A `static` field is never a builder field, which real Lombok leaves out just the same.
-                        (declaration as? FirJavaField)?.takeIf { !it.isStatic }?.symbol
+                        (declaration as? FirJavaField)?.symbol?.takeIf {
+                            // Lombok does not include static fields or those which begin with a dollar sign.
+                            !(it.isStatic || it.isExcludedByDollarPrefix)
+                        }
                     }
                 } else {
                     // Looked up among the raw declarations, not via `primaryConstructorIfAny`: the latter builds the

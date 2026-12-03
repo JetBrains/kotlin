@@ -345,15 +345,20 @@ private val ConeKotlinType.erasesToJavaObject: Boolean
     }
 
 /**
- * Whether `@ToString` and `@EqualsAndHashCode` leave [this] property out of what they generate unless it is
- * explicitly opted in with their `@Include`.
+ * Whether Lombok leaves [this] property out of what it generates.
+ * `@ToString` and `@EqualsAndHashCode` can explicitly opt in with their `@Include` annotation.
  *
- * A `$` prefix marks a name as generated or internal by convention - Lombok's own generated fields use it - so
- * such a field is never part of a class's rendering or identity by default. See the "small print" of both
- * features: "any variables that start with a $ symbol are excluded automatically. You can only include them by
- * using the @Include annotation." An `@Exclude` on one is therefore redundant, which both checkers report.
+ * For the `@ToString` and `@EqualsAndHashCode` annotations, a `$` prefix marks a property as generated or internal by convention,
+ * so such a field is never part of a class's rendering or identity by default.
+ * Both features have this in their descriptions: "any variables that start with a $ symbol are excluded automatically.
+ * You can only include them by using the `@Include` annotation."
+ * An `@Exclude` on one is therefore redundant, which is reported by a checker.
+ *
+ * For the `@Builder` annotation, a `$` prefix also marks a property as generated or internal by convention,
+ * so such a field is never part of the generated builder.
+ * This behavior is ***NOT*** documented in the feature description and there is no way to explicitly include the field.
  */
-val FirPropertySymbol.isExcludedByDollarPrefix: Boolean
+val FirVariableSymbol<*>.isExcludedByDollarPrefix: Boolean
     get() = name.asString().startsWith('$')
 
 /**
