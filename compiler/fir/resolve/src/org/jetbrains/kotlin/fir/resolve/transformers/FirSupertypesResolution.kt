@@ -301,10 +301,12 @@ open class FirSupertypeResolverVisitor(
     ): T {
         val scopes = scopeProvider.prepareOuterScopes(classLikeDeclaration, forStaticNestedClass = false)
 
+        // Only the components of unions are expanded, as the session may not know the expansions of other type aliases yet
         val transformer = FirSpecificTypeResolverTransformer(
             session,
             supertypeSupplier = supertypeComputationSession.supertypesSupplier,
-            expandTypeAliases = expandUnionComponents,
+            expandTypeAliases = false,
+            expandUnionComponents = expandUnionComponents,
         )
 
         val newUseSiteFile =

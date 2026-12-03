@@ -602,6 +602,7 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
         resolveDeprecations: Boolean,
         supertypeSupplier: SupertypeSupplier,
         expandTypeAliases: Boolean,
+        expandUnionComponents: Boolean,
     ): FirTypeResolutionResult {
         return when (typeRef) {
             is FirResolvedTypeRef -> error("Do not resolve, resolved type-refs")
@@ -649,11 +650,12 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                 }
             }
             is FirUnionTypeRef -> {
+                val areComponentsExpanded = expandTypeAliases && !aliasedTypeExpansionGloballyDisabled
                 val coneTypes = typeRef.types.mapTo(mutableListOf()) { component ->
-                    // Unless aliasedTypeExpansionGloballyDisabled, components were already expanded in the `is FirUserTypeRef` branch.
-                    // Here, we need to expand the components even if aliasedTypeExpansionGloballyDisabled, so that we correctly
-                    // report diagnostics like NULLABLE_ERROR_COMPONENT_IN_UNION_TYPE.
-                    if (expandTypeAliases && aliasedTypeExpansionGloballyDisabled) {
+                    // Components are expanded in the `is FirUserTypeRef` branch if both `expandTypeAliases` is set and the expansion is not
+                    // globally disabled. Otherwise, we may need to expand them here, so that we correctly report diagnostics like
+                    // NULLABLE_ERROR_COMPONENT_IN_UNION_TYPE.
+                    if (expandUnionComponents && !areComponentsExpanded) {
                         component.coneType.fullyExpandedType(session) {
                             supertypeSupplier.expansionForTypeAlias(it, it.symbol.sessionForExpansionOrNull(true)!!)
                         }
