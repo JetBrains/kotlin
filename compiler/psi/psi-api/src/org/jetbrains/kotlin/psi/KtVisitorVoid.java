@@ -573,6 +573,12 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
+    public final Void visitImportAlias(@NotNull KtImportAlias importAlias, Void data) {
+        visitImportAlias(importAlias);
+        return null;
+    }
+
+    @Override
     public final Void visitImportDirective(@NotNull KtImportDirective importDirective, Void data) {
         visitImportDirective(importDirective);
         return null;
