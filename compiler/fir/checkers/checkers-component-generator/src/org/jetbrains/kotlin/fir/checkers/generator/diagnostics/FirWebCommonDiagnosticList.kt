@@ -40,6 +40,7 @@ object WEB_COMMON_DIAGNOSTICS_LIST : DiagnosticList("FirWebCommonErrors") {
         val NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN by error<KtElement> {
             parameter<ConeKotlinType>("type")
         }
+        val JS_NAME_PROHIBITED_FOR_OVERRIDE by error<KtElement>()
 
         val JS_MODULE_PROHIBITED_ON_VAR_IN_MODULE_FILE by deprecationError<KtElement>(
             LanguageFeature.ProhibitVarInJsModuleFile,

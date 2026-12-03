@@ -43,7 +43,6 @@ object FirJsErrors : KtDiagnosticsContainer() {
     val NATIVE_SETTER_WRONG_RETURN_TYPE: KtDiagnosticFactory0 = KtDiagnosticFactory0("NATIVE_SETTER_WRONG_RETURN_TYPE", ERROR, PositioningStrategyKinds.DECLARATION_RETURN_TYPE, getRendererFactory())
     val JS_NAME_IS_NOT_ON_ALL_ACCESSORS: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_IS_NOT_ON_ALL_ACCESSORS", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val JS_NAME_PROHIBITED_FOR_NAMED_NATIVE: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_PROHIBITED_FOR_NAMED_NATIVE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
-    val JS_NAME_PROHIBITED_FOR_OVERRIDE: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_PROHIBITED_FOR_OVERRIDE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JS_NAME_ON_PRIMARY_CONSTRUCTOR_PROHIBITED: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_ON_PRIMARY_CONSTRUCTOR_PROHIBITED", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JS_NAME_ON_ACCESSOR_AND_PROPERTY: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_ON_ACCESSOR_AND_PROPERTY", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JS_NAME_PROHIBITED_FOR_EXTENSION_PROPERTY: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_PROHIBITED_FOR_EXTENSION_PROPERTY", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())

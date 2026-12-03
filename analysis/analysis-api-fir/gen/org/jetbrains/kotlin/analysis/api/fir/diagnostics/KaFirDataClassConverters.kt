@@ -2939,7 +2939,7 @@ private fun KaDiagnosticConverterBuilder.addConversions59() {
             token,
         )
     }
-    add(FirJsErrors.JS_NAME_PROHIBITED_FOR_OVERRIDE) { firDiagnostic ->
+    add(FirWebCommonErrors.JS_NAME_PROHIBITED_FOR_OVERRIDE) { firDiagnostic ->
         JsNameProhibitedForOverrideImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,

@@ -1,0 +1,11 @@
+/jsNameOnOverride.kt:19:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:21:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:24:9: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:55:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:57:5: error: '@JsName' is prohibited for overridden members.
+
+/jsNameOnOverride.kt:60:9: error: '@JsName' is prohibited for overridden members.

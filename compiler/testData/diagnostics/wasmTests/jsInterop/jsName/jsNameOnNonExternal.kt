@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // On Wasm, @JsName on a non-external, non-exported declaration has no effect: the declaration is compiled to Wasm,
 // and no JS name is ever generated for it. Such usages are not reported yet, but they should be.
 @file:OptIn(ExperimentalJsExport::class)
@@ -52,7 +52,7 @@ open class A @JsName("A_") constructor(x: Int) {
 }
 
 class B : A(1) {
-    @JsName("bar__") override val bar = 2
+    <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("bar__")<!> override val bar = 2
 }
 
 // Objects and interfaces
