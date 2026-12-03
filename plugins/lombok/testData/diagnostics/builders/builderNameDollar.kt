@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-89213
 
 // FILE: DollarFields.java
@@ -14,8 +14,8 @@ public class DollarFields {
 // FILE: test.kt
 
 fun test() {
-    DollarFields.builder().`$amount`(5) // should be UNRESOLVED_REFERENCE
-    DollarFields.builder().`$name`("") // should be UNRESOLVED_REFERENCE
+    DollarFields.builder().<!UNRESOLVED_REFERENCE!>`$amount`<!>(5)
+    DollarFields.builder().<!UNRESOLVED_REFERENCE!>`$name`<!>("")
     DollarFields.builder().plain(5)
 }
 
