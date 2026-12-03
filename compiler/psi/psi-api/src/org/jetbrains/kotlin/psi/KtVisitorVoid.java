@@ -513,7 +513,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitConstructor(@NotNull KtConstructor<?> constructor, Void data) {
+    public final Void visitConstructor(@NotNull KtConstructor<?> constructor, Void data) {
         visitConstructor(constructor);
         return null;
     }
@@ -598,7 +598,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     @Override
     @KtExperimentalApi
-    public Void visitCompanionBlock(@NotNull KtCompanionBlock companionBlock, Void data) {
+    public final Void visitCompanionBlock(@NotNull KtCompanionBlock companionBlock, Void data) {
         visitCompanionBlock(companionBlock);
         return null;
     }
@@ -696,13 +696,13 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitContextParameterList(@NotNull KtContextParameterList contextParameterList, Void data) {
+    public final Void visitContextParameterList(@NotNull KtContextParameterList contextParameterList, Void data) {
         visitContextParameterList(contextParameterList);
         return null;
     }
 
     @Override
-    public Void visitContextReceiver(@NotNull KtContextReceiver contextReceiver, Void data) {
+    public final Void visitContextReceiver(@NotNull KtContextReceiver contextReceiver, Void data) {
         visitContextReceiver(contextReceiver);
         return null;
     }
@@ -931,7 +931,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
 
     @KtExperimentalApi
     @Override
-    public Void visitErrorSafeQualifiedExpression(@NotNull KtErrorSafeQualifiedExpression expression, Void data) {
+    public final Void visitErrorSafeQualifiedExpression(@NotNull KtErrorSafeQualifiedExpression expression, Void data) {
         visitErrorSafeQualifiedExpression(expression);
         return null;
     }
@@ -1021,7 +1021,7 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitDynamicType(@NotNull KtDynamicType type, Void data) {
+    public final Void visitDynamicType(@NotNull KtDynamicType type, Void data) {
         visitDynamicType(type);
         return null;
     }
@@ -1072,14 +1072,14 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitIntersectionType(@NotNull KtIntersectionType intersectionType, Void data) {
+    public final Void visitIntersectionType(@NotNull KtIntersectionType intersectionType, Void data) {
         visitIntersectionType(intersectionType);
         return null;
     }
 
     @KtExperimentalApi
     @Override
-    public Void visitUnionType(@NotNull KtUnionType unionType, Void data) {
+    public final Void visitUnionType(@NotNull KtUnionType unionType, Void data) {
         visitUnionType(unionType);
         return null;
     }
@@ -1163,19 +1163,19 @@ public class KtVisitorVoid extends KtVisitor<Void, Void> {
     }
 
     @Override
-    public Void visitPackageDirective(@NotNull KtPackageDirective directive, Void data) {
+    public final Void visitPackageDirective(@NotNull KtPackageDirective directive, Void data) {
         visitPackageDirective(directive);
         return null;
     }
 
     @Override
-    public Void visitScriptInitializer(@NotNull KtScriptInitializer initializer, Void data) {
+    public final Void visitScriptInitializer(@NotNull KtScriptInitializer initializer, Void data) {
         visitScriptInitializer(initializer);
         return null;
     }
 
     @Override
-    public Void visitClassInitializer(@NotNull KtClassInitializer initializer, Void data) {
+    public final Void visitClassInitializer(@NotNull KtClassInitializer initializer, Void data) {
         visitClassInitializer(initializer);
         return null;
     }

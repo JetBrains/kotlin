@@ -2950,7 +2950,7 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public final fun visitClassBody (Lorg/jetbrains/kotlin/psi/KtClassBody;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitClassInitializer (Lorg/jetbrains/kotlin/psi/KtClassInitializer;)V
 	public synthetic fun visitClassInitializer (Lorg/jetbrains/kotlin/psi/KtClassInitializer;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitClassInitializer (Lorg/jetbrains/kotlin/psi/KtClassInitializer;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitClassInitializer (Lorg/jetbrains/kotlin/psi/KtClassInitializer;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitClassLiteralExpression (Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;)V
 	public synthetic fun visitClassLiteralExpression (Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitClassLiteralExpression (Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void;
@@ -2965,7 +2965,7 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public final fun visitConstantExpression (Lorg/jetbrains/kotlin/psi/KtConstantExpression;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitConstructor (Lorg/jetbrains/kotlin/psi/KtConstructor;)V
 	public synthetic fun visitConstructor (Lorg/jetbrains/kotlin/psi/KtConstructor;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitConstructor (Lorg/jetbrains/kotlin/psi/KtConstructor;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitConstructor (Lorg/jetbrains/kotlin/psi/KtConstructor;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitConstructorCalleeExpression (Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;)V
 	public synthetic fun visitConstructorCalleeExpression (Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitConstructorCalleeExpression (Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;Ljava/lang/Void;)Ljava/lang/Void;
@@ -2974,10 +2974,10 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public final fun visitConstructorDelegationCall (Lorg/jetbrains/kotlin/psi/KtConstructorDelegationCall;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitContextParameterList (Lorg/jetbrains/kotlin/psi/KtContextParameterList;)V
 	public synthetic fun visitContextParameterList (Lorg/jetbrains/kotlin/psi/KtContextParameterList;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitContextParameterList (Lorg/jetbrains/kotlin/psi/KtContextParameterList;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitContextParameterList (Lorg/jetbrains/kotlin/psi/KtContextParameterList;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitContextReceiver (Lorg/jetbrains/kotlin/psi/KtContextReceiver;)V
 	public synthetic fun visitContextReceiver (Lorg/jetbrains/kotlin/psi/KtContextReceiver;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitContextReceiver (Lorg/jetbrains/kotlin/psi/KtContextReceiver;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitContextReceiver (Lorg/jetbrains/kotlin/psi/KtContextReceiver;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitContextReceiverList (Lorg/jetbrains/kotlin/psi/KtContextReceiverList;)V
 	public synthetic fun visitContextReceiverList (Lorg/jetbrains/kotlin/psi/KtContextReceiverList;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitContextReceiverList (Lorg/jetbrains/kotlin/psi/KtContextReceiverList;Ljava/lang/Void;)Ljava/lang/Void;
@@ -3007,7 +3007,7 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public final fun visitDoubleColonExpression (Lorg/jetbrains/kotlin/psi/KtDoubleColonExpression;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitDynamicType (Lorg/jetbrains/kotlin/psi/KtDynamicType;)V
 	public synthetic fun visitDynamicType (Lorg/jetbrains/kotlin/psi/KtDynamicType;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitDynamicType (Lorg/jetbrains/kotlin/psi/KtDynamicType;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitDynamicType (Lorg/jetbrains/kotlin/psi/KtDynamicType;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitEnumEntry (Lorg/jetbrains/kotlin/psi/KtEnumEntry;)V
 	public synthetic fun visitEnumEntry (Lorg/jetbrains/kotlin/psi/KtEnumEntry;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitEnumEntry (Lorg/jetbrains/kotlin/psi/KtEnumEntry;Ljava/lang/Void;)Ljava/lang/Void;
@@ -3046,7 +3046,7 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public final fun visitInitializerList (Lorg/jetbrains/kotlin/psi/KtInitializerList;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitIntersectionType (Lorg/jetbrains/kotlin/psi/KtIntersectionType;)V
 	public synthetic fun visitIntersectionType (Lorg/jetbrains/kotlin/psi/KtIntersectionType;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitIntersectionType (Lorg/jetbrains/kotlin/psi/KtIntersectionType;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitIntersectionType (Lorg/jetbrains/kotlin/psi/KtIntersectionType;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitIsExpression (Lorg/jetbrains/kotlin/psi/KtIsExpression;)V
 	public synthetic fun visitIsExpression (Lorg/jetbrains/kotlin/psi/KtIsExpression;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitIsExpression (Lorg/jetbrains/kotlin/psi/KtIsExpression;Ljava/lang/Void;)Ljava/lang/Void;
@@ -3088,7 +3088,7 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public final fun visitObjectLiteralExpression (Lorg/jetbrains/kotlin/psi/KtObjectLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitPackageDirective (Lorg/jetbrains/kotlin/psi/KtPackageDirective;)V
 	public synthetic fun visitPackageDirective (Lorg/jetbrains/kotlin/psi/KtPackageDirective;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitPackageDirective (Lorg/jetbrains/kotlin/psi/KtPackageDirective;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitPackageDirective (Lorg/jetbrains/kotlin/psi/KtPackageDirective;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitParameter (Lorg/jetbrains/kotlin/psi/KtParameter;)V
 	public synthetic fun visitParameter (Lorg/jetbrains/kotlin/psi/KtParameter;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitParameter (Lorg/jetbrains/kotlin/psi/KtParameter;Ljava/lang/Void;)Ljava/lang/Void;
@@ -3133,7 +3133,7 @@ public class org/jetbrains/kotlin/psi/KtVisitorVoid : org/jetbrains/kotlin/psi/K
 	public final fun visitScript (Lorg/jetbrains/kotlin/psi/KtScript;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitScriptInitializer (Lorg/jetbrains/kotlin/psi/KtScriptInitializer;)V
 	public synthetic fun visitScriptInitializer (Lorg/jetbrains/kotlin/psi/KtScriptInitializer;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visitScriptInitializer (Lorg/jetbrains/kotlin/psi/KtScriptInitializer;Ljava/lang/Void;)Ljava/lang/Void;
+	public final fun visitScriptInitializer (Lorg/jetbrains/kotlin/psi/KtScriptInitializer;Ljava/lang/Void;)Ljava/lang/Void;
 	public fun visitSecondaryConstructor (Lorg/jetbrains/kotlin/psi/KtSecondaryConstructor;)V
 	public synthetic fun visitSecondaryConstructor (Lorg/jetbrains/kotlin/psi/KtSecondaryConstructor;Ljava/lang/Object;)Ljava/lang/Object;
 	public final fun visitSecondaryConstructor (Lorg/jetbrains/kotlin/psi/KtSecondaryConstructor;Ljava/lang/Void;)Ljava/lang/Void;
