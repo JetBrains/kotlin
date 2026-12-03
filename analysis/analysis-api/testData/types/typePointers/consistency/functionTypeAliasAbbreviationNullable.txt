@@ -1,6 +1,4 @@
-Type has changed on restoration
-
-Before:
+Restored type is the same as the original one
 
 KaUsualClassType:
   abbreviation: null
@@ -18,7 +16,3 @@ KaUsualClassType:
   isNullable: true
   hasFlexibleNullability: false
   isRaw: false
-
-After:
-
-Type pointer restoration failed
