@@ -5,29 +5,29 @@ import org.jetbrains.kotlin.plugin.sandbox.WithCompanion
 
 @WithCompanion(Implicit::class)
 interface Implicit {
-    fun value(): String = "OK"
+    fun value(): String = "Implicit"
 }
 
 @WithCompanion(Explicit::class)
 interface Explicit {
-    fun value(): String = "OK"
+    fun value(): String = "Explicit"
 
     companion object
 }
 
-@WithCompanion(Implicit::class)
+@WithCompanion(Named::class)
 interface Named {
-    fun value(): String = "OK"
+    fun value(): String = "Named"
 
     companion object Static
 }
 
 fun box(): String {
-    assertEquals("OK", Implicit.value())
-    assertEquals("OK", Implicit.Companion.value())
-    assertEquals("OK", Explicit.value())
-    assertEquals("OK", Explicit.Companion.value())
-    assertEquals("OK", Named.value())
-    assertEquals("OK", Named.Static.value())
+    assertEquals("Implicit", Implicit.value())
+    assertEquals("Implicit", Implicit.Companion.value())
+    assertEquals("Explicit", Explicit.value())
+    assertEquals("Explicit", Explicit.Companion.value())
+    assertEquals("Named", Named.value())
+    assertEquals("Named", Named.Static.value())
     return "OK"
 }

@@ -6,10 +6,9 @@ import org.jetbrains.kotlin.plugin.sandbox.WithCompanion
 class Base {
 }
 
-@WithCompanion(Base::class)
+<!FINAL_SUPERTYPE!>@WithCompanion(Base::class)
 class Implicit {
-    companion <!FINAL_SUPERTYPE!>object<!>
-}
+}<!>
 
 @WithCompanion(Base::class)
 class Explicit {

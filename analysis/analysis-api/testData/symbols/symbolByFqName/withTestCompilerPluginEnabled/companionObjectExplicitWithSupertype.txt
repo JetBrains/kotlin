@@ -1,5 +1,5 @@
 KaNamedClassSymbol:
-  anchorPsi: KtClass
+  anchorPsi: KtObjectDeclaration
   annotations: []
   classId: foo/MyClass.Companion
   classKind: COMPANION_OBJECT
@@ -16,9 +16,9 @@ KaNamedClassSymbol:
   location: CLASS
   modality: FINAL
   name: Companion
-  origin: PLUGIN
-  psi: null
-  realPsi: null
+  origin: SOURCE
+  psi: KtObjectDeclaration
+  realPsi: KtObjectDeclaration
   superTypes: [
     KaUsualClassType:
       annotations: []
@@ -31,7 +31,7 @@ KaNamedClassSymbol:
   ]
   typeParameters: []
   visibility: PUBLIC
-  getContainingFileSymbol: KaFileSymbol(companionObjectImplicitWIthSupertype.kt)
+  getContainingFileSymbol: KaFileSymbol(companionObjectExplicitWithSupertype.kt)
   getContainingModule: KaSourceModule "Sources of main"
   applicableAnnotationTargets: null
   deprecation: null

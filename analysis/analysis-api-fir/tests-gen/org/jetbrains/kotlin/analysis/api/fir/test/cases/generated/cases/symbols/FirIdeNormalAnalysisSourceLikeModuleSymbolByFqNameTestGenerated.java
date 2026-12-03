@@ -388,15 +388,15 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
     }
 
     @Test
-    @TestMetadata("companionObjectExplicitWIthSupertype.kt")
-    public void testCompanionObjectExplicitWIthSupertype() {
-      run("companionObjectExplicitWIthSupertype.kt");
+    @TestMetadata("companionObjectExplicitWithSupertype.kt")
+    public void testCompanionObjectExplicitWithSupertype() {
+      run("companionObjectExplicitWithSupertype.kt");
     }
 
     @Test
-    @TestMetadata("companionObjectImplicitWIthSupertype.kt")
-    public void testCompanionObjectImplicitWIthSupertype() {
-      run("companionObjectImplicitWIthSupertype.kt");
+    @TestMetadata("companionObjectImplicitWithSupertype.kt")
+    public void testCompanionObjectImplicitWithSupertype() {
+      run("companionObjectImplicitWithSupertype.kt");
     }
 
     @Test
