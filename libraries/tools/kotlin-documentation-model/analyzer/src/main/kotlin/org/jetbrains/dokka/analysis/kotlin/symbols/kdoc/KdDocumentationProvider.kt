@@ -240,7 +240,7 @@ private const val KDOC_INDENTATION = "    "
 private fun String.isIndented(): Boolean = startsWith(KDOC_INDENTATION) || startsWith("\t")
 
 /** copy-paste from the private [KDocTag.trimCommonIndent] */
-private fun trimCommonIndent(builder: StringBuilder, prepend4WhiteSpaces: Boolean = false): String {
+private fun trimCommonIndent(builder: StringBuilder, prepend4WhiteSpaces: Boolean): String {
     val lines = builder.lines()
     val minIndent = lines.filter { it.isNotBlank() }.minOfOrNull { it.calcIndent() } ?: 0
 
