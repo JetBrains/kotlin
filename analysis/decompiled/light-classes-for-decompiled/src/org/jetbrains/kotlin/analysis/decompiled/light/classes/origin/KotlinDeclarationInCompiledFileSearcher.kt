@@ -62,7 +62,9 @@ class KotlinDeclarationInCompiledFileSearcher {
 
         if (member is PsiMethod && member.isConstructor) {
             val classOrObject = container.safeAs<KtClassOrObject>()?.takeIf { it.name == memberName }
-            return classOrObject?.allConstructors?.firstOrNull { doParametersMatch(member, it) }
+            val allConstructors = classOrObject?.allConstructors
+            return allConstructors?.firstOrNull { doParametersMatch(member, it, matchErasedToObject = false) }
+                ?: allConstructors?.singleOrNull { doParametersMatch(member, it, matchErasedToObject = true) }
                 ?: classOrObject?.primaryConstructor
                 ?: classOrObject
         }
@@ -109,23 +111,30 @@ class KotlinDeclarationInCompiledFileSearcher {
                     memberName.removePrefix("set").takeIf { it != memberName }?.let { names.add(it) }
                     true
                 } else null
-                declarations.firstOrNull { declaration ->
+
+                fun matchesSignature(declaration: KtDeclaration, matchErasedToObject: Boolean): Boolean =
                     doMatchDeclaration(
                         declaration,
                         names,
                         member,
                         setter,
-                        { declaration -> doParametersMatch(member, declaration) },
-                        { declaration, setter -> doPropertyMatch(member, declaration, setter) })
-                } ?: declarations.firstOrNull { declaration ->
-                    doMatchDeclaration(
-                        declaration,
-                        names,
-                        member,
-                        setter,
-                        { declaration -> doParametersMatchByName(member, declaration) },
-                        { declaration, setter -> doPropertyMatchByName(member, declaration, setter) })
-                }
+                        { declaration -> doParametersMatch(member, declaration, matchErasedToObject) },
+                        { declaration, setter -> doPropertyMatch(member, declaration, setter, matchErasedToObject) })
+
+                // A union is erased to `Object`, and the JVM signature lacks a bound erased to `Object` (`Any`, a union) if it is
+                // the only bound or follows a class bound. So the declarations are matched again with unions as `Any` and
+                // without such bounds. Overloads that this makes the same are left to the match by name
+                declarations.firstOrNull { matchesSignature(it, matchErasedToObject = false) }
+                    ?: declarations.singleOrNull { matchesSignature(it, matchErasedToObject = true) }
+                    ?: declarations.firstOrNull { declaration ->
+                        doMatchDeclaration(
+                            declaration,
+                            names,
+                            member,
+                            setter,
+                            { declaration -> doParametersMatchByName(member, declaration) },
+                            { declaration, setter -> doPropertyMatchByName(member, declaration, setter) })
+                    }
             }
 
             is PsiField -> {
@@ -265,7 +274,7 @@ class KotlinDeclarationInCompiledFileSearcher {
         }
     }
 
-    private fun doPropertyMatch(member: PsiMethod, property: KtProperty, setter: Boolean): Boolean {
+    private fun doPropertyMatch(member: PsiMethod, property: KtProperty, setter: Boolean, matchErasedToObject: Boolean): Boolean {
         if (member.typeParameters.size != property.typeParameters.size) return false
 
         val ktTypes = mutableListOf<KtTypeReference>()
@@ -282,7 +291,7 @@ class KotlinDeclarationInCompiledFileSearcher {
         if (ktTypes.size != psiTypes.size) return false
         val isInsideAnnotation = member.containingClass?.isAnnotationType == true
         ktTypes.zip(psiTypes).forEach { [ktType, psiType] ->
-            if (!areTypesTheSame(ktType, psiType, false, isInsideAnnotation)) return false
+            if (!areTypesTheSame(ktType, psiType, false, isInsideAnnotation, unionAsAny = matchErasedToObject)) return false
         }
         return true
     }
@@ -316,8 +325,8 @@ class KotlinDeclarationInCompiledFileSearcher {
         return true
     }
 
-    private fun doParametersMatch(member: PsiMethod, ktNamedFunction: KtFunction): Boolean {
-        if (!doTypeParameters(member, ktNamedFunction)) return false
+    private fun doParametersMatch(member: PsiMethod, ktNamedFunction: KtFunction, matchErasedToObject: Boolean): Boolean {
+        if (!doTypeParameters(member, ktNamedFunction, matchErasedToObject)) return false
 
         val ktTypes = mutableListOf<KtTypeReference>()
         ktNamedFunction.extractContextParameters(ktTypes)
@@ -329,7 +338,12 @@ class KotlinDeclarationInCompiledFileSearcher {
             fromKtParamMapper = { it.typeReference },
             fromPsiMapper = { it.type },
             matcher = { ktTypeRef, psiType ->
-                areTypesTheSame(ktTypeRef, psiType, (ktTypeRef.parent as? KtParameter)?.isVarArg == true)
+                areTypesTheSame(
+                    ktTypeRef,
+                    psiType,
+                    varArgs = (ktTypeRef.parent as? KtParameter)?.isVarArg == true,
+                    unionAsAny = matchErasedToObject,
+                )
             })
     }
 
@@ -411,7 +425,7 @@ class KotlinDeclarationInCompiledFileSearcher {
         return memberType.isTheSame(continuationPsiType)
     }
 
-    private fun doTypeParameters(member: PsiMethod, ktNamedFunction: KtFunction): Boolean {
+    private fun doTypeParameters(member: PsiMethod, ktNamedFunction: KtFunction, matchErasedToObject: Boolean): Boolean {
         if (member.typeParameters.size != ktNamedFunction.typeParameters.size) return false
         val boundsByName = ktNamedFunction.typeConstraints.groupBy { it.subjectTypeParameterName?.getReferencedName() }
         member.typeParameters.forEachZipped(ktNamedFunction.typeParameters) { psiTypeParam, ktTypeParameter ->
@@ -421,7 +435,12 @@ class KotlinDeclarationInCompiledFileSearcher {
             boundsByName[ktTypeParameter.name]?.forEach {
                 psiBounds.addIfNotNull(it.boundTypeReference)
             }
-            val expectedBounds = psiTypeParam.extendsListTypes
+            var expectedBounds = psiTypeParam.extendsListTypes.asList()
+            if (matchErasedToObject) {
+                psiBounds.removeAll { it.isErasedToObject() }
+                expectedBounds = expectedBounds.filterNot { it.canonicalText == CommonClassNames.JAVA_LANG_OBJECT }
+            }
+
             if (psiBounds.size != expectedBounds.size) return false
             expectedBounds.forEachZipped(psiBounds) { expectedBound, candidateBound ->
                 if (!areTypesTheSame(candidateBound, expectedBound, false)) {
@@ -440,12 +459,13 @@ class KotlinDeclarationInCompiledFileSearcher {
         psiType: PsiType,
         varArgs: Boolean,
         insideAnnotation: Boolean = false,
+        unionAsAny: Boolean = false,
     ): Boolean {
-        val qualifiedName =
-            getQualifiedName(ktTypeRef.typeElement, ktTypeRef.allModifierLists.any { it.hasSuspendModifier() }) ?: return false
+        val isSuspend = ktTypeRef.allModifierLists.any { it.hasSuspendModifier() }
+        val qualifiedName = getQualifiedName(ktTypeRef.typeElement, isSuspend, unionAsAny) ?: return false
         return if (psiType is PsiArrayType && psiType.componentType !is PsiPrimitiveType) {
             qualifiedName == StandardNames.FqNames.array.asString() ||
-                    varArgs && areTypesTheSame(ktTypeRef, psiType.componentType, varArgs = false, insideAnnotation = insideAnnotation)
+                    varArgs && areTypesTheSame(ktTypeRef, psiType.componentType, varArgs = false, insideAnnotation, unionAsAny)
         } else {
             psiType.isTheSame(psiType(qualifiedName, ktTypeRef, isInsideAnnotation = insideAnnotation))
         }
@@ -481,7 +501,17 @@ class KotlinDeclarationInCompiledFileSearcher {
     }
 }
 
-private fun getQualifiedName(typeElement: KtTypeElement?, isSuspend: Boolean): String? {
+private val NAMES_ERASED_TO_OBJECT = setOf(StandardNames.FqNames.any.asString(), CommonClassNames.JAVA_LANG_OBJECT)
+
+@OptIn(KtExperimentalApi::class)
+private fun KtTypeReference.isErasedToObject(): Boolean = when (val type = typeElement?.unwrapNullability()) {
+    is KtUnionType -> true
+    is KtUserType -> getQualifiedName(type) in NAMES_ERASED_TO_OBJECT
+    else -> false
+}
+
+@OptIn(KtExperimentalApi::class)
+private fun getQualifiedName(typeElement: KtTypeElement?, isSuspend: Boolean, unionAsAny: Boolean): String? {
     val referencedName = when (typeElement) {
         is KtUserType -> getQualifiedName(typeElement)
         is KtFunctionType -> {
@@ -493,7 +523,8 @@ private fun getQualifiedName(typeElement: KtTypeElement?, isSuspend: Boolean): S
                 StandardNames.getFunctionClassId(parametersCount).asFqNameString()
             }
         }
-        is KtNullableType -> getQualifiedName(typeElement.unwrapNullability(), isSuspend)
+        is KtNullableType -> getQualifiedName(typeElement.unwrapNullability(), isSuspend, unionAsAny)
+        is KtUnionType -> if (unionAsAny) StandardNames.FqNames.any.asString() else null
         else -> null
     }
     return referencedName
