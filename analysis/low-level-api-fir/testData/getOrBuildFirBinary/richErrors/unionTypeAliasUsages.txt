@@ -19,6 +19,30 @@ public interface AliasUsages {
 
     public abstract fun suspendUnionInAliasArgument(l: kotlin.collections.List<(suspend () -> kotlin.Unit) | test.Foo> /* from: test.L<kotlin.coroutines.SuspendFunction0<kotlin.Unit> | test.Foo> */): kotlin.Unit
 
+    public abstract fun annotatedAlias(l: @test.Ann kotlin.collections.List<kotlin.String> /* from: test.L<kotlin.String> */): kotlin.Unit
+
+    public abstract fun annotatedInAliasArgument(l: kotlin.collections.List<@test.Ann kotlin.String> /* from: test.L<kotlin.String> */): kotlin.Unit
+
+    public abstract fun annotatedUnionInAliasArgument(l: kotlin.collections.List<@test.Ann (kotlin.String | test.Foo)> /* from: test.L<kotlin.String | test.Foo> */): kotlin.Unit
+
+    public abstract fun annotatedPrimaryInAliasArgument(l: kotlin.collections.List<@test.Ann kotlin.String | test.Foo> /* from: test.L<kotlin.String | test.Foo> */): kotlin.Unit
+
+    public abstract fun annotatedErrorInAliasArgument(l: kotlin.collections.List<kotlin.String | @test.Ann test.Foo> /* from: test.L<kotlin.String | test.Foo> */): kotlin.Unit
+
+    public abstract fun annotationWithArgumentsInAliasArgument(l: kotlin.collections.List<@test.AnnWithArguments(name = "name", count = 1, level = test.Level.HIGH) kotlin.String> /* from: test.L<kotlin.String> */): kotlin.Unit
+
+    public abstract fun extensionInAliasArgument(l: kotlin.collections.List<kotlin.String.() -> kotlin.Unit> /* from: test.L<kotlin.Function1<kotlin.String, kotlin.Unit>> */): kotlin.Unit
+
+    public abstract fun contextInAliasArgument(l: kotlin.collections.List<context(kotlin.String) () -> kotlin.Unit> /* from: test.L<kotlin.Function1<kotlin.String, kotlin.Unit>> */): kotlin.Unit
+
+    public abstract fun namedParameterInAliasArgument(l: kotlin.collections.List<(kotlin.String) -> kotlin.Unit> /* from: test.L<kotlin.Function1<kotlin.String, kotlin.Unit>> */): kotlin.Unit
+
+    public abstract fun extensionFunctionAlias(f: kotlin.String.() -> kotlin.Unit /* from: test.ExtensionFunction */): kotlin.Unit
+
+    public abstract fun contextFunctionAlias(f: context(kotlin.String) () -> kotlin.Unit /* from: test.ContextFunction */): kotlin.Unit
+
+    public abstract fun extensionFunctionUnionAlias(): ((kotlin.String.() -> kotlin.Unit) | test.Foo) /* from: test.ExtensionFunctionRes */
+
     public abstract fun primaryAlias(): kotlin.String /* from: test.S */ | test.Foo
 
     public abstract fun aliasOfAliases(): (kotlin.String /* from: test.S */ | test.Foo | test.Bar) /* from: test.SErrs */
@@ -47,13 +71,37 @@ public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] in
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasToAlias(): R|{test/ErrsAlias=} union(errors=test/Foo | test/Bar)|
 
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedAlias([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<kotlin/String>=} @R|test/Ann|()  kotlin/collections/List<kotlin/String>|): R|kotlin/Unit|
+
     public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedAlias(): R|{test/AnnotatedRes=} @R|test/Ann|()  union(primary=@R|test/Ann|()  kotlin/String, errors=test/Foo)|
 
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedErrorInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(primary=kotlin/String, errors=test/Foo)>=} kotlin/collections/List<union(primary=kotlin/String, errors=@R|test/Ann|()  test/Foo)>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<kotlin/String>=} kotlin/collections/List<@R|test/Ann|()  kotlin/String>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedPrimaryInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(primary=kotlin/String, errors=test/Foo)>=} kotlin/collections/List<union(primary=@R|test/Ann|()  kotlin/String, errors=test/Foo)>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedUnionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<union(primary=kotlin/String, errors=test/Foo)>=} kotlin/collections/List<@R|test/Ann|()  union(primary=kotlin/String, errors=test/Foo)>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotationWithArgumentsInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<kotlin/String>=} kotlin/collections/List<@R|test/AnnWithArguments|(name = String(name), count = Int(1), level = test/Level.HIGH)  kotlin/String>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun contextFunctionAlias([ResolvedTo(BODY_RESOLVE)] f: R|{test/ContextFunction=} context(kotlin/String) () -> kotlin/Unit|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun contextInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<(kotlin/String) -> kotlin/Unit>=} kotlin/collections/List<context(kotlin/String) () -> kotlin/Unit>|): R|kotlin/Unit|
+
     public abstract [ResolvedTo(BODY_RESOLVE)] fun errs(): R|{test/Errs=} union(errors=test/Foo | test/Bar)|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionAlias([ResolvedTo(BODY_RESOLVE)] f: R|{test/ExtensionFunction=} kotlin/String.() -> kotlin/Unit|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionUnionAlias(): R|{test/ExtensionFunctionRes=} union(primary=kotlin/String.() -> kotlin/Unit, errors=test/Foo)|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun extensionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<(kotlin/String) -> kotlin/Unit>=} kotlin/collections/List<kotlin/String.() -> kotlin/Unit>|): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun functionAlias(): R|{test/FunctionRes=} union(primary=() -> kotlin/Unit, errors=test/Foo)|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> genericRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<T>=} union(primary=kotlin/collections/List<T>, errors=test/Foo)|): R|{test/Res<T>=} union(primary=kotlin/collections/List<T>, errors=test/Foo)|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun namedParameterInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<(kotlin/String) -> kotlin/Unit>=} kotlin/collections/List<(@R|kotlin/ParameterName|(name = String(name))  kotlin/String) -> kotlin/Unit>|): R|kotlin/Unit|
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun nestedRes([ResolvedTo(BODY_RESOLVE)] r: R|{test/Res<{test/Res<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=test/Foo)>=} union(primary=kotlin/collections/List<{test/Res<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=test/Foo)>, errors=test/Foo)|): R|kotlin/Unit|
 
