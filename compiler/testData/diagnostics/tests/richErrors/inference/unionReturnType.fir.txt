@@ -59,9 +59,9 @@ FILE: unionReturnType.kt
         lval b: R|union(primary=kotlin/Int, errors=InvalidFormat)| = R|/id|<R|union(primary=kotlin/Int, errors=InvalidFormat)|>(String().R|/toIntOrError|())
     }
     public final fun testMaterialize(): R|kotlin/Unit| {
-        lval a: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>()
-        lval b: R|union(errors=NoSuchElement | NotPresent)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>()
-        lval c: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/id<CS errors: /id>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter M>>())
+        lval a: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/materialize|<R|union(primary=kotlin/String, errors=NoSuchElement)|>()
+        lval b: R|union(errors=NoSuchElement | NotPresent)| = R|/materialize|<R|union(errors=NoSuchElement | NotPresent)|>()
+        lval c: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|/id|<R|union(primary=kotlin/String, errors=NoSuchElement)|>(R|/materialize|<R|union(primary=kotlin/String, errors=NoSuchElement)|>())
     }
     public final fun testWhen(strings: R|kotlin/collections/List<kotlin/String>|): R|kotlin/Int| {
         ^testWhen when (lval x: R|union(primary=kotlin/String, errors=NoSuchElement)| = R|<local>/strings|.R|/firstOrError|<R|kotlin/String|>()) {

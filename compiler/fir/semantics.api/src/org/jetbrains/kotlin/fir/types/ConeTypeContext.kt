@@ -25,11 +25,7 @@ import org.jetbrains.kotlin.fir.symbols.asCone
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirLookupTagEntry
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.FqNameUnsafe
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.types.TypeCheckerState
 import org.jetbrains.kotlin.types.TypeCheckerState.SupertypesPolicy.DoCustomTransform
 import org.jetbrains.kotlin.types.TypeCheckerState.SupertypesPolicy.LowerIfFlexible
@@ -403,6 +399,68 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
 
     override fun TypeConstructorMarker.isRichErrorClass(): Boolean {
         return toFirRegularClass()?.isRichError == true
+    }
+
+    override fun KotlinTypeMarker.richErrorDimension(): RichErrorDimension {
+        require(this is ConeKotlinType)
+        return richErrorDimension(visitedTypeParameters = mutableSetOf())
+    }
+
+    private fun ConeKotlinType.richErrorDimension(visitedTypeParameters: MutableSet<FirTypeParameterSymbol>): RichErrorDimension {
+        val dimension: RichErrorDimension = when (val type = fullyExpandedType()) {
+            is ConeFlexibleType -> type.lowerBound.richErrorDimension(visitedTypeParameters)
+            is ConeDefinitelyNotNullType -> type.original.richErrorDimension(visitedTypeParameters)
+            is ConeUnionType -> if (type.primaryType.isNothing) ERROR else MIXED
+            is ConeIntegerLiteralType -> NON_ERROR
+            is ConeIntersectionType -> richErrorDimensionByUpperBounds(type.intersectedTypes, visitedTypeParameters)
+            is ConeCapturedType -> richErrorDimensionByUpperBounds(type.constructor.supertypes.orEmpty(), visitedTypeParameters)
+            is ConeStubType -> MIXED
+            is ConeTypeVariableType -> richErrorDimensionOfTypeVariable(type.typeConstructor, visitedTypeParameters)
+            is ConeTypeParameterType -> type.lookupTag.typeParameterSymbol.richErrorDimension(visitedTypeParameters)
+            is ConeErrorType -> MIXED
+            is ConeClassLikeType -> {
+                val symbol = type.lookupTag.toSymbol(session)
+                when {
+                    type.lookupTag.classId == StandardClassIds.Any -> MIXED
+                    type.lookupTag.classId == StandardClassIds.RichError -> ERROR
+                    symbol is FirRegularClassSymbol && symbol.isRichError -> ERROR
+                    else -> NON_ERROR
+                }
+            }
+        }
+
+        // TODO: review
+        // `E1?` is effectively `Nothing? | E1`
+        return if (dimension == ERROR && isMarkedNullable) MIXED else dimension
+    }
+
+    fun richErrorDimensionOfTypeVariable(
+        typeConstructor: ConeTypeVariableTypeConstructor,
+        visitedTypeParameters: MutableSet<FirTypeParameterSymbol> = mutableSetOf(),
+    ): RichErrorDimension {
+        val typeParameterSymbol = (typeConstructor.originalTypeParameter as? ConeTypeParameterLookupTag)?.typeParameterSymbol
+            ?: return MIXED
+        return typeParameterSymbol.richErrorDimension(visitedTypeParameters)
+    }
+
+    private fun FirTypeParameterSymbol.richErrorDimension(visitedTypeParameters: MutableSet<FirTypeParameterSymbol>): RichErrorDimension {
+        if (!visitedTypeParameters.add(this)) return MIXED
+        return richErrorDimensionByUpperBounds(fir.bounds.mapNotNull { it.coneTypeOrNull }, visitedTypeParameters)
+    }
+
+    private fun richErrorDimensionByUpperBounds(
+        bounds: Collection<ConeKotlinType>,
+        visitedTypeParameters: MutableSet<FirTypeParameterSymbol>,
+    ): RichErrorDimension {
+        var result: RichErrorDimension = MIXED
+        for (bound in bounds) {
+            when (bound.richErrorDimension(visitedTypeParameters)) {
+                NON_ERROR -> return NON_ERROR
+                ERROR -> result = ERROR
+                MIXED -> {}
+            }
+        }
+        return result
     }
 
     override fun KotlinTypeMarker.withNewTypeSince(languageFeature: Any, newType: KotlinTypeMarker): ConeKotlinType {

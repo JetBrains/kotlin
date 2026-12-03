@@ -76,6 +76,15 @@ open class TypeCheckerState(
         isFromNullabilityConstraint: Boolean = false
     ): Boolean? = null
 
+    /**
+     * TODO: review
+     * Called for `subType <: superType` when [superType] is a union type and [subType] is not,
+     * before the default decomposition of the union into its components.
+     *
+     * @return `null` if the default subtyping rules should be used.
+     */
+    open fun checkSubtypingWithRichErrors(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean? = null
+
     open fun runForEquality(
         a: KotlinTypeMarker,
         b: KotlinTypeMarker,
@@ -696,6 +705,8 @@ object AbstractTypeChecker {
 
         // subType can't be a union type here because it's handled above.
         if (superTypeConstructor.isUnion()) {
+            state.checkSubtypingWithRichErrors(subType, superType)?.let { return it }
+
             val superTypePrimaryType = superTypeConstructor.getPrimaryTypeOfUnion()!!
 
             // TODO(KT-89099): if we decide to normalize nullable rich error types before subtyping

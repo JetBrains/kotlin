@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 error class E1
 error class E2
@@ -14,8 +14,8 @@ fun testAssignment(a: Inv<String | E1 | E2>, b: Inv<String | E2 | E1>) {
 }
 
 fun testInference(a: Inv<String | E1 | E2>, b: Inv<String | E2 | E1>, u12: String | E1 | E2, u21: String | E2 | E1) {
-    val c = <!CANNOT_INFER_PARAMETER_TYPE!>two<!>(<!ARGUMENT_TYPE_MISMATCH!>a<!>, <!ARGUMENT_TYPE_MISMATCH!>b<!>)
-    val d = two(<!ARGUMENT_TYPE_MISMATCH!>a<!>, invOf(u21))
+    val c = two(a, b)
+    val d = two(a, invOf(u21))
     val f: Inv<String | E2 | E1> = invOf(u12)
 }
 

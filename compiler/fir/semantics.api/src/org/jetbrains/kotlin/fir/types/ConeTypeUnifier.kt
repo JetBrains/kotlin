@@ -70,13 +70,23 @@ object ConeTypeUnifier {
     ): ConeKotlinType {
         require(primaryType !is ConeUnionType) { "Primary type must not be a union type" }
 
+        // TODO: review
+        // `Nothing` might come as an error component after substituting a type parameter bounded by `RichError`
+        // with an inferred `Nothing` type argument, i.e. when there are no errors.
+        // Components without a lookup tag (e.g., type variables during inference) are only deduplicated among themselves.
         val flattenedErrorTypes = richErrorTypes.flatMap { it.flattenRecursively() }
+            .filterNot { it.isNothing }
+            .distinctBy { it.lookupTagIfAny ?: it }
+
+        if (flattenedErrorTypes.isEmpty()) {
+            return primaryType.withAttributes(attributes)
+        }
 
         if (flattenedErrorTypes.size == 1 && primaryType.isNothing) {
             return flattenedErrorTypes.single().withAttributes(attributes)
         }
 
-        val unionType = ConeUnionType(primaryType, flattenedErrorTypes.distinctBy { it.lookupTagIfAny }, attributes)
+        val unionType = ConeUnionType(primaryType, flattenedErrorTypes, attributes)
 
         for (richError in flattenedErrorTypes) {
             if (richError is ConeErrorType) return ConeErrorType(richError.diagnostic, delegatedType = unionType)

@@ -49,9 +49,9 @@ fun testNestedCalls(strings: List<String>) {
 }
 
 fun testMaterialize() {
-    val a: String | NoSuchElement = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
-    val b: NoSuchElement | NotPresent = <!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>()
-    val c: String | NoSuchElement = <!CANNOT_INFER_PARAMETER_TYPE!>id<!>(<!CANNOT_INFER_PARAMETER_TYPE!>materialize<!>())
+    val a: String | NoSuchElement = materialize()
+    val b: NoSuchElement | NotPresent = materialize()
+    val c: String | NoSuchElement = id(materialize())
 }
 
 fun testWhen(strings: List<String>): Int {

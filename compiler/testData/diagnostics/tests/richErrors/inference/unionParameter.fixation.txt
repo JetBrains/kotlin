@@ -85,18 +85,18 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
     	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: E1
-     = E1 (inferred during fixation)
-    FIXED TO: E1
+     >: kotlin/Nothing
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -110,14 +110,14 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      >: kotlin/String
-     >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     >: kotlin/Nothing
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -131,14 +131,13 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: kotlin/String
-     >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     >: kotlin/Nothing
+     = kotlin/String
+    FIXED TO: kotlin/String
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -152,15 +151,15 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      >: kotlin/String
-     >: E1
+     >: kotlin/Nothing
      >: E2
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     = union(primary=kotlin/String, errors=E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E2)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -174,15 +173,16 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      >: kotlin/String
-     >: E1
+     >: kotlin/Nothing
      >: E2
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     <: union(primary=kotlin/String, errors=E2)
+     = union(primary=kotlin/String, errors=E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E2)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -196,15 +196,15 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      >: kotlin/String
-     >: E1
+     >: kotlin/Nothing
      >: E2
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     = union(primary=kotlin/String, errors=E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E2)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -257,14 +257,14 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: kotlin/String
-     >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     >: kotlin/String?
+     >: kotlin/Nothing
+     = kotlin/String? (inferred during fixation)
+    FIXED TO: kotlin/String?
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -278,14 +278,13 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
-     >: kotlin/String
-     >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     >: kotlin/Nothing
+     = kotlin/String?
+    FIXED TO: kotlin/String?
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -339,14 +338,14 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      >: G & Any
-     >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     >: kotlin/Nothing
+     = G & Any (inferred during fixation)
+    FIXED TO: G & Any
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -360,14 +359,15 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      >: G & Any
-     >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     >: kotlin/Nothing
+     <: G
+     = G & Any (inferred during fixation)
+    FIXED TO: G & Any
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -387,46 +387,29 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      >: G & Any
      >: E2
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     = union(primary=G & Any, errors=E2) (inferred during fixation)
+    FIXED TO: union(primary=G & Any, errors=E2)
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
-********************************
-CHOSEN for fixation: TypeVariable(E) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
+     >: kotlin/Nothing
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
@@ -440,11 +423,12 @@ CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
+     >: kotlin/Nothing
      >: E1
      = E1 (inferred during fixation)
     FIXED TO: E1
@@ -461,11 +445,12 @@ CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	 true HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
+     >: kotlin/Nothing
      = E1
     FIXED TO: E1
 ********************************
@@ -481,15 +466,16 @@ CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
+     >: kotlin/Nothing
      >: E1
      >: E2
-     = kotlin/RichError (inferred during fixation)
-    FIXED TO: kotlin/RichError
+     = union(errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
@@ -503,15 +489,17 @@ CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
     	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
+     >: kotlin/Nothing
      >: E1
      >: E2
-     = kotlin/RichError (inferred during fixation)
-    FIXED TO: kotlin/RichError
+     <: union(errors=E1 | E2)
+     = union(errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
@@ -574,261 +562,220 @@ CHOSEN for fixation: TypeVariable(E) --- Readiness(
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
+     >: kotlin/String
+     >: kotlin/Nothing
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
+     >: kotlin/Nothing
+     >: E1
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
+     >: kotlin/String
+     >: kotlin/Nothing
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
-********************************
-CHOSEN for fixation: TypeVariable(T) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
-TypeVariable(E) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/RichError
+     >: kotlin/Nothing
+     >: E1
+     = E1 (inferred during fixation)
+    FIXED TO: E1
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
+     >: kotlin/Nothing
+     >: E1
+     = E1 (inferred during fixation)
+    FIXED TO: E1
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
+     >: kotlin/String
+     >: kotlin/Nothing
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
+     >: kotlin/Nothing
+     >: E1
+     >: E2
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
+     >: kotlin/String
+     >: kotlin/Nothing
+     = kotlin/String (inferred during fixation)
+    FIXED TO: kotlin/String
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
-********************************
-CHOSEN for fixation: TypeVariable(T) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
-TypeVariable(E) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/RichError
+     >: kotlin/Nothing
+     >: E1
+     >: E2
+     = union(errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
+     >: kotlin/Nothing
+     >: E1
+     >: E2
+     = union(errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -852,21 +799,22 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     FIXED TO: kotlin/String
 TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
+     >: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
@@ -891,187 +839,146 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
+     >: kotlin/Nothing
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
+     >: kotlin/Nothing
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
     	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
-********************************
-CHOSEN for fixation: TypeVariable(T) --- Readiness(
+     >: E1
+     = E1 (inferred during fixation)
+    FIXED TO: E1
+TypeVariable(T) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
-TypeVariable(E) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/RichError
+     >: kotlin/Nothing
+     = kotlin/Nothing (inferred during fixation)
 ********************************
 CHOSEN for fixation: TypeVariable(T) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
     	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	false HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
     	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
+     >: kotlin/Nothing
+     = kotlin/Nothing (inferred during fixation)
+    FIXED TO: kotlin/Nothing
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
     	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
-********************************
-CHOSEN for fixation: TypeVariable(T) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/NonError?
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter T
-TypeVariable(E) --- Readiness(
-    	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     <: kotlin/RichError
+     >: E1
+     = E1 (inferred during fixation)
+    FIXED TO: E1
 ********************************
 CHOSEN for fixation: TypeVariable(E) --- Readiness(
     	 true ALLOWED
-    	false HAS_PROPER_CONSTRAINTS
+    	 true HAS_PROPER_CONSTRAINTS
     	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
     	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	false HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
     	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	false HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
     	false REIFIED
     	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	false HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
     	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
     	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	false HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
     )
      <: kotlin/RichError
-    FIXED TO: ERROR CLASS: Cannot infer argument for type parameter E
+     >: E1
+     = E1 (inferred during fixation)
+    FIXED TO: E1
 ********************************

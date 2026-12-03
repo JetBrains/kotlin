@@ -21,7 +21,7 @@ fun testResult() {
 
 fun testPrimary(s: String, i: Int, e1: E1, e2: E2) {
     val a = noInferInUnion(s, s)
-    val b = <!TYPE_MISMATCH!>noInferInUnion(s, e1)<!>
+    val b = noInferInUnion(s, e1)
     val c = <!TYPE_MISMATCH!>noInferInUnion(s, i)<!>
     val d = <!TYPE_MISMATCH!>noInferInUnion(s, e2)<!>
 }
@@ -29,8 +29,8 @@ fun testPrimary(s: String, i: Int, e1: E1, e2: E2) {
 fun testError(s: String, e1: E1, e2: E2, u12: String | E1 | E2) {
     val a = noInferError(s, e2)
     val b = noInferError(e2, e2)
-    val c = <!TYPE_MISMATCH!>noInferError(u12, e2)<!>
-    val d = <!TYPE_MISMATCH!>noInferError(e1, e2)<!>
+    val c = noInferError(u12, e2)
+    val d = noInferError(e1, e2)
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, localProperty, nullableType,

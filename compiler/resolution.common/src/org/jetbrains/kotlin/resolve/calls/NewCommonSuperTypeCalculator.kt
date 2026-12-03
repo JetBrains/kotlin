@@ -97,6 +97,8 @@ object NewCommonSuperTypeCalculator {
             return c.createErrorType("CST(${types.joinToString()}", delegatedType = null)
         }
 
+        commonSuperTypeWithRichErrors(types, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)?.let { return it }
+
         // i.e. result type also should be marked nullable
         val allNotNull = types.all {
             it.isTypeVariable() || it.isNotNullStubTypeForBuilderInference() || AbstractNullabilityChecker.isSubtypeOfAny(
@@ -112,6 +114,46 @@ object NewCommonSuperTypeCalculator {
             refineNullabilityForUndefinedNullability(types, commonSuperType) ?: commonSuperType.withNullability(true)
         else
             commonSuperType
+    }
+
+    /**
+     * TODO: review
+     * `CST(P1 | E1, P2 | E2, E3, P3) = CST(P1, P2, P3) | E1 | E2 | E3`
+     *
+     * @return `null` if there are no rich errors among [types], so the regular algorithm should be used.
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun commonSuperTypeWithRichErrors(
+        types: List<RigidTypeMarker>,
+        depth: Int,
+        stateStubTypesEqualToAnything: TypeCheckerState,
+        stateStubTypesNotEqual: TypeCheckerState,
+    ): RigidTypeMarker? = with(c) {
+        val primaryTypes = mutableListOf<RigidTypeMarker>()
+        val richErrors = mutableListOf<KotlinTypeMarker>()
+
+        for (type in types) {
+            val typeConstructor = type.typeConstructor()
+            when {
+                typeConstructor.isUnion() -> {
+                    primaryTypes += typeConstructor.getPrimaryTypeOfUnion()!!.lowerBoundIfFlexible()
+                    richErrors += typeConstructor.getRichErrorsOfUnion()
+                }
+                !type.isStubType() && !type.isTypeVariable() && type.richErrorDimension() == ERROR -> {
+                    richErrors += type
+                }
+                else -> primaryTypes += type
+            }
+        }
+
+        if (richErrors.isEmpty()) return null
+
+        val primaryCommonSuperType = when {
+            primaryTypes.isEmpty() -> nothingType()
+            else -> commonSuperTypeForSimpleTypes(primaryTypes, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)
+        }
+
+        return createUnionType(primaryCommonSuperType, richErrors.distinct()).lowerBoundIfFlexible()
     }
 
     context(c: TypeSystemCommonSuperTypesContext)

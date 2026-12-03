@@ -66,20 +66,20 @@ FILE: nestedAndLambdas.kt
         lval a: R|union(primary=kotlin/String, errors=E1)| = R|/takeList|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/lu1|)
         lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/takeList|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/lu1|)
         lval b: R|kotlin/String| = R|/takeListOfUnion|<R|kotlin/String|>(R|<local>/ls|)
-        lval c: R|kotlin/Any| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu1|)
-        lval c1: R|kotlin/String| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu1|)
-        lval d: R|kotlin/Any| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu12|)
-        lval d1: R|union(primary=kotlin/String, errors=E2)| = R|/takeListOfUnion|<R|kotlin/Any|>(R|<local>/lu12|)
-        lval f: R|E1| = R|/takeListOfUnion|<R|E1|>(R|<local>/le|)
-        lval g: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInv<Inapplicable(INAPPLICABLE): /takeInv>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/iu1|)
-        lval h: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/iu1|)
-        lval h1: R|kotlin/String| = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<R|kotlin/String|>(R|<local>/iu1|)
-        lval i: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/iu12|)
+        lval c: R|kotlin/String| = R|/takeListOfUnion|<R|kotlin/String|>(R|<local>/lu1|)
+        lval c1: R|kotlin/String| = R|/takeListOfUnion|<R|kotlin/String|>(R|<local>/lu1|)
+        lval d: R|union(primary=kotlin/String, errors=E2)| = R|/takeListOfUnion|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/lu12|)
+        lval d1: R|union(primary=kotlin/String, errors=E2)| = R|/takeListOfUnion|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/lu12|)
+        lval f: R|kotlin/Nothing| = R|/takeListOfUnion|<R|kotlin/Nothing|>(R|<local>/le|)
+        lval g: R|union(primary=kotlin/String, errors=E1)| = R|/takeInv|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/iu1|)
+        lval h: R|kotlin/String| = R|/takeInvOfUnion|<R|kotlin/String|>(R|<local>/iu1|)
+        lval h1: R|kotlin/String| = R|/takeInvOfUnion|<R|kotlin/String|>(R|<local>/iu1|)
+        lval i: R|union(primary=kotlin/String, errors=E2)| = R|/takeInvOfUnion|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/iu12|)
         lval j: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInvOfUnion<Inapplicable(INAPPLICABLE): /takeInvOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/is|)
-        lval k: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeIn<Inapplicable(INAPPLICABLE): /takeIn>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/inU1|)
-        lval l: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInOfUnion<Inapplicable(INAPPLICABLE): /takeInOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/inU1|)
+        lval k: R|union(primary=kotlin/String, errors=E1)| = R|/takeIn|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/inU1|)
+        lval l: R|union(primary=kotlin/String, errors=E1)| = R|/takeInOfUnion|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/inU1|)
         lval m: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/takeInOfUnion<Inapplicable(INAPPLICABLE): /takeInOfUnion>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/inS|)
-        lval o: R|Out<kotlin/Any>| = R|/Out.Out|<R|kotlin/Any|>(when () {
+        lval o: R|Out<union(primary=kotlin/String, errors=E1)>| = R|/Out.Out|<R|union(primary=kotlin/String, errors=E1)|>(when () {
             R|<local>/ls|.R|SubstitutionOverride<kotlin/collections/List.isEmpty: R|kotlin/Boolean|>|() ->  {
                 R|/E1.E1|()
             }
@@ -88,7 +88,7 @@ FILE: nestedAndLambdas.kt
             }
         }
         )
-        lval o1: R|Out<union(primary=kotlin/String, errors=E1)>| = R|/Out.Out|<R|kotlin/Any|>(when () {
+        lval o1: R|Out<union(primary=kotlin/String, errors=E1)>| = R|/Out.Out|<R|union(primary=kotlin/String, errors=E1)|>(when () {
             R|<local>/ls|.R|SubstitutionOverride<kotlin/collections/List.isEmpty: R|kotlin/Boolean|>|() ->  {
                 R|/E1.E1|()
             }
@@ -97,7 +97,7 @@ FILE: nestedAndLambdas.kt
             }
         }
         )
-        lval p: R|Inv<kotlin/Any>| = R|/Inv.Inv|<R|kotlin/Any|>(when () {
+        lval p: R|Inv<union(primary=kotlin/String, errors=E1)>| = R|/Inv.Inv|<R|union(primary=kotlin/String, errors=E1)|>(when () {
             R|<local>/ls|.R|SubstitutionOverride<kotlin/collections/List.isEmpty: R|kotlin/Boolean|>|() ->  {
                 R|/E1.E1|()
             }
@@ -108,7 +108,7 @@ FILE: nestedAndLambdas.kt
         )
     }
     public final fun testLambdas(c: R|kotlin/Boolean|, s: R|kotlin/String|, e1: R|E1|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
             ^ when () {
                 R|<local>/c| ->  {
                     R|<local>/s|
@@ -120,7 +120,7 @@ FILE: nestedAndLambdas.kt
 
         }
         )
-        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
             ^ when () {
                 R|<local>/c| ->  {
                     R|<local>/s|
@@ -132,7 +132,7 @@ FILE: nestedAndLambdas.kt
 
         }
         )
-        lval b: R|kotlin/Any| = R|/myRun|<R|kotlin/Any|>(<L> = myRun@fun <anonymous>(): R|kotlin/Any| <inline=NoInline>  {
+        lval b: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
             when () {
                 R|<local>/c| ->  {
                     ^@myRun R|<local>/e1|
@@ -168,7 +168,7 @@ FILE: nestedAndLambdas.kt
             ^ R|<local>/x|.R|kotlin/String.length<Inapplicable(UNSAFE_CALL): kotlin/String.length>#|
         }
         )
-        lval h: R|union(primary=kotlin/String, errors=E1)| = R|/myRun<CS errors: /myRun>#|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
+        lval h: R|union(primary=kotlin/String, errors=E1)| = R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
             ^ R|/myRun|<R|union(primary=kotlin/String, errors=E1)|>(<L> = myRun@fun <anonymous>(): R|union(primary=kotlin/String, errors=E1)| <inline=NoInline>  {
                 ^ R|<local>/u1|
             }

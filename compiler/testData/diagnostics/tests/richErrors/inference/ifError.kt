@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // FIR_DUMP
 // DUMP_INFERENCE_LOGS: FIXATION
 sealed interface Sealed
@@ -15,42 +15,42 @@ inline fun <T : NonError?, E : RichError> (T | E).ifErrorNothing(onError: (E) ->
 
 fun RichError.throwError(): Nothing = null!!
 
-fun <T : NonError?, E : RichError> (T | E).throwIfError(): T = <!CANNOT_INFER_PARAMETER_TYPE, UNSAFE_CALL!>ifErrorNothing<!> <!CANNOT_INFER_PARAMETER_TYPE!>{ it.throwError() }<!>
+fun <T : NonError?, E : RichError> (T | E).throwIfError(): T = ifErrorNothing { it.throwError() }
 
 fun foo(v: Child1 | Error1 | Error2) {
-    val v2: Sealed = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>ifError<!> <!CANNOT_INFER_PARAMETER_TYPE!>{ Child2() }<!>
-    val v3 = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>ifError<!> <!CANNOT_INFER_PARAMETER_TYPE!>{ Child2() }<!>
-    val v4 = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>ifError<!> <!CANNOT_INFER_PARAMETER_TYPE!>{ Child1() }<!>
+    val v2: Sealed = v.ifError { Child2() }
+    val v3 = v.ifError { Child2() }
+    val v4 = v.ifError { Child1() }
 }
 
 fun bar(v: Int | Error1 | Error2) {
-    val v2: Int | Error3 = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>ifError<!> { <!CANNOT_INFER_PARAMETER_TYPE!>e<!> ->
+    val v2: Int | Error3 = v.ifError { e ->
         when (e) {
             is Error1 -> Error3
             is Error2 -> e.throwError()
         }
     }
 
-    val v3 = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>ifError<!> { <!CANNOT_INFER_PARAMETER_TYPE!>e<!> ->
+    val v3 = v.ifError { e ->
         when (e) {
             is Error1 -> Error3
             is Error2 -> 1
         }
     }
 
-    val v4 = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>ifError<!> <!CANNOT_INFER_PARAMETER_TYPE!>{ it }<!>
+    val v4 = v.ifError { it }
 }
 
 fun baz(v: Int | Error1 | Error2): Int | Error1 | Error2 {
-    val r = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>ifErrorNothing<!> <!CANNOT_INFER_PARAMETER_TYPE!>{ return it }<!>
-    val r1: Int = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>ifErrorNothing<!> <!CANNOT_INFER_PARAMETER_TYPE!>{ return it }<!>
+    val r = v.ifErrorNothing { return it }
+    val r1: Int = v.ifErrorNothing { return it }
     return r
 }
 
 fun qux(v: Int | Error1 | Error2, s: String) {
-    val a = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>throwIfError<!>()
-    val a1: Int = v<!UNSAFE_CALL!>.<!><!CANNOT_INFER_PARAMETER_TYPE!>throwIfError<!>()
-    val b = s.<!CANNOT_INFER_PARAMETER_TYPE!>throwIfError<!>()
+    val a = v.throwIfError()
+    val a1: Int = v.throwIfError()
+    val b = s.throwIfError()
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, dnnType, funWithExtensionReceiver, functionDeclaration,

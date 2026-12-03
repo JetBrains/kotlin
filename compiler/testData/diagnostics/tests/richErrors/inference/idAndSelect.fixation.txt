@@ -36,7 +36,6 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     >: union(primary=kotlin/String, errors=E1)
      = union(primary=kotlin/String, errors=E1) (inferred during fixation)
     FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
@@ -58,7 +57,7 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     >: union(primary=kotlin/String, errors=E1)
+     <: union(primary=kotlin/String, errors=E1)
      = union(primary=kotlin/String, errors=E1) (inferred during fixation)
     FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
@@ -80,7 +79,6 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     >: union(primary=kotlin/String, errors=E1)
      = union(primary=kotlin/String, errors=E1) (inferred during fixation)
     FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
@@ -142,7 +140,6 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
      >: kotlin/Nothing
      >: E1
      >: E2
-     >: union(errors=E1 | E2)
      = union(errors=E1 | E2) (inferred during fixation)
     FIXED TO: union(errors=E1 | E2)
 ********************************
@@ -165,7 +162,7 @@ CHOSEN for fixation: TypeVariable(T) --- Readiness(
      >: kotlin/Nothing
      >: E1
      >: E2
-     >: union(errors=E1 | E2)
+     <: union(errors=E1 | E2)
      = union(errors=E1 | E2) (inferred during fixation)
     FIXED TO: union(errors=E1 | E2)
 ********************************
@@ -187,141 +184,6 @@ CHOSEN for fixation: TypeVariable(S) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
-********************************
-CHOSEN for fixation: TypeVariable(S) --- Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     >: kotlin/String
-     >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
-********************************
-CHOSEN for fixation: TypeVariable(S) --- Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     >: E1
-     >: E2
-     = kotlin/RichError (inferred during fixation)
-    FIXED TO: kotlin/RichError
-********************************
-CHOSEN for fixation: TypeVariable(S) --- Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     >: E1
-     >: E2
-     = kotlin/RichError (inferred during fixation)
-    FIXED TO: kotlin/RichError
-********************************
-CHOSEN for fixation: TypeVariable(S) --- Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     >: kotlin/String
-     >: E1
-     >: union(primary=kotlin/String, errors=E1)
-     >: kotlin/Int
-     >: E2
-     >: union(primary=kotlin/Int, errors=E2)
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
-********************************
-CHOSEN for fixation: TypeVariable(S) --- Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     >: kotlin/String
-     >: E1
-     >: union(primary=kotlin/String, errors=E1)
-     >: kotlin/Int
-     >: E2
-     >: union(primary=kotlin/Int, errors=E2)
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
-********************************
-CHOSEN for fixation: TypeVariable(S) --- Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     >: kotlin/String
-     >: E1
-     >: union(primary=kotlin/String, errors=E1)
      = union(primary=kotlin/String, errors=E1) (inferred during fixation)
     FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
@@ -343,7 +205,140 @@ CHOSEN for fixation: TypeVariable(S) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     >: union(primary=kotlin/String, errors=E1)
+     <: union(primary=kotlin/String, errors=E1)
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
+********************************
+CHOSEN for fixation: TypeVariable(S) --- Readiness(
+    	 true ALLOWED
+    	 true HAS_PROPER_CONSTRAINTS
+    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false REIFIED
+    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    )
+     >: E1
+     >: E2
+     = union(errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(errors=E1 | E2)
+********************************
+CHOSEN for fixation: TypeVariable(S) --- Readiness(
+    	 true ALLOWED
+    	 true HAS_PROPER_CONSTRAINTS
+    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false REIFIED
+    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    )
+     >: E1
+     >: E2
+     <: union(errors=E1 | E2)
+     = union(errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(errors=E1 | E2)
+********************************
+CHOSEN for fixation: TypeVariable(S) --- Readiness(
+    	 true ALLOWED
+    	 true HAS_PROPER_CONSTRAINTS
+    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false REIFIED
+    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    )
+     >: kotlin/String
+     >: E1
+     >: kotlin/Int
+     >: E2
+     = union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1 | E2)
+********************************
+CHOSEN for fixation: TypeVariable(S) --- Readiness(
+    	 true ALLOWED
+    	 true HAS_PROPER_CONSTRAINTS
+    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false REIFIED
+    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    )
+     >: kotlin/String
+     >: E1
+     >: kotlin/Int
+     >: E2
+     <: union(primary=kotlin/Comparable<*>, errors=E1 | E2)
+     = union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1 | E2)
+********************************
+CHOSEN for fixation: TypeVariable(S) --- Readiness(
+    	 true ALLOWED
+    	 true HAS_PROPER_CONSTRAINTS
+    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false REIFIED
+    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    )
+     >: kotlin/String
+     >: E1
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
+********************************
+CHOSEN for fixation: TypeVariable(S) --- Readiness(
+    	 true ALLOWED
+    	 true HAS_PROPER_CONSTRAINTS
+    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false REIFIED
+    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    )
+     >: kotlin/String
+     >: E1
+     <: union(primary=kotlin/String, errors=E1)
      = union(primary=kotlin/String, errors=E1) (inferred during fixation)
     FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
@@ -365,10 +360,9 @@ CHOSEN for fixation: TypeVariable(S) --- Readiness(
     )
      >: kotlin/String?
      >: E1
-     >: union(primary=kotlin/String?, errors=E1)
      >: E2
-     = kotlin/Any? (inferred during fixation)
-    FIXED TO: kotlin/Any?
+     = union(primary=kotlin/String?, errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String?, errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(S) --- Readiness(
     	 true ALLOWED
@@ -388,10 +382,10 @@ CHOSEN for fixation: TypeVariable(S) --- Readiness(
     )
      >: kotlin/String?
      >: E1
-     >: union(primary=kotlin/String?, errors=E1)
      >: E2
-     = kotlin/Any? (inferred during fixation)
-    FIXED TO: kotlin/Any?
+     <: union(primary=kotlin/String?, errors=E1 | E2)
+     = union(primary=kotlin/String?, errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String?, errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(S) --- Readiness(
     	 true ALLOWED
@@ -411,7 +405,6 @@ CHOSEN for fixation: TypeVariable(S) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     >: union(primary=kotlin/String, errors=E1)
      >: kotlin/Nothing?
      = union(primary=kotlin/String?, errors=E1) (inferred during fixation)
     FIXED TO: union(primary=kotlin/String?, errors=E1)
@@ -434,8 +427,8 @@ CHOSEN for fixation: TypeVariable(S) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     >: union(primary=kotlin/String, errors=E1)
      >: kotlin/Nothing?
+     <: union(primary=kotlin/String?, errors=E1)
      = union(primary=kotlin/String?, errors=E1) (inferred during fixation)
     FIXED TO: union(primary=kotlin/String?, errors=E1)
 ********************************
@@ -457,8 +450,8 @@ CHOSEN for fixation: TypeVariable(L) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
 CHOSEN for fixation: TypeVariable(L) --- Readiness(
     	 true ALLOWED
@@ -478,30 +471,9 @@ CHOSEN for fixation: TypeVariable(L) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
-********************************
-CHOSEN for fixation: TypeVariable(L) --- Readiness(
-    	 true ALLOWED
-    	 true HAS_PROPER_CONSTRAINTS
-    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
-    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
-    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
-    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
-    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
-    	false REIFIED
-    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
-    	 true HAS_PROPER_NON_ILT_CONSTRAINT
-    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
-    	false HAS_PROPER_EQUALITY_CONSTRAINT
-    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
-    )
-     >: E1
-     >: E2
-     >: kotlin/String
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     <: union(primary=kotlin/String, errors=E1)
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
 CHOSEN for fixation: TypeVariable(L) --- Readiness(
     	 true ALLOWED
@@ -522,8 +494,31 @@ CHOSEN for fixation: TypeVariable(L) --- Readiness(
      >: E1
      >: E2
      >: kotlin/String
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     = union(primary=kotlin/String, errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1 | E2)
+********************************
+CHOSEN for fixation: TypeVariable(L) --- Readiness(
+    	 true ALLOWED
+    	 true HAS_PROPER_CONSTRAINTS
+    	 true HAS_NO_OUTER_TYPE_VARIABLE_DEPENDENCY
+    	false HAS_CAPTURED_UPPER_BOUND_WITH_SELF_TYPES
+    	 true HAS_PROPER_NON_SELF_TYPE_BASED_CONSTRAINT
+    	 true HAS_NO_DEPENDENCIES_TO_OTHER_VARIABLES
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS
+    	 true HAS_PROPER_NON_TRIVIAL_CONSTRAINTS_OTHER_THAN_INCORPORATED_FROM_DECLARED_UPPER_BOUND
+    	false REIFIED
+    	false HAS_PROPER_FLEXIBLE_LOWER_CONSTRAINT
+    	 true HAS_PROPER_NON_ILT_CONSTRAINT
+    	 true HAS_NO_EXPLICIT_LOWER_NOTHING_CONSTRAINT
+    	false HAS_PROPER_EQUALITY_CONSTRAINT
+    	 true HAS_PROPER_NON_NOTHING_NON_UPPER_CONSTRAINT
+    )
+     >: E1
+     >: E2
+     >: kotlin/String
+     <: union(primary=kotlin/String, errors=E1 | E2)
+     = union(primary=kotlin/String, errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(K) --- Readiness(
     	 true ALLOWED
@@ -543,8 +538,8 @@ CHOSEN for fixation: TypeVariable(K) --- Readiness(
     )
      >: kotlin/String
      >: E1
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     = union(primary=kotlin/String, errors=E1) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1)
 ********************************
 CHOSEN for fixation: TypeVariable(K) --- Readiness(
     	 true ALLOWED
@@ -586,8 +581,8 @@ CHOSEN for fixation: TypeVariable(K) --- Readiness(
      >: kotlin/String
      >: E1
      >: E2
-     = kotlin/Any (inferred during fixation)
-    FIXED TO: kotlin/Any
+     = union(primary=kotlin/String, errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(primary=kotlin/String, errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(K) --- Readiness(
     	 true ALLOWED
@@ -629,8 +624,8 @@ CHOSEN for fixation: TypeVariable(K) --- Readiness(
     )
      >: E1
      >: E2
-     = kotlin/RichError (inferred during fixation)
-    FIXED TO: kotlin/RichError
+     = union(errors=E1 | E2) (inferred during fixation)
+    FIXED TO: union(errors=E1 | E2)
 ********************************
 CHOSEN for fixation: TypeVariable(K) --- Readiness(
     	 true ALLOWED

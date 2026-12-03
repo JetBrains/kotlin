@@ -31,7 +31,7 @@ FILE: unionErrorsOrder.kt
         lval y: R|Inv<union(primary=kotlin/String, errors=E1 | E2)>| = R|<local>/b|
     }
     public final fun testInference(a: R|Inv<union(primary=kotlin/String, errors=E1 | E2)>|, b: R|Inv<union(primary=kotlin/String, errors=E2 | E1)>|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, u21: R|union(primary=kotlin/String, errors=E2 | E1)|): R|kotlin/Unit| {
-        lval c: <ERROR TYPE REF: Cannot infer argument for type parameter T> = R|/two<Inapplicable(INAPPLICABLE): /two>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/a|, R|<local>/b|)
-        lval d: R|union(primary=kotlin/String, errors=E2 | E1)| = R|/two<Inapplicable(INAPPLICABLE): /two>#|<R|union(primary=kotlin/String, errors=E2 | E1)|>(R|<local>/a|, R|/invOf|<R|union(primary=kotlin/String, errors=E2 | E1)|>(R|<local>/u21|))
+        lval c: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/two|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/a|, R|<local>/b|)
+        lval d: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/two|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/a|, R|/invOf|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u21|))
         lval f: R|Inv<union(primary=kotlin/String, errors=E2 | E1)>| = R|/invOf|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|)
     }

@@ -1,4 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// FIR_DUMP
+// DUMP_INFERENCE_LOGS: FIXATION
 error class E1
 error class E2
 
@@ -38,7 +40,7 @@ fun testBar(u1: String | E1, u12: String | E1 | E2) {
     val a = bar(id(u1))
     val b = bar(id(u12))
     val b1: E2 = bar(id(u12))
-    val c: E2 = bar(materializeError())
+    val c: E2 = <!TYPE_MISMATCH!>bar(materializeError())<!>
 }
 
 fun testChain(u12: String | E1 | E2) {
@@ -46,3 +48,6 @@ fun testChain(u12: String | E1 | E2) {
     val b = id(foo(id(u12)))
     val c = foo(id(id(u12)))
 }
+
+/* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, intersectionType, localProperty,
+nullableType, propertyDeclaration, typeConstraint, typeParameter */

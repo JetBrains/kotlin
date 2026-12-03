@@ -30,27 +30,27 @@ FILE: idAndSelect.kt
         lval c1: R|union(errors=E1 | E2)| = R|/id|<R|union(errors=E1 | E2)|>(R|<local>/es|)
     }
     public final fun testSelect(s: R|kotlin/String|, i: R|kotlin/Int|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u2: R|union(primary=kotlin/Int, errors=E2)|, n: R|union(primary=kotlin/String?, errors=E1)|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/s|, R|<local>/e1|)
-        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|kotlin/Any|>(R|<local>/s|, R|<local>/e1|)
-        lval b: R|kotlin/RichError| = R|/select|<R|kotlin/RichError|>(R|<local>/e1|, R|<local>/e2|)
-        lval b1: R|union(errors=E1 | E2)| = R|/select|<R|kotlin/RichError|>(R|<local>/e1|, R|<local>/e2|)
-        lval c: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(R|<local>/u1|, R|<local>/u2|)
-        lval c1: R|union(primary=kotlin/Comparable<*>, errors=E1 | E2)| = R|/select|<R|kotlin/Any|>(R|<local>/u1|, R|<local>/u2|)
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|)
+        lval a1: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|)
+        lval b: R|union(errors=E1 | E2)| = R|/select|<R|union(errors=E1 | E2)|>(R|<local>/e1|, R|<local>/e2|)
+        lval b1: R|union(errors=E1 | E2)| = R|/select|<R|union(errors=E1 | E2)|>(R|<local>/e1|, R|<local>/e2|)
+        lval c: R|union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1 | E2)| = R|/select|<R|union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1 | E2)|>(R|<local>/u1|, R|<local>/u2|)
+        lval c1: R|union(primary=kotlin/Comparable<*>, errors=E1 | E2)| = R|/select|<R|union(primary=it(kotlin/Comparable<it(kotlin/String & kotlin/Int)> & java/io/Serializable), errors=E1 | E2)|>(R|<local>/u1|, R|<local>/u2|)
         lval d: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, R|<local>/s|)
         lval d1: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|, R|<local>/s|)
-        lval f: R|kotlin/Any?| = R|/select|<R|kotlin/Any?|>(R|<local>/n|, R|<local>/e2|)
-        lval f1: R|union(primary=kotlin/String?, errors=E1 | E2)| = R|/select|<R|kotlin/Any?|>(R|<local>/n|, R|<local>/e2|)
+        lval f: R|union(primary=kotlin/String?, errors=E1 | E2)| = R|/select|<R|union(primary=kotlin/String?, errors=E1 | E2)|>(R|<local>/n|, R|<local>/e2|)
+        lval f1: R|union(primary=kotlin/String?, errors=E1 | E2)| = R|/select|<R|union(primary=kotlin/String?, errors=E1 | E2)|>(R|<local>/n|, R|<local>/e2|)
         lval g: R|union(primary=kotlin/String?, errors=E1)| = R|/select|<R|union(primary=kotlin/String?, errors=E1)|>(R|<local>/u1|, Null(null))
         lval g1: R|union(primary=kotlin/String?, errors=E1)| = R|/select|<R|union(primary=kotlin/String?, errors=E1)|>(R|<local>/u1|, Null(null))
     }
     public final fun testVararg(s: R|kotlin/String|, e1: R|E1|, e2: R|E2|): R|kotlin/Unit| {
-        lval a: R|kotlin/collections/List<kotlin/Any>| = R|/myListOf|<R|kotlin/Any|>(vararg(R|<local>/s|, R|<local>/e1|))
-        lval a1: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1)>| = R|/myListOf|<R|kotlin/Any|>(vararg(R|<local>/s|, R|<local>/e1|))
-        lval b: R|kotlin/collections/List<kotlin/Any>| = R|/myListOf|<R|kotlin/Any|>(vararg(R|<local>/e1|, R|<local>/e2|, R|<local>/s|))
-        lval b1: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1 | E2)>| = R|/myListOf|<R|kotlin/Any|>(vararg(R|<local>/e1|, R|<local>/e2|, R|<local>/s|))
+        lval a: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1)>| = R|/myListOf|<R|union(primary=kotlin/String, errors=E1)|>(vararg(R|<local>/s|, R|<local>/e1|))
+        lval a1: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1)>| = R|/myListOf|<R|union(primary=kotlin/String, errors=E1)|>(vararg(R|<local>/s|, R|<local>/e1|))
+        lval b: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1 | E2)>| = R|/myListOf|<R|union(primary=kotlin/String, errors=E1 | E2)|>(vararg(R|<local>/e1|, R|<local>/e2|, R|<local>/s|))
+        lval b1: R|kotlin/collections/List<union(primary=kotlin/String, errors=E1 | E2)>| = R|/myListOf|<R|union(primary=kotlin/String, errors=E1 | E2)|>(vararg(R|<local>/e1|, R|<local>/e2|, R|<local>/s|))
     }
     public final fun testIfAndWhen(c: R|kotlin/Boolean|, i: R|kotlin/Int|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|): R|kotlin/Unit| {
-        lval a: R|kotlin/Any| = when () {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = when () {
             R|<local>/c| ->  {
                 R|<local>/s|
             }
@@ -68,7 +68,7 @@ FILE: idAndSelect.kt
             }
         }
 
-        lval b: R|kotlin/Any| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
+        lval b: R|union(primary=kotlin/String, errors=E1 | E2)| = when (lval <when-subject>: R|kotlin/Int| = R|<local>/i|) {
             ==($subj$, Int(0)) ->  {
                 R|<local>/s|
             }
@@ -92,7 +92,7 @@ FILE: idAndSelect.kt
             }
         }
 
-        lval d: R|kotlin/RichError| = when () {
+        lval d: R|union(errors=E1 | E2)| = when () {
             R|<local>/c| ->  {
                 R|<local>/e1|
             }

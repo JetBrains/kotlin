@@ -260,6 +260,10 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
             return true
         }
 
+        if (this is ConeUnionType) {
+            return this.primaryType.containsInternal(predicate) || this.richErrorTypes.any { it.containsInternal(predicate) }
+        }
+
         if (this is ConeIntersectionType) {
             return this.intersectedTypes.any { it.containsInternal(predicate) }
         }
@@ -453,6 +457,20 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
 
     override fun createEmptySubstitutor(): ConeSubstitutor {
         return ConeSubstitutor.Empty
+    }
+
+    override fun createUnionType(primaryType: KotlinTypeMarker, richErrors: List<KotlinTypeMarker>): ConeKotlinType {
+        require(primaryType is ConeKotlinType)
+        if (richErrors.isEmpty()) return primaryType
+        @Suppress("UNCHECKED_CAST")
+        richErrors as List<ConeKotlinType>
+
+        return when (val rigidPrimaryType = primaryType.lowerBoundIfFlexible()) {
+            is ConeClassLikeType if rigidPrimaryType.classId == StandardClassIds.Any -> primaryType
+            !is ConeUnionType if !primaryType.isMarkedNullable && primaryType.richErrorDimension() == ERROR ->
+                ConeTypeUnifier.unify(StandardTypes.Nothing, [primaryType] + richErrors, ConeAttributes.Empty, this)
+            else -> ConeTypeUnifier.unify(primaryType, richErrors, ConeAttributes.Empty, this)
+        }
     }
 
     override fun createSubstitutionFromSubtypingStubTypesToTypeVariables(): AbstractConeSubstitutor {

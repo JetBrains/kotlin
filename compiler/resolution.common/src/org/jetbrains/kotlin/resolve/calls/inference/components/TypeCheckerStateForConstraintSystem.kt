@@ -169,6 +169,11 @@ abstract class TypeCheckerStateForConstraintSystem(
     ): Boolean? {
         assertInputTypes(subType, superType)
 
+        // TODO: review
+        // Unions are fully processed at [checkSubtypingWithRichErrors] or decomposed into components by the type checker,
+        // so no constraint should be added for the whole type.
+        if (isUnionConstraint(subType, superType)) return null
+
         var answer: Boolean? = null
 
         if (superType.anyBound(this::isMyTypeVariable)) {
@@ -183,6 +188,78 @@ abstract class TypeCheckerStateForConstraintSystem(
             }
 
             return simplifyConstraintForPossibleIntersectionSubType(subType, superType, isNoInfer) ?: answer
+        }
+    }
+
+    private fun isUnionConstraint(subType: KotlinTypeMarker, superType: KotlinTypeMarker): Boolean = with(extensionTypeContext) {
+        subType.lowerBoundIfFlexible().typeConstructor().isUnion()
+                || superType.upperBoundIfFlexible().typeConstructor().isUnion()
+    }
+
+    /**
+     * TODO: review
+     * `P | E1 | .. <: X` -- decomposed into components by the type checker, i.e. `Tv | E1 <: X` => `Tv <: X` && `E1 <: X`
+     *
+     * For `X <: P | E1 | .. | En` where `X` is not a union:
+     *
+     * - `Uv <: P | E1` => `Uv <: P | E1`: only the upper constraint, the components of `Uv` reach type variables in `P | E1`
+     *   once `Uv` is fixed and the constraint is checked with its result type
+     * - `E1 <: Tv | E1` => `Nothing <: Tv` (as `E1 \ E1 = Nothing`)
+     * - `E2 <: Tv | Ev | E1` => `E2 <: Ev` && `Nothing <: Tv`
+     * - `E2 <: Tv | E1` => `E2 <: Tv` if `Tv` might contain rich errors
+     * - `NonError <: P | Ev | E1` => `NonError <: P` && `Nothing <: Ev`
+     * - anything else is left for the default rules (`X <: P || X <: E1 || ..`)
+     *
+     * The `Nothing` lower constraints reflect that the other dimension (`NonError` or `RichError`) of the subtype is empty.
+     */
+    override fun checkSubtypingWithRichErrors(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean? = with(extensionTypeContext) {
+        val superTypeConstructor = superType.typeConstructor()
+
+        val isSubTypeVariable = isMyTypeVariable(subType)
+        if (!isSubTypeVariable && !superType.contains { it.anyBound(::isMyTypeVariable) }) return null
+
+        val primaryType = checkNotNull(superTypeConstructor.getPrimaryTypeOfUnion()) {
+            "Union type without a primary component: $superType"
+        }
+        val [variableErrors, concreteErrors] = superTypeConstructor.getRichErrorsOfUnion().partition { it.anyBound(::isMyTypeVariable) }
+        val isNoInfer = subType.isTypeVariableWithNoInfer()
+                || primaryType.isTypeVariableWithNoInfer()
+                || variableErrors.any { it.isTypeVariableWithNoInfer() }
+
+        if (isSubTypeVariable) {
+            // TODO: review
+            // No lower constraints are added to the type variables of the supertype here: it works as long as `Uv` is fixed before them,
+            // because the constraint is checked again with the result type of `Uv` then (see variableAgainstVariable.kt).
+            // TODO: Propagate the components of `Uv` to the type variables of the union if they might be fixed first (KT-68296)
+            return simplifyUpperConstraint(subType, superType, isNoInfer)
+        }
+
+        return when (subType.richErrorDimension()) {
+            ERROR -> when {
+                concreteErrors.any { isSubtypeOfByTypeChecker(subType, it) } -> {
+                    addNothingLowerConstraintIfTypeVariable(variableErrors.firstOrNull() ?: primaryType, isNoInfer)
+                    true
+                }
+                variableErrors.isNotEmpty() -> {
+                    // TODO: review
+                    // Both the primary and an error component might be type variables when the former can't hold rich errors,
+                    // e.g. `fun <T : NonError?, E : RichError> (T | E).ifError(..)`.
+                    addNothingLowerConstraintIfTypeVariable(primaryType, isNoInfer)
+                    isSubtypeOfByTypeChecker(subType, variableErrors.first())
+                }
+                else -> isSubtypeOfByTypeChecker(subType, primaryType)
+            }
+            NON_ERROR -> {
+                variableErrors.forEach { addNothingLowerConstraintIfTypeVariable(it, isNoInfer) }
+                isSubtypeOfByTypeChecker(subType, primaryType)
+            }
+            MIXED -> null
+        }
+    }
+
+    private fun addNothingLowerConstraintIfTypeVariable(type: KotlinTypeMarker, isNoInfer: Boolean) = with(extensionTypeContext) {
+        if (type is RigidTypeMarker && isMyTypeVariable(type) && !type.isMarkedNullable() && !type.isDefinitelyNotNullType()) {
+            addLowerConstraint(type.typeConstructor(), nothingType(), isNoInfer = isNoInfer)
         }
     }
 

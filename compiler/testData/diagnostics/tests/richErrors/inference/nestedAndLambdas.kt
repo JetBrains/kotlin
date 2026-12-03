@@ -29,29 +29,29 @@ fun testNested(
 
     val b = takeListOfUnion(ls)
     val c = takeListOfUnion(lu1)
-    val c1: String = <!INITIALIZER_TYPE_MISMATCH!>takeListOfUnion<!>(lu1)
+    val c1: String = takeListOfUnion(lu1)
     val d = takeListOfUnion(lu12)
-    val d1: String | E2 = <!INITIALIZER_TYPE_MISMATCH!>takeListOfUnion<!>(lu12)
+    val d1: String | E2 = takeListOfUnion(lu12)
     val f = takeListOfUnion(le)
 
-    val g = <!CANNOT_INFER_PARAMETER_TYPE!>takeInv<!>(<!ARGUMENT_TYPE_MISMATCH!>iu1<!>)
-    val h = <!CANNOT_INFER_PARAMETER_TYPE!>takeInvOfUnion<!>(<!ARGUMENT_TYPE_MISMATCH!>iu1<!>)
-    val h1: String = takeInvOfUnion(<!ARGUMENT_TYPE_MISMATCH!>iu1<!>)
-    val i = <!CANNOT_INFER_PARAMETER_TYPE!>takeInvOfUnion<!>(<!ARGUMENT_TYPE_MISMATCH!>iu12<!>)
+    val g = takeInv(iu1)
+    val h = takeInvOfUnion(iu1)
+    val h1: String = takeInvOfUnion(iu1)
+    val i = takeInvOfUnion(iu12)
     val j = <!CANNOT_INFER_PARAMETER_TYPE!>takeInvOfUnion<!>(<!ARGUMENT_TYPE_MISMATCH!>`is`<!>)
 
-    val k = <!CANNOT_INFER_PARAMETER_TYPE!>takeIn<!>(<!ARGUMENT_TYPE_MISMATCH!>inU1<!>)
-    val l = <!CANNOT_INFER_PARAMETER_TYPE!>takeInOfUnion<!>(<!ARGUMENT_TYPE_MISMATCH!>inU1<!>)
+    val k = takeIn(inU1)
+    val l = takeInOfUnion(inU1)
     val m = <!CANNOT_INFER_PARAMETER_TYPE!>takeInOfUnion<!>(<!ARGUMENT_TYPE_MISMATCH!>inS<!>)
 
     val o = Out(if (ls.isEmpty()) E1() else "")
-    val o1: Out<String | E1> = <!INITIALIZER_TYPE_MISMATCH!>Out<!>(if (ls.isEmpty()) E1() else "")
+    val o1: Out<String | E1> = Out(if (ls.isEmpty()) E1() else "")
     val p = Inv(if (ls.isEmpty()) E1() else "")
 }
 
 fun testLambdas(c: Boolean, s: String, e1: E1, u1: String | E1, u12: String | E1 | E2) {
     val a = myRun { if (c) s else e1 }
-    val a1: String | E1 = <!INITIALIZER_TYPE_MISMATCH!>myRun<!> { if (c) s else e1 }
+    val a1: String | E1 = myRun { if (c) s else e1 }
 
     val b = myRun {
         if (c) return@myRun e1
@@ -65,7 +65,7 @@ fun testLambdas(c: Boolean, s: String, e1: E1, u1: String | E1, u12: String | E1
         x<!UNSAFE_CALL!>.<!>length
     }
 
-    val h = <!TYPE_MISMATCH!>myRun { myRun { u1 } }<!>
+    val h = myRun { myRun { u1 } }
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, functionDeclaration, functionalType, ifExpression, in,

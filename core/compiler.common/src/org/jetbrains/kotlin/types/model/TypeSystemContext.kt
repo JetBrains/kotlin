@@ -52,6 +52,21 @@ enum class TypeVariance(val presentation: String) {
     override fun toString(): String = presentation
 }
 
+/**
+ * TODO: review
+ * Describes which part of the `NonError` / `RichError` split of the type hierarchy the values of a type might belong to.
+ */
+enum class RichErrorDimension {
+    /** All the values are non-errors (or the type is uninhabited), e.g. `String`, `String?`, `T : NonError?`, `Nothing`. */
+    NON_ERROR,
+
+    /** All the values are rich errors, e.g. `MyError`, `E1 | E2`, `E : RichError`. */
+    ERROR,
+
+    /** Values of both kinds are possible, e.g. `Any`, `String | E1`, `T : Any?`. */
+    MIXED,
+}
+
 fun Variance.convertVariance(): TypeVariance {
     return when (this) {
         Variance.INVARIANT -> TypeVariance.INV
@@ -119,6 +134,14 @@ interface TypeSystemTypeFactoryContext : TypeSystemContext, TypeSystemBuiltInsCo
 
     fun createErrorType(debugName: String, delegatedType: RigidTypeMarker?): SimpleTypeMarker
     fun createUninferredType(constructor: TypeConstructorMarker): KotlinTypeMarker
+
+    /**
+     * TODO: review
+     * Creates a normalized union `primaryType | richErrors[0] | ...`.
+     * The result is not necessarily a union type, e.g., when [richErrors] is empty or when [primaryType] already contains all of them.
+     */
+    fun createUnionType(primaryType: KotlinTypeMarker, richErrors: List<KotlinTypeMarker>): KotlinTypeMarker =
+        error("Union types are not supported by ${this::class}")
 }
 
 /**
@@ -493,6 +516,9 @@ interface TypeSystemContext : TypeSystemOptimizationContext {
     fun TypeConstructorMarker.isTypeParameterTypeConstructor(): Boolean
     fun TypeConstructorMarker.getPrimaryTypeOfUnion(): KotlinTypeMarker? = null
     fun TypeConstructorMarker.getRichErrorsOfUnion(): List<KotlinTypeMarker> = emptyList()
+
+    // TODO: review
+    fun KotlinTypeMarker.richErrorDimension(): RichErrorDimension = NON_ERROR
 
     val TypeVariableTypeConstructorMarker.typeParameter: TypeParameterMarker?
 
