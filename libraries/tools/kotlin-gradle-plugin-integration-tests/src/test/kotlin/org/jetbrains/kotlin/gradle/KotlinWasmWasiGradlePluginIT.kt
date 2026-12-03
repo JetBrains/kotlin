@@ -883,13 +883,13 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
         )
     }
 
-    @TestMetadata("new-mpp-wasm-wasi-test")
+    @TestMetadata("wasm-wasmtime-test")
     @DisplayName("Check wasi target run")
     @GradleTest
     @MustRunOnChangesInGradle
     fun wasiRun(gradleVersion: GradleVersion) {
-        project("new-mpp-wasm-wasi-test", gradleVersion) {
-            build(":wasmWasiNodeDevelopmentRun") {
+        project("wasm-wasmtime-test", gradleVersion) {
+            build(":wasmWasiWasmtimeDevelopmentRun") {
                 assertOutputContains("Hello from Wasi")
             }
         }
