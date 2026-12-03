@@ -623,14 +623,6 @@ val PsiElement.startOffset: Int
 val PsiElement.endOffset: Int
     get() = textRange.endOffset
 
-/** The start offset of this element's source, excluding any leading comments. */
-val KtPureElement.pureStartOffset: Int
-    get() = psiOrParent.textRangeWithoutComments.startOffset
-
-/** The end offset of this element's source. */
-val KtPureElement.pureEndOffset: Int
-    get() = psiOrParent.textRangeWithoutComments.endOffset
-
 /** The start offset of this element, skipping leading comments and the whitespace that follows them. */
 val PsiElement.startOffsetSkippingComments: Int
     get() {
@@ -660,12 +652,6 @@ val PsiChildRange.textRange: TextRange?
         if (isEmpty) return null
         return TextRange(first!!.startOffset, last!!.endOffset)
     }
-
-/** Returns the concatenated text of all elements in this range, or an empty string if the range is empty. */
-fun PsiChildRange.getText(): String {
-    if (isEmpty) return ""
-    return this.map { it.text }.joinToString("")
-}
 
 /** Returns the top-level elements that together cover the given [range] within this file. */
 fun PsiFile.elementsInRange(range: TextRange): List<PsiElement> {
@@ -802,15 +788,6 @@ fun ASTNode.leaves(forward: Boolean = true): Sequence<ASTNode> {
     }
 }
 
-/** Returns the nearest PSI element for this node, walking up to a parent node if this node has no PSI of its own. */
-fun ASTNode.closestPsiElement(): PsiElement? {
-    var node = this
-    while (node.psi == null) {
-        node = node.treeParent
-    }
-    return node.psi
-}
-
 /**
  * Returns the [KtFile] containing this element.
  *
@@ -849,19 +826,4 @@ fun PsiElement?.unwrapParenthesesLabelsAndAnnotations(): PsiElement? {
             else -> return unwrapped
         }
     }
-}
-
-/**
- * Walks up through immediately enclosing parentheses, labels, and annotations, returning the first parent outside that wrapper chain.
- */
-fun PsiElement.unwrapParenthesesLabelsAndAnnotationsDeeply(): PsiElement {
-    var current: PsiElement = this
-    var unwrapped: PsiElement?
-
-    do {
-        unwrapped = current.parent?.unwrapParenthesesLabelsAndAnnotations()
-        current = current.parent
-    } while (unwrapped != current)
-
-    return unwrapped
 }

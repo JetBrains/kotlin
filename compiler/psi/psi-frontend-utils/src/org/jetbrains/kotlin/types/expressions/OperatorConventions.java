@@ -44,9 +44,6 @@ public class OperatorConventions {
     public static final ImmutableBiMap<KtSingleValueToken, Name> BINARY_OPERATION_NAMES =
             ImmutableBiMap.copyOf(OperatorTokens.BINARY_OPERATION_NAMES);
 
-    public static final ImmutableSet<KtSingleValueToken> NOT_OVERLOADABLE =
-            ImmutableSet.of(KtTokens.ANDAND, KtTokens.OROR, KtTokens.ELVIS, KtTokens.EQEQEQ, KtTokens.EXCLEQEQEQ);
-    
     public static final ImmutableSet<KtSingleValueToken> INCREMENT_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.INCREMENT_OPERATIONS);
 
@@ -55,9 +52,6 @@ public class OperatorConventions {
 
     public static final ImmutableSet<KtSingleValueToken> EQUALS_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.EQUALS_OPERATIONS);
-
-    public static final ImmutableSet<KtSingleValueToken> IDENTITY_EQUALS_OPERATIONS =
-            ImmutableSet.copyOf(OperatorTokens.IDENTITY_EQUALS_OPERATIONS);
 
     public static final ImmutableSet<KtSingleValueToken> IN_OPERATIONS =
             ImmutableSet.copyOf(OperatorTokens.IN_OPERATIONS);

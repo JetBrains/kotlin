@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.psiUtil.children
 import org.jetbrains.kotlin.psi.psiUtil.hasExpectModifier
 import org.jetbrains.kotlin.psi.stubs.KotlinFileStub
@@ -281,15 +280,6 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
         return importDirectives.firstOrNull {
             it.alias != null && fqName == it.importedFqName
         }?.alias
-    }
-
-    /**
-     * Returns the original short name that the given alias [name] refers to, or `null` if [name] is not an alias declared in this file.
-     */
-    fun getNameForGivenImportAlias(name: Name): Name? {
-        if (!hasImportAlias()) return null
-
-        return importDirectives.find { it.importedName == name }?.importedFqName?.pathSegments()?.last()
     }
 
     override fun getStub(): KotlinFileStub? = super.getStub()?.let { it as KotlinFileStub }

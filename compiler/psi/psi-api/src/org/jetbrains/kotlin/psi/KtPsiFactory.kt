@@ -9,7 +9,6 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.LocalTimeCounter
@@ -535,9 +534,6 @@ class KtPsiFactory private constructor(
     fun createModifierList(@NonNls text: String): KtModifierList {
         return createClass("$text interface x").modifierList!!
     }
-
-    /** Creates an empty modifier list. */
-    fun createEmptyModifierList() = createModifierList(KtTokens.PRIVATE_KEYWORD).apply { firstChild.delete() }
 
     /** Creates a single modifier keyword token. */
     fun createModifier(modifier: KtModifierKeywordToken): PsiElement {
@@ -1223,41 +1219,5 @@ class KtPsiFactory private constructor(
         val comment = comments.single()
         assert(comment.text == text)
         return comment
-    }
-
-    /**
-     * Wraps the given [expression] in a synthetic single-statement block. If [expression] is already a block, it is returned unchanged.
-     * Intended for internal compiler use.
-     */
-    // special hack used in ControlStructureTypingVisitor
-    // TODO: get rid of it
-    fun wrapInABlockWrapper(expression: KtExpression): KtBlockExpression {
-        if (expression is KtBlockExpression) {
-            return expression
-        }
-        val function = createFunction("fun f() { ${expression.text} }")
-        val block = function.bodyExpression as KtBlockExpression
-        return BlockWrapper(block, expression)
-    }
-
-    @OptIn(KtImplementationDetail::class)
-    private class BlockWrapper(fakeBlockExpression: KtBlockExpression, private val expression: KtExpression) :
-        KtBlockExpression(fakeBlockExpression.text), KtPsiUtil.KtExpressionWrapper {
-
-        override fun getStatements(): List<KtExpression> {
-            return listOf(expression)
-        }
-
-        override fun getBaseExpression(): KtExpression {
-            return expression
-        }
-
-        override fun getParent(): PsiElement = expression.parent
-
-        override fun getPsiOrParent(): KtElement = expression.psiOrParent
-
-        override fun getContainingKtFile() = expression.containingKtFile
-
-        override fun getContainingFile(): PsiFile = expression.containingFile
     }
 }

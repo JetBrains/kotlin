@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
-import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.util.PsiTreeUtil;
 import kotlin.SubclassOptInRequired;
@@ -17,8 +16,6 @@ import org.jetbrains.kotlin.lexer.KtTokens;
 import org.jetbrains.kotlin.psi.psiUtil.KtPsiUtilKt;
 import org.jetbrains.kotlin.resolution.KtResolvableCall;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -62,17 +59,6 @@ public class KtArrayAccessExpression extends KtExpressionImpl implements KtRefer
         KtContainerNode indicesNode = findChildByType(KtNodeTypes.INDICES);
         assert indicesNode != null : "Can't be null because of parser";
         return indicesNode;
-    }
-
-    /** Returns the text ranges of the opening and closing brackets, or an empty list if either bracket is missing. */
-    @NotNull
-    public List<TextRange> getBracketRanges() {
-        PsiElement lBracket = getLeftBracket();
-        PsiElement rBracket = getRightBracket();
-        if (lBracket == null || rBracket == null) {
-            return Collections.emptyList();
-        }
-        return Arrays.asList(lBracket.getTextRange(), rBracket.getTextRange());
     }
 
     /** Returns the opening bracket {@code [}, or {@code null} if it is absent in incomplete code. */
