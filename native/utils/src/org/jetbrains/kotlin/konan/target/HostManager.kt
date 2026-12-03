@@ -48,36 +48,8 @@ open class HostManager() {
         return targets[resolveAlias(name)] ?: throw TargetSupportException("Unknown target name: $name")
     }
 
-    private val commonTargets = setOf(
-        LINUX_X64,
-        LINUX_ARM32_HFP,
-        LINUX_ARM64,
-        MINGW_X64,
-        ANDROID_X86,
-        ANDROID_X64,
-        ANDROID_ARM32,
-        ANDROID_ARM64,
-    )
-
-    private val appleTargets = setOf(
-        MACOS_ARM64,
-        IOS_ARM64,
-        IOS_X64,
-        IOS_SIMULATOR_ARM64,
-        WATCHOS_ARM64,
-        WATCHOS_X64,
-        WATCHOS_SIMULATOR_ARM64,
-        WATCHOS_DEVICE_ARM64,
-        TVOS_ARM64,
-        TVOS_X64,
-        TVOS_SIMULATOR_ARM64,
-    )
-
-    val enabledByHost: Map<KonanTarget, Set<KonanTarget>> = mapOf(
-        LINUX_X64 to commonTargets,
-        MINGW_X64 to commonTargets,
-        MACOS_ARM64 to commonTargets + appleTargets
-    )
+    /** The targets each host can link binaries for, by the host target. Generated from kotlin-native-targets.yaml. */
+    val enabledByHost: Map<KonanTarget, Set<KonanTarget>> = NativeHostsData.linkableTargets()
 
     val enabled: List<KonanTarget>
         get() = enabledByHost[host]?.toList() ?: throw TargetSupportException("Unknown host platform: $host")
@@ -146,11 +118,8 @@ open class HostManager() {
                 else -> null
             }
 
-        private val hostMapping: Map<Pair<String, String>, KonanTarget> = mapOf(
-            Pair("osx", "aarch64") to MACOS_ARM64,
-            Pair("linux", "x86_64") to LINUX_X64,
-            Pair("windows", "x86_64") to MINGW_X64
-        )
+        // Generated from kotlin-native-targets.yaml.
+        private val hostMapping: Map<Pair<String, String>, KonanTarget> = NativeHostsData.hostTargets()
 
         @JvmStatic
         val host: KonanTarget get() = determineHost(hostOs(), hostArchOrNull())

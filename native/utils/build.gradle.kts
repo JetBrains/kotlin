@@ -2,6 +2,7 @@ plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
+    id("generated-sources")
     id("java-test-fixtures")
     id("test-inputs-check")
 }
@@ -32,6 +33,9 @@ sourceSets {
 }
 
 configureKotlinCompileTasksGradleCompatibility()
+
+// The host tables of `HostManager` are generated from kotlin-native-targets.yaml. See native/targets/generator/README.md.
+generatedKotlinNativeTargetsSources(taskName = "generateNativeHostsData", output = "native-hosts")
 
 tasks {
     withType<Test>().configureEach {
