@@ -72,21 +72,8 @@ class KtVisitorConsistencyTest {
 
     @Test
     fun testTwoArgumentOverridesAreFinal() {
-        // KT-92363: these overrides should be final
         assertEquals(
-            listOf(
-                "visitClassInitializer(KtClassInitializer)",
-                "visitCompanionBlock(KtCompanionBlock)",
-                "visitConstructor(KtConstructor)",
-                "visitContextParameterList(KtContextParameterList)",
-                "visitContextReceiver(KtContextReceiver)",
-                "visitDynamicType(KtDynamicType)",
-                "visitErrorSafeQualifiedExpression(KtErrorSafeQualifiedExpression)",
-                "visitIntersectionType(KtIntersectionType)",
-                "visitPackageDirective(KtPackageDirective)",
-                "visitScriptInitializer(KtScriptInitializer)",
-                "visitUnionType(KtUnionType)",
-            ),
+            emptyList<String>(),
             overrides.filterValues { !Modifier.isFinal(it.modifiers) }.keys.sorted(),
             "Non-final two-argument overrides in `KtVisitorVoid`",
         )
