@@ -13,23 +13,23 @@ import lombok.extern.log4j.Log4j
 import lombok.extern.log4j.Log4j2
 import lombok.extern.slf4j.*
 
-@Data(staticConstructor = "1abc")
+@Data(staticConstructor = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"1abc"<!>)
 class DataIllegalStaticConstructor(val name: String)
 
-@Data(staticConstructor = "class")
+@Data(staticConstructor = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"class"<!>)
 class DataKeywordStaticConstructor(val name: String)
 
-@NoArgsConstructor(staticName = "!@#$%^&*()", force = true)
+@NoArgsConstructor(staticName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"!@#$%^&*()"<!>, force = true)
 class NoArgsIllegalStaticName(val name: String)
 
 @NoArgsConstructor(staticName = "", force = true)
 class NoArgsEmptyStaticName(val name: String)
 
 @Builder(
-    builderClassName = "my builder",
-    buildMethodName = "build!",
-    builderMethodName = "build er",
-    setterPrefix = "with-",
+    builderClassName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"my builder"<!>,
+    buildMethodName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"build!"<!>,
+    builderMethodName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"build er"<!>,
+    setterPrefix = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"with-"<!>,
 )
 class BuilderIllegalNames(val name: String)
 
@@ -38,7 +38,7 @@ class BuilderSuppressedFactory(val name: String)
 
 @Builder
 class BuilderIllegalSingular(
-    @Singular("1x") val sheep: List<String>,
+    @Singular(<!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER!>"1x"<!>) val sheep: List<String>,
 )
 
 @Log(topic = "my topic")

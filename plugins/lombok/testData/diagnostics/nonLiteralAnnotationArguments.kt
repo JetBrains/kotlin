@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-86817
 // WITH_STDLIB
 // FULL_JDK
@@ -17,44 +17,44 @@ const val CONST_STATIC_NAME = "make"
 const val CONST_TOPIC = "topic"
 const val CALL_SUPER = false
 
-@Data(staticConstructor = CONST_STATIC_NAME)
+@Data(staticConstructor = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_STATIC_NAME<!>)
 class DataNonLiteralStaticConstructor(val name: String)
 
-@NoArgsConstructor(staticName = CONST_STATIC_NAME, force = true)
+@NoArgsConstructor(staticName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_STATIC_NAME<!>, force = true)
 class NoArgsNonLiteralStaticName(val name: String)
 
 @Builder(
-    builderClassName = CONST_STATIC_NAME,
-    buildMethodName = "build" + CONST_STATIC_NAME,
-    builderMethodName = CONST_STATIC_NAME,
-    setterPrefix = CONST_STATIC_NAME,
+    builderClassName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_STATIC_NAME<!>,
+    buildMethodName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>"build" + CONST_STATIC_NAME<!>,
+    builderMethodName = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_STATIC_NAME<!>,
+    setterPrefix = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_STATIC_NAME<!>,
 )
 class BuilderNonLiteralNames(val name: String)
 
 @Builder
 class BuilderNonLiteralSingular(
-    @Singular(CONST_STATIC_NAME) val sheep: List<String>,
+    @Singular(<!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_STATIC_NAME<!>) val sheep: List<String>,
 )
 
-@Log(topic = CONST_TOPIC)
+@Log(topic = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_TOPIC<!>)
 class LogNonLiteralTopic
 
-@Slf4j(topic = CONST_TOPIC)
+@Slf4j(topic = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_TOPIC<!>)
 class Slf4jNonLiteralTopic
 
-@Log4j(topic = "topic" + CONST_TOPIC)
+@Log4j(topic = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>"topic" + CONST_TOPIC<!>)
 class Log4jNonLiteralTopic
 
-@CommonsLog(topic = CONST_TOPIC)
+@CommonsLog(topic = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_TOPIC<!>)
 class CommonsLogNonLiteralTopic
 
-@JBossLog(topic = CONST_TOPIC)
+@JBossLog(topic = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_TOPIC<!>)
 class JBossLogNonLiteralTopic
 
-@Log4j2(topic = CONST_TOPIC)
+@Log4j2(topic = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_TOPIC<!>)
 class Log4j2NonLiteralTopic
 
-@XSlf4j(topic = CONST_TOPIC)
+@XSlf4j(topic = <!LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL!>CONST_TOPIC<!>)
 class XSlf4jNonLiteralTopic
 
 @Flogger
