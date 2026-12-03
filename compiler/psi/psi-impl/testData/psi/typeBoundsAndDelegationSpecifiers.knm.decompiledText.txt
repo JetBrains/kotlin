@@ -11,3 +11,10 @@ public interface T {
 
 public final class TypeBoundsAndDelegationSpecifiers<H, G : kotlin.Any, C : test.T> public constructor() : test.A, test.T where H : kotlin.collections.List<kotlin.String>, G : kotlin.CharSequence, C : kotlin.Any? {
 }
+
+@kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+public final annotation class TypeAnn public constructor() : kotlin.Annotation {
+}
+
+public final class AnnotatedAnyBound<H> public constructor() {
+}
