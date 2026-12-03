@@ -77,6 +77,16 @@ internal fun ConfigChecks.shouldBeInitializedEagerly(irField: IrField): Boolean 
 
 internal var IrClass.clinitTriggerFunction: IrSimpleFunctionSymbol? by irAttribute(copyByDefault = false)
 
+internal class ClassInitInfo(
+        val globalInitFunction: IrSimpleFunctionSymbol?,
+        val threadLocalInitFunction: IrSimpleFunctionSymbol?,
+        val hasOwnGlobalInitializers: Boolean,
+        val hasOwnThreadLocalInitializers: Boolean,
+        val superClassesToInitialize: List<IrClassSymbol>,
+)
+
+internal var IrClass.classInitInfo: ClassInitInfo? by irAttribute(copyByDefault = false)
+
 /**
  * A list of static object fields, that become available after the initializer function runs.
  *
@@ -153,19 +163,17 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
         val eagerGlobalInitializers = mutableListOf<Pair<IrField?, IrExpression?>>()
 
         val builder = context.irBuiltIns.createIrBuilder((container as IrSymbolOwner).symbol, SYNTHETIC_OFFSET, SYNTHETIC_OFFSET)
-
-        if (container is IrClass && !container.isInterface && container.moduleFragment.kotlinLibrary?.newCompanionInitializationEnabled == true) {
-            // Implemented as defined in
-            // https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-5.html#jvms-5.5
-            // Next, if C is a class rather than an interface, then let SC be its superclass and let SI1, ..., SIn be all
-            // superinterfaces of C (whether direct or indirect) that declare at least one non-abstract, non-static method.
-            // The order of superinterfaces is given by a recursive enumeration over the superinterface hierarchy of each interface
-            // directly implemented by C. For each interface I directly implemented by C (in the order of the interfaces array of C),
-            // the enumeration recurs on I's superinterfaces (in the order of the interfaces array of I) before returning I.
-            // For each S in the list [ SC, SI1, ..., SIn ], if S has not yet been initialized, then recursively perform this entire
-            // procedure for S. If necessary, verify and prepare S first.
-
-            val superClassesToInitialize = buildList {
+        val superClassesToInitialize = buildList {
+            if (container is IrClass && !container.isInterface && container.moduleFragment.kotlinLibrary?.newCompanionInitializationEnabled == true) {
+                // Implemented as defined in
+                // https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-5.html#jvms-5.5
+                // Next, if C is a class rather than an interface, then let SC be its superclass and let SI1, ..., SIn be all
+                // superinterfaces of C (whether direct or indirect) that declare at least one non-abstract, non-static method.
+                // The order of superinterfaces is given by a recursive enumeration over the superinterface hierarchy of each interface
+                // directly implemented by C. For each interface I directly implemented by C (in the order of the interfaces array of C),
+                // the enumeration recurs on I's superinterfaces (in the order of the interfaces array of I) before returning I.
+                // For each S in the list [ SC, SI1, ..., SIn ], if S has not yet been initialized, then recursively perform this entire
+                // procedure for S. If necessary, verify and prepare S first.
                 // TODO(KT-90390): consider running `+initialize` if the superclass is an ObjC class.
                 container.getSuperClassNotAny()
                         ?.takeIf { !it.isExternalObjCClass() && !it.isKnownToHaveNoStaticInitialization() }
@@ -196,12 +204,15 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
                 }
                 container.collectSuperInterfacesToInitialize()
             }
-            for (superClass in superClassesToInitialize) {
-                val trigger = superClass.getClinitTriggerFunction()
-                globalInitializers.add(null to builder.irCall(trigger))
-                threadLocalInitializers.add(null to builder.irCall(trigger))
-            }
         }
+        for (superClass in superClassesToInitialize) {
+
+            val trigger = superClass.getClinitTriggerFunction()
+             globalInitializers.add(null to builder.irCall(trigger))
+             threadLocalInitializers.add(null to builder.irCall(trigger))
+        }
+        val superGlobalInitializersCount = globalInitializers.size
+        val superThreadLocalInitializersCount = threadLocalInitializers.size
 
         for (declaration in container.declarations) {
             val irField = (declaration as? IrField) ?: (declaration as? IrProperty)?.backingField
@@ -285,6 +296,16 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
                     name = $$"$init_thread_local_eager",
                     origin = StaticInitializersOrigins.EAGER_STATIC_THREAD_LOCAL_INITIALIZER,
                     initializers = eagerThreadLocalInitializers
+            )
+        }
+
+        if (container is IrClass) {
+            container.classInitInfo = ClassInitInfo(
+                    globalInitFunction?.symbol,
+                    threadLocalInitFunction?.symbol,
+                    hasOwnGlobalInitializers = globalInitializers.size > superGlobalInitializersCount,
+                    hasOwnThreadLocalInitializers = threadLocalInitializers.size > superThreadLocalInitializersCount,
+                    superClassesToInitialize.map { it.symbol },
             )
         }
 
