@@ -23,7 +23,7 @@ FILE: typeAliasSubstitution.kt
         }
 
     }
-    public final typealias TA2<T> = R|union(primary={TA<{TA<T>=} Box<union(primary=T, errors=E)>>=} Box<union(primary={TA<T>=} Box<union(primary=T, errors=E)>, errors=E)>, errors=E3)|
+    public final typealias TA2<T> = R|union(primary={TA<TA<T>>=} Box<union(primary={TA<T>=} Box<union(primary=T, errors=E)>, errors=E)>, errors=E3)|
     public final typealias TA<T> = R|Box<union(primary=T, errors=E)>|
     public final typealias NE2 = R|E2?|
     public final fun test1(): R|{TA<kotlin/Int>=} Box<union(primary=kotlin/Int, errors=E)>| {
