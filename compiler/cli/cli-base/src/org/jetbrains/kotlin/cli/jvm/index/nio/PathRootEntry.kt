@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.jvm.index.nio
 
+import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
@@ -96,6 +97,30 @@ class PathRootEntry private constructor(
     }
 }
 
-internal fun String.extensionOrNull(): String? = if (contains('.')) substringAfterLast('.') else null
+private val KNOWN_EXTENSIONS: Array<String> = JavaFileExtension.entries.map { it.extension }.toTypedArray()
 
-internal fun String.withoutExtension(): String = substringBeforeLast('.')
+/** The part after the last dot, or `null` without a dot; the constant of a [JavaFileExtension] when it is one. */
+internal fun CharSequence.extensionOrNull(): String? {
+    val dot = lastDotIndex()
+    if (dot < 0) return null
+    val extensionLength = length - dot - 1
+    for (i in KNOWN_EXTENSIONS.indices) {
+        val known = KNOWN_EXTENSIONS[i]
+        if (known.length == extensionLength && endsWith(known)) return known
+    }
+    return subSequence(dot + 1, length).toString()
+}
+
+/** The part before the last dot, or the whole name without a dot. */
+internal fun CharSequence.withoutExtension(): String {
+    val dot = lastDotIndex()
+    return if (dot < 0) toString() else subSequence(0, dot).toString()
+}
+
+// `CharSequence.lastIndexOf(Char)` copies a sequence that is not a `String` into a char array.
+private fun CharSequence.lastDotIndex(): Int {
+    for (i in length - 1 downTo 0) {
+        if (this[i] == '.') return i
+    }
+    return -1
+}
