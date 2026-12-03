@@ -8,6 +8,7 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.kdoc
 import com.intellij.codeInsight.javadoc.JavaDocUtil
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.JavaDocTokenType
+import com.intellij.psi.PsiDocCommentOwner
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.PsiParameter
@@ -26,8 +27,6 @@ import org.jetbrains.dokka.analysis.java.parsers.doctag.findSnippetMarkupSpec
 import org.jetbrains.dokka.analysis.java.parsers.doctag.parseSnippetMarkupTag
 import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
 import org.jetbrains.dokka.analysis.java.parsers.doctag.splitSnippetMarkupTags
-import org.jetbrains.dokka.analysis.java.doccomment.DocCommentFinder
-import org.jetbrains.dokka.analysis.java.doccomment.JavaDocComment
 import org.jetbrains.dokka.analysis.java.util.from
 import org.jetbrains.dokka.analysis.java.util.referenceElement
 import org.jetbrains.dokka.analysis.java.util.referenceElementOrSelf
@@ -35,8 +34,11 @@ import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
 import org.jetbrains.dokka.analysis.java.util.resolveToElement
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
-import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
+import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.directlyOverriddenSymbols
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.documentation.KdElementId
@@ -58,41 +60,58 @@ import org.jetbrains.kotlin.documentation.analyzer.internal.toKdElementId
  * tags" form: the description and the block tag contents are kept as raw HTML ([KdRawHtml]) for
  * plain JavaDoc comments and as raw Markdown ([KdRawMarkdown]) for Markdown JavaDoc comments, with
  * only JavaDoc inline tags and Markdown reference links extracted as structured nodes.
- *
- * Mirrors [getJavaDocDocumentationFrom][org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getJavaDocDocumentationFrom]:
- * Java declarations are documented by their own (possibly inherited, see [DocCommentFinder])
- * JavaDoc comment, and Kotlin declarations may inherit the JavaDoc of an overridden Java declaration.
  */
 context(_: KaSession)
-internal fun getKdJavaDocDocumentationFrom(
-    symbol: KaDeclarationSymbol,
-    docCommentFinder: DocCommentFinder?,
-): KdDocumentation? {
-    if (docCommentFinder == null) return null
-
-    val javaDocOwner = when {
-        symbol.origin == KaSymbolOrigin.JAVA_SOURCE -> symbol
-        symbol is KaCallableSymbol -> symbol.allOverriddenSymbols.firstOrNull { it.origin == KaSymbolOrigin.JAVA_SOURCE }
-        else -> null
-    }
-
-    val element = javaDocOwner?.psi as? PsiNamedElement ?: return null
-
-    return findPsiDocComment(element, docCommentFinder)?.toKdDocumentation(element)
-}
-
-private fun findPsiDocComment(element: PsiNamedElement, docCommentFinder: DocCommentFinder): PsiDocComment? =
-    (docCommentFinder.findClosestToElement(element.docCommentOwner()) as? JavaDocComment)?.comment
+internal fun getKdJavaDocDocumentationFrom(symbol: KaDeclarationSymbol): KdDocumentation? =
+    /* Mirrors [getJavaDocDocumentationFrom][org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getJavaDocDocumentationFrom]:
+     * Java declarations are documented by their own JavaDoc comment or the one inherited from an
+     * overridden Java declaration (see [findJavaDocComment]), and Kotlin declarations may inherit the
+     * JavaDoc of an overridden Java declaration.
+     */
+    symbol.findJavaDocComment()?.toKdDocumentation(symbol.psi as? PsiNamedElement)
 
 /**
- * JavaDoc comments are attached to the owning method or class, not to type parameters.
+ * The JavaDoc comment documenting a declaration: the own comment of a Java source declaration, or,
+ * for a callable without one, the closest comment among the overridden Java source declarations
+ * (see [findInheritedJavaDocComment]).
+ *
+ * Java value and type parameters are documented by the comment of their owning declaration.
  */
-private fun PsiNamedElement.docCommentOwner(): PsiNamedElement =
-    if (this is PsiTypeParameter && parent is PsiTypeParameterList) {
-        parent.parent as? PsiNamedElement ?: this
-    } else {
-        this
+context(_: KaSession)
+private fun KaDeclarationSymbol.findJavaDocComment(): PsiDocComment? {
+    if (origin == KaSymbolOrigin.JAVA_SOURCE) {
+        val element = psi ?: return null
+        // Skip JavaDoc that comes from compiled classes (e.g. JDK): a `JAVA_SOURCE` symbol may still point
+        // to a compiled declaration (like the hidden `java.lang.Enum.finalize` mapped into Kotlin enums).
+        // Decompiling it is slow and gives no useful documentation.
+        if (element.containingFile?.fileType?.isBinary == true) return null
+
+        when {
+            element is PsiParameter && element.parent is PsiParameterList ->
+                return (element.parent.parent as? PsiDocCommentOwner)?.docComment
+            element is PsiTypeParameter && element.parent is PsiTypeParameterList ->
+                return (containingSymbol as? KaDeclarationSymbol)?.findJavaDocComment()
+            else ->
+                (element as? PsiDocCommentOwner)?.docComment?.let { return it }
+        }
     }
+    return (this as? KaCallableSymbol)?.findInheritedJavaDocComment()
+}
+
+/**
+ * The closest JavaDoc comment among the source declarations directly or transitively overridden
+ * by this one; compiled declarations are not visited. On conflicting comments, the one inherited
+ * from a superclass wins over the ones inherited from interfaces.
+ */
+context(_: KaSession)
+private fun KaCallableSymbol.findInheritedJavaDocComment(): PsiDocComment? =
+    directlyOverriddenSymbols
+        .filter { it.origin != KaSymbolOrigin.JAVA_LIBRARY && it.origin != KaSymbolOrigin.LIBRARY }
+        .mapNotNull { overridden -> overridden.findJavaDocComment()?.let { overridden to it } }
+        // Priority: a comment inherited from a superclass wins over the ones inherited from interfaces
+        // (`false < true`); among comments of the same priority, the first overridden declaration wins.
+        .minByOrNull { (it.first.containingSymbol as? KaClassSymbol)?.classKind == KaClassKind.INTERFACE }
+        ?.second
 
 /**
  * The raw [KdDocumentation] of a JavaDoc comment: raw text runs interleaved with inline JavaDoc
@@ -100,13 +119,6 @@ private fun PsiNamedElement.docCommentOwner(): PsiNamedElement =
  * of the matching `@param` tag is exposed.
  */
 internal fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement? = null): KdDocumentation? {
-    // Skip JavaDoc that comes from compiled classes (e.g. JDK): a `JAVA_SOURCE` symbol may still point
-    // to a compiled declaration (like the hidden `java.lang.Enum.finalize` mapped into Kotlin enums),
-    // and `DocCommentFinder` may follow a source method up to a compiled super method.
-    // Such comments are skipped: decompiling them is slow and gives no useful documentation.
-    if (containingFile?.fileType?.isBinary == true)
-        return null
-
     // JavaDoc documents parameters only through the matching `@param` block tag; unlike a method
     // or class, a parameter must not inherit the main description or other block tags.
     if (documentedElement is PsiParameter && documentedElement.parent is PsiParameterList) {
