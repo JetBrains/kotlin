@@ -34,6 +34,29 @@ class KtVisitorTest : KotlinTestWithEnvironment() {
     }
 
     @Test
+    fun testImportAliasVisiting() {
+        val file = KtPsiFactory(project).createFile("""import foo.Bar as Baz""")
+        val calledMethods = mutableListOf<String>()
+        file.accept(object : KtTreeVisitorVoid() {
+            override fun visitImportAlias(importAlias: KtImportAlias) {
+                calledMethods += "visitImportAlias"
+                super.visitImportAlias(importAlias)
+            }
+
+            override fun visitKtElement(element: KtElement) {
+                if (element is KtImportAlias) {
+                    calledMethods += "visitKtElement"
+                }
+
+                super.visitKtElement(element)
+            }
+        })
+
+        // KT-92349: `visitImportAlias` should be called first
+        assertEquals(listOf("visitKtElement"), calledMethods)
+    }
+
+    @Test
     fun testHiddenTokensInStringConcatenation() {
         val expectedComments = listOf("/* Block comment before plus */", "/* Block comment after plus */", "// Line comment")
 
