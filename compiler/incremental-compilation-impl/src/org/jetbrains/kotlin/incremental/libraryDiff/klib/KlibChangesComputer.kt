@@ -10,13 +10,17 @@ import org.jetbrains.kotlin.build.report.metrics.COMPUTE_CHANGED_AND_IMPACTED_SE
 import org.jetbrains.kotlin.build.report.metrics.COMPUTE_CLASS_CHANGES
 import org.jetbrains.kotlin.build.report.metrics.COMPUTE_IMPACTED_SET
 import org.jetbrains.kotlin.build.report.metrics.measure
-import org.jetbrains.kotlin.incremental.LookupStorage
+import org.jetbrains.kotlin.incremental.*
 import org.jetbrains.kotlin.incremental.classpathDiff.BreadthFirstSearch.findReachableNodes
+import org.jetbrains.kotlin.incremental.classpathDiff.ClassMembers
 import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotBuildReporter
 import org.jetbrains.kotlin.incremental.classpathDiff.ProgramSymbolSet
 import org.jetbrains.kotlin.incremental.snapshots.LazySnapshotLoadingMetrics
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.serialization.deserialization.getClassId
 
-// TODO(KT-92167): Use `ProgramSymbolSet` and `BreadthFirstSearch` from libraryDiff instead of classpathDiff
+// TODO(KT-92167): Use `ProgramSymbolSet`, `ClassMembers` and `BreadthFirstSearch` from libraryDiff instead of classpathDiff
 /** Computes changes between two klib snapshots. */
 internal object KlibChangesComputer {
 
@@ -86,7 +90,10 @@ internal object KlibChangesComputer {
                 allSnapshots = (previousSnapshots.asSequence() + changedCurrentSnapshots.asSequence()).asIterable(),
             )
         }
-        reporter.reportVerboseWithLimit { "Impacted classes = ${changedAndImpactedSet.classes - changedSet.classes}" }
+        reporter.reportVerboseWithLimit {
+            "Impacted classes = " +
+                    (changedAndImpactedSet.run { classes + classMembers.keys } - changedSet.run { classes + classMembers.keys })
+        }
 
         return changedAndImpactedSet
     }
@@ -94,14 +101,48 @@ internal object KlibChangesComputer {
     /**
      * Computes changes between the current and previous lists of changed snapshots. The result does not need to include elements that
      * are impacted by the changes.
-     *
-     * All classes and package members of a changed snapshot are reported, also for snapshots with class-member-level data.
      */
-    // TODO(KT-92173): Compute fine-grained changes for snapshots with `classMemberLevelSnapshot`
     private fun computeKlibFileChanges(
         currentSnapshots: List<KlibFileSnapshot>,
         previousSnapshots: List<KlibFileSnapshot>,
     ): ProgramSymbolSet {
+        val packagesWithGranularityChanges = findPackagesWithGranularityChanges(currentSnapshots, previousSnapshots)
+
+        val [coarseGrainedCurrent, fineGrainedCurrent] = currentSnapshots.partition {
+            it.classMemberLevelSnapshot == null || it.packageName in packagesWithGranularityChanges
+        }
+        val [coarseGrainedPrevious, fineGrainedPrevious] = previousSnapshots.partition {
+            it.classMemberLevelSnapshot == null || it.packageName in packagesWithGranularityChanges
+        }
+
+        return computeCoarseGrainedPackageFragmentChanges(coarseGrainedPrevious, coarseGrainedCurrent) +
+                computeFineGrainedPackageFragmentChanges(fineGrainedPrevious, fineGrainedCurrent)
+    }
+
+    /** Fine-grained changes are computed per package, so if a package's granularity changes, all its snapshots are coarse-grained. */
+    private fun findPackagesWithGranularityChanges(
+        currentSnapshots: List<KlibFileSnapshot>,
+        previousSnapshots: List<KlibFileSnapshot>,
+    ): Set<FqName> {
+        val current = currentSnapshots.groupBy { it.packageName }
+        val previous = previousSnapshots.groupBy { it.packageName }
+
+        return buildSet {
+            for (packageName in current.keys intersect previous.keys) {
+                if (current.getValue(packageName).any { it.classMemberLevelSnapshot == null } !=
+                    previous.getValue(packageName).any { it.classMemberLevelSnapshot == null }
+                ) {
+                    add(packageName)
+                }
+            }
+        }
+    }
+
+    private fun computeCoarseGrainedPackageFragmentChanges(
+        previousSnapshots: List<KlibFileSnapshot>,
+        currentSnapshots: List<KlibFileSnapshot>,
+    ): ProgramSymbolSet {
+        // Note: We have removed unchanged snapshots earlier in computeChangedAndImpactedSet method, so here we only have changed ones.
         return ProgramSymbolSet.Collector().run {
             (currentSnapshots + previousSnapshots).forEach {
                 addClasses(it.classInfos.map { classInfo -> classInfo.classId })
@@ -109,6 +150,84 @@ internal object KlibChangesComputer {
             }
             getResult()
         }
+    }
+
+    private fun computeFineGrainedPackageFragmentChanges(
+        previousSnapshots: List<KlibFileSnapshot>,
+        currentSnapshots: List<KlibFileSnapshot>,
+    ): ProgramSymbolSet {
+        fun List<KlibFileSnapshot>.groupProtoDataByPackage(): Map<FqName, List<ProtoData>> =
+            groupBy({ it.packageName }, { requireNotNull(it.classMemberLevelSnapshot).proto }).mapValues { it.value.flatten() }
+
+        val previousProtoDataMap = previousSnapshots.groupProtoDataByPackage()
+        val currentProtoDataMap = currentSnapshots.groupProtoDataByPackage()
+
+        return ProgramSymbolSet.Collector().run {
+            for (packageName in previousProtoDataMap.keys + currentProtoDataMap.keys) {
+                val previousProtoData = previousProtoDataMap[packageName].orEmpty()
+                val currentProtoData = currentProtoDataMap[packageName].orEmpty()
+
+                collectClassProtoChanges(
+                    previousProtoData.filterIsInstance<ClassProtoData>(),
+                    currentProtoData.filterIsInstance<ClassProtoData>(),
+                )
+
+                collectPackagePartProtoChanges(
+                    packageName,
+                    previousProtoData.filterIsInstance<PackagePartProtoData>(),
+                    currentProtoData.filterIsInstance<PackagePartProtoData>(),
+                )
+            }
+
+            getResult()
+        }
+    }
+
+    private fun ProgramSymbolSet.Collector.collectClassProtoChanges(
+        previousClassProtoData: List<ClassProtoData>,
+        currentClassProtoData: List<ClassProtoData>,
+    ) {
+        val previousClassProtoDataMap = previousClassProtoData.associateFirstByClassId()
+        val currentClassProtoDataMap = currentClassProtoData.associateFirstByClassId()
+
+        for (classId in previousClassProtoDataMap.keys + currentClassProtoDataMap.keys) {
+            val previousClassProto = previousClassProtoDataMap[classId]
+            val currentClassProto = currentClassProtoDataMap[classId]
+
+            if (previousClassProto == null || currentClassProto == null) {
+                addClass(classId)
+                continue
+            }
+
+            DifferenceCalculatorForClass(previousClassProto, currentClassProto).difference().let {
+                if (it.isClassAffected) {
+                    addClass(classId)
+                }
+
+                addClassMembers(classId, it.changedMembersNames)
+            }
+        }
+    }
+
+    /**
+     * If several klibs declare the same class, the compiler uses the copy from the first klib, so only changes to that copy matter.
+     * This relies on the snapshots being in classpath order.
+     */
+    // TODO(KT-92304): Verify how duplicates are handled in klibs
+    private fun List<ClassProtoData>.associateFirstByClassId(): Map<ClassId, ClassProtoData> =
+        buildMap {
+            for (classProtoData in this@associateFirstByClassId) {
+                putIfAbsent(classProtoData.nameResolver.getClassId(classProtoData.proto.fqName), classProtoData)
+            }
+        }
+
+    private fun ProgramSymbolSet.Collector.collectPackagePartProtoChanges(
+        packageName: FqName,
+        previousPackagePartProtoData: List<PackagePartProtoData>,
+        currentPackagePartProtoData: List<PackagePartProtoData>,
+    ) {
+        val difference = DifferenceCalculatorForPackageFacades(previousPackagePartProtoData, currentPackagePartProtoData).difference()
+        addPackageMembers(packageName, difference.changedMembersNames)
     }
 
     /**
@@ -121,6 +240,11 @@ internal object KlibChangesComputer {
 
         return ProgramSymbolSet.Collector().apply {
             addClasses(findReachableNodes(changes.classes, impactedSymbolsResolver::getImpactedClasses))
+
+            val classMembers = changes.classMembers.map { [classId, memberNames] -> ClassMembers(classId, memberNames) }
+            findReachableNodes(classMembers, impactedSymbolsResolver::getImpactedClassMembers).forEach {
+                addClassMembers(it.classId, it.memberNames)
+            }
 
             // Changed package members do not impact other symbols. Unlike the JVM, klibs have no package facade classes, so
             // impacted classes never imply impacted package members.
