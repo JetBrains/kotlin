@@ -79,7 +79,7 @@ private fun BootstrapCompilationMetadata.toManifest(configuration: CompilerConfi
     for (missingPayload in missingPayloads) {
         configuration.report(
                 CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING,
-                "Bootstrap payload does not exist and will be omitted from the embedded manifest: $missingPayload." +
+                "Bootstrap payload does not exist and will be omitted from the embedded manifest: $missingPayload. " +
                         "Please report this issue in our tracker."
         )
     }

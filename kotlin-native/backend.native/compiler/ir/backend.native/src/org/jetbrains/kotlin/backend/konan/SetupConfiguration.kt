@@ -254,7 +254,7 @@ fun CompilerConfiguration.setupFromArguments(arguments: K2NativeCompilerArgument
 
         get(BinaryOptions.perFileCacheForStdlib).let { perFileCacheForStdlib ->
             if (perFileCacheForStdlib == null || perFileCacheForStdlib) {
-                report(KONAN_ARGUMENT_ERROR, "Split compilation requires the Standard Library compiled as monolithic cache." +
+                report(KONAN_ARGUMENT_ERROR, "Split compilation requires the Standard Library compiled as monolithic cache. " +
                         "Please pass '-Xbinary=perFileCacheForStdlib=false' as argument.")
             }
         }

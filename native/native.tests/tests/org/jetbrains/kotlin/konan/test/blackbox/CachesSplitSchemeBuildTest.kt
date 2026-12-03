@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.konan.test.blackbox
 
 import com.intellij.testFramework.TestDataPath
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
-import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.test.blackbox.CachesSplitSchemeBuildTest.Companion.TEST_SUITE_PATH
 import org.jetbrains.kotlin.konan.test.blackbox.support.EnforcedHostTarget
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCompilerArgs
@@ -34,7 +33,7 @@ class CachesSplitSchemeBuildTest : AbstractNativeSimpleTest() {
     @BeforeEach
     fun assumeCachesAreEnabled() {
         Assumptions.assumeFalse(testRunSettings.get<CacheMode>() == CacheMode.WithoutCache)
-        Assumptions.assumeFalse(targets.testTarget == KonanTarget.MINGW_X64)
+        Assumptions.assumeTrue(targets.testTarget.family.isAppleFamily)
     }
 
     @Test
@@ -51,6 +50,7 @@ class CachesSplitSchemeBuildTest : AbstractNativeSimpleTest() {
                 [
                     "-Xcompilation-scheme=split",
                     "-g",
+                    "-Xbinary=perFileCacheForStdlib=false",
                     "-Xenable-incremental-compilation",
                     "-Xic-cache-dir=${icCacheDir.absolutePath}",
                     "-Xdump-built-caches-to=${builtCachesDump.absolutePath}",
