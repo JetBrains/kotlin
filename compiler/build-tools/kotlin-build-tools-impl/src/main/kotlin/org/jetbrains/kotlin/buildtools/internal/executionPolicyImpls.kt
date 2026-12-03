@@ -27,6 +27,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.absolute
+import kotlin.io.path.exists
+import kotlin.io.path.readText
 
 @Serializable
 internal object InProcessExecutionPolicyImpl : ExecutionPolicy.InProcess
@@ -177,6 +179,24 @@ internal data class NativeImageDistribution(val home: Path) {
      */
     val daemonExecutable: Path
         get() = home.resolve("bin").resolve(if (isWindows) "kotlin-daemon-native-image.exe" else "kotlin-daemon-native-image").absolute()
+
+    /**
+     * Path to the `compiler.version` file which is expected at the root of the native image distribution.
+     */
+    val versionFile: Path
+        get() = home.resolve("compiler.version").absolute()
+
+    init {
+        require(daemonExecutable.exists()) { "Native image daemon executable not found at $daemonExecutable" }
+        require(versionFile.exists()) {
+            "Native image distribution version file not found at $versionFile"
+        }
+        val distVersion = versionFile.readText().trim()
+        require(distVersion == KotlinCompilerVersion.VERSION) {
+            "Native image distribution at ${home.absolute()} has version $distVersion, " +
+                    "but the expected version is ${KotlinCompilerVersion.VERSION}"
+        }
+    }
 
 }
 
