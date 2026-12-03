@@ -17,9 +17,10 @@ import kotlin.reflect.KClass
  * For every `visitX(T, D)` method of [KtVisitor], [KtVisitorVoid] has to declare:
  *
  * - `visitX(T)`, the method to override;
- * - a final override `visitX(T, Void)`, which passes the element to `visitX(T)`.
+ * - an override `visitX(T, Void)`, which passes the element to `visitX(T)`. It is final unless listed in [nonFinalOverrides].
  *
- * All three methods have to carry the same annotations, such as [KtExperimentalApi] and [Deprecated].
+ * All three methods have to carry the same annotations, such as [KtExperimentalApi] and [Deprecated]. In addition, a non-final
+ * override has to be deprecated.
  *
  * The test checks the declarations only: reflection shows neither which methods a method calls nor annotations without runtime
  * retention.
@@ -34,16 +35,21 @@ class KtVisitorConsistencyTest {
     /** The `visitX(T, Void)` methods of [KtVisitorVoid] by [id]. */
     private val overrides = KtVisitorVoid::class.java.visitMethods(parameterCount = 2)
 
+    /**
+     * The [id]s of the overrides that stay non-final: before KT-92363, [KtVisitorVoid] had no single-argument methods for these
+     * elements, so subclasses had to override the two-argument ones. These overrides are deprecated instead.
+     */
+    private val nonFinalOverrides = setOf(
+        "visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget)",
+        "visitBackingField(KtBackingField)",
+        "visitFileAnnotationList(KtFileAnnotationList)",
+        "visitStringInterpolationPrefix(KtStringInterpolationPrefix)",
+    )
+
     @Test
     fun testSingleArgumentMethods() {
-        // KT-92363: `KtVisitorVoid` should have these methods
         assertEquals(
-            listOf(
-                "visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget)",
-                "visitBackingField(KtBackingField)",
-                "visitFileAnnotationList(KtFileAnnotationList)",
-                "visitStringInterpolationPrefix(KtStringInterpolationPrefix)",
-            ),
+            emptyList<String>(),
             (visitorMethods.keys - singleArgumentMethods.keys).sorted(),
             "`KtVisitor` methods without a single-argument method in `KtVisitorVoid`",
         )
@@ -73,22 +79,25 @@ class KtVisitorConsistencyTest {
     @Test
     fun testTwoArgumentOverridesAreFinal() {
         assertEquals(
-            emptyList<String>(),
-            overrides.filterValues { !Modifier.isFinal(it.modifiers) }.keys.sorted(),
+            nonFinalOverrides,
+            overrides.filterValues { !Modifier.isFinal(it.modifiers) }.keys,
             "Non-final two-argument overrides in `KtVisitorVoid`",
         )
     }
 
     @Test
     fun testAnnotations() {
-        val methodsWithOtherAnnotations = visitorMethods.filter { [id, visitorMethod] ->
-            listOfNotNull(singleArgumentMethods[id], overrides[id]).any { it.annotationClasses != visitorMethod.annotationClasses }
+        val methodsWithUnexpectedAnnotations = visitorMethods.filter { [id, visitorMethod] ->
+            val annotations = visitorMethod.annotationClasses
+            val overrideAnnotations = if (id in nonFinalOverrides) annotations + deprecationAnnotations else annotations
+
+            singleArgumentMethods[id].hasOtherAnnotationsThan(annotations) || overrides[id].hasOtherAnnotationsThan(overrideAnnotations)
         }
 
         assertEquals(
             emptyList<String>(),
-            methodsWithOtherAnnotations.keys.sorted(),
-            "`KtVisitor` methods with other annotations than their `KtVisitorVoid` counterparts",
+            methodsWithUnexpectedAnnotations.keys.sorted(),
+            "`KtVisitor` methods whose `KtVisitorVoid` counterparts carry unexpected annotations",
         )
     }
 }
@@ -108,3 +117,10 @@ private val Method.id: String
 
 private val Method.annotationClasses: Set<KClass<out Annotation>>
     get() = annotations.mapTo(mutableSetOf()) { it.annotationClass }
+
+/** Whether the method carries other annotations than [expected]. A missing method (`null`) is reported by the other tests. */
+private fun Method?.hasOtherAnnotationsThan(expected: Set<KClass<out Annotation>>): Boolean =
+    this != null && this.annotationClasses != expected
+
+/** The annotations of a deprecated Java method: the Java one and the Kotlin one, which adds the message and the level. */
+private val deprecationAnnotations: Set<KClass<out Annotation>> = setOf(java.lang.Deprecated::class, Deprecated::class)
