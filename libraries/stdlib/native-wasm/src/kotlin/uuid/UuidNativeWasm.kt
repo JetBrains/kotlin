@@ -30,3 +30,6 @@ internal actual fun uuidParseHex(hexString: String): Uuid =
 @ExperimentalUuidApi
 internal actual fun uuidParseHexOrNull(hexString: String): Uuid? =
     uuidParseHexOrNullCommonImpl(hexString)
+
+internal actual fun sha1(input: ByteArray): ByteArray =
+    sha1CommonImpl(input)

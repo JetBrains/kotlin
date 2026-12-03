@@ -258,6 +258,21 @@ class Uuids {
     }
 
     @Sample
+    fun v5() {
+        // Derives a stable uuid from a domain name: the same input always produces the same uuid
+        val uuid = Uuid.generateV5(Uuid.NAMESPACE_DNS, "www.example.com")
+        assertPrints(uuid, "2ed6657d-e927-568b-95e1-2665a8aea6a2")
+        assertPrints(uuid == Uuid.generateV5(Uuid.NAMESPACE_DNS, "www.example.com".encodeToByteArray()), "true")
+
+        // Different names produce different uuids
+        assertPrints(uuid == Uuid.generateV5(Uuid.NAMESPACE_DNS, "kotlinlang.org"), "false")
+
+        // Any uuid can serve as a namespace
+        val applicationNamespace = Uuid.parse("550e8400-e29b-41d4-a716-446655440000")
+        assertPrints(Uuid.generateV5(applicationNamespace, "kotlin"), "af9c16e2-8302-58b5-9ae5-572e75632b37")
+    }
+
+    @Sample
     fun v7NonMonotonicAt() {
         val timestamp = Instant.fromEpochMilliseconds(1757440583000L)
 

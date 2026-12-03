@@ -561,8 +561,10 @@ public class Uuid private constructor(
          *
          * The following APIs are used for producing the random uuid in each of the supported targets:
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
-         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
+         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
+         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
          *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
@@ -598,8 +600,10 @@ public class Uuid private constructor(
          *
          * The following APIs are used for producing the random uuid in each of the supported targets:
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
-         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
+         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
+         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
          *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
@@ -649,8 +653,10 @@ public class Uuid private constructor(
          *
          * The following APIs are used for producing the random uuid in each of the supported targets:
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
-         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
+         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
+         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
          *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
@@ -703,8 +709,10 @@ public class Uuid private constructor(
          *
          * The following APIs are used for producing the random uuid in each of the supported targets:
          *   - Kotlin/JVM - [java.security.SecureRandom](https://docs.oracle.com/javase/8/docs/api/java/security/SecureRandom.html)
-         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
-         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
+         *   - Kotlin/JS - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
+         *   - Kotlin/WasmJs - [Crypto.getRandomValues()](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues),
+         *     or Node.js [crypto.randomFillSync()](https://nodejs.org/api/crypto.html#cryptorandomfillsyncbuffer-offset-size) if `globalThis.crypto` is unavailable
          *   - Kotlin/WasmWasi - [random_get](https://github.com/WebAssembly/WASI/blob/main/legacy/preview1/docs.md#random_get)
          *   - Kotlin/Native:
          *       - Linux targets - [getrandom](https://www.man7.org/linux/man-pages/man2/getrandom.2.html)
@@ -741,6 +749,114 @@ public class Uuid private constructor(
         }
 
         internal fun generateV7(clock: Clock): Uuid = UuidV7Generator.generate(clock)
+
+        /**
+         * The namespace uuid for fully qualified domain names, `6ba7b810-9dad-11d1-80b4-00c04fd430c8`,
+         * for use with [generateV5].
+         *
+         * See [RFC 9562 section 6.6](https://www.rfc-editor.org/rfc/rfc9562.html#section-6.6).
+         */
+        @SinceKotlin("2.5")
+        @ExperimentalUuidApi
+        public val NAMESPACE_DNS: Uuid = Uuid(0x6ba7b8109dad11d1L, 0x80b400c04fd430c8uL.toLong())
+
+        /**
+         * The namespace uuid for URLs, `6ba7b811-9dad-11d1-80b4-00c04fd430c8`,
+         * for use with [generateV5].
+         *
+         * See [RFC 9562 section 6.6](https://www.rfc-editor.org/rfc/rfc9562.html#section-6.6).
+         */
+        @SinceKotlin("2.5")
+        @ExperimentalUuidApi
+        public val NAMESPACE_URL: Uuid = Uuid(0x6ba7b8119dad11d1L, 0x80b400c04fd430c8uL.toLong())
+
+        /**
+         * The namespace uuid for ISO object identifiers (OIDs), `6ba7b812-9dad-11d1-80b4-00c04fd430c8`,
+         * for use with [generateV5].
+         *
+         * See [RFC 9562 section 6.6](https://www.rfc-editor.org/rfc/rfc9562.html#section-6.6).
+         */
+        @SinceKotlin("2.5")
+        @ExperimentalUuidApi
+        public val NAMESPACE_OID: Uuid = Uuid(0x6ba7b8129dad11d1L, 0x80b400c04fd430c8uL.toLong())
+
+        /**
+         * The namespace uuid for X.500 distinguished names (DNs), `6ba7b814-9dad-11d1-80b4-00c04fd430c8`,
+         * for use with [generateV5].
+         *
+         * See [RFC 9562 section 6.6](https://www.rfc-editor.org/rfc/rfc9562.html#section-6.6).
+         */
+        @SinceKotlin("2.5")
+        @ExperimentalUuidApi
+        public val NAMESPACE_X500: Uuid = Uuid(0x6ba7b8149dad11d1L, 0x80b400c04fd430c8uL.toLong())
+
+        /**
+         * Generates a name-based [Uuid] Version 5 instance from the specified [namespace] and [name].
+         *
+         * The returned uuid conforms to the [IETF variant (variant 2)](https://www.rfc-editor.org/rfc/rfc9562.html#section-4.1)
+         * and [version 5](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.5).
+         * It is computed as the SHA-1 hash of the [namespace] bytes followed by the [name] bytes,
+         * truncated to 128 bits, with the version and variant fields set accordingly.
+         *
+         * Unlike random or time-based uuids, version 5 uuids are deterministic:
+         * the same [namespace] and [name] always produce the same uuid, on every platform,
+         * while different names within the same namespace produce different uuids with a very high probability.
+         * This makes them suitable for deriving stable identifiers from existing names, such as URLs or domain names.
+         *
+         * Predefined namespaces are available as [NAMESPACE_DNS], [NAMESPACE_URL], [NAMESPACE_OID] and [NAMESPACE_X500],
+         * but any uuid can serve as a namespace.
+         *
+         * Note that version 5 uuids are not suitable for security purposes, such as hiding the name they were derived from:
+         * anyone who knows or can guess the [namespace] and the [name] can reproduce the uuid.
+         *
+         * @param namespace The namespace uuid.
+         * @param name The name within the [namespace], as a sequence of bytes.
+         * @return A name-based uuid derived from the [namespace] and the [name].
+         *
+         * @see Uuid.generateV5
+         * @sample samples.uuid.Uuids.v5
+         */
+        @SinceKotlin("2.5")
+        @ExperimentalUuidApi
+        public fun generateV5(namespace: Uuid, name: ByteArray): Uuid {
+            val input = ByteArray(SIZE_BYTES + name.size)
+            input.setLongAt(0, namespace.mostSignificantBits)
+            input.setLongAt(8, namespace.leastSignificantBits)
+            name.copyInto(input, destinationOffset = SIZE_BYTES)
+
+            val hash = sha1(input)
+            hash[6] = ((hash[6].toInt() and 0x0f) or 0x50).toByte() /* set to version 5     */
+            hash[8] = ((hash[8].toInt() and 0x3f) or 0x80).toByte() /* set to IETF variant  */
+            return fromLongs(hash.getLongAt(0), hash.getLongAt(8))
+        }
+
+        /**
+         * Generates a name-based [Uuid] Version 5 instance from the specified [namespace] and [name].
+         *
+         * The [name] is encoded to bytes using UTF-8, and the result is the same as calling
+         * `generateV5(namespace, name.encodeToByteArray(throwOnInvalidSequence = true))`.
+         * Refer to the [generateV5] overload accepting a [ByteArray] name for details.
+         *
+         * A [name] containing an unpaired surrogate char is not valid Unicode and has no UTF-8 representation,
+         * so this function throws [CharacterCodingException] for it rather than encoding a replacement for the char.
+         * This guarantees that the same uuid is generated for the same [name] on all platforms.
+         * To derive a uuid from such a [name] anyway, encode it to bytes explicitly
+         * and pass them to the [generateV5] overload accepting a [ByteArray] name.
+         *
+         * Note that version 5 uuids are not suitable for security purposes, such as hiding the name they were derived from:
+         * anyone who knows or can guess the [namespace] and the [name] can reproduce the uuid.
+         *
+         * @param namespace The namespace uuid.
+         * @param name The name within the [namespace].
+         * @return A name-based uuid derived from the [namespace] and the UTF-8 encoded [name].
+         * @throws CharacterCodingException If the [name] contains an unpaired surrogate char.
+         *
+         * @sample samples.uuid.Uuids.v5
+         */
+        @SinceKotlin("2.5")
+        @ExperimentalUuidApi
+        public fun generateV5(namespace: Uuid, name: String): Uuid =
+            generateV5(namespace, name.encodeToByteArray(throwOnInvalidSequence = true))
 
         /**
          * A [Comparator] that lexically orders uuids.

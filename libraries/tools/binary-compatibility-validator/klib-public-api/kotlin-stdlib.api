@@ -2232,6 +2232,14 @@ final class kotlin.uuid/Uuid : kotlin.io/Serializable, kotlin/Comparable<kotlin.
 
         final val LEXICAL_ORDER // kotlin.uuid/Uuid.Companion.LEXICAL_ORDER|{}LEXICAL_ORDER[0]
             final fun <get-LEXICAL_ORDER>(): kotlin/Comparator<kotlin.uuid/Uuid> // kotlin.uuid/Uuid.Companion.LEXICAL_ORDER.<get-LEXICAL_ORDER>|<get-LEXICAL_ORDER>(){}[0]
+        final val NAMESPACE_DNS // kotlin.uuid/Uuid.Companion.NAMESPACE_DNS|{}NAMESPACE_DNS[0]
+            final fun <get-NAMESPACE_DNS>(): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.NAMESPACE_DNS.<get-NAMESPACE_DNS>|<get-NAMESPACE_DNS>(){}[0]
+        final val NAMESPACE_OID // kotlin.uuid/Uuid.Companion.NAMESPACE_OID|{}NAMESPACE_OID[0]
+            final fun <get-NAMESPACE_OID>(): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.NAMESPACE_OID.<get-NAMESPACE_OID>|<get-NAMESPACE_OID>(){}[0]
+        final val NAMESPACE_URL // kotlin.uuid/Uuid.Companion.NAMESPACE_URL|{}NAMESPACE_URL[0]
+            final fun <get-NAMESPACE_URL>(): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.NAMESPACE_URL.<get-NAMESPACE_URL>|<get-NAMESPACE_URL>(){}[0]
+        final val NAMESPACE_X500 // kotlin.uuid/Uuid.Companion.NAMESPACE_X500|{}NAMESPACE_X500[0]
+            final fun <get-NAMESPACE_X500>(): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.NAMESPACE_X500.<get-NAMESPACE_X500>|<get-NAMESPACE_X500>(){}[0]
         final val NIL // kotlin.uuid/Uuid.Companion.NIL|{}NIL[0]
             final fun <get-NIL>(): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.NIL.<get-NIL>|<get-NIL>(){}[0]
 
@@ -2240,6 +2248,8 @@ final class kotlin.uuid/Uuid : kotlin.io/Serializable, kotlin/Comparable<kotlin.
         final fun fromUByteArray(kotlin/UByteArray): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.fromUByteArray|fromUByteArray(kotlin.UByteArray){}[0]
         final fun fromULongs(kotlin/ULong, kotlin/ULong): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.fromULongs|fromULongs(kotlin.ULong;kotlin.ULong){}[0]
         final fun generateV4(): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.generateV4|generateV4(){}[0]
+        final fun generateV5(kotlin.uuid/Uuid, kotlin/ByteArray): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.generateV5|generateV5(kotlin.uuid.Uuid;kotlin.ByteArray){}[0]
+        final fun generateV5(kotlin.uuid/Uuid, kotlin/String): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.generateV5|generateV5(kotlin.uuid.Uuid;kotlin.String){}[0]
         final fun generateV7(): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.generateV7|generateV7(){}[0]
         final fun generateV7NonMonotonicAt(kotlin.time/Instant): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.generateV7NonMonotonicAt|generateV7NonMonotonicAt(kotlin.time.Instant){}[0]
         final fun parse(kotlin/String): kotlin.uuid/Uuid // kotlin.uuid/Uuid.Companion.parse|parse(kotlin.String){}[0]

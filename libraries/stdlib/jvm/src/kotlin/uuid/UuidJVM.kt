@@ -275,3 +275,6 @@ public fun ByteBuffer.putUuid(index: Int, uuid: Uuid): ByteBuffer = uuid.toLongs
 
 @Suppress("NOTHING_TO_INLINE")
 internal inline fun Long.reverseBytes(): Long = java.lang.Long.reverseBytes(this)
+
+internal actual fun sha1(input: ByteArray): ByteArray =
+    java.security.MessageDigest.getInstance("SHA-1").digest(input)
