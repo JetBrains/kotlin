@@ -22,11 +22,11 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.testing.karma.KotlinKarma
 import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
+import org.jetbrains.kotlin.gradle.targets.js.testing.playwright.KotlinPlaywrightJsTestFramework
 import org.jetbrains.kotlin.gradle.tasks.KotlinTest
 import org.jetbrains.kotlin.gradle.utils.domainObjectSet
 import org.jetbrains.kotlin.gradle.utils.newFileProperty
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions.Companion.processLaunchOptions
-import org.jetbrains.kotlin.gradle.utils.providerWithLazyConvention
 import javax.inject.Inject
 
 @DisableCachingByDefault
@@ -104,17 +104,17 @@ internal constructor(
         }
     }
 
+    /**
+     * Arguments passed to the tool which executes tests (e.g. Node.js or wasmtime), before the test entry point.
+     */
     @Input
     val toolArgs: ListProperty<String> = objects.listProperty(String::class.java)
-        .value(
-            objects.providerWithLazyConvention {
-                @Suppress("DEPRECATION")
-                nodeJsArgs
-            }
-        )
 
+    /**
+     * Arguments passed to Node.js. Ignored by test frameworks which are not run by Node.js, e.g. wasmtime.
+     */
     @Deprecated("Use toolArgs instead. Scheduled for removal in Kotlin 2.7")
-    @Internal
+    @Input
     val nodeJsArgs: MutableList<String> =
         mutableListOf()
 
@@ -167,10 +167,20 @@ internal constructor(
             environment.putAll(this@KotlinJsTest.environment)
         }
 
-        return testFramework!!.createTestExecutionSpec(
+        val testFramework = testFramework!!
+
+        val args = mutableListOf<String>()
+        when (testFramework) {
+            is KotlinKarma, is KotlinMocha, is KotlinPlaywrightJsTestFramework ->
+                @Suppress("DEPRECATION")
+                args.addAll(nodeJsArgs)
+        }
+        args.addAll(toolArgs.get())
+
+        return testFramework.createTestExecutionSpec(
             task = this,
             launchOpts = launchOpts,
-            toolArgs = toolArgs.getOrElse(emptyList()).toMutableList(),
+            toolArgs = args,
             debug = debug
         )
     }

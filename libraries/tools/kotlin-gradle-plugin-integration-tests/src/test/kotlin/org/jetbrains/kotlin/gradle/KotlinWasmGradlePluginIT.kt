@@ -666,6 +666,9 @@ class KotlinWasmGradlePluginIT : AbstractKotlinWasmGradlePluginIT() {
                 project.tasks.withType<KotlinJsTest>().configureEach {
                     it.toolArgs.add("-D")
                     it.toolArgs.add("logging=y")
+                    // Node.js-specific arguments must not be passed to wasmtime, otherwise it fails on an unknown option
+                    @Suppress("DEPRECATION")
+                    it.nodeJsArgs.add("--max-old-space-size=4096")
                 }
             }
 
