@@ -161,7 +161,10 @@ internal constructor(
         return testFramework
     }
 
-    override fun createTestExecutionSpec(): TestExecutionSpec {
+    override fun createTestExecutionSpec(): TestExecutionSpec =
+        buildTestExecutionSpec()
+
+    internal fun buildTestExecutionSpec(): TestExecutionSpec {
         val launchOpts = objects.processLaunchOptions {
             workingDir.set(this@KotlinJsTest.testFramework!!.workingDir)
             executable.set(this@KotlinJsTest.testFramework!!.executable)
