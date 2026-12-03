@@ -57,9 +57,8 @@ class KtVisitorConsistencyTest {
 
     @Test
     fun testTwoArgumentOverrides() {
-        // KT-92349: `visitImportAlias(KtImportAlias, Void)` should be overridden
         assertEquals(
-            listOf("visitImportAlias(KtImportAlias)"),
+            emptyList<String>(),
             (singleArgumentMethods.keys - overrides.keys).sorted(),
             "Single-argument methods of `KtVisitorVoid` without a two-argument override",
         )
