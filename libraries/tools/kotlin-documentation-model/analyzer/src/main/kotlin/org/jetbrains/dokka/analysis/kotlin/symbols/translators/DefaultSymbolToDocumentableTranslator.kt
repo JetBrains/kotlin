@@ -18,7 +18,6 @@ import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.analysis.java.BreakingAbstractionKotlinLightMethodChecker
 import org.jetbrains.dokka.analysis.java.JavaAnalysisPlugin
 import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
-import org.jetbrains.dokka.analysis.java.doccomment.DocCommentFinder
 import org.jetbrains.dokka.analysis.java.parsers.JavadocParser
 import org.jetbrains.dokka.analysis.java.util.PsiDocumentableSource
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdDocumentationExtra
@@ -65,10 +64,9 @@ import org.jetbrains.kotlin.psi.*
 
 internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : SourceToDocumentableTranslator {
     private val kotlinAnalysis = context.plugin<SymbolsAnalysisPlugin>().querySingle { kotlinAnalysis }
-    private val docCommentFinder = context.plugin<JavaAnalysisPlugin>().docCommentFinder
     private val javadocParser = JavadocParser(
         docCommentParsers = context.plugin<JavaAnalysisPlugin>().query { docCommentParsers },
-        docCommentFinder = docCommentFinder
+        docCommentFinder = context.plugin<JavaAnalysisPlugin>().docCommentFinder
     )
     private val lightMethodChecker = context.plugin<JavaAnalysisPlugin>().querySingle { kotlinLightMethodChecker }
 
@@ -84,7 +82,6 @@ internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : So
             analysisContext = analysisContext,
             logger = context.logger,
             javadocParser = if (sourceSet.analysisPlatform == Platform.jvm) javadocParser else null,
-            docCommentFinder = docCommentFinder,
             lightMethodChecker = lightMethodChecker,
             filters = context.configuration.filters,
         ).visitModule()
@@ -109,7 +106,6 @@ internal class DokkaSymbolVisitor(
     private val analysisContext: KotlinAnalysis,
     private val logger: DokkaLogger,
     private val javadocParser: JavadocParser? = null,
-    private val docCommentFinder: DocCommentFinder? = null,
     private val filters: KdAnalyzerFilters,
     lightMethodChecker: BreakingAbstractionKotlinLightMethodChecker,
 ) {
@@ -1125,7 +1121,7 @@ internal class DokkaSymbolVisitor(
     private fun kdDocumentationExtraFrom(symbol: KaDeclarationSymbol): KdDocumentationExtra? =
         getKdDocumentationFrom(
             symbol = symbol,
-            docCommentFinder = if (javadocParser != null) docCommentFinder else null,
+            isJavaDocEnabled = javadocParser != null,
             syntheticJavaDocProvider = syntheticJavaDocProvider,
         )?.toSourceSetDependent()?.toKdDocumentationExtra()
 
