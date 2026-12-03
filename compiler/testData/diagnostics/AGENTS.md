@@ -56,7 +56,7 @@ picks the modules, so one run covers the compiler and the LL tests of a file:
 - `:compiler:jvm.tests` over `foreignAnnotationsTests/`: `FirPsiOldFrontendForeignAnnotationsSourceJavaTestGenerated` (golden),
   `FirPsiOldFrontendForeignAnnotationsCompiledJavaTestGenerated` and
   `FirPsiOldFrontendForeignAnnotationsCompiledJavaWithPsiClassReadingTestGenerated`.
-- The spec tests over `compiler/tests-spec/testData/diagnostics`: `FirLightTreeDiagnosticTestSpecGenerated` (golden), `LLSpecTestGenerated`,
+- The spec tests over `compiler/testData/diagnostics/specTests`: `FirLightTreeDiagnosticTestSpecGenerated` (golden), `LLSpecTestGenerated`,
   `LLReversedSpecTestGenerated`.
 - The LL tests (`:analysis:low-level-api-fir:low-level-api-fir-compiler-tests`): `LLDiagnosticsTestGenerated`,
   `LLReversedDiagnosticsTestGenerated`, `LLPartialDiagnosticsTestGenerated` over the directories of the golden test, minus a few subtrees
