@@ -83,7 +83,7 @@ Abbreviations.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: L<kotlin.String>
+                  abbreviatedType: L<@Ann kotlin.String>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -118,7 +118,7 @@ Abbreviations.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: L<(kotlin.String | Foo)>
+                  abbreviatedType: L<@Ann (kotlin.String | Foo)>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -159,7 +159,7 @@ Abbreviations.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: L<kotlin.String>
+                  abbreviatedType: L<@AnnWithArguments(name = "name", count = 1, level = Level.HIGH) kotlin.String>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -214,7 +214,7 @@ Abbreviations.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: L<kotlin.Function1<kotlin.String, kotlin.Unit>>
+                  abbreviatedType: L<@kotlin.ExtensionFunctionType kotlin.Function1<kotlin.String, kotlin.Unit>>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -251,7 +251,7 @@ Abbreviations.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: L<kotlin.Function1<kotlin.String, kotlin.Unit>>
+                  abbreviatedType: L<kotlin.Function1<@kotlin.ParameterName(name = "name") kotlin.String, kotlin.Unit>>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -522,7 +522,7 @@ Flexible.class:
                     isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
-              upperBound: kotlin.collections.List<kotlin.String .. kotlin.String?>?
+              upperBound: kotlin.collections.List<@Ann kotlin.String .. kotlin.String?>?
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -575,7 +575,7 @@ Flexible.class:
                             isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
-              upperBound: Outer.Inner<kotlin.Int>?
+              upperBound: Outer.Inner<kotlin.Int, kotlin.String>?
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Outer]
                   isClassRef: true
@@ -632,7 +632,7 @@ Flexible.class:
                         isClassRef: true
           TYPE_REFERENCE
             UNION_TYPE
-              upperBound: (Outer.Inner<kotlin.Int>? | Foo)
+              upperBound: (Outer.Inner<kotlin.Int, kotlin.String>? | Foo)
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE

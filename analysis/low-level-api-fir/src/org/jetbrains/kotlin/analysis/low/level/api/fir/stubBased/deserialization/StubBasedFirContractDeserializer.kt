@@ -50,7 +50,7 @@ internal class StubBasedFirContractDeserializer(
         }
 
         val effects = effectDeclarations?.mapNotNull {
-            it.accept(ContractDescriptionConvertingVisitor(), data = null)
+            it.accept(ContractDescriptionConvertingVisitor(declaration), data = null)
         }
 
         if (effects.isNullOrEmpty()) return null
@@ -63,7 +63,7 @@ internal class StubBasedFirContractDeserializer(
         }
     }
 
-    inner class ContractDescriptionConvertingVisitor :
+    inner class ContractDescriptionConvertingVisitor(private val declaration: KtDeclarationWithBody) :
         KtContractDescriptionVisitor<ConeContractDescriptionElement?, Nothing?, KotlinTypeBean, Nothing?>() {
         override fun visitContractDescriptionElement(
             contractDescriptionElement: KtContractDescriptionElement<KotlinTypeBean, Nothing?>,
@@ -175,7 +175,7 @@ internal class StubBasedFirContractDeserializer(
             data: Nothing?
         ): ConeContractDescriptionElement? {
             val arg = isInstancePredicate.arg.accept(this, data) ?: return null
-            val type = typeDeserializer.type(isInstancePredicate.type) ?: return null
+            val type = typeDeserializer.type(isInstancePredicate.type, declaration) ?: return null
             return ConeIsInstancePredicate(
                 arg as KtValueParameterReference<ConeKotlinType, ConeDiagnostic>,
                 type,

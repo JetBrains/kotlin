@@ -6,6 +6,7 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.stubBased.deserialization
 
+import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtRealPsiSourceElement
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.fir.FirModuleData
@@ -147,13 +148,20 @@ internal class StubBasedFirTypeDeserializer(
         }
     }
 
-    fun type(type: KotlinTypeBean): ConeKotlinType? {
+    /**
+     * Deserializes [type] with the source of its annotations at [source].
+     *
+     * As in `FirTypeDeserializer`, an upper bound of a flexible type and an abbreviation have no annotations of their own:
+     * they get [attributes], the attributes of the lower bound or of the expanded type.
+     */
+    fun type(type: KotlinTypeBean, source: PsiElement, attributes: ConeAttributes = ConeAttributes.Empty): ConeKotlinType? {
         when (type) {
             is KotlinTypeParameterTypeBean -> {
                 val lookupTag =
                     typeParametersByName[type.typeParameterName]?.toLookupTag() ?: parent?.typeParameterSymbol(type.typeParameterName)
                     ?: return null
-                return ConeTypeParameterType(lookupTag, isMarkedNullable = type.nullable).let {
+                val typeAttributes = attributes.withAnnotations(type.annotations, source)
+                return ConeTypeParameterType(lookupTag, isMarkedNullable = type.nullable, typeAttributes).let {
                     if (type.definitelyNotNull)
                         ConeDefinitelyNotNullType.create(it, moduleData.session.typeContext, avoidComprehensiveCheck = true) ?: it
                     else
@@ -161,22 +169,45 @@ internal class StubBasedFirTypeDeserializer(
                 }
             }
             is KotlinClassTypeBean -> {
-                return deserializeClassType(type)
+                return deserializeClassType(type, source, attributes)
             }
             is KotlinFlexibleTypeBean -> {
-                val lowerBound = type(type.lowerBound).asRigidType
-                val upperBound = type(type.upperBound).asRigidType
+                val lowerBound = type(type.lowerBound, source, attributes).asRigidType
+                val lowerBoundAnnotations = (type.lowerBound as? KotlinRigidTypeBean)?.typeAnnotations.orEmpty()
+                val boundAttributes = attributes.withAnnotations(lowerBoundAnnotations, source)
+                val upperBound = type(type.upperBound, source, boundAttributes).asRigidType
                 return ConeFlexibleType(lowerBound, upperBound, isTrivial = false)
             }
             is KotlinUnionTypeBean -> {
+                // As a union shares its metadata type with its primary type, the abbreviation of the union gets the attributes of the
+                // primary type
+                val primaryTypeAttributes = attributes.withAnnotations(type.typeAnnotations, source)
+
                 @OptIn(DelicateUnionConstructor::class)
                 return ConeUnionType(
-                    primaryType = type(type.primaryType) ?: return null,
-                    richErrorTypes = type.errorTypes.map { type(it) ?: return null },
-                    attributes = ConeAttributes.Empty.withAbbreviation(type.abbreviatedType),
+                    primaryType = type(type.primaryType, source, attributes) ?: return null,
+                    richErrorTypes = type.errorTypes.map { type(it, source) ?: return null },
+                    attributes = ConeAttributes.Empty
+                        .withAnnotations(type.annotations, source)
+                        .withAbbreviation(type.abbreviatedType, source, primaryTypeAttributes),
                 )
             }
         }
+    }
+
+    /**
+     * The annotations of the metadata type of [this] bean, which a union shares with its primary type.
+     */
+    private val KotlinRigidTypeBean.typeAnnotations: List<KotlinAnnotationBean>
+        get() = when (this) {
+            is KotlinUnionTypeBean -> primaryType.annotations
+            else -> annotations
+        }
+
+    private fun ConeAttributes.withAnnotations(annotations: List<KotlinAnnotationBean>, source: PsiElement): ConeAttributes {
+        if (annotations.isEmpty()) return this
+        val firAnnotations = annotations.map { annotationDeserializer.deserializeAnnotation(source, it.classId, it.arguments) }
+        return add(firAnnotations.computeTypeAttributes(moduleData.session, shouldExpandTypeAliases = false))
     }
 
     private val ConeKotlinType?.asRigidType: ConeRigidType
@@ -187,28 +218,26 @@ internal class StubBasedFirTypeDeserializer(
             }
         }
 
-    private fun deserializeClassType(typeBean: KotlinClassTypeBean): ConeClassLikeType {
+    private fun deserializeClassType(typeBean: KotlinClassTypeBean, source: PsiElement, attributes: ConeAttributes): ConeClassLikeType {
         val projections = typeBean.arguments.map { typeArgumentBean ->
             val kind = typeArgumentBean.projectionKind
             if (kind == KtProjectionKind.STAR) {
                 return@map ConeStarProjection
             }
             val argBean = typeArgumentBean.type!!
-            val lowerBound = type(argBean)
+            val lowerBound = type(argBean, source)
                 ?: errorWithAttachment("Broken type argument ${typeArgumentBean.type?.let { it::class }}") {
                     withEntry("type", typeArgumentBean.type) { it.toString() }
                 }
             typeArgument(lowerBound, kind)
         }
 
-        val abbreviatedTypeAttribute = typeBean.abbreviatedType?.let { AbbreviatedTypeAttribute(deserializeClassType(it)) }
-        val attributes = ConeAttributes.create(listOfNotNull(abbreviatedTypeAttribute))
-
+        val typeAttributes = attributes.withAnnotations(typeBean.annotations, source)
         return ConeClassLikeTypeImpl(
             typeBean.classId.toLookupTag(),
             projections.toTypedArray(),
             isMarkedNullable = typeBean.nullable,
-            attributes,
+            typeAttributes.withAbbreviation(typeBean.abbreviatedType, source),
         )
     }
 
@@ -238,29 +267,38 @@ internal class StubBasedFirTypeDeserializer(
             withPsiEntry("unionType", type)
         }
 
+        val primaryTypeReference = componentTypeReferences.first()
+        // As a union shares its metadata type with its primary type,
+        // its abbreviation and upper bound get the attributes of the primary type
+        val primaryTypeAttributes = loadTypeAnnotations(primaryTypeReference)
+            .computeTypeAttributes(moduleData.session, shouldExpandTypeAliases = false)
+            .withFunctionTypeAttributes(primaryTypeReference.typeElement?.unwrapNullability())
+
         @OptIn(DelicateUnionConstructor::class)
         val unionType = ConeUnionType(
-            primaryType = type(componentTypeReferences.first()),
+            primaryType = type(primaryTypeReference),
             richErrorTypes = componentTypeReferences.drop(1).map { type(it) },
-            attributes = attributes.withAbbreviation(unionTypeStub.abbreviatedType),
+            attributes = attributes.withAbbreviation(unionTypeStub.abbreviatedType, type, primaryTypeAttributes),
         )
 
         val upperBoundTypeBean = unionTypeStub.upperBound ?: return unionType
-        return ConeFlexibleType(unionType, type(upperBoundTypeBean).asRigidType, isTrivial = false)
+        return ConeFlexibleType(unionType, type(upperBoundTypeBean, type, primaryTypeAttributes).asRigidType, isTrivial = false)
     }
 
     private fun deserializeFunctionType(typeReference: KtTypeReference, type: KtFunctionType, attributes: ConeAttributes): ConeKotlinType {
         val functionTypeStub: KotlinFunctionTypeStubImpl = type.compiledStub
-        return simpleTypeOrError(typeReference, attributes.withAbbreviation(functionTypeStub.abbreviatedType))
+        val abbreviationAttributes = attributes.withFunctionTypeAttributes(type)
+        val typeAttributes = attributes.withAbbreviation(functionTypeStub.abbreviatedType, typeReference, abbreviationAttributes)
+        return simpleTypeOrError(typeReference, typeAttributes)
     }
 
     private fun deserializeUserType(typeReference: KtTypeReference, type: KtUserType, attributes: ConeAttributes): ConeKotlinType {
         val userTypeStub: KotlinUserTypeStubImpl = type.compiledStub
-        val coneType = simpleTypeOrError(typeReference, attributes.withAbbreviation(userTypeStub.abbreviatedType))
+        val coneType = simpleTypeOrError(typeReference, attributes.withAbbreviation(userTypeStub.abbreviatedType, typeReference))
 
         val upperBoundTypeBean = userTypeStub.upperBound
         return if (upperBoundTypeBean != null) {
-            val upperBoundType = type(upperBoundTypeBean)
+            val upperBoundType = type(upperBoundTypeBean, typeReference, attributes)
 
             // If an upper bound is specified, `typeReference` represents a flexible type. The cone type deserialized from `typeReference`
             // is defined as the lower bound of this flexible type.
@@ -270,9 +308,16 @@ internal class StubBasedFirTypeDeserializer(
         }
     }
 
-    private fun ConeAttributes.withAbbreviation(abbreviatedType: KotlinClassTypeBean?): ConeAttributes {
+    /**
+     * Adds [abbreviatedType] with [abbreviationAttributes], which are [this] attributes by default.
+     */
+    private fun ConeAttributes.withAbbreviation(
+        abbreviatedType: KotlinClassTypeBean?,
+        source: PsiElement,
+        abbreviationAttributes: ConeAttributes = this,
+    ): ConeAttributes {
         if (abbreviatedType == null) return this
-        return add(AbbreviatedTypeAttribute(deserializeClassType(abbreviatedType)))
+        return add(AbbreviatedTypeAttribute(deserializeClassType(abbreviatedType, source, abbreviationAttributes)))
     }
 
     private fun typeParameterSymbol(typeParameterName: String): ConeTypeParameterLookupTag? =
@@ -310,6 +355,14 @@ internal class StubBasedFirTypeDeserializer(
             isMarkedNullable = isNullable,
             attributes.withExtensionFunctionTypeIfNeeded(typeElement).withContextParametersFunctionTypeIfNeeded(typeElement),
         )
+    }
+
+    /**
+     * Adds the attributes that the stubs of a function type keep as its syntax rather than as annotations.
+     */
+    private fun ConeAttributes.withFunctionTypeAttributes(typeElement: KtTypeElement?): ConeAttributes {
+        if (typeElement == null) return this
+        return withExtensionFunctionTypeIfNeeded(typeElement).withContextParametersFunctionTypeIfNeeded(typeElement)
     }
 
     private fun ConeAttributes.withExtensionFunctionTypeIfNeeded(typeElement: KtTypeElement): ConeAttributes {
