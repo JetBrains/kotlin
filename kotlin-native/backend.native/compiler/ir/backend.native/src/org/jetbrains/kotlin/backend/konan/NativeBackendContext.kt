@@ -126,6 +126,16 @@ internal class NativeBackendContext(
         return signature in rawValGetterDeserializer.rawValGetterSignatures
     }
 
+    private val classInfoDeserializers = ConcurrentHashMap<KonanPartialModuleDeserializer, ClassInfoDeserializer>()
+
+    /** Returns `null` if [irClass] is not from a cache. */
+    fun getClassInfoDeserializer(irClass: IrClass): ClassInfoDeserializer? {
+        val deserializer = moduleDeserializerProvider.getDeserializerOrNull(irClass) ?: return null
+        return classInfoDeserializers.getOrPut(deserializer) {
+            ClassInfoDeserializer(config.cachedLibraries, irBuiltIns, deserializer)
+        }
+    }
+
     fun getLayoutBuilder(irClass: IrClass): ClassLayoutBuilder {
         (irClass.metadata as? KonanMetadata.Class)?.layoutBuilder?.let {
             return it
