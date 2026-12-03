@@ -1,3 +1,6 @@
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: WASM:2.4,2.5
+// ^^^ KT-91402 K/Wasm: KClass.qualifiedName exposes synthetic names for lambdas and callable references
+
 // TARGET_BACKEND: WASM
 
 fun topFun(x: Int) = x + 1

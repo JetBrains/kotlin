@@ -1,3 +1,6 @@
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_FIRST_STAGE: ANY:2.4,2.5
+// ^^^ KT-91906 K2: reified or context-parameter get breaks in an indexed augmented assignment
+
 // LANGUAGE: +ContextParameters
 
 class Box(var value: Int)
