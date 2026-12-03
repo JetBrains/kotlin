@@ -54,6 +54,7 @@ fun main(args: Array<String>) {
                     )
                 )
                 modelForDirectoryBasedTest("incremental", "js", extension = null, excludeParentDirs = true)
+                modelForDirectoryBasedTest("incremental", "native", extension = null, excludeParentDirs = true)
             }
 
             testClass<AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest> {
