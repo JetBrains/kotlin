@@ -154,8 +154,8 @@ object BinaryOptions : BinaryOptionRegistry() {
     val useLlvmLibtoolDarwin by booleanOption()
 
     /**
-     * When `true`, the C stubs that the compiler generates for interop are compiled with the target toolchain and sysroot,
-     * like other C code, instead of without them.
+     * When `true`, the C and Objective-C stubs that the compiler generates for interop are compiled with the target
+     * toolchain and sysroot, like other C and Objective-C code, instead of without them.
      * This option exists as a workaround, in case compiling the stubs without them introduces regressions.
      */
     val compileCStubsWithTargetSysRoot by booleanOption()
