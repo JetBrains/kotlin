@@ -1592,30 +1592,32 @@ private class BufferingMessageReporter(
     private var isActive = true
 
     private val future = executor.submit {
-        val buffer = ArrayList<Message>(CALLBACK_BUFFER_SIZE)
-        while (!executor.isShutdown) {
-            val item: Message = messageQueue.take()
-            buffer.add(item)
-            if (item != Message.EndOfMessagesSentinel) {
-                messageQueue.poll(50, TimeUnit.MILLISECONDS)
-                    ?.let { buffer.add(it) } // increase the likelihood of batching messages by waiting for some ms
-                messageQueue.drainTo(buffer)
-            }
-            val [endOfMessagesFound, remainingMessages] = buffer.indexOf(Message.EndOfMessagesSentinel).let {
-                if (it >= 0) {
-                    true to buffer.subList(0, it)
-                } else {
-                    false to buffer
+        try {
+            val buffer = ArrayList<Message>(CALLBACK_BUFFER_SIZE)
+            while (!executor.isShutdown) {
+                val item: Message = messageQueue.take()
+                buffer.add(item)
+                if (item != Message.EndOfMessagesSentinel) {
+                    messageQueue.poll(50, TimeUnit.MILLISECONDS)
+                        ?.let { buffer.add(it) } // increase the likelihood of batching messages by waiting for some ms
+                    messageQueue.drainTo(buffer)
                 }
-            }
-            if (remainingMessages.isNotEmpty()) {
-                rpcProfiler.withMeasure(this) {
-                    callbackChannel.reportBatch(serializationFormat.serialize<List<Message>>(remainingMessages))
+                val [endOfMessagesFound, remainingMessages] = buffer.indexOf(Message.EndOfMessagesSentinel).let {
+                    if (it >= 0) {
+                        true to buffer.subList(0, it)
+                    } else {
+                        false to buffer
+                    }
                 }
-            }
-            buffer.clear()
-            if (endOfMessagesFound) {
-                break
+                if (remainingMessages.isNotEmpty()) {
+                    rpcProfiler.withMeasure(this) {
+                        callbackChannel.reportBatch(serializationFormat.serialize<List<Message>>(remainingMessages))
+                    }
+                }
+                buffer.clear()
+                if (endOfMessagesFound) {
+                    break
+                }
             }
         } finally {
             isActive = false
@@ -1624,16 +1626,25 @@ private class BufferingMessageReporter(
     }
 
     fun report(message: Message) {
-        if (isActive) {
-            messageQueue.put(message)
+        while (isActive) {
+            if (messageQueue.offer(message, 5, TimeUnit.SECONDS)) {
+                break
+            }
+        }
+        if (!isActive) {
+            future.get() // rethrows the exception if any to end the compilation early
         }
     }
 
     override fun close() {
         if (isActive) {
             isActive = false
-            messageQueue.put(Message.EndOfMessagesSentinel)
-            future.get()
+            while (!future.isDone) {
+                if (messageQueue.offer(Message.EndOfMessagesSentinel, 5, TimeUnit.SECONDS)) {
+                    break
+                }
+            }
         }
+        future.get() // rethrows the exception if any
     }
 }
