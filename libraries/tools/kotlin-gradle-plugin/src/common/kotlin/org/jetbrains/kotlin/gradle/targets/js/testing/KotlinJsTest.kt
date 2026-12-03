@@ -106,13 +106,13 @@ internal constructor(
     }
 
     /**
-     * Arguments passed to the tool which executes tests (e.g. Node.js or wasmtime), before the test entry point.
+     * Arguments for the executable which runs tests, e.g. `node` or `wasmtime`, depending on the test environment.
      */
     @Input
     val toolArgs: ListProperty<String> = objects.listProperty(String::class.java)
 
     /**
-     * Arguments passed to Node.js. Ignored by test frameworks which are not run by Node.js, e.g. wasmtime.
+     * Arguments for the `node` executable. Ignored when tests are not run by Node.js, e.g. with wasmtime or D8.
      */
     @Deprecated("Use toolArgs instead. Scheduled for removal in Kotlin 2.7")
     @Input
