@@ -100,9 +100,15 @@ class JarArchive(
             val children = ArrayList<N>()
         }
 
+        private val rootDirectory = Directory(root)
+
         // ByteArrayCharSequence should not be used instead of String
         // because the former class does not support equals/hashCode properly
-        private val directories = hashMapOf("" to Directory(root))
+        private val directories = hashMapOf("" to rootDirectory)
+
+        // Entries of one directory usually follow each other in the central directory.
+        private var lastDirectoryPath: CharSequence = ""
+        private var lastDirectory: Directory<N> = rootDirectory
 
         fun createFile(entry: ZipEntryDescription) {
             val [parentName, shortName] = entry.relativePath.splitPath()
@@ -116,12 +122,16 @@ class JarArchive(
         }
 
         fun getOrCreateDirectory(entryName: CharSequence): Directory<N> {
-            return directories.getOrPut(entryName.toString()) {
+            if (entryName.contentEquals(lastDirectoryPath)) return lastDirectory
+            val directory = directories.getOrPut(entryName.toString()) {
                 val [parentPath, shortName] = entryName.splitPath()
                 val parentDirectory = getOrCreateDirectory(parentPath)
 
                 Directory(factory.createDirectory(shortName, parentDirectory.node)).also { parentDirectory.children += it.node }
             }
+            lastDirectoryPath = entryName
+            lastDirectory = directory
+            return directory
         }
 
         fun initChildren() {
