@@ -7,6 +7,15 @@ A.class:
   public open class A public constructor() {
   }
 
+AnnotatedAnyBound.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  package test
+
+  public final class AnnotatedAnyBound<H> public constructor() {
+  }
+
 T.class:
   // IntelliJ API Decompiler stub source generated from a class file
   // Implementation of methods is not available
@@ -14,6 +23,16 @@ T.class:
   package test
 
   public interface T {
+  }
+
+TypeAnn.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  package test
+
+  @kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+  public final annotation class TypeAnn public constructor() : kotlin.Annotation {
   }
 
 TypeBoundsAndDelegationSpecifiers.class:

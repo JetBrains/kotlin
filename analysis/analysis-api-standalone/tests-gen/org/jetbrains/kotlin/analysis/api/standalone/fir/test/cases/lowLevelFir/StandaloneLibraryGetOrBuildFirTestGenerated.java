@@ -407,6 +407,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("typeParameterAnyBounds.kt")
+  public void testTypeParameterAnyBounds() {
+    run("typeParameterAnyBounds.kt");
+  }
+
+  @Test
   @TestMetadata("typeParameterNameClash.kt")
   public void testTypeParameterNameClash() {
     run("typeParameterNameClash.kt");
