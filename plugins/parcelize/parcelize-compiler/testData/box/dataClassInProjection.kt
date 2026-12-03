@@ -1,6 +1,5 @@
 // https://issuetracker.google.com/590764741
 // WITH_STDLIB
-// IGNORE_BACKEND_K2: JVM
 @file:OptIn(kotlinx.parcelize.Experimental::class)
 @file:JvmName("TestKt")
 package test
