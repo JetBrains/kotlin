@@ -80,6 +80,6 @@ internal fun NativeFirstStagePhaseContext.firSerializerBase(
                 irBuiltIns = fir2IrOutput?.fir2irActualizedResult?.irBuiltIns!!,
             )
         },
-        icConsumer = configuration.incrementalResultsConsumer,
+        icConsumer = configuration.incrementalResultsConsumer.takeIf { !produceHeaderKlib },
     )
 }

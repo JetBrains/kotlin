@@ -51,6 +51,10 @@ fun main(args: Array<String>) {
                     "incremental", "js", extension = null, excludeParentDirs = true,
                     excludedPattern = ExcludePattern.JPS_ONLY
                 )
+
+                modelForDirectoryBasedTest(
+                    "incremental", "native", extension = null, excludeParentDirs = true,
+                )
             }
 
             testClass<AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest> {
