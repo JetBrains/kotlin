@@ -615,6 +615,9 @@ object AbstractTypeChecker {
     context(context: TypeSystemContext)
     private fun KotlinTypeMarker.isCommonDenotableType(): Boolean =
         typeConstructor().isDenotable() &&
+                // TODO: review
+                // A union is its own type constructor, but `String | E1 | E2` and `String | E2 | E1` are still the same type
+                !typeConstructor().isUnion() &&
                 !isDynamic() && !isDefinitelyNotNullType() && !isNotNullTypeParameter() &&
                 !isFlexibleWithDifferentTypeConstructors()
 
