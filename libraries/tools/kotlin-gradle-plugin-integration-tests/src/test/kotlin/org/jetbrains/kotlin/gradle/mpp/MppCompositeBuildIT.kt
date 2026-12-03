@@ -558,7 +558,6 @@ class MppCompositeBuildIT : KGPBaseTest() {
     fun `test - KT-57355 - java project consumes included KMP build`(gradleVersion: GradleVersion) {
         val producerBuild = kmpProducerBuild(gradleVersion)
         project("empty", gradleVersion) {
-            addKgpToBuildScriptCompilationClasspath()
             includeBuild(producerBuild)
             buildScriptInjection {
                 project.plugins.apply("java-library")
