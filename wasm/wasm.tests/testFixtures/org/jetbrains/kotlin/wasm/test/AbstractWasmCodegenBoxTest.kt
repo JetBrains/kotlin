@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.test.Constructor
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
+import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
 import org.jetbrains.kotlin.test.backend.handlers.NoIrCompilationErrorsHandler
 import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
@@ -76,8 +77,6 @@ abstract class AbstractWasmCodegenBoxTest(
                 targetPlatform = platform,
                 wasmTarget = wasmTarget,
                 additionalSourceProvider = null,
-                customIgnoreDirective,
-                additionalIgnoreDirectives,
             )
             defaultDirectives {
                 +LanguageSettingsDirectives.ALLOW_KOTLIN_PACKAGE
@@ -89,6 +88,7 @@ abstract class AbstractWasmCodegenBoxTest(
             configureIgnoredTestSuppressor()
             useFailureSuppressors(
                 ::FirMetaInfoDiffSuppressor,
+                ::BlackBoxCodegenSuppressor.bind(customIgnoreDirective, additionalIgnoreDirectives)
             )
         }
         nonGroupingStage {

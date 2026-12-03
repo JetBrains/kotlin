@@ -81,8 +81,6 @@ open class AbstractCustomWasmJsCompilerSecondStageTest(val testDataRoot: String 
                 targetPlatform = WasmPlatforms.wasmJs,
                 wasmTarget = WasmTarget.JS,
                 additionalSourceProvider = null,
-                customIgnoreDirective = null,
-                additionalIgnoreDirectives = null,
             )
 
             useMetaTestConfigurators(::UnsupportedFeaturesTestConfigurator)

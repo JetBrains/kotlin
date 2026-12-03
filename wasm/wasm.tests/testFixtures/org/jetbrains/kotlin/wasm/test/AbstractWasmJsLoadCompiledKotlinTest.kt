@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.test.FirMetadataLoadingTestSuppressor
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.KlibWasmJsLoadedMetadataDumpHandler
 import org.jetbrains.kotlin.test.TargetBackend
+import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureKlibArtifactsHandlersStep
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives
@@ -26,8 +27,6 @@ abstract class AbstractWasmJsLoadCompiledKotlinTest : AbstractKotlinCompilerWasm
             targetPlatform = WasmPlatforms.wasmJs,
             wasmTarget = WasmTarget.JS,
             additionalSourceProvider = null,
-            customIgnoreDirective = null,
-            additionalIgnoreDirectives = null,
         )
         setupStepsForWasmFirstStageUpToSerialization(includeDumpFirHandlers = false)
         commonConfigurationForWasmSecondStageTest(
@@ -44,7 +43,8 @@ abstract class AbstractWasmJsLoadCompiledKotlinTest : AbstractKotlinCompilerWasm
         }
 
         useFailureSuppressors(
-            { testServices -> FirMetadataLoadingTestSuppressor(testServices, CodegenTestDirectives.IGNORE_FIR_METADATA_LOADING_K2) }
+            { testServices -> FirMetadataLoadingTestSuppressor(testServices, CodegenTestDirectives.IGNORE_FIR_METADATA_LOADING_K2) },
+            ::BlackBoxCodegenSuppressor,
         )
 
     }
