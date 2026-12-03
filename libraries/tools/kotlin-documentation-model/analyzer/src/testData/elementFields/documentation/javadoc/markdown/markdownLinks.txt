@@ -1,0 +1,294 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Links: "
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test/field/#/PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "field"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test/m/#int/PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "m"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test/m/#int/PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "Test#m(int)"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": null,
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "Missing"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": null,
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "label"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": " and "
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "label"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": "."
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "[Test]"
+    },
+    {
+      "name": "see",
+      "subject": "[Missing]"
+    },
+    {
+      "name": "throws",
+      "subject": "[IllegalStateException]",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "never thrown"
+        }
+      ]
+    }
+  ]
+}
+
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Method doc."
+    }
+  ],
+  "tags": [
+    {
+      "name": "param",
+      "subject": "p",
+      "link": "sample/Test/m/#int/PointingToCallableParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the parameter"
+        }
+      ]
+    },
+    {
+      "name": "param",
+      "subject": "<R>",
+      "link": "sample/Test/m/#int/PointingToGenericParameters(0)/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the result type"
+        }
+      ]
+    }
+  ]
+}
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].typeParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the result type"
+    }
+  ]
+}
+fun m(p: Int): R [sample/Test/m/#int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the parameter"
+    }
+  ]
+}
+
+var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Field doc with a snippet: "
+    },
+    {
+      "kind": "snippet",
+      "body": "val x = 1"
+    }
+  ]
+}
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Links: "
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test/field/#/PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "field"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test/m/#int/PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "m"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test/m/#int/PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "Test#m(int)"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": null,
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "Missing"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": ","
+    },
+    {
+      "kind": "documentationLink",
+      "address": null,
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "label"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": " and "
+    },
+    {
+      "kind": "documentationLink",
+      "address": "sample/Test///PointingToDeclaration/",
+      "children": [
+        {
+          "kind": "rawMarkdown",
+          "content": "label"
+        }
+      ]
+    },
+    {
+      "kind": "rawMarkdown",
+      "content": "."
+    }
+  ],
+  "tags": [
+    {
+      "name": "see",
+      "subject": "[Test]"
+    },
+    {
+      "name": "see",
+      "subject": "[Missing]"
+    },
+    {
+      "name": "throws",
+      "subject": "[IllegalStateException]",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "never thrown"
+        }
+      ]
+    }
+  ]
+}
