@@ -284,8 +284,8 @@ class KotlinCliJavaFileManagerImpl(private val myPsiManager: PsiManager) : CoreJ
     override fun knownClassNamesInPackage(packageFqName: FqName): Set<String> {
         beforePsiAccess()
         val result = ObjectOpenHashSet<String>()
-        index.traverseFilesInPackage(packageFqName, RELEVANT_JAVA_FILE_EXTENSIONS) { file ->
-            result.add(file.nameWithoutExtension)
+        index.traverseFileNamesInPackage(packageFqName, RELEVANT_JAVA_FILE_EXTENSIONS) { name ->
+            result.add(name)
             true
         }
 

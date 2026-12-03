@@ -6,7 +6,10 @@
 package org.jetbrains.kotlin.cli.jvm.index.nio
 
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchive
+import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -14,7 +17,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.outputStream
 
-/** The paths of [JarRootEntry], which its handles compare without building them. */
+/** The names of [JarRootEntry], read from its name sequence, and its paths, which its handles compare without building them. */
 class JarRootEntryTest {
     @TempDir
     lateinit var tempDir: Path
@@ -29,6 +32,15 @@ class JarRootEntryTest {
         }
     }
 
+    @Test
+    fun extensionsAndNamesWithoutExtensionsAreTheSubstringsAroundTheLastDot() {
+        val names = listOf("A.class", "a.b.class", "noext", "trailing.", ".hidden", "A.kotlin_module", "A.CLASS", "\u00C4.class")
+        val children = rootEntry(*names.map { "p/$it" }.toTypedArray()).findByRelativePath("p")!!.children
+        assertEquals(names.toSet(), children.map { it.name }.toSet())
+        assertExtensionsAndNamesWithoutExtensions(children)
+        assertSame(JavaFileExtension.CLASS.extension, children.single { it.name == "A.class" }.extension)
+    }
+
     private fun rootEntry(vararg files: String): JarRootEntry {
         val jar = tempDir.resolve("lib.jar")
         ZipOutputStream(jar.outputStream()).use { zip ->
@@ -39,5 +51,13 @@ class JarRootEntryTest {
             }
         }
         return JarRootEntry.build(JarArchive(jar, unmapBuffer = {}, onInvalidArchive = { _, e -> throw e }) { _, _ -> error("not read") })
+    }
+}
+
+internal fun assertExtensionsAndNamesWithoutExtensions(entries: Collection<JvmRootEntry>) {
+    for (entry in entries) {
+        val name = entry.name
+        assertEquals(if ('.' in name) name.substringAfterLast('.') else null, entry.extension, name)
+        assertEquals(name.substringBeforeLast('.'), entry.nameWithoutExtension, name)
     }
 }

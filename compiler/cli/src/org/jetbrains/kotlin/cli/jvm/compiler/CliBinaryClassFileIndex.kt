@@ -42,8 +42,8 @@ class CliBinaryClassFileIndex(
 
     override fun classFileNamesInPackage(packageFqName: FqName): Set<String> {
         val result = LinkedHashSet<String>()
-        index.traverseFilesInPackage(packageFqName, extensions) { file ->
-            result.add(file.nameWithoutExtension)
+        index.traverseFileNamesInPackage(packageFqName, extensions) { name ->
+            result.add(name)
             true
         }
         return result
