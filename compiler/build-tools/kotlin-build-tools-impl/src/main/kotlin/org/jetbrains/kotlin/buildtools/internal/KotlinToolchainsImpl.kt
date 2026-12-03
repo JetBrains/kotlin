@@ -194,7 +194,8 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
             BtaApiVersion.Before2_4_20
         }
 
-        val serializer: SerializationFormat = ServiceLoader.load(SerializationFormat::class.java, KotlinToolchainsImpl::class.java.classLoader).first()
+        val serializer: SerializationFormat = ServiceLoader.load(SerializationFormat::class.java, KotlinToolchainsImpl::class.java.classLoader).singleOrNull()
+                ?: error("The classpath contains zero or more than one implementation of SerializationFormat.")
     }
 }
 
