@@ -1,0 +1,43 @@
+Abbreviations.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Abbreviations public constructor() {
+      public final fun suspendInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>> */): kotlin.Unit { /* compiled code */ }
+
+      public final fun suspendUnionInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>> */): kotlin.Unit { /* compiled code */ }
+  }
+
+Flexible.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Flexible public constructor() {
+      public final fun flexibleUnion(x: kotlin.String): kotlin.String /* platform type */ { /* compiled code */ }
+
+      public final fun flexibleUnionArgument(x: kotlin.String): kotlin.collections.MutableList<kotlin.String /* platform type */> /* platform type */ { /* compiled code */ }
+
+      public final fun <T> flexibleTypeParameterUnion(x: T): T? { /* compiled code */ }
+  }
+
+Foo.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Foo public constructor() : kotlin.RichError {
+      public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+      public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+      public open fun toString(): kotlin.String { /* compiled code */ }
+  }
+
+UnionTypeBeansKt.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public fun isUnion(x: kotlin.Any?): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+
+  public fun isUnionArgument(x: kotlin.Any?): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+
+  public typealias L<T> = kotlin.collections.List<T>

@@ -6,12 +6,16 @@
 
 package org.jetbrains.kotlin.analysis.stubs
 
+import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.stubs.StubTreeLoader
+import com.intellij.psi.tree.IElementType
+import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtDecompiledFile
 import org.jetbrains.kotlin.analysis.decompiler.stub.file.ClsClassFinder
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImplementationDetail
+import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFileStubImpl
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
@@ -19,6 +23,7 @@ import org.jetbrains.kotlin.test.directives.model.suppressIf
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 import org.jetbrains.kotlin.test.services.moduleStructure
+import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
 
 object CompiledStubsTestEngine : StubsTestEngine() {
@@ -79,4 +84,56 @@ object CompiledStubsTestEngine : StubsTestEngine() {
             }
         }
     }
+
+    context(testContext: AbstractAnalysisApiBasedTest)
+    override fun validateAll(testServices: TestServices, filesAndStubs: List<Pair<KtFile, KotlinFileStubImpl>>) {
+        if (Directives.INCONSISTENT_TREE in testServices.moduleStructure.allDirectives) return
+
+        val violations = mutableListOf<String>()
+        for ([file, fileStub] in filesAndStubs) {
+            collectUnionTypeTextViolations(violations, fileStub, file.calcStubTree().root)
+        }
+
+        testContext.assertEqualsToTestOutputFile(
+            violations.ifNotEmpty { joinToString("\n", postfix = "\n") },
+            extension = ".typeTextViolations.txt",
+        )
+    }
+
+    /**
+     * Compares the stub-based [KtTypeReference.getTypeText] of each type with a union type to the decompiled text of that type.
+     * Types with annotations are skipped, as the type text omits them, and so are abbreviated types, as their decompiled text
+     * has comments and extra parentheses.
+     */
+    private fun collectUnionTypeTextViolations(
+        violations: MutableList<String>,
+        binaryStub: StubElement<*>,
+        decompiledStub: StubElement<*>,
+    ) {
+        if (binaryStub.elementType == KtNodeTypes.TYPE_REFERENCE && binaryStub.contains(KtNodeTypes.UNION_TYPE)) {
+            val decompiledTypeReference = decompiledStub.psi as KtTypeReference
+            val decompiledText = decompiledTypeReference.text
+            if (!binaryStub.contains(KtNodeTypes.ANNOTATION_ENTRY) && "/*" !in decompiledText) {
+                val expectedText = if (decompiledTypeReference.hasParentheses()) {
+                    decompiledText.removeSurrounding("(", ")")
+                } else {
+                    decompiledText
+                }
+
+                val typeText = (binaryStub.psi as KtTypeReference).getTypeText()
+                if (typeText != expectedText) {
+                    violations += "Type text mismatch: decompiled: $expectedText, stub-based: $typeText"
+                }
+
+                return
+            }
+        }
+
+        for ([binaryChild, decompiledChild] in binaryStub.childrenStubs.zip(decompiledStub.childrenStubs)) {
+            collectUnionTypeTextViolations(violations, binaryChild, decompiledChild)
+        }
+    }
+
+    private fun StubElement<*>.contains(elementType: IElementType): Boolean =
+        this.elementType == elementType || childrenStubs.any { it.contains(elementType) }
 }

@@ -1469,6 +1469,104 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/getOrBuildFirBinary/richErrors")
+  @TestDataPath("$PROJECT_ROOT")
+  public class RichErrors {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/getOrBuildFirBinary/richErrors/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInRichErrors() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/getOrBuildFirBinary/richErrors"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("errorClass.kt")
+    public void testErrorClass() {
+      run("errorClass.kt");
+    }
+
+    @Test
+    @TestMetadata("errorClassWithExplicitSupertype.kt")
+    public void testErrorClassWithExplicitSupertype() {
+      run("errorClassWithExplicitSupertype.kt");
+    }
+
+    @Test
+    @TestMetadata("errorObject.kt")
+    public void testErrorObject() {
+      run("errorObject.kt");
+    }
+
+    @Test
+    @TestMetadata("genericTypeAliasToUnion.kt")
+    public void testGenericTypeAliasToUnion() {
+      run("genericTypeAliasToUnion.kt");
+    }
+
+    @Test
+    @TestMetadata("nestedErrorClasses.kt")
+    public void testNestedErrorClasses() {
+      run("nestedErrorClasses.kt");
+    }
+
+    @Test
+    @TestMetadata("nestedTypeAliasesToUnion.kt")
+    public void testNestedTypeAliasesToUnion() {
+      run("nestedTypeAliasesToUnion.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAliasToUnion.kt")
+    public void testTypeAliasToUnion() {
+      run("typeAliasToUnion.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeAliasUsages.kt")
+    public void testUnionTypeAliasUsages() {
+      run("unionTypeAliasUsages.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeAnnotations.kt")
+    public void testUnionTypeAnnotations() {
+      run("unionTypeAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeContracts.kt")
+    public void testUnionTypeContracts() {
+      run("unionTypeContracts.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeFlexible.kt")
+    public void testUnionTypeFlexible() {
+      run("unionTypeFlexible.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypePositions.kt")
+    public void testUnionTypePositions() {
+      run("unionTypePositions.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypePrimaries.kt")
+    public void testUnionTypePrimaries() {
+      run("unionTypePrimaries.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeReferences.kt")
+    public void testUnionTypeReferences() {
+      run("unionTypeReferences.kt");
+    }
+  }
+
+  @Nested
   @TestMetadata("analysis/low-level-api-fir/testData/getOrBuildFirBinary/strictEquals")
   @TestDataPath("$PROJECT_ROOT")
   public class StrictEquals {

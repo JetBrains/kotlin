@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.analysis.test.framework.services.libraries.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
@@ -75,7 +76,41 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
         val fir = FirDeclarationForCompiledElementSearcher(session).findNonLocalDeclaration(declaration)
 
         checkSourceKind(fir, testServices)
-        testServices.assertions.assertEqualsToTestOutputFile(renderActualFir(fir, declaration, testServices.firRenderingOptions))
+        val actual = buildString {
+            append(renderActualFir(fir, declaration, testServices.firRenderingOptions))
+            if (Directives.RENDER_TYPE_REFERENCES in testServices.moduleStructure.allDirectives) {
+                appendTypeReferences(declaration, FirDeclarationForCompiledElementSearcher(session))
+            }
+        }
+
+        testServices.assertions.assertEqualsToTestOutputFile(actual)
+    }
+
+    /**
+     * Renders the deserialized type ref of each type reference of [declaration], except the ones of annotations,
+     * or `null` if it has none.
+     *
+     * `getOrBuildFir` returns it for a type reference of a binary dependency. The library module of this test is analyzed by itself,
+     * so the [searcher] is called directly.
+     */
+    private fun StringBuilder.appendTypeReferences(declaration: KtDeclaration, searcher: FirDeclarationForCompiledElementSearcher) {
+        val typeReferences = buildList {
+            declaration.accept(object : KtTreeVisitorVoid() {
+                override fun visitAnnotationEntry(annotationEntry: KtAnnotationEntry) {}
+
+                override fun visitTypeReference(typeReference: KtTypeReference) {
+                    add(typeReference)
+                    super.visitTypeReference(typeReference)
+                }
+            })
+        }
+
+        appendLine()
+        appendLine("TYPE REFERENCES:")
+        for (typeReference in typeReferences) {
+            val fir = searcher.findTypeReference(typeReference)
+            appendLine("${typeReference.text} -> ${fir?.render() ?: "null"}")
+        }
     }
 
     /**
@@ -125,5 +160,9 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
 
     private object Directives : SimpleDirectivesContainer() {
         val DECLARATION_TYPE by stringDirective("DECLARATION_TYPE")
+
+        // The cases with this directive should move to the Analysis API `typeReferenceInResolvedDeclaration` tests, and the directive
+        // should be dropped, once the Analysis API supports union types
+        val RENDER_TYPE_REFERENCES by directive("Render the deserialized type ref of each type reference of the declaration")
     }
 }
