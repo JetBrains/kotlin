@@ -36,3 +36,5 @@ value class SecondaryClaims(val a: UInt) {
 }
 
 // LIGHT_ELEMENTS_NO_DECLARATION: Container.class[constructor-impl;constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl], Explicit.class[constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl], NonExposed.class[constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl], PrimaryClaims.class[constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl], SecondaryClaims.class[constructor-impl;constructor-impl;equals-impl;equals-impl0;getA-pVg5ArA;hashCode-impl;toString-impl]
+
+// DECLARATIONS_NO_LIGHT_ELEMENTS: Container.class[<init>], NonExposed.class[<init>]
