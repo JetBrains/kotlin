@@ -29,6 +29,12 @@ object WASM_DIAGNOSTICS_LIST : DiagnosticList("FirWasmErrors") {
         val WRONG_JS_FUN_TARGET by error<PsiElement>()
     }
 
+    val JS_NAME by object : DiagnosticGroup("JsName") {
+        val JS_NAME_ON_PROPERTY_ACCESSOR by warning<KtElement>()
+        val JS_NAME_ON_CONSTRUCTOR by warning<KtElement>()
+        val JS_NAME_ON_NON_EXTERNAL_DECLARATION by warning<KtElement>()
+    }
+
     val JSCODE by object : DiagnosticGroup("JsCode") {
         val JSCODE_WRONG_CONTEXT by error<KtElement>(PositioningStrategyKind.NAME_IDENTIFIER)
         val JSCODE_UNSUPPORTED_FUNCTION_KIND by error<KtElement>(PositioningStrategyKind.NAME_IDENTIFIER) {

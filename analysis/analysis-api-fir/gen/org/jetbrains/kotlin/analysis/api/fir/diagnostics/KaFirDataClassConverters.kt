@@ -3174,6 +3174,12 @@ private fun KaDiagnosticConverterBuilder.addConversions63() {
             token,
         )
     }
+    add(FirWasmErrors.JS_NAME_ON_PROPERTY_ACCESSOR) { firDiagnostic ->
+        JsNameOnPropertyAccessorImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions64() {
@@ -4320,6 +4326,12 @@ private fun KaDiagnosticConverterBuilder.addConversions87() {
     }
     add(FirNativeErrors.REDUNDANT_SWIFT_REFINEMENT) { firDiagnostic ->
         RedundantSwiftRefinementImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirWasmErrors.JS_NAME_ON_CONSTRUCTOR) { firDiagnostic ->
+        JsNameOnConstructorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -9339,6 +9351,12 @@ private fun KaDiagnosticConverterBuilder.addConversions189() {
     add(FirJvmErrors.ANNOTATION_TARGETS_NON_EXISTENT_ACCESSOR) { firDiagnostic ->
         AnnotationTargetsNonExistentAccessorImpl(
             firDiagnostic.a,
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirWasmErrors.JS_NAME_ON_NON_EXTERNAL_DECLARATION) { firDiagnostic ->
+        JsNameOnNonExternalDeclarationImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

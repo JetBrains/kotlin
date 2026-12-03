@@ -7535,6 +7535,21 @@ internal class WrongJsFunTargetImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.WrongJsFunTarget
 
+internal class JsNameOnPropertyAccessorImpl(
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.JsNameOnPropertyAccessor
+
+internal class JsNameOnConstructorImpl(
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.JsNameOnConstructor
+
+internal class JsNameOnNonExternalDeclarationImpl(
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.JsNameOnNonExternalDeclaration
+
 internal class NestedWasmExportImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,

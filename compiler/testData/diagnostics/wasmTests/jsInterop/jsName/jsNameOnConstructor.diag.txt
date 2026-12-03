@@ -1,0 +1,9 @@
+/jsNameOnConstructor.kt:9:18: warning: '@JsName' has no effect on constructors in Kotlin/Wasm.
+
+/jsNameOnConstructor.kt:13:5: warning: '@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm.
+
+/jsNameOnConstructor.kt:17:5: warning: '@JsName' has no effect on constructors in Kotlin/Wasm.
+
+/jsNameOnConstructor.kt:21:5: warning: '@JsName' has no effect on constructors in Kotlin/Wasm.
+
+/jsNameOnConstructor.kt:22:5: warning: '@JsName' has no effect on constructors in Kotlin/Wasm.

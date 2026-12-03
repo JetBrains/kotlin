@@ -17,6 +17,9 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.JSCODE_I
 import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.JSCODE_UNSUPPORTED_FUNCTION_KIND
 import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.JSCODE_WRONG_CONTEXT
 import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.JS_AND_WASM_EXPORTS_ON_SAME_DECLARATION
+import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.JS_NAME_ON_CONSTRUCTOR
+import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.JS_NAME_ON_NON_EXTERNAL_DECLARATION
+import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.JS_NAME_ON_PROPERTY_ACCESSOR
 import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.NESTED_WASM_EXPORT
 import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.NESTED_WASM_IMPORT
 import org.jetbrains.kotlin.fir.analysis.diagnostics.wasm.FirWasmErrors.NON_EXTERNAL_TYPE_EXTENDS_EXTERNAL_TYPE
@@ -48,6 +51,16 @@ object FirWasmErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(WRONG_JS_FUN_TARGET, "Only top-level external functions can be implemented using '@JsFun'.")
+
+        map.put(
+            JS_NAME_ON_PROPERTY_ACCESSOR,
+            "'@JsName' has no effect on property accessors in Kotlin/Wasm."
+        )
+        map.put(JS_NAME_ON_CONSTRUCTOR, "'@JsName' has no effect on constructors in Kotlin/Wasm.")
+        map.put(
+            JS_NAME_ON_NON_EXTERNAL_DECLARATION,
+            "'@JsName' has no effect on declarations that are neither external nor exported with '@JsExport' in Kotlin/Wasm."
+        )
 
         map.put(
             JSCODE_WRONG_CONTEXT,

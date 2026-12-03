@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
+// RENDER_DIAGNOSTICS_FULL_TEXT
 // ISSUE: KT-64144
 // OPT_IN: kotlin.js.ExperimentalJsExport
 
@@ -18,7 +19,7 @@ fun withSpace(): Int = 2
 @JsName("quote'inside")
 fun quoteInside(): Int = 3
 
-@JsName("non-exported-name")
+<!JS_NAME_ON_NON_EXTERNAL_DECLARATION!>@JsName("non-exported-name")<!>
 fun notExported(): Int = 4
 
 external class ExternalWithWeirdName {
