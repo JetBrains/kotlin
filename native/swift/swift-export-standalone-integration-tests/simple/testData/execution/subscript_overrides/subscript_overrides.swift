@@ -43,3 +43,26 @@ func testInterfaceDefaultSubscripts() throws {
     #expect(DefaultIndexedImpl()[1] == "defaultIndexed1")
     #expect(DerivedDefaultIndexedImpl()[1] == "derivedDefaultIndexed1")
 }
+
+private func subscriptOf<T: DerivedIndexed>(_ value: T, _ index: Int32) -> String { value[index] }
+
+@Test
+func testExistentialSubscripts() throws {
+    let indexed: any Indexed = IndexedImpl()
+    #expect(indexed[1] == "indexedImpl1")
+    #expect(anonymousIndexed()[1] == "anonymousIndexed1")
+
+    let derived: any DerivedIndexed = DerivedIndexedImpl()
+    #expect(derived[1] == "derivedIndexedImpl1")
+    let upcast: any Indexed = derived
+    #expect(upcast[1] == "derivedIndexedImpl1")
+    #expect(subscriptOf(DerivedIndexedImpl(), 1) == "derivedIndexedImpl1")
+
+    let readWrite = anonymousDerivedReadWriteIndexed()
+    #expect(readWrite[1] == "anonymousDerivedReadWriteIndexed1")
+    readWrite[1] = "one"
+    #expect(readWrite[1] == "one")
+
+    let defaulted: any DerivedDefaultIndexed = DerivedDefaultIndexedImpl()
+    #expect(defaulted[1] == "derivedDefaultIndexed1")
+}

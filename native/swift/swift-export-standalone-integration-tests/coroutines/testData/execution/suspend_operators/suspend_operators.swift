@@ -32,3 +32,9 @@ func testSuspendInterfaceSubscriptGetter() async throws {
     // The class declares no `get` of its own, so the subscript of the protocol extension is used.
     #expect(try await SuspendDefaultIndexedImpl()[1] == "default1")
 }
+
+@Test
+func testSuspendExistentialSubscriptGetter() async throws {
+    let a: any SuspendDefaultIndexed = SuspendDefaultIndexedImpl()
+    #expect(try await a[1] == "default1")
+}

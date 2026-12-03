@@ -223,6 +223,8 @@ extension main.ThrowingIndexed where Self : main.__ThrowingIndexed {
         try KotlinRuntimeSupport.raiseKotlinError(_out_error)
         return _result
     }
+}
+extension main.ThrowingIndexed {
     public subscript(
         index: Swift.Int32
     ) -> Swift.String {
@@ -230,8 +232,6 @@ extension main.ThrowingIndexed where Self : main.__ThrowingIndexed {
             try _get(index: index)
         }
     }
-}
-extension main.ThrowingIndexed {
 }
 @_documentation(visibility: internal)
 extension main.ThrowingIndexedWithSetter where Self : main.__ThrowingIndexedWithSetter {
@@ -249,6 +249,8 @@ extension main.ThrowingIndexedWithSetter where Self : main.__ThrowingIndexedWith
     ) -> Swift.Void {
         return { ThrowingIndexedWithSetter_set__TypesOfArguments__Swift_Int32_Swift_String__(self.__externalRCRef(), index, value); return () }()
     }
+}
+extension main.ThrowingIndexedWithSetter {
     public subscript(
         index: Swift.Int32
     ) -> Swift.String {
@@ -256,8 +258,6 @@ extension main.ThrowingIndexedWithSetter where Self : main.__ThrowingIndexedWith
             try _get(index: index)
         }
     }
-}
-extension main.ThrowingIndexedWithSetter {
 }
 @_documentation(visibility: internal)
 extension main.ThrowingSetterIndexed where Self : main.__ThrowingSetterIndexed {
@@ -275,6 +275,8 @@ extension main.ThrowingSetterIndexed where Self : main.__ThrowingSetterIndexed {
         try KotlinRuntimeSupport.raiseKotlinError(_out_error)
         return { _result; return () }()
     }
+}
+extension main.ThrowingSetterIndexed {
     public subscript(
         index: Swift.Int32
     ) -> Swift.String {
@@ -282,8 +284,6 @@ extension main.ThrowingSetterIndexed where Self : main.__ThrowingSetterIndexed {
             _get(index: index)
         }
     }
-}
-extension main.ThrowingSetterIndexed {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: main.ThrowingIndexed, main.__ThrowingIndexed where Wrapped : main._ThrowingIndexed {

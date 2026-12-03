@@ -357,19 +357,19 @@ extension main.DefaultIndexed where Self : main.__DefaultIndexed {
     ) -> Swift.String {
         return DefaultIndexed_get__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index)
     }
-    public subscript(
-        index: Swift.Int32
-    ) -> Swift.String {
-        get {
-            _get(index: index)
-        }
-    }
 }
 extension main.DefaultIndexed {
     public func _get(
         index: Swift.Int32
     ) -> Swift.String {
         return DefaultIndexed_get__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), index)
+    }
+    public subscript(
+        index: Swift.Int32
+    ) -> Swift.String {
+        get {
+            _get(index: index)
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -379,19 +379,19 @@ extension main.DerivedDefaultIndexed where Self : main.__DerivedDefaultIndexed {
     ) -> Swift.String {
         return DerivedDefaultIndexed_get__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index)
     }
-    public subscript(
-        index: Swift.Int32
-    ) -> Swift.String {
-        get {
-            _get(index: index)
-        }
-    }
 }
 extension main.DerivedDefaultIndexed {
     public func _get(
         index: Swift.Int32
     ) -> Swift.String {
         return DerivedDefaultIndexed_get__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), index)
+    }
+    public subscript(
+        index: Swift.Int32
+    ) -> Swift.String {
+        get {
+            _get(index: index)
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -401,6 +401,8 @@ extension main.DerivedIndexed where Self : main.__DerivedIndexed {
     ) -> Swift.String {
         return DerivedIndexed_get__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index)
     }
+}
+extension main.DerivedIndexed {
     public subscript(
         index: Swift.Int32
     ) -> Swift.String {
@@ -408,8 +410,6 @@ extension main.DerivedIndexed where Self : main.__DerivedIndexed {
             _get(index: index)
         }
     }
-}
-extension main.DerivedIndexed {
 }
 @_documentation(visibility: internal)
 extension main.DerivedReadWriteIndexed where Self : main.__DerivedReadWriteIndexed {
@@ -424,6 +424,8 @@ extension main.DerivedReadWriteIndexed where Self : main.__DerivedReadWriteIndex
     ) -> Swift.Void {
         return { DerivedReadWriteIndexed_set__TypesOfArguments__Swift_Int32_Swift_String__(self.__externalRCRef(), index, value); return () }()
     }
+}
+extension main.DerivedReadWriteIndexed {
     public subscript(
         index: Swift.Int32
     ) -> Swift.String {
@@ -435,8 +437,6 @@ extension main.DerivedReadWriteIndexed where Self : main.__DerivedReadWriteIndex
         }
     }
 }
-extension main.DerivedReadWriteIndexed {
-}
 @_documentation(visibility: internal)
 extension main.Indexed where Self : main.__Indexed {
     public func _get(
@@ -444,6 +444,8 @@ extension main.Indexed where Self : main.__Indexed {
     ) -> Swift.String {
         return Indexed_get__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index)
     }
+}
+extension main.Indexed {
     public subscript(
         index: Swift.Int32
     ) -> Swift.String {
@@ -451,8 +453,6 @@ extension main.Indexed where Self : main.__Indexed {
             _get(index: index)
         }
     }
-}
-extension main.Indexed {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: main.Indexed, main.__Indexed where Wrapped : main._Indexed {

@@ -46,6 +46,8 @@ extension ExportedKotlinPackages.kotlin.CharSequence where Self : ExportedKotlin
     ) -> any ExportedKotlinPackages.kotlin.CharSequence {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_CharSequence_subSequence__TypesOfArguments__Swift_Int32_Swift_Int32__(self.__externalRCRef(), startIndex, endIndex), conformsTo: ExportedKotlinPackages.kotlin.CharSequence.Type.self) as! any ExportedKotlinPackages.kotlin.CharSequence
     }
+}
+extension ExportedKotlinPackages.kotlin.CharSequence {
     public subscript(
         index: Swift.Int32
     ) -> Swift.Unicode.UTF16.CodeUnit {
@@ -53,8 +55,6 @@ extension ExportedKotlinPackages.kotlin.CharSequence where Self : ExportedKotlin
             _get(index: index)
         }
     }
-}
-extension ExportedKotlinPackages.kotlin.CharSequence {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.CharSequence, ExportedKotlinPackages.kotlin.__CharSequence where Wrapped : ExportedKotlinPackages.kotlin._CharSequence {

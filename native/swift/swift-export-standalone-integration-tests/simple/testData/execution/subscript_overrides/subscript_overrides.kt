@@ -77,3 +77,17 @@ interface DerivedDefaultIndexed : DefaultIndexed {
 class DefaultIndexedImpl : DefaultIndexed
 
 class DerivedDefaultIndexedImpl : DerivedDefaultIndexed
+
+fun anonymousIndexed(): Indexed = object : Indexed {
+    override operator fun get(index: Int): String = "anonymousIndexed$index"
+}
+
+fun anonymousDerivedReadWriteIndexed(): DerivedReadWriteIndexed = object : DerivedReadWriteIndexed {
+    private val items = mutableMapOf<Int, String>()
+
+    override operator fun get(index: Int): String = items[index] ?: "anonymousDerivedReadWriteIndexed$index"
+
+    override operator fun set(index: Int, value: String) {
+        items[index] = value
+    }
+}

@@ -61,3 +61,11 @@ func testThrowingInterfaceSubscriptGetter() throws {
     #expect(throws: Error.self) { try a[-1] }
     a._set(index: 0, value: "zero")
 }
+
+@Test
+func testThrowingExistentialSubscriptGetter() throws {
+    let a: any ThrowingDefaultIndexed = ThrowingDefaultIndexedImpl()
+
+    #expect(try a[1] == "default1")
+    #expect(throws: Error.self) { try a[-1] }
+}
