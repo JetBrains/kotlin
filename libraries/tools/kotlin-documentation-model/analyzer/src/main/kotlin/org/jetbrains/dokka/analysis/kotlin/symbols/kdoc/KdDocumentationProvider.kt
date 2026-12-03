@@ -10,7 +10,6 @@ import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiElement
 import com.intellij.psi.TokenType
 import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
-import org.jetbrains.dokka.analysis.java.doccomment.DocCommentFinder
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc as findKDocInKaSession
@@ -58,13 +57,13 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  *   overridden or expect declarations), falling back to the JavaDoc inherited from an overridden
  *   Java declaration.
  *
- * @param docCommentFinder mirrors the availability of Java analysis: JavaDoc is only considered
- *   when it is non-null (i.e., on the JVM platform).
+ * @param isJavaDocEnabled mirrors the availability of Java analysis: JavaDoc is only considered
+ *   when it is `true` (i.e., on the JVM platform).
  */
 context(_: KaSession)
 internal fun getKdDocumentationFrom(
     symbol: KaDeclarationSymbol,
-    docCommentFinder: DocCommentFinder?,
+    isJavaDocEnabled: Boolean,
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
 ): KdDocumentation? = when (symbol.origin) {
     SOURCE_MEMBER_GENERATED -> {
@@ -76,12 +75,12 @@ internal fun getKdDocumentationFrom(
         }
     }
     JAVA_SOURCE ->
-        getKdJavaDocDocumentationFrom(symbol, docCommentFinder)
+        (if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null)
             ?: getKdKDocDocumentationFrom(symbol)
     JAVA_LIBRARY, LIBRARY -> null
     else ->
         getKdKDocDocumentationFrom(symbol)
-            ?: getKdJavaDocDocumentationFrom(symbol, docCommentFinder)
+            ?: if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null
 }
 
 
