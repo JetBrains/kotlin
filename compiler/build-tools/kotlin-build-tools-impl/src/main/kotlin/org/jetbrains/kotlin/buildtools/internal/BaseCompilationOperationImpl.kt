@@ -29,14 +29,10 @@ import org.jetbrains.kotlin.buildtools.internal.serializability.throwPropertyNot
 import org.jetbrains.kotlin.buildtools.internal.trackers.LookupTrackerAdapter
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
 import org.jetbrains.kotlin.cli.common.CLICompiler
-import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
-import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
-import org.jetbrains.kotlin.compilerRunner.CompilerOutputParser
-import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.Services
@@ -45,14 +41,11 @@ import org.jetbrains.kotlin.daemon.common.*
 import org.jetbrains.kotlin.incremental.components.LookupInfo
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
-import org.jetbrains.kotlin.progress.CompilationCanceledException
 import org.jetbrains.kotlin.progress.CompilationCanceledStatus
 import org.jetbrains.kotlin.util.toMetadataVersion
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.io.ObjectOutputStream
 import java.io.Serializable
-import java.nio.file.Files
 import java.nio.file.Path
 
 @kotlinx.serialization.Serializable
@@ -278,6 +271,12 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         executionContext: ExecutionContext,
     ): CompilationResult {
         logger.debug("Compiling using the daemon strategy")
+        if (executionPolicy is NativeImageBasedExecutionPolicy) {
+            executionPolicy.dist.verifyDistLayout()?.let { problem ->
+                logger.error(problem)
+                return CompilationResult.COMPILER_INTERNAL_ERROR
+            }
+        }
         (val daemon = compileService, val sessionId) = executionContext.daemonConnectionRegistry.getCompileServiceSession(
             executionPolicy,
             logger,
