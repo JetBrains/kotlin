@@ -1,0 +1,78 @@
+# Kotlin/Native targets and the hosts that build them.
+#
+# This file is the single source of truth for the target and host tables of Kotlin/Native.
+# After changing it, run `./gradlew generateSources`, or the single generation tasks listed in
+# native/targets/generator/README.md, and commit the regenerated files.
+#
+# Every value is a string or a list of strings. Write versions in quotes: YAML reads an unquoted 2.10 as the number 2.1.
+
+# Targets, in the order of `KonanTarget.predefinedTargets`.
+#
+#   family:        the `Family` entry of the target.
+#   architecture:  the `Architecture` entry of the target.
+#   tests:         how the Kotlin Gradle plugin runs the tests of the target: `host`, `simulator` or `none`.
+#   deprecation:   optional. `warning` keeps the target usable with a warning, `error` fails compilation for it.
+targets:
+  android_x64:             { family: android, architecture: x64,   tests: none,      deprecation: warning }
+  android_x86:             { family: android, architecture: x86,   tests: none,      deprecation: warning }
+  android_arm32:           { family: android, architecture: arm32, tests: none,      deprecation: warning }
+  android_arm64:           { family: android, architecture: arm64, tests: none,      deprecation: warning }
+  ios_arm64:               { family: ios,     architecture: arm64, tests: none }
+  ios_x64:                 { family: ios,     architecture: x64,   tests: simulator }
+  ios_simulator_arm64:     { family: ios,     architecture: arm64, tests: simulator }
+  watchos_arm64:           { family: watchos, architecture: arm64, tests: none }
+  watchos_x64:             { family: watchos, architecture: x64,   tests: simulator, deprecation: error }
+  watchos_arm32:           { family: watchos, architecture: arm32, tests: none,      deprecation: error }
+  watchos_simulator_arm64: { family: watchos, architecture: arm64, tests: simulator }
+  watchos_device_arm64:    { family: watchos, architecture: arm64, tests: none }
+  tvos_arm64:              { family: tvos,    architecture: arm64, tests: none }
+  tvos_x64:                { family: tvos,    architecture: x64,   tests: simulator, deprecation: error }
+  tvos_simulator_arm64:    { family: tvos,    architecture: arm64, tests: simulator }
+  linux_x64:               { family: linux,   architecture: x64,   tests: host }
+  mingw_x64:               { family: mingw,   architecture: x64,   tests: host }
+  macos_x64:               { family: osx,     architecture: x64,   tests: host,      deprecation: error }
+  macos_arm64:             { family: osx,     architecture: arm64, tests: host }
+  linux_arm64:             { family: linux,   architecture: arm64, tests: none }
+  linux_arm32_hfp:         { family: linux,   architecture: arm32, tests: none,      deprecation: warning }
+
+# Named lists of targets that `hosts` can refer to as `@name`.
+groups:
+  common:
+    - linux_x64
+    - linux_arm32_hfp
+    - linux_arm64
+    - mingw_x64
+    - android_x86
+    - android_x64
+    - android_arm32
+    - android_arm64
+  apple:
+    - macos_arm64
+    - ios_arm64
+    - ios_x64
+    - ios_simulator_arm64
+    - watchos_arm64
+    - watchos_x64
+    - watchos_simulator_arm64
+    - watchos_device_arm64
+    - tvos_arm64
+    - tvos_x64
+    - tvos_simulator_arm64
+
+# Hosts that have a Kotlin/Native distribution, named by their host target.
+#
+#   os, architecture:  the machine, as `HostManager.hostOs()` and `HostManager.hostArch()` name it.
+#   links:             the targets the host can link binaries for. It includes the host target.
+hosts:
+  linux_x64:
+    os: linux
+    architecture: x86_64
+    links: ["@common"]
+  mingw_x64:
+    os: windows
+    architecture: x86_64
+    links: ["@common"]
+  macos_arm64:
+    os: osx
+    architecture: aarch64
+    links: ["@common", "@apple"]
