@@ -12,6 +12,15 @@ error object Baz
 @Target(AnnotationTarget.TYPE)
 annotation class Ann
 
+enum class Level { LOW, HIGH }
+
+@Target(AnnotationTarget.TYPE)
+annotation class AnnWithArguments(val name: String, val count: Int, val level: Level)
+
+typealias ExtensionFunction = String.() -> Unit
+typealias ContextFunction = context(String) () -> Unit
+typealias ExtensionFunctionRes = (String.() -> Unit) | Foo
+
 typealias Errs = Foo | Bar
 typealias Res<T> = List<T> | Foo
 typealias S = String
@@ -33,6 +42,18 @@ interface AliasUsages {
     fun unionInAliasArgument(l: L<String | Foo>)
     fun suspendInAliasArgument(l: L<suspend () -> Unit>)
     fun suspendUnionInAliasArgument(l: L<(suspend () -> Unit) | Foo>)
+    fun annotatedAlias(l: @Ann L<String>)
+    fun annotatedInAliasArgument(l: L<@Ann String>)
+    fun annotatedUnionInAliasArgument(l: L<@Ann (String | Foo)>)
+    fun annotatedPrimaryInAliasArgument(l: L<@Ann String | Foo>)
+    fun annotatedErrorInAliasArgument(l: L<String | @Ann Foo>)
+    fun annotationWithArgumentsInAliasArgument(l: L<@AnnWithArguments("name", 1, Level.HIGH) String>)
+    fun extensionInAliasArgument(l: L<String.() -> Unit>)
+    fun contextInAliasArgument(l: L<context(String) () -> Unit>)
+    fun namedParameterInAliasArgument(l: L<(name: String) -> Unit>)
+    fun extensionFunctionAlias(f: ExtensionFunction)
+    fun contextFunctionAlias(f: ContextFunction)
+    fun extensionFunctionUnionAlias(): ExtensionFunctionRes
     fun primaryAlias(): S | Foo
     fun aliasOfAliases(): SErrs
     fun aliasToAlias(): ErrsAlias
