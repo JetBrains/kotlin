@@ -16,6 +16,11 @@ enum class Level { LOW, HIGH }
 @Target(AnnotationTarget.TYPE)
 annotation class AnnWithArguments(val name: String, val count: Int, val level: Level)
 
+annotation class Nested(val count: Int)
+
+@Target(AnnotationTarget.TYPE)
+annotation class AnnWithNested(val nested: Nested)
+
 class Abbreviations {
     fun suspendInAliasArgument(l: L<suspend () -> Unit>) {}
 
@@ -30,6 +35,8 @@ class Abbreviations {
     fun extensionInAliasArgument(l: L<String.() -> Unit>) {}
 
     fun namedParameterInAliasArgument(l: L<(name: String) -> Unit>) {}
+
+    fun nestedAnnotationInAliasArgument(l: L<@AnnWithNested(Nested(1)) String>) {}
 }
 
 class Flexible {

@@ -63,6 +63,32 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=UnionTypeBeansKt]]
           TYPE_REFERENCE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=Level]
+  CLASS[classId=/Nested, fqName=Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Nested, superNames=[]]
+    MODIFIER_LIST[annotation]
+    PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Nested]
+      VALUE_PARAMETER_LIST
+        VALUE_PARAMETER[fqName=Nested.count, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=count]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+  CLASS[classId=/AnnWithNested, fqName=AnnWithNested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnWithNested, superNames=[]]
+    MODIFIER_LIST[annotation]
+      ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Target]
+        VALUE_ARGUMENT_LIST
+          VALUE_ARGUMENT[isSpread=false]
+            DOT_QUALIFIED_EXPRESSION
+              REFERENCE_EXPRESSION[referencedName=AnnotationTarget]
+              REFERENCE_EXPRESSION[referencedName=TYPE]
+    PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=AnnWithNested]
+      VALUE_PARAMETER_LIST
+        VALUE_PARAMETER[fqName=AnnWithNested.nested, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=nested]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Nested]
   CLASS[classId=/Abbreviations, fqName=Abbreviations, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Abbreviations, superNames=[]]
     CLASS_BODY
       FUNCTION[fqName=Abbreviations.suspendInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=suspendInAliasArgument]
@@ -202,6 +228,30 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=UnionTypeBeansKt]]
                         TYPE_REFERENCE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=Unit]
+      FUNCTION[fqName=Abbreviations.nestedAnnotationInAliasArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nestedAnnotationInAliasArgument]
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=L]
+                TYPE_ARGUMENT_LIST
+                  TYPE_PROJECTION[projectionKind=NONE]
+                    TYPE_REFERENCE
+                      MODIFIER_LIST[]
+                        ANNOTATION_ENTRY[hasValueArguments=true, shortName=AnnWithNested]
+                          CONSTRUCTOR_CALLEE
+                            TYPE_REFERENCE
+                              USER_TYPE
+                                REFERENCE_EXPRESSION[referencedName=AnnWithNested]
+                          VALUE_ARGUMENT_LIST
+                            VALUE_ARGUMENT[isSpread=false]
+                              CALL_EXPRESSION
+                                REFERENCE_EXPRESSION[referencedName=Nested]
+                                VALUE_ARGUMENT_LIST
+                                  VALUE_ARGUMENT[isSpread=false]
+                                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=String]
   CLASS[classId=/Flexible, fqName=Flexible, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Flexible, superNames=[]]
     CLASS_BODY
       FUNCTION[fqName=Flexible.flexibleUnion, hasBody=true, hasNoExpressionBody=false, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=flexibleUnion]
