@@ -2443,7 +2443,7 @@ internal object KotlinToolingDiagnostics {
             val languageVersionUnsupportedLevel: KotlinToolingDiagnosticsSeverity,
         )
 
-        operator fun invoke(versionMetadata: List<VersionMetadata>, nonDeprecatedVersion: KotlinVersion): ToolingDiagnostic {
+        operator fun invoke(versionMetadata: List<VersionMetadata>, nonDeprecatedVersion: KotlinVersion?): ToolingDiagnostic {
             val level = versionMetadata.maxOfOrNull { it.languageVersionUnsupportedLevel }
             return build(severity = level) {
                 title("Unsupported Kotlin plugin version")
@@ -2453,19 +2453,27 @@ internal object KotlinToolingDiagnostics {
                             "|- ${meta.type} version: ${meta.version.version}"
                         }
 
-                        val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
-                            val nestedLevel = 8
-                            "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$nonDeprecatedVersion)"
-                        }
+                        val overrideHint = nonDeprecatedVersion?.let { version ->
+                            val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
+                                val nestedLevel = 8
+                                "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$version)"
+                            }
 
-                        val configureSnippet =
-                            """
-                            |tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-                            |    compilerOptions {
-                                    $accessorsSnippet
-                            |    }
-                            |}
+                            val configureSnippet =
+                                """
+                                |tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                                |    compilerOptions {
+                                        $accessorsSnippet
+                                |    }
+                                |}
+                                """.trimMargin()
+
+                            "\n\n" + """
+                                |You can configure your module to use ${version.version} or higher overriding `kotlin-dsl` behavior using a following snippet:
+                                |$configureSnippet
+                                |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
                             """.trimMargin()
+                        }.orEmpty()
 
                         """
                             |The Kotlin Gradle plugin detected incompatible Kotlin ${if (isPlural) "versions" else "version"} in the `kotlin-dsl` plugin. This may lead to a compilation failure.
@@ -2478,17 +2486,15 @@ internal object KotlinToolingDiagnostics {
                             |If you are writing a convention plugin (or a precompiled script plugin in general) it’s recommended to only use the `kotlin-dsl` plugin and use the embedded Kotlin version. If you are writing a binary plugin it’s recommended to not use the `kotlin-dsl` plugin and use the Kotlin Gradle plugin (`kotlin(jvm)`).
                             |To upgrade the embedded Kotlin Language version a Gradle update is required. Please find the required Gradle version in the following table:
                             |https://docs.gradle.org/current/userguide/compatibility.html#kotlin
-                            |
-                            |You can configure your module to use ${nonDeprecatedVersion.version} or higher overriding `kotlin-dsl` behavior using a following snippet:
-                            |$configureSnippet
-                            |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
-                            """.trimMargin()
+                            """.trimMargin() + overrideHint
                     }
-                    .solutions(
-                        "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
-                        "Do not use `kotlin-dsl` in this module.",
-                        "Configure your module to use ${nonDeprecatedVersion.version} or higher overriding `kotlin-dsl` behavior (unrecommended).",
-                    )
+                    .solutions {
+                        listOfNotNull(
+                            "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
+                            "Do not use `kotlin-dsl` in this module.",
+                            nonDeprecatedVersion?.let { "Configure your module to use ${it.version} or higher overriding `kotlin-dsl` behavior (unrecommended)." },
+                        )
+                    }
                     .documentationLink(URI("https://kotl.in/gradle/kotlin-dsl-version-compatibility"))
             }
         }
