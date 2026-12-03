@@ -14,7 +14,6 @@ import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.archive.readKotlinArchiveEntry
 import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.*
 import org.jetbrains.kotlin.gradle.util.assertSwiftExportMetadataKarVariantExistsInRootComponent
 import org.jetbrains.kotlin.gradle.util.assertSwiftExportMetadataVariantExistsInRootComponent
 import org.jetbrains.kotlin.gradle.util.assertSwiftExportMetadataVariantMissingInRootComponent
