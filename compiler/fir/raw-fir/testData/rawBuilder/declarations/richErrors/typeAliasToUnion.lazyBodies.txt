@@ -1,0 +1,17 @@
+FILE: typeAliasToUnion.kt
+    public final? error class Foo : R|kotlin/RichError| {
+        public? [ContainingClassKey=Foo] constructor(): R|Foo| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final? error class Bar : R|kotlin/RichError| {
+        public? [ContainingClassKey=Bar] constructor(): R|Bar| {
+            LAZY_super<R|kotlin/RichError|>
+        }
+
+    }
+    public final typealias Errs = Foo | Bar
+    public final typealias Res<T> = List<T> | Foo
+    public final typealias SErrs = String | Errs
+    public? final? fun foo(a: Errs, b: Res<String>?, c: SErrs): Res<Int> { LAZY_BLOCK }

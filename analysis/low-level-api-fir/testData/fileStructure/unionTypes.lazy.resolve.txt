@@ -1,0 +1,40 @@
+FILE: [ResolvedTo(BODY_RESOLVE)] unionTypes.kt
+    public final error [ResolvedTo(BODY_RESOLVE)] class E : R|kotlin/RichError| {
+        public [ResolvedTo(BODY_RESOLVE)] constructor([ResolvedTo(BODY_RESOLVE)] code: R|kotlin/Int|): R|E| {
+            super<R|kotlin/RichError|>()
+        }
+
+        public final [ResolvedTo(BODY_RESOLVE)] val code: R|kotlin/Int| = R|<local>/code|
+            public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Int|
+
+        public final [ResolvedTo(BODY_RESOLVE)] fun describe(): R|kotlin/String| {
+            ^describe <strcat>(String(E), this@R|/E|.R|/E.code|)
+        }
+
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(primary=kotlin/collections/List<T>, errors=E)|
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=kotlin/CharSequence, errors=E)|> unionTypes([ResolvedTo(BODY_RESOLVE)] a: R|union(primary=kotlin/String, errors=E)|, [ResolvedTo(BODY_RESOLVE)] b: R|union(primary=kotlin/String?, errors=E)|, [ResolvedTo(BODY_RESOLVE)] c: R|{Res<T>=} union(primary=kotlin/collections/List<T>, errors=E)|): R|union(primary=kotlin/Int, errors=E)| {
+        [ResolvedTo(BODY_RESOLVE)] lval local: R|union(primary=kotlin/String, errors=E)| = R|<local>/a|
+        ^unionTypes when () {
+            (R|<local>/local| is R|kotlin/String|) ->  {
+                R|<local>/local|.R|kotlin/String.length|
+            }
+            else ->  {
+                R|/E.E|(Int(0))
+            }
+        }
+
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] class C : R|kotlin/Any| {
+        public [ResolvedTo(BODY_RESOLVE)] constructor([ResolvedTo(BODY_RESOLVE)] property: R|union(primary=kotlin/String, errors=E)|): R|C| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final [ResolvedTo(BODY_RESOLVE)] val property: R|union(primary=kotlin/String, errors=E)| = R|<local>/property|
+            public [ResolvedTo(BODY_RESOLVE)] get(): R|union(primary=kotlin/String, errors=E)|
+
+        public final [ResolvedTo(BODY_RESOLVE)] fun member([ResolvedTo(BODY_RESOLVE)] p: R|kotlin/collections/List<union(primary=kotlin/String, errors=E)>|): R|union(primary=kotlin/String?, errors=E)| {
+            ^member Null(null)
+        }
+
+    }

@@ -11,13 +11,15 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.LLSour
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.services.expressionMarkerProvider
+import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.renderer.FirRenderer
 import org.jetbrains.kotlin.fir.scopes.substitutionScopeKeyFactory
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 import kotlin.test.fail
@@ -28,13 +30,14 @@ import kotlin.test.fail
  */
 abstract class AbstractTypeArgumentAnnotationCollectionTest : AbstractAnalysisApiBasedTest() {
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
-        val typeReference = testServices.expressionMarkerProvider
-            .getTopmostSelectedElementOfType<KtTypeReference>(mainFile)
+        // A type reference, or an expression for types that can't be written, like flexible ones
+        val element = testServices.expressionMarkerProvider.getTopmostSelectedElementOfType<KtElement>(mainFile)
 
         withResolutionFacade(mainModule.ktModule) { resolutionFacade ->
-            val coneType = when (val firElement = typeReference.getOrBuildFir(resolutionFacade)) {
+            val coneType = when (val firElement = element.getOrBuildFir(resolutionFacade)) {
                 is FirResolvedTypeRef -> firElement.coneType
-                else -> fail("Unresolved type reference: ${typeReference.text}")
+                is FirExpression -> firElement.resolvedType
+                else -> fail("Unresolved type reference or expression: ${element.text}")
             }
 
             require(coneType is ConeClassLikeType)

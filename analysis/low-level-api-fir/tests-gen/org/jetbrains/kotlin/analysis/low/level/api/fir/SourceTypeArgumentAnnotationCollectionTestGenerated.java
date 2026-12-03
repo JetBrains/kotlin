@@ -34,6 +34,12 @@ public class SourceTypeArgumentAnnotationCollectionTestGenerated extends Abstrac
   }
 
   @Test
+  @TestMetadata("flexibleUnionTypeArgument.kt")
+  public void testFlexibleUnionTypeArgument() {
+    run("flexibleUnionTypeArgument.kt");
+  }
+
+  @Test
   @TestMetadata("inapplicableAnnotation.kt")
   public void testInapplicableAnnotation() {
     run("inapplicableAnnotation.kt");
@@ -55,6 +61,30 @@ public class SourceTypeArgumentAnnotationCollectionTestGenerated extends Abstrac
   @TestMetadata("noAnnotations.kt")
   public void testNoAnnotations() {
     run("noAnnotations.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeArgument.kt")
+  public void testUnionTypeArgument() {
+    run("unionTypeArgument.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeArgumentErrorComponent.kt")
+  public void testUnionTypeArgumentErrorComponent() {
+    run("unionTypeArgumentErrorComponent.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeArgumentNested.kt")
+  public void testUnionTypeArgumentNested() {
+    run("unionTypeArgumentNested.kt");
+  }
+
+  @Test
+  @TestMetadata("unionTypeArgumentWhole.kt")
+  public void testUnionTypeArgumentWhole() {
+    run("unionTypeArgumentWhole.kt");
   }
 
   @Test

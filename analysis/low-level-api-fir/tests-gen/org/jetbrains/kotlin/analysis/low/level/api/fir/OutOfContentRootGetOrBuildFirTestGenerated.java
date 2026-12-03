@@ -264,6 +264,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("annotationOnUnionComponent.kt")
+    public void testAnnotationOnUnionComponent() {
+      run("annotationOnUnionComponent.kt");
+    }
+
+    @Test
     @TestMetadata("annotationOnWhereSubjectClass.kt")
     public void testAnnotationOnWhereSubjectClass() {
       run("annotationOnWhereSubjectClass.kt");
@@ -2962,6 +2968,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("malformedUnionType.kt")
+    public void testMalformedUnionType() {
+      run("malformedUnionType.kt");
+    }
+
+    @Test
     @TestMetadata("nestedClassFromJava.kt")
     public void testNestedClassFromJava() {
       run("nestedClassFromJava.kt");
@@ -2995,6 +3007,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     @TestMetadata("nullableTypeWithooutQuestionMark.kt")
     public void testNullableTypeWithooutQuestionMark() {
       run("nullableTypeWithooutQuestionMark.kt");
+    }
+
+    @Test
+    @TestMetadata("nullableUnionType.kt")
+    public void testNullableUnionType() {
+      run("nullableUnionType.kt");
     }
 
     @Test
@@ -3106,6 +3124,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("typeAliasToUnion.kt")
+    public void testTypeAliasToUnion() {
+      run("typeAliasToUnion.kt");
+    }
+
+    @Test
     @TestMetadata("typeArgument.kt")
     public void testTypeArgument() {
       run("typeArgument.kt");
@@ -3127,6 +3151,24 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     @TestMetadata("typeParameterBoundNested.kt")
     public void testTypeParameterBoundNested() {
       run("typeParameterBoundNested.kt");
+    }
+
+    @Test
+    @TestMetadata("unionType.kt")
+    public void testUnionType() {
+      run("unionType.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeArgument.kt")
+    public void testUnionTypeArgument() {
+      run("unionTypeArgument.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeWhole.kt")
+    public void testUnionTypeWhole() {
+      run("unionTypeWhole.kt");
     }
 
     @Test

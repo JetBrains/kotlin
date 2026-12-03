@@ -1,0 +1,27 @@
+@Target(AnnotationTarget#.TYPE#)
+owner -> FirRegularClassSymbol Anno
+context -> FirRegularClassSymbol Anno
+
+@Anno(String(return))
+owner -> FirNamedFunctionSymbol /foo
+context -> FirNamedFunctionSymbol /foo
+
+@Anno(String(primary))
+owner -> FirValueParameterSymbol <local>/a from FirNamedFunctionSymbol /foo
+context -> FirValueParameterSymbol <local>/a from FirNamedFunctionSymbol /foo
+
+@Anno(String(union))
+owner -> FirValueParameterSymbol <local>/b from FirNamedFunctionSymbol /foo
+context -> FirValueParameterSymbol <local>/b from FirNamedFunctionSymbol /foo
+
+@Anno(String(union))
+owner -> FirValueParameterSymbol <local>/c from FirNamedFunctionSymbol /foo
+context -> FirValueParameterSymbol <local>/c from FirNamedFunctionSymbol /foo
+
+@Anno(String(primary))
+owner -> FirValueParameterSymbol <local>/c from FirNamedFunctionSymbol /foo
+context -> FirValueParameterSymbol <local>/c from FirNamedFunctionSymbol /foo
+
+@Anno(String(error))
+owner -> FirValueParameterSymbol <local>/c from FirNamedFunctionSymbol /foo
+context -> FirValueParameterSymbol <local>/c from FirNamedFunctionSymbol /foo

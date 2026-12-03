@@ -1006,6 +1006,12 @@ public class SourceLikeLazyDeclarationResolveForTypeAnnotationsTestGenerated ext
     }
 
     @Test
+    @TestMetadata("unionType.kt")
+    public void testUnionType() {
+      run("unionType.kt");
+    }
+
+    @Test
     @TestMetadata("unresolvedAnnotations.kt")
     public void testUnresolvedAnnotations() {
       run("unresolvedAnnotations.kt");
@@ -1649,6 +1655,12 @@ public class SourceLikeLazyDeclarationResolveForTypeAnnotationsTestGenerated ext
     @TestMetadata("simpleScript.kts")
     public void testSimpleScript() {
       run("simpleScript.kts");
+    }
+
+    @Test
+    @TestMetadata("unionType.kt")
+    public void testUnionType() {
+      run("unionType.kt");
     }
 
     @Test

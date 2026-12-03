@@ -1,0 +1,3 @@
+Box<union(primary=kotlin/String, errors=@R|A|()  E)>
+
+No annotations

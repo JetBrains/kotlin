@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDanglingModifierList
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
 import org.jetbrains.kotlin.fir.renderer.FirDeclarationRendererWithFilteredAttributes
 import org.jetbrains.kotlin.fir.renderer.FirErrorExpressionExtendedRenderer
 import org.jetbrains.kotlin.fir.renderer.FirRenderer
@@ -40,6 +41,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirScriptSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
+import org.jetbrains.kotlin.fir.symbols.lazyResolveBoundsToPhaseWithCallableMembersInSupertypes
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhaseRecursively
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhaseWithCallableMembers
@@ -326,6 +328,11 @@ abstract class AbstractFirLazyDeclarationResolveTestCase : AbstractAnalysisApiBa
          * @see org.jetbrains.kotlin.fir.symbols.lazyResolveToPhaseWithCallableMembers
          */
         WithCallableMembers,
+
+        /**
+         * @see org.jetbrains.kotlin.fir.symbols.lazyResolveBoundsToPhaseWithCallableMembersInSupertypes
+         */
+        BoundsWithCallableMembers,
     }
 
     protected fun FirElementWithResolveState.lazyResolveToPhaseByDirective(toPhase: FirResolvePhase, testServices: TestServices) {
@@ -341,6 +348,17 @@ abstract class AbstractFirLazyDeclarationResolveTestCase : AbstractAnalysisApiBa
                 }
 
                 lazyResolveToPhaseWithCallableMembers(toPhase)
+            }
+
+            LazyResolveMode.BoundsWithCallableMembers -> {
+                if (this !is FirTypeParameter) {
+                    error(
+                        "Only ${FirTypeParameter::class.simpleName} can be used with ${LazyResolveMode.BoundsWithCallableMembers} mode, " +
+                                "but ${this::class.simpleName} found"
+                    )
+                }
+
+                symbol.lazyResolveBoundsToPhaseWithCallableMembersInSupertypes(moduleData.session, toPhase)
             }
         }
     }
