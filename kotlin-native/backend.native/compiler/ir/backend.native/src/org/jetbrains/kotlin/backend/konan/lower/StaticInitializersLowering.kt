@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irCall
-import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irSetField
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
@@ -36,7 +35,6 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.library.newCompanionInitializationEnabled
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
@@ -100,7 +98,9 @@ internal var IrClass.classInitInfo: ClassInitInfo? by irAttribute(copyByDefault 
 internal var IrSimpleFunction.initializedGlobals: List<IrFieldSymbol>? by irAttribute(copyByDefault = false)
 
 @PhasePrerequisites(ExpressionBodyTransformer::class)
-internal class StaticInitializersLowering(val context: NativeLoweringContext) : FileLoweringPass {
+internal class StaticInitializersLowering(generationState: NativeGenerationState) : FileLoweringPass {
+    private val context = generationState.context
+
     override fun lower(irFile: IrFile) {
         irFile.acceptVoid(object : IrVisitorVoid() {
             override fun visitElement(element: IrElement) {
@@ -120,9 +120,12 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
         })
     }
 
-    // An internal static method to trigger class initialization:
-    // * the regular rules of this lowering will insert calls to the actual initializers inside the body
-    // * initializers of other classes will emit calls to this trigger, when needed
+    /**
+     * A static method to trigger class initialization:
+     * * the regular rules of this lowering will insert calls to the actual initializers inside the body
+     * * initializers of other classes will emit calls to this trigger, when needed
+     * * [StaticInitializersCleanup] removes the trigger if the class has nothing to initialize
+     */
     private fun IrClass.getClinitTriggerFunction() = ::clinitTriggerFunction.getOrSetIfNull {
         context.irFactory.buildFun {
             name = Name.identifier($$"$clinit_trigger")
@@ -132,11 +135,6 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
             parent = this@getClinitTriggerFunction
         }.symbol
     }
-
-    // KT-91549: stdlib superclasses with nothing to initialize, so their subclasses don't get non-empty initializers just for triggering them.
-    // TODO(KT-91670): eliminate empty superclass initializers in general instead.
-    private fun IrClass.isKnownToHaveNoStaticInitialization(): Boolean =
-            symbol == context.irBuiltIns.numberClass || hasEqualFqName(FqName("kotlin.collections.AbstractCollection"))
 
     private fun IrStatement.isConst(): Boolean = when (this) {
         is IrConst, is IrConstantValue -> true
@@ -152,7 +150,7 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
         else -> false
     }
 
-    fun processDeclarationContainter(container: IrDeclarationContainer) {
+    private fun processDeclarationContainter(container: IrDeclarationContainer) {
         // Each list is a pair of an optional `IrField` and an optional `IrExpression`. `null to null` is invalid, other combinations:
         // * `field to expr`: initializing a `field` with an `expr`
         // * `field to null`: the `field` does not have an initializer, but it belongs to the current scope (skipped for primitive fields as an optimization)
@@ -175,9 +173,7 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
                 // For each S in the list [ SC, SI1, ..., SIn ], if S has not yet been initialized, then recursively perform this entire
                 // procedure for S. If necessary, verify and prepare S first.
                 // TODO(KT-90390): consider running `+initialize` if the superclass is an ObjC class.
-                container.getSuperClassNotAny()
-                        ?.takeIf { !it.isExternalObjCClass() && !it.isKnownToHaveNoStaticInitialization() }
-                        ?.let { add(it) }
+                container.getSuperClassNotAny()?.takeIf { !it.isExternalObjCClass() }?.let { add(it) }
                 fun IrDeclaration.triggersInterfaceInitialization(): Boolean {
                     if (this !is IrOverridableDeclaration<*>) return false
                     if (isFakeOverride) return false
@@ -206,10 +202,19 @@ internal class StaticInitializersLowering(val context: NativeLoweringContext) : 
             }
         }
         for (superClass in superClassesToInitialize) {
-
+            /**
+             * If the superclass is not from a cache, its file might not be lowered yet, so it's too early to know
+             * if it has something to initialize. [StaticInitializersCleanup] removes the redundant calls.
+             */
+            val cachedFlags = context.getCachedClassInitFlags(superClass)
             val trigger = superClass.getClinitTriggerFunction()
-             globalInitializers.add(null to builder.irCall(trigger))
-             threadLocalInitializers.add(null to builder.irCall(trigger))
+            if (cachedFlags == null || cachedFlags.hasAnyInit) {
+                // The superclass must be fully initialized before the globals of this class, including its thread-local part.
+                globalInitializers.add(null to builder.irCall(trigger))
+            }
+            if (cachedFlags == null || cachedFlags.hasThreadLocalInit) {
+                threadLocalInitializers.add(null to builder.irCall(trigger))
+            }
         }
         val superGlobalInitializersCount = globalInitializers.size
         val superThreadLocalInitializersCount = threadLocalInitializers.size
