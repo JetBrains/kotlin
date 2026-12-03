@@ -1,5 +1,7 @@
 # Building LLVM for Kotlin/Native
 
+! Please note that document is likely outdated.
+
 This document describes how to compile LLVM distribution and use it to build Kotlin/Native.  
 Usually, you don't need to compile LLVM by yourself: it is downloaded
 automatically when you run or build Kotlin/Native compiler.
