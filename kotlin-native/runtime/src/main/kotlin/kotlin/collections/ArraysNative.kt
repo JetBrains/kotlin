@@ -92,7 +92,7 @@ private inline fun fillRestOfAray(
         if (i == result.size) {
             // The result is full, so `i + 1` overflows only if the iterator yields more elements than any array can hold.
             val minCapacity = i + 1
-            if (minCapacity < 0) throw OutOfMemoryError()
+            if (minCapacity <= 0) throw OutOfMemoryError()
             // Grows at a factor of 1.5 (we expect this to be extremely rare, but still use fast code).
             result = result.copyOf(AbstractList.newCapacity(i, minCapacity))
         }
