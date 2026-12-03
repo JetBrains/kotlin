@@ -1,0 +1,95 @@
+fragment main
+constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Data class with generated members.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "property",
+      "subject": "x",
+      "link": "sample/Point/x/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the x coordinate"
+        }
+      ]
+    }
+  ]
+}
+constructor(x: Int) [sample/Point/Point/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the x coordinate"
+    }
+  ]
+}
+
+fun getX(): Int [sample/Point/getX/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the x coordinate"
+    }
+  ]
+}
+
+val x: Int [sample/Point/x/#/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "the x coordinate"
+    }
+  ]
+}
+
+class Point [sample/Point///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Data class with generated members.\n\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "property",
+      "subject": "x",
+      "link": "sample/Point/x/#/PointingToDeclaration/",
+      "content": [
+        {
+          "kind": "rawMarkdown",
+          "content": "the x coordinate"
+        }
+      ]
+    }
+  ]
+}
+
+constructor(value: Int) [sample/Wrapper/Wrapper/#kotlin.Int/PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Value class with generated members. "
+    }
+  ]
+}
+
+class Wrapper [sample/Wrapper///PointingToDeclaration/].documentation:
+{
+  "content": [
+    {
+      "kind": "rawMarkdown",
+      "content": "Value class with generated members. "
+    }
+  ]
+}
