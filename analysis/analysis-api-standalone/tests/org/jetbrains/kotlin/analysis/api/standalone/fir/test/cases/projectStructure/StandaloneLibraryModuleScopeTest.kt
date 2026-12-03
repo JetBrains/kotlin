@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.api.standalone.fir.test.cases.projectStruc
 
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.psi.impl.file.impl.JavaFileManager
 import org.jetbrains.kotlin.analysis.api.fir.utils.LibraryUtils
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaLibraryModule
 import org.jetbrains.kotlin.analysis.api.standalone.StandaloneAnalysisAPISession
@@ -20,8 +21,10 @@ import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.StandaloneL
 import org.jetbrains.kotlin.analysis.project.structure.builder.KaModuleContainerBuilder
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtLibraryModule
 import org.jetbrains.kotlin.library.components.KlibMetadataConstants.KLIB_METADATA_FILE_EXTENSION
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
+import org.jetbrains.kotlin.resolve.jvm.KotlinCliJavaFileManager
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -201,6 +204,23 @@ class StandaloneLibraryModuleScopeTest : AbstractStandaloneTest() {
         val jdkHome = testJdkHome()
 
         Assertions.assertSame(javaBaseRoots(jdkHome, session).single(), javaBaseRoots(jdkHome.resolve("lib/.."), session).single())
+    }
+
+    @Test
+    fun testDirectoryNamedLikeAClassFileIsNotAClassOfItsPackage() {
+        val classes = tempDir.resolve("classes")
+        classes.resolve("p/Ghost.class").createDirectories()
+        Files.createFile(classes.resolve("p/Real.class"))
+
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                addLibraryModule(classes, "library")
+            }
+        }
+
+        val javaFileManager = session.project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManager
+        Assertions.assertEquals(setOf("Real"), javaFileManager.knownClassNamesInPackage(FqName("p")))
     }
 
     private fun buildJvmSession(): StandaloneAnalysisAPISession =

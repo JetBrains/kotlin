@@ -37,10 +37,10 @@ class JarRootEntry private constructor(
         get() = nameSequence.toString()
 
     override val nameWithoutExtension: String
-        get() = name.withoutExtension()
+        get() = nameSequence.withoutExtension()
 
     override val extension: String?
-        get() = name.extensionOrNull()
+        get() = nameSequence.extensionOrNull()
 
     override val isDirectory: Boolean
         get() = entry == null

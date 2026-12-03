@@ -90,6 +90,18 @@ interface JvmDependenciesIndex {
     )
 
     /**
+     * Like [traverseFilesInPackage], but passes only the [BinaryClassFileHandle.nameWithoutExtension] of each file to [continueSearch],
+     * so that an index can skip creating the handles.
+     */
+    fun traverseFileNamesInPackage(
+        packageFqName: FqName,
+        acceptedExtensions: JavaFileExtensions,
+        continueSearch: (String) -> Boolean,
+    ) {
+        traverseFilesInPackage(packageFqName, acceptedExtensions) { continueSearch(it.nameWithoutExtension) }
+    }
+
+    /**
      * Returns true if a root of one of the [acceptedRootTypes] has a directory corresponding to [packageFqName]. A directory next to a
      * file of the same name which declares a class, and which holds no such files itself, does not count as a package.
      */
