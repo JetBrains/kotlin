@@ -10,3 +10,8 @@ val explicitAny: MySuspendAlias<Any?>
 
 val explicitStar: MySuspendAlias<*>
     get() = null!!
+
+typealias MySuspendConsumer <T> = suspend (T) -> Unit
+
+val consumerStar: MySuspendConsumer<*>
+    get() = null!!
