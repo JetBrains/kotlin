@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.analysis.decompiler.psi.text
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.StubBasedPsiElement
 import org.jetbrains.kotlin.analysis.decompiler.stub.COMPILED_DEFAULT_INITIALIZER
 import org.jetbrains.kotlin.analysis.internal.utils.buildIndentedText
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -220,7 +221,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
                     } && !annotationCallAmbiguityIsImpossible
 
                     val parenthesisIsRequired = when (typeElement) {
-                        is KtFunctionType, is KtIntersectionType -> true
+                        is KtFunctionType, is KtIntersectionType, is KtUnionType -> true
                         else -> false
                     }
 
@@ -240,7 +241,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
                     }
 
                     val parenthesisIsRequired = when (typeElement) {
-                        is KtFunctionType, is KtIntersectionType -> true
+                        is KtFunctionType, is KtIntersectionType, is KtUnionType -> true
                         else -> false
                     }
 
@@ -249,6 +250,17 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
                     }
 
                     hasModifier || parenthesisIsRequired
+                }
+
+                TypeReferencePosition.UNION_COMPONENT -> {
+                    // A function type would take the rest of the union as its return type
+                    val parenthesisIsRequired = typeElement is KtFunctionType
+                    if (parenthesisIsRequired) {
+                        append("(")
+                    }
+
+                    withSuffix(" ") { process(modifierList) }
+                    parenthesisIsRequired
                 }
             }
 
@@ -355,6 +367,29 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
                     append('?')
                     printAbbreviatedType(innerType)
                 }
+                is KtUnionType -> {
+                    // Annotations before the union would belong to its first component, and a comment after it would read as one
+                    // of its last component
+                    val unionTypeStub = typeElement.unionTypeStub
+                    val isFlexible = unionTypeStub?.upperBound != null
+                    val isAnnotated = (typeElement.parent as? KtTypeReference)?.modifierList != null
+                    val parenthesisIsRequired = isAnnotated || isFlexible || unionTypeStub?.abbreviatedType != null
+
+                    appendCollection(
+                        typeElement.types,
+                        separator = " | ",
+                        prefix = if (parenthesisIsRequired) "(" else "",
+                        postfix = if (parenthesisIsRequired) ")" else "",
+                    ) {
+                        printTypeReference(it, position = TypeReferencePosition.UNION_COMPONENT)
+                    }
+
+                    if (isFlexible) {
+                        append(' ')
+                        append(FLEXIBLE_TYPE_COMMENT)
+                    }
+                }
+
                 is KtDynamicType -> append("dynamic")
                 else -> errorWithAttachment("Unsupported type ${typeElement::class.simpleName}") {
                     withPsiEntry("typeElement", typeElement)
@@ -370,6 +405,7 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
             val abbreviatedType = when (typeElement) {
                 is KtUserType -> (typeElement.stub as? KotlinUserTypeStubImpl)?.abbreviatedType
                 is KtFunctionType -> (typeElement.stub as? KotlinFunctionTypeStubImpl)?.abbreviatedType
+                is KtUnionType -> typeElement.unionTypeStub?.abbreviatedType
                 else -> null
             }
 
@@ -433,6 +469,22 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
                     printKotlinTypeBean(bean.lowerBound)
                     append(" .. ")
                     printKotlinTypeBean(bean.upperBound)
+                }
+
+                is KotlinUnionTypeBean -> {
+                    val abbreviatedType = bean.abbreviatedType
+                    appendCollection(
+                        listOf(bean.primaryType) + bean.errorTypes,
+                        separator = " | ",
+                        prefix = if (abbreviatedType != null) "(" else "",
+                        postfix = if (abbreviatedType != null) ")" else "",
+                    ) {
+                        printKotlinTypeBean(it)
+                    }
+
+                    if (abbreviatedType != null) {
+                        printAbbreviatedType(abbreviatedType)
+                    }
                 }
             }
         }
@@ -741,10 +793,14 @@ internal fun buildDecompiledText(fileStub: KotlinFileStubImpl): String = buildIn
     }
 }
 
+private val KtUnionType.unionTypeStub: KotlinUnionTypeStubImpl?
+    get() = (this as StubBasedPsiElement<*>).stub as? KotlinUnionTypeStubImpl
+
 private enum class TypeReferencePosition {
     REGULAR,
     DECLARATION_RECEIVER,
     FUNCTION_TYPE_RECEIVER,
     CONTEXT_RECEIVER,
+    UNION_COMPONENT,
     ;
 }

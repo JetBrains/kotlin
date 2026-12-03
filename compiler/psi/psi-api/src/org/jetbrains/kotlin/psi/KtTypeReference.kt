@@ -149,14 +149,21 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
                 }
             }
             is KtFunctionType -> buildString {
-                if (hasModifier(KtTokens.SUSPEND_KEYWORD)) {
+                // `suspend` belongs to the type reference or the nullable type of this function type
+                if ((typeElement.parent as? KtModifierListOwner)?.hasModifier(KtTokens.SUSPEND_KEYWORD) == true) {
                     append("suspend ")
                 }
                 val contextReceivers = typeElement.contextReceiversTypeReferences
                 if (contextReceivers.isNotEmpty()) {
                     append(contextReceivers.joinToString(", ", "context(", ")") { getTypeText(it.typeElement, nameFunction) ?: "" })
                 }
-                typeElement.receiverTypeReference?.let { append(getTypeText(it.typeElement, nameFunction)) }
+                typeElement.receiverTypeReference?.let {
+                    // Unlike a union component, a receiver needs parentheses around a definitely non-null type too
+                    val receiver = it.typeElement
+                    val receiverText = getParenthesizedTypeText(receiver, nameFunction)
+                    append(if (receiver is KtIntersectionType) "($receiverText)" else receiverText)
+                    append(".")
+                }
                 append(typeElement.parameters.joinToString(", ", "(", ")") { param ->
                     param.name?.let { "$it: " }.orEmpty() + getTypeText(param.typeReference?.typeElement, nameFunction).orEmpty()
                 })
@@ -169,25 +176,18 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
                 typeElement.getLeftTypeRef()?.typeElement,
                 nameFunction
             ) + " & " + getTypeText(typeElement.getRightTypeRef()?.typeElement, nameFunction)
-            is KtUnionType -> typeElement.types.joinToString(" | ") { getTypeText(it.typeElement, nameFunction) ?: "" }
-            is KtNullableType -> {
-                val innerType = typeElement.innerType
-                buildString {
-                    val parenthesisRequired = innerType is KtFunctionType || innerType is KtUnionType
-                    if (parenthesisRequired) {
-                        append("(")
-                    }
-                    append(getTypeText(innerType, nameFunction))
-                    append("?")
-                    if (parenthesisRequired) {
-                        append(")")
-                    }
-                }
-            }
+            is KtUnionType -> typeElement.types.joinToString(" | ") { getParenthesizedTypeText(it.typeElement, nameFunction) }
+            is KtNullableType -> getParenthesizedTypeText(typeElement.innerType, nameFunction) + "?"
             is KtDynamicType -> "dynamic"
             null -> null
             else -> error("Unsupported type $typeElement")
         }
+    }
+
+    @OptIn(KtExperimentalApi::class)
+    private fun getParenthesizedTypeText(typeElement: KtTypeElement?, nameFunction: (KtUserType) -> String?): String {
+        val text = getTypeText(typeElement, nameFunction).orEmpty()
+        return if (typeElement is KtFunctionType || typeElement is KtUnionType) "($text)" else text
     }
 
     companion object {

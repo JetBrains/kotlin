@@ -15,7 +15,7 @@ Abbreviations.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>>
+                  abbreviatedType: L<kotlin.coroutines.SuspendFunction0<kotlin.Unit>>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -46,7 +46,7 @@ Abbreviations.class:
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=l]
               TYPE_REFERENCE
                 USER_TYPE
-                  abbreviatedType: L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>>
+                  abbreviatedType: L<(kotlin.coroutines.SuspendFunction0<kotlin.Unit> | Foo)>
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -56,14 +56,20 @@ Abbreviations.class:
                   TYPE_ARGUMENT_LIST
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
-                        MODIFIER_LIST[suspend]
-                        FUNCTION_TYPE
-                          VALUE_PARAMETER_LIST
+                        UNION_TYPE
+                          TYPE_REFERENCE
+                            MODIFIER_LIST[suspend]
+                            FUNCTION_TYPE
+                              VALUE_PARAMETER_LIST
+                              TYPE_REFERENCE
+                                USER_TYPE
+                                  USER_TYPE
+                                    REFERENCE_EXPRESSION[referencedName=kotlin]
+                                  REFERENCE_EXPRESSION[referencedName=Unit]
+                                    isClassRef: true
                           TYPE_REFERENCE
                             USER_TYPE
-                              USER_TYPE
-                                REFERENCE_EXPRESSION[referencedName=kotlin]
-                              REFERENCE_EXPRESSION[referencedName=Unit]
+                              REFERENCE_EXPRESSION[referencedName=Foo]
                                 isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
@@ -89,31 +95,49 @@ Flexible.class:
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
               TYPE_REFERENCE
-                USER_TYPE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION[referencedName=kotlin]
-                  REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                UNION_TYPE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=String]
+                        isClassRef: true
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Foo]
+                        isClassRef: true
           TYPE_REFERENCE
-            USER_TYPE
-              upperBound: kotlin.String?
-              USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
-        FUNCTION[fqName=Flexible.flexibleUnionArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=flexibleUnionArgument]
-          MODIFIER_LIST[public final]
-          VALUE_PARAMETER_LIST
-            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+            UNION_TYPE
+              upperBound: (kotlin.String? | Foo)
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
                   REFERENCE_EXPRESSION[referencedName=String]
                     isClassRef: true
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Foo]
+                    isClassRef: true
+        FUNCTION[fqName=Flexible.flexibleUnionArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=flexibleUnionArgument]
+          MODIFIER_LIST[public final]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
+              TYPE_REFERENCE
+                UNION_TYPE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=String]
+                        isClassRef: true
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Foo]
+                        isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
-              upperBound: kotlin.collections.List<kotlin.String .. kotlin.String?>?
+              upperBound: kotlin.collections.List<(kotlin.String | Foo) .. (kotlin.String? | Foo)>?
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -123,12 +147,18 @@ Flexible.class:
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
-                    USER_TYPE
-                      upperBound: kotlin.String?
-                      USER_TYPE
-                        REFERENCE_EXPRESSION[referencedName=kotlin]
-                      REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                    UNION_TYPE
+                      upperBound: (kotlin.String? | Foo)
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          USER_TYPE
+                            REFERENCE_EXPRESSION[referencedName=kotlin]
+                          REFERENCE_EXPRESSION[referencedName=String]
+                            isClassRef: true
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=Foo]
+                            isClassRef: true
         FUNCTION[fqName=Flexible.flexibleTypeParameterUnion, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=false, mayHaveContract=false, name=flexibleTypeParameterUnion]
           MODIFIER_LIST[public final]
           TYPE_PARAMETER_LIST
@@ -136,14 +166,26 @@ Flexible.class:
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=x]
               TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                UNION_TYPE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=T]
+                        isClassRef: true
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Foo]
+                        isClassRef: true
           TYPE_REFERENCE
-            NULLABLE_TYPE
-              USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=T]
-                  isClassRef: true
+            UNION_TYPE
+              TYPE_REFERENCE
+                NULLABLE_TYPE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=T]
+                      isClassRef: true
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Foo]
+                    isClassRef: true
 
 
 Foo.class:
@@ -152,7 +194,7 @@ Foo.class:
     IMPORT_LIST
     CLASS[classId=/Foo, fqName=Foo, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Foo, superNames=[RichError]]
       classFileMajorVersion: <current_major_version>
-      MODIFIER_LIST[public final]
+      MODIFIER_LIST[public final error]
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Foo]
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST
@@ -209,7 +251,7 @@ UnionTypeBeansKt.class:
     PACKAGE_DIRECTIVE
     IMPORT_LIST
     FUNCTION[fqName=isUnion, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=isUnion]
-      contract: [ effect:Returns(TRUE) -> param(0) is KotlinClassTypeBean(classId=kotlin/String, arguments=[], nullable=false, abbreviatedType=null) ]
+      contract: [ effect:Returns(TRUE) -> param(0) is KotlinUnionTypeBean(primaryType=KotlinClassTypeBean(classId=kotlin/String, arguments=[], nullable=false, abbreviatedType=null), errorTypes=[KotlinClassTypeBean(classId=/Foo, arguments=[], nullable=false, abbreviatedType=null)], abbreviatedType=null) ]
       origin: Facade(className=UnionTypeBeansKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
@@ -228,7 +270,7 @@ UnionTypeBeansKt.class:
           REFERENCE_EXPRESSION[referencedName=Boolean]
             isClassRef: true
     FUNCTION[fqName=isUnionArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=isUnionArgument]
-      contract: [ effect:Returns(TRUE) -> param(0) is KotlinClassTypeBean(classId=kotlin/collections/List, arguments=[KotlinTypeArgumentBean(projectionKind=NONE, type=KotlinClassTypeBean(classId=kotlin/String, arguments=[], nullable=false, abbreviatedType=null))], nullable=false, abbreviatedType=null) ]
+      contract: [ effect:Returns(TRUE) -> param(0) is KotlinClassTypeBean(classId=kotlin/collections/List, arguments=[KotlinTypeArgumentBean(projectionKind=NONE, type=KotlinUnionTypeBean(primaryType=KotlinClassTypeBean(classId=kotlin/String, arguments=[], nullable=false, abbreviatedType=null), errorTypes=[KotlinClassTypeBean(classId=/Foo, arguments=[], nullable=false, abbreviatedType=null)], abbreviatedType=null))], nullable=false, abbreviatedType=null) ]
       origin: Facade(className=UnionTypeBeansKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
