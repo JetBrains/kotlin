@@ -16,5 +16,3 @@ class AnyBoundsWithJvmName {
     @JvmName("sameNullableInterfaceBound")
     fun <T : Comparable<T>> nullableInterfaceBoundOnly(t: T) {}
 }
-
-// DECLARATIONS_NO_LIGHT_ELEMENTS: AnyBoundsWithJvmName.class[nullableInterfaceBoundOnly]
