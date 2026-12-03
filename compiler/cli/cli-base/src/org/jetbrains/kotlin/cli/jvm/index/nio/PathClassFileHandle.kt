@@ -40,9 +40,9 @@ class PathClassFileHandle internal constructor(private val entry: PathRootEntry,
         this === other ||
                 other is PathClassFileHandle &&
                 root.id == other.root.id &&
-                entry.relativePath == other.entry.relativePath
+                entry.hasSamePathAs(other.entry)
 
-    override fun hashCode(): Int = 31 * root.id.hashCode() + entry.relativePath.hashCode()
+    override fun hashCode(): Int = 31 * root.id.hashCode() + entry.pathHashCode()
 
     override fun toString(): String = pathForDiagnostics
 }

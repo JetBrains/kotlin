@@ -21,21 +21,29 @@ import kotlin.io.path.invariantSeparatorsPathString
  */
 class PathRootEntry private constructor(
     val path: Path,
-    /** The slash-separated path from the root entry to this entry; empty for the root entry. */
-    val relativePath: String,
     override val name: String,
     private val parent: PathRootEntry?,
     /** The diagnostic path of the root entry, if it is not the [path] itself (e.g. `<jdk home>!/modules/java.base` for JRT). */
     private val rootPathForDiagnostics: String?,
 ) : JvmRootEntry {
+    /** The slash-separated path from the root entry to this entry; empty for the root entry. */
+    val relativePath: String
+        get() {
+            val parent = parent ?: return ""
+            return if (parent.parent == null) name else parent.relativePath + "/" + name
+        }
+
     override val nameWithoutExtension: String
         get() = name.withoutExtension()
 
     override val extension: String?
         get() = name.extensionOrNull()
 
+    // Asked once, as `KotlinLocalVirtualFile` does: the index is built over roots that do not change during the compilation.
+    private var isDirectoryCache: Boolean? = null
+
     override val isDirectory: Boolean
-        get() = Files.isDirectory(path)
+        get() = isDirectoryCache ?: Files.isDirectory(path).also { isDirectoryCache = it }
 
     override val isValid: Boolean
         get() = true
@@ -53,8 +61,7 @@ class PathRootEntry private constructor(
                 val children = if (path.fileSystem == FileSystems.getDefault()) stream.sortedBy { it.fileName?.toString() } else stream
                 for (child in children) {
                     val childName = child.fileName?.toString()?.removeSuffix("/") ?: continue
-                    val childRelativePath = if (relativePath.isEmpty()) childName else "$relativePath/$childName"
-                    result[childName] = PathRootEntry(child, childRelativePath, childName, this, rootPathForDiagnostics)
+                    result[childName] = PathRootEntry(child, childName, this, rootPathForDiagnostics)
                 }
             }
         } catch (_: IOException) {
@@ -79,6 +86,18 @@ class PathRootEntry private constructor(
 
     internal fun sibling(name: String): PathRootEntry? = parent?.contents?.get(name)
 
+    /** A hash code of [relativePath], computed without building the path. */
+    internal fun pathHashCode(): Int = parent?.let { 31 * it.pathHashCode() + name.hashCode() } ?: 0
+
+    /** Whether [other], possibly of another tree of the root, is at the same path. */
+    internal fun hasSamePathAs(other: PathRootEntry): Boolean {
+        if (this === other) return true
+        val parent = parent
+        val otherParent = other.parent
+        if (parent == null || otherParent == null) return parent == null && otherParent == null
+        return name == other.name && parent.hasSamePathAs(otherParent)
+    }
+
     internal val pathForDiagnostics: String
         get() = when {
             // With forward slashes, as the VFS paths, also on Windows.
@@ -93,7 +112,7 @@ class PathRootEntry private constructor(
         private val NO_CHILDREN = LinkedHashMap<String, PathRootEntry>()
 
         fun root(path: Path, pathForDiagnostics: String? = null): PathRootEntry =
-            PathRootEntry(path, relativePath = "", name = path.fileName?.toString().orEmpty(), parent = null, pathForDiagnostics)
+            PathRootEntry(path, name = path.fileName?.toString().orEmpty(), parent = null, pathForDiagnostics)
     }
 }
 
