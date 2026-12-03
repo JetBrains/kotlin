@@ -80,6 +80,10 @@ The main module contains:
   * [Adaptive](src/gcScheduler/adaptive): heuristics based on heap usage
   * [Aggressive](src/gcScheduler/aggressive): triggers GC on every newly encountered safepoint (used as a form of GC stress testing)
   * [Manual](src/gcScheduler/manual): GC is only triggered when explicitly requested
+* Hot Reload: runtime support for split compilation / hot reload; only for Apple platforms
+  * [Common code and API](src/main/cpp/hot_reload)
+  * [Implementation](src/hot_reload/impl)
+  * [Launcher](src/hot_reload_launcher): defines an entry point for split-compilation host executables
 * [Launcher](src/launcher): defines an entry point, when Kotlin/Native is compiled into an executable
 * ObjC interop and Swift Export support
   * [Main module parts](src/main/cpp) (files starting with `ObjC*` and `swiftExportRuntime` folder)
