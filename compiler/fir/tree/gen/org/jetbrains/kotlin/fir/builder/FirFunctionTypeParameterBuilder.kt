@@ -40,3 +40,15 @@ inline fun buildFunctionTypeParameter(init: FirFunctionTypeParameterBuilder.() -
     }
     return FirFunctionTypeParameterBuilder().apply(init).build()
 }
+
+@OptIn(ExperimentalContracts::class)
+inline fun buildFunctionTypeParameterCopy(original: FirFunctionTypeParameter, init: FirFunctionTypeParameterBuilder.() -> Unit): FirFunctionTypeParameter {
+    contract {
+        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
+    }
+    val copyBuilder = FirFunctionTypeParameterBuilder()
+    copyBuilder.source = original.source
+    copyBuilder.name = original.name
+    copyBuilder.returnTypeRef = original.returnTypeRef
+    return copyBuilder.apply(init).build()
+}

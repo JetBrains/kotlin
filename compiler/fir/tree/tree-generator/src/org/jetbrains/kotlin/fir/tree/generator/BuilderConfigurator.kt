@@ -348,6 +348,22 @@ class BuilderConfigurator(model: Model) : AbstractFirBuilderConfigurator<Abstrac
             withCopy()
         }
 
+        builder(functionTypeParameter) {
+            withCopy()
+        }
+
+        builder(intersectionTypeRef) {
+            withCopy()
+        }
+
+        builder(unionTypeRef) {
+            withCopy()
+        }
+
+        builder(typeProjectionWithVariance) {
+            withCopy()
+        }
+
         builder(breakExpression) {
             parents += loopJumpBuilder
         }

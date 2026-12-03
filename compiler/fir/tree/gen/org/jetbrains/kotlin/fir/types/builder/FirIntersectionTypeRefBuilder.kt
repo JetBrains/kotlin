@@ -46,3 +46,17 @@ inline fun buildIntersectionTypeRef(init: FirIntersectionTypeRefBuilder.() -> Un
     }
     return FirIntersectionTypeRefBuilder().apply(init).build()
 }
+
+@OptIn(ExperimentalContracts::class)
+inline fun buildIntersectionTypeRefCopy(original: FirIntersectionTypeRef, init: FirIntersectionTypeRefBuilder.() -> Unit): FirIntersectionTypeRef {
+    contract {
+        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
+    }
+    val copyBuilder = FirIntersectionTypeRefBuilder()
+    copyBuilder.annotations.addAll(original.annotations)
+    copyBuilder.source = original.source
+    copyBuilder.isMarkedNullable = original.isMarkedNullable
+    copyBuilder.leftType = original.leftType
+    copyBuilder.rightType = original.rightType
+    return copyBuilder.apply(init).build()
+}

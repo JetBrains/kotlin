@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.types.FirQualifierPart
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import org.jetbrains.kotlin.fir.types.impl.FirUserTypeRefImpl
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.InvocationKind
+import kotlin.contracts.contract
 
 
 @FirBuilderDsl
@@ -29,4 +32,17 @@ open class FirUserTypeRefBuilder : FirAnnotationContainerBuilder {
 
 inline fun buildUserTypeRef(init: FirUserTypeRefBuilder.() -> Unit): FirUserTypeRef {
     return FirUserTypeRefBuilder().apply(init).build()
+}
+
+@OptIn(ExperimentalContracts::class)
+inline fun buildUserTypeRefCopy(original: FirUserTypeRef, init: FirUserTypeRefBuilder.() -> Unit): FirUserTypeRef {
+    contract {
+        callsInPlace(init, InvocationKind.EXACTLY_ONCE)
+    }
+    val copyBuilder = FirUserTypeRefBuilder()
+    copyBuilder.source = original.source
+    copyBuilder.annotations.addAll(original.annotations)
+    copyBuilder.isMarkedNullable = original.isMarkedNullable
+    copyBuilder.qualifier.addAll(original.qualifier)
+    return copyBuilder.apply(init).build()
 }
