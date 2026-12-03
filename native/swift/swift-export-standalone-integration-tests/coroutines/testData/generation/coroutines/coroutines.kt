@@ -15,6 +15,12 @@ fun closure_returning_flow(i: (Flow<Foo>) -> Unit): Unit = TODO()
 
 fun consume_flow(flow: Flow<Foo>): Unit = TODO()
 
+class Box<T>(val t: T)
+
+fun consume_flow_of_boxes(flow: Flow<Box<String>>): Unit = TODO() // unsupported input generic
+
+fun consume_flow_of_upper_bound_boxes(flow: Flow<Box<Any?>>): Unit = TODO()
+
 fun produce_flow(): Flow<Int> = TODO()
 
 fun produce_function(): suspend (Int) -> Int = TODO()
