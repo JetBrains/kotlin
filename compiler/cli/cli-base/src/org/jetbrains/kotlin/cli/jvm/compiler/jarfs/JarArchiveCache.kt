@@ -136,10 +136,9 @@ class JarArchiveCache(
 }
 
 /**
- * A segmented LRU map, as the IntelliJ `SLRUMap` behind the `FileAccessorCache`: a new value goes to the probational queue,
- * and moves to the protected queue when it is requested again. A value dropped from the protected queue goes back to the
- * probational one, and only a value dropped from the probational queue, replaced or cleared, is passed to [onDrop].
- * So values requested once cannot push the values requested repeatedly out of the map.
+ * A segmented LRU map: a new value goes to the probational queue and moves to the protected queue when requested again.
+ * Values evicted from the protected queue return to the probational queue; values evicted from the probational queue,
+ * replaced, or removed by [clear] are passed to [onDrop].
  *
  * Not thread-safe.
  */
@@ -148,24 +147,12 @@ private class SegmentedLruMap<K : Any, V : Any>(
     private val probationalSize: Int,
     private val onDrop: (V) -> Unit,
 ) {
-    private val probationalQueue = object : LinkedHashMap<K, V>(probationalSize, 0.75f, true) {
-        override fun removeEldestEntry(eldest: Map.Entry<K, V>): Boolean {
-            if (size <= probationalSize) return false
-            onDrop(eldest.value)
-            return true
-        }
-    }
-
-    private val protectedQueue = object : LinkedHashMap<K, V>(protectedSize, 0.75f, true) {
-        override fun removeEldestEntry(eldest: Map.Entry<K, V>): Boolean {
-            if (size <= protectedSize) return false
-            probationalQueue[eldest.key] = eldest.value
-            return true
-        }
-    }
+    // Access-order gets relink entries in place without adding a subclass receiver to HashMap.putVal.
+    private val probationalQueue = LinkedHashMap<K, V>(probationalSize, 0.75f, true)
+    private val protectedQueue = LinkedHashMap<K, V>(protectedSize, 0.75f, true)
 
     operator fun get(key: K): V? =
-        protectedQueue[key] ?: probationalQueue.remove(key)?.also { protectedQueue[key] = it }
+        protectedQueue[key] ?: probationalQueue.remove(key)?.also { putToProtected(key, it) }
 
     /** Unlike [get], does not count as a request. */
     @TestOnly
@@ -173,7 +160,29 @@ private class SegmentedLruMap<K : Any, V : Any>(
 
     fun put(key: K, value: V) {
         protectedQueue.remove(key)?.let(onDrop)
+        putToProbational(key, value)
+    }
+
+    private fun putToProtected(key: K, value: V) {
+        protectedQueue[key] = value
+        if (protectedQueue.size <= protectedSize) return
+
+        val iterator = protectedQueue.entries.iterator()
+        val eldest = iterator.next()
+        val eldestKey = eldest.key
+        val eldestValue = eldest.value
+        iterator.remove()
+        putToProbational(eldestKey, eldestValue)
+    }
+
+    private fun putToProbational(key: K, value: V) {
         probationalQueue.put(key, value)?.let(onDrop)
+        if (probationalQueue.size <= probationalSize) return
+
+        val iterator = probationalQueue.entries.iterator()
+        val eldestValue = iterator.next().value
+        iterator.remove()
+        onDrop(eldestValue)
     }
 
     fun clear() {
