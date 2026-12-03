@@ -375,7 +375,9 @@ class SerializedClassInfo(
         val outerThisIndex: Int,
         val fields: Array<SerializedClassFieldInfo>?, // `null` for interfaces
 ) : FileAwareSerializedData(file) {
-    class ClassInitFlags(val hasGlobalInit: Boolean, val hasThreadLocalInit: Boolean)
+    class ClassInitFlags(val hasGlobalInit: Boolean, val hasThreadLocalInit: Boolean) {
+        val hasAnyInit: Boolean get() = hasGlobalInit || hasThreadLocalInit
+    }
 }
 
 internal abstract class IdSignatureAwareSerializer<T : FileAwareSerializedData> {

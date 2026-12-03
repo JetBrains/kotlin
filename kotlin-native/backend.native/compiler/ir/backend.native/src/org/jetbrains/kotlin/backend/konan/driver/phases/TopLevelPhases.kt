@@ -116,7 +116,7 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
                     partiallyLowerModuleWithDependencies(module, loweringsToLaunch)
                 }
 
-        fun List<BackendJobFragment>.runSpecifiedLowering(phase: (NativeLoweringContext) -> ModuleLoweringPass) =
+        fun List<BackendJobFragment>.runSpecifiedLowering(phase: (NativeGenerationState) -> ModuleLoweringPass) =
                 runEngineForLowerings { module ->
                     partiallyLowerModuleWithDependencies(module, createModulePhases(phase).first())
                 }
@@ -174,6 +174,7 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
 
             runSpecifiedLowering(::IrValidationAfterInliningAllFunctionsKlibSecondStagePhase)
             runSpecifiedLowerings(context.config.getLoweringsAfterInlining())
+            runSpecifiedLowering(::StaticInitializersCleanup)
             runSpecifiedLowering(::IrValidationAfterLoweringsSecondStagePhase)
         }
 
