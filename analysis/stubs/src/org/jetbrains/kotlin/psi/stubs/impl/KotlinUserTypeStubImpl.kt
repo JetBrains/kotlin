@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.psi.stubs.impl
 
 import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.constant.ConstantValue
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtProjectionKind
 import org.jetbrains.kotlin.psi.KtUserType
@@ -53,7 +55,13 @@ sealed interface KotlinTypeBean : KotlinTypeMarker {
  * A [KotlinTypeBean] which is not a [flexible type][KotlinFlexibleTypeBean].
  */
 @KtImplementationDetail
-sealed interface KotlinRigidTypeBean : KotlinTypeBean
+sealed interface KotlinRigidTypeBean : KotlinTypeBean {
+    /**
+     * The type annotations of this type. The abbreviation of a type and the upper bound of a flexible type have none of their own:
+     * they get the annotations of the expanded type and of the lower bound, and the abbreviation of a union gets those of its primary type.
+     */
+    val annotations: List<KotlinAnnotationBean>
+}
 
 @KtImplementationDetail
 data class KotlinFlexibleTypeBean(val lowerBound: KotlinTypeBean, val upperBound: KotlinTypeBean) : KotlinTypeBean, FlexibleTypeMarker {
@@ -108,6 +116,7 @@ data class KotlinClassTypeBean(
     val arguments: List<KotlinTypeArgumentBean>,
     override val nullable: Boolean,
     val abbreviatedType: KotlinClassTypeBean?,
+    override val annotations: List<KotlinAnnotationBean>,
 ) : KotlinRigidTypeBean, SimpleTypeMarker
 
 /**
@@ -121,6 +130,7 @@ data class KotlinUnionTypeBean(
     val primaryType: KotlinRigidTypeBean,
     val errorTypes: List<KotlinTypeBean>,
     val abbreviatedType: KotlinClassTypeBean?,
+    override val annotations: List<KotlinAnnotationBean>,
 ) : KotlinRigidTypeBean, SimpleTypeMarker {
     override val nullable: Boolean
         get() = primaryType.nullable
@@ -133,5 +143,12 @@ data class KotlinTypeArgumentBean(val projectionKind: KtProjectionKind, val type
 data class KotlinTypeParameterTypeBean(
     val typeParameterName: String,
     override val nullable: Boolean,
-    val definitelyNotNull: Boolean
+    val definitelyNotNull: Boolean,
+    override val annotations: List<KotlinAnnotationBean>,
 ) : KotlinRigidTypeBean, SimpleTypeMarker
+
+/**
+ * A type annotation of a [KotlinRigidTypeBean], with the constant values of its arguments.
+ */
+@KtImplementationDetail
+data class KotlinAnnotationBean(val classId: ClassId, val arguments: Map<Name, ConstantValue<*>>)
