@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.buildtools.internal.jps
 
+import org.jetbrains.kotlin.buildtools.internal.cri.CompilerReferenceIndexCollector
+import org.jetbrains.kotlin.buildtools.internal.cri.CompilerReferenceIndexCollectorProvider
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
 import org.jetbrains.kotlin.daemon.client.CompilerCallbackServicesFacadeServer
 import org.jetbrains.kotlin.daemon.client.reportFromDaemon
@@ -23,16 +25,19 @@ internal class JpsManagedCompilerServicesWithResultsFacade(
     importTracker: ImportTracker? = null,
     icFileMappingTracker: ICFileMappingTracker? = null,
     compilationCanceledStatus: CompilationCanceledStatus? = null,
-) : JpsCompilerServicesFacade, CompilerCallbackServicesFacadeServer(
-    incrementalCompilationComponents,
-    lookupTracker,
-    compilationCanceledStatus,
-    expectActualTracker = null,
-    inlineConstTracker,
-    enumWhenTracker,
-    importTracker,
-    icFileMappingTracker
-) {
+    override val compilerReferenceIndexCollector: CompilerReferenceIndexCollector? = null,
+) : JpsCompilerServicesFacade,
+    CompilerReferenceIndexCollectorProvider,
+    CompilerCallbackServicesFacadeServer(
+        incrementalCompilationComponents,
+        lookupTracker,
+        compilationCanceledStatus,
+        expectActualTracker = null,
+        inlineConstTracker,
+        enumWhenTracker,
+        importTracker,
+        icFileMappingTracker
+    ) {
     override fun report(category: Int, severity: Int, message: String?, attachment: Serializable?) {
         messageCollector.reportFromDaemon(
             null, category, severity, message, attachment
