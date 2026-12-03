@@ -65,6 +65,8 @@ interface BinaryClassFileHandle {
 
     fun readBytes(): ByteArray
 
-    /** The file named [nameWithExtension] in the same directory and the same root, if it exists. */
+    /**
+     * The file (directories are excluded) named [nameWithExtension] in the same directory and root as this one, or `null` if there is none.
+     */
     fun sibling(nameWithExtension: String): BinaryClassFileHandle?
 }
