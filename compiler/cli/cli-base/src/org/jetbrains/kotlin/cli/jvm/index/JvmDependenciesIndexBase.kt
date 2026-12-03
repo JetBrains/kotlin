@@ -35,7 +35,7 @@ import kotlin.concurrent.withLock
  */
 abstract class JvmDependenciesIndexBase(
     protected val roots: List<JavaRoot>,
-    private val rootEntryFactory: JvmRootEntryFactory = JvmRootEntryFactory.VFS,
+    private val rootEntryFactory: JvmRootEntryFactory,
 ) : JvmDependenciesIndex {
     protected val lock = ReentrantLock()
 
@@ -67,12 +67,16 @@ abstract class JvmDependenciesIndexBase(
 
     override val indexedRoots by lazy { roots.asSequence() }
 
-    // Created when a traversal first reaches the root, so that a lookup stopping at an earlier root creates no entries for the later ones
-    // (e.g. no tree of a jar); guarded by [lock].
+    /**
+     * The top entry of each root, by root index. An element is created by the first traversal that reaches its root.
+     * Accessed only under [lock].
+     */
     private val rootEntries = arrayOfNulls<JvmRootEntry>(roots.size)
 
-    private fun rootEntry(rootIndex: Int): JvmRootEntry =
-        rootEntries[rootIndex] ?: rootEntryFactory.createRootEntry(roots[rootIndex]).also { rootEntries[rootIndex] = it }
+    private fun rootEntry(rootIndex: Int): JvmRootEntry {
+        check(lock.isHeldByCurrentThread)
+        return rootEntries[rootIndex] ?: rootEntryFactory.createRootEntry(roots[rootIndex]).also { rootEntries[rootIndex] = it }
+    }
 
     private val packageCache: Array<out MutableMap<String, JvmRootEntry?>> by lazy {
         Array(roots.size) { Object2ObjectOpenHashMap<String, JvmRootEntry?>() }
@@ -185,6 +189,7 @@ abstract class JvmDependenciesIndexBase(
         fillCachesAfter: Int,
         cachesPath: List<Cache>
     ): JvmRootEntry? {
+        check(lock.isHeldByCurrentThread)
         if (rootIndex >= maxIndex) {
             for (i in (fillCachesAfter + 1) until cachesPath.size) {
                 // We know all roots that contain this package by now.

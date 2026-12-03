@@ -39,7 +39,6 @@ class PathRootEntry private constructor(
     override val isValid: Boolean
         get() = true
 
-    /** The children of a directory by their exact names, in the VFS order; empty for a file. */
     private val contents: LinkedHashMap<String, PathRootEntry> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         if (isDirectory) list() else NO_CHILDREN
     }
@@ -48,7 +47,6 @@ class PathRootEntry private constructor(
         val result = LinkedHashMap<String, PathRootEntry>()
         try {
             Files.newDirectoryStream(path).use { stream ->
-                // The order of the VFS: sorted by name on the local file system (`KotlinLocalVirtualFile`), as listed for `jrt:`.
                 val children = if (path.fileSystem == FileSystems.getDefault()) stream.sortedBy { it.fileName?.toString() } else stream
                 for (child in children) {
                     val childName = child.fileName?.toString()?.removeSuffix("/") ?: continue
@@ -60,7 +58,6 @@ class PathRootEntry private constructor(
             // An unreadable directory has no children, as in the VFS.
             result.clear()
         } catch (_: DirectoryIteratorException) {
-            // The same, for an I/O error during the iteration.
             result.clear()
         }
         return result
@@ -80,7 +77,6 @@ class PathRootEntry private constructor(
 
     internal val pathForDiagnostics: String
         get() = when {
-            // With forward slashes, as the VFS paths, also on Windows.
             rootPathForDiagnostics == null -> path.invariantSeparatorsPathString
             relativePath.isEmpty() -> rootPathForDiagnostics
             else -> rootPathForDiagnostics.trimEnd('/') + "/" + relativePath
