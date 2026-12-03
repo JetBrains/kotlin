@@ -21,21 +21,29 @@ import kotlin.io.path.invariantSeparatorsPathString
  */
 class PathRootEntry private constructor(
     val path: Path,
-    /** The slash-separated path from the root entry to this entry; empty for the root entry. */
-    val relativePath: String,
     override val name: String,
     private val parent: PathRootEntry?,
     /** The diagnostic path of the root entry, if it is not the [path] itself (e.g. `<jdk home>!/modules/java.base` for JRT). */
     private val rootPathForDiagnostics: String?,
 ) : JvmRootEntry {
+    /** The slash-separated path from the root entry to this entry; empty for the root entry. */
+    val relativePath: String
+        get() {
+            val parent = parent ?: return ""
+            return if (parent.parent == null) name else parent.relativePath + "/" + name
+        }
+
     override val nameWithoutExtension: String
         get() = name.withoutExtension()
 
     override val extension: String?
         get() = name.extensionOrNull()
 
+    // assuming that the index is built over roots that do not change during the compilation
+    private var isDirectoryCache: Boolean? = null
+
     override val isDirectory: Boolean
-        get() = Files.isDirectory(path)
+        get() = isDirectoryCache ?: Files.isDirectory(path).also { isDirectoryCache = it }
 
     override val isValid: Boolean
         get() = true
@@ -51,8 +59,7 @@ class PathRootEntry private constructor(
                 val children = if (path.fileSystem == FileSystems.getDefault()) stream.sortedBy { it.fileName?.toString() } else stream
                 for (child in children) {
                     val childName = child.fileName?.toString()?.removeSuffix("/") ?: continue
-                    val childRelativePath = if (relativePath.isEmpty()) childName else "$relativePath/$childName"
-                    result[childName] = PathRootEntry(child, childRelativePath, childName, this, rootPathForDiagnostics)
+                    result[childName] = PathRootEntry(child, childName, this, rootPathForDiagnostics)
                 }
             }
         } catch (_: IOException) {
@@ -89,7 +96,7 @@ class PathRootEntry private constructor(
     internal val pathForDiagnostics: String
         get() = when {
             rootPathForDiagnostics == null -> path.invariantSeparatorsPathString
-            relativePath.isEmpty() -> rootPathForDiagnostics
+            parent == null -> rootPathForDiagnostics
             else -> rootPathForDiagnostics.trimEnd('/') + "/" + relativePath
         }
 
@@ -99,7 +106,7 @@ class PathRootEntry private constructor(
         private val NO_CHILDREN = LinkedHashMap<String, PathRootEntry>()
 
         fun root(path: Path, pathForDiagnostics: String? = null): PathRootEntry =
-            PathRootEntry(path, relativePath = "", name = path.fileName?.toString().orEmpty(), parent = null, pathForDiagnostics)
+            PathRootEntry(path, name = path.fileName?.toString().orEmpty(), parent = null, pathForDiagnostics)
     }
 }
 
