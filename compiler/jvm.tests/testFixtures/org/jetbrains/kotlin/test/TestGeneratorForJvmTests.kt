@@ -146,6 +146,11 @@ fun main(args: Array<String>) {
                 model("boxJvm")
             }
 
+            testClass<AbstractFirLightTreeBlackBoxCodegenWithNioIndexTest> {
+                model("box")
+                model("boxJvm")
+            }
+
             testClass<AbstractValhallaBlackBoxSmokeTest> {
                 model("box")
                 model("boxJvm")
@@ -183,6 +188,11 @@ fun main(args: Array<String>) {
             }
 
             testClass<AbstractFirLightTreeBlackBoxInlineCodegenTest> {
+                model("codegen/boxInline")
+                model("klib/syntheticAccessors")
+            }
+
+            testClass<AbstractFirLightTreeBlackBoxInlineCodegenWithNioIndexTest> {
                 model("codegen/boxInline")
                 model("klib/syntheticAccessors")
             }
