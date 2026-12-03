@@ -497,12 +497,13 @@ FILE[kind=File[packageFqName=test]]
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
-                  MODIFIER_LIST[suspend]
                   USER_TYPE
                     abbreviatedType: test.Work<STAR>
                     USER_TYPE
-                      REFERENCE_EXPRESSION[referencedName=kotlin]
-                    REFERENCE_EXPRESSION[referencedName=Function2]
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=kotlin]
+                      REFERENCE_EXPRESSION[referencedName=coroutines]
+                    REFERENCE_EXPRESSION[referencedName=SuspendFunction1]
                       isClassRef: true
                     TYPE_ARGUMENT_LIST
                       TYPE_PROJECTION[projectionKind=STAR]
@@ -510,27 +511,9 @@ FILE[kind=File[packageFqName=test]]
                         TYPE_REFERENCE
                           USER_TYPE
                             USER_TYPE
-                              USER_TYPE
-                                REFERENCE_EXPRESSION[referencedName=kotlin]
-                              REFERENCE_EXPRESSION[referencedName=coroutines]
-                            REFERENCE_EXPRESSION[referencedName=Continuation]
+                              REFERENCE_EXPRESSION[referencedName=kotlin]
+                            REFERENCE_EXPRESSION[referencedName=Unit]
                               isClassRef: true
-                            TYPE_ARGUMENT_LIST
-                              TYPE_PROJECTION[projectionKind=NONE]
-                                TYPE_REFERENCE
-                                  USER_TYPE
-                                    USER_TYPE
-                                      REFERENCE_EXPRESSION[referencedName=kotlin]
-                                    REFERENCE_EXPRESSION[referencedName=Unit]
-                                      isClassRef: true
-                      TYPE_PROJECTION[projectionKind=NONE]
-                        TYPE_REFERENCE
-                          NULLABLE_TYPE
-                            USER_TYPE
-                              USER_TYPE
-                                REFERENCE_EXPRESSION[referencedName=kotlin]
-                              REFERENCE_EXPRESSION[referencedName=Any]
-                                isClassRef: true
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
