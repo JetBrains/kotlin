@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.unitTests
 import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.internal.testing.TCServiceMessagesTestExecutionSpec
+import org.jetbrains.kotlin.gradle.targets.js.WASM_WASI_START_UNIT_TESTS_EXPORT
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.wasm.wasmtime.WasmtimeExec
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
@@ -62,7 +63,7 @@ class WasmtimeArgsTest {
         val spec = assertIs<TCServiceMessagesTestExecutionSpec>(testTask.buildTestExecutionSpec())
 
         assertEquals(
-            listOf("-D", "logging=y", "--invoke", "startUnitTests"),
+            listOf("-D", "logging=y", "--invoke", WASM_WASI_START_UNIT_TESTS_EXPORT),
             spec.processArgs.take(4),
         )
     }
