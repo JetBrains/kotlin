@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.backend.konan.serialization.KonanPartialModuleDeseri
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedEagerInitializedFile
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedFileReference
 import org.jetbrains.kotlin.backend.konan.serialization.SerializedRawValGetter
-import org.jetbrains.kotlin.backend.konan.serialization.buildSerializedClassFields
+import org.jetbrains.kotlin.backend.konan.serialization.buildSerializedClassInfo
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.ir.IrBasedFunctionFactory
 import org.jetbrains.kotlin.ir.IrBasedFunctionFactory.Companion.isFunctionInterfaceFile
@@ -175,7 +175,7 @@ internal class PreLoweringsCacheInfoBuilder(
 
 /**
  * Cache information built after the lowerings are run:
- * * `classFields` (class layout)
+ * * `classInfos` (class layout)
  * * `eagerInitializedFiles`
  *
  * @see PreLoweringsCacheInfoBuilder
@@ -201,7 +201,7 @@ internal class PostLoweringsCacheInfoBuilder(
                             && declaration.isExportedFromCompilerCache(moduleDeserializer) && declaration.origin != IrBasedFunctionFactory.classOrigin
                     ) {
                         val declaredFields = generationState.context.getLayoutBuilder(declaration).getDeclaredFields(generationState.llvm)
-                        generationState.classFields.add(buildSerializedClassFields(declaration, declaredFields, moduleDeserializer))
+                        generationState.classInfos.add(buildSerializedClassInfo(declaration, declaredFields, moduleDeserializer))
                     }
                 }
 
