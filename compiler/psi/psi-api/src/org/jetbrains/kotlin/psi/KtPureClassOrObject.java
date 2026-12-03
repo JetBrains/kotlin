@@ -51,6 +51,7 @@ public interface KtPureClassOrObject extends KtPureElement, KtDeclarationContain
      * Returns {@code true} if this class or object has an explicit primary constructor or has no secondary constructors. Consequently, this
      * can be {@code true} for an object and when {@link #getPrimaryConstructor()} is {@code null}.
      */
+    @SuppressWarnings("unused") // Used externally
     boolean hasPrimaryConstructor();
 
     /** Returns the primary constructor, or {@code null} if there is no explicitly written primary constructor. */

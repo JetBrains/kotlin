@@ -108,6 +108,7 @@ class KtClassBody : KtElementImplStub<KotlinPlaceHolderStub<KtClassBody>>, KtDec
     /**
      * @return annotations that do not belong to any declaration due to incomplete code or syntax errors
      */
+    @Suppress("unused") // Used externally
     val danglingAnnotations: List<KtAnnotationEntry>
         get() = danglingModifierLists.flatMap { it.annotationEntries }
 

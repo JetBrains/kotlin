@@ -188,6 +188,7 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
     /**
      * @return annotations that do not belong to any declaration due to incomplete code or syntax errors
      */
+    @Suppress("unused") // Kept for symmetry with KtClassBody.danglingAnnotations
     val danglingAnnotations: List<KtAnnotationEntry>
         get() = danglingModifierLists.flatMap { obj: KtModifierList -> obj.annotationEntries }
 

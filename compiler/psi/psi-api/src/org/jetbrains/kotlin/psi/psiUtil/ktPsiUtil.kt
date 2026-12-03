@@ -361,6 +361,7 @@ fun KtQualifiedExpression.isContractDescriptionCallPsiCheck(): Boolean {
  * If this element is the receiver of a dot-qualified expression, the check is applied to that whole expression instead. For example, `foo`
  * returns `true` when `foo.bar()` is the first statement of the block.
  */
+@Suppress("unused") // Used externally
 fun KtElement.isFirstStatement(): Boolean {
     var parent = parent
     var element = this
@@ -1097,6 +1098,7 @@ fun isTopLevelInFileOrScript(element: PsiElement): Boolean {
 }
 
 /** Returns the top-level declarations of this file, taking them from the script if the file is a script. */
+@Suppress("unused") // Used externally
 fun KtFile.getFileOrScriptDeclarations() = if (isScript()) script!!.declarations else declarations
 
 /**

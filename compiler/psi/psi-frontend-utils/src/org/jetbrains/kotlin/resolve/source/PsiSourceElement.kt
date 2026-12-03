@@ -26,4 +26,5 @@ class PsiSourceFile(val psiFile: PsiFile) : SourceFile {
     override fun getName(): String? = psiFile.virtualFile?.name
 }
 
+@Suppress("unused") // Used externally
 fun SourceElement.getPsi(): PsiElement? = (this as? PsiSourceElement)?.psi
