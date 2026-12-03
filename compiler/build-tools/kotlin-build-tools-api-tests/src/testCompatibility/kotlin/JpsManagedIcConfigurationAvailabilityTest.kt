@@ -24,8 +24,7 @@ import org.junit.jupiter.api.assertInstanceOf
 import org.junit.jupiter.api.assertThrows
 import kotlin.io.path.Path
 
-// KT-92020
-@DisplayName("The availability of the JPS-managed incremental compilation configuration")
+@DisplayName("KT-92020: The availability of the JPS-managed incremental compilation configuration")
 class JpsManagedIcConfigurationAvailabilityTest : BaseCompilationTest() {
 
     @DisplayName("The configuration builder is available from Kotlin compiler version 2.5.0 and names that version before it")
