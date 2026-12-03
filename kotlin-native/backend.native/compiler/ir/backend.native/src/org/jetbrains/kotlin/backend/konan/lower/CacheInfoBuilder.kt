@@ -176,7 +176,7 @@ internal class PreLoweringsCacheInfoBuilder(
 
 /**
  * Cache information built after the lowerings are run:
- * * `classInfos` (class layout)
+ * * `classInfos` (class layout and static initializers)
  * * `eagerInitializedFiles`
  *
  * **NOTE**: some optimizations/lowerings may require information built before lowerings, some after lowerings (and others even at some mid-point);
@@ -201,12 +201,17 @@ internal class PostLoweringsCacheInfoBuilder(
                 override fun visitClass(declaration: IrClass) {
                     declaration.acceptChildrenVoid(this)
 
-                    if (!declaration.isInterface && !declaration.isOriginallyLocal
-                            && declaration.isExportedFromCompilerCache(moduleDeserializer) && declaration.origin != IrBasedFunctionFactory.classOrigin
-                    ) {
-                        val declaredFields = generationState.context.getLayoutBuilder(declaration).getDeclaredFields(generationState.llvm)
-                        generationState.classInfos.add(buildSerializedClassInfo(declaration, declaredFields, moduleDeserializer))
+                    if (declaration.isOriginallyLocal) return
+                    if (!declaration.isExportedFromCompilerCache(moduleDeserializer)) return
+                    if (declaration.origin == IrBasedFunctionFactory.classOrigin) return
+
+                    val declaredFields = if (declaration.isInterface) {
+                        null
+                    } else {
+                        generationState.context.getLayoutBuilder(declaration).getDeclaredFields(generationState.llvm)
                     }
+                    val initFlags = generationState.context.getClassInitFlags(declaration)
+                    generationState.classInfos.add(buildSerializedClassInfo(declaration, declaredFields, initFlags, moduleDeserializer))
                 }
 
                 override fun visitProperty(declaration: IrProperty) {

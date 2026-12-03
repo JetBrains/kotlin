@@ -185,7 +185,8 @@ internal class CachedEagerInitializedFiles(
 
 internal fun buildSerializedClassInfo(
         irClass: IrClass,
-        fields: List<ClassLayoutBuilder.FieldInfo>,
+        fields: List<ClassLayoutBuilder.FieldInfo>?,
+        initFlags: SerializedClassInfo.ClassInitFlags,
         deserializer: KonanPartialModuleDeserializer
 ): SerializedClassInfo {
     val signature = irClass.symbol.signature
@@ -195,14 +196,14 @@ internal fun buildSerializedClassInfo(
     val outerClasses = irClass.getOuterClasses(takeOnlyInner = false)
     require(outerClasses.first().parent is IrFile) { "Local classes are not supported: ${irClass.render()}" }
 
-    val outerThisIndex = fields.indexOfFirst { it.irField?.origin == IrDeclarationOrigin.FIELD_FOR_OUTER_THIS }
+    val outerThisIndex = fields?.indexOfFirst { it.irField?.origin == IrDeclarationOrigin.FIELD_FOR_OUTER_THIS } ?: INVALID_INDEX
     return SerializedClassInfo(
             SerializedFileReference(fileDeserializationState.file),
             signature,
+            initFlags,
             outerThisIndex,
-            Array(fields.size) {
-                val field = fields[it]
-                if (it == outerThisIndex) {
+            fields?.mapIndexed { index, field ->
+                if (index == outerThisIndex) {
                     require(irClass.isInner) { "Expected an inner class: ${irClass.render()}" }
 
                     SerializedClassFieldInfo(
@@ -224,7 +225,8 @@ internal fun buildSerializedClassInfo(
                             field.alignment
                     )
                 }
-            })
+            }?.toTypedArray()
+    )
 }
 
 internal class ClassInfoDeserializer(
@@ -235,10 +237,7 @@ internal class ClassInfoDeserializer(
     private val lock = Any()
 
     fun deserializeClassFields(irClass: IrClass, outerThisFieldInfo: ClassLayoutBuilder.FieldInfo?): List<ClassLayoutBuilder.FieldInfo> = synchronized(lock) {
-        val signature = irClass.symbol.signature
-                ?: error("No signature for ${irClass.render()}")
-        val serializedClassInfo = classInfos[signature]
-                ?: error("No class info for ${irClass.render()}, sig = ${signature.render()}")
+        val serializedClassInfo = getClassInfo(irClass)
 
         check(irClass.getPackageFragment() !is IrExternalPackageFragment) {
             "Unexpected external package fragment: ${irClass.render()}"
@@ -250,7 +249,8 @@ internal class ClassInfoDeserializer(
                     ?: error("Failed to deserialize class: $classId")
         }
 
-        return serializedClassInfo.fields.mapIndexed { index, field ->
+        val fields = serializedClassInfo.fields ?: error("No fields for ${irClass.render()}")
+        return fields.mapIndexed { index, field ->
             if (index == serializedClassInfo.outerThisIndex) {
                 require(irClass.isInner) { "Expected an inner class: ${irClass.render()}" }
                 require(outerThisFieldInfo != null) { "For an inner class ${irClass.render()} there should be <outer this> field" }
@@ -282,6 +282,15 @@ internal class ClassInfoDeserializer(
                 )
             }
         }
+    }
+
+    fun getInitFlags(irClass: IrClass): SerializedClassInfo.ClassInitFlags = getClassInfo(irClass).initFlags
+
+    private fun getClassInfo(irClass: IrClass): SerializedClassInfo {
+        val signature = irClass.symbol.signature
+                ?: error("No signature for ${irClass.render()}")
+        return classInfos[signature]
+                ?: error("No class info for ${irClass.render()}, sig = ${signature.render()}")
     }
 
     private val classInfos by lazy {
@@ -362,8 +371,12 @@ class SerializedClassFieldInfo(val name: String, val binaryType: Int, val flags:
 
 class SerializedClassInfo(
         file: SerializedFileReference, val classSignature: IdSignature,
-        val outerThisIndex: Int, val fields: Array<SerializedClassFieldInfo>
-) : FileAwareSerializedData(file)
+        val initFlags: ClassInitFlags,
+        val outerThisIndex: Int,
+        val fields: Array<SerializedClassFieldInfo>?, // `null` for interfaces
+) : FileAwareSerializedData(file) {
+    class ClassInitFlags(val hasGlobalInit: Boolean, val hasThreadLocalInit: Boolean)
+}
 
 internal abstract class IdSignatureAwareSerializer<T : FileAwareSerializedData> {
     protected abstract fun signatureOf(item: T): IdSignature
@@ -458,23 +471,31 @@ private fun signaturesOnlyLibraryFile(
 }
 
 internal object ClassInfoSerializer : IdSignatureAwareSerializer<SerializedClassInfo>() {
+    private const val FLAG_HAS_GLOBAL_INIT = 1
+    private const val FLAG_HAS_THREAD_LOCAL_INIT = 2
+    private const val NO_FIELDS = -1
+
     override fun signatureOf(item: SerializedClassInfo) = item.classSignature
 
     override fun writeStrings(item: SerializedClassInfo, builder: StringTableBuilder) {
         super.writeStrings(item, builder)
 
         with(builder) {
-            item.fields.forEach { +it.name }
+            item.fields?.forEach { +it.name }
         }
     }
 
     override fun extraPayloadSize(item: SerializedClassInfo): Int =
-            Int.SIZE_BYTES * (2 + item.fields.size * 4)
+            Int.SIZE_BYTES * (3 + (item.fields?.size ?: 0) * 4)
 
     override fun ByteArrayStream.writeExtraPayload(stringTable: StringTable, item: SerializedClassInfo) {
+        var flags = 0
+        if (item.initFlags.hasGlobalInit) flags = flags or FLAG_HAS_GLOBAL_INIT
+        if (item.initFlags.hasThreadLocalInit) flags = flags or FLAG_HAS_THREAD_LOCAL_INIT
+        writeInt(flags)
         writeInt(item.outerThisIndex)
-        writeInt(item.fields.size)
-        item.fields.forEach { field ->
+        writeInt(item.fields?.size ?: NO_FIELDS)
+        item.fields?.forEach { field ->
             writeInt(stringTable.indices[field.name]!!)
             writeInt(field.binaryType)
             writeInt(field.flags)
@@ -487,16 +508,21 @@ internal object ClassInfoSerializer : IdSignatureAwareSerializer<SerializedClass
             file: SerializedFileReference,
             signature: IdSignature,
     ): SerializedClassInfo {
+        val flags = readInt()
+        val initFlags = SerializedClassInfo.ClassInitFlags(
+                hasGlobalInit = flags and FLAG_HAS_GLOBAL_INIT != 0,
+                hasThreadLocalInit = flags and FLAG_HAS_THREAD_LOCAL_INIT != 0,
+        )
         val outerThisIndex = readInt()
         val fieldsCount = readInt()
-        val fields = Array(fieldsCount) {
+        val fields = if (fieldsCount == NO_FIELDS) null else Array(fieldsCount) {
             val name = stringTable[readInt()]
             val binaryType = readInt()
-            val flags = readInt()
+            val fieldFlags = readInt()
             val alignment = readInt()
-            SerializedClassFieldInfo(name, binaryType, flags, alignment)
+            SerializedClassFieldInfo(name, binaryType, fieldFlags, alignment)
         }
-        return SerializedClassInfo(file, signature, outerThisIndex, fields)
+        return SerializedClassInfo(file, signature, initFlags, outerThisIndex, fields)
     }
 }
 
