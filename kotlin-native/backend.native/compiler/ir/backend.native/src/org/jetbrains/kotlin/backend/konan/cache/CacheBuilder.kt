@@ -72,8 +72,8 @@ class CacheBuilder(
 
     private val isMonolithicCacheBudgetEnabled: Boolean
         get() = config.batchedCacheBuild && configuration[BinaryOptions.monolithicCacheBatchBudget] != null
-    private val monolithicCacheBatchBudget: Long =
-            configuration[BinaryOptions.monolithicCacheBatchBudget]?.toLong() ?: DEFAULT_MONOLITHIC_BATCH_BUDGET_BYTES
+    private val monolithicCacheBatchBudget: Int =
+            configuration[BinaryOptions.monolithicCacheBatchBudget]?.toInt() ?: DEFAULT_MONOLITHIC_BATCH_BUDGET_AMOUNT
 
     private val rebuiltCaches = mutableMapOf<KotlinLibrary, RebuiltCache>()
 
@@ -515,7 +515,7 @@ class CacheBuilder(
                 candidates = candidates,
                 isDependencyUpToDate = { it in rebuiltLibraries || it in cacheRootDirectories },
                 batchDescription = "MONOLITHIC BATCH",
-                subdivideGroup = { group -> createBatchGroups(group, monolithicCacheBatchBudget, KotlinLibrary::monolithicBatchCost) },
+                subdivideGroup = { group -> createBatchGroups(group, monolithicCacheBatchBudget) },
         ) { subBatch ->
             if (subBatch.size == 1) {
                 val library = subBatch.single()

@@ -16,12 +16,11 @@ import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isNativeStdlib
-import org.jetbrains.kotlin.library.loadSizeInfo
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.uniqueName
 import java.nio.file.Path
 
-internal const val DEFAULT_MONOLITHIC_BATCH_BUDGET_BYTES: Long = 15L * 1024 * 1024 // 15MB
+internal const val DEFAULT_MONOLITHIC_BATCH_BUDGET_AMOUNT: Int = 16
 
 internal const val MIN_BATCH_SIZE: Int = 2
 
@@ -31,15 +30,6 @@ internal val CACHE_BATCH = CompilerConfigurationKey.create<Map<String, CacheBatc
 internal sealed interface CacheBatchMember {
     class PerFile(val dependenciesFingerprint: FingerprintHash, val filesToCache: List<String>) : CacheBatchMember
     class Monolithic(val outputCacheDirectory: Path?) : CacheBatchMember
-}
-
-// TODO: this function needs to be checked, right now it is quite expensive in terms of I/O
-internal fun KotlinLibrary.monolithicBatchCost(): Long {
-    if (isCInteropLibrary() || isNativeStdlib) return 0L
-    return loadSizeInfo(this.path)
-            ?.children
-            ?.firstOrNull { it.name == "IR (main)" }
-            ?.size ?: 0L
 }
 
 /**
@@ -137,41 +127,5 @@ internal fun splitIntoNonConflictingGroups(klibDag: KlibDAG, batch: List<KotlinL
 
 internal fun <T> createBatchGroups(
         items: List<T>,
-        startingBudget: Long,
-        costOf: (T) -> Long,
-): List<List<T>> {
-    require(startingBudget > 0) {
-        "Batch groups can be computed only with a positive budget value"
-    }
-    val groups = mutableListOf<List<T>>()
-    var currentBatchGroup = mutableListOf<T>()
-    var currentBudget = startingBudget
-
-    for (item in items) {
-        val itemCost = costOf(item)
-        if (itemCost >= startingBudget) {
-            if (currentBatchGroup.isNotEmpty()) {
-                groups.add(currentBatchGroup)
-                currentBatchGroup = mutableListOf()
-                currentBudget = startingBudget
-            }
-            groups.add([item])
-            continue
-        }
-        if (currentBudget - itemCost >= 0) {
-            currentBatchGroup.add(item)
-            currentBudget -= itemCost
-            continue
-        }
-
-        if (currentBatchGroup.isNotEmpty()) {
-            groups.add(currentBatchGroup)
-        }
-        currentBatchGroup = mutableListOf(item)
-        currentBudget = startingBudget - itemCost
-    }
-    if (currentBatchGroup.isNotEmpty()) {
-        groups.add(currentBatchGroup)
-    }
-    return groups
-}
+        maximumBatchSize: Int,
+): List<List<T>> = items.chunked(maximumBatchSize)

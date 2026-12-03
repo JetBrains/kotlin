@@ -143,7 +143,7 @@ object BinaryOptions : BinaryOptionRegistry() {
     val batchedCacheBuild by booleanOption()
 
     /**
-     * The budget for monolithic cache batch is in bytes.
+     * The budget for monolithic cache batch is in amount of libraries.
      */
     val monolithicCacheBatchBudget by uintOption()
 
