@@ -219,7 +219,7 @@ fun <T : ConeKotlinType> T.withAttributes(attributes: ConeAttributes): T {
         // TODO: Consider correct application of attributes to ConeIntersectionType
         // Currently, ConeAttributes.union works a bit strange, because it lefts only `other` parts
         is ConeIntersectionType -> this
-        is ConeUnionType -> ConeUnionType(primaryType, richErrorTypes, attributes)
+        is ConeUnionType -> ConeUnionType(components, attributes)
         // Attributes for stub types are not supported, and it's not obvious if it should
         is ConeStubType -> this
         is ConeIntegerLiteralType -> this
@@ -315,14 +315,12 @@ fun <T : ConeKotlinType> T.withNullability(
             }
         }
 
-        is ConeUnionType -> {
-            @OptIn(DelicateUnionConstructor::class)
-            ConeUnionType(
-                primaryType.withNullability(nullable, typeContext, preserveAttributes = preserveAttributes),
-                richErrorTypes,
-                attributes
-            )
-        }
+        is ConeUnionType -> ConeTypeUnionizer.unionize(
+            listOf(components.first().withNullability(nullable, typeContext, preserveAttributes = preserveAttributes)) +
+                    components.drop(1),
+            attributes,
+            typeContext,
+        )
 
         is ConeStubTypeForTypeVariableInSubtyping -> ConeStubTypeForTypeVariableInSubtyping(constructor, nullable)
         is ConeDefinitelyNotNullType -> when (nullable) {
@@ -1089,7 +1087,7 @@ fun ConeKotlinType.canBeNull(
         }
         is ConeStubType -> isMarkedNullable || constructor.variable.defaultType.canBeNull(session, considerTypeVariableBounds, visited)
         is ConeIntersectionType -> intersectedTypes.all { it.canBeNull(session, considerTypeVariableBounds, visited) }
-        is ConeUnionType -> primaryType.canBeNull(session, considerTypeVariableBounds, visited)
+        is ConeUnionType -> components.first().canBeNull(session, considerTypeVariableBounds, visited)
         is ConeCapturedType -> isMarkedNullable || constructor.supertypes?.all { it.canBeNull(session, considerTypeVariableBounds, visited) } == true
         is ConeErrorType -> nullable != false
         is ConeLookupTagBasedType -> isMarkedNullable || fullyExpandedType(session).isMarkedNullable

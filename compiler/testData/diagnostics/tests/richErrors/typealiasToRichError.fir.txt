@@ -12,11 +12,11 @@ FILE: typealiasToRichError.kt
 
     }
     public final typealias TA = R|Foo|
-    public final fun test(a: R|union(errors={TA=} Foo | Bar)|): R|kotlin/Unit| {
+    public final fun test(a: R|union({TA=} Foo | Bar)|): R|kotlin/Unit| {
         R|/test2|(R|<local>/a|)
         R|/test2|((R|/Foo.Foo|() as R|{TA=} Foo|))
     }
-    public final fun test2(a: R|union(errors=Foo | Bar)|): R|kotlin/Unit| {
+    public final fun test2(a: R|union(Foo | Bar)|): R|kotlin/Unit| {
         R|/test|(R|<local>/a|)
         R|/test|(R|/Foo.Foo|())
         R|/test|(R|/Bar.Bar|())

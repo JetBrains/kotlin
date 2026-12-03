@@ -17,22 +17,22 @@ FILE: typealiasToUnionForwardReferenceShared.kt
         }
 
     }
-    public final class Child : R|Base<union(primary={NTB=} kotlin/String?, errors=E1)>| {
+    public final class Child : R|Base<union(NTB | E1)>| {
         public constructor(): R|Child| {
-            super<R|Base<union(primary={NTB=} kotlin/String?, errors=E1)>|>(Null(null))
+            super<R|Base<union(NTB | E1)>|>(Null(null))
         }
 
     }
     public abstract interface Delegated<T> : R|kotlin/Any| {
     }
-    public final class Delegating : R|Delegated<union(primary={NTB=} kotlin/String?, errors=E1)>| {
-        public constructor(impl: R|Delegated<union(primary={NTB=} kotlin/String?, errors=E1)>|): R|Delegating| {
+    public final class Delegating : R|Delegated<union(NTB | E1)>| {
+        public constructor(impl: R|Delegated<union({NTB=} kotlin/String? | E1)>|): R|Delegating| {
             super<R|kotlin/Any|>()
         }
 
-        private final field $$delegate_0: R|Delegated<union(primary={NTB=} kotlin/String?, errors=E1)>| = R|<local>/impl|
+        private final field $$delegate_0: R|Delegated<union(NTB | E1)>| = R|<local>/impl|
 
     }
-    public final typealias Tagged = R|union(primary={@R|Tag<ERROR CLASS: Non-error component must appear first>|()  TB=} @R|Tag<ERROR CLASS: Non-error component must appear first>|()  kotlin/String, errors=E1)|
+    public final typealias Tagged = R|union({@R|Tag<union(E1 | TB)>|()  TB=} @R|Tag<union(E1 | TB)>|()  kotlin/String | E1)|
     public final typealias NTB = R|kotlin/String?|
     public final typealias TB = R|kotlin/String|

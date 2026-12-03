@@ -15,7 +15,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 IMPORTS:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -34,7 +34,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 COMPILER_REQUIRED_ANNOTATIONS:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -53,7 +53,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public? [ResolvedTo(COMPILER_REQUIRED_ANNOTATIONS)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 COMPANION_GENERATION:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -72,7 +72,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public? [ResolvedTo(COMPANION_GENERATION)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 SUPER_TYPES:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -91,7 +91,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public? [ResolvedTo(SUPER_TYPES)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 TYPES:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -110,7 +110,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public? [ResolvedTo(TYPES)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 STATUS:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -129,7 +129,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public [ResolvedTo(STATUS)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 EXPECT_ACTUAL_MATCHING:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -148,7 +148,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public [ResolvedTo(EXPECT_ACTUAL_MATCHING)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 CONTRACTS:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -167,7 +167,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             public [ResolvedTo(CONTRACTS)] [ContainingClassKey=A] get(): <implicit> { LAZY_BLOCK }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 IMPLICIT_TYPES_BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -190,7 +190,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 CONSTANT_EVALUATION:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -213,7 +213,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 ANNOTATION_ARGUMENTS:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -236,7 +236,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] unionBound.kt
@@ -259,7 +259,7 @@ FILE: [ResolvedTo(IMPORTS)] unionBound.kt
             }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun <[ResolvedTo(TYPES)] T : R|union(A | E)|> test([ResolvedTo(TYPES)] t: R|T|): R|kotlin/Unit| { LAZY_BLOCK }
 
 FILE RAW TO BODY:
 FILE: [ResolvedTo(BODY_RESOLVE)] unionBound.kt
@@ -282,5 +282,5 @@ FILE: [ResolvedTo(BODY_RESOLVE)] unionBound.kt
             }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=A, errors=E)|> test([ResolvedTo(BODY_RESOLVE)] t: R|T|): R|kotlin/Unit| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T : R|union(A | E)|> test([ResolvedTo(BODY_RESOLVE)] t: R|T|): R|kotlin/Unit| {
     }

@@ -984,10 +984,7 @@ fun ConeKotlinType.forEachClassId(f: (ClassId) -> Unit) {
         is ConeDefinitelyNotNullType -> expandedType.original.forEachClassId(f)
         is ConeCapturedType -> expandedType.constructor.supertypes?.forEach { it.forEachClassId(f) }
         is ConeIntersectionType -> expandedType.intersectedTypes.forEach { it.forEachClassId(f) }
-        is ConeUnionType -> {
-            expandedType.primaryType.forEachClassId(f)
-            expandedType.richErrorTypes.forEach { it.forEachClassId(f) }
-        }
+        is ConeUnionType -> expandedType.components.forEach { it.forEachClassId(f) }
         is ConeTypeParameterType -> expandedType.lookupTag.symbol.resolvedBounds.forEach { it.coneType.forEachClassId(f) }
         is ConeClassLikeType -> f(expandedType.classId)
         is ConeStubTypeForTypeVariableInSubtyping,

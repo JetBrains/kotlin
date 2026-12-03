@@ -101,7 +101,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(SUPER_TYPES)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|
 
 TYPES:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -122,7 +122,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(TYPES)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(TYPES)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|
 
 STATUS:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -143,7 +143,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(STATUS)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|
 
 EXPECT_ACTUAL_MATCHING:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -164,7 +164,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|
 
 CONTRACTS:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -185,7 +185,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(CONTRACTS)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(CONTRACTS)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|
 
 IMPLICIT_TYPES_BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -206,7 +206,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|
 
 CONSTANT_EVALUATION:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -227,7 +227,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias U = R|union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)|
+    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias U = R|union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)|
 
 ANNOTATION_ARGUMENTS:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -248,7 +248,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias U = R|union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias U = R|union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|
 
 BODY_RESOLVE:
 FILE: [ResolvedTo(IMPORTS)] unionType.kt
@@ -269,7 +269,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias U = R|union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias U = R|union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|
 
 FILE RAW TO BODY:
 FILE: [ResolvedTo(BODY_RESOLVE)] unionType.kt
@@ -290,4 +290,4 @@ FILE: [ResolvedTo(BODY_RESOLVE)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias U = R|union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias U = R|union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|

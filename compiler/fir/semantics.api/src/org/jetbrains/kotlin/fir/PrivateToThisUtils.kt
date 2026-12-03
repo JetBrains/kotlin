@@ -172,8 +172,7 @@ private fun ConeKotlinType.contradictsWith(requiredVariance: Variance, session: 
             return this.intersectedTypes.any { it.contradictsWith(requiredVariance, session) }
         }
         is ConeUnionType -> {
-            return primaryType.contradictsWith(requiredVariance, session) ||
-                    richErrorTypes.any { it.contradictsWith(requiredVariance, session) }
+            return components.any { it.contradictsWith(requiredVariance, session) }
         }
         is ConeCapturedType -> {
             // Looks like not possible here
