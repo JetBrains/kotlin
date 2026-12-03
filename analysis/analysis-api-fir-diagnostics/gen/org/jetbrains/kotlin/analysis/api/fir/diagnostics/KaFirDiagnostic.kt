@@ -2029,13 +2029,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface JsNameProhibitedForOverride : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<JsNameProhibitedForOverride>
-            get() = JsNameProhibitedForOverride::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface JsNameOnPrimaryConstructorProhibited : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<JsNameOnPrimaryConstructorProhibited>
             get() = JsNameOnPrimaryConstructorProhibited::class
@@ -2200,6 +2193,13 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
             get() = NativeAnnotationsAllowedOnlyOnMemberFun::class
 
         public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JsNameProhibitedForOverride : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<JsNameProhibitedForOverride>
+            get() = JsNameProhibitedForOverride::class
     }
 
     @KaUnstableDiagnosticApi

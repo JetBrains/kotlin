@@ -1,4 +1,8 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
+// RENDER_DIAGNOSTICS_FULL_TEXT
+// ISSUE: KT-88726
+// @JsName is prohibited on overrides and on accessors of overriding properties:
+// an override uses the JS name of the overridden declaration.
 package foo
 
 // @JsName on both the open declaration and the override
@@ -12,12 +16,12 @@ open external class A {
 }
 
 external class B : A {
-    @JsName("foo__") override fun foo(): Int
+    <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("foo__")<!> override fun foo(): Int
 
-    @JsName("bar__") override val bar: Int
+    <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("bar__")<!> override val bar: Int
 
     override val baz: Int
-        @JsName("getBaz__") get
+        <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("getBaz__")<!> get
 }
 
 // @JsName only on the open declaration
@@ -48,10 +52,10 @@ open external class E {
 }
 
 external class F : E {
-    @JsName("foo_") override fun foo(): Int
+    <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("foo_")<!> override fun foo(): Int
 
-    @JsName("bar_") override val bar: Int
+    <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("bar_")<!> override val bar: Int
 
     override val baz: Int
-        @JsName("getBaz_") get
+        <!JS_NAME_PROHIBITED_FOR_OVERRIDE!>@JsName("getBaz_")<!> get
 }

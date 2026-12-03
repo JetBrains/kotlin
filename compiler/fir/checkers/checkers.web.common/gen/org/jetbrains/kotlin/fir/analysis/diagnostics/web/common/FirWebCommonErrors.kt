@@ -37,6 +37,7 @@ object FirWebCommonErrors : KtDiagnosticsContainer() {
     val JS_QUALIFIER_PROHIBITED_ON_NON_EXTERNAL: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("JS_QUALIFIER_PROHIBITED_ON_NON_EXTERNAL", ProhibitJsQualifierOnMembersAndNonExternals, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JS_QUALIFIER_PROHIBITED_ON_NON_TOP_LEVEL: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("JS_QUALIFIER_PROHIBITED_ON_NON_TOP_LEVEL", ProhibitJsQualifierOnMembersAndNonExternals, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN: KtDiagnosticFactory1<ConeKotlinType> = KtDiagnosticFactory1("NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val JS_NAME_PROHIBITED_FOR_OVERRIDE: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_PROHIBITED_FOR_OVERRIDE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JS_MODULE_PROHIBITED_ON_VAR_IN_MODULE_FILE: KtDiagnosticFactoryForDeprecation1<String> = KtDiagnosticFactoryForDeprecation1("JS_MODULE_PROHIBITED_ON_VAR_IN_MODULE_FILE", ProhibitVarInJsModuleFile, PositioningStrategyKinds.VAL_OR_VAR_NODE, getRendererFactory())
 
     // Externals
