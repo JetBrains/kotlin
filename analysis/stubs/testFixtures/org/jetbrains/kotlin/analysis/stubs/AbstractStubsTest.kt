@@ -56,6 +56,8 @@ abstract class AbstractStubsTest : AbstractAnalysisApiBasedTest() {
             assertEquality(stub)
             stubsTestEngine.validate(testServices, file, stub)
         }
+
+        stubsTestEngine.validateAll(testServices, filesAndStubs)
     }
 
     @Suppress("UnstableApiUsage")

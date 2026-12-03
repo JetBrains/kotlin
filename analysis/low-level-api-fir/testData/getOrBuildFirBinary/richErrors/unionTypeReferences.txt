@@ -1,0 +1,45 @@
+KT element: KtClass
+KT element text:
+public interface TypeReferences {
+    public abstract fun components(p: kotlin.String /* from: test.S */): kotlin.String
+
+    public abstract fun typeArgumentInComponent(p: kotlin.collections.List<kotlin.String /* from: test.S */>): kotlin.Unit
+
+    public abstract fun nullableUnion(p: kotlin.String? /* from: test.S? */): kotlin.Unit
+
+    public abstract fun aliasToUnion(p: kotlin.Nothing, q: kotlin.collections.List<kotlin.String /* from: test.S */>): kotlin.Unit
+
+    public abstract fun <T> typeParameterComponent(p: T): kotlin.collections.Map<kotlin.String /* from: test.S */, T>
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] interface TypeReferences : R|kotlin/Any| {
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasToUnion([ResolvedTo(BODY_RESOLVE)] p: R|kotlin/Nothing|, [ResolvedTo(BODY_RESOLVE)] q: R|kotlin/collections/List<{test/S=} kotlin/String>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun components([ResolvedTo(BODY_RESOLVE)] p: R|{test/S=} kotlin/String|): R|kotlin/String|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableUnion([ResolvedTo(BODY_RESOLVE)] p: R|{test/S?=} kotlin/String?|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun typeArgumentInComponent([ResolvedTo(BODY_RESOLVE)] p: R|kotlin/collections/List<{test/S=} kotlin/String>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> typeParameterComponent([ResolvedTo(BODY_RESOLVE)] p: R|T|): R|kotlin/collections/Map<{test/S=} kotlin/String, T>|
+
+}
+
+TYPE REFERENCES:
+kotlin.String -> R|{test/S=} kotlin/String|
+kotlin.String -> R|kotlin/String|
+kotlin.collections.List<kotlin.String /* from: test.S */> -> R|kotlin/collections/List<{test/S=} kotlin/String>|
+kotlin.String -> R|{test/S=} kotlin/String|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.String? -> R|{test/S?=} kotlin/String?|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.Nothing -> R|kotlin/Nothing|
+kotlin.collections.List<kotlin.String /* from: test.S */> -> R|kotlin/collections/List<{test/S=} kotlin/String>|
+kotlin.String -> R|{test/S=} kotlin/String|
+kotlin.Unit -> R|kotlin/Unit|
+T -> R|T|
+kotlin.collections.Map<kotlin.String /* from: test.S */, T> -> R|kotlin/collections/Map<{test/S=} kotlin/String, T>|
+kotlin.String -> R|{test/S=} kotlin/String|
+T -> R|T|

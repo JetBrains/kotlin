@@ -1,0 +1,28 @@
+KT element: KtClass
+KT element text:
+public final class Contracts public constructor() {
+    public final fun isUnion(x: kotlin.Any?): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+
+    public final fun isUnionArgument(x: kotlin.Any?): kotlin.Boolean { contract { /* compiled contract */ }; /* compiled code */ }
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] class Contracts : R|kotlin/Any| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun isUnion([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/Any?|): R|kotlin/Boolean|
+        [R|Contract description]
+         <
+            Returns(TRUE) -> x is kotlin/String
+        >
+
+
+    public final [ResolvedTo(BODY_RESOLVE)] fun isUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/Any?|): R|kotlin/Boolean|
+        [R|Contract description]
+         <
+            Returns(TRUE) -> x is kotlin/collections/List<kotlin/String>
+        >
+
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Contracts] constructor(): R|test/Contracts|
+
+}

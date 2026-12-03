@@ -1,0 +1,80 @@
+KT element: KtClass
+KT element text:
+public interface AliasUsages {
+    public abstract fun errs(): kotlin.Nothing
+
+    public abstract fun nullableErrs(): kotlin.Nothing?
+
+    public abstract fun res(r: kotlin.collections.List<kotlin.String>): kotlin.collections.List<kotlin.String /* from: test.S */>
+
+    public abstract fun nullableRes(r: kotlin.collections.List<kotlin.Int>?): kotlin.Unit
+
+    public abstract fun <T> genericRes(r: kotlin.collections.List<T>): kotlin.collections.List<T>
+
+    public abstract fun nestedRes(r: kotlin.collections.List<kotlin.collections.List<kotlin.Int>>): kotlin.Unit
+
+    public abstract fun unionInAliasArgument(l: kotlin.collections.List<kotlin.String> /* from: test.L<kotlin.String> */): kotlin.Unit
+
+    public abstract fun suspendInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: test.L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>> */): kotlin.Unit
+
+    public abstract fun suspendUnionInAliasArgument(l: kotlin.collections.List<suspend () -> kotlin.Unit> /* from: test.L<kotlin.Function1<kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>> */): kotlin.Unit
+
+    public abstract fun primaryAlias(): kotlin.String /* from: test.S */
+
+    public abstract fun aliasOfAliases(): kotlin.String /* from: test.S */
+
+    public abstract fun aliasToAlias(): kotlin.Nothing
+
+    public abstract fun aliasInUnion(): kotlin.String
+
+    public abstract fun nullableAliasInUnion(): kotlin.Nothing?
+
+    public abstract fun nullablePrimaryAlias(): kotlin.Int?
+
+    public abstract fun functionAlias(): () -> kotlin.Unit
+
+    public abstract fun annotatedAlias(): @test.Ann kotlin.String
+
+    public abstract fun starSuspendInAliasArgument(l: kotlin.collections.List<suspend kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> /* from: test.L<kotlin.Function2<*, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?> /* from: test.Work<*> */> */): kotlin.Unit
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public abstract [ResolvedTo(BODY_RESOLVE)] [IsNewPlaceForBodyGeneration=true] interface AliasUsages : R|kotlin/Any| {
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasInUnion(): R|kotlin/String|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasOfAliases(): R|{test/S=} kotlin/String|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun aliasToAlias(): R|kotlin/Nothing|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun annotatedAlias(): R|@R|test/Ann|()  kotlin/String|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun errs(): R|kotlin/Nothing|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun functionAlias(): R|() -> kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> genericRes([ResolvedTo(BODY_RESOLVE)] r: R|kotlin/collections/List<T>|): R|kotlin/collections/List<T>|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nestedRes([ResolvedTo(BODY_RESOLVE)] r: R|kotlin/collections/List<kotlin/collections/List<kotlin/Int>>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableAliasInUnion(): R|kotlin/Nothing?|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableErrs(): R|kotlin/Nothing?|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullablePrimaryAlias(): R|kotlin/Int?|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun nullableRes([ResolvedTo(BODY_RESOLVE)] r: R|kotlin/collections/List<kotlin/Int>?|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun primaryAlias(): R|{test/S=} kotlin/String|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun res([ResolvedTo(BODY_RESOLVE)] r: R|kotlin/collections/List<kotlin/String>|): R|kotlin/collections/List<{test/S=} kotlin/String>|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun starSuspendInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<(*, kotlin/coroutines/Continuation<kotlin/Unit>) -> kotlin/Any?>=} kotlin/collections/List<(*, kotlin/coroutines/Continuation<kotlin/Unit>) -> kotlin/Any?>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun suspendInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<(kotlin/coroutines/Continuation<kotlin/Unit>) -> kotlin/Any?>=} kotlin/collections/List<suspend () -> kotlin/Unit>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun suspendUnionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<(kotlin/coroutines/Continuation<kotlin/Unit>) -> kotlin/Any?>=} kotlin/collections/List<suspend () -> kotlin/Unit>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun unionInAliasArgument([ResolvedTo(BODY_RESOLVE)] l: R|{test/L<kotlin/String>=} kotlin/collections/List<kotlin/String>|): R|kotlin/Unit|
+
+}

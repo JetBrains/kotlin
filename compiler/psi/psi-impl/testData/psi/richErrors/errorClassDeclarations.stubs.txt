@@ -1,0 +1,74 @@
+FILE[kind=Facade[packageFqName=test, facadeFqName=test.ErrorClassDeclarationsKt]]
+  facadeFqName: test.ErrorClassDeclarationsKt
+  partSimpleName: "ErrorClassDeclarationsKt"
+  PACKAGE_DIRECTIVE
+    REFERENCE_EXPRESSION[referencedName=test]
+  IMPORT_LIST
+  CLASS[classId=test/Simple, fqName=test.Simple, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Simple, superNames=[]]
+    MODIFIER_LIST[error]
+  OBJECT_DECLARATION[classId=test/SimpleObject, fqName=test.SimpleObject, isObjectLiteral=false, isTopLevel=true, name=SimpleObject, superNames=[]]
+    MODIFIER_LIST[error]
+  CLASS[classId=test/WithMembers, fqName=test.WithMembers, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithMembers, superNames=[]]
+    MODIFIER_LIST[internal error]
+    PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=WithMembers]
+      VALUE_PARAMETER_LIST
+        VALUE_PARAMETER[fqName=test.WithMembers.code, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=code]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+        VALUE_PARAMETER[fqName=test.WithMembers.details, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=details]
+          MODIFIER_LIST[private]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=String]
+    CLASS_BODY
+      PROPERTY[fqName=test.WithMembers.description, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=description]
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=String]
+        PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=false, isGetter=true, mayHaveContract=false]
+          VALUE_PARAMETER_LIST
+          REFERENCE_EXPRESSION[referencedName=details]
+      FUNCTION[fqName=test.WithMembers.describe, hasBody=true, hasNoExpressionBody=false, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=describe]
+        VALUE_PARAMETER_LIST
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=Int]
+        REFERENCE_EXPRESSION[referencedName=code]
+  CLASS[classId=test/WithExplicitSupertype, fqName=test.WithExplicitSupertype, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithExplicitSupertype, superNames=[RichError]]
+    MODIFIER_LIST[error]
+    SUPER_TYPE_LIST
+      SUPER_TYPE_CALL_ENTRY
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=RichError]
+        VALUE_ARGUMENT_LIST
+  OBJECT_DECLARATION[classId=test/ObjectWithExplicitSupertype, fqName=test.ObjectWithExplicitSupertype, isObjectLiteral=false, isTopLevel=true, name=ObjectWithExplicitSupertype, superNames=[RichError]]
+    MODIFIER_LIST[error]
+    SUPER_TYPE_LIST
+      SUPER_TYPE_CALL_ENTRY
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=RichError]
+        VALUE_ARGUMENT_LIST
+  TYPEALIAS[classId=test/RichErrorAlias, fqName=test.RichErrorAlias, isTopLevel=true, name=RichErrorAlias]
+    TYPE_REFERENCE
+      USER_TYPE
+        REFERENCE_EXPRESSION[referencedName=RichError]
+  CLASS[classId=test/WithAliasedSupertype, fqName=test.WithAliasedSupertype, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithAliasedSupertype, superNames=[RichErrorAlias]]
+    MODIFIER_LIST[error]
+    SUPER_TYPE_LIST
+      SUPER_TYPE_CALL_ENTRY
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=RichErrorAlias]
+        VALUE_ARGUMENT_LIST
+  CLASS[classId=test/Outer, fqName=test.Outer, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Outer, superNames=[]]
+    CLASS_BODY
+      CLASS[classId=test/Outer.Nested, fqName=test.Outer.Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Nested, superNames=[]]
+        MODIFIER_LIST[error]
+      OBJECT_DECLARATION[classId=test/Outer.NestedObject, fqName=test.Outer.NestedObject, isObjectLiteral=false, isTopLevel=false, name=NestedObject, superNames=[]]
+        MODIFIER_LIST[error]

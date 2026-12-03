@@ -1,0 +1,92 @@
+KT element: KtClass
+KT element text:
+public abstract class Positions<T : kotlin.CharSequence> public constructor(constructorProperty: kotlin.String, constructorParameter: kotlin.Int) {
+    public final val constructorProperty: kotlin.String /* compiled code */
+
+    public abstract val property: kotlin.String
+
+    public abstract var mutableProperty: kotlin.Int
+
+    public abstract val kotlin.String.propertyReceiver: kotlin.Int
+
+    context(c: kotlin.String)
+    public abstract val contextProperty: kotlin.Int
+
+    public abstract fun returnType(): kotlin.String
+
+    public abstract fun valueParameter(p: kotlin.String): kotlin.Unit
+
+    public abstract fun varargParameter(vararg p: kotlin.String): kotlin.Unit
+
+    public abstract fun kotlin.String.functionReceiver(): kotlin.Unit
+
+    context(c: kotlin.String)
+    public abstract fun contextParameter(): kotlin.Unit
+
+    public abstract fun <S : kotlin.CharSequence> typeParameterBound(): kotlin.Unit
+
+    public abstract fun <S> nullableAnyPrimaryBound(): kotlin.Unit
+
+    public abstract fun <S : kotlin.CharSequence> whereBound(): kotlin.Unit where S : kotlin.Comparable<S>
+
+    public abstract fun typeArguments(p: kotlin.collections.List<kotlin.String>): kotlin.collections.Map<in kotlin.String, out kotlin.Int>
+
+    public abstract fun functionTypeParameter(p: (kotlin.String) -> kotlin.Unit): kotlin.Unit
+
+    public abstract fun namedFunctionTypeParameter(p: (kotlin.String) -> kotlin.Unit): kotlin.Unit
+
+    public abstract fun functionTypeReturn(p: () -> kotlin.String): kotlin.Unit
+
+    public abstract fun functionTypeReceiver(p: kotlin.String.() -> kotlin.Unit): kotlin.Unit
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public abstract [ResolvedTo(BODY_RESOLVE)] class Positions<[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=kotlin/CharSequence, errors=test/Foo)|> : R|kotlin/Any| {
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun returnType(): R|union(primary=kotlin/String, errors=test/Foo)|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun valueParameter([ResolvedTo(BODY_RESOLVE)] p: R|union(primary=kotlin/String, errors=test/Foo)|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun varargParameter([ResolvedTo(BODY_RESOLVE)] vararg p: R|kotlin/Array<out union(primary=kotlin/String, errors=test/Foo)>|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun [ResolvedTo(RAW_FIR)] R|union(primary=kotlin/String, errors=test/Foo)|.functionReceiver(): R|kotlin/Unit|
+
+    context([ResolvedTo(BODY_RESOLVE)] c: R|union(primary=kotlin/String, errors=test/Foo)|)
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun contextParameter(): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/CharSequence, errors=test/Foo)|> typeParameterBound(): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/Any?, errors=test/Foo)|> nullableAnyPrimaryBound(): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/CharSequence, errors=test/Foo)|, R|kotlin/Comparable<S>|> whereBound(): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun typeArguments([ResolvedTo(BODY_RESOLVE)] p: R|kotlin/collections/List<union(primary=kotlin/String, errors=test/Foo)>|): R|kotlin/collections/Map<in union(primary=kotlin/String, errors=test/Foo), out union(primary=kotlin/Int, errors=test/Bar)>|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun functionTypeParameter([ResolvedTo(BODY_RESOLVE)] p: R|(union(primary=kotlin/String, errors=test/Foo)) -> kotlin/Unit|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun namedFunctionTypeParameter([ResolvedTo(BODY_RESOLVE)] p: R|(@R|kotlin/ParameterName|(name = String(value))  union(primary=kotlin/String, errors=test/Foo)) -> kotlin/Unit|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun functionTypeReturn([ResolvedTo(BODY_RESOLVE)] p: R|() -> union(primary=kotlin/String, errors=test/Foo)|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun functionTypeReceiver([ResolvedTo(BODY_RESOLVE)] p: R|union(primary=kotlin/String, errors=test/Foo).() -> kotlin/Unit|): R|kotlin/Unit|
+
+    public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val constructorProperty: R|union(primary=kotlin/String, errors=test/Foo)|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] get(): R|union(primary=kotlin/String, errors=test/Foo)|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val property: R|union(primary=kotlin/String, errors=test/Foo)|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] get(): R|union(primary=kotlin/String, errors=test/Foo)|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] var mutableProperty: R|union(primary=kotlin/Int, errors=test/Foo)|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] get(): R|union(primary=kotlin/Int, errors=test/Foo)|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] set([ResolvedTo(BODY_RESOLVE)] value: R|union(primary=kotlin/Int, errors=test/Foo)|): R|kotlin/Unit|
+
+    public abstract [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val [ResolvedTo(RAW_FIR)] R|union(primary=kotlin/String, errors=test/Foo)|.propertyReceiver: R|kotlin/Int|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] get(): R|kotlin/Int|
+
+    context([ResolvedTo(BODY_RESOLVE)] c: R|union(primary=kotlin/String, errors=test/Foo)|)
+    public abstract [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val contextProperty: R|kotlin/Int|
+        public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] get(): R|kotlin/Int|
+
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] constructor<[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=kotlin/CharSequence, errors=test/Foo)|>([ResolvedTo(BODY_RESOLVE)] constructorProperty: R|union(primary=kotlin/String, errors=test/Foo)|, [ResolvedTo(BODY_RESOLVE)] constructorParameter: R|union(primary=kotlin/Int, errors=test/Foo)|): R|test/Positions<T>|
+
+}

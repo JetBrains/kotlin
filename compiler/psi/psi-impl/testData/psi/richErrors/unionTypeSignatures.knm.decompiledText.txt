@@ -1,0 +1,109 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+package test
+
+public val property: kotlin.String /* compiled code */
+
+public var mutableProperty: kotlin.Int /* compiled code */
+
+public val kotlin.String.propertyReceiver: kotlin.Int /* compiled code */
+    public final get() { /* compiled code */ }
+
+public fun returnType(): kotlin.String { /* compiled code */ }
+
+public fun valueParameter(p: kotlin.String): kotlin.Unit { /* compiled code */ }
+
+public fun varargParameter(vararg p: kotlin.String): kotlin.Unit { /* compiled code */ }
+
+public fun kotlin.String.functionReceiver(): kotlin.Unit { /* compiled code */ }
+
+context(c: kotlin.String)
+public fun contextParameter(): kotlin.Unit { /* compiled code */ }
+
+public fun <T : kotlin.CharSequence> typeParameterBound(): kotlin.Unit { /* compiled code */ }
+
+public fun <T> nullableAnyPrimaryBound(): kotlin.Unit { /* compiled code */ }
+
+public fun <T : kotlin.CharSequence> whereBound(): kotlin.Unit where T : kotlin.Comparable<T> { /* compiled code */ }
+
+public fun typeArguments(p: kotlin.collections.List<kotlin.String>): kotlin.collections.Map<in kotlin.String, out kotlin.Int>? { /* compiled code */ }
+
+public fun functionTypeParameter(p: (kotlin.String) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+
+public fun namedFunctionTypeParameter(p: (kotlin.String) -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+
+public fun functionTypeReturn(p: () -> kotlin.String): kotlin.Unit { /* compiled code */ }
+
+public fun functionTypeReceiver(p: kotlin.String.() -> kotlin.Unit): kotlin.Unit { /* compiled code */ }
+
+public fun nullablePrimary(): kotlin.String? { /* compiled code */ }
+
+public fun <X, Y> innerPrimary(): test.Outer<X>.Inner<Y>? { /* compiled code */ }
+
+public fun <T> typeParameterPrimary(t: T): T { /* compiled code */ }
+
+public fun <T> definitelyNotNullPrimary(t: T & kotlin.Any): T & kotlin.Any { /* compiled code */ }
+
+public fun functionTypePrimary(): () -> kotlin.Unit { /* compiled code */ }
+
+public fun suspendFunctionTypePrimary(): suspend () -> kotlin.Unit { /* compiled code */ }
+
+public fun nullableFunctionTypePrimary(): (() -> kotlin.Unit)? { /* compiled code */ }
+
+public fun extensionFunctionTypePrimary(): kotlin.String.(kotlin.Int) -> kotlin.Unit { /* compiled code */ }
+
+public fun <T> definitelyNotNullReceiverPrimary(): (T & kotlin.Any).() -> kotlin.Unit { /* compiled code */ }
+
+public fun errorsOnly(): kotlin.Nothing { /* compiled code */ }
+
+public fun nullableErrorsOnly(): kotlin.Nothing? { /* compiled code */ }
+
+public fun severalErrors(): kotlin.Int { /* compiled code */ }
+
+public fun richErrorComponent(): kotlin.Int { /* compiled code */ }
+
+public fun <E : kotlin.RichError> typeParameterError(e: E): kotlin.String { /* compiled code */ }
+
+public fun <E : kotlin.RichError> typeParameterErrorOnly(e: E): kotlin.Nothing { /* compiled code */ }
+
+public fun annotatedPrimary(): @test.Ann kotlin.String { /* compiled code */ }
+
+public fun annotatedUnion(): kotlin.String { /* compiled code */ }
+
+public fun annotatedUnionAndPrimary(): @test.Ann kotlin.String { /* compiled code */ }
+
+public fun annotatedNullablePrimary(): @test.Ann kotlin.String? { /* compiled code */ }
+
+public fun annotatedFunctionTypePrimary(): @test.Ann suspend () -> kotlin.Unit { /* compiled code */ }
+
+public fun <T> annotatedDefinitelyNotNullPrimary(t: T & kotlin.Any): @test.Ann T & kotlin.Any { /* compiled code */ }
+
+public fun annotatedErrorComponent(): kotlin.String { /* compiled code */ }
+
+public fun kotlin.String.annotatedReceiver(): kotlin.Unit { /* compiled code */ }
+
+public final class Foo public constructor() : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public object Bar : kotlin.RichError {
+    public open operator fun equals(other: kotlin.Any?): kotlin.Boolean { /* compiled code */ }
+
+    public open fun hashCode(): kotlin.Int { /* compiled code */ }
+
+    public open fun toString(): kotlin.String { /* compiled code */ }
+}
+
+public final class Outer<T> public constructor() {
+    public final inner class Inner<R> public constructor() {
+    }
+}
+
+@kotlin.annotation.Target(allowedTargets = [kotlin.annotation.AnnotationTarget.TYPE])
+public final annotation class Ann public constructor() : kotlin.Annotation {
+}
