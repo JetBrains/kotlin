@@ -2,6 +2,9 @@
 // FREE_COMPILER_ARGS: -Xbinary=enableDebugTransparentStepping=false
 // INPUT_DATA_FILE: kt61131.in
 // OUTPUT_DATA_FILE: kt61131.out
+
+// Ignored due to KT-91198
+// IGNORE_NATIVE: cacheMode=INCREMENTAL_PER_FILE
 // FILE: kt61131-1.kt
 
 
