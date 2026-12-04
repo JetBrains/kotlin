@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.io.StringWriter
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
@@ -27,6 +28,7 @@ import kotlin.io.path.absolutePathString
 import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -280,6 +282,8 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                 )
             }
 
+            val stderr = StringWriter()
+            gradleRunner.forwardStdError(stderr)
             build(":wasmWasiWasmtimeDevelopmentRun") {
                 assertTasksExecuted(
                     ":compileDevelopmentExecutableKotlinWasmWasi",
@@ -295,6 +299,7 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                         .loggedPathString(),
                     component = projectPath.resolve(componentFile)
                 )
+                assertEquals("", stderr.toString())
             }
         }
     }

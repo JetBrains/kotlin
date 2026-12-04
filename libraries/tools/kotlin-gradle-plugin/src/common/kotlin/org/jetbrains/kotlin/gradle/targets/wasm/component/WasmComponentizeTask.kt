@@ -195,14 +195,19 @@ internal constructor() :
 
         logger.info(componentNewOut.standardOutput.asText.get())
 
+        val stderrStr = componentNewOut.standardError.asText.get()
+
         // if `wasm-tools component new` failed, sanity check that there is a _start export
         if (result.exitValue != 0 &&
             adapter.flavor.get() == WasiAdapterFlavor.COMMAND &&
             !hasStartExport(wasmTools, inputModule)
         ) {
-            reportDiagnostic(KotlinToolingDiagnostics.WasiCommandComponentWithoutMainFunction(componentNewOut.standardError.asText.get()))
+            reportDiagnostic(KotlinToolingDiagnostics.WasiCommandComponentWithoutMainFunction(stderrStr))
         } else {
-            logger.error(componentNewOut.standardError.asText.get())
+            // wasm-tools was either successful, or failed with an unknown error
+
+            if (stderrStr.isNotEmpty())
+                logger.error(stderrStr)
         }
         result.assertNormalExitValue()
     }
