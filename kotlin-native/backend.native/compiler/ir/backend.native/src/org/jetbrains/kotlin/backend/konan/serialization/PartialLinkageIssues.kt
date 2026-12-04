@@ -30,7 +30,7 @@ data class SerializedPartialLinkageIssue(
 
 /**
  * Collects the partial linkage issues that the PL engine has logged during the current compilation, so that they can
- * be stored in the incremental compilation caches being built (see [org.jetbrains.kotlin.backend.konan.CacheStorage]).
+ * be stored in the incremental compilation caches being built (see [org.jetbrains.kotlin.backend.konan.cache.CacheStorage]).
  */
 class PartialLinkageIssueCollector : PartialLinkageIssueSink {
     private val issues = mutableListOf<SerializedPartialLinkageIssue>()

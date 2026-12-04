@@ -1,15 +1,17 @@
 /*
- * Copyright 2010-2019 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license
- * that can be found in the LICENSE file.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.backend.konan
+package org.jetbrains.kotlin.backend.konan.cache
 
 import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
-import org.jetbrains.kotlin.backend.konan.CacheSupport.Companion.cacheFileId
+import org.jetbrains.kotlin.backend.konan.cache.CacheSupport.Companion.cacheFileId
 import org.jetbrains.kotlin.backend.konan.library.KlibDAG
 import org.jetbrains.kotlin.backend.common.lazyEvaluatedFingerprintHash
 import org.jetbrains.kotlin.backend.common.serialization.Hash128Bits
+import org.jetbrains.kotlin.backend.konan.DependenciesSerializer
+import org.jetbrains.kotlin.backend.konan.DependenciesTracker
 import org.jetbrains.kotlin.backend.konan.serialization.*
 import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.report
@@ -74,9 +76,9 @@ class CachedLibraries(
         protected abstract fun computeSerializedObjCAdapters(): List<SerializedObjCAdapter>
 
         protected fun Kind.toCompilerOutputKind(): CompilerOutputKind = when (this) {
-            Kind.DYNAMIC -> CompilerOutputKind.DYNAMIC_CACHE
-            Kind.STATIC -> CompilerOutputKind.STATIC_CACHE
-            Kind.HEADER -> CompilerOutputKind.HEADER_CACHE
+            Kind.DYNAMIC -> DYNAMIC_CACHE
+            Kind.STATIC -> STATIC_CACHE
+            Kind.HEADER -> HEADER_CACHE
         }
 
         /**
@@ -223,9 +225,9 @@ class CachedLibraries(
         val cacheBinaryPartDir = resolve(PER_FILE_CACHE_BINARY_LEVEL_DIR_NAME)
         val cacheBinaryPartDirContents = cacheBinaryPartDir.listDirectoryEntriesIfDirectoryExists().map { it.absolutePathString() }.toSet()
         val baseName = getCachedLibraryName(library)
-        val dynamicFile = cacheBinaryPartDir.resolve(getArtifactName(target, baseName, CompilerOutputKind.DYNAMIC_CACHE))
-        val staticFile = cacheBinaryPartDir.resolve(getArtifactName(target, baseName, CompilerOutputKind.STATIC_CACHE))
-        val headerFile = cacheBinaryPartDir.resolve(getArtifactName(target, baseName, CompilerOutputKind.HEADER_CACHE))
+        val dynamicFile = cacheBinaryPartDir.resolve(getArtifactName(target, baseName, DYNAMIC_CACHE))
+        val staticFile = cacheBinaryPartDir.resolve(getArtifactName(target, baseName, STATIC_CACHE))
+        val headerFile = cacheBinaryPartDir.resolve(getArtifactName(target, baseName, HEADER_CACHE))
 
         if (dynamicFile.absolutePathString() in cacheBinaryPartDirContents && staticFile.absolutePathString() in cacheBinaryPartDirContents)
             error("Both dynamic and static caches files cannot be in the same directory." +
@@ -285,7 +287,7 @@ class CachedLibraries(
         cache?.let {
             // A safety measure. We don't expect the compiler to produce non-stdlib caches on MinGW.
             // However, if it does, we are going to be aware without breaking the compilation.
-            if (target == KonanTarget.MINGW_X64 && !library.isNativeStdlib) {
+            if (target == MINGW_X64 && !library.isNativeStdlib) {
                 configuration.report(CliDiagnostics.KONAN_ARGUMENT_WARNING,
                         "MinGW target does not support caches for libraries except for stdlib. Found cache at ${cache.path}"
                 )
@@ -300,18 +302,18 @@ class CachedLibraries(
             getLibraryCache(library, allowIncomplete) != null
 
     fun getLibraryCache(library: KotlinLibrary, allowIncomplete: Boolean = false): Cache? =
-            allCaches[library]?.takeIf { allowIncomplete || (it as? Cache.PerFile)?.complete != false }
+            allCaches[library]?.takeIf { allowIncomplete || (it as? PerFile)?.complete != false }
 
     val hasStaticCaches = allCaches.values.any {
         when (it.kind) {
-            Kind.STATIC -> true
+            STATIC -> true
             else -> false
         }
     }
 
     val hasDynamicCaches = allCaches.values.any {
         when (it.kind) {
-            Kind.DYNAMIC -> true
+            DYNAMIC -> true
             else -> false
         }
     }

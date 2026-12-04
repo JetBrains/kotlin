@@ -1,10 +1,13 @@
 /*
- * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.backend.konan
+package org.jetbrains.kotlin.backend.konan.cache
 
+import org.jetbrains.kotlin.backend.konan.DependenciesTrackingResult
+import org.jetbrains.kotlin.backend.konan.NativeSecondStageCompilationConfig
+import org.jetbrains.kotlin.backend.konan.isFinalBinary
 import org.jetbrains.kotlin.konan.target.LinkerOutputKind
 
 /**
@@ -12,7 +15,7 @@ import org.jetbrains.kotlin.konan.target.LinkerOutputKind
  */
 internal fun shouldPerformPreLink(config: NativeSecondStageCompilationConfig, caches: ResolvedCacheBinaries, linkerOutputKind: LinkerOutputKind): Boolean {
     // Pre-link is only useful when producing static library. Otherwise its just a waste of time.
-    val isStaticLibrary = linkerOutputKind == LinkerOutputKind.STATIC_LIBRARY &&
+    val isStaticLibrary = linkerOutputKind == STATIC_LIBRARY &&
             config.isFinalBinary
     val enabled = config.cacheSupport.preLinkCaches
     val nonEmptyCaches = caches.static.isNotEmpty()
@@ -32,8 +35,8 @@ internal class ResolvedCacheBinaries(val static: List<String>, val dynamic: List
  * Find binary files for compiler caches that are actually required for the linkage.
  */
 internal fun resolveCacheBinaries(
-        cachedLibraries: CachedLibraries,
-        dependenciesTrackingResult: DependenciesTrackingResult,
+    cachedLibraries: CachedLibraries,
+    dependenciesTrackingResult: DependenciesTrackingResult,
 ): ResolvedCacheBinaries {
     val staticCaches = mutableListOf<String>()
     val dynamicCaches = mutableListOf<String>()
@@ -45,12 +48,12 @@ internal fun resolveCacheBinaries(
                 ?: error("Library $library is expected to be cached")
 
         val list = when (cache.kind) {
-            CachedLibraries.Kind.DYNAMIC -> dynamicCaches
-            CachedLibraries.Kind.STATIC -> staticCaches
-            CachedLibraries.Kind.HEADER -> error("Header cache ${cache.path} cannot be used for linking")
+            DYNAMIC -> dynamicCaches
+            STATIC -> staticCaches
+            HEADER -> error("Header cache ${cache.path} cannot be used for linking")
         }
 
-        list += if (dependency.kind is DependenciesTracker.DependencyKind.CertainFiles && cache is CachedLibraries.Cache.PerFile)
+        list += if (dependency.kind is CertainFiles && cache is PerFile)
             dependency.kind.files.map { cache.getFileBinaryPath(it.fileId) }
         else cache.binariesPaths
     }

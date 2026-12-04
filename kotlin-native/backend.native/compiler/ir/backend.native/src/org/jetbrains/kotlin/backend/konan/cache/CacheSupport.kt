@@ -1,9 +1,9 @@
 /*
- * Copyright 2010-2019 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license
- * that can be found in the LICENSE file.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.backend.konan
+package org.jetbrains.kotlin.backend.konan.cache
 
 import org.jetbrains.kotlin.backend.common.serialization.*
 import org.jetbrains.kotlin.backend.konan.library.KlibDAG
@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.components.irOrFail
 import org.jetbrains.kotlin.protobuf.ExtensionRegistryLite
 import java.nio.file.Path
+import kotlin.collections.iterator
 import kotlin.io.path.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.isDirectory
@@ -98,9 +99,14 @@ class CacheSupport(
 
     internal fun tryGetImplicitOutput(cacheInfo: PartialCacheInfo?): String? {
         val libraryToCache = cacheInfo ?: return null
-        // Put the resulting library in the first cache directory.
-        val cacheDirectory = implicitCacheDirectories.firstOrNull() ?: return null
-        val singleFileStrategy = libraryToCache.strategy as? CacheDeserializationStrategy.SingleFile
+        // Put the resulting library in its batch-assigned directory (for monolithic auto-cache batches)
+        // or in the first implicit cache directory.
+        val cacheDirectory = configuration[CACHE_BATCH]
+                ?.get(libraryToCache.klib.canonicalPath.pathString)
+                ?.let { (it as? CacheBatchMember.Monolithic)?.outputCacheDirectory }
+                ?: implicitCacheDirectories.firstOrNull()
+                ?: return null
+        val singleFileStrategy = libraryToCache.strategy as? SingleFile
         val baseLibraryCacheDirectory = cacheDirectory.resolve(
                 if (singleFileStrategy == null)
                     CachedLibraries.getCachedLibraryName(libraryToCache.klib)
@@ -117,10 +123,22 @@ class CacheSupport(
     // Libraries requested to be cached mapped to the source file paths to rebuild (empty means whole library).
     private val requestedFilesToCache: Map<KotlinLibrary, List<String>> = configuration[CACHE_BATCH]?.let { batch ->
         require(configuration.konanLibraryToAddToCache == null) { "Batched build cannot be mixed with single cache build" }
-        require(configuration.makePerFileCache) {
-            "Batched build is only supported for per-file caches as a part of incremental build"
+        when {
+            configuration.makePerFileCache -> {
+                require(batch.values.all { it is CacheBatchMember.PerFile }) {
+                    "Per-file cache batch can only contain per-file cache batch members"
+                }
+            }
+            else -> {
+                require(batch.values.all { it is CacheBatchMember.Monolithic }) {
+                    "Partial file caching in a batch is only supported for per-file caches"
+                }
+            }
         }
-        batch.entries.associate { [path, member] -> getLibrary(Path(path)) to member.filesToCache }
+        batch.entries.associate { [path, member] ->
+            val filesToCache = (member as? CacheBatchMember.PerFile)?.filesToCache ?: []
+            getLibrary(Path(path)) to filesToCache
+        }
     } ?: configuration.konanLibraryToAddToCache?.let { path ->
         mapOf(getLibrary(Path(path)) to configuration.filesToCache)
     } ?: emptyMap()
@@ -170,7 +188,7 @@ class CacheSupport(
                         "Cache batch contains an already cached library: ${kotlinLibrary.path}"
                     }
                 }
-            } else if (libraryCache is CachedLibraries.Cache.Monolithic) {
+            } else if (libraryCache is Monolithic) {
                 continue
             }
             val strategy = when {
@@ -207,7 +225,7 @@ class CacheSupport(
         // Ensure not making cache for libraries that are already cached:
         librariesToCache.keys.forEach { library ->
             val cache = cachedLibraries.getLibraryCache(library)
-            if (cache is CachedLibraries.Cache.Monolithic) {
+            if (cache is Monolithic) {
                 configuration.reportCompilationErrorAndThrow("can't cache library '${library.path}' " +
                         "that is already cached in '${cache.path}'")
             }

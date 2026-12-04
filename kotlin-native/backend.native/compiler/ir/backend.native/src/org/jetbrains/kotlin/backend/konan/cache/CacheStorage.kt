@@ -1,12 +1,15 @@
 /*
- * Copyright 2010-2022 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.backend.konan
+package org.jetbrains.kotlin.backend.konan.cache
 
 import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
-import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
+import org.jetbrains.kotlin.backend.konan.DependenciesSerializer
+import org.jetbrains.kotlin.backend.konan.NativeGenerationState
+import org.jetbrains.kotlin.backend.konan.NativeSecondStageCompilationConfig
+import org.jetbrains.kotlin.backend.konan.OutputFiles
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadata
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadataSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ClassFieldsSerializer
@@ -48,9 +51,13 @@ private fun NativeGenerationState.generateCacheMetadata(): CacheMetadata {
             runtimeFingerprint = runtimeFingerprint,
             dependenciesFingerprint = config.configuration[CACHE_BATCH]?.let { batch ->
                 // The batch is keyed by Klib.canonicalPath and must contain every library compiled here.
-                // A silent miss would store a null fingerprint, making the cache forever stale (see [CacheBuilder.staleCacheReason]).
-                batch[cacheInfo.klib.canonicalPath.pathString]?.dependenciesFingerprint
-                        ?: error("Library ${cacheInfo.klib.path} is not found in the cache batch")
+                // A silent miss would store a null fingerprint for IC caches, making them forever stale (see [CacheBuilder.staleCacheReason]).
+                val key = cacheInfo.klib.canonicalPath.pathString
+                require(key in batch) { "Library ${cacheInfo.klib.path} is not found in the cache batch" }
+                when (val member = batch[key]) {
+                    is CacheBatchMember.PerFile -> member.dependenciesFingerprint
+                    is CacheBatchMember.Monolithic, null -> null
+                }
             } ?: config.configuration.cachedLibraryDependenciesFingerprint?.let { FingerprintHash.fromString(it) },
             newCompanionInitialization = library.newCompanionInitializationEnabled,
     )
@@ -101,7 +108,7 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
 
     private fun saveCacheBitcodeDependencies() {
         outputFiles.bitcodeDependenciesFile!!.writeLines(
-                DependenciesSerializer.serialize(generationState.dependenciesTracker.immediateBitcodeDependencies))
+            DependenciesSerializer.serialize(generationState.dependenciesTracker.immediateBitcodeDependencies))
     }
 
     private fun saveInlineFunctionBodies() {
@@ -182,13 +189,13 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
     private val NativeSecondStageCompilationConfig.isCompilingSingleCacheUnit: Boolean
         get() = librariesToCache.values.singleOrNull()?.let { partialCacheInfo ->
             when (val strategy = partialCacheInfo.strategy) {
-                is CacheDeserializationStrategy.SingleFile -> true
-                is CacheDeserializationStrategy.MultipleFiles -> strategy.filePaths.size == 1
-                CacheDeserializationStrategy.WholeModule if producePerFileCache ->
+                is SingleFile -> true
+                is MultipleFiles -> strategy.filePaths.size == 1
+                WholeModule if producePerFileCache ->
                     generationState.context.irLinker
                             .findKonanModuleDeserializer(partialCacheInfo.klib)?.files?.size == 1
-                CacheDeserializationStrategy.WholeModule -> true
-                CacheDeserializationStrategy.Nothing -> false
+                WholeModule -> true
+                Nothing -> false
             }
         } == true
 }

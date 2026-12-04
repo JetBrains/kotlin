@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.konan
 
 import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
+import org.jetbrains.kotlin.backend.konan.cache.CachedLibraries
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.util.fileOrNull
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
@@ -41,8 +42,8 @@ internal class DefaultLlvmModuleSpecification(cachedLibraries: CachedLibraries)
 }
 
 internal class CacheLlvmModuleSpecification(
-        cachedLibraries: CachedLibraries,
-        private val libraryToCache: PartialCacheInfo,
+    cachedLibraries: CachedLibraries,
+    private val libraryToCache: PartialCacheInfo,
 ) : LlvmModuleSpecificationBase(cachedLibraries) {
     override val isFinal = false
 
