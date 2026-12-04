@@ -551,6 +551,12 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
             tryExpression.finallyBlock?.accept(this, data)
         }
 
+        override fun visitCatch(catch: FirCatch, data: MiniCfgData) {
+            // Only the parameter and body contribute to the catch clause's assignment flow.
+            catch.parameter.accept(this, data)
+            catch.block.accept(this, data)
+        }
+
         private fun Set<MiniFlow>.join(): MiniFlow =
             singleOrNull() ?: MiniFlow(this)
 

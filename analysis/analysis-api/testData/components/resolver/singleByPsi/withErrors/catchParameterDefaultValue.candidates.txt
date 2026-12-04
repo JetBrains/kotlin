@@ -1,0 +1,17 @@
+KtCallExpression(104,118): 'newException()'
+  KaApplicableCallCandidate:
+    candidate = KaSimpleFunctionCall:
+      contextArgumentMapping = {}
+      contextArguments = []
+      dispatchReceiver = null
+      extensionReceiver = null
+      signature = KaFunctionSignature:
+        receiverType = null
+        returnType = kotlin.Throwable
+        symbol = /newException(): kotlin.Throwable
+        valueParameters = []
+        contextParameters = []
+        callableId = /newException
+      typeArgumentsMapping = {}
+      valueArgumentMapping = {}
+    isInBestCandidates = true

@@ -304,6 +304,7 @@ object FirTree : AbstractFirTreeBuilder() {
     val catchClause: Element by element(Expression, name = "Catch") {
         needTransformOtherChildren()
 
+        +field("invalidDefaultValue", expression, nullable = true, withTransform = true)
         +field("parameter", property, withTransform = true)
         +field(block, withTransform = true)
     }

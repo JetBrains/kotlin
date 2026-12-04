@@ -16,17 +16,20 @@ import org.jetbrains.kotlin.fir.builder.FirBuilderDsl
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.expressions.FirCatch
+import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirCatchImpl
 
 @FirBuilderDsl
 class FirCatchBuilder {
     var source: KtSourceElement? = null
+    var invalidDefaultValue: FirExpression? = null
     lateinit var parameter: FirProperty
     lateinit var block: FirBlock
 
     fun build(): FirCatch {
         return FirCatchImpl(
             source,
+            invalidDefaultValue,
             parameter,
             block,
         )
