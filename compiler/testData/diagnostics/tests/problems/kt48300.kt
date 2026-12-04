@@ -9,7 +9,7 @@ fun foo(): String = ""
 
 fun main() {
     val x = bar() { foo() }
-    x.length // OK with compatibility mode, Error with DisableCompatibilityModeForNewInference enabled
+    x.length
 }
 
 /* GENERATED_FIR_TAGS: functionDeclaration, functionalType, lambdaLiteral, localProperty, nullableType,

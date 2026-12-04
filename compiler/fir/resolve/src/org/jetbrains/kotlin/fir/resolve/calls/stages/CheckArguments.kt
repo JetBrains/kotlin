@@ -62,19 +62,6 @@ internal object CheckArguments : ResolutionStage() {
                 }
             }
 
-            // Logic description: only candidates from Kotlin, but using Java SAM types, are discriminated
-            candidate.shouldHaveLowPriorityDueToSAM(context.bodyResolveComponents) -> {
-                if (argumentMapping.values.any {
-                        val coneType = it.returnTypeRef.coneType
-                        context.bodyResolveComponents.samResolver.isSamType(coneType) &&
-                                // Candidate is not from Java, so no flexible types are possible here
-                                coneType.toRegularClassSymbol()?.isJavaOrEnhancement == true
-                    }
-                ) {
-                    sink.markCandidateForCompatibilityResolve()
-                }
-            }
-
             candidate.shouldHaveLowPriorityDueToNumericClassConversion() -> {
                 sink.reportDiagnostic(LowerPriorityForNumericClassConversion)
             }
@@ -267,10 +254,3 @@ private fun FirExpression.namedReferenceWithCandidate(): FirNamedReferenceWithCa
         is FirSafeCallExpression -> (selector as? FirExpression)?.namedReferenceWithCandidate()
         else -> null
     }
-
-context(context: ResolutionContext)
-private fun CheckerSink.markCandidateForCompatibilityResolve() {
-    if (disableCompatibilityModeForNewInference()) return
-    @OptIn(OnlyForDefaultLanguageFeatureDisabled::class) // DisableCompatibilityModeForNewInference
-    reportDiagnostic(LowerPriorityToPreserveCompatibilityDiagnostic)
-}
