@@ -88,17 +88,7 @@ object FirJsExternalChecker : FirWebCommonExternalChecker(allowCompanionInInterf
             }
         }
 
-        val valueClassInExternalDiagnostic = when {
-            LanguageFeature.JsAllowValueClassesInExternals.isEnabled() -> {
-                FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING
-            }
-
-            else -> {
-                FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION
-            }
-        }
-
-        reportOnParametersAndReturnTypesIf(valueClassInExternalDiagnostic) { it.isValueClass(context.session) }
+        reportOnParametersAndReturnTypesIf(FirJsErrors.INLINE_CLASS_IN_EXTERNAL_DECLARATION_WARNING) { it.isValueClass(context.session) }
 
         if (LanguageFeature.JsEnableExtensionFunctionInExternals.isDisabled()) {
             reportOnParametersAndReturnTypesIf(
