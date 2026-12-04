@@ -3,6 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
@@ -15,6 +16,7 @@ import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.CommandLineArgumentProvider
+import java.io.File
 
 /**
  * Base class for the `-P`-driven test data manager tasks: [CheckTestDataModuleTask] (`checkTestData`)
@@ -86,9 +88,12 @@ abstract class AbstractTestDataModuleTask : JavaExec() {
     @get:[Input Optional]
     abstract val incremental: Property<Boolean>
 
-    /** Packages of the managed tests, see `TestDataManagerExtension.testPackages`. */
-    @get:Input
-    abstract val testPackages: ListProperty<String>
+    /**
+     * The directories of the module's test classes, where the runner discovers the managed tests. `@Internal`: they are a part of the
+     * [classpath], which is the input.
+     */
+    @get:Internal
+    abstract val testClassesDirs: ConfigurableFileCollection
 
     /**
      * Id of the run, the name of the report `build/test-data-manager/<runId>.json`. A caller running several modules
@@ -159,8 +164,7 @@ abstract class AbstractTestDataModuleTask : JavaExec() {
         forwardOption(TestDataManagerOption.RERUN_ID, rerunId)
         forwardOption(TestDataManagerOption.OUTPUT, output)
         systemProperty(TestDataManagerOption.REPORT_DIR, reportDirectory.get().asFile.absolutePath)
-        val packages = testPackages.get()
-        if (packages.isNotEmpty()) systemProperty(TestDataManagerOption.TEST_PACKAGES, packages.joinToString(","))
+        systemProperty(TestDataManagerOption.TEST_CLASSES_DIRS, testClassesDirs.files.joinToString(File.pathSeparator) { it.absolutePath })
         if (ideIntegration.getOrElse(false)) standardOutput = IjLogLineOutputStream(System.out)
         super.exec()
     }

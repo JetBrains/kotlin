@@ -23,6 +23,7 @@ kotlin {
 
 dependencies {
     implementation(project(":java-flight-recorder"))
+    implementation(project(":project-tests-convention"))
     implementation(project(":test-federation-convention")) {
         isTransitive = false
     }
@@ -49,10 +50,15 @@ testing {
 
             targets.all {
                 testTask.configure {
-                    description = "Runs the test data manager tasks of a module in the repository's own build."
+                    description = "Runs the test data manager on a module of the repository's own build, through its tasks and its wrapper."
                     doNotTrackState("The whole repository is an input of the functional test")
                     workingDir = isolated.rootProject.projectDirectory.dir("../..").asFile.normalize()
                     environment("GRADLE_USER_HOME", gradle.gradleUserHomeDir.absolutePath)
+                    // The builds of the test get the remote build cache and the version of this build; without them, they
+                    // compile everything they need on CI from scratch
+                    for (name in listOf("kotlin.build.scan.url", "kotlin.build.cache.url", "build.number")) {
+                        providers.gradleProperty(name).orNull?.let { environment("ORG_GRADLE_PROJECT_$name", it) }
+                    }
                 }
             }
         }
