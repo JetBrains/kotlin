@@ -15,6 +15,7 @@ import kotlin.reflect.jvm.javaField
 
 fun <T : Any> collectProperties(kClass: KClass<T>, inheritedOnly: Boolean): List<KProperty1<T, Any?>> {
     val properties = ArrayList(kClass.memberProperties)
+    properties.sortBy { it.name }
     if (inheritedOnly) {
         properties.removeAll(kClass.declaredMemberProperties)
     }
