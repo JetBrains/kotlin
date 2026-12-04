@@ -29,7 +29,7 @@ private val indexToId: IntArray = run {
     var id = org.jetbrains.kotlin.kmp.parser.KtNodeTypes.FILE_ID
     KtNodeTypes::class.java.declaredFields.forEach {
         if (it.isAnnotationPresent(java.lang.Deprecated::class.java)) return@forEach
-        val index = (it.get(null) as IElementType).index
+        val index = (it.get(null) as? IElementType ?: return@forEach).index
         indexToIdMap[index] = id++
         if (index > maxIndex) {
             maxIndex = index
