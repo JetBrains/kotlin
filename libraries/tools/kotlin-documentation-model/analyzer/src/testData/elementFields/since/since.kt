@@ -14,6 +14,11 @@ class Introduced /** @since release-two */ constructor() {
 }
 /** @since release-four */
 typealias IntroducedAlias = String
+enum class IntroducedEnum {
+    /** @since release-five */
+    INTRODUCED,
+    PLAIN,
+}
 fun plain() {}
 
 // FILE: sample/IntroducedJava.java

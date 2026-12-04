@@ -23,20 +23,18 @@ val oldProperty: String [sample/OldClass/oldProperty/#/PointingToDeclaration/].d
   "replaceWith": null
 }
 
-fun getAccessors(): String [sample/OldClass/getAccessors/#/PointingToDeclaration/].deprecated:
+var accessors: String [sample/OldClass/accessors/#/PointingToDeclaration/].getter.deprecated:
 {
   "since": null,
   "level": "WARNING",
   "replaceWith": null
 }
-
-fun setAccessors(value: String): Unit [sample/OldClass/setAccessors/#kotlin.String/PointingToDeclaration/].deprecated:
+var accessors: String [sample/OldClass/accessors/#/PointingToDeclaration/].setter.deprecated:
 {
   "since": null,
   "level": "WARNING",
   "replaceWith": null
 }
-
 var accessors: String [sample/OldClass/accessors/#/PointingToDeclaration/].deprecated:
 null
 
@@ -59,6 +57,31 @@ null
 class NewClass [sample/NewClass///PointingToDeclaration/].deprecated:
 null
 
+enum entry OLD [sample/Versions.OLD///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].deprecated:
+{
+  "since": null,
+  "level": "WARNING",
+  "replaceWith": null
+}
+
+enum entry NEW [sample/Versions.NEW///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].deprecated:
+null
+
+constructor() [sample/Versions/Versions/#/PointingToDeclaration/].deprecated:
+null
+
+fun values(): Array<Versions> [sample/Versions/values/#/companion/PointingToDeclaration/].deprecated:
+null
+
+fun valueOf(value: String): Versions [sample/Versions/valueOf/#kotlin.String/companion/PointingToDeclaration/].deprecated:
+null
+
+val entries: EnumEntries<Versions> [sample/Versions/entries/#/companion/PointingToDeclaration/].deprecated:
+null
+
+enum class Versions [sample/Versions///PointingToDeclaration/].deprecated:
+null
+
 constructor() [sample/OldJava/OldJava/#/PointingToDeclaration/].deprecated:
 {
   "since": null,
@@ -76,6 +99,18 @@ fun oldMethod(): Unit [sample/OldJava/oldMethod/#/PointingToDeclaration/].deprec
 fun plain(): Unit [sample/OldJava/plain/#/PointingToDeclaration/].deprecated:
 null
 
+fun getSize(): Int [sample/OldJava/getSize/#/PointingToDeclaration/].deprecated:
+{
+  "since": null,
+  "level": "WARNING",
+  "replaceWith": null
+}
+
+val size: Int [sample/OldJava/size/#/PointingToDeclaration/].getter.deprecated:
+null
+val size: Int [sample/OldJava/size/#/PointingToDeclaration/].deprecated:
+null
+
 class OldJava [sample/OldJava///PointingToDeclaration/].deprecated:
 {
   "since": null,
@@ -89,4 +124,65 @@ typealias OldAlias = String [sample/OldAlias///PointingToDeclaration/].deprecate
   "level": "WARNING",
   "replaceWith": null
 }
+
+embeddedElements: val name: String [kotlin/Enum/name/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: val ordinal: Int [kotlin/Enum/ordinal/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: constructor(name: String, ordinal: Int) [kotlin/Enum/Enum/#kotlin.String#kotlin.Int/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun compareTo(other: E): Int [kotlin/Enum/compareTo/#TypeParam(bounds=[kotlin.Enum[^]])/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun clone(): Any [kotlin/Enum/clone/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun equals(other: Any?): Boolean [kotlin/Enum/equals/#kotlin.Any?/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun hashCode(): Int [kotlin/Enum/hashCode/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun toString(): String [kotlin/Enum/toString/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun getDeclaringClass(): Class<E> [kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun describeConstable(): Optional<EnumDesc<E>> [kotlin/Enum/describeConstable/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun finalize(): Unit [kotlin/Enum/finalize/#/PointingToDeclaration/].deprecated:
+{
+  "since": null,
+  "level": "WARNING",
+  "replaceWith": null
+}
+
+embeddedElements: fun equals(other: Any?): Boolean [kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun hashCode(): Int [kotlin/Any/hashCode/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun toString(): String [kotlin/Any/toString/#/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: object Companion [kotlin/Enum.Companion///PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: class Enum [kotlin/Enum///PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: fun compareTo(other: T): Int [kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: interface Comparable [kotlin/Comparable///PointingToDeclaration/].deprecated:
+null
+
+embeddedElements: interface Serializable [java.io/Serializable///PointingToDeclaration/].deprecated:
+null
 

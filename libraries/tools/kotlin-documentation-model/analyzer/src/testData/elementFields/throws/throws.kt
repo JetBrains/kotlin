@@ -45,5 +45,9 @@ public class JavaDeclarations {
 
     public void externalException() throws java.io.IOException {}
 
+    private String value;
+    public String getValue() throws FirstException { return value; }
+    public void setValue(String value) throws SecondException { this.value = value; }
+
     public void plain() {}
 }

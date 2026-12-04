@@ -5,3 +5,4 @@ main:
   open class JPoint (declared)
     constructor() (declared)
     open val x: Int (declared)
+      fun getX(): Int (declared)

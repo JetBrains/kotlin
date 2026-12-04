@@ -292,7 +292,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": true,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -319,7 +318,6 @@
           "modality": "ABSTRACT",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/WasmJsOptions/_hashCode/#/PointingToDeclaration/": {
@@ -392,7 +390,6 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": true,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
@@ -419,7 +416,6 @@
           "modality": "FINAL",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/": {

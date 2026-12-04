@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.documentation.analyzer.internal
 
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.DokkaSourceSetID
+import org.jetbrains.dokka.analysis.java.util.PsiDocumentableSource
 import org.jetbrains.dokka.analysis.kotlin.KotlinAnalysisPlugin
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
@@ -391,7 +392,7 @@ internal class DocumentableConverter(
     private fun visitEnumEntry(e: DEnumEntry, fragmentName: String, elements: MutableMap<KdElementId, KdElement>) =
         addDeclaration(e, fragmentName, elements, shouldBeTakenFromDeclaredSourceSets = true, build = ::buildEnumEntryElement)
 
-    private data class AccessorIds(val getter: KdElementId?, val setter: KdElementId?)
+    private data class Accessors(val getter: KdPropertyAccessor?, val setter: KdPropertyAccessor?)
 
     private fun visitAccessors(
         p: DProperty,
@@ -400,26 +401,18 @@ internal class DocumentableConverter(
         elements: MutableMap<KdElementId, KdElement>,
         embeddedElements: MutableMap<KdElementId, KdElement>,
         containingClassDri: DRI?,
-    ): AccessorIds {
-        val getterId = p.getter?.takeIf { isNonDefaultAccessor(it, p, ss) }
-            ?.let { visitFunction(it, fragmentName, elements, embeddedElements, containingClassDri) }
-        val setterId = p.setter?.takeIf { isNonDefaultAccessor(it, p, ss) }
-            ?.let { visitFunction(it, fragmentName, elements, embeddedElements, containingClassDri) }
-        return AccessorIds(getterId, setterId)
-    }
+    ): Accessors {
+        fun visit(accessor: DFunction?): KdPropertyAccessor? = when {
+            accessor == null -> null
+            // TODO: Java annotation properties (DAnnotation.properties) in Dokka have same DRI for accessor and property
+            accessor.dri.toKdElementId() == p.dri.toKdElementId() -> null
 
-    /**
-     * Whether the accessor needs its own reference to preserve API information beyond the property:
-     * inline status, annotations, documentation, or different visibility.
-     * A custom body alone does not require a reference; this differs from Analysis API `isNotDefault`.
-     */
-    private fun isNonDefaultAccessor(accessor: DFunction, property: DProperty, sourceSet: DokkaConfiguration.DokkaSourceSet): Boolean {
-        if (ExtraModifiers.KotlinOnlyModifiers.Inline in accessor.extra.extraModifiersIn(sourceSet)) return true
-        if (accessor.extra.annotationsIn(sourceSet).isNotEmpty()) return true
-        if (accessor.documentation[sourceSet] != null) return true
-        val accessorVisibility = accessor.visibility[sourceSet]
-        val propertyVisibility = property.visibility[sourceSet]
-        return accessorVisibility != null && propertyVisibility != null && accessorVisibility != propertyVisibility
+            // The accessor of a Java synthetic property is a real Java method, stored as its own element.
+            accessor.sources[ss] is PsiDocumentableSource ->
+                visitFunction(accessor, fragmentName, elements, embeddedElements, containingClassDri)?.let(KdPropertyAccessor::Synthetic)
+            else -> buildCustomPropertyAccessor(accessor, p, ss)
+        }
+        return Accessors(visit(p.getter), visit(p.setter))
     }
 
     /** Records expect/actual relationships even when Dokka merges their declarations into a single ID. */

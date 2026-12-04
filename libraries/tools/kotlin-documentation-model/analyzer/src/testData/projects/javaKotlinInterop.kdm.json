@@ -111,6 +111,41 @@
           "throws": [],
           "annotations": []
         },
+        "pkg/JPoint/getX/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getX",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
         "pkg/JPoint/x/#/PointingToDeclaration/": {
           "kind": "property",
           "name": "x",
@@ -118,11 +153,13 @@
           "isInline": false,
           "isCompanion": false,
           "isExternal": false,
-          "isSuspend": false,
           "isMutable": false,
           "isFromPrimaryConstructor": false,
           "constExpression": null,
-          "getter": null,
+          "getter": {
+            "kind": "synthetic",
+            "functionId": "pkg/JPoint/getX/#/PointingToDeclaration/"
+          },
           "setter": null,
           "mappedTo": null,
           "type": {
@@ -145,7 +182,6 @@
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
-          "throws": [],
           "annotations": []
         },
         "pkg/JPoint///PointingToDeclaration/": {
