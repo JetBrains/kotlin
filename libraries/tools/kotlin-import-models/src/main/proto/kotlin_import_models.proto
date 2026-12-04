@@ -18,7 +18,8 @@ message Error {
     ERROR_TYPE_UNKNOWN_MODEL_PARAMS = 2;
     // The request names a model this project does not serve
     ERROR_TYPE_UNSUPPORTED_MODEL_ID = 3;
-    // The parameters name a unit this project does not serve, or a parameterless model got parameters, empty bytes included
+    // The parameters name a unit, scope or coverage this project does not serve, or leave the scope or coverage
+    // unspecified; or a parameterless model got parameters, empty bytes included
     ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS = 4;
     // Serving the model failed inside the producer
     ERROR_TYPE_INTERNAL_ERROR = 5;
@@ -147,4 +148,93 @@ message CompilationUnitModel {
   // The Gradle name of the target owning the compilation, absent when it has none;
   // the plain Kotlin/JVM target's name is empty
   string target_name = 9;
+}
+
+// The `group:module:version` triple naming one external module
+message MavenCoordinates {
+  string group = 1;
+  string module = 2;
+  string version = 3;
+}
+
+// One artifact location: one of the response's roots and the path relative to it
+message ArtifactPath {
+  // Zero-based index into DependenciesModel.artifact_roots
+  uint32 root_index = 1;
+  // Slash-separated, relative to the root; empty for the root itself
+  string relative_path = 2;
+}
+
+// A classpath artifact whose resolved component has no Gradle project identity
+message BinaryDependency {
+  // Absent for dependencies without Maven identity, such as file dependencies
+  MavenCoordinates coordinates = 1;
+  ArtifactPath artifact_path = 2;
+}
+
+// The dependencies of one compilation unit: the ordered classpath of the requested
+// scope and coverage, with the failed module selections kept beside the resolved entries
+message DependenciesModel {
+  // Which dependencies of the unit the request asks for
+  enum Scope {
+    DEPENDENCY_SCOPE_UNSPECIFIED = 0;
+    // The unit's compile-time dependencies
+    DEPENDENCY_SCOPE_COMPILE = 1;
+    // The unit's runtime dependencies
+    DEPENDENCY_SCOPE_RUNTIME = 2;
+    // The compiler plugins the unit's compilation runs with
+    DEPENDENCY_SCOPE_COMPILER_PLUGIN = 3;
+  }
+
+  // How complete the requested dependencies are
+  enum Coverage {
+    DEPENDENCY_COVERAGE_UNSPECIFIED = 0;
+    // May omit entries whose identity needs variant or artifact resolution;
+    // not guaranteed to be a prefix of ALL
+    DEPENDENCY_COVERAGE_LOCAL = 1;
+    // The scope's dependencies in full
+    DEPENDENCY_COVERAGE_ALL = 2;
+  }
+
+  // The parameters of the request that asked for these dependencies
+  message Parameters {
+    // The unit the request names, from the ids ProjectModel lists
+    CompilationUnitId compilation_unit_id = 1;
+    Scope scope = 2;
+    Coverage coverage = 3;
+  }
+
+  // One classpath artifact supplied by a Gradle project
+  message ProjectDependency {
+    // The Gradle path of the build that owns the project; the root build's path is ":"
+    string build_path = 1;
+    // The project's Gradle path within its build, such as ":utils"
+    string project_path = 2;
+    // The file at this path may not exist yet
+    ArtifactPath artifact_path = 3;
+  }
+
+  // One position of the ordered classpath
+  message ClasspathEntry {
+    oneof dependency {
+      BinaryDependency binary = 1;
+      ProjectDependency project = 2;
+    }
+  }
+
+  // One failed module selection
+  message Unresolved {
+    MavenCoordinates coordinates = 1;
+    string failure_message = 2;
+  }
+
+  string id = 1;
+  // The request's parameters, echoed back
+  Parameters parameters = 2;
+  // Absolute, slash-separated; the roots this response's artifact paths are relative to
+  repeated string artifact_roots = 3;
+  // The classpath entries in resolution order
+  repeated ClasspathEntry classpath_entries = 4;
+  // Failed module selections in no particular order
+  repeated Unresolved unresolved_dependencies = 5;
 }
