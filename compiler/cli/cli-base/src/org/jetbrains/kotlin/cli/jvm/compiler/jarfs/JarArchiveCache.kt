@@ -13,6 +13,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
 import java.util.concurrent.ConcurrentHashMap
+import java.util.zip.Inflater
 
 // The sizes of the FileAccessorCache that FastJar used before.
 private const val PROTECTED_OPEN_ARCHIVES = 20
@@ -64,7 +65,7 @@ class JarArchiveCache(
         val openArchive = acquire(path)
         try {
             return synchronized(openArchive) {
-                openArchive.buffer.contentsToByteArray(entry)
+                openArchive.read(entry)
             }
         } finally {
             release(openArchive)
@@ -128,9 +129,21 @@ class JarArchiveCache(
         /** Guarded by [openArchives]. */
         var referenceCount = 0
 
+        /** Reused by the reads of this archive, which are synchronized on it; created on the first deflated entry. */
+        private var inflater: Inflater? = null
+
+        fun read(entry: ZipEntryDescription): ByteArray {
+            val entryInflater = when (entry.compressionKind) {
+                ZipEntryDescription.CompressionKind.DEFLATE -> inflater ?: Inflater(true).also { inflater = it }
+                ZipEntryDescription.CompressionKind.PLAIN -> null
+            }
+            return buffer.contentsToByteArray(entry, entryInflater)
+        }
+
         fun close() {
             channel.close()
             buffer.unmap()
+            inflater?.end()
         }
     }
 }

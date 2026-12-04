@@ -30,8 +30,13 @@ private const val END_OF_CENTRAL_DIR_ZIP64_SIZE = 56
 private const val LOCAL_FILE_HEADER_EXTRA_OFFSET = 28
 private const val LOCAL_FILE_HEADER_SIZE = LOCAL_FILE_HEADER_EXTRA_OFFSET + 2
 
+/**
+ * Reads the content of [zipEntryDescription]. A deflated entry is inflated with [inflater], which is reset first, if given;
+ * otherwise with a new inflater.
+ */
 internal fun LargeDynamicMappedBuffer.contentsToByteArray(
-    zipEntryDescription: ZipEntryDescription
+    zipEntryDescription: ZipEntryDescription,
+    inflater: Inflater? = null,
 ): ByteArray =
     withMappedRangeFrom(zipEntryDescription.offsetInFile) {
         val extraSize = getUnsignedShort(LOCAL_FILE_HEADER_EXTRA_OFFSET)
@@ -43,21 +48,24 @@ internal fun LargeDynamicMappedBuffer.contentsToByteArray(
 
         when (zipEntryDescription.compressionKind) {
             ZipEntryDescription.CompressionKind.DEFLATE -> {
-                val inflater = Inflater(true)
+                val usedInflater = inflater?.apply { reset() } ?: Inflater(true)
                 val compressedSize = zipEntryDescription.compressedSize.toInt()
                 val setInput = setInflaterInputFromBuffer
                 if (setInput != null) {
                     // JDK 11+: feed a slice of the mapped buffer directly, avoiding the allocation and the get() copy
-                    setInput(inflater, slicedBuffer(startPos, compressedSize))
+                    setInput(usedInflater, slicedBuffer(startPos, compressedSize))
                 } else {
                     // JDK 8-10 fallback: copy the compressed bytes into a heap array first
-                    inflater.setInput(getBytes(startPos, compressedSize))
+                    usedInflater.setInput(getBytes(startPos, compressedSize))
                 }
 
                 val result = ByteArray(zipEntryDescription.uncompressedSize.toInt())
 
-                inflateToByteArray(inflater, result)
-                inflater.end()
+                try {
+                    inflateToByteArray(usedInflater, result)
+                } finally {
+                    if (usedInflater !== inflater) usedInflater.end()
+                }
 
                 result
             }
