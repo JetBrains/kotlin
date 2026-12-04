@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.cli.diagnosticFactoriesStorage
 import org.jetbrains.kotlin.cli.pipeline.*
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.js.IncrementalDataProvider
 import org.jetbrains.kotlin.incremental.js.IncrementalNextRoundChecker
@@ -285,10 +286,11 @@ object NativeKlibConfigurationUpdater : ConfigurationUpdater<K2NativeCompilerArg
         } else input
     }
 
-    fun CompilerConfiguration.setupKlibIncrementalCompilation(services: Services) {
+    private fun CompilerConfiguration.setupKlibIncrementalCompilation(services: Services) {
         incrementalDataProvider = services[IncrementalDataProvider::class.java]
         incrementalResultsConsumer = services[IncrementalResultsConsumer::class.java]
         incrementalNextRoundChecker = services[IncrementalNextRoundChecker::class.java]
         lookupTracker = services[LookupTracker::class.java]
+        expectActualTracker = services[ExpectActualTracker::class.java]
     }
 }
