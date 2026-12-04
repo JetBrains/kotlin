@@ -106,8 +106,8 @@ private class JKlibPreSerializationSymbols(irBuiltIns: IrBuiltIns) : PreSerializ
     override val throwInitializedPropertyAssignmentException: IrSimpleFunctionSymbol
         get() = notNeededOnTheFirstPhase("kotlin.internal.throwInitializedPropertyAssignmentException")
 
-    override val lateinitValSentinel: IrClassSymbol
-        get() = notNeededOnTheFirstPhase("kotlin.properties.internal.UNINITIALIZED")
+    override val getUninitializedSentinelObject: IrSimpleFunctionSymbol
+        get() = notNeededOnTheFirstPhase("kotlin.properties.internal.getUninitializedSentinelObject")
 
     // The coroutine symbols are only used by `InlineFunctionResolverReplacingCoroutineIntrinsics`, which the JKlib first phase does not
     // run (see `JKlibPreSerializationInlineFunctionResolver`). The consumer of the KLIB replaces the coroutine intrinsics itself.

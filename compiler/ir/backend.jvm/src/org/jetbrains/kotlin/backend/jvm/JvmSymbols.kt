@@ -222,8 +222,10 @@ class JvmSymbols(
     override val throwInitializedPropertyAssignmentException: IrSimpleFunctionSymbol =
         intrinsicsClass.functions.single { it.owner.name.asString() == "throwInitializedPropertyAssignmentException" }
 
-    override val lateinitValSentinel: IrClassSymbol =
-        createClass(FqName("kotlin.properties.internal.UNINITIALIZED"), ClassKind.OBJECT)
+    override val getUninitializedSentinelObject: IrSimpleFunctionSymbol =
+        createClass(FqName("kotlin.properties.internal.Uninitialized")) { klass ->
+            klass.addFunction("getUninitializedSentinelObject", irBuiltIns.anyType, isStatic = true)
+        }.functions.single()
 
     override val throwKotlinNothingValueException: IrSimpleFunctionSymbol =
         intrinsicsClass.functions.single { it.owner.name.asString() == "throwKotlinNothingValueException" }
