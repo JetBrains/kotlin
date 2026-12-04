@@ -16,23 +16,21 @@ import org.jetbrains.kotlin.backend.konan.serialization.ByteArrayStream
 import kotlin.enums.enumEntries
 
 internal object DFGSerializer {
-    class TypeBase(val isFinal: Boolean, val isAbstract: Boolean, val hasFinalizer: Boolean, val name: String?) {
-        constructor(data: ByteArrayStream) : this(data.readBoolean(), data.readBoolean(), data.readBoolean(), data.readNullableString())
+    class TypeBase(val isFinal: Boolean, val isAbstract: Boolean, val hasFinalizer: Boolean) {
+        constructor(data: ByteArrayStream) : this(data.readBoolean(), data.readBoolean(), data.readBoolean())
 
         fun write(result: ByteArrayStream) {
             result.writeBoolean(isFinal)
             result.writeBoolean(isAbstract)
             result.writeBoolean(hasFinalizer)
-            result.writeNullableString(name)
         }
     }
 
-    class ExternalType(val hash: Long, val base: TypeBase) {
-        constructor(data: ByteArrayStream) : this(data.readLong(), TypeBase(data))
+    class ExternalType(val name: String) {
+        constructor(data: ByteArrayStream) : this(data.readString())
 
         fun write(result: ByteArrayStream) {
-            result.writeLong(hash)
-            base.write(result)
+            result.writeString(name)
         }
     }
 
@@ -59,20 +57,21 @@ internal object DFGSerializer {
         }
     }
 
-    class PublicType(val hash: Long, val isLinkOnce: Boolean, val intestines: DeclaredType) {
-        constructor(data: ByteArrayStream) : this(data.readLong(), data.readBoolean(), DeclaredType(data))
+    class PublicType(val name: String, val isLinkOnce: Boolean, val intestines: DeclaredType) {
+        constructor(data: ByteArrayStream) : this(data.readString(), data.readBoolean(), DeclaredType(data))
 
         fun write(result: ByteArrayStream) {
-            result.writeLong(hash)
+            result.writeString(name)
             result.writeBoolean(isLinkOnce)
             intestines.write(result)
         }
     }
 
-    class PrivateType(val intestines: DeclaredType) {
-        constructor(data: ByteArrayStream) : this(DeclaredType(data))
+    class PrivateType(val name: String?, val intestines: DeclaredType) {
+        constructor(data: ByteArrayStream) : this(data.readNullableString(), DeclaredType(data))
 
         fun write(result: ByteArrayStream) {
+            result.writeNullableString(name)
             intestines.write(result)
         }
     }
@@ -104,14 +103,14 @@ internal object DFGSerializer {
             fun primitive(primitiveBinaryType: PrimitiveBinaryType) =
                     Type(primitiveBinaryType, null, null, null, false)
 
-            fun external(hash: Long, base: TypeBase) =
-                    Type(null, ExternalType(hash, base), null, null, false)
+            fun external(name: String) =
+                    Type(null, ExternalType(name), null, null, false)
 
-            fun public(hash: Long, isLinkOnce: Boolean, intestines: DeclaredType) =
-                    Type(null, null, PublicType(hash, isLinkOnce, intestines), null, false)
+            fun public(name: String, isLinkOnce: Boolean, intestines: DeclaredType) =
+                    Type(null, null, PublicType(name, isLinkOnce, intestines), null, false)
 
-            fun private(intestines: DeclaredType) =
-                    Type(null, null, null, PrivateType(intestines), false)
+            fun private(name: String?, intestines: DeclaredType) =
+                    Type(null, null, null, PrivateType(name, intestines), false)
 
             fun virtual() = Type(null, null, null, null, true)
 
@@ -155,10 +154,9 @@ internal object DFGSerializer {
         }
     }
 
-    class ExternalFunctionSymbol(val hash: Long, val name: String?, val isExported: Boolean, val isNative: Boolean, val escapes: Int?, val pointsTo: IntArray?) {
+    class ExternalFunctionSymbol(val name: String, val isExported: Boolean, val isNative: Boolean, val escapes: Int?, val pointsTo: IntArray?) {
         constructor(data: ByteArrayStream) : this(
-                data.readLong(),
-                data.readNullableString(),
+                data.readString(),
                 data.readBoolean(),
                 data.readBoolean(),
                 data.readNullableInt(),
@@ -166,8 +164,7 @@ internal object DFGSerializer {
         )
 
         fun write(result: ByteArrayStream) {
-            result.writeLong(hash)
-            result.writeNullableString(name)
+            result.writeString(name)
             result.writeBoolean(isExported)
             result.writeBoolean(isNative)
             result.writeNullableInt(escapes)
@@ -175,15 +172,13 @@ internal object DFGSerializer {
         }
     }
 
-    class PublicFunctionSymbol(val hash: Long, val isLinkOnce: Boolean, val bridgeTarget: Int?, val name: String?) {
-        constructor(data: ByteArrayStream) : this(data.readLong(), data.readBoolean(),
-                data.readNullableInt(), data.readNullableString())
+    class PublicFunctionSymbol(val name: String, val isLinkOnce: Boolean, val bridgeTarget: Int?) {
+        constructor(data: ByteArrayStream) : this(data.readString(), data.readBoolean(), data.readNullableInt())
 
         fun write(result: ByteArrayStream) {
-            result.writeLong(hash)
+            result.writeString(name)
             result.writeBoolean(isLinkOnce)
             result.writeNullableInt(bridgeTarget)
-            result.writeNullableString(name)
         }
     }
 
@@ -218,11 +213,11 @@ internal object DFGSerializer {
         }
 
         companion object {
-            fun external(base: FunctionSymbolBase, hash: Long, name: String?, isExported: Boolean, isNative: Boolean, escapes: Int?, pointsTo: IntArray?) =
-                    FunctionSymbol(base, ExternalFunctionSymbol(hash, name, isExported, isNative, escapes, pointsTo), null, null)
+            fun external(base: FunctionSymbolBase, name: String, isExported: Boolean, isNative: Boolean, escapes: Int?, pointsTo: IntArray?) =
+                    FunctionSymbol(base, ExternalFunctionSymbol(name, isExported, isNative, escapes, pointsTo), null, null)
 
-            fun public(base: FunctionSymbolBase, hash: Long, isLinkOnce: Boolean, bridgeTarget: Int?, name: String?) =
-                    FunctionSymbol(base, null, PublicFunctionSymbol(hash, isLinkOnce, bridgeTarget, name), null)
+            fun public(base: FunctionSymbolBase, name: String, isLinkOnce: Boolean, bridgeTarget: Int?) =
+                    FunctionSymbol(base, null, PublicFunctionSymbol(name, isLinkOnce, bridgeTarget), null)
 
             fun private(base: FunctionSymbolBase, bridgeTarget: Int?, name: String?) =
                     FunctionSymbol(base, null, null, PrivateFunctionSymbol(bridgeTarget, name))
@@ -240,26 +235,25 @@ internal object DFGSerializer {
         }
     }
 
-    class SymbolTable(val types: Array<Type>, val functionSymbols: Array<FunctionSymbol>) {
+    class SymbolTable(val types: Array<Type>, val functionSymbols: Array<FunctionSymbol>, val fields: Array<Field>) {
         constructor(data: ByteArrayStream) : this(
-                data.readArray { Type.read(this) }, data.readArray { FunctionSymbol.read(this) }
+                data.readArray { Type.read(this) }, data.readArray { FunctionSymbol.read(this) },
+                data.readArray { Field(this) }
         )
 
         fun write(result: ByteArrayStream) {
             result.writeArray(types) { it.write(this) }
             result.writeArray(functionSymbols) { it.write(this) }
+            result.writeArray(fields) { it.write(this) }
         }
     }
 
-    class Field(val type: Int, val hash: Long, val name: String?) {
-        constructor(data: ByteArrayStream) : this(
-                data.readInt(), data.readLong(), data.readNullable { readString() }
-        )
+    class Field(val type: Int, val name: String) {
+        constructor(data: ByteArrayStream) : this(data.readInt(), data.readString())
 
         fun write(result: ByteArrayStream) {
             result.writeInt(type)
-            result.writeLong(hash)
-            result.writeNullable(name) { writeString(it) }
+            result.writeString(name)
         }
     }
 
@@ -375,22 +369,22 @@ internal object DFGSerializer {
         }
     }
 
-    class FieldRead(val receiver: Edge?, val field: Field, val type: Int) {
-        constructor(data: ByteArrayStream) : this(data.readNullable { Edge(this) }, Field(data), data.readInt())
+    class FieldRead(val receiver: Edge?, val field: Int, val type: Int) {
+        constructor(data: ByteArrayStream) : this(data.readNullable { Edge(this) }, data.readInt(), data.readInt())
 
         fun write(result: ByteArrayStream) {
             result.writeNullable(receiver) { it.write(this) }
-            field.write(result)
+            result.writeInt(field)
             result.writeInt(type)
         }
     }
 
-    class FieldWrite(val receiver: Edge?, val field: Field, val value: Edge) {
-        constructor(data: ByteArrayStream) : this(data.readNullable { Edge(this) }, Field(data), Edge(data))
+    class FieldWrite(val receiver: Edge?, val field: Int, val value: Edge) {
+        constructor(data: ByteArrayStream) : this(data.readNullable { Edge(this) }, data.readInt(), Edge(data))
 
         fun write(result: ByteArrayStream) {
             result.writeNullable(receiver) { it.write(this) }
-            field.write(result)
+            result.writeInt(field)
             value.write(result)
         }
     }
@@ -559,10 +553,10 @@ internal object DFGSerializer {
             fun functionReference(symbol: Int, type: Int, returnType: Int) =
                     Node().also { it.functionReference = FunctionReference(symbol, type, returnType) }
 
-            fun fieldRead(receiver: Edge?, field: Field, type: Int) =
+            fun fieldRead(receiver: Edge?, field: Int, type: Int) =
                     Node().also { it.fieldRead = FieldRead(receiver, field, type) }
 
-            fun fieldWrite(receiver: Edge?, field: Field, value: Edge) =
+            fun fieldWrite(receiver: Edge?, field: Int, value: Edge) =
                     Node().also { it.fieldWrite = FieldWrite(receiver, field, value) }
 
             fun arrayRead(callee: Int, array: Edge, index: Edge, type: Int) =
@@ -653,12 +647,14 @@ internal object DFGSerializer {
         val symbolTable = moduleDFG.symbolTable
         val typeMap = mutableMapOf<DataFlowIR.Type, Int>()
         val functionSymbolMap = mutableMapOf<DataFlowIR.FunctionSymbol, Int>()
-        val publicTypesMap = mutableMapOf<Long, DataFlowIR.Type.Public>()
-        val publicFunctionsMap = mutableMapOf<Long, DataFlowIR.FunctionSymbol.Public>()
+        val fieldMap = mutableMapOf<DataFlowIR.Field, Int>()
+        val publicTypesMap = mutableMapOf<String, DataFlowIR.Type.Public>()
+        val publicFunctionsMap = mutableMapOf<String, DataFlowIR.FunctionSymbol.Public>()
 
         // The serialized symbol tables are computed as a closure of everything referenced from the module's DFG, which is not limited
-        // to the module's own declarations: nodes can reference types and functions from other modules (resolved by hash during DFG
-        // building). Those are serialized as just a hash and get resolved to the defining module's symbols at deserialization.
+        // to the module's own declarations: nodes can reference types and functions from other modules (resolved by symbol name
+        // during DFG building). Those are serialized as just a name and get resolved to the defining module's symbols at
+        // deserialization.
         fun DataFlowIR.FunctionSymbol.isForeignRef() = this is DataFlowIR.FunctionSymbol.Declared && module !== symbolTable.module
 
         val registrar = object {
@@ -697,6 +693,16 @@ internal object DFGSerializer {
 
                 return id
             }
+
+            fun mapField(field: DataFlowIR.Field): Int {
+                fieldMap[field]?.let { return it }
+
+                val id = fieldMap.size
+                fieldMap[field] = id
+                mapType(field.type)
+
+                return id
+            }
         }
 
         symbolTable.primitiveTypes.forEach { registrar.mapType(it) }
@@ -729,9 +735,6 @@ internal object DFGSerializer {
 
                                 fun buildVirtualCall(virtualCall: DataFlowIR.Node.VirtualCall) =
                                         VirtualCall(buildCall(virtualCall), registrar.mapType(virtualCall.receiverType))
-
-                                fun buildField(field: DataFlowIR.Field) =
-                                        Field(registrar.mapType(field.type), field.hash, field.name)
 
                                 when (node) {
                                     is DataFlowIR.Node.Parameter -> Node.parameter(node.index)
@@ -766,10 +769,10 @@ internal object DFGSerializer {
                                         Node.functionReference(registrar.mapFunctionSymbol(node.symbol), registrar.mapType(node.type), registrar.mapType(node.returnType))
 
                                     is DataFlowIR.Node.FieldRead ->
-                                        Node.fieldRead(node.receiver?.let { buildEdge(it) }, buildField(node.field), registrar.mapType(node.type))
+                                        Node.fieldRead(node.receiver?.let { buildEdge(it) }, registrar.mapField(node.field), registrar.mapType(node.type))
 
                                     is DataFlowIR.Node.FieldWrite ->
-                                        Node.fieldWrite(node.receiver?.let { buildEdge(it) }, buildField(node.field), buildEdge(node.value))
+                                        Node.fieldWrite(node.receiver?.let { buildEdge(it) }, registrar.mapField(node.field), buildEdge(node.value))
 
                                     is DataFlowIR.Node.ArrayRead ->
                                         Node.arrayRead(registrar.mapFunctionSymbol(node.callee), buildEdge(node.array), buildEdge(node.index), registrar.mapType(node.type))
@@ -803,7 +806,7 @@ internal object DFGSerializer {
                 .sortedBy { it.value }
                 .map { entry ->
                     fun buildTypeBase(type: DataFlowIR.Type) =
-                            TypeBase(type.isFinal, type.isAbstract, type.hasFinalizer, type.name)
+                            TypeBase(type.isFinal, type.isAbstract, type.hasFinalizer)
 
                     fun buildTypeIntestines(type: DataFlowIR.Type) =
                             DeclaredType(
@@ -821,24 +824,24 @@ internal object DFGSerializer {
                         is DataFlowIR.Type.Private -> {
                             // Another module's private type has no cross-module identity to be referenced by.
                             require(type.module === symbolTable.module) { "A private type of another module: ${type.name}" }
-                            Type.private(buildTypeIntestines(type))
+                            Type.private(type.name, buildTypeIntestines(type))
                         }
 
                         is DataFlowIR.Type.Public -> when {
                             type.module !== symbolTable.module -> {
                                 // A type from another module - serialize only a reference to it.
-                                Type.external(type.hash, buildTypeBase(type))
+                                Type.external(type.symbolName)
                             }
                             type.irClass == null -> {
                                 // The only locally created types with no IR are the primitives.
-                                Type.primitive(PrimitiveBinaryType.entries[type.hash.toInt()])
+                                Type.primitive(PrimitiveBinaryType.valueOf(type.symbolName))
                             }
                             else -> {
-                                val prevType = publicTypesMap[type.hash]
+                                val prevType = publicTypesMap[type.symbolName]
                                 if (prevType != null)
-                                    error("Exported types name clash ${type.hash}: ${prevType.name} and ${type.name}")
-                                publicTypesMap[type.hash] = type
-                                Type.public(type.hash, type.isLinkOnce, buildTypeIntestines(type))
+                                    error("Exported types name clash: ${type.symbolName}")
+                                publicTypesMap[type.symbolName] = type
+                                Type.public(type.symbolName, type.isLinkOnce, buildTypeIntestines(type))
                             }
                         }
 
@@ -882,7 +885,7 @@ internal object DFGSerializer {
                         }
                         is DataFlowIR.FunctionSymbol.External -> {
                             FunctionSymbol.external(
-                                    buildFunctionSymbolBase(symbol), symbol.hash, symbol.name,
+                                    buildFunctionSymbolBase(symbol), symbol.symbolName,
                                     symbol.isExported, isNative = true, symbol.escapes?.mask, symbol.pointsTo?.elements,
                             )
                         }
@@ -891,23 +894,27 @@ internal object DFGSerializer {
                                 // A Kotlin function from another module - it is published by its defining module,
                                 // so serialize only a reference to it.
                                 FunctionSymbol.external(
-                                        buildFunctionSymbolBase(symbol), symbol.hash, symbol.name,
+                                        buildFunctionSymbolBase(symbol), symbol.symbolName,
                                         isExported = true, isNative = false, escapes = null, pointsTo = null,
                                 )
                             } else {
                                 // Note: all the public functions of this module are published, even the bodiless ones
                                 // (like abstract methods, which can be referenced as callees of virtual calls).
-                                val prevSymbol = publicFunctionsMap[symbol.hash]
+                                val prevSymbol = publicFunctionsMap[symbol.symbolName]
                                 if (prevSymbol != null)
-                                    error("Exported functions name clash ${symbol.hash}: ${prevSymbol.name} and ${symbol.name}")
-                                publicFunctionsMap[symbol.hash] = symbol
-                                FunctionSymbol.public(buildFunctionSymbolBase(symbol), symbol.hash,
-                                        symbol.isLinkOnce, bridgeTarget, symbol.name)
+                                    error("Exported functions name clash: ${symbol.symbolName}")
+                                publicFunctionsMap[symbol.symbolName] = symbol
+                                FunctionSymbol.public(buildFunctionSymbolBase(symbol), symbol.symbolName,
+                                        symbol.isLinkOnce, bridgeTarget)
                             }
                         }
                         else -> error("Unknown function symbol $symbol")
                     }
                 }
+                .toTypedArray()
+        val fields = fieldMap.entries
+                .sortedBy { it.value }
+                .map { Field(typeMap[it.key.type]!!, it.key.name) }
                 .toTypedArray()
         DEBUG_OUTPUT(0) {
             println("TYPES: ${typeMap.size}, " +
@@ -916,7 +923,7 @@ internal object DFGSerializer {
                     "FUNCTION TABLE SIZE: ${symbolTable.privateFunIndex}"
             )
         }
-        val module = Module(SymbolTable(types, functionSymbols), functions, additionalRoots)
+        val module = Module(SymbolTable(types, functionSymbols, fields), functions, additionalRoots)
         val writer = ByteArrayStream()
         module.write(writer)
         return writer.toByteArray()
@@ -966,7 +973,7 @@ internal object DFGSerializer {
                 // Link-once declarations (see [DataFlowIR.Type.Public.isLinkOnce]) are compiled into every module
                 // referencing them, so several libraries' DFGs can publish a copy of the same declaration.
                 // The first published symbol wins; the copies are skipped, along with their intestines.
-                // For anything not marked link-once hash clashing is still an error.
+                // For anything not marked link-once name clashing is still an error.
                 val deduplicatedTypes = mutableSetOf<Int>()
                 val deduplicatedFunctions = mutableSetOf<Int>()
                 val types = moduleSymbolTable.types.mapIndexed { index, serializedType ->
@@ -978,32 +985,30 @@ internal object DFGSerializer {
                         serializedType.virtual -> DataFlowIR.Type.Virtual
                         primitiveBinaryType != null -> symbolTable.primitiveTypes[primitiveBinaryType.ordinal]
                         external != null ->
-                            publicTypesMap[external.hash]
-                                    ?.also { DataFlowIR.checkNoHashCollision("types", external.hash, it.name, external.base.name) }
-                                    ?: error("External type ${external.base.name} : ${external.hash} is not found")
+                            publicTypesMap[external.name]
+                                    ?: error("External type ${external.name} is not found")
                         public != null -> {
-                            val prevType = publicTypesMap[public.hash]
+                            val prevType = publicTypesMap[public.name]
                             when {
                                 prevType == null ->
-                                    DataFlowIR.Type.Public(public.hash, symbolTable.typeIndex++, public.intestines.base.isFinal,
-                                            public.intestines.base.isAbstract, public.intestines.base.hasFinalizer, module, null, public.intestines.base.name,
+                                    DataFlowIR.Type.Public(public.name, symbolTable.typeIndex++, public.intestines.base.isFinal,
+                                            public.intestines.base.isAbstract, public.intestines.base.hasFinalizer, module, null,
                                             public.isLinkOnce).also {
-                                        publicTypesMap[it.hash] = it
+                                        publicTypesMap[it.symbolName] = it
                                         allTypes += it
                                         symbolTable.typesList += it
                                     }
                                 public.isLinkOnce && prevType.isLinkOnce -> {
-                                    DataFlowIR.checkNoHashCollision("types", public.hash, prevType.name, public.intestines.base.name)
                                     deduplicatedTypes += index
                                     prevType
                                 }
-                                else -> error("Exported types name clash ${public.hash}: ${prevType.name} and ${public.intestines.base.name}")
+                                else -> error("Exported types name clash: ${public.name}")
                             }
                         }
                         else -> {
                             DataFlowIR.Type.Private(symbolTable.typeIndex++, private!!.intestines.base.isFinal,
                                     private.intestines.base.isAbstract, private.intestines.base.hasFinalizer,
-                                    module, null, private.intestines.base.name).also {
+                                    module, null, private.name).also {
                                 allTypes += it
                                 symbolTable.typesList += it
                             }
@@ -1020,37 +1025,34 @@ internal object DFGSerializer {
                         external != null -> when {
                             external.isNative -> {
                                 DataFlowIR.FunctionSymbol.External(
-                                        external.hash, attributes, null, external.name,
+                                        external.name, attributes, null,
                                         external.isExported,
                                         external.escapes?.let { Escapes(it) },
                                         external.pointsTo?.let { PointsTo(it) }
                                 ).also {
-                                    symbolTable.checkExternalFunction(it.hash, it.name)
                                     symbolTable.functionsList += it
                                 }
                             }
                             else -> {
-                                publicFunctionsMap[external.hash]
-                                        ?.also { DataFlowIR.checkNoHashCollision("functions", external.hash, it.name, external.name) }
-                                        ?: error("External function ${external.name} : ${external.hash} is not found")
+                                publicFunctionsMap[external.name]
+                                        ?: error("External function ${external.name} is not found")
                             }
                         }
                         public != null -> {
-                            val prevSymbol = publicFunctionsMap[public.hash]
+                            val prevSymbol = publicFunctionsMap[public.name]
                             when {
                                 prevSymbol == null ->
-                                    DataFlowIR.FunctionSymbol.Public(public.hash,
-                                            module, attributes, null, null, public.name,
+                                    DataFlowIR.FunctionSymbol.Public(public.name,
+                                            module, attributes, null, null,
                                             public.isLinkOnce).also {
-                                        publicFunctionsMap[it.hash] = it
+                                        publicFunctionsMap[it.symbolName] = it
                                         symbolTable.functionsList += it
                                     }
                                 public.isLinkOnce && prevSymbol.isLinkOnce -> {
-                                    DataFlowIR.checkNoHashCollision("functions", public.hash, prevSymbol.name, public.name)
                                     deduplicatedFunctions += index
                                     prevSymbol
                                 }
-                                else -> error("Exported functions name clash ${public.hash}: ${prevSymbol.name} and ${public.name}")
+                                else -> error("Exported functions name clash: ${public.name}")
                             }
                         }
                         else -> {
@@ -1106,7 +1108,7 @@ internal object DFGSerializer {
                                 irCallSite = null
                         )
 
-                fun deserializeField(field: Field) = symbolTable.internField(field.hash, types[field.type], field.name)
+                val fields = moduleSymbolTable.fields.map { symbolTable.internField(it.name, types[it.type]) }
 
                 fun deserializeBody(body: FunctionBody): DataFlowIR.FunctionBody {
                     val nodes = body.nodes.map { node ->
@@ -1178,7 +1180,7 @@ internal object DFGSerializer {
                                 val receiver = fieldRead.receiver?.let { deserializeEdge(it) }
                                 DataFlowIR.Node.FieldRead(
                                         receiver,
-                                        deserializeField(fieldRead.field),
+                                        fields[fieldRead.field],
                                         types[fieldRead.type],
                                         ir = null,
                                 )
@@ -1188,7 +1190,7 @@ internal object DFGSerializer {
                                 val receiver = fieldWrite.receiver?.let { deserializeEdge(it) }
                                 DataFlowIR.Node.FieldWrite(
                                         receiver,
-                                        deserializeField(fieldWrite.field),
+                                        fields[fieldWrite.field],
                                         deserializeEdge(fieldWrite.value),
                                 )
                             }

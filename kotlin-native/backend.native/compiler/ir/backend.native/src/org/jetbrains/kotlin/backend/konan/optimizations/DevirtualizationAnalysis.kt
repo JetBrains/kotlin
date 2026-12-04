@@ -213,7 +213,7 @@ internal object DevirtualizationAnalysis {
 
             val voidNode = addNode { Node.Ordinary(it, { "Void" }) }
             val virtualNode = addNode { Node.Source(it, VIRTUAL_TYPE_ID, { "Virtual" }) }
-            val arrayItemField = DataFlowIR.Field(symbolTable.mapClassReferenceType(context.irBuiltIns.anyClass.owner), -1, "Array\$Item")
+            val arrayItemField = DataFlowIR.Field(symbolTable.mapClassReferenceType(context.irBuiltIns.anyClass.owner), "Array\$Item")
             val functions = mutableMapOf<DataFlowIR.FunctionSymbol, Function>()
             val externalFunctions = mutableMapOf<Pair<DataFlowIR.FunctionSymbol, DataFlowIR.Type>, Node>()
             val fields = mutableMapOf<DataFlowIR.Field, Node>() // Do not distinguish receivers.
@@ -1714,7 +1714,7 @@ internal object DevirtualizationAnalysis {
                 // A bridge only gets here with its IR attached (an IR-less deserialized bridge is never devirtualized, see
                 // [resolveIrFunction]), but its target might belong to a cached library with the DFG symbol having no IR attached,
                 // so the target's IR is taken from the bridge's IR instead. Such a target must be public: the DFG rebuild of
-                // the transformed callers resolves cross-module callees by hash through [DataFlowIR.SymbolTable.externalPublicFunctions].
+                // the transformed callers resolves cross-module callees by symbol name through [DataFlowIR.SymbolTable.externalPublicFunctions].
                 val canInlineBridge = bridgeTarget != null
                         && !genericSafeCasts // Can't easily inline bridges with casts.
                         && (bridgeTarget.irFunction != null || bridgeTarget is DataFlowIR.FunctionSymbol.Public)
@@ -1788,7 +1788,7 @@ internal object DevirtualizationAnalysis {
                 //    see [DataFlowIR.SymbolTable.mapClassReferenceType])
                 //  - the callee is not a bridge: bridges are synthesized by lowerings and don't exist in the deserialized
                 //    (unlowered) IR of a dependency
-                //  - the callee is public: only public functions are resolved cross-module by hash through
+                //  - the callee is public: only public functions are resolved cross-module by symbol name through
                 //    [DataFlowIR.SymbolTable.externalPublicFunctions]
                 // If some possible callee cannot be resolved, there is no way to reference it from the IR - keep the call site virtual.
                 fun DataFlowIR.FunctionSymbol.resolveIrFunction(): IrSimpleFunction? {

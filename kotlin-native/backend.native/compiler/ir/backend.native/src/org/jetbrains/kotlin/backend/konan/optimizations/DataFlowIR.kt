@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.backend.konan.llvm.computeFunctionName
 import org.jetbrains.kotlin.backend.konan.llvm.computeSymbolName
 import org.jetbrains.kotlin.backend.konan.llvm.computeTypeInfoSymbolName
 import org.jetbrains.kotlin.backend.konan.llvm.isExported
-import org.jetbrains.kotlin.backend.konan.llvm.localHash
 import org.jetbrains.kotlin.backend.konan.lower.bridgeTarget
 import org.jetbrains.kotlin.backend.konan.lower.getDefaultValueForOverriddenBuiltinFunction
 import org.jetbrains.kotlin.backend.konan.lower.isEagerStaticInitializer
@@ -41,14 +40,10 @@ import org.jetbrains.kotlin.library.metadata.FORWARD_DECLARATIONS_MODULE_NAME
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 
 internal object DataFlowIR {
-    // Public types and functions, as well as fields, are identified across modules by 64-bit hashes
-    // (see [SymbolTable.mapClassReferenceType], [SymbolTable.mapFunction] and [SymbolTable.mapField]).
-    // The names are saved along with the hashes and serve as an independent witness:
-    // whenever two entities have clashing hashes, their names must be the same.
-    fun checkNoHashCollision(kind: String, hash: Long, name: String?, otherName: String?) {
-        if (name != null && otherName != null && name != otherName)
-            error("Hash collision between $kind '$name' and '$otherName': $hash")
-    }
+    // Public types and functions, as well as fields, are identified across modules by their binary symbol
+    // names - the very names the modules get linked together by, so they are unique and are computed the
+    // same way by all the modules (see [SymbolTable.mapClassReferenceType], [SymbolTable.mapFunction]
+    // and [SymbolTable.mapField]).
 
     abstract class Type(
             val index: Int,
@@ -69,32 +64,31 @@ internal object DataFlowIR {
         object Virtual : Type(0, false, true, false, null, null, "\$VIRTUAL")
 
         class Public(
-                val hash: Long,
+                val symbolName: String,
                 index: Int,
                 isFinal: Boolean,
                 isAbstract: Boolean,
                 hasFinalizer: Boolean,
                 module: Module,
                 irClass: IrClass?,
-                name: String? = null,
                 // The declaration belongs to no DFG-carrying module (a cinterop library's class, a lazily generated cinterop stub,
                 // a lowering-synthesized class like a function-interface class) and is compiled into every module referencing it -
                 // like a C/C++ inline function in a header. Several DFGs can publish a copy of it (all are interchangeable).
                 val isLinkOnce: Boolean = false,
-        ) : Type(index, isFinal, isAbstract, hasFinalizer, module, irClass, name) {
+        ) : Type(index, isFinal, isAbstract, hasFinalizer, module, irClass, symbolName) {
             override fun equals(other: Any?): Boolean {
                 if (this === other) return true
                 if (other !is Public) return false
 
-                return hash == other.hash
+                return symbolName == other.symbolName
             }
 
             override fun hashCode(): Int {
-                return hash.hashCode()
+                return symbolName.hashCode()
             }
 
             override fun toString(): String {
-                return "PublicType(hash='$hash', index='$index', name='$name')"
+                return "PublicType(symbolName='$symbolName', index='$index')"
             }
         }
 
@@ -166,28 +160,30 @@ internal object DataFlowIR {
         val irFunction: IrSimpleFunction? get() = irDeclaration as? IrSimpleFunction
         val irFile: IrFile? get() = irDeclaration?.fileOrNull
 
+        // An external function is identified by its Kotlin-side name rather than the native symbol it is
+        // bound to: several Kotlin declarations (each with its own signature and escape analysis
+        // annotations) can be bound to the same native symbol.
         class External(
-                val hash: Long,
+                val symbolName: String,
                 attributes: Int,
                 irDeclaration: IrDeclaration?,
-                name: String?,
                 val isExported: Boolean,
                 val escapes: Escapes?,
                 val pointsTo: PointsTo?,
-        ) : FunctionSymbol(attributes, irDeclaration, name) {
+        ) : FunctionSymbol(attributes, irDeclaration, symbolName) {
             override fun equals(other: Any?): Boolean {
                 if (this === other) return true
                 if (other !is External) return false
 
-                return hash == other.hash
+                return symbolName == other.symbolName
             }
 
             override fun hashCode(): Int {
-                return hash.hashCode()
+                return symbolName.hashCode()
             }
 
             override fun toString(): String {
-                return "ExternalFunction(hash='$hash', name='$name', escapes='$escapes', pointsTo='$pointsTo')"
+                return "ExternalFunction(symbolName='$symbolName', escapes='$escapes', pointsTo='$pointsTo')"
             }
         }
 
@@ -196,29 +192,28 @@ internal object DataFlowIR {
         ) : FunctionSymbol(attributes, irDeclaration, name)
 
         class Public(
-                val hash: Long,
+                val symbolName: String,
                 module: Module,
                 attributes: Int,
                 irDeclaration: IrDeclaration?,
                 bridgeTarget: FunctionSymbol?,
-                name: String? = null,
                 // See similar [Type.Public] field.
                 val isLinkOnce: Boolean = false,
-        ) : Declared(module, attributes, irDeclaration, bridgeTarget, name) {
+        ) : Declared(module, attributes, irDeclaration, bridgeTarget, symbolName) {
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) return true
                 if (other !is Public) return false
 
-                return hash == other.hash
+                return symbolName == other.symbolName
             }
 
             override fun hashCode(): Int {
-                return hash.hashCode()
+                return symbolName.hashCode()
             }
 
             override fun toString(): String {
-                return "PublicFunction(hash='$hash', name='$name')"
+                return "PublicFunction(symbolName='$symbolName')"
             }
         }
 
@@ -243,19 +238,22 @@ internal object DataFlowIR {
         }
     }
 
-    class Field(val type: Type, val hash: Long, val name: String? = null) {
+    // A field is identified across modules by its binary symbol name, additionally qualified with the file
+    // path if the field's container is not exported (see [SymbolTable.mapField]). The analyses' synthetic
+    // marker fields use names no real field can have (no `kfield:` prefix).
+    class Field(val type: Type, val name: String) {
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
             if (other !is Field) return false
 
-            return hash == other.hash
+            return name == other.name
         }
 
         override fun hashCode(): Int {
-            return hash.hashCode()
+            return name.hashCode()
         }
 
-        override fun toString() = "Field(type=$type, hash=$hash, name=$name)"
+        override fun toString() = "Field(type=$type, name='$name')"
     }
 
     class Edge(val castToType: Type?) {
@@ -528,7 +526,7 @@ internal object DataFlowIR {
             val llvmModuleSpecification: LlvmModuleSpecification,
             val module: Module,
     ) {
-        private val TAKE_NAMES = true // Take fqNames for all functions and types (for debug purposes).
+        private val TAKE_NAMES = true // Take fqNames for private functions and types (for debug purposes).
 
         private inline fun takeName(block: () -> String) = if (TAKE_NAMES) block() else null
 
@@ -537,9 +535,10 @@ internal object DataFlowIR {
 
         val primitiveTypes: List<Type> = PrimitiveBinaryType.entries.map { mapPrimitiveBinaryType(it) }
 
-        // Public types and functions of the other modules, deserialized from their caches' DFGs and published by hash.
-        val externalPublicTypes = mutableMapOf<Long, Type.Public>()
-        val externalPublicFunctions = mutableMapOf<Long, FunctionSymbol.Public>()
+        // Public types and functions of the other modules, deserialized from their caches' DFGs and published
+        // by symbol name.
+        val externalPublicTypes = mutableMapOf<String, Type.Public>()
+        val externalPublicFunctions = mutableMapOf<String, FunctionSymbol.Public>()
 
         // The other modules' additional roots (functions the runtime invokes with no DFG call edge, see [ModuleDFGBuilder.build]).
         val deserializedAdditionalRoots = mutableListOf<FunctionSymbol>()
@@ -551,21 +550,11 @@ internal object DataFlowIR {
         val functionMap = mutableMapOf<IrDeclaration, FunctionSymbol>()
         val fieldMap = mutableMapOf<IrField, Field>()
 
-        // All the fields, both mapped from IR and deserialized from caches, by hash.
-        private val fieldsByHash = mutableMapOf<Long, Field>()
+        // All the fields, both mapped from IR and deserialized from caches, by name.
+        private val fieldsByName = mutableMapOf<String, Field>()
 
-        // The names of all the [FunctionSymbol.External]s by hash - these symbols are created by every
-        // module referencing the function and are unified solely by hash.
-        private val externalFunctionNames = mutableMapOf<Long, String>()
-
-        fun internField(hash: Long, type: Type, name: String?): Field =
-                fieldsByHash.getOrPut(hash) { Field(type, hash, name) }
-                        .also { checkNoHashCollision("fields", hash, it.name, name) }
-
-        fun checkExternalFunction(hash: Long, name: String?) {
-            if (name != null)
-                checkNoHashCollision("external functions", hash, externalFunctionNames.getOrPut(hash) { name }, name)
-        }
+        fun internField(name: String, type: Type): Field =
+                fieldsByName.getOrPut(name) { Field(type, name) }
 
         val typeHierarchy by lazy {
             require(sealed) { "The symbol table has been sealed" }
@@ -616,7 +605,7 @@ internal object DataFlowIR {
             val isContainerExported = (field.parent as? IrClass)?.isExported
                     ?: (field.correspondingPropertySymbol?.owner?.isExported == true)
             val name = if (isContainerExported) symbolName else "$symbolName|${field.fileOrNull?.path}"
-            return internField(localHash(name.toByteArray()), mapType(field.type), takeName { name })
+            return internField(name, mapType(field.type))
                     .also { fieldMap[field] = it }
         }
 
@@ -630,9 +619,7 @@ internal object DataFlowIR {
             val isFinal = irClass.isFinalClass
             val isAbstract = irClass.isAbstract()
             val name = irClass.fqNameForIrSerialization.asString()
-            // A public type is identified across modules by the hash of its binary name - the very name
-            // the modules get linked together by, so it is unique and is computed the same way by all of them.
-            fun computeHash() = localHash(irClass.computeTypeInfoSymbolName().toByteArray())
+            fun computeSymbolName() = irClass.computeTypeInfoSymbolName()
 
             // Link-once declarations (see [Type.Public.isLinkOnce]) belong to no DFG-carrying module, so they aren't guaranteed
             // to be resolvable by hash and are mapped by each module referencing them (see below).
@@ -647,21 +634,15 @@ internal object DataFlowIR {
                 if (!irClass.isExported) return Type.Virtual
 
                 // Attach the IR declaration to the deserialized type - the analyses might still need it.
-                val hash = computeHash()
-                return externalPublicTypes[hash]
-                        ?.also {
-                            checkNoHashCollision("types", hash, it.name, name)
-                            it.irClass = irClass
-                        }
+                return externalPublicTypes[computeSymbolName()]
+                        ?.also { it.irClass = irClass }
                         ?: error("Class ${irClass.render()} is not found")
             }
 
             // A cached library referencing a link-once class has published its own copy of the class -
             // reuse it instead of duplicating.
             if (isLinkOnce && irClass.isExported) {
-                val hash = computeHash()
-                externalPublicTypes[hash]?.takeIf { it.isLinkOnce }?.let {
-                    checkNoHashCollision("types", hash, it.name, name)
+                externalPublicTypes[computeSymbolName()]?.takeIf { it.isLinkOnce }?.let {
                     it.irClass = irClass
                     classMap[irClass] = it
                     return it
@@ -670,8 +651,8 @@ internal object DataFlowIR {
 
             require(!sealed) { "The symbol table has been sealed. irClass = ${irClass.render()}" }
             val type = if (irClass.isExported)
-                Type.Public(computeHash(), typeIndex++, isFinal, isAbstract, irClass.hasFinalizer,
-                        module, irClass, takeName { name }, isLinkOnce)
+                Type.Public(computeSymbolName(), typeIndex++, isFinal, isAbstract, irClass.hasFinalizer,
+                        module, irClass, isLinkOnce)
             else
                 Type.Private(typeIndex++, isFinal, isAbstract, irClass.hasFinalizer,
                         module, irClass, takeName { name })
@@ -727,14 +708,13 @@ internal object DataFlowIR {
 
         private fun mapPrimitiveBinaryType(primitiveBinaryType: PrimitiveBinaryType): Type =
                 Type.Public(
-                        primitiveBinaryType.ordinal.toLong(),
+                        primitiveBinaryType.name,
                         typeIndex++,
                         true,
                         false,
                         false,
                         module,
                         null,
-                        takeName { primitiveBinaryType.name }
                 )
 
         fun mapType(type: IrType) = when (val binaryType = type.computeBinaryType()) {
@@ -755,22 +735,19 @@ internal object DataFlowIR {
                 if (it.isRoot) "" else "$it."
             }
             val name = "kfun:$containingDeclarationPart${it.computeFunctionName()}"
-            // A public function is identified across modules by the hash of its binary name - the very name
-            // the modules get linked together by, so it is unique and is computed the same way by all of them.
-            // This doesn't apply to [FunctionSymbol.External]: several Kotlin declarations (each with
-            // its own signature and escape analysis annotations) can be bound to the same native symbol.
-            fun computePublicHash() = localHash((if (it.isExported) it.computeSymbolName() else name).toByteArray())
+            // A public function is identified across modules by its binary symbol name (see
+            // [FunctionSymbol.Public]); a non-exported one has no such name, so its qualified
+            // Kotlin-side name is used instead.
+            fun computePublicName() = if (it.isExported) it.computeSymbolName() else name
 
             // External functions and built-in operators don't belong to any of the compiled modules (built-in operators aren't
-            // even declared in any klib) - they are always mapped locally to [FunctionSymbol.External], which is deduplicated by hash.
+            // even declared in any klib) - they are always mapped locally to [FunctionSymbol.External], which is deduplicated by name.
             // Same goes for link-once declarations (see [Type.Public.isLinkOnce]), except they are mapped as ordinary declared
             // functions - just in every module referencing them.
             val isLinkOnce = it.moduleFragment.kotlinLibrary.let { library -> library == null || library.isCInteropLibrary() }
             if (!it.isExternal && !it.isBuiltInOperator && !isLinkOnce
                     && !llvmModuleSpecification.containsDeclaration(it)) {
-                val hash = computePublicHash()
-                return externalPublicFunctions[hash]
-                        ?.also { symbol -> checkNoHashCollision("functions", hash, symbol.name, name) }
+                return externalPublicFunctions[computePublicName()]
                         ?: error("Function ${function.render()} is not found")
             }
 
@@ -778,9 +755,7 @@ internal object DataFlowIR {
 
             // Same as for link-once classes (see [mapClassReferenceType]): reuse the copy published by a cached library, if any.
             if (isLinkOnce && it.isExported && !it.isExternal && !it.isBuiltInOperator) {
-                val hash = computePublicHash()
-                externalPublicFunctions[hash]?.takeIf { symbol -> symbol.isLinkOnce }?.let { symbol ->
-                    checkNoHashCollision("functions", hash, symbol.name, name)
+                externalPublicFunctions[computePublicName()]?.takeIf { symbol -> symbol.isLinkOnce }?.let { symbol ->
                     symbol.irDeclaration = it
                     functionMap[it] = symbol
                     return symbol
@@ -809,14 +784,13 @@ internal object DataFlowIR {
             }
             val symbol = when {
                 it.isExternal || it.isBuiltInOperator -> FunctionSymbol.External(
-                        localHash(name.toByteArray()),
+                        name,
                         attributes,
                         it,
-                        takeName { name },
                         it.isExported,
                         it.escapes,
                         it.pointsTo
-                ).also { symbol -> checkExternalFunction(symbol.hash, symbol.name) }
+                )
 
                 else -> {
                     val bridgeTarget = it.bridgeTarget
@@ -825,7 +799,7 @@ internal object DataFlowIR {
                     }
                     val bridgeTargetSymbol = if (isSpecialBridge || bridgeTarget == null) null else mapFunction(bridgeTarget)
                     val functionSymbol = if (it.isExported)
-                        FunctionSymbol.Public(computePublicHash(), module, attributes, it, bridgeTargetSymbol, takeName { name }, isLinkOnce)
+                        FunctionSymbol.Public(computePublicName(), module, attributes, it, bridgeTargetSymbol, isLinkOnce)
                     else
                         FunctionSymbol.Private(privateFunIndex++, module, attributes, it, bridgeTargetSymbol, takeName { name })
                     functionSymbol

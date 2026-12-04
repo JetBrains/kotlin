@@ -120,12 +120,12 @@ internal object EscapeAnalysis {
 
     // A special marker field for external types implemented in the runtime (mainly, arrays).
     // The types being passed to the constructor are not used in the analysis - just put there anything.
-    private val intestinesField = DataFlowIR.Field(DataFlowIR.Type.Virtual, -1, "inte\$tines")
+    private val intestinesField = DataFlowIR.Field(DataFlowIR.Type.Virtual, "inte\$tines")
 
     // A special marker field for return values.
     // Basically we substitute [return x] with [ret.v@lue = x].
     // This is done in order to not handle return parameter somewhat specially.
-    private val returnsValueField = DataFlowIR.Field(DataFlowIR.Type.Virtual, -2, "v@lue")
+    private val returnsValueField = DataFlowIR.Field(DataFlowIR.Type.Virtual, "v@lue")
 
     // The less the higher an object escapes.
     object Depths {
@@ -200,8 +200,8 @@ internal object EscapeAnalysis {
                 for (i in path.indices) {
                     if (i >= other.path.size)
                         return 1
-                    if (path[i].hash != other.path[i].hash)
-                        return path[i].hash.compareTo(other.path[i].hash)
+                    if (path[i].name != other.path[i].name)
+                        return path[i].name.compareTo(other.path[i].name)
                 }
                 if (path.size < other.path.size) return -1
                 return 0
@@ -224,7 +224,7 @@ internal object EscapeAnalysis {
                 append(root ?: kind.toString())
                 path.forEach {
                     append('.')
-                    append(it.name ?: "<no_name@${it.hash}>")
+                    append(it.name)
                 }
             }
 
