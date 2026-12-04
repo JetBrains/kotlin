@@ -199,6 +199,8 @@ abstract class WebStaticInitializersDeclarationLowering : FileLoweringPass {
     private fun IrClass.hasStaticDeclarationsRequiringInitialization(): Boolean = declarations.any {
         when (it) {
             is IrEnumEntry -> it.correspondingField?.isStatic == true
+            // A static field of a `lateinit` property requires initialization only when it has an initializer, which
+            // `LateinitLowering` adds to the field of a `lateinit val`.
             is IrField -> it.isStatic && it.origin != IrDeclarationOrigin.FIELD_FOR_OBJECT_INSTANCE &&
                     it.correspondingPropertySymbol?.owner?.let { property -> !property.isLateinit || it.initializer != null } == true
             is IrProperty -> it.backingField?.isStatic == true && (!it.isLateinit || it.backingField?.initializer != null)
