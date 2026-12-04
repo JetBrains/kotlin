@@ -339,6 +339,18 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   }
 
   @Test
+  @TestMetadata("javaFieldFromGenericSuperclass.kt")
+  public void testJavaFieldFromGenericSuperclass() {
+    run("javaFieldFromGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaFieldFromGenericSuperclassOfKotlinClass.kt")
+  public void testJavaFieldFromGenericSuperclassOfKotlinClass() {
+    run("javaFieldFromGenericSuperclassOfKotlinClass.kt");
+  }
+
+  @Test
   @TestMetadata("javaFieldWithTypeAnnotation.kt")
   public void testJavaFieldWithTypeAnnotation() {
     run("javaFieldWithTypeAnnotation.kt");
@@ -417,6 +429,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   }
 
   @Test
+  @TestMetadata("javaOverriddenSyntheticPropertyWithInheritedAccessors.kt")
+  public void testJavaOverriddenSyntheticPropertyWithInheritedAccessors() {
+    run("javaOverriddenSyntheticPropertyWithInheritedAccessors.kt");
+  }
+
+  @Test
   @TestMetadata("javaStaticField.kt")
   public void testJavaStaticField() {
     run("javaStaticField.kt");
@@ -432,6 +450,60 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByReferenceTestGenerat
   @TestMetadata("javaSyntheticAccessor.kt")
   public void testJavaSyntheticAccessor() {
     run("javaSyntheticAccessor.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyFromGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyFromGenericSuperclass() {
+    run("javaSyntheticPropertyFromGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithAccessorsFromUnrelatedInterfaces.kt")
+  public void testJavaSyntheticPropertyWithAccessorsFromUnrelatedInterfaces() {
+    run("javaSyntheticPropertyWithAccessorsFromUnrelatedInterfaces.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithGetterOverride.kt")
+  public void testJavaSyntheticPropertyWithGetterOverride() {
+    run("javaSyntheticPropertyWithGetterOverride.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithGetterOverrideOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithGetterOverrideOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithGetterOverrideOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithSetterInImplementingClass.kt")
+  public void testJavaSyntheticPropertyWithSetterInImplementingClass() {
+    run("javaSyntheticPropertyWithSetterInImplementingClass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithSetterOverride.kt")
+  public void testJavaSyntheticPropertyWithSetterOverride() {
+    run("javaSyntheticPropertyWithSetterOverride.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticPropertyWithSetterOverrideOfGenericSuperclass.kt")
+  public void testJavaSyntheticPropertyWithSetterOverrideOfGenericSuperclass() {
+    run("javaSyntheticPropertyWithSetterOverrideOfGenericSuperclass.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticProperty_intersectionOverride.kt")
+  public void testJavaSyntheticProperty_intersectionOverride() {
+    run("javaSyntheticProperty_intersectionOverride.kt");
+  }
+
+  @Test
+  @TestMetadata("javaSyntheticProperty_substitutionOverride.kt")
+  public void testJavaSyntheticProperty_substitutionOverride() {
+    run("javaSyntheticProperty_substitutionOverride.kt");
   }
 
   @Test
