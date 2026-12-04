@@ -30,10 +30,19 @@ public final class org/jetbrains/kotlin/syntax/KDocSyntaxTokenIds {
 
 public final class org/jetbrains/kotlin/syntax/KotlinSyntaxIdSets {
 	public static final field INSTANCE Lorg/jetbrains/kotlin/syntax/KotlinSyntaxIdSets;
+	public final fun getALL_ASSIGNMENTS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getALL_SAFE_ACCESSES-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getAUGMENTED_ASSIGNMENTS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getCOMMENTS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getINSIDE_DIRECTIVE_EXPRESSIONS-HaaH9gk ()Ljava/util/BitSet;
 	public final fun getMODALITY_MODIFIERS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getMODIFIERS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getQUALIFIED_ACCESS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getTYPE_ELEMENT_TYPES-HaaH9gk ()Ljava/util/BitSet;
 	public final fun getUNWRAPPABLE_TOKEN_TYPES-HaaH9gk ()Ljava/util/BitSet;
 	public final fun getVAL_VAR-HaaH9gk ()Ljava/util/BitSet;
 	public final fun getVISIBILITY_MODIFIERS-HaaH9gk ()Ljava/util/BitSet;
+	public final fun getWHITESPACES-HaaH9gk ()Ljava/util/BitSet;
 	public final fun getWHITE_SPACE_OR_COMMENT_BIT_SET-HaaH9gk ()Ljava/util/BitSet;
 }
 
@@ -336,6 +345,7 @@ public final class org/jetbrains/kotlin/syntax/SyntaxIdSet : java/lang/Iterable,
 	public static fun hashCode-impl (Ljava/util/BitSet;)I
 	public fun iterator ()Ljava/util/Iterator;
 	public static fun iterator-impl (Ljava/util/BitSet;)Ljava/util/Iterator;
+	public static final fun plus-VZ3i9NA (Ljava/util/BitSet;Ljava/util/BitSet;)Ljava/util/BitSet;
 	public static final fun plus-ugksro4 (Ljava/util/BitSet;I)Ljava/util/BitSet;
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (Ljava/util/BitSet;)Ljava/lang/String;
