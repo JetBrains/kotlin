@@ -237,7 +237,8 @@ enum class KaptCliOption(
     CLASSFILE_APT_OPTION(
         "classfileApt",
         "true | false",
-        "Run annotation processors over a model built from the stub task's classfiles, without stubs and javac (prototype)",
+        "Run annotation processors over a model built from the stub task's classfiles, without stubs and javac (prototype). " +
+                "Java sources are not checked for: pass it only for modules without them",
         cliToolOption = CliToolOption("-Kapt-classfile-apt", FLAG)
     ),
 
