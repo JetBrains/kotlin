@@ -19,6 +19,11 @@ import java.util.zip.Inflater
 private const val PROTECTED_OPEN_ARCHIVES = 20
 private const val PROBATIONAL_OPEN_ARCHIVES = 10
 
+// Readers of a class often read the same file shortly after each other, e.g. the Kotlin header reader and the Java class reader.
+private const val RECENT_CONTENTS = 8
+private const val RECENT_CONTENTS_MAX_BYTES = 4 shl 20
+private const val RECENT_CONTENT_MAX_BYTES = 512 shl 10
+
 class JarArchiveCache(
     private val unmapBuffer: MappedByteBuffer.() -> Unit,
     private val onInvalidArchive: (Path, Exception) -> Unit,
@@ -30,6 +35,8 @@ class JarArchiveCache(
     private val openArchives = SegmentedLruMap<Path, OpenArchive>(PROTECTED_OPEN_ARCHIVES, PROBATIONAL_OPEN_ARCHIVES) {
         droppedArchives += it
     }
+
+    private val recentContents = RecentContents(RECENT_CONTENTS, RECENT_CONTENTS_MAX_BYTES, RECENT_CONTENT_MAX_BYTES)
 
     operator fun get(path: String): JarArchive {
         archives[path]?.let { return it }
@@ -44,6 +51,7 @@ class JarArchiveCache(
     }
 
     fun closeOpenArchives() {
+        recentContents.clear()
         synchronized(openArchives) {
             openArchives.clear()
         }
@@ -62,14 +70,17 @@ class JarArchiveCache(
         get() = archives.values.map { it.path }
 
     private fun readContents(path: Path, entry: ZipEntryDescription): ByteArray {
+        recentContents.copyOf(entry)?.let { return it }
         val openArchive = acquire(path)
-        try {
-            return synchronized(openArchive) {
+        val contents = try {
+            synchronized(openArchive) {
                 openArchive.read(entry)
             }
         } finally {
             release(openArchive)
         }
+        recentContents.put(entry, contents)
+        return contents
     }
 
     private fun acquire(path: Path): OpenArchive {
@@ -203,5 +214,68 @@ private class SegmentedLruMap<K : Any, V : Any>(
         probationalQueue.values.forEach(onDrop)
         protectedQueue.clear()
         probationalQueue.clear()
+    }
+}
+
+/**
+ * The contents of the last read entries, at most [maxCount] of them and [maxBytes] together; a content larger than [maxEntryBytes]
+ * is not kept. Entries are compared by identity: the entries of an archive are parsed once per [JarArchive].
+ *
+ * A request gets a copy, so that each reader owns the array it gets. The array of the first read is kept as it is, so readers must not
+ * modify it, as the class readers of the compiler do not.
+ */
+private class RecentContents(private val maxCount: Int, private val maxBytes: Int, private val maxEntryBytes: Int) {
+    // Most recently used first.
+    private val entries = arrayOfNulls<ZipEntryDescription>(maxCount)
+    private val contents = arrayOfNulls<ByteArray>(maxCount)
+    private var count = 0
+    private var bytes = 0
+
+    @Synchronized
+    fun copyOf(entry: ZipEntryDescription): ByteArray? {
+        for (i in 0 until count) {
+            if (entries[i] === entry) {
+                val content = contents[i]!!
+                moveToFront(i, entry, content)
+                return content.copyOf()
+            }
+        }
+        return null
+    }
+
+    @Synchronized
+    fun put(entry: ZipEntryDescription, content: ByteArray) {
+        if (content.size > maxEntryBytes) return
+        for (i in 0 until count) {
+            // Another reader has read the same entry meanwhile.
+            if (entries[i] === entry) return
+        }
+        while (count == maxCount || (count > 0 && bytes + content.size > maxBytes)) {
+            count--
+            bytes -= contents[count]!!.size
+            entries[count] = null
+            contents[count] = null
+        }
+        System.arraycopy(entries, 0, entries, 1, count)
+        System.arraycopy(contents, 0, contents, 1, count)
+        entries[0] = entry
+        contents[0] = content
+        count++
+        bytes += content.size
+    }
+
+    private fun moveToFront(index: Int, entry: ZipEntryDescription, content: ByteArray) {
+        System.arraycopy(entries, 0, entries, 1, index)
+        System.arraycopy(contents, 0, contents, 1, index)
+        entries[0] = entry
+        contents[0] = content
+    }
+
+    @Synchronized
+    fun clear() {
+        entries.fill(null)
+        contents.fill(null)
+        count = 0
+        bytes = 0
     }
 }
