@@ -86,9 +86,6 @@ internal class FunctionReferenceLowering(private val context: JvmBackendContext)
                 // However, it's safe to change compilation scheme only for lambdas defined in code fragment, not it's dependencies
                 && allScopes.none { (it.irElement as? IrMetadataSourceOwner)?.metadata is MetadataSource.CodeFragment }
 
-    private val shouldGenerateLightweightLambdas: Boolean
-        get() = shouldGenerateIndyLambdas && context.config.languageVersionSettings.supportsFeature(LanguageFeature.LightweightLambdas)
-
     private val isJavaSamConversionWithEqualsHashCode =
         context.config.languageVersionSettings.supportsFeature(LanguageFeature.JavaSamConversionEqualsHashCode)
 
@@ -190,7 +187,7 @@ internal class FunctionReferenceLowering(private val context: JvmBackendContext)
         private val callee = irFunctionReference.invokeFunction
         private val isLambda = irFunctionReference.origin.isLambda
         private val isLightweightLambda = isLambda
-                && shouldGenerateLightweightLambdas
+                && shouldGenerateIndyLambdas
                 && !callee.hasAnnotation(JVM_SERIALIZABLE_LAMBDA_ANNOTATION_FQ_NAME)
         private val isHeavyweightLambda = isLambda && !isLightweightLambda
         private val isSuspend = irFunctionReference.overriddenFunctionSymbol.isSuspend
