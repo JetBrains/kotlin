@@ -46,7 +46,7 @@ public:
     explicit DirectRefAccessor(HeapRefSlot* slot) noexcept : location_(slot), compressed_(compiler::compressedRefs()) {}
     DirectRefAccessor(const DirectRefAccessor& other) = default;
 
-    void* location() const noexcept { return location_; }
+    void* slotAddress() const noexcept { return location_; }
 
     PERFORMANCE_INLINE operator ObjHeader*() const noexcept { return load(); }
     PERFORMANCE_INLINE ObjHeader* operator=(ObjHeader* desired) noexcept { store(desired); return desired; }

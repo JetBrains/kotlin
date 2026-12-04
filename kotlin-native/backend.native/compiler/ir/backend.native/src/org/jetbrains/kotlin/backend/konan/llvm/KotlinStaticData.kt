@@ -44,9 +44,9 @@ internal class KotlinStaticData(override val generationState: NativeGenerationSt
     }
 
     // With compressed references, the runtime places the heap next to this section, see HeapReservation.cpp.
-    fun placeInPermanentsSection(global: Global, isMutable: Boolean = false) {
+    fun Global.placeInPermanentsSection(isMutable: Boolean = false) {
         if (!generationState.config.compressedRefs) return
-        global.setSection(when (generationState.config.target.binaryFormat()) {
+        setSection(when (generationState.config.target.binaryFormat()) {
             BinaryFormat.MACH_O -> if (isMutable) "__DATA,__kperm_rw" else "__DATA_CONST,__kperm"
             BinaryFormat.ELF -> if (isMutable) "kperm_rw" else "kperm"
             BinaryFormat.PE_COFF -> error("Compressed references are not supported for PE/COFF")
@@ -60,7 +60,7 @@ internal class KotlinStaticData(override val generationState: NativeGenerationSt
             global.setUnnamedAddr(true)
             global.setConstant(true)
         }
-        placeInPermanentsSection(global, isMutable = nonNullRefs.isNotEmpty())
+        global.placeInPermanentsSection(isMutable = nonNullRefs.isNotEmpty())
         nonNullRefs.forEach {
             permanentRefFixups += PermanentRefFixup(global.pointer.addBits(llvm, it.first), it.second)
         }
@@ -137,7 +137,7 @@ internal class KotlinStaticData(override val generationState: NativeGenerationSt
         }
         val global = this.placeGlobal(kind.llvmName, objHeader, isExported = true)
         global.setConstant(true)
-        placeInPermanentsSection(global)
+        global.placeInPermanentsSection()
         return global.pointer
     }
 

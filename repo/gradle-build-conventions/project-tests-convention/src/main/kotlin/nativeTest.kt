@@ -57,6 +57,7 @@ private enum class TestProperty(shortName: String) {
     USE_PROVISIONED_XCODE("useProvisionedXcode"),
     JDK_VERSION("jdkVersion"),
     DEPEND_ON_PLATFORM_LIBS("dependOnPlatformLibs"),
+    COMPRESSED_REFS("compressedRefs"),
     EXTERNAL_LIBRARIES_ROOTS("externalLibrariesRoots"),
     ;
 
@@ -145,6 +146,10 @@ private open class NativeArgsProvider @Inject constructor(
     @get:Input
     @get:Optional
     protected val xctestFramework = providers.testProperty(XCTEST_FRAMEWORK)
+
+    @get:Input
+    @get:Optional
+    protected val compressedRefs = providers.testProperty(COMPRESSED_REFS)
 
     private val xcTestEnabled = xctestFramework.map { it == "true" }.orElse(false)
 
@@ -298,6 +303,7 @@ private open class NativeArgsProvider @Inject constructor(
             "-D${CUSTOM_KLIBS.fullName}=${customKlibs.joinToString(File.pathSeparator) { it.absolutePath }}".takeIf { customKlibs.isNotEmpty() },
             if (minidumpAnalyzer.isEmpty) null else "-D${MINIDUMP_ANALYZER.fullName}=${minidumpAnalyzer.singleFile.absolutePath}",
             "-D${DEPEND_ON_PLATFORM_LIBS.fullName}=${dependOnPlatformLibs.get()}",
+            compressedRefs.orNull?.let { "-D${COMPRESSED_REFS.fullName}=$it" },
             "-D${EXTERNAL_LIBRARIES_ROOTS.fullName}=${externalLibrariesRoots.joinToString(File.pathSeparator) { it.absolutePath }}",
         )
     }

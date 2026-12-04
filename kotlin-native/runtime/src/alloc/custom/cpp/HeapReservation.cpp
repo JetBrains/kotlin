@@ -5,7 +5,31 @@
 
 #include "HeapReservation.hpp"
 
-#ifndef KONAN_WINDOWS
+#include "KAssert.h"
+
+#if KONAN_WINDOWS
+
+namespace kotlin::alloc {
+
+HeapReservation& HeapReservation::instance() noexcept {
+    RuntimeFail("Compressed references are not supported on mingw");
+}
+
+void* HeapReservation::allocate(size_t) noexcept {
+    RuntimeFail("Compressed references are not supported on mingw");
+}
+
+void HeapReservation::free(void*, size_t) noexcept {
+    RuntimeFail("Compressed references are not supported on mingw");
+}
+
+void* HeapReservation::allocateRuntimePermanent(size_t) noexcept {
+    RuntimeFail("Compressed references are not supported on mingw");
+}
+
+} // namespace kotlin::alloc
+
+#else
 
 #include <algorithm>
 #include <cerrno>
@@ -19,20 +43,18 @@
 
 #if KONAN_APPLE
 #include <mach/mach.h>
-#include <mach/vm_statistics.h>
 #endif
 
 #include "Alignment.hpp"
-#include "CompilerConstants.hpp"
 #include "CompressedRefs.hpp"
 #include "Constants.hpp"
 #include "CustomLogging.hpp"
-#include "KAssert.h"
+#include "GCApi.hpp"
 #include "Porting.h"
 
 using namespace kotlin;
 
-// Bounds of the sections with permanent objects, see `KotlinStaticData.placeInPermanentsSection` in the compiler.
+// Bounds of the sections with permanent objects, see `Global.placeInPermanentsSection` in KotlinStaticData.kt.
 #if KONAN_APPLE
 extern "C" char Kotlin_permanentsStart[] __asm("section$start$__DATA_CONST$__kperm");
 extern "C" char Kotlin_permanentsEnd[] __asm("section$end$__DATA_CONST$__kperm");
@@ -100,21 +122,18 @@ std::vector<Range> freeRanges(uintptr_t pageSize) noexcept {
     return result;
 }
 
-int mmapFileDescriptor() noexcept {
-#if KONAN_APPLE
-    auto tag = compiler::mmapTag();
-    return tag ? VM_MAKE_TAG(tag) : -1;
-#else
-    return -1;
-#endif
-}
-
 constexpr int kMmapFlags = MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE;
 
 // Makes a reserved range accessible. The memory is zero-filled.
 void commit(uintptr_t address, size_t size) noexcept {
     auto* ptr = reinterpret_cast<void*>(address);
-    if (mprotect(ptr, size, PROT_READ | PROT_WRITE) != 0) {
+#if KONAN_APPLE
+    // mmap sets the tag on allocated pages.
+    bool error = mmap(ptr, size, PROT_READ | PROT_WRITE, kMmapFlags | MAP_FIXED, alloc::mmapFileDescriptor(), 0) != ptr;
+#else
+    bool error = mprotect(ptr, size, PROT_READ | PROT_WRITE) != 0;
+#endif
+    if (error) {
         konan::consoleErrorf("Out of memory trying to commit %zu bytes at %p: %s. Aborting.\n", size, ptr, strerror(errno));
         std::abort();
     }
@@ -123,7 +142,7 @@ void commit(uintptr_t address, size_t size) noexcept {
 // Returns the memory of a range to the OS, keeping the address space reserved.
 void decommit(uintptr_t address, size_t size) noexcept {
     auto* ptr = reinterpret_cast<void*>(address);
-    void* result = mmap(ptr, size, PROT_NONE, kMmapFlags | MAP_FIXED, mmapFileDescriptor(), 0);
+    void* result = mmap(ptr, size, PROT_NONE, kMmapFlags | MAP_FIXED, -1, 0);
     RuntimeCheck(result == ptr, "Failed to decommit %zu bytes at %p: %s", size, ptr, strerror(errno));
 }
 
@@ -140,7 +159,7 @@ bool alloc::HeapReservation::tryReserve(uintptr_t start, size_t size) noexcept {
 #ifdef MAP_FIXED_NOREPLACE
     flags |= MAP_FIXED_NOREPLACE;
 #endif
-    void* result = mmap(wanted, size, PROT_NONE, flags, mmapFileDescriptor(), 0);
+    void* result = mmap(wanted, size, PROT_NONE, flags, -1, 0);
     if (result == MAP_FAILED) return false;
     if (result != wanted) {
         munmap(result, size);
@@ -166,28 +185,33 @@ alloc::HeapReservation::HeapReservation() noexcept {
 
     // The base is placed one page below the lowest object, so that offset 0 always means null.
     uint64_t windowSize = mm::kCompressedRefsWindowSize - pageSize_;
-    uintptr_t aboveLimit = permanentsStart + windowSize;
-    uintptr_t belowLimit = permanentsEnd > windowSize ? permanentsEnd - windowSize : 0;
+    uintptr_t maxHeapEndAboveImage = permanentsStart + windowSize;
+    uintptr_t minHeapStartBelowImage = permanentsEnd > windowSize ? permanentsEnd - windowSize : 0;
 
     // Free ranges within the window, above or below the image.
     std::vector<Range> candidates;
     for (const auto& range : freeRanges(pageSize_)) {
         uintptr_t aboveStart = AlignUp(std::max(range.start, permanentsEnd), pageSize_);
-        uintptr_t aboveEnd = AlignDown(std::min(range.end, aboveLimit), pageSize_);
+        uintptr_t aboveEnd = AlignDown(std::min(range.end, maxHeapEndAboveImage), pageSize_);
         if (aboveStart + kMinReservationSize <= aboveEnd) candidates.push_back({aboveStart, aboveEnd});
 
-        uintptr_t belowStart = AlignUp(std::max(range.start, belowLimit), pageSize_);
+        uintptr_t belowStart = AlignUp(std::max(range.start, minHeapStartBelowImage), pageSize_);
         uintptr_t belowEnd = AlignDown(std::min(range.end, permanentsStart), pageSize_);
         if (belowStart + kMinReservationSize <= belowEnd) candidates.push_back({belowStart, belowEnd});
     }
     // The reservation size limits the heap, so bigger ones first.
     std::sort(candidates.begin(), candidates.end(), [](const Range& a, const Range& b) { return a.end - a.start > b.end - b.start; });
 
+    size_t maxReservationSize = candidates.empty() ? 0 : candidates.front().end - candidates.front().start;
     bool reserved = false;
-    for (size_t size = candidates.empty() ? 0 : candidates.front().end - candidates.front().start; size >= kMinReservationSize && !reserved;
-            size = AlignDown(size / 2, pageSize_)) {
-        for (auto candidate = candidates.begin(); candidate != candidates.end() && !reserved; ++candidate) {
-            reserved = tryReserve(candidate->start, std::min(size, candidate->end - candidate->start));
+    // If no range works, halve the requested size to limit the number of attempts.
+    // This may skip a larger size that would work.
+    for (size_t size = maxReservationSize; size >= kMinReservationSize && !reserved; size = AlignDown(size / 2, pageSize_)) {
+        for (const auto& candidate : candidates) {
+            if (tryReserve(candidate.start, std::min(size, candidate.end - candidate.start))) {
+                reserved = true;
+                break;
+            }
         }
     }
     if (!reserved) {
@@ -198,8 +222,9 @@ alloc::HeapReservation::HeapReservation() noexcept {
     }
 
     Kotlin_mm_compressedRefsBase = std::min(permanentsStart, start_) - pageSize_;
+    uint64_t requiredWindowSize = std::max(permanentsEnd, start_ + size_) - mm::compressedRefsBase();
     RuntimeCheck(
-            std::max(permanentsEnd, start_ + size_) - mm::compressedRefsBase() <= mm::kCompressedRefsWindowSize,
+            requiredWindowSize <= mm::kCompressedRefsWindowSize,
             "The heap and the permanent objects do not fit into the compressed references window");
     freeRanges_.emplace(start_, size_);
 
@@ -272,4 +297,4 @@ void* alloc::HeapReservation::allocateRuntimePermanent(size_t size) noexcept {
     return reinterpret_cast<void*>(result);
 }
 
-#endif // !KONAN_WINDOWS
+#endif // KONAN_WINDOWS
