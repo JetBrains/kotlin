@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.types
 
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.fir.renderer.ConeTypeRendererForDebugInfo
 import org.jetbrains.kotlin.types.AbstractTypeApproximator
@@ -48,11 +47,8 @@ class ConeTypeApproximator(inferenceContext: ConeInferenceContext, languageVersi
         // And in such deeply-generic types approximation might run very slowly, so we just make a fast-path here.
         //
         // In general, it should not change semantics: captured types and their deep approximation in most cases work interchangeably.
-        // But just in case, we're missing something, it seems to be nice to have a way to enable it since next LV _and_
-        // have a way to enable/disable it when necessary.
         //
         // TODO: Anyway, it seems that this all tweaks will be unnecessary once KT-65228 is fixed
-        if (!languageVersionSettings.supportsFeature(LanguageFeature.AvoidApproximationOfRecursiveCapturedTypesWithNoReason)) return false
 
         // If the approximation configuration is designed to approximate something beside ILT/captured types, let it doing that.
         if (conf !is TypeApproximatorConfiguration.AbstractCapturedTypesAndILTApproximation) return false
