@@ -123,7 +123,7 @@ class JarArchiveCacheTest {
 
     @Test
     fun entriesAreReadAgainAfterTheArchiveIsClosed() {
-        val jars = (0 until 40).map { jar("lib$it.jar", mapOf("p/A.txt" to "a$it")).path }
+        val jars = (0 until 80).map { jar("lib$it.jar", mapOf("p/A.txt" to "a$it")).path }
         repeat(2) {
             for ([i, path] in jars.withIndex()) {
                 assertEquals("a$i", archives[path].read("p/A.txt"))
@@ -175,7 +175,7 @@ class JarArchiveCacheTest {
         // Two different entries: a repeated read of one entry is answered from the recent contents, without the open archive.
         assertEquals("a", archive.read("p/A.txt"))
         assertEquals("c", archive.read("p/C.txt"))
-        for (i in 0 until 30) {
+        for (i in 0 until 70) {
             val other = jar("other$i.jar", mapOf("p/A.txt" to "a$i")).path
             assertEquals("a$i", archives[other].read("p/A.txt"))
         }
@@ -186,7 +186,7 @@ class JarArchiveCacheTest {
 
     @Test
     fun concurrentReadsOfMoreArchivesThanStayOpen() {
-        val jars = (0 until 50).map { i -> jar("lib$i.jar", (0 until 10).associate { "p/F$it.txt" to "$i-$it" }).path }
+        val jars = (0 until 80).map { i -> jar("lib$i.jar", (0 until 10).associate { "p/F$it.txt" to "$i-$it" }).path }
         val executor = Executors.newFixedThreadPool(8)
         try {
             val results = (0 until 2000).map { n ->
