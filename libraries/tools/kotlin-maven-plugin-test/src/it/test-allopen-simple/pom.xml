@@ -76,13 +76,11 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>all-open</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>all-open:annotation=test.AllOpen</option>
-                    </pluginOptions>
+                    <allOpen>
+                        <annotations>
+                            <annotation>test.AllOpen</annotation>
+                        </annotations>
+                    </allOpen>
                 </configuration>
             </plugin>
             <plugin>

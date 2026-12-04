@@ -32,15 +32,133 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
     }
 
     @MavenTest
-    @DisplayName("A plugin option requires the plugin to be configured")
+    @DisplayName("A legacy plugin option requires the plugin to be listed in compilerPlugins")
     fun testPluginOptionWithoutCompilerPlugin(mavenVersion: TestVersions.Maven) {
-        testProject("kotlin-no-arg", mavenVersion) {
+        testProject("test-legacy-compiler-plugins", mavenVersion) {
             modifyPomXml {
                 val configuration = findKotlinPlugin().getOrCreateChild("configuration")
                 configuration.removeChild(configuration.getOrCreateChild("compilerPlugins"))
             }
             build("compile", expectedToFail = true) {
-                assertBuildLogContains("Plugin not found: no-arg")
+                assertBuildLogContains("Plugin not found: all-open")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("KT-92371: legacy compilerPlugins/pluginOptions syntax keeps working")
+    fun testLegacyPluginSyntax(mavenVersion: TestVersions.Maven) {
+        testProject("test-legacy-compiler-plugins", mavenVersion) {
+            build(
+                "package",
+                "-X",
+                expectedToFail = false
+            ) {
+                for (plugin in listOf(
+                    "all-open", "spring", "no-arg", "jpa", "sam-with-receiver",
+                    "lombok", "power-assert", "kotlinx-serialization", "kotlin-dataframe",
+                )) {
+                    assertPluginApplied(plugin)
+                }
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.allopen:annotation=test.AllOpen")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.allopen:preset=spring")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.allopen:preset=jpa")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.noarg:annotation=test.NoArg")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.noarg:preset=jpa")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.samWithReceiver:annotation=test.SamWithReceiver")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.powerassert:function=kotlin.assert")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.lombok:config=")
+                assertTestsPassed(2)
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("KT-92371: settings DSL options are passed to the compiler plugins")
+    fun testDslOptions(mavenVersion: TestVersions.Maven) {
+        testProject("test-dsl-options", mavenVersion) {
+            modifyPomXml {
+                // There is no DSL for the internal disableIntrinsic option, but it's possible to pass it
+                // via pluginOptions.
+                findKotlinPlugin().getOrCreateChild("configuration").appendXmlFragment(
+                    "<pluginOptions><option>kotlinx-serialization:disableIntrinsic=true</option></pluginOptions>"
+                )
+            }
+            build(
+                "package",
+                "-X",
+                expectedToFail = false
+            ) {
+                assertPluginApplied("no-arg")
+                assertPluginApplied("kotlinx-serialization")
+                assertPluginApplied("kotlin-dataframe")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.noarg:annotation=test.NoArg")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.noarg:invokeInitializers=true")
+                assertBuildLogContains("plugin:org.jetbrains.kotlinx.serialization:disableIntrinsic=true")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.dataframe:disableTopLevelExtensionProperties=true")
+                assertBuildLogContains("plugin:org.jetbrains.kotlin.dataframe:schemasPath=")
+                assertTestsPassed(1)
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("A plugin option duplicated by a legacy pluginOption is passed to the compiler only once")
+    fun testDuplicatedLegacyPluginOptionIsPassedOnce(mavenVersion: TestVersions.Maven) {
+        testProject("test-dsl-options", mavenVersion) {
+            modifyPomXml {
+                // Duplicates the <invokeInitializers> setting of the <noArg> tag; without deduplication the
+                // compiler rejects the build: "Multiple values are not allowed for plugin option no-arg:invokeInitializers"
+                findKotlinPlugin().getOrCreateChild("configuration").appendXmlFragment(
+                    "<pluginOptions><option>no-arg:invokeInitializers=true</option></pluginOptions>"
+                )
+            }
+            build("package") {
+                assertTestsPassed(1)
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("Annotations from the settings DSL and from legacy pluginOptions are all applied")
+    fun testAnnotationsFromBothSyntaxesAreApplied(mavenVersion: TestVersions.Maven) {
+        testProject("test-allopen-simple", mavenVersion) {
+            workDir.resolve("src/main/kotlin/LegacyOpen.kt").writeText(
+                """
+                package test
+
+                annotation class LegacyOpen
+
+                @LegacyOpen
+                class LegacyOpenClass
+                """.trimIndent()
+            )
+            modifyPomXml {
+                findKotlinPlugin().getOrCreateChild("configuration").appendXmlFragment(
+                    "<pluginOptions><option>all-open:annotation=test.LegacyOpen</option></pluginOptions>"
+                )
+            }
+            build("compile") {
+                // test.OpenClass comes from the <allOpen> settings, test.LegacyOpenClass from pluginOptions
+                assertClassFinal("test.OpenClass", isFinal = false)
+                assertClassFinal("test.LegacyOpenClass", isFinal = false)
+                assertClassFinal("test.ClosedClass", isFinal = true)
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("A plugin enabled through both a settings tag and compilerPlugins is applied only once")
+    fun testPluginEnabledThroughBothSyntaxesIsAppliedOnce(mavenVersion: TestVersions.Maven) {
+        testProject("kotlin-no-arg", mavenVersion) {
+            modifyPomXml {
+                findKotlinPlugin().getOrCreateChild("configuration").appendXmlFragment(
+                    "<compilerPlugins><plugin>no-arg</plugin></compilerPlugins>"
+                )
+            }
+            build("compile") {
+                assertPluginApplied("no-arg")
+                assertBuildLogLineCount("Applied plugin: 'no-arg'", 1)
             }
         }
     }
@@ -99,7 +217,7 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
         testProject("test-smart-defaults-source-roots", mavenVersion) {
             modifyPomXml {
                 val executions = findKotlinPlugin().getOrCreateChild("executions")
-                for ((goal, compilerPlugin) in listOf("compile" to "all-open", "test-compile" to "no-arg")) {
+                for ((goal, settingsTag) in listOf("compile" to "allOpen", "test-compile" to "noArg")) {
                     executions.appendXmlFragment(
                         """
                         <execution>
@@ -107,7 +225,7 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                             <phase>$goal</phase>
                             <goals><goal>$goal</goal></goals>
                             <configuration>
-                                <compilerPlugins><plugin>$compilerPlugin</plugin></compilerPlugins>
+                                <$settingsTag/>
                             </configuration>
                         </execution>
                         """.trimIndent()

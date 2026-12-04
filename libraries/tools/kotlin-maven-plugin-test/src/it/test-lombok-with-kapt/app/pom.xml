@@ -21,9 +21,7 @@
                 <artifactId>kotlin-maven-plugin</artifactId>
                 <version>${kotlin.version}</version>
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>lombok</plugin>
-                    </compilerPlugins>
+                    <lombok/>
                 </configuration>
                 <executions>
                     <execution>

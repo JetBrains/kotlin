@@ -60,13 +60,11 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>no-arg</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>no-arg:annotation=test.NoArg</option>
-                    </pluginOptions>
+                    <noArg>
+                        <annotations>
+                            <annotation>test.NoArg</annotation>
+                        </annotations>
+                    </noArg>
                 </configuration>
 
                 <!-- KT-91998: the embeddable jar is excluded, so the shaded kotlin-maven-noarg jar must

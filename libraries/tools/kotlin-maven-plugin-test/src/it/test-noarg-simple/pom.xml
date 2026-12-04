@@ -65,13 +65,11 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>no-arg</plugin>
-                    </compilerPlugins>
-
-                    <pluginOptions>
-                        <option>no-arg:annotation=test.NoArg</option>
-                    </pluginOptions>
+                    <noArg>
+                        <annotations>
+                            <annotation>test.NoArg</annotation>
+                        </annotations>
+                    </noArg>
                 </configuration>
             </plugin>
         </plugins>

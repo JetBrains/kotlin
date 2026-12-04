@@ -60,9 +60,7 @@
                 </executions>
 
                 <configuration>
-                    <compilerPlugins>
-                        <plugin>jpa</plugin>
-                    </compilerPlugins>
+                    <jpa/>
                 </configuration>
 
                 <!-- KT-91998: both the noarg and allopen embeddable jars and the kotlin-maven-allopen wrapper are
