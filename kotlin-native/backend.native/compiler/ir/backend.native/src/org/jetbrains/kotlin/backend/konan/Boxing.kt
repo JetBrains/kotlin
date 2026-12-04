@@ -180,9 +180,11 @@ private fun initCache(cache: BoxCache, generationState: NativeGenerationState, c
         staticData.placeGlobal(rangeEndName, createConstant(llvmType, end), true)
                 .setConstant(true)
         val values = (start..end).map { staticData.createConstKotlinObjectBody(kotlinType, createConstant(llvmType, it)) }
-        staticData.placeGlobalArray(cacheName, llvmBoxType, values, true).also {
-            it.setConstant(true)
-            staticData.placeInPermanentsSection(it)
+        with(staticData) {
+            placeGlobalArray(cacheName, llvmBoxType, values, true).also {
+                it.setConstant(true)
+                it.placeInPermanentsSection()
+            }
         }
     }
 }

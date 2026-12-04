@@ -45,6 +45,8 @@ struct ExtraDataSweepTraits {
     static AllocationSize elementSize(uint8_t*);
 };
 
+int mmapFileDescriptor() noexcept;
+
 void* SafeAlloc(uint64_t size) noexcept;
 
 void Free(void* ptr, size_t size) noexcept;
