@@ -11,16 +11,19 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.internal.tasks.testing.TestExecuter
 import org.gradle.api.internal.tasks.testing.TestExecutionSpec
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.testing.karma.KotlinKarma
 import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
+import org.jetbrains.kotlin.gradle.targets.wasm.testing.KotlinWasmtime
 import org.jetbrains.kotlin.gradle.tasks.KotlinTest
 import org.jetbrains.kotlin.gradle.utils.domainObjectSet
 import org.jetbrains.kotlin.gradle.utils.newFileProperty
@@ -102,6 +105,16 @@ internal constructor(
         }
     }
 
+    /**
+     * Arguments for the executable which runs tests, e.g. `node` or `wasmtime`, depending on the test environment.
+     */
+    @Input
+    val toolArgs: ListProperty<String> = objects.listProperty(String::class.java)
+
+    /**
+     * Arguments for the `node` executable. Ignored when tests are not run by Node.js, e.g. with wasmtime or D8.
+     */
+    @Deprecated("Use toolArgs instead. Scheduled for removal in Kotlin 2.7")
     @Input
     val nodeJsArgs: MutableList<String> =
         mutableListOf()
@@ -148,17 +161,30 @@ internal constructor(
         return testFramework
     }
 
-    override fun createTestExecutionSpec(): TestExecutionSpec {
+    override fun createTestExecutionSpec(): TestExecutionSpec =
+        buildTestExecutionSpec()
+
+    internal fun buildTestExecutionSpec(): TestExecutionSpec {
         val launchOpts = objects.processLaunchOptions {
             workingDir.set(this@KotlinJsTest.testFramework!!.workingDir)
             executable.set(this@KotlinJsTest.testFramework!!.executable)
             environment.putAll(this@KotlinJsTest.environment)
         }
 
-        return testFramework!!.createTestExecutionSpec(
+        val testFramework = testFramework!!
+
+        val args = mutableListOf<String>()
+        @OptIn(ExperimentalWasmDsl::class)
+        if (testFramework !is KotlinWasmtime && testFramework !is KotlinWasmD8) {
+            @Suppress("DEPRECATION")
+            args.addAll(nodeJsArgs)
+        }
+        args.addAll(toolArgs.getOrElse(emptyList()))
+
+        return testFramework.createTestExecutionSpec(
             task = this,
             launchOpts = launchOpts,
-            nodeJsArgs = nodeJsArgs,
+            toolArgs = args,
             debug = debug
         )
     }
