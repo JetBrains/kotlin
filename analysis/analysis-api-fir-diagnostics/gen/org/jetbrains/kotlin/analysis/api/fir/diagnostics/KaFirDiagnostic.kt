@@ -5568,23 +5568,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface MustBeInitializedWarning : KaFirDiagnostic<KtProperty> {
-        override val diagnosticClass: KClass<MustBeInitializedWarning>
-            get() = MustBeInitializedWarning::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface MustBeInitializedOrBeFinal : KaFirDiagnostic<KtProperty> {
         override val diagnosticClass: KClass<MustBeInitializedOrBeFinal>
             get() = MustBeInitializedOrBeFinal::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface MustBeInitializedOrBeFinalWarning : KaFirDiagnostic<KtProperty> {
-        override val diagnosticClass: KClass<MustBeInitializedOrBeFinalWarning>
-            get() = MustBeInitializedOrBeFinalWarning::class
     }
 
     @KaUnstableDiagnosticApi
@@ -5596,23 +5582,9 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface MustBeInitializedOrBeAbstractWarning : KaFirDiagnostic<KtProperty> {
-        override val diagnosticClass: KClass<MustBeInitializedOrBeAbstractWarning>
-            get() = MustBeInitializedOrBeAbstractWarning::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface MustBeInitializedOrFinalOrAbstract : KaFirDiagnostic<KtProperty> {
         override val diagnosticClass: KClass<MustBeInitializedOrFinalOrAbstract>
             get() = MustBeInitializedOrFinalOrAbstract::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface MustBeInitializedOrFinalOrAbstractWarning : KaFirDiagnostic<KtProperty> {
-        override val diagnosticClass: KClass<MustBeInitializedOrFinalOrAbstractWarning>
-            get() = MustBeInitializedOrFinalOrAbstractWarning::class
     }
 
     @KaUnstableDiagnosticApi
