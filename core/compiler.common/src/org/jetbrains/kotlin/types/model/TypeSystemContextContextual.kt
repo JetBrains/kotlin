@@ -199,6 +199,12 @@ context(c: TypeSystemContext)
 fun KotlinTypeMarker.richErrorDimension(): RichErrorDimension = with(c) { richErrorDimension() }
 
 context(c: TypeSystemContext)
+fun KotlinTypeMarker.orRichError(): KotlinTypeMarker? = with(c) { orRichError() }
+
+context(c: TypeSystemContext)
+fun KotlinTypeMarker.orNullableNonError(): KotlinTypeMarker? = with(c) { orNullableNonError() }
+
+context(c: TypeSystemContext)
 fun TypeConstructorMarker.isClassTypeConstructor(): Boolean = with(c) { isClassTypeConstructor() }
 
 context(c: TypeSystemContext)

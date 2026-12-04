@@ -52,6 +52,14 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
         return StandardTypes.Nothing
     }
 
+    override fun nullableNonErrorType(): ConeClassLikeType {
+        return StandardTypes.NullableNonError
+    }
+
+    override fun richErrorType(): ConeClassLikeType {
+        return StandardTypes.RichError
+    }
+
     override fun anyType(): ConeClassLikeType {
         return StandardTypes.Any
     }

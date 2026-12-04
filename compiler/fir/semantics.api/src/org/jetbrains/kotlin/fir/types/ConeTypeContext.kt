@@ -406,6 +406,26 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
         return richErrorDimension(visitedTypeParameters = mutableSetOf())
     }
 
+    override fun KotlinTypeMarker.orRichError(): ConeKotlinType {
+        require(this is ConeKotlinType)
+        return when {
+            this is ConeUnionType -> ConeTypeUnifier.unify(primaryType, [StandardTypes.RichError], attributes, this@ConeTypeContext)
+            isAnyOrNullableAny -> this
+            !isMarkedNullable && richErrorDimension() == ERROR -> StandardTypes.RichError
+            else -> ConeTypeUnifier.unify(this, [StandardTypes.RichError], ConeAttributes.Empty, this@ConeTypeContext)
+        }
+    }
+
+    override fun KotlinTypeMarker.orNullableNonError(): ConeKotlinType? {
+        require(this is ConeKotlinType)
+        val richErrors = when {
+            this is ConeUnionType -> if (primaryType.isNothing) richErrorTypes else return null
+            !isMarkedNullable && richErrorDimension() == ERROR -> [this]
+            else -> return null
+        }
+        return ConeTypeUnifier.unify(StandardTypes.NullableNonError, richErrors, ConeAttributes.Empty, this@ConeTypeContext)
+    }
+
     private fun ConeKotlinType.richErrorDimension(visitedTypeParameters: MutableSet<FirTypeParameterSymbol>): RichErrorDimension {
         val dimension: RichErrorDimension = when (val type = fullyExpandedType()) {
             is ConeFlexibleType -> type.lowerBound.richErrorDimension(visitedTypeParameters)

@@ -72,7 +72,7 @@ fun <G : CharSequence | E1> testTypeParameter(g: G, e2: E2) {
         val h = id(g)
         val i = foo(g)
     }
-    <!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>split<!>(<!ARGUMENT_TYPE_MISMATCH!>g<!>, <!CANNOT_INFER_PARAMETER_TYPE!>{ it.<!UNRESOLVED_REFERENCE!>length<!> }<!>, <!CANNOT_INFER_PARAMETER_TYPE!>{ val x: E1 = it }<!>)
+    split(g, { it.length }, { val x: E1 = it })
 }
 
 /* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, equalityExpression, functionDeclaration, functionalType,

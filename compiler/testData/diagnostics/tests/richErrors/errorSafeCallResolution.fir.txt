@@ -33,5 +33,5 @@ FILE: errorSafeCallResolution.kt
         lval x4_: R|union(primary=ERROR CLASS: Unresolved name: hashCode, errors=Foo | Bar)| = R|<local>/c||.{ $subj$.<Unresolved name: hashCode>#() }
         lval x5: R|union(primary=kotlin/Int, errors=kotlin/RichError)| = String()|.{ $subj$.R|kotlin/String.length| }
         lval x6: R|union(primary=kotlin/String, errors=Bar | Foo)| = R|<local>/d||.{ $subj$.R|/C.memberFun|() }
-        lval x7: R|union(primary=kotlin/String, errors=Bar | Foo)| = R|<local>/d||.{ $subj$.R|/extensionFun<Candidate is inapplicable because of receiver type mismatch: /extensionFun>#|() }
+        lval x7: R|union(primary=kotlin/String, errors=Bar | Foo)| = R|<local>/d||.{ $subj$.R|/extensionFun|() }
     }

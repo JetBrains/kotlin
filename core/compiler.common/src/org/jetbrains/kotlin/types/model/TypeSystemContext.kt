@@ -142,6 +142,12 @@ interface TypeSystemTypeFactoryContext : TypeSystemContext, TypeSystemBuiltInsCo
      */
     fun createUnionType(primaryType: KotlinTypeMarker, richErrors: List<KotlinTypeMarker>): KotlinTypeMarker =
         error("Union types are not supported by ${this::class}")
+
+    // TODO: review
+    fun nullableNonErrorType(): KotlinTypeMarker = error("Rich errors are not supported by ${this::class}")
+
+    // TODO: review
+    fun richErrorType(): KotlinTypeMarker = error("Rich errors are not supported by ${this::class}")
 }
 
 /**
@@ -519,6 +525,19 @@ interface TypeSystemContext : TypeSystemOptimizationContext {
 
     // TODO: review
     fun KotlinTypeMarker.richErrorDimension(): RichErrorDimension = NON_ERROR
+
+    /**
+     * TODO: review
+     * @return `this | RichError`, i.e., the type which `X` should be a subtype of to have `X & NonError? <: this`
+     */
+    fun KotlinTypeMarker.orRichError(): KotlinTypeMarker? = null
+
+    /**
+     * TODO: review
+     * @return `NonError? | this`, i.e., the type which `X` should be a subtype of to have `X & RichError <: this`,
+     * or `null` if `this` is not known to consist only of rich errors, so it can't be a rich error component of a union.
+     */
+    fun KotlinTypeMarker.orNullableNonError(): KotlinTypeMarker? = null
 
     val TypeVariableTypeConstructorMarker.typeParameter: TypeParameterMarker?
 

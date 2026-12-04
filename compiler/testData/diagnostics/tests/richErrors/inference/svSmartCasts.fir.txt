@@ -135,7 +135,7 @@ FILE: svSmartCasts.kt
     }
     public final fun <G : R|union(primary=kotlin/CharSequence, errors=E1)|> testTypeParameter(g: R|G|, e2: R|E2|): R|kotlin/Unit| {
         lval a: R|G| = R|/id|<R|G|>(R|<local>/g|)
-        lval b: R|G| = R|/foo|<R|G|>(R|<local>/g|)
+        lval b: R|kotlin/CharSequence| = R|/foo|<R|kotlin/CharSequence|>(R|<local>/g|)
         lval c: R|union(primary=G, errors=E2)| = R|/select|<R|union(primary=G, errors=E2)|>(R|<local>/g|, R|<local>/e2|)
         when () {
             (R|<local>/g| is R|kotlin/NonError|) ->  {
@@ -152,10 +152,10 @@ FILE: svSmartCasts.kt
             }
         }
 
-        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|, split@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter T>): R|kotlin/Unit| <inline=Unknown>  {
-            R|<local>/it|.<Unresolved name: length>#
+        R|/split|<R|it(G & kotlin/NonError)|, R|it(G & kotlin/RichError)|>(R|<local>/g|, split@fun <anonymous>(it: R|it(G & kotlin/NonError)|): R|kotlin/Unit| <inline=NoInline>  {
+            R|<local>/it|.R|kotlin/CharSequence.length|
         }
-        , split@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): R|kotlin/Unit| <inline=Unknown>  {
+        , split@fun <anonymous>(it: R|it(G & kotlin/RichError)|): R|kotlin/Unit| <inline=NoInline>  {
             lval x: R|E1| = R|<local>/it|
         }
         )

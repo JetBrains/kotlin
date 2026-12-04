@@ -350,6 +350,61 @@ object AbstractTypeChecker {
     }
 
     context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isSubtypeOfUnionBySupertypes(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean {
+        // TODO: review
+        // No single component of the union might be a supertype of `F : E1 | E2`, while its upper bound is a subtype of `E1 | E2 | E3`.
+        // Supertypes of classes can't be unions, so there's nothing new to find there.
+        val subTypeConstructor = subType.typeConstructor()
+        if (!subTypeConstructor.isTypeParameterTypeConstructor() && subType !is CapturedTypeMarker && !subTypeConstructor.isIntersection()) {
+            return false
+        }
+        val isDefinitelyNotNull = subType.isDefinitelyNotNullType()
+        return subTypeConstructor.supertypes().any {
+            val supertypeOfSubType = if (isDefinitelyNotNull && !it.typeConstructor().isUnion()) it.makeDefinitelyNotNullOrNotNull() else it
+            isSubtypeOf(state, supertypeOfSubType, superType)
+        }
+    }
+
+    /**
+     * TODO: review
+     * `F <: X` where `F : E1 | E2` => `E1 | E2 <: X`, as supertypes that are unions are not found by the regular traversal of supertypes
+     */
+    context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isSubtypeOfByUnionSupertypes(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean {
+        if (subType.isMarkedNullable()) return false
+        val subTypeConstructor = subType.typeConstructor()
+        if (!subTypeConstructor.isTypeParameterTypeConstructor() && subType !is CapturedTypeMarker) return false
+        return subTypeConstructor.supertypes().any { it.typeConstructor().isUnion() && isSubtypeOf(state, it, superType) }
+    }
+
+    /**
+     * TODO: review
+     * - `X & NonError? <: Y` => `X <: Y | RichError`
+     * - `X & RichError <: Y` => `X <: NonError? | Y`
+     *
+     * @return `false` if [subType] is not such an intersection, [superType] can't be extended with the other dimension,
+     * or the subtyping doesn't hold this way, so the regular rules for intersection types should be tried
+     */
+    context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isIntersectionWithRichErrorDimensionSubtypeOf(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean {
+        val components = subType.typeConstructor().supertypes()
+        val dimensionComponent = components.firstOrNull {
+            val constructor = it.typeConstructor()
+            constructor.isNonErrorConstructor() || constructor.isRichErrorConstructor()
+        } ?: return false
+        val otherComponents = components.filter { it !== dimensionComponent }
+        if (otherComponents.isEmpty()) return false
+
+        val isNonError = dimensionComponent.typeConstructor().isNonErrorConstructor()
+        val extendedSuperType = (if (isNonError) superType.orRichError() else superType.orNullableNonError()) ?: return false
+        // `X & NonError` has no `null`, unlike `X & NonError?`, while for `X & RichError` it gets to the `NonError?` part anyway
+        val shouldBeNotNull = isNonError && !dimensionComponent.isMarkedNullable()
+
+        val otherPart = with(c) { otherComponents.singleOrNull() ?: intersectTypes(otherComponents) }
+        return isSubtypeOf(state, if (shouldBeNotNull) otherPart.makeDefinitelyNotNullOrNotNull() else otherPart, extendedSuperType)
+    }
+
+    context(state: TypeCheckerState, c: TypeSystemContext)
     private fun checkSubtypeForIntegerLiteralType(
         subType: RigidTypeMarker,
         superType: RigidTypeMarker
@@ -715,11 +770,18 @@ object AbstractTypeChecker {
 
                 val notNullSubType = subType.makeDefinitelyNotNullOrNotNull()
                 return isSubtypeOf(state, notNullSubType, superTypePrimaryType) ||
-                        superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, notNullSubType, it) }
+                        superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, notNullSubType, it) } ||
+                        isSubtypeOfUnionBySupertypes(notNullSubType, superType)
             }
 
             return isSubtypeOf(state, subType, superTypePrimaryType) ||
-                    superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, subType, it) }
+                    superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, subType, it) } ||
+                    isSubtypeOfUnionBySupertypes(subType, superType)
+        }
+
+        if (!superType.originalIfDefinitelyNotNullable().isTypeVariableType()) {
+            if (subTypeConstructor.isIntersection() && isIntersectionWithRichErrorDimensionSubtypeOf(subType, superType)) return true
+            if (isSubtypeOfByUnionSupertypes(subType, superType)) return true
         }
 
         /*

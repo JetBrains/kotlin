@@ -208,7 +208,9 @@ abstract class TypeCheckerStateForConstraintSystem(
      * - `E2 <: Tv | Ev | E1` => `E2 <: Ev` && `Nothing <: Tv`
      * - `E2 <: Tv | E1` => `E2 <: Tv` if `Tv` might contain rich errors
      * - `NonError <: P | Ev | E1` => `NonError <: P` && `Nothing <: Ev`
-     * - anything else is left for the default rules (`X <: P || X <: E1 || ..`)
+     *
+     * For other subtypes that are not classes (e.g., type parameters), see [checkNonClassSubtypingWithRichErrors].
+     * Anything else is left for the default rules (`X <: P || X <: E1 || ..`).
      *
      * The `Nothing` lower constraints reflect that the other dimension (`NonError` or `RichError`) of the subtype is empty.
      */
@@ -238,8 +240,15 @@ abstract class TypeCheckerStateForConstraintSystem(
         // A type variable of another constraint system: what it holds is unknown here
         if (subType.typeConstructor().isTypeVariable()) return null
 
-        return when (subType.richErrorDimension()) {
-            ERROR -> when {
+        val dimension = subType.richErrorDimension()
+        return when {
+            dimension == NON_ERROR -> {
+                variableErrors.forEach { addNothingLowerConstraintIfTypeVariable(it, isNoInfer) }
+                isSubtypeOfByTypeChecker(subType, primaryType)
+            }
+            !subType.isClassType() ->
+                checkNonClassSubtypingWithRichErrors(subType, superType, dimension, primaryType, variableErrors, concreteErrors, isNoInfer)
+            dimension == ERROR -> when {
                 concreteErrors.any { isSubtypeOfByTypeChecker(subType, it) } -> {
                     addNothingLowerConstraintIfTypeVariable(variableErrors.firstOrNull() ?: primaryType, isNoInfer)
                     true
@@ -253,11 +262,90 @@ abstract class TypeCheckerStateForConstraintSystem(
                 }
                 else -> isSubtypeOfByTypeChecker(subType, primaryType)
             }
-            NON_ERROR -> {
-                variableErrors.forEach { addNothingLowerConstraintIfTypeVariable(it, isNoInfer) }
-                isSubtypeOfByTypeChecker(subType, primaryType)
+            else -> null
+        }
+    }
+
+    /**
+     * TODO: review
+     * `X <: P | E1 | .. | En | [Ev]` where `X` might hold rich errors and is not a class, e.g., it's a type parameter.
+     *
+     * - `F <: Tv | E1 | E2` where `F : E1 | E2` => `Nothing <: Tv`, as `F` is a subtype of the union of the listed errors
+     * - `G <: Ev | E1 | E2` where `G : E1 | E2 | E3` => `E1 | E2 | E3 <: Ev | E1 | E2` => `E3 <: Ev`:
+     *   if an upper bound of `X` mentions some of the listed errors, the bound is used instead of `X`
+     * - `X <: Tv | E1` => `X <: Tv` if `Tv` is the only type variable (by the default rules)
+     * - `X <: Tv | Ev` => `X & NonError? <: Tv` && `X & RichError <: Ev`
+     * - `X <: P | Ev` => `X <: P | RichError` && `X & RichError <: Ev`,
+     *   the former being the same as `X & NonError? <: P` (see [AbstractTypeChecker])
+     * - `X <: Tv | E1` where `Tv` is accompanied with an error type variable in another component
+     *   => `X & NonError? <: Tv` && `X <: NonError? | E1`
+     */
+    private fun checkNonClassSubtypingWithRichErrors(
+        subType: RigidTypeMarker,
+        superType: RigidTypeMarker,
+        dimension: RichErrorDimension,
+        primaryType: KotlinTypeMarker,
+        variableErrors: List<KotlinTypeMarker>,
+        concreteErrors: List<KotlinTypeMarker>,
+        isNoInfer: Boolean,
+    ): Boolean? = with(extensionTypeContext) {
+        if (dimension == ERROR && concreteErrors.isNotEmpty()
+            && isSubtypeOfByTypeChecker(subType, createUnionType(nothingType(), concreteErrors))
+        ) {
+            addNothingLowerConstraintIfTypeVariable(primaryType, isNoInfer)
+            variableErrors.forEach { addNothingLowerConstraintIfTypeVariable(it, isNoInfer) }
+            return true
+        }
+
+        val subTypeConstructor = subType.typeConstructor()
+        if (!subType.isMarkedNullable() && (subTypeConstructor.isTypeParameterTypeConstructor() || subType is CapturedTypeMarker)) {
+            // TODO: Consider all the upper bounds mentioning the listed errors, not only the first one (KT-68296)
+            subTypeConstructor.supertypes().firstOrNull { it.mentionsAnyOfRichErrors(concreteErrors, mutableSetOf()) }?.let {
+                return isSubtypeOfByTypeChecker(it, superType)
             }
-            MIXED -> null
+        }
+
+        val errorVariable = variableErrors.firstOrNull()
+        if (dimension == ERROR) {
+            if (errorVariable == null) return isSubtypeOfByTypeChecker(subType, primaryType)
+            addNothingLowerConstraintIfTypeVariable(primaryType, isNoInfer)
+            return isSubtypeOfByTypeChecker(subType, errorVariable)
+        }
+
+        val isPrimaryTypeVariable = primaryType.anyBound(::isMyTypeVariable)
+        if (errorVariable == null) {
+            // A single type variable gets the whole subtype by the default rules
+            if (isPrimaryTypeVariable) return null
+            // `X <: P | RichError` can't be simplified anymore
+            if (concreteErrors.any { it.typeConstructor().isRichErrorConstructor() }) return null
+        }
+
+        val isNonErrorPartCorrect = when {
+            isPrimaryTypeVariable -> isSubtypeOfByTypeChecker(intersectTypes([subType, nullableNonErrorType()]), primaryType)
+            else -> isSubtypeOfByTypeChecker(subType, createUnionType(primaryType, [richErrorType()]))
+        }
+        if (!isNonErrorPartCorrect) return false
+
+        return when {
+            errorVariable != null -> isSubtypeOfByTypeChecker(intersectTypes([subType, richErrorType()]), errorVariable)
+            else -> isSubtypeOfByTypeChecker(subType, createUnionType(nullableNonErrorType(), concreteErrors))
+        }
+    }
+
+    private fun KotlinTypeMarker.mentionsAnyOfRichErrors(
+        richErrors: List<KotlinTypeMarker>,
+        visited: MutableSet<TypeConstructorMarker>,
+    ): Boolean = with(extensionTypeContext) {
+        val typeConstructor = typeConstructor()
+        when {
+            typeConstructor.isUnion() -> typeConstructor.getRichErrorsOfUnion().any { it.mentionsAnyOfRichErrors(richErrors, visited) }
+            typeConstructor.isTypeParameterTypeConstructor() ->
+                visited.add(typeConstructor) && typeConstructor.supertypes().any { it.mentionsAnyOfRichErrors(richErrors, visited) }
+            typeConstructor.isRichErrorClass() || typeConstructor.isRichErrorConstructor() -> richErrors.any {
+                val richErrorConstructor = it.typeConstructor()
+                richErrorConstructor.isRichErrorConstructor() || areEqualTypeConstructors(richErrorConstructor, typeConstructor)
+            }
+            else -> false
         }
     }
 
