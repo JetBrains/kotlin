@@ -1,4 +1,10 @@
 // ISSUE: KT-87009
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: JS,Wasm-JS:2.5
+// ^^^ Not a forward compatibility breach, but an effect of the regression test added for KT-87009:
+//     K/JS and K/Wasm backends 2.5.0 rethrow the original exception of a failed object initializer.
+//     The test fails the same way when both stages are 2.5.0.
+//     With 2.4.0 the test is not run: its stdlib has no `ExceptionInInitializerError` and `NoClassDefFoundError` yet
+//     (only in 2.5.0-Beta1, see KT-57134), and errors of the frontend at an older language version are ignored. Fixed in 2.5.20.
 // DISABLE_IR_VISIBILITY_CHECKS: ANY
 // FULL_JDK
 
