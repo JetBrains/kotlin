@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FIR2IR
+// RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-89116
 
 import lombok.*
@@ -8,7 +8,7 @@ class Some {
     var x: Int = 0
 
     companion object {
-        @Builder
+        <!SUSPEND_BUILDER_METHOD!>@Builder<!>
         suspend fun create(x: Int): Some = Some().apply {
             this.x = x
         }
@@ -20,7 +20,7 @@ class Other {
     var y: Int = 0
 
     companion object {
-        @Builder
+        <!SUSPEND_BUILDER_METHOD!>@Builder<!>
         suspend fun create(x: Int): Other = Other().apply {
             this.x = x
         }

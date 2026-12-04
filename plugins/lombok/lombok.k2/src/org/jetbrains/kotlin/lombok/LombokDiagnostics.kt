@@ -75,6 +75,7 @@ import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_GENERATED_DECLARA
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.NOT_INCLUDED_REASON
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SINGULAR_REQUIRES_GUAVA
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SUSPEND_BUILDER_METHOD
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import kotlin.getValue
@@ -135,6 +136,7 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
     val BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE by error0()
     val BUILDER_REQUIRES_PRIMARY_CONSTRUCTOR by error1<Name>()
     val BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS by error0()
+    val SUSPEND_BUILDER_METHOD by error0()
     val TO_BUILDER_CANNOT_OBTAIN by error1<Name>()
     val SINGULAR_REQUIRES_EXPLICIT_NAME by error0()
     val CANNOT_SINGULARIZE_NAME by error0()
@@ -335,6 +337,10 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
         map.put(
             BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS,
             "'@Builder' is not supported on a declaration with an extension receiver or context parameters."
+        )
+        map.put(
+            SUSPEND_BUILDER_METHOD,
+            "'@Builder' is not supported on suspend functions."
         )
         map.put(
             BUILDER_REQUIRES_PRIMARY_CONSTRUCTOR,
