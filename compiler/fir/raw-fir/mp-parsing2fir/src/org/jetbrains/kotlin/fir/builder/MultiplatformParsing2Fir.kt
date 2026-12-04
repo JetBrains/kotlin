@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.KtSourceFileLinesMapping
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirFile
+import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.lightTree.AbstractTree2Fir
 import org.jetbrains.kotlin.fir.scopes.FirScopeProvider
 import org.jetbrains.kotlin.kmp.lexer.KotlinLexer
@@ -25,13 +26,12 @@ import org.jetbrains.kotlin.kmp.tree.buildLanguageSpecificLightTree
 class MultiplatformParsing2Fir(
     override val session: FirSession,
     private val scopeProvider: FirScopeProvider,
-    // TODO: KT-89414 (currently KMP parser does not implement error listening, so we can't use diagnosticReporter properly
-    @Suppress("unused")
     private val diagnosticsReporter: DiagnosticReporter? = null,
 ) : AbstractTree2Fir() {
     override fun buildFirFile(code: CharSequence, sourceFile: KtSourceFile, linesMapping: KtSourceFileLinesMapping): FirFile {
         val parser = KotlinParser(isScript = sourceFile.extension == "kts", isLazy = false)
         val lightTree = buildLightTree(code, KotlinLexer(), parser)
+        diagnosticsReporter?.reportSyntaxErrors(lightTree, sourceFile, session.languageVersionSettings)
         return buildFirFile(lightTree, sourceFile, linesMapping)
     }
 
