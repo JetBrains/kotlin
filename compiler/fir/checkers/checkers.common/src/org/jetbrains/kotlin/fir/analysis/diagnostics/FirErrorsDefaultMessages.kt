@@ -3892,9 +3892,9 @@ object FirErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         )
         map.put(
             UNUSED_TYPEALIAS_PARAMETER,
-            "Type alias parameter ''{0}'' is not used in the expanded type ''{1}'' and does not affect type checking.",
+            "Type alias parameter ''{0}'' is not used in the expanded type ''{1}'', so any type argument passed for it is ignored.",
             SYMBOL,
-            RENDER_TYPE,
+            RENDER_TYPE
         )
 
         // Returns

@@ -83,6 +83,7 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
             reporter.reportOn(source, FirErrors.TYPEALIAS_SHOULD_EXPAND_TO_CLASS, fullyExpandedType)
         }
     }
+
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun FirTypeAlias.checkUnusedTypeParameters(fullyExpandedType: ConeKotlinType) {
         if (fullyExpandedType.hasError()) return
@@ -97,6 +98,7 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
             }
         }
     }
+
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun FirTypeAlias.checkTypeAliasExpansionCapturesOuterTypeParameters(
         fullyExpandedType: ConeKotlinType,

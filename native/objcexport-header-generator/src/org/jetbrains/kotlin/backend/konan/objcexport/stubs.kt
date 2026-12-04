@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.tooling.core.emptyExtras
 
 @Deprecated("Use 'ObjCExportStub' instead", replaceWith = ReplaceWith("ObjCExportStub"))
 @Suppress("unused")
-typealias Stub<@Suppress("UNUSED_TYPEALIAS_PARAMETER") T> = ObjCExportStub
+typealias Stub<@Suppress("UNUSED_TYPEALIAS_PARAMETER", "UNUSED_TYPEALIAS_PARAMETER_WARNING") T> = ObjCExportStub
 
 
 sealed interface ObjCExportStub : HasExtras {
