@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// LANGUAGE: +CheckLambdaAgainstTypeVariableContradictionInResolution
 
 interface In<in U> {}
 

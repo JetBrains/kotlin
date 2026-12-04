@@ -1213,8 +1213,6 @@ internal object TypeParameterAsCallable : ResolutionStage() {
 internal object CheckLambdaAgainstTypeVariableContradiction : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
     override suspend fun check(candidate: Candidate) {
-        if (!LanguageFeature.CheckLambdaAgainstTypeVariableContradictionInResolution.isEnabled()) return
-
         val csBuilder = candidate.csBuilder
 
         // No need to report additional errors if we already have a contradiction.
