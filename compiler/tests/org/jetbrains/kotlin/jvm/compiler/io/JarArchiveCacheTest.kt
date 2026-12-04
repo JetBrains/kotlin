@@ -170,10 +170,11 @@ class JarArchiveCacheTest {
 
     @Test
     fun archivesReadRepeatedlyStayOpenWhileManyOthersAreReadOnce() {
-        val path = jar("lib.jar", mapOf("p/A.txt" to "a", "p/B.txt" to "b")).path
+        val path = jar("lib.jar", mapOf("p/A.txt" to "a", "p/B.txt" to "b", "p/C.txt" to "c")).path
         val archive = archives[path]
+        // Two different entries: a repeated read of one entry is answered from the recent contents, without the open archive.
         assertEquals("a", archive.read("p/A.txt"))
-        assertEquals("a", archive.read("p/A.txt"))
+        assertEquals("c", archive.read("p/C.txt"))
         for (i in 0 until 30) {
             val other = jar("other$i.jar", mapOf("p/A.txt" to "a$i")).path
             assertEquals("a$i", archives[other].read("p/A.txt"))
@@ -199,6 +200,21 @@ class JarArchiveCacheTest {
         } finally {
             executor.shutdownNow()
         }
+    }
+
+    @Test
+    fun repeatedReadsOfAnEntryGetEqualCopies() {
+        val path = jar("lib.jar", mapOf("p/A.txt" to "a")).path
+        val archive = archives[path]
+        val entry = archive.node("p/A.txt").entry!!
+        val first = archive.contentsToByteArray(entry)
+        archives.closeOpenArchives()
+        assertEquals("a", String(archive.contentsToByteArray(entry)), "the entry is read again after closing")
+        val second = archive.contentsToByteArray(entry)
+        assertArrayEquals(first, second)
+        assertNotSame(first, second)
+        second[0] = 'b'.code.toByte()
+        assertEquals("a", String(archive.contentsToByteArray(entry)), "a reader owns the copy it gets")
     }
 
     @Test
