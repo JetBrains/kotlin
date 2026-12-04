@@ -1941,6 +1941,18 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("kotlinDirect.args")
+    public void testKotlinDirect() {
+      run("kotlinDirect.args");
+    }
+
+    @Test
+    @TestMetadata("kotlinDirectSyntaxError.args")
+    public void testKotlinDirectSyntaxError() {
+      run("kotlinDirectSyntaxError.args");
+    }
+
+    @Test
     @TestMetadata("kotlinHomeWithoutStdlib.args")
     public void testKotlinHomeWithoutStdlib() {
       run("kotlinHomeWithoutStdlib.args");

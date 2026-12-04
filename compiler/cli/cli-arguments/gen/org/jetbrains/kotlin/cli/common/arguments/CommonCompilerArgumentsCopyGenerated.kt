@@ -62,6 +62,7 @@ fun copyCommonCompilerArguments(from: CommonCompilerArguments, to: CommonCompile
     to.headerModeType = from.headerModeType
     to.incrementalCompilation = from.incrementalCompilation
     to.intrinsicConstEvaluation = from.intrinsicConstEvaluation
+    to.kotlinDirect = from.kotlinDirect
     to.kotlinHome = from.kotlinHome
     to.languageVersion = from.languageVersion
     to.lenientMode = from.lenientMode
