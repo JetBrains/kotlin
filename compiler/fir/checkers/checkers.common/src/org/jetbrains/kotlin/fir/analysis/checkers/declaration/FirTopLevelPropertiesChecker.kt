@@ -274,11 +274,6 @@ private fun reportMustBeInitialized(
             isDefinitelyAssigned
     val suggestMakingItAbstract = containingClass != null && !propertySymbol.isStatic && !propertySymbol.hasAnyAccessorImplementation
             && !propertySymbol.hasExplicitBackingField
-    val isMissedMustBeInitializedDeprecationWarning =
-        LanguageFeature.ProhibitMissedMustBeInitializedWhenThereIsNoPrimaryConstructor.isDisabled() &&
-                containingClass != null &&
-                containingClass.primaryConstructorIfAny(context.session) == null &&
-                isDefinitelyAssigned
     val factory = when {
         propertySymbol.hasExplicitBackingField -> FirErrors.EXPLICIT_FIELD_MUST_BE_INITIALIZED
         suggestMakingItFinal && suggestMakingItAbstract -> FirErrors.MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT
@@ -286,23 +281,8 @@ private fun reportMustBeInitialized(
         suggestMakingItAbstract -> FirErrors.MUST_BE_INITIALIZED_OR_BE_ABSTRACT
         else -> FirErrors.MUST_BE_INITIALIZED
     }
-    reporter.reportOn(
-        propertySource,
-        when (isMissedMustBeInitializedDeprecationWarning) {
-            true -> factory.deprecationWarning
-            false -> factory
-        }
-    )
+    reporter.reportOn(propertySource, factory)
 }
-
-private val KtDiagnosticFactory0.deprecationWarning
-    get() = when (this) {
-        FirErrors.MUST_BE_INITIALIZED -> FirErrors.MUST_BE_INITIALIZED_WARNING
-        FirErrors.MUST_BE_INITIALIZED_OR_BE_ABSTRACT -> FirErrors.MUST_BE_INITIALIZED_OR_BE_ABSTRACT_WARNING
-        FirErrors.MUST_BE_INITIALIZED_OR_BE_FINAL -> FirErrors.MUST_BE_INITIALIZED_OR_BE_FINAL_WARNING
-        FirErrors.MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT -> FirErrors.MUST_BE_INITIALIZED_OR_FINAL_OR_ABSTRACT_WARNING
-        else -> error("Only MUST_BE_INITIALIZED is supported")
-    }
 
 private val FirPropertyAccessorSymbol?.hasImplementation: Boolean
     get() = (this?.isDefault != true && this?.hasBody == true)
