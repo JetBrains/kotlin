@@ -1,3 +1,5 @@
+/bareTypesInCompanionExtensions.kt:10:15: warning: Type alias parameter 'T' is not used in the expanded type 'O', so any type argument passed for it is ignored. This will become an error in a future release. See: https://youtrack.jetbrains.com/issue/KTLC-439
+
 /bareTypesInCompanionExtensions.kt:18:15: error: Companion extension receiver type 'C<String>' cannot have type arguments.
 
 /bareTypesInCompanionExtensions.kt:19:19: error: Companion extension receiver type 'C<T (of fun <T> C<T>.incorrect2)>' cannot have type arguments.
