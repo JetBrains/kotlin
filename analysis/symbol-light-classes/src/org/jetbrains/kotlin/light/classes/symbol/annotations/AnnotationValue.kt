@@ -9,9 +9,6 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.annotations.KaNamedAnnotationValue
 import org.jetbrains.kotlin.analysis.api.base.KaConstantValue
-import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
-import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -26,15 +23,15 @@ import java.util.*
  */
 internal class AnnotationArgument(val name: Name, val value: AnnotationValue)
 
-internal fun KaNamedAnnotationValue.toLightClassAnnotationArgument(useSiteModule: KaModule): AnnotationArgument {
-    return AnnotationArgument(name, expression.toLightClassAnnotationValue(useSiteModule))
+internal fun KaNamedAnnotationValue.toLightClassAnnotationArgument(): AnnotationArgument {
+    return AnnotationArgument(name, expression.toLightClassAnnotationValue())
 }
 
 /**
  * Represents an annotation applied to a declaration or a type.
  *
  * @param annotation The applied annotation value.
- * @param isDumb If `true`, the [annotation] only contains a [ClassId]. Both constructor pointer and arguments are not provided.
+ * @param isDumb If `true`, the [annotation] only contains a [ClassId], without arguments.
  * @param relativeIndex A relative index of the annotation with the same [ClassId] in an owner.
  */
 internal data class AnnotationApplication(
@@ -46,11 +43,9 @@ internal data class AnnotationApplication(
 /**
  * @return `null` if the annotation is unresolved, as such an annotation has no [ClassId] to be represented with in a light class.
  */
-internal fun KaAnnotation.toDumbLightClassAnnotationApplication(relativeIndex: Int, kaModule: KaModule): AnnotationApplication? {
+internal fun KaAnnotation.toDumbLightClassAnnotationApplication(relativeIndex: Int): AnnotationApplication? {
     val value = AnnotationValue.Annotation(
         classId = classId ?: return null,
-        useSiteModule = kaModule,
-        constructorSymbolPointer = constructorSymbol?.createPointer(),
         arguments = emptyList(),
         sourcePsi = psi,
     )
@@ -61,8 +56,8 @@ internal fun KaAnnotation.toDumbLightClassAnnotationApplication(relativeIndex: I
 /**
  * @return `null` if the annotation is unresolved, as such an annotation has no [ClassId] to be represented with in a light class.
  */
-internal fun KaAnnotation.toLightClassAnnotationApplication(relativeIndex: Int, kaModule: KaModule): AnnotationApplication? {
-    val value = toLightClassAnnotationValue(kaModule) ?: return null
+internal fun KaAnnotation.toLightClassAnnotationApplication(relativeIndex: Int): AnnotationApplication? {
+    val value = toLightClassAnnotationValue() ?: return null
     return AnnotationApplication(value, false, relativeIndex)
 }
 
@@ -92,8 +87,6 @@ internal sealed class AnnotationValue {
      */
     class Annotation(
         val classId: ClassId,
-        val useSiteModule: KaModule,
-        val constructorSymbolPointer: KaSymbolPointer<KaConstructorSymbol>?,
         val arguments: List<AnnotationArgument>,
         override val sourcePsi: KtCallElement?
     ) : AnnotationValue() {
@@ -139,13 +132,13 @@ internal sealed class AnnotationValue {
     }
 }
 
-internal fun KaAnnotationValue.toLightClassAnnotationValue(useSiteModule: KaModule): AnnotationValue {
+internal fun KaAnnotationValue.toLightClassAnnotationValue(): AnnotationValue {
     return when (this) {
         is KaAnnotationValue.UnsupportedValue -> AnnotationValue.Unsupported(sourcePsi)
-        is KaAnnotationValue.ArrayValue -> AnnotationValue.Array(values.map { it.toLightClassAnnotationValue(useSiteModule) }, sourcePsi)
+        is KaAnnotationValue.ArrayValue -> AnnotationValue.Array(values.map { it.toLightClassAnnotationValue() }, sourcePsi)
         // An unresolved nested annotation has no ClassId, so it cannot be represented as a light class annotation
         is KaAnnotationValue.NestedAnnotationValue ->
-            annotation.toLightClassAnnotationValue(useSiteModule) ?: AnnotationValue.Unsupported(sourcePsi)
+            annotation.toLightClassAnnotationValue() ?: AnnotationValue.Unsupported(sourcePsi)
         is KaAnnotationValue.ClassLiteralValue -> toLightClassAnnotationValue()
         is KaAnnotationValue.EnumEntryValue -> AnnotationValue.EnumValue(callableId, sourcePsi)
         is KaAnnotationValue.ConstantValue -> AnnotationValue.Constant(value, sourcePsi)
@@ -170,8 +163,8 @@ internal fun KaAnnotationValue.ClassLiteralValue.toLightClassAnnotationValue(): 
 /**
  * @return `null` if the annotation is unresolved, as such an annotation has no [ClassId] to be represented with in a light class.
  */
-internal fun KaAnnotation.toLightClassAnnotationValue(useSiteModule: KaModule): AnnotationValue.Annotation? {
+internal fun KaAnnotation.toLightClassAnnotationValue(): AnnotationValue.Annotation? {
     val classId = classId ?: return null
-    val arguments = arguments.map { AnnotationArgument(it.name, it.expression.toLightClassAnnotationValue(useSiteModule)) }
-    return AnnotationValue.Annotation(classId, useSiteModule, constructorSymbol?.createPointer(), arguments, psi)
+    val arguments = arguments.map { AnnotationArgument(it.name, it.expression.toLightClassAnnotationValue()) }
+    return AnnotationValue.Annotation(classId, arguments, psi)
 }

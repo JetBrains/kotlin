@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.analysis.api.fir.*
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.*
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
+import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.fir.declarations.getTargetType
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.expressions.*
@@ -42,12 +43,30 @@ internal object FirAnnotationValueConverter {
     context(analysisSession: KaFirSession)
     fun toNamedConstantValue(
         argumentMapping: Map<Name, FirExpression>,
-    ): List<KaNamedAnnotationValue> = argumentMapping.map { [name, expression] ->
-        KaFirNamedAnnotationValue(
-            name,
-            expression.convertConstantExpression() ?: KaUnsupportedAnnotationValueImpl(analysisSession.token),
-        )
+        constructorSymbol: KaConstructorSymbol?,
+    ): List<KaNamedAnnotationValue> {
+        val arguments = argumentMapping.map { [name, expression] ->
+            KaFirNamedAnnotationValue(
+                name,
+                expression.convertConstantExpression() ?: KaUnsupportedAnnotationValueImpl(analysisSession.token),
+            )
+        }
+
+        return arguments + constructorSymbol?.omittedVarargArguments(argumentMapping.keys).orEmpty()
     }
+
+    /**
+     * Returns empty array arguments for the `vararg` parameters without default values that the annotation application omits.
+     * The compiler passes an empty array for such a parameter, so annotations from libraries have this argument too.
+     */
+    context(analysisSession: KaFirSession)
+    private fun KaConstructorSymbol.omittedVarargArguments(passedParameterNames: Set<Name>): List<KaNamedAnnotationValue> =
+        valueParameters
+            .filter { it.isVararg && it.name !in passedParameterNames && !it.hasDefaultValue }
+            .map { parameter ->
+                val emptyArray = KaArrayAnnotationValueImpl(values = emptyList(), sourcePsi = null, token = analysisSession.token)
+                KaFirNamedAnnotationValue(parameter.name, emptyArray)
+            }
 
     context(session: KaSession)
     private fun FirLiteralExpression.convertConstantExpression(): KaAnnotationValue.ConstantValue? {
@@ -204,16 +223,14 @@ internal object FirAnnotationValueConverter {
         argumentMapping: Map<Name, FirExpression>
     ): KaAnnotationValue? {
         val primaryConstructor = annotationSymbol.findAnnotationConstructor(session = analysisSession.firSession) ?: return null
+        val constructorSymbol = firSymbolBuilder.functionBuilder.buildConstructorSymbol(primaryConstructor)
         val token = analysisSession.token
         return KaNestedAnnotationAnnotationValueImpl(
             KaAnnotationImpl(
                 classId = annotationSymbol.classId,
                 psi = psi.asKtCallElement(),
-                lazyArguments = if (argumentMapping.isNotEmpty())
-                    lazy { toNamedConstantValue(argumentMapping) }
-                else
-                    lazyOf(emptyList()),
-                constructorSymbol = firSymbolBuilder.functionBuilder.buildConstructorSymbol(primaryConstructor),
+                lazyArguments = lazy { toNamedConstantValue(argumentMapping, constructorSymbol) },
+                constructorSymbol = constructorSymbol,
                 token = token
             ),
             token,

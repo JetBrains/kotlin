@@ -330,7 +330,7 @@ internal class SymbolLightAccessorMethod private constructor(
                     initializer.constant.createPsiExpression(this@SymbolLightAccessorMethod)
                 }
                 is KaConstantValueForAnnotation -> {
-                    initializer.annotationValue.toLightClassAnnotationValue(useSiteModule)
+                    initializer.annotationValue.toLightClassAnnotationValue()
                         .toAnnotationMemberValue(this@SymbolLightAccessorMethod)
                 }
                 is KaNonConstantInitializerValue -> null

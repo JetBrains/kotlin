@@ -1,0 +1,5 @@
+KtDeclaration: KtClass Foo
+annotations: [
+  KtVarargAfterParameter(value = [])
+    psi: KtAnnotationEntry
+]

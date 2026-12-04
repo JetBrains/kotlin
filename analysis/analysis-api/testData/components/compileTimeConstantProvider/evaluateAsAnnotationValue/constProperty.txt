@@ -1,0 +1,5 @@
+expression: VALUE
+annotationValue: 5
+annotationValueKind: ConstantValue
+annotationValueSource: REFERENCE_EXPRESSION
+annotationValueSourceText: VALUE

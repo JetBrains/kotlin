@@ -1,0 +1,5 @@
+expression: intArrayOf()
+annotationValue: []
+annotationValueKind: ArrayValue
+annotationValueSource: CALL_EXPRESSION
+annotationValueSourceText: intArrayOf()
