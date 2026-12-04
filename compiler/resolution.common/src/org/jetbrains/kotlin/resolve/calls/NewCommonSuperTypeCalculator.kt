@@ -522,7 +522,7 @@ object NewCommonSuperTypeCalculator {
         // CS(In<X>, In<Y>) = In<X & Y>
         // CS(Inv<X>, Inv<Y>) =
         //                     Inv<X>            if X == Y with `stubTypesEqualToAnything = false`
-        //                     Inv<CS(X, Y)>     if CS(X, Y) == X == Y with stubTypesEqualToAnything = true and ImprovedVarianceInCst is enabled
+        //                     Inv<CS(X, Y)>     if CS(X, Y) == X == Y with stubTypesEqualToAnything = true in K2
         //                     Inv<out CS(X, Y)> otherwise
         if (asOut) {
             val argumentTypes = arguments.map { it.getType()!! }
