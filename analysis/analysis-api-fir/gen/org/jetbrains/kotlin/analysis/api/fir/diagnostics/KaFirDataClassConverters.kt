@@ -775,13 +775,6 @@ private fun KaDiagnosticConverterBuilder.addConversions9() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions10() {
-    add(FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER) { firDiagnostic ->
-        MissingDependencyClassInLambdaReceiverImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.PROJECTION_IN_TYPE_OF_ANNOTATION_MEMBER.warningFactory) { firDiagnostic ->
         ProjectionInTypeOfAnnotationMemberWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -9562,14 +9555,6 @@ private fun KaDiagnosticConverterBuilder.addConversions193() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions194() {
-    add(FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER) { firDiagnostic ->
-        MissingDependencyClassInLambdaParameterImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firDiagnostic.b,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.NON_PRIVATE_OR_PROTECTED_CONSTRUCTOR_IN_SEALED) { firDiagnostic ->
         NonPrivateOrProtectedConstructorInSealedImpl(
             firDiagnostic as KtDiagnosticWithSource,

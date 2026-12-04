@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +ForbidUsingExpressionTypesWithInaccessibleContent +ForbidLambdaParameterWithMissingDependencyType +AllowEagerSupertypeAccessibilityChecks
+// LANGUAGE: +ForbidUsingExpressionTypesWithInaccessibleContent +AllowEagerSupertypeAccessibilityChecks
 
 // MODULE: missing
 // FILE: Base.kt

@@ -146,8 +146,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.MISSING_DEPENDENCY_CLASS_IN_PARAMETER_WITH_DEFAULT_VALUE to PsiElement::class.java,
     FirErrors.MISSING_DEPENDENCY_SUPERCLASS to PsiElement::class.java,
     FirErrors.MISSING_DEPENDENCY_SUPERCLASS_WARNING to PsiElement::class.java,
-    FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER to PsiElement::class.java,
-    FirErrors.MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER to PsiElement::class.java,
     FirErrors.MISSING_DEPENDENCY_CLASS_IN_TYPEALIAS to PsiElement::class.java,
     FirErrors.MISSING_DEPENDENCY_IN_INFERRED_TYPE_ANNOTATION.warningFactory to PsiElement::class.java,
     FirErrors.MISSING_DEPENDENCY_IN_INFERRED_TYPE_ANNOTATION.errorFactory to PsiElement::class.java,

@@ -481,19 +481,6 @@ internal class MissingDependencySuperclassWarningImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.MissingDependencySuperclassWarning
 
-internal class MissingDependencyClassInLambdaParameterImpl(
-    override val type: KaType,
-    override val parameterName: Name,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.MissingDependencyClassInLambdaParameter
-
-internal class MissingDependencyClassInLambdaReceiverImpl(
-    override val type: KaType,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.MissingDependencyClassInLambdaReceiver
-
 internal class MissingDependencyClassInTypealiasImpl(
     override val missingType: KaType,
     override val declarationType: KaType,

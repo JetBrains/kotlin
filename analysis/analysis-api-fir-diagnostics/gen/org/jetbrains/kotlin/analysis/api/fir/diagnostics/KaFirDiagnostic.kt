@@ -651,25 +651,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface MissingDependencyClassInLambdaParameter : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<MissingDependencyClassInLambdaParameter>
-            get() = MissingDependencyClassInLambdaParameter::class
-
-        public val type: KaType
-        public val parameterName: Name
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface MissingDependencyClassInLambdaReceiver : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<MissingDependencyClassInLambdaReceiver>
-            get() = MissingDependencyClassInLambdaReceiver::class
-
-        public val type: KaType
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface MissingDependencyClassInTypealias : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<MissingDependencyClassInTypealias>
             get() = MissingDependencyClassInTypealias::class

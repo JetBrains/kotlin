@@ -203,13 +203,6 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<FqName>("missingTypeConstructorName")
             parameter<FqName>("declarationTypeConstructorName")
         }
-        val MISSING_DEPENDENCY_CLASS_IN_LAMBDA_PARAMETER by warning<PsiElement>(PositioningStrategyKind.REFERENCED_NAME_BY_QUALIFIED) {
-            parameter<ConeKotlinType>("type")
-            parameter<Name>("parameterName")
-        }
-        val MISSING_DEPENDENCY_CLASS_IN_LAMBDA_RECEIVER by warning<PsiElement> {
-            parameter<ConeKotlinType>("type")
-        }
         val MISSING_DEPENDENCY_CLASS_IN_TYPEALIAS by warning<PsiElement>(PositioningStrategyKind.REFERENCED_NAME_BY_QUALIFIED) {
             parameter<ConeKotlinType>("missingType")
             parameter<ConeKotlinType>("declarationType")
