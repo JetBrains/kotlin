@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.gradle.mpp
 import org.gradle.api.initialization.ConfigurableIncludedBuild
 import org.gradle.api.logging.configuration.WarningMode
 import org.gradle.internal.os.OperatingSystem
+import org.gradle.kotlin.dsl.`java-library`
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.KOTLIN_VERSION
 import org.jetbrains.kotlin.gradle.idea.tcs.IdeaKotlinSourceDependency
@@ -497,6 +499,112 @@ class MppCompositeBuildIT : KGPBaseTest() {
         ) {
             build("help") {
                 assertTasksAreNotInTaskGraph(":${includedBuildName()}:producerA:commonizeCInterop")
+            }
+        }
+    }
+
+    /**
+     * Included build with a KMP `producer` project (jvm + linuxX64) declaring `CommonApi` in commonMain and `JvmApi` in jvmMain.
+     */
+    private fun kmpProducerBuild(gradleVersion: GradleVersion): TestProject {
+        val producer = project("empty", gradleVersion) {
+            buildScriptInjection {
+                project.group = "org.jetbrains.sample"
+                project.version = "1.0.0-SNAPSHOT"
+                project.applyMultiplatform {
+                    jvm()
+                    linuxX64()
+                    sourceSets.commonMain.get().compileSource("package producer\n\nclass CommonApi { fun common(): String = \"common\" }")
+                    sourceSets.getByName("jvmMain").compileSource("package producer\n\nclass JvmApi { fun jvm(): String = \"jvm\" }")
+                }
+            }
+        }
+
+        return project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+            include(producer, "producer")
+        }
+    }
+
+    /** Tasks of [kmpProducerBuild] needed to produce its JVM jar: no native or metadata compilations. */
+    private fun kmpProducerJvmTasks(producerPath: String): List<String> = listOf(
+        "$producerPath:kmpPartiallyResolvedDependenciesChecker",
+        "$producerPath:checkKotlinGradlePluginConfigurationErrors",
+        "$producerPath:generateSourceIn_commonMain_0",
+        "$producerPath:generateSourceIn_jvmMain_1",
+        "$producerPath:compileKotlinJvm",
+        "$producerPath:jvmProcessResources",
+        "$producerPath:processJvmMainResources",
+        "$producerPath:compileJvmMainJava",
+        "$producerPath:jvmMainClasses",
+        "$producerPath:jvmJar",
+    )
+
+    @GradleTest
+    fun `test - KT-57355 - kotlin jvm project consumes included KMP build`(gradleVersion: GradleVersion) {
+        val producerBuild = kmpProducerBuild(gradleVersion)
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("jvm")
+            }
+            includeBuild(producerBuild)
+            buildScriptInjection {
+                kotlinJvm.sourceSets.getByName("main").compileSource(
+                    """
+                    import producer.CommonApi
+                    import producer.JvmApi
+
+                    fun consume(): String = CommonApi().common() + JvmApi().jvm()
+                    """.trimIndent()
+                )
+                project.dependencies.add("implementation", "org.jetbrains.sample:producer:1.0.0-SNAPSHOT")
+            }
+
+            build(":compileKotlin") {
+                assertExactTasksInGraph(
+                    kmpProducerJvmTasks(":${includedBuildName()}:producer") + listOf(
+                        ":checkKotlinGradlePluginConfigurationErrors",
+                        ":generateSourceIn_main_0",
+                        ":compileKotlin",
+                    )
+                )
+            }
+        }
+    }
+
+    @GradleTest
+    fun `test - KT-57355 - java project consumes included KMP build`(gradleVersion: GradleVersion) {
+        val producerBuild = kmpProducerBuild(gradleVersion)
+        project("empty", gradleVersion) {
+            plugins {
+                `java-library`
+            }
+            includeBuild(producerBuild)
+            buildScriptInjection {
+                java.sourceSets.getByName("main").compileJavaSource(
+                    project,
+                    "JavaConsumer",
+                    """
+                    import producer.CommonApi;
+                    import producer.JvmApi;
+
+                    public class JavaConsumer {
+                        public String consume() { return new CommonApi().common() + new JvmApi().jvm(); }
+                    }
+                    """.trimIndent()
+                )
+                project.dependencies.add("implementation", "org.jetbrains.sample:producer:1.0.0-SNAPSHOT")
+            }
+
+            build(":compileJava") {
+                assertExactTasksInGraph(
+                    kmpProducerJvmTasks(":${includedBuildName()}:producer") + listOf(
+                        ":generateJavaSourceIn_main_0",
+                        ":compileJava",
+                    )
+                )
             }
         }
     }
