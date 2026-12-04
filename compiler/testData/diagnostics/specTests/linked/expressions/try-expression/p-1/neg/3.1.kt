@@ -71,4 +71,4 @@ fun case6() {
     } catch (e: ExcA)<!SYNTAX!><!>
     catch (e: ExcB) {
     }
-}<!SYNTAX{LT}!><!>
+}<!SYNTAX{LT;KMP}!><!>
