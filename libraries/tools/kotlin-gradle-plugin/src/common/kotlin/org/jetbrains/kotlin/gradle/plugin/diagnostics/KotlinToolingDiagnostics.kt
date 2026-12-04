@@ -2760,7 +2760,7 @@ internal object KotlinToolingDiagnostics {
                     or want to export a custom entry point, change the WASI preview 1 adapter flavor
                     to the reactor adapter (which does not require a main function) in the build script, like this:
 
-                        kotlinMultiplatform.wasmWasi {
+                        kotlin.wasmWasi {
                             binaries.executable().forEach {
                                 (it as ExecutableWasmWasi).flavor.set(WasiAdapterFlavor.REACTOR)
                             }
