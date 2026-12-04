@@ -169,12 +169,6 @@ public class LLNativeDiagnosticsTestGenerated extends AbstractLLNativeDiagnostic
   }
 
   @Test
-  @TestMetadata("noObjcOverrideConflictingOverloadsDisabled.kt")
-  public void testNoObjcOverrideConflictingOverloadsDisabled() {
-    run("noObjcOverrideConflictingOverloadsDisabled.kt");
-  }
-
-  @Test
   @TestMetadata("noObjcOverrideConflictingOverloadsEnabled.kt")
   public void testNoObjcOverrideConflictingOverloadsEnabled() {
     run("noObjcOverrideConflictingOverloadsEnabled.kt");

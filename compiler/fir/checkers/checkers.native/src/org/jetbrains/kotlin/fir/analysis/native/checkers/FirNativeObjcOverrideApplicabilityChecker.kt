@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.analysis.native.checkers
 
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1
 import org.jetbrains.kotlin.diagnostics.reportOn
@@ -44,18 +43,16 @@ object NativeConflictDeclarationsDiagnosticDispatcher : PlatformConflictDeclarat
         conflictingDeclaration: FirBasedSymbol<*>,
         symbols: SmartSet<FirBasedSymbol<*>>
     ): KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>>? {
-        if (LanguageFeature.ObjCSignatureOverrideAnnotation.isEnabled()) {
-            if (conflictingDeclaration is FirFunctionSymbol<*> && symbols.all { it is FirFunctionSymbol<*> }) {
-                if (conflictingDeclaration.isInheritedFromObjc() && symbols.all {
-                        (it as FirFunctionSymbol<*>).isInheritedFromObjc(
-                        )
-                    }) {
-                    if (symbols.all { (it as FirFunctionSymbol<*>).hasDifferentParameterNames(conflictingDeclaration) }) {
-                        if (conflictingDeclaration.hasAnnotation(objCSignatureOverrideClassId, context.session)) {
-                            return null
-                        } else {
-                            return FirNativeErrors.CONFLICTING_OBJC_OVERLOADS
-                        }
+        if (conflictingDeclaration is FirFunctionSymbol<*> && symbols.all { it is FirFunctionSymbol<*> }) {
+            if (conflictingDeclaration.isInheritedFromObjc() && symbols.all {
+                    (it as FirFunctionSymbol<*>).isInheritedFromObjc(
+                    )
+                }) {
+                if (symbols.all { (it as FirFunctionSymbol<*>).hasDifferentParameterNames(conflictingDeclaration) }) {
+                    if (conflictingDeclaration.hasAnnotation(objCSignatureOverrideClassId, context.session)) {
+                        return null
+                    } else {
+                        return FirNativeErrors.CONFLICTING_OBJC_OVERLOADS
                     }
                 }
             }
