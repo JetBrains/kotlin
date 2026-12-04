@@ -1,4 +1,3 @@
-// IGNORE_BACKEND: JVM
 // ISSUE: KT-91308
 
 // FILE: JavaA.java
