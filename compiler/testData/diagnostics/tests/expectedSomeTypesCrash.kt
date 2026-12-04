@@ -9,12 +9,12 @@ fun foo(bar: A) =
     <!CANNOT_INFER_PARAMETER_TYPE!>buildList<!> {
       <!ARGUMENT_TYPE_MISMATCH!><!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>f<!>()<!> //no crash in K2 if bar.f
       when {
-        <!ARGUMENT_TYPE_MISMATCH, SMARTCAST_TO_TYPE_VARIABLE!>bar<!> == <!ARGUMENT_TYPE_MISMATCH!>when {
-          true -> <!ARGUMENT_TYPE_MISMATCH!>bar<!>
-          else -> <!ARGUMENT_TYPE_MISMATCH!>bar<!>
-        }<!> -> <!ARGUMENT_TYPE_MISMATCH!>1<!>
+        <!SMARTCAST_TO_TYPE_VARIABLE!>bar<!> == when {
+          true -> bar
+          else -> bar
+        } -> 1
 
-        else -> <!ARGUMENT_TYPE_MISMATCH!>bar<!>
+        else -> bar
       }
     }
   }
