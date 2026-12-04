@@ -109,6 +109,7 @@ internal abstract class DefaultProblemsReporter @Inject constructor(
             PredefinedProblemGroup.VERIFICATION_CODE_QUALITY -> groups.verification.codeQuality.problemId(name)
             PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS -> groups.provisioning.toolsAndToolchains.problemId(name)
             PredefinedProblemGroup.OTHERS_XCODE -> groups.others.group(XCODE_GROUP_NAME).problemId(name)
+            PredefinedProblemGroup.OTHERS_DEPRECATION -> groups.others.group(DEPRECATION_GROUP_NAME).problemId(name)
         }
     }
 
@@ -118,6 +119,7 @@ internal abstract class DefaultProblemsReporter @Inject constructor(
 
     private companion object {
         const val XCODE_GROUP_NAME = "Xcode"
+        const val DEPRECATION_GROUP_NAME = "Kotlin Gradle Plugin deprecations"
     }
 }
 
