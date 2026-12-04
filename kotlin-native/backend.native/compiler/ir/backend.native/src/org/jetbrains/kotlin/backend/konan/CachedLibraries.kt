@@ -165,6 +165,12 @@ class CachedLibraries(
             fun getFileDependencies(file: String) =
                     perFileBitcodeDependencies[file] ?: error("File $file is not found in cache $path")
 
+            fun getFileTypeDependencies(fileId: String): List<DependenciesTracker.UnresolvedDependency> {
+                val file = Path(path).resolve(fileId).resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(TYPE_DEPENDENCIES_FILE_NAME)
+                if (!file.exists()) return emptyList()
+                return DependenciesSerializer.deserialize(file.absolutePathString(), file.readLines())
+            }
+
             fun getFileBinaryPath(file: String) =
                     Path(path).resolve(file).resolve(PER_FILE_CACHE_BINARY_LEVEL_DIR_NAME).resolve(getArtifactName(target, file, kind.toCompilerOutputKind())).let {
                         require(it.exists()) { "File $file is not found in cache $path" }
@@ -346,6 +352,7 @@ class CachedLibraries(
 
         const val METADATA_FILE_NAME = "metadata.properties"
         const val BITCODE_DEPENDENCIES_FILE_NAME = "bitcode_deps"
+        const val TYPE_DEPENDENCIES_FILE_NAME = "type_deps"
         const val INLINE_FUNCTION_BODIES_FILE_NAME = "inline_bodies"
         const val CLASS_FIELDS_FILE_NAME = "class_fields"
         const val EAGER_INITIALIZED_PROPERTIES_FILE_NAME = "eager_init"

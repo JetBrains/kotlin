@@ -1,0 +1,24 @@
+STEP 0:
+    modifications:
+        U : v.kt -> v.kt
+        U : pass.kt -> pass.kt
+        U : unrelated.kt -> unrelated.kt
+    added cache: v.kt, pass.kt, unrelated.kt
+
+STEP 1:
+    modifications:
+        U : v.1.kt -> v.kt
+    modified cache: v.kt, pass.kt
+    unchanged cache: unrelated.kt
+
+STEP 2:
+    modifications:
+        U : v.kt -> v.kt
+    modified cache: v.kt, pass.kt
+    unchanged cache: unrelated.kt
+
+STEP 3:
+    modifications:
+        U : v.3.kt -> v.kt
+    modified cache: v.kt
+    unchanged cache: pass.kt, unrelated.kt

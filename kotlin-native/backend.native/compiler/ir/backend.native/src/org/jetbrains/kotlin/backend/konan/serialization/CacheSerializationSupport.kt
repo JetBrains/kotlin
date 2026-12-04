@@ -667,6 +667,7 @@ class CacheMetadata(
         // Whether the cached library uses the new companion initialization order.
         // It is only recorded in the klib manifest and affects the generated code.
         val newCompanionInitialization: Boolean,
+        val hasValueClass: Boolean,
 )
 
 object CacheMetadataSerializer {
@@ -681,6 +682,7 @@ object CacheMetadataSerializer {
                 metadata.runtimeFingerprint?.let { "runtimeFingerprint" to it },
                 metadata.dependenciesFingerprint?.let { "dependenciesFingerprint" to it.toString() },
                 ("newCompanionInitialization" to "true").takeIf { metadata.newCompanionInitialization },
+                ("hasValueClass" to "true").takeIf { metadata.hasValueClass },
         ).forEach { [key, value] ->
             writer.appendLine("$key=$value")
         }
@@ -697,6 +699,7 @@ object CacheMetadataSerializer {
                     runtimeFingerprint = this["runtimeFingerprint"] as String?,
                     dependenciesFingerprint = (this["dependenciesFingerprint"] as String?)?.let { FingerprintHash.fromString(it) },
                     newCompanionInitialization = (this["newCompanionInitialization"] as String?)?.toBoolean() == true,
+                    hasValueClass = (this["hasValueClass"] as String?)?.toBoolean() == true,
             )
         }
     }
