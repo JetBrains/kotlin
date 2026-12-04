@@ -26,11 +26,11 @@ data class KdTypeParameter(
 )
 
 /**
- * An extension receiver parameter of a function or a property; also represents the pseudo-receiver
- * of a companion object's extensions. Not a separate [KdElement], see [KdTypeParameter].
+ * The extension receiver of a function or a property: either its receiver parameter,
+ * or the pseudo-receiver of a companion object's extensions. Not a separate [KdElement], see [KdTypeParameter].
  */
 @Serializable
-data class KdExtensionReceiverParameter(
+data class KdExtensionReceiver(
     val type: KdType,
     val annotations: List<KdAnnotation>,
     val documentation: KdDocumentation = KdDocumentation.EMPTY,
@@ -54,6 +54,8 @@ data class KdValueParameter(
     val isCrossinline: Boolean,
     val isVararg: Boolean,
     val defaultValueExpression: KdDefaultValueExpression?,
+    /** The version this parameter was introduced at, from `@IntroducedAt`. */
+    val since: String?,
     val annotations: List<KdAnnotation>,
     val documentation: KdDocumentation = KdDocumentation.EMPTY,
 )

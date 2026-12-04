@@ -12,6 +12,10 @@ public class JavaTypes<T extends CharSequence & Comparable<T>> implements Base<L
     public List<String> parameterized;
     public Map<String, List<T>> nested;
 
+    public JavaTypes() {}
+
+    public <U extends Number> JavaTypes(T value, U own) {}
+
     public <R extends Number & Comparable<R>> R convert(R input) {
         return input;
     }
