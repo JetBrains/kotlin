@@ -30,12 +30,20 @@
                     </execution>
                 </executions>
 
-                <!-- Apply a compiler plugin. It should currently lead to the creation of another classloader -->
                 <configuration>
                     <compilerPlugins>
                        <plugin>all-open</plugin>
                     </compilerPlugins>
                 </configuration>
+
+                <!-- Give this module a different Maven plugin classpath. This is not necessary, but it should lead to the creation of another classloader -->
+                <dependencies>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-allopen-compiler-plugin-embeddable</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
         </plugins>
     </build>

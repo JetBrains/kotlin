@@ -6,10 +6,6 @@
 package org.jetbrains.kotlin.maven;
 
 import org.apache.maven.RepositoryUtils;
-import org.apache.maven.artifact.Artifact;
-import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.artifact.resolver.ArtifactResolutionRequest;
-import org.apache.maven.artifact.resolver.ArtifactResolutionResult;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.AbstractMojo;
@@ -267,6 +263,7 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     @NotNull
     private List<String> getCompilerPluginClassPaths() throws MojoExecutionException {
         List<Dependency> dependencies = new ArrayList<>(mojoExecution.getPlugin().getDependencies());
+        KotlinCompilerPlugin.injectBuiltinCompilerPluginDependencies(project, dependencies, orEmpty(compilerPlugins).stream(), mojoExecution.getVersion());
         if (dependencies.isEmpty()) return Collections.emptyList();
 
         RepositorySystemSession repositorySession = session.getRepositorySession();
@@ -286,27 +283,18 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         }
     }
 
-    @NotNull
-    private Map<String, KotlinMavenPluginExtension> loadCompilerPlugins() throws PluginNotFoundException {
-        if (compilerPlugins == null) return Collections.emptyMap();
-
-        Map<String, KotlinMavenPluginExtension> loadedPlugins = new HashMap<>();
-        for (String pluginName : compilerPlugins) {
-            getLog().debug("Looking for plugin " + pluginName);
-            try {
-                KotlinMavenPluginExtension extension = container.lookup(KotlinMavenPluginExtension.class, pluginName);
-                loadedPlugins.put(pluginName, extension);
-                if ("jpa".equals(pluginName)) {
-                    // "jpa" compiler plugin should also apply 'all-open' plugin
-                    loadedPlugins.put("all-open", container.lookup(KotlinMavenPluginExtension.class, "all-open"));
-                }
-                getLog().debug("Got plugin instance " + pluginName + " of type " + extension.getClass().getName());
-            } catch (ComponentLookupException e) {
-                getLog().debug("Unable to get plugin instance " + pluginName);
-                throw new PluginNotFoundException(pluginName, e);
-            }
+    private KotlinMavenPluginExtension lookupCompilerPluginExtension(String pluginName) throws ComponentLookupException {
+        getLog().debug("Looking for plugin " + pluginName);
+        KotlinMavenPluginExtension extension = container.lookup(KotlinMavenPluginExtension.class, pluginName);
+        String className = extension.getClass().getName();
+        getLog().debug("Got plugin instance " + pluginName + " of type " + className);
+        if (KotlinCompilerPlugin.isLegacyExtensionWithUnalignedVersion(className)) {
+            getLog().warn("An unaligned version of Kotlin compiler plugin '" + pluginName + "' has been loaded from " + className
+                          + ". Remove the legacy kotlin-maven-* wrapper dependency or align its version with kotlin-maven-plugin.");
+            return null;
+        } else {
+            return extension;
         }
-        return loadedPlugins;
     }
 
     @NotNull
@@ -326,26 +314,43 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
         List<PluginOption> pluginOptions = new ArrayList<>();
 
-        Map<String, KotlinMavenPluginExtension> plugins = loadCompilerPlugins();
-
-        // Get options for extension-provided compiler plugins
-
-        for (Map.Entry<String, KotlinMavenPluginExtension> pluginEntry : plugins.entrySet()) {
-            String pluginName = pluginEntry.getKey();
-            KotlinMavenPluginExtension plugin = pluginEntry.getValue();
-
-            // applied plugin (...) to info()
-            if (plugin.isApplicable(project, mojoExecution)) {
+        Map<String, String> compilerPluginIdByPluginName = new HashMap<>();
+        Set<String> pluginNames = new LinkedHashSet<>(orEmpty(compilerPlugins));
+        if (pluginNames.contains(KotlinCompilerPlugin.JPA.pluginName)) {
+            pluginNames.add(KotlinCompilerPlugin.ALL_OPEN.pluginName);
+        }
+        for (String pluginName : pluginNames) {
+            KotlinCompilerPlugin builtInPlugin = KotlinCompilerPlugin.kotlinCompilerPluginByName.get(pluginName);
+            if (builtInPlugin != null) {
+                compilerPluginIdByPluginName.put(pluginName, builtInPlugin.compilerPluginId);
                 getLog().info("Applied plugin: '" + pluginName + "'");
-                List<PluginOption> optionsForPlugin = plugin.getPluginOptions(project, mojoExecution);
-                if (!optionsForPlugin.isEmpty()) {
-                    pluginOptions.addAll(optionsForPlugin);
-                }
+                pluginOptions.addAll(builtInPlugin.presetOptions());
             }
+
+            KotlinMavenPluginExtension extension;
+            try {
+                // Lookup even if the plugin is a builtin to find unaligned compiler plugin applications
+                extension = lookupCompilerPluginExtension(pluginName);
+            } catch (ComponentLookupException e) {
+                if (builtInPlugin == null) {
+                    getLog().debug("Unable to get plugin instance " + pluginName);
+                    throw new PluginNotFoundException(pluginName, e);
+                }
+                continue;
+            }
+
+            if (extension == null) continue;
+
+            // This is a third-party plugin
+            if (extension.isApplicable(project, mojoExecution)) {
+                getLog().info("Applied plugin: '" + pluginName + "'");
+                pluginOptions.addAll(extension.getPluginOptions(project, mojoExecution));
+            }
+            compilerPluginIdByPluginName.put(pluginName, extension.getCompilerPluginId());
         }
 
         if (this.pluginOptions != null) {
-            pluginOptions.addAll(parseUserProvidedPluginOptions(this.pluginOptions, plugins));
+            pluginOptions.addAll(parseUserProvidedPluginOptions(this.pluginOptions, compilerPluginIdByPluginName));
         }
 
         Map<String, List<PluginOption>> optionsByPluginName = new LinkedHashMap<>();
@@ -376,7 +381,7 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     @NotNull
     private static List<PluginOption> parseUserProvidedPluginOptions(
             @NotNull List<String> rawOptions,
-            @NotNull Map<String, KotlinMavenPluginExtension> plugins
+            @NotNull Map<String, String> compilerPluginIdByPluginName
     ) throws PluginOptionIllegalFormatException, PluginNotFoundException {
         List<PluginOption> pluginOptions = new ArrayList<>(rawOptions.size());
 
@@ -389,12 +394,12 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
             String pluginName = matcher.group(1);
             String key = matcher.group(2);
             String value = matcher.group(3);
-            KotlinMavenPluginExtension plugin = plugins.get(pluginName);
-            if (plugin == null) {
+            String pluginId = compilerPluginIdByPluginName.get(pluginName);
+            if (pluginId == null) {
                 throw new PluginNotFoundException(pluginName);
             }
 
-            pluginOptions.add(new PluginOption(pluginName, plugin.getCompilerPluginId(), key, value));
+            pluginOptions.add(new PluginOption(pluginName, pluginId, key, value));
         }
 
         return pluginOptions;
@@ -455,11 +460,13 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
                     }
                 }
             }
-
-            if (getLog().isDebugEnabled()) {
-                getLog().debug("Plugin classpaths are: " + Joiner.on(", ").join(arguments.getPluginClasspaths()));
-            }
-
+        }
+        if (getLog().isDebugEnabled() && !(arguments.getPluginClasspaths().length == 0)) {
+            getLog().debug(String.format(
+                    "[%s %s (%s)] Plugin classpaths are: %s",
+                    project.getId(), mojoExecution.getGoal(), mojoExecution.getExecutionId(),
+                    Joiner.on(", ").join(arguments.getPluginClasspaths())
+            ));
         }
 
         List<String> pluginArguments;
