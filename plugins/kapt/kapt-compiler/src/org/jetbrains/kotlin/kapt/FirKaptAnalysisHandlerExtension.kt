@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.kapt.base.util.KaptBaseError
 import org.jetbrains.kotlin.kapt.base.util.KaptLogger
 import org.jetbrains.kotlin.kapt.base.util.info
 import org.jetbrains.kotlin.kapt.base.util.runMemoryLeakDetection
+import org.jetbrains.kotlin.kapt.classfileapt.ClsJavacCheck
 import org.jetbrains.kotlin.kapt.classfileapt.ClsKapt
 import org.jetbrains.kotlin.kapt.classfileapt.ClsOriginWriter
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter
@@ -74,7 +75,12 @@ open class FirKaptAnalysisHandlerExtension(
             logger.info(options.logString())
         }
 
-        val overClassfiles = options[KaptFlag.CLASSFILE_APT]
+        // With the switch on, processing runs over classfiles unless a processor needs javac: then this is KAPT3. The stubs mode
+        // decides; the apt mode reads the decision from the stubs directory.
+        val overClassfiles = options[KaptFlag.CLASSFILE_APT] && when {
+            !options.mode.generateStubs -> !ClsJavacCheck.hasJavaStubs(options.stubsOutputDir)
+            else -> !(ClsJavacCheck.needsJavacInStubTask(options, logger) ?: return false)
+        }
         if (overClassfiles && options.incrementalDataOutputDir == null) {
             logger.error("Annotation processing over classfiles needs the incremental data directory (the 'incrementalData' option)")
             return false

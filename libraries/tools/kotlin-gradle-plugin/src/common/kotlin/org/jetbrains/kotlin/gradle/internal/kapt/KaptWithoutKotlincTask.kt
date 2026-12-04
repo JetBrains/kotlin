@@ -87,8 +87,8 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
 
     /**
      * Set with `kapt.classfile.apt`: the stub task's classfiles, its incremental data directory. The processors then run over them and
-     * the origin files instead of javac over stubs. The configuration then registers the switch and the stub task's classfiles and origin
-     * files as inputs.
+     * the origin files instead of javac over stubs, unless the stub task wrote Java stubs because a processor needs javac. The
+     * configuration then registers the switch and the stub task's classfiles and origin files as inputs.
      */
     @get:Internal
     internal abstract val classfileAptClasses: DirectoryProperty
@@ -135,7 +135,13 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
         checkProcessorCachingSetup()
         checkAnnotationProcessorClasspath()
 
-        val overClassfiles = classfileAptClasses.isPresent
+        // With the switch on, the stub task wrote Java stubs instead of origin files if a processor needs javac: then this is KAPT3.
+        val classfileApt = classfileAptClasses.isPresent
+        val overClassfiles = classfileApt && stubsDir.asFile.get().walkTopDown().none { it.isFile && it.name.endsWith(".java") }
+        if (classfileApt && !overClassfiles) {
+            val reason = "a processor needs javac"
+            logger.info("Annotation processing over classfiles: the stub task wrote Java stubs ($reason); running javac")
+        }
         val incrementalChanges = getIncrementalChanges(inputChanges)
         val (changedFiles, classpathChanges) = when (incrementalChanges) {
             is KaptIncrementalChanges.Unknown -> Pair(emptyList<File>(), emptyList<String>())
@@ -186,7 +192,7 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
             detectMemoryLeaks.get().name,
 
             disableClassloaderCacheForProcessors,
-            classfileAptClasses.orNull?.asFile,
+            classfileAptClasses.orNull?.asFile?.takeIf { overClassfiles },
         )
 
         val kaptClasspath = kaptJars
