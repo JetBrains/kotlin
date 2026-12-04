@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-30054
-// LANGUAGE_FEATURE_TOGGLED: KeepNullabilityWhenApproximatingLocalType
 interface I {
     fun foo(): String
 }
