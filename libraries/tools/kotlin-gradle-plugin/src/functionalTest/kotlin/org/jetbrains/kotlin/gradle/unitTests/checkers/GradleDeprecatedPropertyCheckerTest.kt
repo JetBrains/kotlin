@@ -6,7 +6,9 @@
 package org.jetbrains.kotlin.gradle.unitTests.checkers
 
 import org.jetbrains.kotlin.gradle.internal.properties.PropertiesBuildService
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_DEPRECATED_TEST_PROPERTY
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_ENABLE_UKLIBS
 import org.jetbrains.kotlin.gradle.util.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,5 +54,23 @@ class GradleDeprecatedPropertyChecker {
         assertEquals("foo", propertiesService.get(KOTLIN_DEPRECATED_TEST_PROPERTY, project))
         project.evaluate()
         assertEquals("foo", propertiesService.get(KOTLIN_DEPRECATED_TEST_PROPERTY, project))
+    }
+
+    @Test
+    fun `KT-91874 - enableUKlibs deprecation - emits warning whenever the property is set`() {
+        listOf(true, false).forEach { value ->
+            buildProjectWithMPP(
+                preApplyCode = { project.propertiesExtension.set(KOTLIN_KMP_ENABLE_UKLIBS, value.toString()) },
+            ) {
+                kotlin { jvm() }
+            }.evaluate().checkDiagnostics(
+                "EnableUKlibsDeprecation",
+                filterDiagnosticIds = listOf(KotlinToolingDiagnostics.InternalKotlinGradlePluginPropertiesUsed),
+            )
+        }
+
+        buildProjectWithMPP {
+            kotlin { jvm() }
+        }.evaluate().assertNoDiagnostics(KotlinToolingDiagnostics.DeprecatedWarningGradleProperties)
     }
 }

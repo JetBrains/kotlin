@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.cli.common.toBooleanLenient
 import org.jetbrains.kotlin.gradle.internal.properties.PropertiesBuildService
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_DEPRECATED_TEST_PROPERTY
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_ENABLE_UKLIBS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ENABLE_PLATFORM_INTEGER_COMMONIZATION
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_MPP_ENABLE_OPTIMISTIC_NUMBER_COMMONIZATION
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_PUBLISH_JVM_ENVIRONMENT_ATTRIBUTE
@@ -120,6 +121,11 @@ internal object GradleDeprecatedPropertyChecker : KotlinGradleProjectChecker {
             details = "This property should not be used in normal circumstances. If your build doesn't work without it, please consider " +
                     "filing an issue and providing details: https://kotl.in/issue.",
         ), // since 2.5.0
+        DeprecatedProperty(
+            propertyName = KOTLIN_KMP_ENABLE_UKLIBS,
+            details = "Uklibs support is deprecated and will be removed. " +
+                    "See https://youtrack.jetbrains.com/issue/KT-91874 for details.",
+        ), // since 2.5.20
     )
 
     private val errorDeprecatedProperties: List<DeprecatedProperty> = listOf(

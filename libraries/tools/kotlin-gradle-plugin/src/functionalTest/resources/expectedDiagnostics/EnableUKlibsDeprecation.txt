@@ -1,0 +1,4 @@
+[DeprecatedWarningGradleProperties | WARNING] Deprecated Gradle Property 'kotlin.internal.kmp.enableUKlibs' Used
+The `kotlin.internal.kmp.enableUKlibs` deprecated property is used in your build.
+It is unsupported, please stop using it.
+Uklibs support is deprecated and will be removed. See https://youtrack.jetbrains.com/issue/KT-91874 for details.
