@@ -60,23 +60,11 @@ internal object TsArtifactProducer : JsArtifactProducer<ProcessedModule, FileArt
                 val exportModel = module.declarationsGroupedByFile[this] ?: return []
                 return [TsModules(
                     TypeScriptModuleArtifact(
-                        externalModuleName = getExternalModuleName(module),
+                        externalModuleName = externalModuleName(module.jsOutputName),
                         exportModel,
                         packageFqn = packageFqName.asString(),
                     ),
                 )]
-            }
-
-            private fun FileArtifactKey.getExternalModuleName(module: ProcessedModule): String = buildString {
-                append(module.jsOutputName)
-                append("/")
-                val prefix = packageFqName.asString().replace('.', '/')
-                append(prefix)
-                if (prefix.isNotEmpty()) {
-                    append("/")
-                }
-                append(fileName)
-                append(".export")
             }
 
             override fun ProcessedModule.generateProxyArtifact(

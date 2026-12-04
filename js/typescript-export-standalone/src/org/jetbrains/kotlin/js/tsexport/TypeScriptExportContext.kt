@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.js.tsexport
 
 import org.jetbrains.kotlin.KtIoFileSourceFile
 import org.jetbrains.kotlin.KtSourceFile
+import org.jetbrains.kotlin.analysis.api.klib.reader.KaModules
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
@@ -21,7 +22,10 @@ import java.io.File
 internal class TypeScriptExportContext(
     val config: TypeScriptExportConfig,
     val diagnosticReporter: DiagnosticReporter,
+    modules: KaModules<TypeScriptModuleConfig>,
 ) : DiagnosticContext {
+    val imports = TypeScriptImportCollector(config, modules)
+
     override var containingFile: KtSourceFile? = null
     override val languageVersionSettings: LanguageVersionSettings get() = LanguageVersionSettingsImpl.DEFAULT
 
