@@ -31,9 +31,9 @@ fun box(): String {
     assertEquals(10, Implicit.foo())
     assertEquals("OK", Explicit.value())
     assertEquals("OK", Explicit.Companion.value())
-    assertEquals(10, Explicit.foo())
+    // foo() not added to an explicit companion object.
     assertEquals("OK", Named.value())
     assertEquals("OK", Named.Static.value())
-    assertEquals(10, Named.foo())
+    // foo() not added to an explicit companion object.
     return "OK"
 }

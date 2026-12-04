@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.utils.addToStdlib.runIf
 class CompanionGenerator(session: FirSession) : FirDeclarationGenerationExtension(session) {
     companion object {
         private val PREDICATE = LookupPredicate.create { annotated("CompanionWithFoo".fqn()) }
-        private val PARENT_PREDICATE = LookupPredicate.create { parentAnnotated("CompanionWithFoo".fqn()) }
         private val FOO_NAME = Name.identifier("foo")
     }
 
@@ -41,13 +40,11 @@ class CompanionGenerator(session: FirSession) : FirDeclarationGenerationExtensio
     }
 
     override fun getCallableNamesForClass(classSymbol: FirClassSymbol<*>, context: MemberGenerationContext): Set<Name> {
-        if (classSymbol !is FirRegularClassSymbol ||
-            !classSymbol.isCompanion ||
-            (classSymbol.origin.toPluginKey<CompanionGeneratorKey>() == null &&
-                    !session.predicateBasedProvider.matches(PARENT_PREDICATE, classSymbol))
-        ) return emptySet()
-
-        return setOf(FOO_NAME)
+        return when {
+            // Only add 'foo()' if the companion object was generated.
+            classSymbol.origin.toPluginKey<CompanionGeneratorKey>() != null -> setOf(FOO_NAME)
+            else -> emptySet()
+        }
     }
 
     override fun needsCompanionObject(
