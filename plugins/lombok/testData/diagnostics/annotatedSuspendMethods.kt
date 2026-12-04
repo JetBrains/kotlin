@@ -34,7 +34,7 @@ class Other {
 }
 
 fun test_1() {
-    Some.builder().x(10).build()
+    Some.<!UNRESOLVED_REFERENCE!>builder<!>().x(10).build()
 }
 
 fun test_2() {
