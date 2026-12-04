@@ -212,7 +212,7 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
         val extensionsByClassifierName = extensions.flatGroupBy { it.getNestedClassifiersNames(classSymbol, generationContext) }
 
         val extensionsByNeedsCompanion = buildMap {
-            if (classSymbol is FirRegularClassSymbol && classSymbol.companionObjectSymbol == null) {
+            if (classSymbol is FirRegularClassSymbol && classSymbol.companionObjectSymbol?.isCompilerGeneratedCompanion() != false) {
                 val companionObjectContext = CompanionObjectGenerationContext(generationContext.owner, generationContext.declaredScope)
                 for (extension in extensions) {
                     val key = extension.needsCompanionObject(classSymbol, companionObjectContext)

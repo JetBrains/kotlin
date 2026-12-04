@@ -179,7 +179,7 @@ fun lazyNestedClassifierScope(
 
         val companionObjectContext = CompanionObjectGenerationContext(klass.symbol, declaredScope = null)
         if (klass is FirRegularClass &&
-            klass.companionObjectSymbol == null &&
+            klass.companionObjectSymbol?.isCompilerGeneratedCompanion() != false &&
             extensions.any { it.needsCompanionObject(klass.symbol, companionObjectContext) != null }
         ) {
             add(SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT)

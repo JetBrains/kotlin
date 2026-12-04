@@ -66,18 +66,15 @@ class FirCompanionGenerationTransformer(val session: FirSession) : FirTransforme
 
     private fun generateCompanion(regularClass: FirRegularClass): FirRegularClassSymbol? {
         if (generatedDeclarationProvider == null) return null
-        val generatedCompanion = if (regularClass.isLocal) {
+
+        val generatedCompanion = run {
             var result: FirClassLikeSymbol<*>? = null
             session.nestedClassifierScope(regularClass)?.processClassifiersByName(DEFAULT_NAME_FOR_COMPANION_OBJECT) {
                 if (it is FirClassLikeSymbol<*> && it.origin.generated) {
                     result = it
                 }
             }
-
             result
-        } else {
-            val companionClassId = regularClass.classId.createNestedClassId(DEFAULT_NAME_FOR_COMPANION_OBJECT)
-            generatedDeclarationProvider.getClassLikeSymbolByClassId(companionClassId)?.takeIf { it.origin.generated }
         }
 
         return when (generatedCompanion) {
