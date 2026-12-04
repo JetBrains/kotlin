@@ -58,6 +58,7 @@ import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
+import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.testFramework.runWriteAction
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
@@ -730,7 +731,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             jdkRelease = null,
         )
         val checker = StandaloneJavaModuleResolver(
-            JavaModuleGraph(javaModuleFinder),
+            JavaModuleGraph(javaModuleFinder, LockBasedStorageManager("StandaloneJavaModuleResolverTest")),
             javaModuleFinder,
             session.project.getService(KotlinProjectStructureProvider::class.java) as KotlinStaticProjectStructureProvider,
             session.project,

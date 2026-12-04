@@ -79,6 +79,7 @@ import org.jetbrains.kotlin.library.KlibConstants.KLIB_FILE_EXTENSION_WITH_DOT
 import org.jetbrains.kotlin.load.kotlin.MetadataFinderFactory
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.psi.KtPlatformInterface
+import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import org.jetbrains.kotlin.utils.topologicalSort
 import org.picocontainer.PicoContainer
 import java.nio.file.Path
@@ -242,7 +243,10 @@ object StandaloneProjectFactory {
         val sourceFiles = projectStructureProvider.allSourceFiles
         val javaFileManager = project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
         val javaModuleFinder = CliJavaModuleFinder(jdkHome?.toFile(), createStubConfigurationForReporting(), javaFileManager, null)
-        val javaModuleGraph = JavaModuleGraph(javaModuleFinder)
+        val javaModuleGraph = JavaModuleGraph(
+            javaModuleFinder,
+            LockBasedStorageManager("StandaloneJavaModuleGraph"),
+        )
 
         val allSourceFileRoots = sourceFiles.map { JavaRoot(it.virtualFile, JavaRoot.RootType.SOURCE) }
         val jdkRoots = getDefaultJdkModuleRoots(javaModuleFinder, javaModuleGraph)
@@ -333,7 +337,7 @@ object StandaloneProjectFactory {
     ): List<Path> {
         val javaFileManager = project.getService(JavaFileManager::class.java) as KotlinCliJavaFileManagerImpl
         val javaModuleFinder = CliJavaModuleFinder(jdkHome?.toFile(), createStubConfigurationForReporting(), javaFileManager, null)
-        val javaModuleGraph = JavaModuleGraph(javaModuleFinder)
+        val javaModuleGraph = JavaModuleGraph(javaModuleFinder, LockBasedStorageManager.NO_LOCKS)
 
         val javaRoots = getDefaultJdkModuleRoots(javaModuleFinder, javaModuleGraph)
         return javaRoots.map { getBinaryPath(it.file) }
