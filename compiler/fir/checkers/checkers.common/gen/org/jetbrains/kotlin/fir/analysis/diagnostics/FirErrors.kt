@@ -34,7 +34,6 @@ import org.jetbrains.kotlin.config.LanguageFeature.ProhibitCallableReferencesToS
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitConstructorAndSupertypeOnTypealiasWithTypeProjection
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitExtendingAnnotationClasses
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitGenericQualifiersOnConstructorCalls
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitIntersectionReifiedTypeParameter
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNullableTypeThroughTypealias
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitScriptTopLevelInnerClasses
@@ -1055,13 +1054,13 @@ object FirErrors : KtDiagnosticsContainer() {
     val PRIVATE_CLASS_MEMBER_FROM_INLINE: KtDiagnosticFactory2<FirBasedSymbol<*>, FirBasedSymbol<*>> = KtDiagnosticFactory2("PRIVATE_CLASS_MEMBER_FROM_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val SUPER_CALL_FROM_PUBLIC_INLINE: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("SUPER_CALL_FROM_PUBLIC_INLINE", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
     val DECLARATION_CANT_BE_INLINED: KtDiagnosticFactory0 = KtDiagnosticFactory0("DECLARATION_CANT_BE_INLINED", ERROR, PositioningStrategyKinds.INLINE_FUN_MODIFIER, getRendererFactory())
-    val DECLARATION_CANT_BE_INLINED_DEPRECATION: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("DECLARATION_CANT_BE_INLINED_DEPRECATION", ProhibitInlineModifierOnPrimaryConstructorParameters, PositioningStrategyKinds.INLINE_FUN_MODIFIER, getRendererFactory())
+    val DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR: KtDiagnosticFactory0 = KtDiagnosticFactory0("DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR", ERROR, PositioningStrategyKinds.INLINE_FUN_MODIFIER, getRendererFactory())
     val OVERRIDE_BY_INLINE: KtDiagnosticFactory0 = KtDiagnosticFactory0("OVERRIDE_BY_INLINE", WARNING, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val INVALID_DEFAULT_FUNCTIONAL_PARAMETER_FOR_INLINE: KtDiagnosticFactory1<FirValueParameterSymbol> = KtDiagnosticFactory1("INVALID_DEFAULT_FUNCTIONAL_PARAMETER_FOR_INLINE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val NOT_SUPPORTED_INLINE_PARAMETER_IN_INLINE_PARAMETER_DEFAULT_VALUE: KtDiagnosticFactory1<FirValueParameterSymbol> = KtDiagnosticFactory1("NOT_SUPPORTED_INLINE_PARAMETER_IN_INLINE_PARAMETER_DEFAULT_VALUE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val REIFIED_TYPE_PARAMETER_IN_OVERRIDE: KtDiagnosticFactory0 = KtDiagnosticFactory0("REIFIED_TYPE_PARAMETER_IN_OVERRIDE", ERROR, PositioningStrategyKinds.REIFIED_MODIFIER, getRendererFactory())
     val INLINE_PROPERTY_WITH_BACKING_FIELD: KtDiagnosticFactory0 = KtDiagnosticFactory0("INLINE_PROPERTY_WITH_BACKING_FIELD", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
-    val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION", ProhibitInlineModifierOnPrimaryConstructorParameters, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
+    val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR: KtDiagnosticFactory0 = KtDiagnosticFactory0("INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val ILLEGAL_INLINE_PARAMETER_MODIFIER: KtDiagnosticFactory0 = KtDiagnosticFactory0("ILLEGAL_INLINE_PARAMETER_MODIFIER", ERROR, PositioningStrategyKinds.INLINE_PARAMETER_MODIFIER, getRendererFactory())
     val INLINE_SUSPEND_FUNCTION_TYPE_UNSUPPORTED: KtDiagnosticFactory0 = KtDiagnosticFactory0("INLINE_SUSPEND_FUNCTION_TYPE_UNSUPPORTED", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val INEFFICIENT_EQUALS_OVERRIDING_IN_VALUE_CLASS: KtDiagnosticFactory1<ConeKotlinType> = KtDiagnosticFactory1("INEFFICIENT_EQUALS_OVERRIDING_IN_VALUE_CLASS", WARNING, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())

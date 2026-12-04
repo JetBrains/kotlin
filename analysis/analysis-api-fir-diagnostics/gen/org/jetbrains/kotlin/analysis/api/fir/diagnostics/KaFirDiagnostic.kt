@@ -8049,13 +8049,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface DeclarationCantBeInlinedDeprecationWarning : KaFirDiagnostic<KtDeclaration> {
-        override val diagnosticClass: KClass<DeclarationCantBeInlinedDeprecationWarning>
-            get() = DeclarationCantBeInlinedDeprecationWarning::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface OverrideByInline : KaFirDiagnostic<KtDeclaration> {
         override val diagnosticClass: KClass<OverrideByInline>
             get() = OverrideByInline::class
@@ -8098,13 +8091,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface InlinePropertyWithBackingFieldDeprecationError : KaFirDiagnostic<KtDeclaration> {
         override val diagnosticClass: KClass<InlinePropertyWithBackingFieldDeprecationError>
             get() = InlinePropertyWithBackingFieldDeprecationError::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface InlinePropertyWithBackingFieldDeprecationWarning : KaFirDiagnostic<KtDeclaration> {
-        override val diagnosticClass: KClass<InlinePropertyWithBackingFieldDeprecationWarning>
-            get() = InlinePropertyWithBackingFieldDeprecationWarning::class
     }
 
     @KaUnstableDiagnosticApi

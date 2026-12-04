@@ -485,12 +485,6 @@ private fun KaDiagnosticConverterBuilder.addConversions3() {
             token,
         )
     }
-    add(FirErrors.INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION.warningFactory) { firDiagnostic ->
-        InlinePropertyWithBackingFieldDeprecationWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.DEPRECATED_ACCESS_TO_ENUM_ENTRY_PROPERTY_AS_REFERENCE) { firDiagnostic ->
         DeprecatedAccessToEnumEntryPropertyAsReferenceImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -7401,7 +7395,7 @@ private fun KaDiagnosticConverterBuilder.addConversions145() {
             token,
         )
     }
-    add(FirErrors.INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION.errorFactory) { firDiagnostic ->
+    add(FirErrors.INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR) { firDiagnostic ->
         InlinePropertyWithBackingFieldDeprecationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -8244,7 +8238,7 @@ private fun KaDiagnosticConverterBuilder.addConversions166() {
             token,
         )
     }
-    add(FirErrors.DECLARATION_CANT_BE_INLINED_DEPRECATION.errorFactory) { firDiagnostic ->
+    add(FirErrors.DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR) { firDiagnostic ->
         DeclarationCantBeInlinedDeprecationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -8446,12 +8440,6 @@ private fun KaDiagnosticConverterBuilder.addConversions170() {
     }
     add(FirErrors.CAST_NEVER_SUCCEEDS) { firDiagnostic ->
         CastNeverSucceedsImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DECLARATION_CANT_BE_INLINED_DEPRECATION.warningFactory) { firDiagnostic ->
-        DeclarationCantBeInlinedDeprecationWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

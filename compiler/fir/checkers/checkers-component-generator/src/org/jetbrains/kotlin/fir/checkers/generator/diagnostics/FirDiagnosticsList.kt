@@ -2373,10 +2373,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         }
 
         val DECLARATION_CANT_BE_INLINED by error<KtDeclaration>(PositioningStrategyKind.INLINE_FUN_MODIFIER)
-        val DECLARATION_CANT_BE_INLINED_DEPRECATION by deprecationError<KtDeclaration>(
-            LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters,
-            PositioningStrategyKind.INLINE_FUN_MODIFIER,
-        )
+        val DECLARATION_CANT_BE_INLINED_DEPRECATION_ERROR by error<KtDeclaration>(PositioningStrategyKind.INLINE_FUN_MODIFIER)
 
         val OVERRIDE_BY_INLINE by warning<KtDeclaration>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
 
@@ -2391,8 +2388,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val REIFIED_TYPE_PARAMETER_IN_OVERRIDE by error<KtElement>(PositioningStrategyKind.REIFIED_MODIFIER)
 
         val INLINE_PROPERTY_WITH_BACKING_FIELD by error<KtDeclaration>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
-        val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION by deprecationError<KtDeclaration>(
-            LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters,
+        val INLINE_PROPERTY_WITH_BACKING_FIELD_DEPRECATION_ERROR by error<KtDeclaration>(
             PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS,
         )
 
