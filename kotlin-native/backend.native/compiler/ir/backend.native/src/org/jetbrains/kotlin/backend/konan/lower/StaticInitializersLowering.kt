@@ -208,8 +208,13 @@ internal class StaticInitializersLowering(generationState: NativeGenerationState
              */
             val cachedFlags = context.getCachedClassInitFlags(superClass)
             val trigger = superClass.getClinitTriggerFunction()
-            if (cachedFlags?.hasGlobalInit != false) globalInitializers.add(null to builder.irCall(trigger))
-            if (cachedFlags?.hasThreadLocalInit != false) threadLocalInitializers.add(null to builder.irCall(trigger))
+            if (cachedFlags == null || cachedFlags.hasAnyInit) {
+                // The superclass must be fully initialized before the globals of this class, including its thread-local part.
+                globalInitializers.add(null to builder.irCall(trigger))
+            }
+            if (cachedFlags == null || cachedFlags.hasThreadLocalInit) {
+                threadLocalInitializers.add(null to builder.irCall(trigger))
+            }
         }
         val superGlobalInitializersCount = globalInitializers.size
         val superThreadLocalInitializersCount = threadLocalInitializers.size

@@ -70,19 +70,19 @@ internal class StaticInitializersCleanup(generationState: NativeGenerationState)
         val info = irClass.classInitInfo ?: return
         val flags = context.getClassInitFlags(irClass)
 
-        info.globalInitFunction?.owner?.removeTriggerCalls { it.hasGlobalInit }
-        info.threadLocalInitFunction?.owner?.removeTriggerCalls { it.hasThreadLocalInit }
+        info.globalInitFunction?.owner?.removeTriggerCallsIf { !it.hasAnyInit }
+        info.threadLocalInitFunction?.owner?.removeTriggerCallsIf { !it.hasThreadLocalInit }
 
         val redundantFunctions = setOfNotNull(
                 info.globalInitFunction?.takeUnless { flags.hasGlobalInit },
                 info.threadLocalInitFunction?.takeUnless { flags.hasThreadLocalInit },
-                irClass.clinitTriggerFunction?.takeUnless { flags.hasGlobalInit || flags.hasThreadLocalInit },
+                irClass.clinitTriggerFunction?.takeUnless { flags.hasAnyInit },
         )
         if (redundantFunctions.isEmpty()) return
 
         irClass.declarations.removeAll { it is IrSimpleFunction && it.symbol in redundantFunctions }
         for (function in irClass.simpleFunctions()) {
-            function.removeCalls { it.symbol in redundantFunctions }
+            function.removeCallsIf { it.symbol in redundantFunctions }
         }
         if (!flags.hasGlobalInit && info.globalInitFunction != null) {
             // A non-standalone thread local initializer waits for the global one, which no longer exists.
@@ -90,13 +90,13 @@ internal class StaticInitializersCleanup(generationState: NativeGenerationState)
         }
     }
 
-    private fun IrSimpleFunction.removeTriggerCalls(isNeeded: (ClassInitFlags) -> Boolean) = removeCalls { call ->
+    private fun IrSimpleFunction.removeTriggerCallsIf(predicate: (ClassInitFlags) -> Boolean) = removeCallsIf { call ->
         val callee = call.symbol.owner
-        val calleeParentClass = callee.parent as? IrClass ?: return@removeCalls false
-        calleeParentClass.clinitTriggerFunction == callee.symbol && !isNeeded(context.getClassInitFlags(calleeParentClass))
+        val calleeParentClass = callee.parent as? IrClass ?: return@removeCallsIf false
+        calleeParentClass.clinitTriggerFunction == callee.symbol && predicate(context.getClassInitFlags(calleeParentClass))
     }
 
-    private fun IrSimpleFunction.removeCalls(predicate: (IrCall) -> Boolean) {
+    private fun IrSimpleFunction.removeCallsIf(predicate: (IrCall) -> Boolean) {
         // clinit-related calls are always first statements of function, so it's fine to not use visitor
         (body as? IrBlockBody)?.statements?.removeAll { it is IrCall && predicate(it) }
     }
