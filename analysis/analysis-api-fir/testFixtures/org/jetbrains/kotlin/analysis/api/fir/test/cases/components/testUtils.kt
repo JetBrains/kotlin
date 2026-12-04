@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction
+import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty1
 import kotlin.reflect.KVisibility
 import kotlin.reflect.full.*
@@ -138,6 +139,7 @@ internal fun stringRepresentation(any: Any?): String = with(any) {
             }
 
             klass.memberProperties
+                .sortedBy { it.name }
                 .filter { property ->
                     property.visibility == KVisibility.PUBLIC &&
                             !property.hasAnnotation<Deprecated>() &&
