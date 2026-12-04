@@ -2619,6 +2619,10 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<ConeKotlinType>("mergedErrorType")
         }
         val DYNAMIC_IN_UNION_TYPE by error<PsiElement>()
+        val BOUNDED_BY_UNION_MULTIPLE_BOUNDS by error<PsiElement> {
+            parameter<Name>("name")
+            parameter<ConeKotlinType>("unionBound")
+        }
     }
 }
 
