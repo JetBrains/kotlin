@@ -563,6 +563,17 @@ public interface CommonCompilerArguments : CommonToolArguments {
         CommonCompilerArgument("X_INTRINSIC_CONST_EVALUATION", KotlinReleaseVersion(2, 4, 0))
 
     /**
+     * Parse Kotlin sources with the experimental platform-independent parser
+     * and build the frontend representation directly from its syntax tree.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_KOTLIN_DIRECT: CommonCompilerArgument<Boolean> =
+        CommonCompilerArgument("X_KOTLIN_DIRECT", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * List backend phases.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.

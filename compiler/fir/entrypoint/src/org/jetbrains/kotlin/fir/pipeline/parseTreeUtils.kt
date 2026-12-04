@@ -54,6 +54,14 @@ fun FirSession.registerSyntaxComponent(parseTreeKind: ParseTreeKind) {
     register(FirSyntaxComponent::class, syntaxComponent)
 }
 
+/**
+ * The parse tree kind that the `-Xkotlin-direct` compiler argument selects.
+ *
+ * It's declared in this file because [KmpParseTreeKind], like the light tree, is absent in the Analysis API,
+ * so the code shipped with the Analysis API (e.g., the processing of compiler arguments) must not refer to it directly.
+ */
+val kotlinDirectParseTreeKind: ParseTreeKind get() = KmpParseTreeKind
+
 fun FirSession.buildFirViaLightTree(
     files: Collection<KtSourceFile>,
     diagnosticsReporter: DiagnosticReporter?,
