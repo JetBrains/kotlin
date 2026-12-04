@@ -9,10 +9,13 @@ import org.jetbrains.kotlin.backend.common.serialization.signature.PublicIdSigna
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationWithVisibility
 import org.jetbrains.kotlin.ir.declarations.IrEnumEntry
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.overrides.isEffectivelyPrivate
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.util.DumpIrTreeOptions.ReferenceRenderingStrategy
 import org.jetbrains.kotlin.ir.util.KotlinMangler.IrMangler
+import org.jetbrains.kotlin.ir.util.originalOfPreparedInlineFunctionCopy
+import org.jetbrains.kotlin.ir.util.preparedInlineFunctionCopy
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
@@ -34,7 +37,7 @@ class DumpIrReferenceRenderingAsSignatureStrategy(irMangler: IrMangler) : Refere
                 is IrEnumEntry -> !(declaration.parent as IrDeclarationWithVisibility).isEffectivelyPrivate()
                 else -> false
             }
-            if (!isVisible) {
+            if (!isVisible && !isPreprocessedCopyOfInlineFun(declaration)) {
                 return null
             }
         }
@@ -44,5 +47,14 @@ class DumpIrReferenceRenderingAsSignatureStrategy(irMangler: IrMangler) : Refere
             return null
 
         return signature.render()
+    }
+
+    /**
+     * We preprocess inline functions into top-level private functions.
+     * To keep the rendering before and after deserialization for inline functions the same, we render them always with signatures.
+     */
+    private fun isPreprocessedCopyOfInlineFun(declaration: IrDeclaration): Boolean {
+        return declaration is IrSimpleFunction &&
+                (declaration.preparedInlineFunctionCopy != null || declaration.originalOfPreparedInlineFunctionCopy != null)
     }
 }
