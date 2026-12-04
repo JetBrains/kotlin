@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// LANGUAGE: +ForbidInferringPostponedTypeVariableIntoDeclaredUpperBound
 // ISSUE: KT-56169
 
 internal class TowerDataElementsForName() {
