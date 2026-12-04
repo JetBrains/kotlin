@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.backend.konan.llvm.computeFunctionName
 import org.jetbrains.kotlin.backend.konan.llvm.localHash
 import org.jetbrains.kotlin.backend.konan.llvm.toLLVMType
 import org.jetbrains.kotlin.backend.konan.lower.bridgeTarget
-import org.jetbrains.kotlin.backend.konan.serialization.ClassFieldsDeserializer
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
@@ -515,10 +514,8 @@ internal class ClassLayoutBuilder(val irClass: IrClass, val context: NativeBacke
             context.innerClassesSupport.getOuterThisField(irClass)
         else null
 
-        val moduleDeserializer = context.moduleDeserializerProvider.getDeserializerOrNull(irClass)
-        if (moduleDeserializer != null) {
-            val classFieldsDeserializer = ClassFieldsDeserializer(context.config.cachedLibraries, context.irBuiltIns, moduleDeserializer)
-            return classFieldsDeserializer.deserializeClassFields(irClass, outerThisField?.toFieldInfo(llvm))
+        context.getClassInfoDeserializer(irClass)?.let {
+            return it.deserializeClassFields(irClass, outerThisField?.toFieldInfo(llvm))
         }
         val declarations = irClass.declarations.toMutableList()
         outerThisField?.let {
