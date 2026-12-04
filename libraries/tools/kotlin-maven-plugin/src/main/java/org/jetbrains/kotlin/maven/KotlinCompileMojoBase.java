@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.maven;
 
+import org.apache.maven.RepositoryUtils;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.artifact.resolver.ArtifactResolutionRequest;
@@ -21,6 +22,10 @@ import org.apache.maven.project.MavenProject;
 import org.apache.maven.repository.RepositorySystem;
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.component.repository.exception.ComponentLookupException;
+import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.collection.CollectRequest;
+import org.eclipse.aether.resolution.DependencyRequest;
+import org.eclipse.aether.resolution.DependencyResolutionException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.cli.common.CLICompiler;
@@ -49,6 +54,9 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
     @Component
     private MojoExecution mojoExecution;
+
+    @Component
+    private org.eclipse.aether.RepositorySystem repositorySystem;
 
     @Component
     protected RepositorySystem system;
@@ -257,38 +265,25 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     protected abstract void configureSpecificCompilerArguments(@NotNull A arguments, @NotNull List<File> sourceRoots) throws MojoExecutionException;
 
     @NotNull
-    private List<String> getCompilerPluginClassPaths() {
-        ArrayList<String> result = new ArrayList<>();
+    private List<String> getCompilerPluginClassPaths() throws MojoExecutionException {
+        List<Dependency> dependencies = new ArrayList<>(mojoExecution.getPlugin().getDependencies());
+        if (dependencies.isEmpty()) return Collections.emptyList();
 
-        List<File> files = new ArrayList<>();
-
-        ArtifactRepository localRepo = session == null ? null : session.getLocalRepository();
-        List<ArtifactRepository> remoteRepos = session == null ? null : session.getCurrentProject().getPluginArtifactRepositories();
-
-        for (Dependency dependency : mojoExecution.getPlugin().getDependencies()) {
-            Artifact artifact = system.createDependencyArtifact(dependency);
-
-            ArtifactResolutionRequest request = new ArtifactResolutionRequest().setArtifact(artifact);
-            if (localRepo != null) request.setLocalRepository(localRepo);
-            if (remoteRepos != null) request.setRemoteRepositories(remoteRepos);
-            if (localRepo != null || remoteRepos != null) request.setResolveTransitively(true);
-
-            ArtifactResolutionResult resolved = system.resolve(request);
-
-            for (Artifact resolvedArtifact : resolved.getArtifacts()) {
-                File file = resolvedArtifact.getFile();
-
-                if (file != null && file.exists()) {
-                    files.add(file);
-                }
-            }
+        RepositorySystemSession repositorySession = session.getRepositorySession();
+        CollectRequest request = new CollectRequest();
+        request.setRepositories(project.getRemotePluginRepositories());
+        for (Dependency dependency : dependencies) {
+            request.addDependency(RepositoryUtils.toDependency(dependency, repositorySession.getArtifactTypeRegistry()));
         }
 
-        for (File file : files) {
-            result.add(file.getAbsolutePath());
+        try {
+            return repositorySystem.resolveDependencies(repositorySession, new DependencyRequest(request, null))
+                    .getArtifactResults().stream()
+                    .map(result -> result.getArtifact().getFile().getAbsolutePath())
+                    .collect(Collectors.toList());
+        } catch (DependencyResolutionException e) {
+            throw new MojoExecutionException("Could not resolve Kotlin compiler plugin dependencies: " + e.getMessage(), e);
         }
-
-        return result;
     }
 
     @NotNull

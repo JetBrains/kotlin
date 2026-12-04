@@ -204,7 +204,7 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                         pluginClasspaths += line.substringAfter(prefix).split(',').map { File(it.trim()).name }
                     }
                 }
-                assertEquals(listOf("test-extension-2.0.jar", "test-extension-1.0.jar"), pluginClasspaths.filter { it.startsWith("test") })
+                assertEquals(listOf("test-extension-2.0.jar"), pluginClasspaths.filter { it.startsWith("test") })
             }
         }
     }
