@@ -6,11 +6,11 @@
 package org.jetbrains.kotlin.gradle.targets.web.npm.shared
 
 import org.gradle.api.DefaultTask
-import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.Directory
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFile
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -65,11 +65,13 @@ internal constructor(
 
     /**
      * The stored `package-lock.json` to install the dependencies from.
+     * It is used only when the file exists.
      */
     @get:InputFiles
+    @get:Optional
     @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.NONE)
-    abstract val lockFile: ConfigurableFileCollection
+    abstract val lockFile: RegularFileProperty
 
     /** Additional arguments for `npm install`. */
     @get:Input
@@ -139,7 +141,7 @@ internal constructor(
         }
 
         // The stored lock file wins over the lock file of the previous installation.
-        lockFile.files.firstOrNull { it.isFile }
+        lockFile.orNull?.asFile?.takeIf { it.isFile }
             ?.copyTo(installDirectory.resolve(LockCopyTask.PACKAGE_LOCK), overwrite = true)
 
         val nodeJs = toolchainService.request(nodeJsRequest.get()).get()

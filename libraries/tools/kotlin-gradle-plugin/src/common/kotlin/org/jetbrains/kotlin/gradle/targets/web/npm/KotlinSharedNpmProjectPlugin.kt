@@ -106,7 +106,7 @@ internal constructor(
             }
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
             task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.outputDirectory })
-            task.lockFile.from(layout.projectDirectory.file(storedLockFilePath))
+            task.lockFile.convention(layout.projectDirectory.file(storedLockFilePath))
             task.args.convention(emptyList())
             task.ignoreScripts.convention(true)
             task.nodeJsRequest.convention(nodeJsRequest)

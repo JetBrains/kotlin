@@ -155,8 +155,8 @@ class SharedNpmManagerProjectTest {
                 "only the lock file is a tracked output, node_modules is not",
             )
             assertEquals(
-                listOf(root.layout.projectDirectory.file(storedLockFile).asFile),
-                installTask.lockFile.files.toList(),
+                root.layout.projectDirectory.file(storedLockFile).asFile,
+                installTask.lockFile.get().asFile,
             )
             assertEquals(true, installTask.ignoreScripts.get())
             assertEquals(getKotlinPluginVersion(root.logger), installTask.kotlinPluginVersion.get())

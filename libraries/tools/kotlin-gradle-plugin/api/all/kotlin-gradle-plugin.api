@@ -5834,7 +5834,7 @@ public abstract class org/jetbrains/kotlin/gradle/targets/web/npm/shared/KotlinI
 	public abstract fun getArgs ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getIgnoreScripts ()Lorg/gradle/api/provider/Property;
 	public abstract fun getInstallDirectory ()Lorg/gradle/api/file/DirectoryProperty;
-	public abstract fun getLockFile ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getLockFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public final fun getLockFileOutput ()Lorg/gradle/api/provider/Provider;
 	public final fun getNodeModulesDirectory ()Lorg/gradle/api/provider/Provider;
 	public abstract fun getSharedNpmProjectDirectory ()Lorg/gradle/api/file/DirectoryProperty;
