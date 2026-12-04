@@ -140,7 +140,7 @@
     </dependency>
     <dependency>
       <groupId>${project.groupId}</groupId>
-      <artifactId>kotlin-maven-power-assert</artifactId>
+      <artifactId>kotlin-power-assert-compiler-plugin</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
