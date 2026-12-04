@@ -64,6 +64,8 @@ object JUnit5Assertions : AssertionsService() {
             fileNotFoundMessageLocal = { "Expected data file did not exist. Generating: $expectedFile" },
         )
         if (!equalsToFile) {
+            println("HELLO")
+            println(expectedFile.absolutePath)
             throw AssertionFailedError(
                 "${message()}: ${expectedFile.name}",
                 FileInfo(expectedFile.absolutePath, expected.toByteArray(StandardCharsets.UTF_8)),
