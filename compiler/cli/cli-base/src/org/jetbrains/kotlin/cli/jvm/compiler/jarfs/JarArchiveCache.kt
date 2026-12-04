@@ -15,9 +15,9 @@ import java.nio.file.StandardOpenOption
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.Inflater
 
-// The sizes of the FileAccessorCache that FastJar used before.
-private const val PROTECTED_OPEN_ARCHIVES = 20
-private const val PROBATIONAL_OPEN_ARCHIVES = 10
+// The heuristically chosen values for the number of open archives. Suitable for large projects.
+private const val PROTECTED_OPEN_ARCHIVES = 40
+private const val PROBATIONAL_OPEN_ARCHIVES = 20
 
 class JarArchiveCache(
     private val unmapBuffer: MappedByteBuffer.() -> Unit,
