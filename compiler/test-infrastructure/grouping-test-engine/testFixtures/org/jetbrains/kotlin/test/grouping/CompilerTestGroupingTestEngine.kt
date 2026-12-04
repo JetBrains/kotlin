@@ -312,7 +312,7 @@ class CompilerTestGroupingTestEngine : TestEngine {
             }.awaitAll().filterNotNull()
         }
         val failedTests = testInfos.filter { it.failedWithError && retryFailures }.toMutableList()
-        val successfulTests = testInfos.filterNot { it.failed || it.hadIgnoredFailuresOnNonGroupingStage }
+        val successfulTests = testInfos.filterNot { it.failed || it.hadFailuresStoppingGroupingStage }
         when (successfulTests.size) {
             0 -> {}
             1 -> if (!runGroupingStageOnSingleSizedBatch(successfulTests.single(), reportFailure = !retryFailures)) {
@@ -340,7 +340,7 @@ class CompilerTestGroupingTestEngine : TestEngine {
         for (test in failedTests) {
             try {
                 val testInfo = runNonGroupingStage(test.method, test.context, isRetry = true) ?: continue
-                if (!testInfo.failed && !testInfo.hadIgnoredFailuresOnNonGroupingStage) {
+                if (!testInfo.failed && !testInfo.hadFailuresStoppingGroupingStage) {
                     runGroupingStageOnSingleSizedBatch(testInfo, reportFailure = true)
                 }
             } catch (e: Throwable) {
@@ -407,7 +407,8 @@ class CompilerTestGroupingTestEngine : TestEngine {
                 val testRunner = testInstance.nonGroupingRunner
                 testRunner.runTestPreprocessing()
                 testRunner.runSteps()
-                hadIgnoredFailuresOnNonGroupingStage = testRunner.failuresInterceptor.reportFailures(checkForUnmuting = false)
+                testRunner.failuresInterceptor.reportFailures(checkForUnmuting = false)
+                hadFailuresStoppingGroupingStage = testRunner.failuresInterceptor.hasFailuresStoppingNextStage
             }
             finishIfFailed(reportFailure)
         }
@@ -673,7 +674,7 @@ private data class TestMethodInfo(
     val failedWithError: Boolean
         get() = nonGroupingStageThrowableCollector.toTestExecutionResult().status == TestExecutionResult.Status.FAILED
 
-    var hadIgnoredFailuresOnNonGroupingStage: Boolean = false
+    var hadFailuresStoppingGroupingStage: Boolean = false
 
     var disposed: Boolean = false
         private set
@@ -699,11 +700,11 @@ private data class TestMethodInfo(
 
 /**
  * @param reportFailure whether a failed test is reported, or only disposed, to be retried in isolation.
- *   An aborted test, or a test which has only ignored failures, is reported anyway.
+ *   An aborted test, or a test whose failures are all suppressed, is reported anyway.
  * @returns true if the test failed
  */
 private fun TestMethodInfo.finishIfFailed(reportFailure: Boolean): Boolean {
-    return (failed || hadIgnoredFailuresOnNonGroupingStage).also {
+    return (failed || hadFailuresStoppingGroupingStage).also {
         if (it) {
             disposeRunners()
             if (reportFailure || !failedWithError) reportFinished(nonGroupingStageThrowableCollector)
