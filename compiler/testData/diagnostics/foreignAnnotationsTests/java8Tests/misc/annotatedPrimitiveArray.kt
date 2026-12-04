@@ -1,5 +1,4 @@
 // ISSUE: KT-54521
-// LANGUAGE: +EnhanceNullabilityOfPrimitiveArrays
 // FILE: J.java
 import org.jetbrains.annotations.Nullable;
 
