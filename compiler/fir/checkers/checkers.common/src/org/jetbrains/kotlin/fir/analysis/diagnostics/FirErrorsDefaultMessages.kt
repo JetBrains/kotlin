@@ -3928,7 +3928,7 @@ object FirErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
             UNUSED_TYPEALIAS_PARAMETER,
             "Type alias parameter ''{0}'' is not used in the expanded type ''{1}'' and does not affect type checking.",
             SYMBOL,
-            RENDER_TYPE,
+            RENDER_TYPE
         )
 
         // Returns

@@ -1411,6 +1411,14 @@ private fun KaDiagnosticConverterBuilder.addConversions23() {
             token,
         )
     }
+    add(FirErrors.UNUSED_TYPEALIAS_PARAMETER.errorFactory) { firDiagnostic ->
+        UnusedTypealiasParameterErrorImpl(
+            firSymbolBuilder.classifierBuilder.buildTypeParameterSymbol(firDiagnostic.a),
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions24() {
@@ -2022,6 +2030,14 @@ private fun KaDiagnosticConverterBuilder.addConversions37() {
     }
     add(FirErrors.SENSELESS_NULL_IN_WHEN) { firDiagnostic ->
         SenselessNullInWhenImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirErrors.UNUSED_TYPEALIAS_PARAMETER.warningFactory) { firDiagnostic ->
+        UnusedTypealiasParameterWarningImpl(
+            firSymbolBuilder.classifierBuilder.buildTypeParameterSymbol(firDiagnostic.a),
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -3561,14 +3577,6 @@ private fun KaDiagnosticConverterBuilder.addConversions71() {
     add(FirErrors.TYPEALIAS_EXPANDS_TO_COMPILER_REQUIRED_ANNOTATION.warningFactory) { firDiagnostic ->
         TypealiasExpandsToCompilerRequiredAnnotationWarningImpl(
             firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.UNUSED_TYPEALIAS_PARAMETER) { firDiagnostic ->
-        UnusedTypealiasParameterImpl(
-            firSymbolBuilder.classifierBuilder.buildTypeParameterSymbol(firDiagnostic.a),
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

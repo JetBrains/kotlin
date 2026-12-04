@@ -941,6 +941,8 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.TYPEALIAS_EXPANDS_TO_COMPILER_REQUIRED_ANNOTATION.warningFactory to KtElement::class.java,
     FirErrors.TYPEALIAS_EXPANDS_TO_COMPILER_REQUIRED_ANNOTATION.errorFactory to KtElement::class.java,
     FirErrors.EXPECTED_TYPEALIAS to KtElement::class.java,
+    FirErrors.UNUSED_TYPEALIAS_PARAMETER.warningFactory to KtTypeParameter::class.java,
+    FirErrors.UNUSED_TYPEALIAS_PARAMETER.errorFactory to KtTypeParameter::class.java,
     FirErrors.REDUNDANT_VISIBILITY_MODIFIER to KtModifierListOwner::class.java,
     FirErrors.REDUNDANT_MODALITY_MODIFIER to KtModifierListOwner::class.java,
     FirErrors.REDUNDANT_RETURN_UNIT_TYPE to KtElement::class.java,
