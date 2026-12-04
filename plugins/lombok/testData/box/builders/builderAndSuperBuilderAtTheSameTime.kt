@@ -1,4 +1,3 @@
-// IGNORE_BACKEND: JVM
 // ISSUE: KT-92340
 
 // FILE: Base.java

@@ -176,6 +176,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
 
     protected abstract fun getBuilderType(builderSymbol: FirClassSymbol<*>): ConeKotlinType?
 
+    protected abstract fun shouldSkipClass(classSymbol: FirClassSymbol<*>): Boolean
+
     /**
      * Returns (name to symbol) mapping for functions that are specific to a particular builder (`@Builder` or `@SuperBuilder`)
      */
@@ -398,6 +400,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
      */
     private fun createCallables(classSymbol: FirClassSymbol<*>, context: MemberGenerationContext): GeneratedCallables? {
         val entitySymbol = classSymbol.entitySymbolForCallables() ?: return null
+        if (shouldSkipClass(entitySymbol)) return null
         val existingFunctionNames = mutableSetOf<Name>()
         val existingVariableNames = mutableSetOf<Name>()
 
@@ -771,6 +774,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
     private fun createAndInitializeBuilder(key: BuilderKey, context: NestedClassGenerationContext): FirRegularClassSymbol? {
         val (owner, name) = key
         if (name in owner.existingNestedClassifierNames()) return null
+        if (shouldSkipClass(owner)) return null
         val builderDescriptions = builderDescriptionsCache.getValue(owner) ?: return null
 
         for ((builder, ownerDeclarationSymbol) in builderDescriptions) {
