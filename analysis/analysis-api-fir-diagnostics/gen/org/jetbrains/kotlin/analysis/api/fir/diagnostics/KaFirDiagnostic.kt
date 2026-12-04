@@ -5409,13 +5409,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface SingleAnonymousFunctionWithNameWarning : KaFirDiagnostic<KtFunction> {
-        override val diagnosticClass: KClass<SingleAnonymousFunctionWithNameWarning>
-            get() = SingleAnonymousFunctionWithNameWarning::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface AnonymousFunctionParameterWithDefaultValue : KaFirDiagnostic<KtParameter> {
         override val diagnosticClass: KClass<AnonymousFunctionParameterWithDefaultValue>
             get() = AnonymousFunctionParameterWithDefaultValue::class

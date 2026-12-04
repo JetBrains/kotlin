@@ -1634,10 +1634,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
 
         val FUNCTION_DECLARATION_WITH_NO_NAME by error<KtFunction>(PositioningStrategyKind.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS)
         val ANONYMOUS_FUNCTION_WITH_NAME by error<KtFunction>(PositioningStrategyKind.DECLARATION_NAME)
-        val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME by deprecationError<KtFunction>(
-            LanguageFeature.ProhibitSingleNamedFunctionAsExpression,
-            PositioningStrategyKind.DECLARATION_NAME
-        )
+        val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR by error<KtFunction>(PositioningStrategyKind.DECLARATION_NAME)
 
         val ANONYMOUS_FUNCTION_PARAMETER_WITH_DEFAULT_VALUE by error<KtParameter>(PositioningStrategyKind.PARAMETER_DEFAULT_VALUE)
         val USELESS_VARARG_ON_PARAMETER by warning<KtParameter>()

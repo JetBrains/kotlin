@@ -3822,11 +3822,6 @@ internal class SingleAnonymousFunctionWithNameErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtFunction>(firDiagnostic, token), KaFirDiagnostic.SingleAnonymousFunctionWithNameError
 
-internal class SingleAnonymousFunctionWithNameWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtFunction>(firDiagnostic, token), KaFirDiagnostic.SingleAnonymousFunctionWithNameWarning
-
 internal class AnonymousFunctionParameterWithDefaultValueImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,

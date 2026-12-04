@@ -39,7 +39,6 @@ import org.jetbrains.kotlin.config.LanguageFeature.ProhibitInlineModifierOnPrima
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitIntersectionReifiedTypeParameter
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNullableTypeThroughTypealias
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitScriptTopLevelInnerClasses
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitSingleNamedFunctionAsExpression
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitTypealiasAsCallableQualifierInImport
 import org.jetbrains.kotlin.config.LanguageFeature.TurnTypeCheckWarningsIntoErrors
 import org.jetbrains.kotlin.config.LanguageVersionSettings
@@ -712,7 +711,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val NON_MEMBER_FUNCTION_NO_BODY: KtDiagnosticFactory1<FirCallableSymbol<*>> = KtDiagnosticFactory1("NON_MEMBER_FUNCTION_NO_BODY", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val FUNCTION_DECLARATION_WITH_NO_NAME: KtDiagnosticFactory0 = KtDiagnosticFactory0("FUNCTION_DECLARATION_WITH_NO_NAME", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val ANONYMOUS_FUNCTION_WITH_NAME: KtDiagnosticFactory0 = KtDiagnosticFactory0("ANONYMOUS_FUNCTION_WITH_NAME", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
-    val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME: KtDiagnosticFactoryForDeprecation0 = KtDiagnosticFactoryForDeprecation0("SINGLE_ANONYMOUS_FUNCTION_WITH_NAME", ProhibitSingleNamedFunctionAsExpression, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
+    val SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR: KtDiagnosticFactory0 = KtDiagnosticFactory0("SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val ANONYMOUS_FUNCTION_PARAMETER_WITH_DEFAULT_VALUE: KtDiagnosticFactory0 = KtDiagnosticFactory0("ANONYMOUS_FUNCTION_PARAMETER_WITH_DEFAULT_VALUE", ERROR, PositioningStrategyKinds.PARAMETER_DEFAULT_VALUE, getRendererFactory())
     val USELESS_VARARG_ON_PARAMETER: KtDiagnosticFactory0 = KtDiagnosticFactory0("USELESS_VARARG_ON_PARAMETER", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val MULTIPLE_VARARG_PARAMETERS: KtDiagnosticFactory0 = KtDiagnosticFactory0("MULTIPLE_VARARG_PARAMETERS", ERROR, PositioningStrategyKinds.PARAMETER_VARARG_MODIFIER, getRendererFactory())

@@ -6839,12 +6839,6 @@ private fun KaDiagnosticConverterBuilder.addConversions134() {
             token,
         )
     }
-    add(FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME.warningFactory) { firDiagnostic ->
-        SingleAnonymousFunctionWithNameWarningImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.FOR_LOOP_OPERATOR_WILL_BECOME_ERROR) { firDiagnostic ->
         ForLoopOperatorWillBecomeErrorImpl(
             firDiagnostic.a,
@@ -8694,7 +8688,7 @@ private fun KaDiagnosticConverterBuilder.addConversions174() {
             token,
         )
     }
-    add(FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME.errorFactory) { firDiagnostic ->
+    add(FirErrors.SINGLE_ANONYMOUS_FUNCTION_WITH_NAME_ERROR) { firDiagnostic ->
         SingleAnonymousFunctionWithNameErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
