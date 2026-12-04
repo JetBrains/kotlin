@@ -36,6 +36,7 @@ import com.sun.source.util.TreePath
 import com.sun.tools.javac.api.JavacTool
 import com.sun.tools.javac.code.Flags
 import com.sun.tools.javac.tree.JCTree
+import org.jetbrains.kotlin.kapt.base.incremental.SourceFileStructure
 import org.jetbrains.org.objectweb.asm.ClassReader
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
@@ -52,6 +53,7 @@ import javax.annotation.processing.Messager
 import javax.lang.model.element.Element
 import javax.lang.model.element.ElementKind
 import javax.lang.model.element.Modifier
+import javax.lang.model.element.TypeElement
 import javax.lang.model.element.VariableElement
 import javax.lang.model.type.TypeKind
 import javax.tools.Diagnostic
@@ -65,9 +67,13 @@ import javax.tools.JavaFileObject
  * the source. The supertypes, the types of fields, methods and parameters, and the class literals of annotations stay as written and
  * resolve when the model shows them ([ClsCorrectedTypeResolver]); the rest resolves when the sources are entered, and each round enters
  * all of them again, as javac does, so a name generated in a later round resolves then. A generated classfile is a library class, as
- * javac reads it.
+ * javac reads it. With [structures], the structure of each source is recorded when it is entered, as KAPT3's listener records it.
  */
-internal class ClsGeneratedSources(private val env: ClsEnv) {
+internal class ClsGeneratedSources(
+    private val env: ClsEnv,
+    private val elements: ClsElementUtils,
+    private val structures: ClsIncremental?,
+) {
     private val sources = ArrayList<Source>()
 
     /** The top-level classes of the sources entered so far. */
@@ -92,6 +98,7 @@ internal class ClsGeneratedSources(private val env: ClsEnv) {
         val classfiles = classes.filter { it.isFile }.map { it.readBytes() }.associateBy { ClassReader(it).className }
         env.enterGeneratedClassfiles(classfiles)
         env.newRound()
+        if (structures != null) for (source in parsed) structures.addGeneratedStructure(source.file) { entry.structure(source) }
 
         val roots = ArrayList<Element>()
         parsed.flatMap { it.topLevel }.mapNotNullTo(roots) { name -> env.typeElement(name)?.takeIf { env.isGenerated(it) } }
@@ -347,6 +354,17 @@ internal class ClsGeneratedSources(private val env: ClsEnv) {
 
         private fun innerClass(decl: Decl, outer: Decl): InnerClassNode =
             InnerClassNode(decl.internalName, outer.internalName, decl.tree.simpleName.toString(), classAccess(decl))
+
+        /** Whether [decl] is a record that declares its canonical constructor, whose parameters erase to its components' types. */
+        private fun hasCanonicalConstructor(decl: Decl): Boolean {
+            val scope = Scope(decl.source, decl, emptyList(), baseClause = false)
+            val canonical = decl.components.map { signature(it.type, scope, erased = true) }
+            return decl.tree.members.any { member ->
+                val constructorScope = (member as? MethodTree)?.let { Scope(decl.source, decl, it.typeParameters, baseClause = false) }
+                member is MethodTree && member.name.contentEquals("<init>") &&
+                        member.parameters.map { signature(it.type, constructorScope!!, erased = true) } == canonical
+            }
+        }
 
         /** Whether [tree] is a record's compact constructor, to which the parser gives the header as parameters. */
         private fun isCompactConstructor(decl: Decl, tree: MethodTree): Boolean {
@@ -834,6 +852,220 @@ internal class ClsGeneratedSources(private val env: ClsEnv) {
                 is IdentifierTree -> fieldOwner(tree.name.toString(), scope)?.let { classConstant(it, tree.name.toString()) }
                 is MemberSelectTree -> resolveClass(tree.expression, scope)?.let { classConstant(it, tree.identifier.toString()) }
                 else -> null
+            }
+        }
+
+        private fun qualifiedName(internalName: String): String =
+            env.typeElement(internalName)?.qualifiedName?.toString() ?: internalName.replace('/', '.').replace('$', '.')
+
+        /**
+         * The structure KAPT3's `MentionedTypesTaskListener` records of [source] when javac enters it (`TypeTreeVisitor` and
+         * `ConstantTreeVisitor`): the declarations' types and annotations as written, the constants that annotation arguments, annotation
+         * defaults and constant field initializers refer to; bodies give nothing.
+         */
+        fun structure(source: Source): SourceFileStructure {
+            val structure = SourceFileStructure(source.file.toURI())
+            val visitor = StructureVisitor(structure)
+            for (name in source.topLevel) decls[name]?.let { visitor.visitClass(it, abi = true) }
+            return structure
+        }
+
+        private inner class StructureVisitor(private val structure: SourceFileStructure) {
+            fun visitClass(decl: Decl, abi: Boolean) {
+                val tree = decl.tree
+                val name = qualifiedName(decl.internalName)
+                structure.addDeclaredType(name)
+                structure.addMentionedType(name)
+                // The annotations of the class, `@Inherited` ones too, which the trees do not show.
+                val element = env.typeElement(decl.internalName)
+                for (mirror in element?.let { elements.getAllAnnotationMirrors(it) }.orEmpty()) {
+                    val annotation = mirror.annotationType.asElement() as? TypeElement ?: continue
+                    structure.addMentionedAnnotations(annotation.qualifiedName.toString())
+                }
+                val scope = Scope(decl.source, decl, emptyList(), baseClause = false)
+                tree.modifiers.annotations.forEach { visitAnnotation(it, scope, abi) }
+                for (parameter in tree.typeParameters) visitTypeParameter(parameter, Scope(decl.source, decl, emptyList(), true), abi)
+                tree.extendsClause?.let { visitType(it, Scope(decl.source, decl, emptyList(), baseClause = true), abi) }
+                tree.implementsClause.forEach { visitType(it, Scope(decl.source, decl, emptyList(), baseClause = true), abi) }
+                for (member in tree.members) {
+                    when (member) {
+                        is ClassTree -> visitClass(decl.members.getValue(member.simpleName.toString()), abi)
+                        is MethodTree -> visitMethod(decl, member, Scope(decl.source, decl, member.typeParameters, baseClause = false))
+                        is VariableTree -> visitField(decl, member, scope, abi)
+                    }
+                }
+                // javac's trees have a record's implicit canonical constructor by then (`TypeEnter.MembersPhase`), with the header's
+                // annotations that apply to a parameter.
+                if (decl.isRecord && !hasCanonicalConstructor(decl)) {
+                    val constructorAbi = Modifier.PRIVATE !in tree.modifiers.flags
+                    for (component in decl.components) {
+                        visitType(component.type, scope, constructorAbi)
+                        applying(component.modifiers.annotations, scope, "PARAMETER").forEach { visitAnnotation(it, scope, constructorAbi) }
+                    }
+                }
+            }
+
+            private fun visitMethod(decl: Decl, tree: MethodTree, scope: Scope) {
+                val abi = Modifier.PRIVATE !in tree.modifiers.flags
+                tree.modifiers.annotations.forEach { visitAnnotation(it, scope, abi) }
+                tree.returnType?.let { visitType(it, scope, abi) }
+                val isCompact = isCompactConstructor(decl, tree)
+                for (parameter in tree.parameters) {
+                    visitType(parameter.type, scope, abi)
+                    val annotations = parameter.modifiers.annotations
+                    (if (isCompact) applying(annotations, scope, "PARAMETER") else annotations).forEach { visitAnnotation(it, scope, abi) }
+                }
+                (tree.defaultValue as? ExpressionTree)?.let { default ->
+                    visitExpression(default, scope, abi)
+                    constants(default, scope)
+                }
+                tree.throws.forEach { visitType(it, scope, abi) }
+                tree.typeParameters.forEach { visitTypeParameter(it, scope, abi) }
+            }
+
+            private fun visitField(decl: Decl, tree: VariableTree, scope: Scope, classAbi: Boolean) {
+                val isEnumConstant = hasFlag(tree, Flags.ENUM.toLong())
+                val abi = if (isEnumConstant) classAbi else Modifier.PRIVATE !in tree.modifiers.flags
+                // A constant's initializer, unless a literal.
+                val initializer = tree.initializer
+                if (!isEnumConstant && initializer != null && initializer !is LiteralTree && isConstant(decl, tree)) {
+                    constants(initializer, scope)
+                }
+                visitType(tree.type, scope, abi)
+                val annotations = tree.modifiers.annotations
+                val isComponent = decl.isRecord && Modifier.STATIC !in tree.modifiers.flags
+                (if (isComponent) applying(annotations, scope, "FIELD") else annotations).forEach { visitAnnotation(it, scope, abi) }
+            }
+
+            /** The annotations of a record's header that javac leaves on a member of [kind] (`Check.validateAnnotation`). */
+            private fun applying(trees: List<AnnotationTree>, scope: Scope, kind: String): List<AnnotationTree> = trees.filter { tree ->
+                val internalName = resolveClass(tree.annotationType, scope)
+                internalName == null || appliesTo(targetsOf(internalName), kind)
+            }
+
+            private fun isConstant(decl: Decl, tree: VariableTree): Boolean {
+                if (Modifier.FINAL !in tree.modifiers.flags && !decl.isInterface) return false
+                val scope = Scope(decl.source, decl, emptyList(), baseClause = false)
+                return fieldConstant(decl, tree, signature(tree.type, scope, erased = true)) != null
+            }
+
+            private fun visitTypeParameter(tree: TypeParameterTree, scope: Scope, abi: Boolean) {
+                tree.annotations.forEach { visitAnnotation(it, scope, abi) }
+                tree.bounds.forEach { visitType(it, scope, abi) }
+            }
+
+            private fun visitAnnotation(tree: AnnotationTree, scope: Scope, abi: Boolean) {
+                visitType(tree.annotationType, scope, abi)
+                // javac has written every argument as `name = value` by then (`Annotate`), which `TypeTreeVisitor` does not visit.
+                tree.arguments.forEach { constants(it, scope) }
+            }
+
+            /** `TypeTreeVisitor` over a type as written; a class not found is mentioned as written, as javac's error class is. */
+            private fun visitType(tree: Tree, scope: Scope, abi: Boolean) {
+                when (tree) {
+                    is ParameterizedTypeTree -> {
+                        visitType(tree.type, scope, abi)
+                        tree.typeArguments.forEach { visitType(it, scope, abi) }
+                    }
+                    is ArrayTypeTree -> visitType(tree.type, scope, abi)
+                    is WildcardTree -> tree.bound?.let { visitType(it, scope, abi) }
+                    is AnnotatedTypeTree -> {
+                        tree.annotations.forEach { visitAnnotation(it, scope, abi) }
+                        visitType(tree.underlyingType, scope, abi)
+                    }
+                    is IdentifierTree, is MemberSelectTree -> {
+                        val names = ArrayList<String>()
+                        if (!flatten(tree, names, ArrayList())) return
+                        when (val ref = resolve(names, scope)) {
+                            is ClassRef -> mention(ref.internalName, abi)
+                            is TypeVarRef -> {}
+                            null -> mentionWritten(names.joinToString("."), abi)
+                        }
+                    }
+                }
+            }
+
+            /** `TypeTreeVisitor` over an expression: the classes it names, an annotation's, the elements of an array. */
+            private fun visitExpression(tree: ExpressionTree, scope: Scope, abi: Boolean) {
+                when (tree) {
+                    is AnnotationTree -> visitAnnotation(tree, scope, abi)
+                    is NewArrayTree -> tree.initializers.orEmpty().forEach { visitExpression(it, scope, abi) }
+                    is IdentifierTree -> resolveClass(tree, scope)?.let { mention(it, abi) }
+                    is MemberSelectTree -> {
+                        val named = resolveClass(tree, scope)
+                        if (named != null) mention(named, abi) else visitExpression(tree.expression, scope, abi)
+                    }
+                }
+            }
+
+            /** A class of [internalName]; [mentionWritten] for a name not found. */
+            private fun mention(internalName: String, abi: Boolean) {
+                val qualified = qualifiedName(internalName)
+                if (env.typeElement(internalName)?.kind == ElementKind.ANNOTATION_TYPE) structure.addMentionedAnnotations(qualified)
+                mentionWritten(qualified, abi)
+            }
+
+            private fun mentionWritten(name: String, abi: Boolean) {
+                if (abi) structure.addMentionedType(name) else structure.addPrivateType(name)
+            }
+
+            /** `ConstantTreeVisitor`: each name that [tree] selects or refers to, by the class or package that owns it. */
+            private fun constants(tree: Tree, scope: Scope) {
+                when (tree) {
+                    is AssignmentTree -> constants(tree.expression, scope)
+                    is ParenthesizedTree -> constants(tree.expression, scope)
+                    is UnaryTree -> constants(tree.expression, scope)
+                    is BinaryTree -> {
+                        constants(tree.leftOperand, scope)
+                        constants(tree.rightOperand, scope)
+                    }
+                    is ConditionalExpressionTree -> {
+                        constants(tree.condition, scope)
+                        constants(tree.trueExpression, scope)
+                        constants(tree.falseExpression, scope)
+                    }
+                    is TypeCastTree -> {
+                        constants(tree.type, scope)
+                        constants(tree.expression, scope)
+                    }
+                    is NewArrayTree -> tree.initializers.orEmpty().forEach { constants(it, scope) }
+                    is AnnotationTree -> {
+                        constants(tree.annotationType, scope)
+                        tree.arguments.forEach { constants(it, scope) }
+                    }
+                    is MemberSelectTree -> {
+                        val name = tree.identifier.toString()
+                        val owner = when {
+                            name == "class" -> classLiteralOwner(tree.expression, scope)
+                            else -> resolveClass(tree, scope)?.let(::ownerOfClass)
+                                ?: resolveClass(tree.expression, scope)?.let(::qualifiedName)
+                        }
+                        owner?.let { structure.addMentionedConstant(it, name) }
+                    }
+                    is IdentifierTree -> {
+                        val name = tree.name.toString()
+                        val owner = resolveClass(tree, scope)?.let(::ownerOfClass) ?: fieldOwner(name, scope)?.let(::qualifiedName)
+                        owner?.let { structure.addMentionedConstant(it, name) }
+                    }
+                }
+            }
+
+            /** javac's owner of a class's symbol: its outer class or its package. */
+            private fun ownerOfClass(internalName: String): String {
+                val element = env.typeElement(internalName) ?: return internalName.substringBeforeLast('/', "").replace('/', '.')
+                val enclosing = element.enclosingElement
+                return (enclosing as? TypeElement)?.qualifiedName?.toString() ?: element.packageName
+            }
+
+            /** javac's owner of `X.class`: the class, the primitive type, or its `Array` class for an array. */
+            private fun classLiteralOwner(tree: Tree, scope: Scope): String? = when (tree) {
+                is PrimitiveTypeTree -> tree.primitiveTypeKind.name.lowercase()
+                is ArrayTypeTree -> "Array"
+                else -> {
+                    val names = ArrayList<String>()
+                    if (!flatten(tree, names, ArrayList())) null
+                    else (resolve(names, scope) as? ClassRef)?.internalName?.let(::qualifiedName) ?: names.joinToString(".")
+                }
             }
         }
     }

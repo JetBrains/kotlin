@@ -36,23 +36,38 @@ internal class ClsRunner(
     private val options: KaptOptions,
     private val logger: KaptLogger,
     private val env: ClsEnv,
+    analysis: ClsIncremental?,
 ) {
     private val types = ClsTypes(env)
     private val elements = ClsElementUtils(env, types)
     private val aptMessager = ClsMessager(logger)
     private val aptFiler = ClsFiler(options)
-    private val generatedSources = ClsGeneratedSources(env)
+    private val generatedSources = ClsGeneratedSources(env, elements, analysis)
 
     private val processingEnv =
         ClsProcessingEnvironment(options.processingOptions, aptMessager, aptFiler, elements, types, sourceVersion(options))
 
-    /** Runs [processors] with [rootElements] as the first round's root elements. Returns `false` if a processor reported an error. */
-    fun run(processors: List<Processor>, rootElements: List<Element>): Boolean {
+    /**
+     * Runs [processors] with [rootElements] and the classes of the generated [sources], which an incremental run reprocesses, as the first
+     * round's root elements. Returns `false` if a processor reported an error.
+     */
+    fun run(processors: List<Processor>, rootElements: List<Element>, sources: List<File>): Boolean {
         for (processor in processors) processor.init(processingEnv)
         val supported = processors.associateWith { processor -> processor.supportedAnnotationTypes.map { pattern(it) } }
         val called = LinkedHashSet<Processor>()
 
-        var roots: Set<Element> = rootElements.toSet()
+        val reprocessed = generatedSources.enter(sources, emptyList(), aptMessager)
+        // Processors may not create javac's initial inputs again: the generated sources an incremental run reprocesses and the classes in
+        // them, the generated classes it loads by name (`JavacFiler.checkNameAndExistence`, `checkFileReopening`).
+        val binaryRoots = rootElements.filterIsInstance<ClsTypeElement>().filter { !it.isSource }
+        val classfiles = binaryRoots.map { File(options.classesOutputDir, it.node.name + ".class") }.filter { it.isFile }
+        fun typesIn(element: Element): List<String> = when (element) {
+            is PackageElement -> listOf("${element.qualifiedName}.package-info")
+            else -> listOf((element as TypeElement).qualifiedName.toString()) +
+                    element.enclosedElements.filterIsInstance<TypeElement>().flatMap(::typesIn)
+        }
+        aptFiler.addInitialInputs(sources + classfiles, reprocessed.flatMap(::typesIn) + binaryRoots.map { it.qualifiedName.toString() })
+        var roots: Set<Element> = (rootElements + reprocessed).toSet()
         var round = 1
         while (true) {
             // javac's rounds before the last raise no error: an error ends them (`doProcessing`).
@@ -86,7 +101,7 @@ internal class ClsRunner(
         aptFiler.takeGeneratedClasses()
         // The errors javac reports for what it could not resolve in the stubs it parsed and in the generated sources, which fail KAPT3.
         val parsed = rootElements.filterIsInstance<ClsTypeElement>().filter { it.isSource } + generatedSources.topLevelClasses
-        for (error in env.correctedTypes.javacErrors(parsed)) aptMessager.printMessage(Diagnostic.Kind.ERROR, error)
+        for (error in env.correctedTypes.javacErrors(parsed.distinct())) aptMessager.printMessage(Diagnostic.Kind.ERROR, error)
         return !aptMessager.errorRaised
     }
 
@@ -249,12 +264,20 @@ internal class ClsMessager(private val logger: KaptLogger) : Messager {
 internal class ClsFiler(private val options: KaptOptions) : Filer {
     private val created = HashSet<String>()
     private val createdTypes = HashSet<String>()
+    private val initialInputs = HashSet<String>()
+    private val initialTypes = HashSet<String>()
     private val generatedSources = mutableListOf<File>()
     private val generatedClasses = mutableListOf<File>()
 
     fun takeGeneratedSources(): List<File> = generatedSources.toList().also { generatedSources.clear() }
 
     fun takeGeneratedClasses(): List<File> = generatedClasses.toList().also { generatedClasses.clear() }
+
+    /** javac's initial inputs ([files], `initialInputs`) and the types in them or loaded by name ([types], `initialClassNames`). */
+    fun addInitialInputs(files: Collection<File>, types: Collection<String>) {
+        files.mapTo(initialInputs) { it.canonicalPath }
+        initialTypes += types
+    }
 
     override fun createSourceFile(name: CharSequence, vararg originatingElements: Element?): JavaFileObject =
         typeFile(options.sourcesOutputDir, name, ".java", isSource = true)
@@ -273,12 +296,12 @@ internal class ClsFiler(private val options: KaptOptions) : Filer {
         return file
     }
 
-    /** `JavacFiler.checkNameAndExistence`: a valid name of a type that this run did not create. */
+    /** `JavacFiler.checkNameAndExistence`: a valid name of a type that this run neither created nor has as an initial input. */
     private fun checkNameAndExistence(typeName: String, allowUnnamedPackageInfo: Boolean) {
         val isPackageInfo = if ('.' !in typeName) allowUnnamedPackageInfo && typeName == "package-info"
         else SourceVersion.isName(typeName.substringBeforeLast('.')) && typeName.substringAfterLast('.') == "package-info"
         if (!SourceVersion.isName(typeName) && !isPackageInfo) throw FilerException("Illegal name $typeName")
-        if (typeName in createdTypes) throw FilerException("Attempt to recreate a file for type $typeName")
+        if (typeName in createdTypes || typeName in initialTypes) throw FilerException("Attempt to recreate a file for type $typeName")
     }
 
     override fun createResource(
@@ -359,7 +382,8 @@ internal class ClsFiler(private val options: KaptOptions) : Filer {
     }
 
     private fun register(file: File) {
-        if (!created.add(file.canonicalPath)) throw FilerException("Attempt to reopen a file for path ${file.path}")
+        val path = file.canonicalPath
+        if (path in initialInputs || !created.add(path)) throw FilerException("Attempt to reopen a file for path ${file.path}")
     }
 }
 
