@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.maven;
 
-import org.apache.maven.RepositoryUtils;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.plugin.AbstractMojo;
@@ -19,6 +18,7 @@ import org.apache.maven.repository.RepositorySystem;
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.component.repository.exception.ComponentLookupException;
 import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.artifact.ArtifactTypeRegistry;
 import org.eclipse.aether.collection.CollectRequest;
 import org.eclipse.aether.resolution.DependencyRequest;
 import org.eclipse.aether.resolution.DependencyResolutionException;
@@ -267,10 +267,11 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         if (dependencies.isEmpty()) return Collections.emptyList();
 
         RepositorySystemSession repositorySession = session.getRepositorySession();
+        ArtifactTypeRegistry artifactTypes = repositorySession.getArtifactTypeRegistry();
         CollectRequest request = new CollectRequest();
         request.setRepositories(project.getRemotePluginRepositories());
         for (Dependency dependency : dependencies) {
-            request.addDependency(RepositoryUtils.toDependency(dependency, repositorySession.getArtifactTypeRegistry()));
+            request.addDependency(MavenDependencyConverter.convertMavenToAetherDependency(dependency, artifactTypes));
         }
 
         try {
