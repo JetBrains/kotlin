@@ -51,4 +51,13 @@ public interface IrTypeOrBuilder extends
    * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType simple = 5;</code>
    */
   org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType getSimple();
+
+  /**
+   * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+   */
+  boolean hasUnion();
+  /**
+   * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+   */
+  org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType getUnion();
 }

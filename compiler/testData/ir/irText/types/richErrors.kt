@@ -1,8 +1,6 @@
 // LANGUAGE: +RichErrors
 // SKIP_NEW_KOTLIN_REFLECT_COMPATIBILITY_CHECK
 //   ^^^ KT-89093 Rich Errors reflection support
-// SKIP_GENERATING_KLIB
-//   ^^^ KT-91653 IR: add serialization support for rich errors
 
 @Target(AnnotationTarget.TYPE) annotation class Ann1
 @Target(AnnotationTarget.TYPE) annotation class Ann2

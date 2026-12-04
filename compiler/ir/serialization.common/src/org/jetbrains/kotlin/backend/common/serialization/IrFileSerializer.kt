@@ -88,6 +88,7 @@ import org.jetbrains.kotlin.backend.common.serialization.proto.IrRichPropertyRef
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSetField as ProtoSetField
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSetValue as ProtoSetValue
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType as ProtoSimpleType
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType as ProtoUnionType
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSpreadElement as ProtoSpreadElement
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrStatement as ProtoStatement
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrStringConcat as ProtoStringConcat
@@ -359,6 +360,15 @@ open class IrFileSerializer(
         return proto.build()
     }
 
+    private fun serializeUnionType(type: IrSimpleType): ProtoUnionType {
+        val proto = ProtoUnionType.newBuilder()
+            .addAllAnnotation(serializeAnnotations(type.annotations, null))
+        type.errorUnionElements.forEach {
+            proto.addType(serializeIrType(it))
+        }
+        return proto.build()
+    }
+
     private fun serializeDynamicType(type: IrDynamicType): ProtoDynamicType = ProtoDynamicType.newBuilder()
         .addAllAnnotation(serializeAnnotations(type.annotations, null))
         .build()
@@ -368,6 +378,8 @@ open class IrFileSerializer(
         isSerializingIrType = true
         val proto = ProtoType.newBuilder()
         when (type) {
+            is IrSimpleType if type.errorUnionElements.isNotEmpty() ->
+                proto.union = serializeUnionType(type)
             is IrSimpleType ->
                 proto.simple = serializeSimpleType(type)
             is IrDynamicType ->
@@ -410,6 +422,7 @@ open class IrFileSerializer(
         val nullability: SimpleTypeNullability?,
         val arguments: List<IrTypeArgumentDeduplicationKey>?,
         val annotations: List<IrAnnotation>,
+        val errorUnionElements: List<IrTypeDeduplicationKey>?,
     )
 
     private data class IrTypeArgumentDeduplicationKey(
@@ -431,6 +444,7 @@ open class IrFileSerializer(
                 nullability = (type as? IrSimpleType)?.nullability,
                 arguments = type.arguments?.map { it.toIrTypeArgumentDeduplicationKey },
                 annotations = type.annotations,
+                errorUnionElements = (type as? IrSimpleType)?.errorUnionElements?.map { it.toIrTypeDeduplicationKey }
             )
         }
 

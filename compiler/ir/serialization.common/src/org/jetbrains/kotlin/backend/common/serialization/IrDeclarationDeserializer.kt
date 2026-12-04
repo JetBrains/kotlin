@@ -10,9 +10,7 @@ import org.jetbrains.kotlin.backend.common.linkage.issues.IrSymbolTypeMismatchEx
 import org.jetbrains.kotlin.backend.common.serialization.IrDeserializationSettings.DeserializeFunctionBodies
 import org.jetbrains.kotlin.backend.common.serialization.encodings.*
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData.SymbolKind
-import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData.SymbolKind.*
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrDeclaration.DeclaratorCase.*
-import org.jetbrains.kotlin.backend.common.serialization.proto.IrType.KindCase.*
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
@@ -52,6 +50,7 @@ import org.jetbrains.kotlin.backend.common.serialization.proto.IrInlineClassRepr
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrLocalDelegatedProperty as ProtoLocalDelegatedProperty
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrProperty as ProtoProperty
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType as ProtoSimpleType
+import org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType as ProtoUnionType
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleTypeLegacy as ProtoSimpleTypeLegacy
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleTypeNullability as ProtoSimpleTypeNullablity
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrStatement as ProtoStatement
@@ -64,6 +63,7 @@ import org.jetbrains.kotlin.backend.common.serialization.proto.IrVariable as Pro
 class IrDeclarationDeserializer(
     private val unitType: IrType,
     private val nothingType: IrType,
+    private val anyClass: IrClassSymbol,
     private val symbolTable: SymbolTable,
     val irFactory: IrFactory,
     private val libraryFile: IrLibraryFile,
@@ -156,6 +156,18 @@ class IrDeclarationDeserializer(
         )
     }
 
+    private fun deserializeUnionType(proto: ProtoUnionType): IrSimpleType {
+        val errorUnionElements = proto.typeList
+            .memoryOptimizedMap { deserializeIrType(it) as? IrSimpleType ?: error("union type elements must be IrSimpleType") }
+        val annotations = deserializeAnnotations(proto.annotationList, null)
+
+        return irRichErrorType(
+            anyClassifier = anyClass,
+            errorUnionElements = errorUnionElements,
+            annotations = annotations,
+        )
+    }
+
     private fun deserializeLegacySimpleType(proto: ProtoSimpleTypeLegacy): IrSimpleType {
         val symbol = deserializeIrSymbol(proto.classifier)
             .checkSymbolType<IrClassifierSymbol>(fallbackSymbolKind = /* just the first possible option */ CLASS_SYMBOL)
@@ -203,6 +215,7 @@ class IrDeclarationDeserializer(
             LEGACYSIMPLE -> deserializeLegacySimpleType(proto.legacySimple)
             DYNAMIC -> deserializeDynamicType(proto.dynamic)
             ERROR -> deserializeErrorType(proto.error)
+            UNION -> deserializeUnionType(proto.union)
             else -> error("Unexpected IrType kind: ${proto.kindCase}")
         }
         isDeserializingIrType = wasDeserializingIrType
