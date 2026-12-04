@@ -467,7 +467,8 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
 
         return when (val rigidPrimaryType = primaryType.lowerBoundIfFlexible()) {
             is ConeClassLikeType if rigidPrimaryType.classId == StandardClassIds.Any -> primaryType
-            !is ConeUnionType if !primaryType.isMarkedNullable && primaryType.richErrorDimension() == ERROR ->
+            !is ConeUnionType if rigidPrimaryType.originalIfDefinitelyNotNullable() !is ConeTypeVariableType &&
+                    !primaryType.isMarkedNullable && primaryType.richErrorDimension() == ERROR ->
                 ConeTypeUnifier.unify(StandardTypes.Nothing, [primaryType] + richErrors, ConeAttributes.Empty, this)
             else -> ConeTypeUnifier.unify(primaryType, richErrors, ConeAttributes.Empty, this)
         }

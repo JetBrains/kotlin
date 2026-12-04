@@ -415,7 +415,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeIntersectionType -> richErrorDimensionByUpperBounds(type.intersectedTypes, visitedTypeParameters)
             is ConeCapturedType -> richErrorDimensionByUpperBounds(type.constructor.supertypes.orEmpty(), visitedTypeParameters)
             is ConeStubType -> MIXED
-            is ConeTypeVariableType -> richErrorDimensionOfTypeVariable(type.typeConstructor, visitedTypeParameters)
+            is ConeTypeVariableType -> error("Rich error dimension of a type variable is not defined until it's fixed: $type")
             is ConeTypeParameterType -> type.lookupTag.typeParameterSymbol.richErrorDimension(visitedTypeParameters)
             is ConeErrorType -> MIXED
             is ConeClassLikeType -> {
@@ -434,15 +434,6 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
         return if (dimension == ERROR && isMarkedNullable) MIXED else dimension
     }
 
-    fun richErrorDimensionOfTypeVariable(
-        typeConstructor: ConeTypeVariableTypeConstructor,
-        visitedTypeParameters: MutableSet<FirTypeParameterSymbol> = mutableSetOf(),
-    ): RichErrorDimension {
-        val typeParameterSymbol = (typeConstructor.originalTypeParameter as? ConeTypeParameterLookupTag)?.typeParameterSymbol
-            ?: return MIXED
-        return typeParameterSymbol.richErrorDimension(visitedTypeParameters)
-    }
-
     private fun FirTypeParameterSymbol.richErrorDimension(visitedTypeParameters: MutableSet<FirTypeParameterSymbol>): RichErrorDimension {
         if (!visitedTypeParameters.add(this)) return MIXED
         return richErrorDimensionByUpperBounds(fir.bounds.mapNotNull { it.coneTypeOrNull }, visitedTypeParameters)
@@ -454,6 +445,9 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
     ): RichErrorDimension {
         var result: RichErrorDimension = MIXED
         for (bound in bounds) {
+            // TODO: review
+            // A type variable among the bounds (e.g., in `Tv & Foo` or `CapturedType(out Tv)`) doesn't restrict the dimension yet
+            if (bound.lowerBoundIfFlexible().originalIfDefinitelyNotNullable() is ConeTypeVariableType) continue
             when (bound.richErrorDimension(visitedTypeParameters)) {
                 NON_ERROR -> return NON_ERROR
                 ERROR -> result = ERROR

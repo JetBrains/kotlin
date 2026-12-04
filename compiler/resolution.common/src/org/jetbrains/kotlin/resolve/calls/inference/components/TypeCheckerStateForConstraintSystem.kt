@@ -234,6 +234,10 @@ abstract class TypeCheckerStateForConstraintSystem(
             return simplifyUpperConstraint(subType, superType, isNoInfer)
         }
 
+        // TODO: review
+        // A type variable of another constraint system: what it holds is unknown here
+        if (subType.typeConstructor().isTypeVariable()) return null
+
         return when (subType.richErrorDimension()) {
             ERROR -> when {
                 concreteErrors.any { isSubtypeOfByTypeChecker(subType, it) } -> {

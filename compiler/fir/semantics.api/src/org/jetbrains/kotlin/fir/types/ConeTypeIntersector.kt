@@ -46,7 +46,17 @@ object ConeTypeIntersector {
                     intersectErrors(type.richErrorTypes)
                 }
                 is ConeClassLikeType if type.classId == StandardClassIds.Any -> primaryTypes += type
-                is ConeClassLikeType, is ConeTypeParameterType, is ConeTypeVariableType, is ConeCapturedType, is ConeDefinitelyNotNullType,
+                // TODO: review
+                // What a type variable holds is unknown until it's fixed, so it's treated as a type that might hold both parts
+                is ConeTypeVariableType -> {
+                    primaryTypes += type
+                    distributedTypes += type
+                }
+                is ConeDefinitelyNotNullType if type.original is ConeTypeVariableType -> {
+                    primaryTypes += type
+                    distributedTypes += type
+                }
+                is ConeClassLikeType, is ConeTypeParameterType, is ConeCapturedType, is ConeDefinitelyNotNullType,
                 is ConeIntersectionType, is ConeFlexibleType, is ConeStubType, is ConeIntegerLiteralType,
                     -> when (type.richErrorDimension(c = context)) {
                     NON_ERROR -> {
