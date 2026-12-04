@@ -1702,15 +1702,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface InapplicableTargetOnPropertyWarning : KaFirDiagnostic<KtAnnotationEntry> {
-        override val diagnosticClass: KClass<InapplicableTargetOnPropertyWarning>
-            get() = InapplicableTargetOnPropertyWarning::class
-
-        public val useSiteDescription: String
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface InapplicableTargetPropertyImmutable : KaFirDiagnostic<KtAnnotationEntry> {
         override val diagnosticClass: KClass<InapplicableTargetPropertyImmutable>
             get() = InapplicableTargetPropertyImmutable::class

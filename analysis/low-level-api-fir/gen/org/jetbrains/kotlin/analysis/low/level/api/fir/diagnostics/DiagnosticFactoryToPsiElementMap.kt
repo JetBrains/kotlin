@@ -273,7 +273,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.ANNOTATION_WITH_USE_SITE_TARGET_ON_EXPRESSION.warningFactory to KtAnnotationEntry::class.java,
     FirErrors.ANNOTATION_WITH_USE_SITE_TARGET_ON_EXPRESSION.errorFactory to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY to KtAnnotationEntry::class.java,
-    FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY_WARNING to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_TARGET_PROPERTY_IMMUTABLE to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_TARGET_PROPERTY_HAS_NO_DELEGATE to KtAnnotationEntry::class.java,
     FirErrors.INAPPLICABLE_TARGET_PROPERTY_HAS_NO_BACKING_FIELD to KtAnnotationEntry::class.java,
