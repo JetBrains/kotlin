@@ -59,7 +59,14 @@ class JavaClassCache : Serializable {
         @Suppress("UNCHECKED_CAST")
         sourceCache = input.readObject() as MutableMap<URI, JavaFileStructure>
         invalidateTypeToSourceIndex()
+        indexDependencies()
+    }
 
+    /**
+     * Builds the maps from types to the sources that mention them, which [getAllImpactedTypes] reads. They are built when the cache is
+     * read; structures added later count only after this is called again.
+     */
+    fun indexDependencies() {
         dependencyCache = HashMap(sourceCache.size * 4)
         for (sourceInfo in sourceCache.values) {
             if (sourceInfo !is SourceFileStructure) continue
@@ -150,7 +157,7 @@ class JavaClassCache : Serializable {
         return allDirtyTypes
     }
 
-    internal fun invalidateAll() {
+    fun invalidateAll() {
         sourceCache.clear()
         invalidateTypeToSourceIndex()
     }
