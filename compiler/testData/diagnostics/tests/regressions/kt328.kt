@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 //KT-328 Local function in function literals cause exceptions
 
 fun bar1() = {

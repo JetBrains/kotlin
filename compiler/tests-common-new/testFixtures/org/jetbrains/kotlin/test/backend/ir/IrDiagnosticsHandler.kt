@@ -43,7 +43,7 @@ class IrDiagnosticsHandler(
     override fun processModule(module: TestModule, info: IrBackendInput) {
         val diagnosticsByFile = info.diagnosticReporter.diagnosticsByFile
         for (currentModule in testServices.moduleStructure.modules) {
-            val lightTreeComparingModeEnabled = FirDiagnosticsDirectives.COMPARE_WITH_LIGHT_TREE in currentModule.directives
+            val parseTreesComparingModeEnabled = FirDiagnosticsDirectives.COMPARE_PARSE_TREES in currentModule.directives
             val firParser = currentModule.directives.singleOrZeroValue(FirDiagnosticsDirectives.FIR_PARSER) ?: FirParser.Default
             for (file in currentModule.files) {
                 val diagnostics = file.findByPath(testServices) { file ->
@@ -53,7 +53,7 @@ class IrDiagnosticsHandler(
                     val diagnosticsMetadataInfos =
                         diagnostics.diagnosticCodeMetaInfos(
                             module, file, diagnosticsService, globalMetadataInfoHandler,
-                            firParser, lightTreeComparingModeEnabled
+                            firParser, parseTreesComparingModeEnabled
                         )
                     globalMetadataInfoHandler.addMetadataInfosForFile(file, diagnosticsMetadataInfos)
                     fullDiagnosticsRenderer.storeFullDiagnosticRender(module, diagnostics, file, testServices)
