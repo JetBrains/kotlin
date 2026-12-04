@@ -1,0 +1,84 @@
+FILE: typeParametersWithUnionBounds.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Res<out T, out E> : R|kotlin/Any| {
+        public constructor<out T, out E>(): R|Res<T, E>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun baz(x: R|union(errors=E1 | E2)|): R|kotlin/Unit| {
+    }
+    public final fun <E : R|kotlin/RichError|> foo(x: R|union(errors=E | E1 | E2)|): R|E| {
+        ^foo R|kotlin/TODO|()
+    }
+    public final fun <T> primary(x: R|union(primary=T, errors=E1 | E2)|): R|T| {
+        ^primary R|kotlin/TODO|()
+    }
+    public final fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|> split(x: R|union(primary=T, errors=E)|): R|Res<T, E>| {
+        ^split R|kotlin/TODO|()
+    }
+    public final fun <E : R|kotlin/RichError|> stringOr(x: R|union(primary=kotlin/String, errors=E | E1)|): R|E| {
+        ^stringOr R|kotlin/TODO|()
+    }
+    public final fun <T> listOr(x: R|union(primary=kotlin/collections/List<T>, errors=E1)|): R|T| {
+        ^listOr R|kotlin/TODO|()
+    }
+    public final fun <F : R|union(errors=E1 | E2)|, G : R|union(errors=E1 | E2 | E3)|> errorBounds(f: R|F|, g: R|G|): R|kotlin/Unit| {
+        R|/baz<Inapplicable(INAPPLICABLE): /baz>#|(R|<local>/f|)
+        R|/baz<Inapplicable(INAPPLICABLE): /baz>#|(R|<local>/g|)
+        R|/foo<Inapplicable(INAPPLICABLE): /foo>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
+        R|/foo<Inapplicable(INAPPLICABLE): /foo>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|)
+        R|/primary|<R|F|>(R|<local>/f|)
+        R|/primary|<R|G|>(R|<local>/g|)
+        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
+        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|)
+        R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
+        R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|)
+    }
+    public final fun <H : R|union(primary=kotlin/String, errors=E1)|, I : R|union(primary=kotlin/String, errors=E3)|, J, K : R|kotlin/RichError|, L : R|kotlin/CharSequence|> mixedBounds(h: R|H|, i: R|I|, j: R|J|, k: R|K|, l: R|L|): R|kotlin/Unit| {
+        R|/primary|<R|H|>(R|<local>/h|)
+        R|/primary|<R|I|>(R|<local>/i|)
+        R|/primary|<R|J & Any|>(R|<local>/j|)
+        R|/primary|<R|K|>(R|<local>/k|)
+        R|/primary|<R|L|>(R|<local>/l|)
+        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/h|)
+        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/i|)
+        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/j|)
+        R|/split|<R|kotlin/Nothing|, R|K|>(R|<local>/k|)
+        R|/split|<R|L|, R|kotlin/Nothing|>(R|<local>/l|)
+        R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/h|)
+        R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/i|)
+        R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/j|)
+        R|/stringOr|<R|K|>(R|<local>/k|)
+        R|/stringOr<Inapplicable(INAPPLICABLE): /stringOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/l|)
+    }
+    public final fun <M : R|union(primary=kotlin/collections/List<kotlin/String>, errors=E1)|, N : R|union(primary=kotlin/collections/List<kotlin/Int>, errors=E2)|, O : R|M|> nestedBounds(m: R|M|, n: R|N|, o: R|O|): R|kotlin/Unit| {
+        R|/listOr<Inapplicable(INAPPLICABLE): /listOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/m|)
+        R|/listOr<Inapplicable(INAPPLICABLE): /listOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/n|)
+        R|/listOr<Inapplicable(INAPPLICABLE): /listOr>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>(R|<local>/o|)
+        R|/foo<Inapplicable(INAPPLICABLE): /foo>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/o|)
+        R|/primary|<R|O|>(R|<local>/o|)
+    }
+    public final fun <F : R|union(errors=E1 | E2)|, H : R|union(primary=kotlin/String, errors=E1)|> nullable(f: R|F?|, h: R|H?|): R|kotlin/Unit| {
+        R|/foo<Inapplicable(INAPPLICABLE): /foo>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
+        R|/primary|<R|F|>(R|<local>/f|)
+        R|/primary|<R|H|>(R|<local>/h|)
+        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/h|)
+    }
