@@ -12,6 +12,7 @@ import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
@@ -31,11 +32,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
-import kotlin.io.path.isDirectory
-import kotlin.io.path.isRegularFile
-import kotlin.io.path.isSymbolicLink
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.name
+import kotlin.io.path.*
 
 
 /**
@@ -69,6 +66,9 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
     /**
      * Represents a directory containing NPM project
      */
+    @Deprecated(
+        "This property is configured by the Kotlin Gradle plugin. Scheduled for removal in Kotlin 2.7."
+    )
     @get:Internal
     abstract val inputDirectory: DirectoryProperty
 
@@ -78,6 +78,9 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
     @get:Internal
     abstract val rootDirectory: DirectoryProperty
 
+    @Deprecated(
+        "This property is configured by the Kotlin Gradle plugin. Scheduled for removal in Kotlin 2.7."
+    )
     @get:Internal
     abstract val nodeModulesDirectory: DirectoryProperty
 
@@ -105,6 +108,9 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
      *
      * This property is optional and defaults to `false` if not explicitly set.
      */
+    @Deprecated(
+        "This property is configured by the Kotlin Gradle plugin. Scheduled for removal in Kotlin 2.7."
+    )
     @get:Input
     @get:Optional
     abstract val flattenPaths: Property<Boolean>
@@ -119,6 +125,9 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
      *
      * By default, no prefix is applied.
      */
+    @Deprecated(
+        "This property is configured by the Kotlin Gradle plugin. Scheduled for removal in Kotlin 2.7."
+    )
     @get:Input
     @get:Optional
     abstract val pathPrefix: Property<String>
@@ -131,9 +140,37 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
     @get:Input
     internal abstract val getIsWindows: Property<Boolean>
 
+    /**
+     * The location of [nodeModulesDirectory] relative to [rootDirectory].
+     *
+     * [nodeModulesDirectory] itself is not an input, because fingerprinting the whole `node_modules` would be expensive.
+     * Its content is covered by [installArtifacts], but the import map must be regenerated if another directory is configured.
+     */
+    @get:Input
+    internal val nodeModulesPath: Provider<String>
+        @Suppress("DEPRECATION")
+        get() = nodeModulesDirectory.zip(rootDirectory) { nodeModules, root ->
+            nodeModules.asFile.relativeToOrSelf(root.asFile).invariantSeparatorsPath
+        }
+
+    /**
+     * The location of [inputDirectory] relative to [rootDirectory].
+     *
+     * [inputDirectory] itself is not an input for the same reason as [nodeModulesDirectory], see [nodeModulesPath].
+     */
+    @get:Input
+    internal val inputPath: Provider<String>
+        @Suppress("DEPRECATION")
+        get() = inputDirectory.zip(rootDirectory) { input, root ->
+            input.asFile.relativeToOrSelf(root.asFile).invariantSeparatorsPath
+        }
+
     @TaskAction
     fun generate() {
+        @Suppress("DEPRECATION")
         val nodeModulesDir = nodeModulesDirectory.getFile()
+
+        @Suppress("DEPRECATION")
         val inputDir = inputDirectory.getFile()
 
         val modules = NpmProjectModules(
@@ -233,10 +270,12 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
             return null
         }
 
+        @Suppress("DEPRECATION")
         val relativeFile = if (flattenPaths.getOrElse(false)) {
             val nodeModulesDir = resolvedFile.nearestNodeModules()
             resolvedFile.relativeTo(nodeModulesDir)
         } else resolvedFile.relativeTo(rootDirectory.getFile())
+        @Suppress("DEPRECATION")
         return "${pathPrefix.getOrElse("")}/${relativeFile.invariantSeparatorsPath}"
     }
 
@@ -311,11 +350,14 @@ abstract class KotlinImportMapGenerateTask : DefaultTask() {
 
 internal fun KotlinJsIrCompilation.locateOrRegisterImportMapGenerateTask(): TaskProvider<KotlinImportMapGenerateTask> =
     project.locateOrRegisterTask<KotlinImportMapGenerateTask>(npmProject.generateImportMapTaskName) {
-        it.nodeModulesDirectory.set(npmProject.nodeModulesDir)
+        @Suppress("DEPRECATION")
+        it.nodeModulesDirectory.convention(npmProject.nodeModulesDir)
         it.rootDirectory.set(project.rootDir)
         it.installArtifacts.from(nodeJsRoot().npmInstallTaskProvider.map { it.additionalFiles })
-        it.inputDirectory.set(npmProject.dir)
-        it.importMapFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
-        it.importMapLoaderFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
-        it.getIsWindows.set(project.providers.isCurrentHostOsWindows())
+        @Suppress("DEPRECATION")
+        it.inputDirectory.convention(npmProject.dir)
+        it.importMapFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
+        it.importMapLoaderFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
+        it.getIsWindows.value(project.providers.isCurrentHostOsWindows())
+            .disallowChanges()
     }

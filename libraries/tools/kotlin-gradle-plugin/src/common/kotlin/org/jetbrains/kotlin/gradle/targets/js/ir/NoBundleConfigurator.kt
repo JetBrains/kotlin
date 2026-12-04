@@ -74,16 +74,22 @@ internal class NoBundleConfigurator(
                 if (mode != KotlinJsBinaryMode.PRODUCTION) return@configureEach
 
                 val importMapDistTaskHolder = project.registerTask<KotlinImportMapGenerateTask>(npmProject.generateImportMapDistTaskName) {
-                    it.nodeModulesDirectory.set(npmProject.nodeModulesDir)
+                    // DistributionWithImportMapTask copies vendors according to the import map of importMapTaskHolder,
+                    // so both import maps have to be generated from the same directories
+                    @Suppress("DEPRECATION")
+                    it.nodeModulesDirectory.convention(importMapTaskHolder.flatMap { devTask -> devTask.nodeModulesDirectory })
                     it.rootDirectory.set(project.rootDir)
                     it.installArtifacts.from(nodeJsRoot.npmInstallTaskProvider.map { it.additionalFiles })
-                    it.inputDirectory.set(npmProject.dir)
+                    @Suppress("DEPRECATION")
+                    it.inputDirectory.convention(importMapTaskHolder.flatMap { devTask -> devTask.inputDirectory })
                     it.dependsOn(binary.linkSyncTask)
-                    it.importMapFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
-                    it.importMapLoaderFile.set(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
-                    it.flattenPaths.set(true)
-                    it.pathPrefix.set("./$VENDORS_FOLDER")
-                    it.getIsWindows.set(nodeJs.env.map { it.isWindows })
+                    it.importMapFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap.json"))
+                    it.importMapLoaderFile.convention(project.layout.buildDirectory.file("kotlin/${it.name}/importmap-loader.js"))
+                    @Suppress("DEPRECATION")
+                    it.flattenPaths.convention(true)
+                    @Suppress("DEPRECATION")
+                    it.pathPrefix.convention("./$VENDORS_FOLDER")
+                    it.getIsWindows.value(nodeJs.env.map { it.isWindows }).disallowChanges()
                 }
 
                 val distributionTask = subTarget.registerSubTargetTask<DistributionWithImportMapTask>(
