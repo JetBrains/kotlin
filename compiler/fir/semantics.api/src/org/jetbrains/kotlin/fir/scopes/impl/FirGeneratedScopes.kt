@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.declarations.validate
 import org.jetbrains.kotlin.fir.extensions.*
 import org.jetbrains.kotlin.fir.extensions.impl.pluginTypeResolverFactory
+import org.jetbrains.kotlin.fir.renderer.FirRenderer
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.scopes.DelicateScopeAPI
@@ -304,7 +305,7 @@ class FirGeneratedMemberDeclarationsStorage(private val session: FirSession) : F
                 else -> error(
                     """
                      Multiple plugins generated nested class with same name $name for class ${classSymbol.classId}:
-                    ${generatedClasses.joinToString("\n") { it.fir.render() }}
+                    ${generatedClasses.joinToString("\n") { "${it.classId} : ${it.origin}" }}
                 """.trimIndent()
                 )
             }
