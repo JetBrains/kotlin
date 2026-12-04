@@ -348,6 +348,11 @@ tasks {
         dependsOn(":kotlin-compiler-native-image:nativeImageDaemonBoxTest")
     }
 
+    testLifecycleTask("nativeImageBuildToolsAPITest", QualityGate.Nightly) {
+        dependsOn(":compiler:build-tools:kotlin-build-tools-api-tests:testNativeImage")
+        dependsOn(":compiler:build-tools:kotlin-build-tools-api-tests:check")
+    }
+
     testLifecycleTask("jsCompilerTest", QualityGate.Master) {
         dependsOn(":js:js.tests:jsTest")
         dependsOn(":js:js.parser:test")
