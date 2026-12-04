@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.testbase
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import java.io.File
@@ -224,5 +225,6 @@ internal data class ProblemsReportSummary(
     val documentationLink: String = "",
     // Missing since Gradle 9.4
     val documentationLinkCaption: String? = null,
-    val summaries: List<String> = emptyList(),
+    // Strings in older Gradle versions, objects in newer ones
+    val summaries: List<JsonElement> = emptyList(),
 )
