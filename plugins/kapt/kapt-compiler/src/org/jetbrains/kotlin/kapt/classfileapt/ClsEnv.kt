@@ -59,6 +59,9 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     private val classpath = ClasspathIndex(options.compileClasspath)
     private val jdk: JdkImage? = JdkImage.open(jdkHome)
 
+    /** The types the stub converter corrects with `correctErrorTypes`, as javac resolves them in the stubs. */
+    val correctedTypes = ClsCorrectedTypeResolver(this)
+
     private val typeElements = HashMap<String, ClsTypeElement?>()
     private val packages = HashMap<String, ClsPackageElement>()
     private val missingClasses = HashMap<String, ClsTypeElement>()
@@ -93,14 +96,16 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
             val origin = ClsClassOrigin.fileOf(options.stubsOutputDir, internalName).takeIf { it.isFile }?.let { ClsClassOrigin.read(it) }
                 ?: return null
             if (!isVisibleSourceClass(node)) return null
-            return ClsTypeElement(this, node, isSource = true, origin = origin, bytes = null)
+            return ClsTypeElement(this, node, isSource = true, origin = origin, bytes = null, error = null)
         }
-        if (internalName == NON_EXISTENT_CLASS) return ClsTypeElement(this, nonExistentClass, isSource = true, origin = null, bytes = null)
+        if (internalName == NON_EXISTENT_CLASS) {
+            return ClsTypeElement(this, nonExistentClass, isSource = true, origin = null, bytes = null, error = null)
+        }
         val bytes = jdk?.read(internalName) ?: classpath.read(internalName) ?: return null
         val node = ClassNode()
         ClassReader(bytes).accept(node, ClassReader.SKIP_CODE or ClassReader.SKIP_FRAMES)
         if (node.access and Opcodes.ACC_SYNTHETIC != 0) return null
-        return ClsTypeElement(this, node, isSource = false, origin = null, bytes = bytes)
+        return ClsTypeElement(this, node, isSource = false, origin = null, bytes = bytes, error = null)
     }
 
     /** The converter writes no stub for synthetic, local and anonymous classes, nor for the classes of enum entries. */
@@ -119,7 +124,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
             name = internalName
             superName = "java/lang/Object"
         }
-        ClsTypeElement(this, node, isSource = false, origin = null, bytes = null)
+        ClsTypeElement(this, node, isSource = false, origin = null, bytes = null, error = null)
     }
 
     /** A class by its canonical name, resolved as javac resolves a qualified name: the first prefix that is a class, then members. */
@@ -138,7 +143,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         return null
     }
 
-    fun packageElement(name: String): ClsPackageElement = packages.getOrPut(name) { ClsPackageElement(this, name) }
+    fun packageElement(name: String): ClsPackageElement = packages.getOrPut(name) { ClsPackageElement(this, name, isRoot = false) }
 
     fun packageExists(name: String): Boolean {
         val path = name.replace('.', '/')
@@ -170,14 +175,14 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         typeElement(internalName)?.let { rawType(it) } ?: errorType(internalName)
 
     private fun errorType(internalName: String): ClsErrorType =
-        ClsErrorType(internalName.replace('/', '.').replace('$', '.'), missingClass(internalName))
+        ClsErrorType(internalName.replace('/', '.').replace('$', '.'), missingClass(internalName), emptyList(), null)
 
     fun typeOfDescriptor(descriptor: String, scope: Element?): TypeMirror = typeOf(SignatureReader.descriptorType(descriptor), scope)
 
     fun typeOf(sig: Sig, scope: Element?): TypeMirror = when (sig) {
         is Sig.Primitive -> ClsPrimitiveType.ofDescriptor(sig.descriptor)
         is Sig.Array -> ClsArrayType(typeOf(sig.component, scope))
-        is Sig.TypeVar -> typeVariable(sig.name, scope)?.asType() ?: ClsErrorType(sig.name, null)
+        is Sig.TypeVar -> typeVariable(sig.name, scope)?.asType() ?: correctedTypes.unresolvedTypeVariable(sig.name, scope)
         is Sig.ClassRef -> classType(sig, scope)
     }
 
@@ -189,9 +194,12 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     }
 
     private fun classType(sig: Sig.ClassRef, scope: Element?): TypeMirror {
+        // javac attributes a stub's types where the class can access them; a classfile it reads names classes without checking.
+        val from = scopeClass(scope)?.takeIf { it.isSource }
         var result: ClsDeclaredType? = null
         for (segment in sig.segments) {
             val element = typeElement(segment.internalName) ?: return errorType(segment.internalName)
+            if (from != null) correctedTypes.inaccessibleType(element, from)?.let { return it }
             val arguments = segment.arguments.map { argument ->
                 when (argument) {
                     is Argument.Star -> ClsWildcardType(null, null)
@@ -236,14 +244,23 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
      */
     fun typeAnnotationMirror(node: AnnotationNode, owner: ClsTypeElement): ClsAnnotationMirror? {
         if (!owner.isSource) return annotationMirror(node)
+        if (node.desc == "L$NON_EXISTENT_CLASS;" && owner.origin?.correctErrorTypes == true) return null
         val fqName = Type.getType(node.desc).className
         if (BLACKLISTED_ANNOTATIONS.any { fqName.startsWith(it) }) return null
         val mirror = annotationMirror(node)
         return if (mirror.annotationType is ClsErrorType && JAVAC_VERSION < 18) null else mirror
     }
 
+    private fun scopeClass(scope: Element?): ClsTypeElement? = when (scope) {
+        is ClsTypeElement -> scope
+        is ClsExecutableElement -> scope.owner
+        is ClsTypeParameterElement -> scopeClass(scope.genericElement)
+        else -> null
+    }
+
     fun classFlags(element: ClsTypeElement): Int {
         val node = element.node
+        if (element.error != null) return node.access and CLASS_MASK
         val nested = element.innerEntry?.outerName != null
         if (!element.isSource) {
             val access = element.innerEntry?.access ?: node.access
@@ -474,10 +491,19 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         if (owner.node.access and Opcodes.ACC_INTERFACE != 0 || isEnumConstant) {
             flags = flags or Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC or Opcodes.ACC_FINAL
         }
+        val isStatic = flags and Opcodes.ACC_STATIC != 0
         return ClsVariableElement(
             this, owner, field.name, if (isEnumConstant) ElementKind.ENUM_CONSTANT else ElementKind.FIELD, flags,
-            sourceAnnotations(owner, field.access, field.visibleAnnotations, field.invisibleAnnotations, override = false),
-            { fieldTypeAnnotations(typeOfDescriptor(field.signature ?: field.desc, owner), field, owner) },
+            sourceAnnotations(
+                owner, field.access, field.visibleAnnotations, field.invisibleAnnotations, override = false,
+                owner.origin?.fields[field.name]?.annotationTypes.orEmpty(),
+                owner.origin?.fields[field.name]?.annotationClassLiterals.orEmpty(),
+                owner.origin?.fields[field.name]?.annotationErrorArguments.orEmpty(), isClass = false,
+            ),
+            {
+                owner.origin?.fields[field.name]?.type?.let { correctedTypes.memberType(it, owner, isStatic) }
+                    ?: fieldTypeAnnotations(typeOfDescriptor(field.signature ?: field.desc, owner), field, owner)
+            },
             // A record stub declares its components' fields in its header, with no initializer.
             if (isEnumConstant || isRecordComponentField(owner, field)) null else owner.origin?.fields[field.name]?.stubConstant,
             field,
@@ -520,7 +546,11 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
 
         return ClsExecutableElement(
             this, owner, method, flags,
-            sourceAnnotations(owner, method.access, method.visibleAnnotations, method.invisibleAnnotations, isOverride),
+            sourceAnnotations(
+                owner, method.access, method.visibleAnnotations, method.invisibleAnnotations, isOverride,
+                declaration?.annotationTypes.orEmpty(), declaration?.annotationClassLiterals.orEmpty(),
+                declaration?.annotationErrorArguments.orEmpty(), isClass = false,
+            ),
             signature,
             parametersProvider = { executable ->
                 val sigParameters = signature?.parameters?.takeIf { it.size >= rawNames.size }?.takeLast(rawNames.size)
@@ -528,7 +558,8 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
                 val canonicalParameterTypes = if (isConstructor && owner.isRecord && method.desc == ClsRecords.canonicalDescriptor(owner)) {
                     owner.node.recordComponents.orEmpty().map { component ->
                         val field = owner.node.fields.first { it.name == component.name && it.access and Opcodes.ACC_STATIC == 0 }
-                        fieldTypeAnnotations(typeOfDescriptor(field.signature ?: field.desc, owner), field, owner)
+                        owner.origin?.fields[field.name]?.type?.let { correctedTypes.memberType(it, owner, false) }
+                            ?: fieldTypeAnnotations(typeOfDescriptor(field.signature ?: field.desc, owner), field, owner)
                     }
                 } else null
                 rawNames.mapIndexed { index, rawName ->
@@ -537,7 +568,9 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
                         isValidIdentifier(rawName) -> rawName
                         else -> "p" + index + "_" + rawName.hashCode().ushr(1)
                     }
-                    val type = canonicalParameterTypes?.getOrNull(index)
+                    val isStatic = executable.flags and Opcodes.ACC_STATIC != 0
+                    val type = declaration?.parameterTypes?.getOrNull(index)?.let { correctedTypes.memberType(it, executable, isStatic) }
+                        ?: canonicalParameterTypes?.getOrNull(index)
                         ?: methodTypeAnnotations(
                             sigParameters?.get(index)?.let { typeOf(it, executable) }
                                 ?: typeOfDescriptor(rawTypes[index].descriptor, executable),
@@ -545,7 +578,14 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
                         )
                     val visible = method.visibleParameterAnnotations?.getOrNull(index)
                     val invisible = method.invisibleParameterAnnotations?.getOrNull(index)
-                    parameter(executable, name, type, sourceAnnotations(owner, 0, visible, invisible, override = false))
+                    val errorAnnotationTypes = declaration?.parameterAnnotationTypes?.getOrNull(index).orEmpty()
+                    val classLiterals = declaration?.parameterAnnotationClassLiterals?.getOrNull(index).orEmpty()
+                    val errorArguments = declaration?.parameterAnnotationErrorArguments?.getOrNull(index).orEmpty()
+                    val annotations = sourceAnnotations(
+                        owner, 0, visible, invisible, override = false, errorAnnotationTypes, classLiterals, errorArguments,
+                        isClass = false,
+                    )
+                    parameter(executable, name, type, annotations)
                 }
             },
             isVarargs = varargIndex != null, origin = declaration,
@@ -566,36 +606,105 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         name.isNotEmpty() && Character.isJavaIdentifierStart(name[0]) && name.all { Character.isJavaIdentifierPart(it) } &&
                 name !in JAVA_KEYWORDS
 
-    /** The converter's annotation rules (`convertModifiers`, `filterAndConvertAnnotation`) for a declaration of [owner]. */
+    /**
+     * The converter's annotation rules (`convertModifiers`, `filterAndConvertAnnotation`) for a declaration of [owner], [isClass] for
+     * [owner] itself. With correctErrorTypes, [errorAnnotationTypes] are the stub's types of its `@error.NonExistentClass` annotations, in
+     * order; [classLiterals] and [errorArguments] are the class literals and the arguments the classfile drops, for each of its annotations
+     * in order.
+     */
     fun sourceAnnotations(
         owner: ClsTypeElement, access: Int, visible: List<AnnotationNode>?, invisible: List<AnnotationNode>?, override: Boolean,
+        errorAnnotationTypes: List<String?>, classLiterals: List<Map<String, List<String>>?>, errorArguments: List<Map<String, String>?>,
+        isClass: Boolean,
     ): List<ClsAnnotationMirror> {
         val stripMetadata = owner.origin?.stripMetadata == true
+        val correctErrorTypes = owner.origin?.correctErrorTypes == true
+        var errorAnnotationIndex = 0
+        var annotationIndex = 0
         val result = ArrayList<ClsAnnotationMirror>()
         var seenOverride = false
-        fun add(annotation: AnnotationNode) {
+        fun add(annotation: AnnotationNode, literals: Map<String, List<String>>?, arguments: Map<String, String>?) {
+            if (correctErrorTypes && annotation.desc == "L$NON_EXISTENT_CLASS;") {
+                // The stub names the annotation class as written, or writes `java.lang.Object` (null) for it.
+                val text = errorAnnotationTypes.getOrNull(errorAnnotationIndex++) ?: return
+                correctedTypes.annotationMirror(text, owner, isClass)?.let { result += it }
+                return
+            }
             if (annotation.desc == "Ljava/lang/Override;") {
                 if (seenOverride) return
                 seenOverride = true
             }
             val fqName = Type.getType(annotation.desc).className
             if (BLACKLISTED_ANNOTATIONS.any { fqName.startsWith(it) } || stripMetadata && fqName == "kotlin.Metadata") return
-            val mirror = annotationMirror(annotation)
+            val mirror = withStubArguments(annotationMirror(annotation), literals, arguments, owner, isClass)
             // javac 18 and later keep an annotation whose class is not found, with no values (`Annotate.annotateNow`); earlier ones
             // drop it.
             if (mirror.annotationType is ClsErrorType && JAVAC_VERSION < 18) return
             result += mirror
         }
-        visible?.forEach(::add)
-        if (override) add(AnnotationNode("Ljava/lang/Override;"))
-        invisible?.forEach(::add)
+        fun addNode(annotation: AnnotationNode) {
+            add(annotation, classLiterals.getOrNull(annotationIndex), errorArguments.getOrNull(annotationIndex))
+            annotationIndex++
+        }
+        visible?.forEach(::addNode)
+        if (override) add(AnnotationNode("Ljava/lang/Override;"), null, null)
+        invisible?.forEach(::addNode)
         if (access and Opcodes.ACC_DEPRECATED != 0) result += annotationMirror(AnnotationNode("Ljava/lang/Deprecated;"))
         return result
     }
 
     /**
+     * [mirror] with the arguments the classfile drops and the stub has, by element name: the class literals of [literals] and the
+     * arguments of [arguments], which javac cannot attribute.
+     */
+    private fun withStubArguments(
+        mirror: ClsAnnotationMirror, literals: Map<String, List<String>>?, arguments: Map<String, String>?, owner: ClsTypeElement,
+        isClass: Boolean,
+    ): ClsAnnotationMirror {
+        val element = (mirror.annotationType as? ClsDeclaredType)?.element ?: return mirror
+        @Suppress("UNCHECKED_CAST")
+        val values = LinkedHashMap(mirror.elementValues as Map<ClsExecutableElement, ClsAnnotationValue>)
+        fun method(name: String) =
+            element.members.filterIsInstance<ClsExecutableElement>().firstOrNull { it.simpleName.contentEquals(name) }
+        // A key `a.b` is the element `b` of the annotation in `a`, `a.1.b` that of the second annotation of the array in `a`.
+        fun <V> under(map: Map<String, V>?, prefix: String): Map<String, V> =
+            map.orEmpty().filterKeys { it.startsWith("$prefix.") }.mapKeys { it.key.removePrefix("$prefix.") }
+        val nestedNames =
+            (literals.orEmpty().keys + arguments.orEmpty().keys).filter { '.' in it }.map { it.substringBefore('.') }.distinct()
+        for (name in nestedNames) {
+            val method = method(name) ?: continue
+            val value = values[method] ?: continue
+            values[method] = when (val nested = value.value) {
+                is ClsAnnotationMirror ->
+                    ClsAnnotationValue(withStubArguments(nested, under(literals, name), under(arguments, name), owner, isClass))
+                is List<*> -> ClsAnnotationValue(nested.mapIndexed { index, item ->
+                    val mirror = (item as ClsAnnotationValue).value as? ClsAnnotationMirror ?: return@mapIndexed item
+                    val nestedLiterals = under(literals, "$name.$index")
+                    val nestedArguments = under(arguments, "$name.$index")
+                    if (nestedLiterals.isEmpty() && nestedArguments.isEmpty()) item
+                    else ClsAnnotationValue(withStubArguments(mirror, nestedLiterals, nestedArguments, owner, isClass))
+                })
+                else -> value
+            }
+        }
+        for ([name, texts] in literals.orEmpty().filterKeys { '.' !in it }) {
+            val method = method(name) ?: continue
+            val items = texts.map { correctedTypes.classLiteral(it, owner, isClass) }
+            values[method] = if (method.returnType is ClsArrayType) ClsAnnotationValue(items) else items.firstOrNull() ?: continue
+        }
+        for ([name, text] in arguments.orEmpty().filterKeys { '.' !in it }) {
+            val method = method(name) ?: continue
+            values[method] = correctedTypes.errorArgument(text, owner, isClass, method.returnType)
+        }
+        // javac drops the value of an element whose type it does not find (`Annotate.attributeAnnotationValues`).
+        val dropped = values.keys.filter { correctedTypes.isErroneous(it.returnType) }
+        if (literals.isNullOrEmpty() && arguments.isNullOrEmpty() && dropped.isEmpty()) return mirror
+        return ClsAnnotationMirror(mirror.annotationType, values - dropped.toSet(), dropped.mapNotNull { values[it] })
+    }
+
+    /**
      * The annotations of [parameter], those of the type annotations of its class or method at its index (`TypeVariableSymbol
-     * .getAnnotationMirrors`).
+     * .getAnnotationMirrors`). The placeholders of a source's come in the declaration's [ClsClassOrigin.annotationTypes] after its own.
      */
     fun typeParameterAnnotations(parameter: ClsTypeParameterElement): List<ClsAnnotationMirror> {
         val generic = parameter.genericElement
@@ -604,16 +713,32 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
             is ClsExecutableElement -> generic.owner to TypeReference.METHOD_TYPE_PARAMETER
             else -> return emptyList()
         }
-        val [visible, invisible] = when (generic) {
-            is ClsTypeElement -> generic.node.visibleTypeAnnotations to generic.node.invisibleTypeAnnotations
-            else -> (generic as ClsExecutableElement).method.let { it.visibleTypeAnnotations to it.invisibleTypeAnnotations }
+        val [visible, invisible, declaration] = when (generic) {
+            is ClsTypeElement -> Triple(generic.node.visibleTypeAnnotations, generic.node.invisibleTypeAnnotations, generic.node.let {
+                it.visibleAnnotations.orEmpty() + it.invisibleAnnotations.orEmpty()
+            })
+            else -> (generic as ClsExecutableElement).method.let {
+                Triple(
+                    it.visibleTypeAnnotations, it.invisibleTypeAnnotations,
+                    it.visibleAnnotations.orEmpty() + it.invisibleAnnotations.orEmpty(),
+                )
+            }
         }
         val index = generic.typeParameters.indexOf(parameter)
         fun TypeAnnotationNode.isAt(at: Int) = TypeReference(typeRef).let { it.sort == sort && it.typeParameterIndex == at }
-        val ownVisible = visible.orEmpty().filter { it.isAt(index) }
-        val ownInvisible = invisible.orEmpty().filter { it.isAt(index) }
+        fun ofParameter(at: Int) = visible.orEmpty().filter { it.isAt(at) } to invisible.orEmpty().filter { it.isAt(at) }
+        val [ownVisible, ownInvisible] = ofParameter(index)
         if (!owner.isSource) return rawAnnotations(ownVisible, ownInvisible)
-        return sourceAnnotations(owner, 0, ownVisible, ownInvisible, override = false)
+        val placeholder = "L$NON_EXISTENT_CLASS;"
+        val errorTypes = when (generic) {
+            is ClsTypeElement -> generic.origin?.annotationTypes
+            else -> (generic as ClsExecutableElement).origin?.annotationTypes
+        }.orEmpty()
+        val before = declaration.count { it.desc == placeholder } +
+                (0 until index).sumOf { at -> ofParameter(at).let { [v, i] -> (v + i).count { it.desc == placeholder } } }
+        return sourceAnnotations(
+            owner, 0, ownVisible, ownInvisible, override = false, errorTypes.drop(before), emptyList(), emptyList(), isClass = false,
+        )
     }
 
     fun rawAnnotations(visible: List<AnnotationNode>?, invisible: List<AnnotationNode>?): List<ClsAnnotationMirror> {
@@ -632,7 +757,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
                 ?.firstOrNull { it is ClsExecutableElement && it.simpleName.contentEquals(name) } as? ClsExecutableElement ?: continue
             values[method] = annotationValue(pairs[2 * i + 1], method.returnType)
         }
-        return ClsAnnotationMirror(type, values)
+        return ClsAnnotationMirror(type, values, emptyList())
     }
 
     fun annotationValue(value: Any, expected: TypeMirror?): ClsAnnotationValue = ClsAnnotationValue(

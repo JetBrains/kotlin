@@ -12,6 +12,7 @@ import org.jetbrains.org.objectweb.asm.tree.FieldNode
 import org.jetbrains.org.objectweb.asm.tree.InnerClassNode
 import org.jetbrains.org.objectweb.asm.tree.MethodNode
 import javax.lang.model.element.*
+import javax.lang.model.type.DeclaredType
 import javax.lang.model.type.TypeMirror
 
 internal data class ClsName(private val value: String) : Name {
@@ -88,8 +89,9 @@ internal abstract class ClsElement(val env: ClsEnv) : Element {
 internal val Element?.qualifiedNameString: String?
     get() = (this as? TypeElement)?.qualifiedName?.toString()
 
-internal class ClsPackageElement(env: ClsEnv, val name: String) : ClsElement(env), PackageElement {
-    override val annotations: List<ClsAnnotationMirror> by lazy { env.packageAnnotations(name) }
+/** A package; [isRoot] for javac's root package, the owner of its error classes without a package ([ClsCorrectedTypeResolver]). */
+internal class ClsPackageElement(env: ClsEnv, val name: String, private val isRoot: Boolean) : ClsElement(env), PackageElement {
+    override val annotations: List<ClsAnnotationMirror> by lazy { if (isRoot) emptyList() else env.packageAnnotations(name) }
     override val flags: Int get() = 0
     private val type = ClsNoType.ofPackage(name)
 
@@ -98,15 +100,16 @@ internal class ClsPackageElement(env: ClsEnv, val name: String) : ClsElement(env
     override fun getQualifiedName(): Name = ClsName(name)
     override fun getSimpleName(): Name = ClsName(name.substringAfterLast('.'))
     override fun getEnclosedElements(): List<Element> = ClsList(env.packageMembers(name))
-    override fun isUnnamed(): Boolean = name.isEmpty()
+    override fun isUnnamed(): Boolean = name.isEmpty() && !isRoot
     override fun getEnclosingElement(): Element? = null
     override fun <R, P> accept(v: ElementVisitor<R, P>, p: P): R = v.visitPackage(this, p)
-    override fun toString(): String = name.ifEmpty { "unnamed package" }
+    override fun toString(): String = if (isRoot) "" else name.ifEmpty { "unnamed package" }
 }
 
 /**
  * A class of the model. [isSource] classes are module classes, shown as javac shows their stubs; the others are library and JDK
- * classes, shown as javac's `ClassReader` shows classfiles. [origin] is what the stub task kept of a module class's origins.
+ * classes, shown as javac's `ClassReader` shows classfiles. [origin] is what the stub task kept of a module class's origins. [error] is
+ * set for javac's class of an error type, which has no classfile: [node] then holds only its flags and flat name.
  */
 internal class ClsTypeElement(
     env: ClsEnv,
@@ -114,12 +117,13 @@ internal class ClsTypeElement(
     val isSource: Boolean,
     val origin: ClsClassOrigin?,
     val bytes: ByteArray?,
+    val error: ClsErrorClass?,
 ) : ClsElement(env), TypeElement {
     /** This class's own entry in its InnerClasses attribute, if it is not top-level. */
     val innerEntry: InnerClassNode? = node.innerClasses.firstOrNull { it.name == node.name }
 
     val enclosingClass: ClsTypeElement? by lazy {
-        innerEntry?.outerName?.let { env.typeElement(it) }
+        if (error != null) error.owner as? ClsTypeElement else innerEntry?.outerName?.let { env.typeElement(it) }
     }
 
     /** A non-static nested class. */
@@ -131,12 +135,14 @@ internal class ClsTypeElement(
     }
 
     private val simple: String = when {
+        error != null -> error.simpleName
         innerEntry == null -> node.name.substringAfterLast('/')
         else -> innerEntry.innerName ?: ""
     }
 
     private val qualified: String by lazy {
         when {
+            error != null -> error.qualifiedName
             innerEntry == null -> node.name.replace('/', '.')
             innerEntry.outerName == null || innerEntry.innerName == null -> ""
             else -> (enclosingClass?.qualified ?: innerEntry.outerName.replace('/', '.')) + "." + simple
@@ -148,45 +154,104 @@ internal class ClsTypeElement(
     /** A record, as javac 16 and later shows it ([ClsRecords]). */
     val isRecord: Boolean by lazy { ClsRecords.isRecord(this) }
 
-    override val annotations: List<ClsAnnotationMirror> by lazy {
-        if (isSource) env.sourceAnnotations(this, node.access, node.visibleAnnotations, node.invisibleAnnotations, override = false)
-        else env.rawAnnotations(node.visibleAnnotations, node.invisibleAnnotations)
-    }
+    /** What the class resolves, lazily; [reset] drops it. */
+    private inner class Resolved {
+        private val element: ClsTypeElement get() = this@ClsTypeElement
 
-    private val signature: ClassSignature? by lazy { node.signature?.let { SignatureReader(it).classSignature() } }
+        val annotations: List<ClsAnnotationMirror> by lazy {
+            if (isSource) {
+                env.sourceAnnotations(
+                    element, node.access, node.visibleAnnotations, node.invisibleAnnotations, override = false,
+                    origin?.annotationTypes.orEmpty(), origin?.annotationClassLiterals.orEmpty(),
+                    origin?.annotationErrorArguments.orEmpty(), isClass = true,
+                )
+            }
+            else env.rawAnnotations(node.visibleAnnotations, node.invisibleAnnotations)
+        }
 
-    private val typeParams: List<ClsTypeParameterElement> by lazy {
-        signature?.typeParameters.orEmpty().map { ClsTypeParameterElement(env, this, it) }
-    }
+        val signature: ClassSignature? by lazy { node.signature?.let { SignatureReader(it).classSignature() } }
 
-    private val superclassType: TypeMirror by lazy {
-        when {
-            node.access and Opcodes.ACC_INTERFACE != 0 -> ClsNoType.NONE
-            node.superName == null -> ClsNoType.NONE
-            else -> env.classTypeAnnotations(
-                signature?.superclass?.let { env.typeOf(it, this) } ?: env.typeOfInternalName(node.superName), this,
-                TypeReference.newSuperTypeReference(-1).value,
-            )
+        val typeParams: List<ClsTypeParameterElement> by lazy {
+            val parameters = error?.typeParameterNames?.map { SigTypeParameter(it, emptyList()) } ?: signature?.typeParameters.orEmpty()
+            parameters.map { ClsTypeParameterElement(env, element, it) }
+        }
+
+        val superclassType: TypeMirror by lazy {
+            val origin = origin
+            // With correctErrorTypes, the stub's supertypes if the converter corrected them.
+            if (origin?.interfaces != null) {
+                origin.superclass?.let { return@lazy env.correctedTypes.supertype(it, element, isInterface = false) }
+            }
+            val fromClassfile = when {
+                node.access and Opcodes.ACC_INTERFACE != 0 -> ClsNoType.NONE
+                node.superName == null -> ClsNoType.NONE
+                else -> env.classTypeAnnotations(
+                    signature?.superclass?.let { env.typeOf(it, element) } ?: env.typeOfInternalName(node.superName), element,
+                    TypeReference.newSuperTypeReference(-1).value,
+                )
+            }
+            // A stub without `extends` has Object where the classfile has a superclass javac does not find.
+            val isNonExistent = fromClassfile is ClsDeclaredType && fromClassfile.element.node.name == ClsEnv.NON_EXISTENT_CLASS
+            if (origin?.interfaces != null && isNonExistent) env.objectType() else fromClassfile
+        }
+
+        val interfaceTypes: List<TypeMirror> by lazy {
+            origin?.interfaces?.let { interfaces ->
+                return@lazy interfaces.map { env.correctedTypes.supertype(it, element, isInterface = true) }
+            }
+            val fromSignature = signature?.interfaces
+            val types = if (fromSignature != null) fromSignature.map { env.typeOf(it, element) }
+            else node.interfaces.map { env.typeOfInternalName(it) }
+            types.mapIndexed { index, type -> env.classTypeAnnotations(type, element, TypeReference.newSuperTypeReference(index).value) }
+        }
+
+        val typesSuperclass: TypeMirror by lazy {
+            val origin = origin
+            val text = origin?.superclass?.takeIf { origin.interfaces != null } ?: return@lazy superclassType
+            env.correctedTypes.attributedSupertype(text, element)
+        }
+
+        val typesInterfaces: List<TypeMirror> by lazy {
+            if (origin?.interfaces == null) interfaceTypes else interfaceTypes.filter { it !is ClsErrorType }
+        }
+
+        val members: List<ClsElement> by lazy { env.members(element) }
+
+        val recordComponents: List<Element> by lazy { if (isRecord) ClsRecords.components(element, members) else emptyList() }
+
+        val type: DeclaredType by lazy {
+            if (error != null) return@lazy ClsErrorType(qualified, element, typeParams.map { it.asType() }, null)
+            val outer = if (isInner) enclosingClass?.asType() ?: ClsNoType.NONE else ClsNoType.NONE
+            ClsDeclaredType(element, typeParams.map { it.asType() }, outer)
         }
     }
 
-    private val interfaceTypes: List<TypeMirror> by lazy {
-        val fromSignature = signature?.interfaces
-        val types = if (fromSignature != null) fromSignature.map { env.typeOf(it, this) }
-        else node.interfaces.map { env.typeOfInternalName(it) }
-        types.mapIndexed { index, type -> env.classTypeAnnotations(type, this, TypeReference.newSuperTypeReference(index).value) }
+    private var resolved = Resolved()
+
+    /**
+     * Drops what the class resolved: its annotations, type parameters, supertypes and members, as javac's re-entry of a source class
+     * in a new round makes them anew (`JavacProcessingEnvironment.Round`). The class keeps its identity, names and flags.
+     */
+    fun reset() {
+        resolved = Resolved()
     }
 
-    val members: List<ClsElement> by lazy { env.members(this) }
+    override val annotations: List<ClsAnnotationMirror> get() = resolved.annotations
 
-    private val recordComponentElements: List<Element> by lazy { if (isRecord) ClsRecords.components(this, members) else emptyList() }
+    private val typeParams: List<ClsTypeParameterElement> get() = resolved.typeParams
 
-    private val type: ClsDeclaredType by lazy {
-        val outer = if (isInner) enclosingClass?.asType() ?: ClsNoType.NONE else ClsNoType.NONE
-        ClsDeclaredType(this, typeParams.map { it.asType() }, outer)
-    }
+    /**
+     * The superclass javac's `Types` sees: [getSuperclass], but where the converter corrected the supertypes, javac keeps a superclass it
+     * does not find as `Attr` makes it, not as `TypeEnter.modelMissingTypes` shows it.
+     */
+    val typesSuperclass: TypeMirror get() = resolved.typesSuperclass
 
-    override fun asType(): ClsDeclaredType = type
+    /** The interfaces javac's `Types` sees: [getInterfaces], without those javac does not find where the converter corrected them. */
+    val typesInterfaces: List<TypeMirror> get() = resolved.typesInterfaces
+
+    val members: List<ClsElement> get() = resolved.members
+
+    override fun asType(): DeclaredType = resolved.type
 
     override fun getKind(): ElementKind = when {
         isRecord -> ClsRecords.RECORD!!
@@ -197,12 +262,13 @@ internal class ClsTypeElement(
     }
 
     // javac puts the record components first (`ClassSymbol.getEnclosedElements`).
-    override fun getEnclosedElements(): List<Element> = ClsList(recordComponentElements + members)
+    override fun getEnclosedElements(): List<Element> = ClsList(resolved.recordComponents + members)
 
     /** `TypeElement.getRecordComponents` of JDK 16, which the JDK 8 API the model is compiled against lacks. */
     @Suppress("unused")
-    fun getRecordComponents(): List<Element> = ClsList(recordComponentElements)
+    fun getRecordComponents(): List<Element> = ClsList(resolved.recordComponents)
     override fun getNestingKind(): NestingKind = when {
+        error != null -> if (error.owner is PackageElement) NestingKind.TOP_LEVEL else NestingKind.MEMBER
         innerEntry == null -> NestingKind.TOP_LEVEL
         innerEntry.outerName != null -> NestingKind.MEMBER
         innerEntry.innerName == null -> NestingKind.ANONYMOUS
@@ -211,10 +277,10 @@ internal class ClsTypeElement(
 
     override fun getQualifiedName(): Name = ClsName(qualified)
     override fun getSimpleName(): Name = ClsName(simple)
-    override fun getSuperclass(): TypeMirror = superclassType
-    override fun getInterfaces(): List<TypeMirror> = ClsList(interfaceTypes)
+    override fun getSuperclass(): TypeMirror = resolved.superclassType
+    override fun getInterfaces(): List<TypeMirror> = ClsList(resolved.interfaceTypes)
     override fun getTypeParameters(): List<ClsTypeParameterElement> = ClsList(typeParams)
-    override fun getEnclosingElement(): Element = enclosingClass ?: env.packageElement(packageName)
+    override fun getEnclosingElement(): Element = error?.owner ?: enclosingClass ?: env.packageElement(packageName)
     override fun <R, P> accept(v: ElementVisitor<R, P>, p: P): R = v.visitType(this, p)
     override fun toString(): String = qualified.ifEmpty { simple }
 
@@ -288,6 +354,8 @@ internal class ClsExecutableElement(
     private val returnTypeMirror: TypeMirror by lazy {
         when {
             method.name == "<init>" -> ClsNoType.VOID
+            // With correctErrorTypes, the stub's return type if the converter corrected a type of the method.
+            origin?.returnType != null -> env.correctedTypes.memberType(origin.returnType, this, flags and Opcodes.ACC_STATIC != 0)
             else -> env.methodTypeAnnotations(
                 signature?.returnType?.let { env.typeOf(it, this) } ?: env.typeOfDescriptor(method.desc.substringAfter(')'), this),
                 method, TypeReference.newTypeReference(TypeReference.METHOD_RETURN).value, owner,

@@ -29,7 +29,7 @@ internal object ClsRecords {
 
     /** Whether javac shows [element] as a record. */
     fun isRecord(element: ClsTypeElement): Boolean {
-        if (recordComponentInterface == null) return false
+        if (recordComponentInterface == null || element.error != null) return false
         val node = element.node
         val components = node.recordComponents ?: return false
         if (node.access and Opcodes.ACC_RECORD == 0) return false

@@ -30,6 +30,9 @@ internal class ClsTypes(private val env: ClsEnv) : Types {
 
     fun same(t1: TypeMirror, t2: TypeMirror): Boolean {
         if (t1 === t2) return true
+        // javac's `isSameTypeVisitor` takes an error type for any type, but a wildcard or a method type does not take it.
+        if (t1 is ClsErrorType) return true
+        if (t2 is ClsErrorType) return t1 !is ClsWildcardType && t1 !is ClsExecutableType
         return when (t1) {
             is ClsDeclaredType -> t2 is ClsDeclaredType && t1.element === t2.element &&
                     sameArguments(t1.typeArguments, t2.typeArguments) && sameEnclosing(t1.enclosingType, t2.enclosingType)
@@ -42,7 +45,6 @@ internal class ClsTypes(private val env: ClsEnv) : Types {
                     sameNullable(t1.superBound, t2.superBound)
             is ClsIntersectionType -> t2 is ClsIntersectionType && t1.bounds.size == t2.bounds.size &&
                     t1.bounds.zip(t2.bounds).all { [a, b] -> same(a, b) }
-            is ClsErrorType -> t2 is ClsErrorType && t1.name == t2.name
             is ClsExecutableType -> t2 is ClsExecutableType && t1.parameterTypes.size == t2.parameterTypes.size &&
                     t1.parameterTypes.zip(t2.parameterTypes).all { [a, b] -> same(a, b) } && same(t1.returnType, t2.returnType)
             else -> t1.kind == TypeKind.NULL && t2.kind == TypeKind.NULL
@@ -105,8 +107,9 @@ internal class ClsTypes(private val env: ClsEnv) : Types {
         return i >= 0 && i < order.indexOf(to)
     }
 
-    /** Whether type argument [t] contains [s] (JLS 4.5.1). */
+    /** Whether type argument [t] contains [s] (JLS 4.5.1); javac's `containsType` holds for an error type either side. */
     private fun containsType(t: TypeMirror, s: TypeMirror): Boolean {
+        if (t is ClsErrorType || s is ClsErrorType) return true
         if (t is ClsWildcardType) {
             val ext = t.extendsBound
             val sup = t.superBound
@@ -176,13 +179,13 @@ internal class ClsTypes(private val env: ClsEnv) : Types {
     fun supertypesOf(t: ClsDeclaredType): List<TypeMirror> {
         val element = t.element
         val result = ArrayList<TypeMirror>()
-        val superclass = element.superclass
+        val superclass = element.typesSuperclass
         if (superclass is ClsDeclaredType || superclass is ClsErrorType) {
             result += superclass
         } else if (element.kind == ElementKind.INTERFACE || element.kind == ElementKind.ANNOTATION_TYPE) {
             result += env.objectType()
         }
-        result += element.interfaces
+        result += element.typesInterfaces
         if (element.typeParameters.isEmpty()) return result
         if (t.typeArguments.isEmpty()) return result.map { erasure(it) }
         val substitution = element.typeParameters.zip(t.typeArguments).toMap()
@@ -295,6 +298,8 @@ internal class ClsTypes(private val env: ClsEnv) : Types {
     }
 
     override fun asMemberOf(containing: DeclaredType, element: Element): TypeMirror {
+        // javac's `memberType` of an error type is that type.
+        if (containing is ClsErrorType) return containing
         val owner = element.enclosingElement as? ClsTypeElement ?: return element.asType()
         val type = when (element) {
             is ExecutableElement, is VariableElement -> element.asType()
