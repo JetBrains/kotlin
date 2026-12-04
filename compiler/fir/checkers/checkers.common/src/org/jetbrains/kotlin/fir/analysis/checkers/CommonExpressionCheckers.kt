@@ -46,7 +46,6 @@ object CommonExpressionCheckers : ExpressionCheckers() {
         FirTypeArgumentsNotAllowedExpressionChecker,
         FirTypeParameterInQualifiedAccessChecker,
         FirSealedClassConstructorCallChecker,
-        FirUninitializedEnumChecker,
         FirReifiedChecker,
         FirSuspendCallChecker,
         FirLateinitIntrinsicApplicabilityChecker,

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 
-import org.jetbrains.kotlin.config.LanguageFeature.ProperUninitializedEnumEntryAccessAnalysis
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.cfa.VariableInitializationCheckProcessor
@@ -33,7 +32,6 @@ object FirEnumEntryInitializationChecker : FirRegularClassChecker(MppCheckerKind
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         if (!declaration.isEnumClass) return
-        if (ProperUninitializedEnumEntryAccessAnalysis.isDisabled()) return
         val enumEntries = declaration.collectEnumEntries(context.session)
         if (enumEntries.isEmpty()) return
         val enumEntrySymbols = enumEntries.mapTo(mutableSetOf()) { it.symbol }
