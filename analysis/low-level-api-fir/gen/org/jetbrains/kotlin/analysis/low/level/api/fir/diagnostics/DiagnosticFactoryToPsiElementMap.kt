@@ -1110,7 +1110,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJvmErrors.RECEIVER_MUTABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS to PsiElement::class.java,
     FirJvmErrors.TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS to PsiElement::class.java,
     FirJvmErrors.NULLABILITY_MISMATCH_BASED_ON_EXPLICIT_TYPE_ARGUMENTS_FOR_JAVA to PsiElement::class.java,
-    FirJvmErrors.TYPE_MISMATCH_WHEN_FLEXIBILITY_CHANGES to PsiElement::class.java,
     FirJvmErrors.JAVA_CLASS_ON_COMPANION to PsiElement::class.java,
     FirJvmErrors.JAVA_CLASS_PROPERTY_REFERENCE.warningFactory to PsiElement::class.java,
     FirJvmErrors.JAVA_CLASS_PROPERTY_REFERENCE.errorFactory to PsiElement::class.java,

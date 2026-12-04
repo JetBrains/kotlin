@@ -9053,16 +9053,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface TypeMismatchWhenFlexibilityChanges : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<TypeMismatchWhenFlexibilityChanges>
-            get() = TypeMismatchWhenFlexibilityChanges::class
-
-        public val actualType: KaType
-        public val expectedType: KaType
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface JavaClassOnCompanion : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<JavaClassOnCompanion>
             get() = JavaClassOnCompanion::class

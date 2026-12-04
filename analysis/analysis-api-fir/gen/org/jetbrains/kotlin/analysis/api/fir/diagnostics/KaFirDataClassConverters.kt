@@ -6280,14 +6280,6 @@ private fun KaDiagnosticConverterBuilder.addConversions124() {
             token,
         )
     }
-    add(FirJvmErrors.TYPE_MISMATCH_WHEN_FLEXIBILITY_CHANGES) { firDiagnostic ->
-        TypeMismatchWhenFlexibilityChangesImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirJvmErrors.SYNCHRONIZED_IN_ANNOTATION.warningFactory) { firDiagnostic ->
         SynchronizedInAnnotationWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,

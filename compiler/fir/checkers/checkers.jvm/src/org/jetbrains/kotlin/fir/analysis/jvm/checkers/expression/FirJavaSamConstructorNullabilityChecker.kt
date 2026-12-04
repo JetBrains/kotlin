@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.fir.analysis.jvm.checkers.expression
 
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -13,10 +12,8 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.getReturnedExpressions
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
-import org.jetbrains.kotlin.fir.analysis.diagnostics.jvm.FirJvmErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.*
-import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.references.isError
 import org.jetbrains.kotlin.fir.references.toResolvedFunctionSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -27,9 +24,6 @@ object FirJavaSamConstructorNullabilityChecker : FirFunctionCallChecker(MppCheck
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirFunctionCall) {
-        val reportError =
-            LanguageFeature.ProhibitReturningIncorrectNullabilityValuesFromSamConstructorLambdaOfJdkInterfaces.isEnabled()
-
         val calleeReference = expression.calleeReference
         if (calleeReference.isError()) return
         val symbol = calleeReference.toResolvedFunctionSymbol() ?: return
@@ -49,24 +43,15 @@ object FirJavaSamConstructorNullabilityChecker : FirFunctionCallChecker(MppCheck
         for (returnedExpression in lambda.anonymousFunction.symbol.getReturnedExpressions()) {
             val returnedExpressionType = returnedExpression.resolvedType
             if (!AbstractTypeChecker.isSubtypeOf(context.session.typeContext, returnedExpressionType, expectedReturnType)) {
-                if (reportError) {
-                    reporter.reportOn(
-                        returnedExpression.source,
-                        FirErrors.ARGUMENT_TYPE_MISMATCH,
-                        returnedExpressionType,
-                        expectedReturnType,
-                        true,
-                        parameter.symbol,
-                        returnedExpression,
-                    )
-                } else {
-                    reporter.reportOn(
-                        returnedExpression.source,
-                        FirJvmErrors.TYPE_MISMATCH_WHEN_FLEXIBILITY_CHANGES,
-                        returnedExpressionType,
-                        expectedReturnType
-                    )
-                }
+                reporter.reportOn(
+                    returnedExpression.source,
+                    FirErrors.ARGUMENT_TYPE_MISMATCH,
+                    returnedExpressionType,
+                    expectedReturnType,
+                    true,
+                    parameter.symbol,
+                    returnedExpression,
+                )
             }
         }
     }

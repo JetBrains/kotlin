@@ -117,11 +117,6 @@ object JVM_DIAGNOSTICS_LIST : DiagnosticList("FirJvmErrors") {
             parameter<String>("messageSuffix")
         }
 
-        val TYPE_MISMATCH_WHEN_FLEXIBILITY_CHANGES by warning<PsiElement> {
-            parameter<ConeKotlinType>("actualType")
-            parameter<ConeKotlinType>("expectedType")
-        }
-
         val JAVA_CLASS_ON_COMPANION by warning<PsiElement>(PositioningStrategyKind.SELECTOR_BY_QUALIFIED) {
             parameter<ConeKotlinType>("actualType")
             parameter<ConeKotlinType>("expectedType")

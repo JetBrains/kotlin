@@ -6391,13 +6391,6 @@ internal class NullabilityMismatchBasedOnExplicitTypeArgumentsForJavaImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.NullabilityMismatchBasedOnExplicitTypeArgumentsForJava
 
-internal class TypeMismatchWhenFlexibilityChangesImpl(
-    override val actualType: KaType,
-    override val expectedType: KaType,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.TypeMismatchWhenFlexibilityChanges
-
 internal class JavaClassOnCompanionImpl(
     override val actualType: KaType,
     override val expectedType: KaType,
