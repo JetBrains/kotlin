@@ -75,7 +75,10 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object UklibFragmentFromUnexpectedTarget : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
+    object UklibFragmentFromUnexpectedTarget : ToolingDiagnosticFactory(
+        WARNING, DiagnosticGroup.Kgp.Misconfiguration,
+        PredefinedProblemGroup.DELIVERY_PUBLISHING
+    ) {
         operator fun invoke(target: String) = build {
             title("Uklib Publication With Unsupported Target")
                 .description("Publication of ${Uklib.UKLIB_NAME} with target '$target' is currently not supported")
@@ -273,7 +276,7 @@ internal object KotlinToolingDiagnostics {
     object CrossCompilationWithCinterops : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
         operator fun invoke(projectName: String, target: String, interops: List<String>, hostname: String) =
             build {
-                title("Cross Compilation with Cinterop Not Supported in Project '$projectName'")
+                title("Cross Compilation with Cinterop Not Supported")
                     .description {
                         """
                     In project '$projectName', cross compilation to target '$target' has been disabled because it contains cinterops: '${
@@ -411,7 +414,7 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object DeprecatedKotlinNativeTargetsDiagnostic : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
+    object DeprecatedKotlinNativeTargetsDiagnostic : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_DEPRECATION) {
         operator fun invoke(usedTargetIds: List<String>) = buildDiagnostic(
             title = "Deprecated Kotlin/Native Targets",
             description = "The following removed Kotlin/Native targets were used in the project: ${usedTargetIds.joinToString()}",
@@ -419,7 +422,7 @@ internal object KotlinToolingDiagnostics {
         )
     }
 
-    object DeprecatedNativeHostDiagnostic : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation, PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS) {
+    object DeprecatedNativeHostDiagnostic : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
         operator fun invoke(hostName: String) = build {
             title("Deprecated Kotlin/Native Host")
                 .description {
@@ -559,7 +562,7 @@ internal object KotlinToolingDiagnostics {
             reason: String,
             issueUrl: URI?,
         ) = build {
-            title("Kotlin/Native cache is disabled for $buildType binary '${binaryName}'")
+            title("Kotlin/Native cache is disabled")
                 .description {
                     """
                     The Kotlin/Native cache has been disabled for the $buildType binary '$binaryName' on target '$targetName'.
@@ -582,7 +585,7 @@ internal object KotlinToolingDiagnostics {
             targetName: String,
             hostName: String,
         ) = build {
-            title("Kotlin/Native cache disable configuration is redundant for $buildType binary '$binaryName'")
+            title("Kotlin/Native cache disable configuration is redundant")
                 .description {
                     """
                     The Kotlin/Native cache has been explicitly disabled for the $buildType binary '$binaryName' on target '$targetName'.
@@ -825,7 +828,7 @@ internal object KotlinToolingDiagnostics {
 
     object DeprecatedPropertyWithReplacement : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
         operator fun invoke(deprecatedPropertyName: String, replacement: String) = build {
-            title("Deprecated Project Property '$deprecatedPropertyName'")
+            title("Deprecated Project Property")
                 .description {
                     "Project property '$deprecatedPropertyName' is deprecated."
                 }
@@ -953,7 +956,7 @@ internal object KotlinToolingDiagnostics {
             currentHost: String,
             reason: String,
         ): ToolingDiagnostic = build(taskName.toIdSuffix()) {
-            title("Native task '$taskName' is disabled")
+            title("Native task is disabled")
                 .description {
                     """
                     Task '$taskName' for target '$targetName' cannot run on the current host ($currentHost).
@@ -1040,7 +1043,7 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object PreHmppDependenciesUsedInBuild : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation, PredefinedProblemGroup.DEPENDENCIES_GRAPH_RESOLUTION) {
+    object PreHmppDependenciesUsedInBuild : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
         operator fun invoke(dependencyName: String) = build {
             title("Deprecated Legacy Mode Dependency")
                 .description {
@@ -1337,9 +1340,9 @@ internal object KotlinToolingDiagnostics {
     abstract class KotlinTargetAlreadyDeclared(severity: KotlinToolingDiagnosticsSeverity) :
         ToolingDiagnosticFactory(severity, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(targetDslFunctionName: String) = build {
-            title("`$targetDslFunctionName()` Kotlin Target Already Declared")
+            title("Kotlin Target Already Declared")
                 .description {
-                    "Declaring multiple Kotlin Targets of the same type is not supported."
+                    "Declaring multiple Kotlin Targets of the same type is not supported: `$targetDslFunctionName()` is already declared."
                 }
                 .solution {
                     "Please remove the duplicate target declaration."
@@ -1560,7 +1563,7 @@ internal object KotlinToolingDiagnostics {
 
     object ResourcePublishedMoreThanOncePerTarget : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
         operator fun invoke(targetName: String) = build {
-            title("Multiple Resource Publications Detected for Target '$targetName'")
+            title("Multiple Resource Publications Detected for Target")
                 .description {
                     "Only one resources publication per target $targetName is allowed."
                 }
@@ -1586,7 +1589,7 @@ internal object KotlinToolingDiagnostics {
 
     object ResourceMayNotBePublishedForTarget : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
         operator fun invoke(targetName: String) = build {
-            title("Resource Publication Not Supported for Target '$targetName'")
+            title("Resource Publication Not Supported for Target")
                 .description {
                     "Resources publication for target $targetName is not supported yet."
                 }
@@ -1599,7 +1602,7 @@ internal object KotlinToolingDiagnostics {
 
     object ResourceMayNotBeResolvedForTarget : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(targetName: String) = build {
-            title("Resource Resolution Not Supported for Target '$targetName'")
+            title("Resource Resolution Not Supported for Target")
                 .description {
                     "Resources resolution for target $targetName is not supported."
                 }
@@ -1612,7 +1615,7 @@ internal object KotlinToolingDiagnostics {
 
     object MissingRuntimeDependencyConfigurationForWasmTarget : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(targetName: String) = build {
-            title("Missing Runtime Dependency Configuration for Wasm Target '$targetName'")
+            title("Missing Runtime Dependency Configuration for Wasm Target")
                 .description {
                     "Resources will not be resolved for $targetName as it is missing runtimeDependencyConfiguration."
                 }
@@ -1681,7 +1684,7 @@ internal object KotlinToolingDiagnostics {
             usedDeprecatedProperty: String,
             details: String?,
         ) = build {
-            title("Deprecated Gradle Property '$usedDeprecatedProperty' Used")
+            title("Deprecated Gradle Property Used")
                 .description("The `$usedDeprecatedProperty` deprecated property is used in your build.")
                 .solutions {
                     listOfNotNull(
@@ -1781,7 +1784,7 @@ internal object KotlinToolingDiagnostics {
             pluginId: String,
             pluginString: String,
         ) = build {
-            title(diagnosticTitle(pluginId))
+            title(DIAGNOSTIC_TITLE)
                 .description(diagnosticDescription(pluginString))
                 .solution {
                     "Consider adding a new subproject with '$pluginId' plugin where the KMP project is added as a dependency."
@@ -1789,14 +1792,14 @@ internal object KotlinToolingDiagnostics {
         }
 
         private fun buildDiagnosticForApplicationPlugin() = build {
-            title(diagnosticTitle("application"))
+            title(DIAGNOSTIC_TITLE)
                 .description(diagnosticDescription("'application' (also applies 'java' plugin)"))
                 .solution {
                     "Consider the new KMP/JVM binaries DSL as a replacement: https://kotl.in/jvm-binaries-dsl"
                 }
         }
 
-        private fun diagnosticTitle(pluginId: String) = "'$pluginId' Plugin Incompatible with 'org.jetbrains.kotlin.multiplatform' Plugin"
+        private const val DIAGNOSTIC_TITLE = "Java Plugin Incompatible with 'org.jetbrains.kotlin.multiplatform' Plugin"
         private fun diagnosticDescription(pluginString: String) =
             "$pluginString Gradle plugin is not compatible with 'org.jetbrains.kotlin.multiplatform' plugin."
     }
@@ -1838,7 +1841,7 @@ internal object KotlinToolingDiagnostics {
 
     object AndroidPublicationNotConfigured : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
         operator fun invoke(componentName: String, publicationName: String) = build(throwable = Throwable()) {
-            title("Android Publication '$publicationName' Misconfigured for Variant '$componentName'")
+            title("Android Publication Misconfigured")
                 .description {
                     """
                     Android Publication '$publicationName' for variant '$componentName' was not configured properly:
@@ -2261,7 +2264,7 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object PublishAllAndroidLibraryVariantsDeprecated : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
+    object PublishAllAndroidLibraryVariantsDeprecated : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
         operator fun invoke() = build {
             title("publishAllLibraryVariants() is deprecated")
                 .description("Publishing all Android Variants implicitly is not recommended.")
@@ -2371,10 +2374,10 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    internal object NonKmpAgpIsDeprecated : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
+    internal object NonKmpAgpIsDeprecated : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_DEPRECATION) {
         operator fun invoke(androidPluginId: String, alreadyOnAgp9: Boolean) = build {
             val titleStep = title(
-                "The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: '$androidPluginId'"
+                "The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin"
             )
 
             val solutionStep = if (androidPluginId == "com.android.library") {
@@ -2438,7 +2441,7 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object DeprecatedKotlinVersionKotlinDsl : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
+    object DeprecatedKotlinVersionKotlinDsl : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_DEPRECATION) {
         internal class VersionMetadata(
             val version: KotlinVersion,
             val type: String,
@@ -2519,8 +2522,11 @@ internal object KotlinToolingDiagnostics {
         predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
     ) {
         operator fun invoke(projectName: String, projectPath: String) = build {
-            title("Skipping the Compiler Reference Index data generation in '$projectName' ('$projectPath')")
-                .description("Compiler Reference Index data can be generated only when compilation is performed via Build Tools API.")
+            title("Skipping the Compiler Reference Index data generation")
+                .description(
+                    "Skipping the Compiler Reference Index data generation in '$projectName' ('$projectPath'). " +
+                            "Compiler Reference Index data can be generated only when compilation is performed via Build Tools API."
+                )
                 .solution("Please set `kotlin.compiler.runViaBuildToolsApi=true` to enable compilation via Build Tools API.")
         }
     }
@@ -2530,7 +2536,7 @@ internal object KotlinToolingDiagnostics {
         DiagnosticGroup.Kgp.Misconfiguration
     ) {
         operator fun invoke(targetName: String, sourceSetName: String, compilationName: String) = build {
-            title { "The compilation '$compilationName' cannot be created after the source set '$sourceSetName'" }
+            title { "The compilation cannot be created after its default source set" }
                 .description {
                     """
                         The source set '$sourceSetName' is already created and conflicts with the compilation '$compilationName'.
@@ -2784,9 +2790,10 @@ internal object KotlinToolingDiagnostics {
         predefinedProblemGroup = PredefinedProblemGroup.VERIFICATION_TESTING,
     ) {
         operator fun invoke(targetName: String) = build {
-            title { "No browser runner is specified for the $targetName browser test configuration" }
+            title { "No browser runner is specified for the browser test configuration" }
                 .description {
                     """
+                    No browser runner is specified for the $targetName browser test configuration.
                     Chromium runner will be used as default.
                     
                     kotlin {
@@ -2850,7 +2857,7 @@ internal object KotlinToolingDiagnostics {
             definedBundler: KotlinBrowserBundler,
             requestedBundler: KotlinBrowserBundler,
         ) = build {
-            title { "Browser bundler is already defined in the '$targetName' target" }
+            title { "Browser bundler is already defined" }
                 .description {
                     """
                     The '$definedBundler' bundler is already defined for the browser execution environment of the '$targetName' target,
@@ -2882,7 +2889,7 @@ internal object KotlinToolingDiagnostics {
         DiagnosticGroup.Kgp.Misconfiguration,
     ) {
         operator fun invoke(value: String, propertyName: String, validValues: List<String>) = build {
-            title { "Invalid value '$value' for the '$propertyName' property" }
+            title { "Invalid Wasm compilation mode property value" }
                 .description {
                     "The value '$value' is invalid for the '$propertyName' property. " +
                             "Falling back to the default value: ${WasmCompilationMode.MONOLITH}."
@@ -2952,7 +2959,7 @@ internal object KotlinToolingDiagnostics {
     ) {
         @OptIn(ExperimentalNodeJsToolchainDsl::class)
         operator fun invoke(version: NodeJsVersion, minimalSupportedMajorVersion: Int) = build {
-            title("Node.js ${version.normalized} is not supported")
+            title("Node.js version is not supported")
                 .description {
                     "Node.js ${version.normalized} is not supported by the Kotlin Gradle Plugin. " +
                             "The minimal supported version is $minimalSupportedMajorVersion."
@@ -3035,7 +3042,7 @@ internal object KotlinToolingDiagnostics {
         predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
     ) {
         operator fun invoke(buildToolsApiVersion: String, minimalSupportedVersion: String) = build {
-            title { "Rich TypeScript declarations generation is not supported by the Kotlin Build Tools API $buildToolsApiVersion" }
+            title { "Rich TypeScript declarations generation is not supported by the Kotlin Build Tools API version" }
                 .description {
                     "The Kotlin Build Tools API version $buildToolsApiVersion configured for the project " +
                             "supports only the legacy TypeScript declarations generation. " +
