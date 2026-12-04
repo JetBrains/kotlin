@@ -16,6 +16,9 @@ import java.nio.file.Path
  * the root.
  */
 class PathClassFileHandle internal constructor(private val entry: PathRootEntry, private val root: JavaRoot) : BinaryClassFileHandle {
+    // Computed on the first request, as in JarClassFileHandle.
+    private var hash = 0
+
     override val nameWithoutExtension: String
         get() = entry.nameWithoutExtension
 
@@ -42,7 +45,10 @@ class PathClassFileHandle internal constructor(private val entry: PathRootEntry,
                 root.id == other.root.id &&
                 entry.hasSamePathAs(other.entry)
 
-    override fun hashCode(): Int = 31 * root.id.hashCode() + entry.pathHashCode()
+    override fun hashCode(): Int {
+        if (hash == 0) hash = 31 * root.id.hashCode() + entry.pathHashCode()
+        return hash
+    }
 
     override fun toString(): String = pathForDiagnostics
 }

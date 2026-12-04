@@ -121,6 +121,10 @@ class JarRootEntry private constructor(
  * without building it.
  */
 class JarClassFileHandle internal constructor(private val entry: JarRootEntry, private val root: JavaRoot) : BinaryClassFileHandle {
+    // Computed on the first request: a handle is often a key of several map probes, and most handles of a listing are never hashed.
+    // The field fits into the alignment gap of the object, so it does not make the handle larger.
+    private var hash = 0
+
     override val nameWithoutExtension: String
         get() = entry.nameWithoutExtension
 
@@ -148,7 +152,10 @@ class JarClassFileHandle internal constructor(private val entry: JarRootEntry, p
                 entry.hasSamePathAs(other.entry) &&
                 entry.jar == other.entry.jar
 
-    override fun hashCode(): Int = 31 * root.id.hashCode() + entry.pathHashCode()
+    override fun hashCode(): Int {
+        if (hash == 0) hash = 31 * root.id.hashCode() + entry.pathHashCode()
+        return hash
+    }
 
     override fun toString(): String = pathForDiagnostics
 }
