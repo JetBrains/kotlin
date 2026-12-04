@@ -36,7 +36,7 @@ fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosti
 
     val globalMetadataInfoHandler = testServices.globalMetadataInfoHandler
     val firParser = module.directives.singleOrZeroValue(FirDiagnosticsDirectives.FIR_PARSER)
-    val lightTreeComparingModeEnabled = firParser != null && FirDiagnosticsDirectives.COMPARE_WITH_LIGHT_TREE in module.directives
+    val parseTreesComparingModeEnabled = firParser != null && FirDiagnosticsDirectives.COMPARE_PARSE_TREES in module.directives
 
     val processedModules = mutableSetOf<TestModule>()
     val diagnosticsService = testServices.diagnosticsService
@@ -54,7 +54,7 @@ fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosti
                         testFile,
                         globalMetadataInfoHandler,
                         firParser ?: FirParser.Default,
-                        lightTreeComparingModeEnabled
+                        parseTreesComparingModeEnabled
                     )
                     globalMetadataInfoHandler.addMetadataInfosForFile(testFile, metaInfos)
                 }

@@ -86,8 +86,11 @@ object FirDiagnosticsDirectives : SimpleDirectivesContainer() {
         description = "Temporary disables lazy resolve checks until the lazy resolve contract violation is fixed"
     )
 
-    val COMPARE_WITH_LIGHT_TREE by directive(
-        description = "Enable comparing diagnostics between PSI and light tree modes",
+    val COMPARE_PARSE_TREES by directive(
+        description = """
+            Enables comparing diagnostics between the parse trees (PSI, LightTree, KMP).
+            A diagnostic that is reported not for all of them gets the attributes of the parse trees it's reported for.
+        """.trimIndent(),
         applicability = Global
     )
 
