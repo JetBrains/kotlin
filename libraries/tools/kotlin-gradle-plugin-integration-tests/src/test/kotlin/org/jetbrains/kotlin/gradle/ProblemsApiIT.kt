@@ -233,8 +233,8 @@ class ProblemsApiIT : KGPBaseTest() {
                                 problemDetails = "The `kotlin.internal.single.build.metrics.file` deprecated property is used in your build.",
                                 contextualLabel = "Deprecated Gradle Property Used",
                                 problemId = listOf(
-                                    ProblemIdentifier("Gradle", "Gradle"),
-                                    ProblemIdentifier("Build Definition", "Build Definition"),
+                                    ProblemIdentifier("Others", "Others"),
+                                    ProblemIdentifier("Kotlin Gradle Plugin deprecations", "Kotlin Gradle Plugin deprecations"),
                                     ProblemIdentifier(
                                         "kotlin-deprecated-gradle-property-used",
                                         "kotlin-deprecated-gradle-property-used"
@@ -252,8 +252,8 @@ class ProblemsApiIT : KGPBaseTest() {
                                 problemDetails = "The `kotlin.build.report.dir` deprecated property is used in your build.",
                                 contextualLabel = "Deprecated Gradle Property Used",
                                 problemId = listOf(
-                                    ProblemIdentifier("Gradle", "Gradle"),
-                                    ProblemIdentifier("Build Definition", "Build Definition"),
+                                    ProblemIdentifier("Others", "Others"),
+                                    ProblemIdentifier("Kotlin Gradle Plugin deprecations", "Kotlin Gradle Plugin deprecations"),
                                     ProblemIdentifier(
                                         "kotlin-deprecated-gradle-property-used",
                                         "kotlin-deprecated-gradle-property-used"

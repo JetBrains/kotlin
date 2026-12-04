@@ -20,7 +20,7 @@ class PredefinedProblemGroupTest {
         assertEquals(PredefinedProblemGroup.BUILD_DEFINITION, DiagnosticGroup.KotlinDiagnosticGroup.defaultPredefinedProblemGroup)
         assertEquals(PredefinedProblemGroup.BUILD_DEFINITION, DiagnosticGroup.Kgp.Default.defaultPredefinedProblemGroup)
         assertEquals(PredefinedProblemGroup.BUILD_DEFINITION, DiagnosticGroup.Kgp.Misconfiguration.defaultPredefinedProblemGroup)
-        assertEquals(PredefinedProblemGroup.BUILD_DEFINITION, DiagnosticGroup.Kgp.Deprecation.defaultPredefinedProblemGroup)
+        assertEquals(PredefinedProblemGroup.OTHERS_DEPRECATION, DiagnosticGroup.Kgp.Deprecation.defaultPredefinedProblemGroup)
         assertEquals(PredefinedProblemGroup.BUILD_DEFINITION, DiagnosticGroup.Kgp.Experimental.defaultPredefinedProblemGroup)
         assertEquals(PredefinedProblemGroup.COMPILATION_KOTLIN, DiagnosticGroup.Compiler.Default.defaultPredefinedProblemGroup)
         assertEquals(PredefinedProblemGroup.COMPILATION_KOTLIN, DiagnosticGroup.Compiler.Error.defaultPredefinedProblemGroup)
