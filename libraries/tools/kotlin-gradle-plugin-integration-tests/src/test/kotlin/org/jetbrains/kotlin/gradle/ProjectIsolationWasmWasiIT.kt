@@ -59,7 +59,7 @@ class ProjectIsolationWasmWasiIT : KGPBaseTest() {
          * A composite build:
          * - included build `shared`: WasmWASI library.
          * - `:lib`: depends on `shared`.
-         * - `:app`: depends on `:lib`, Node.js and Wasmtime executable.
+         * - `:app`: depends on `:lib`, Wasmtime executable.
          */
         private fun KGPBaseTest.setupProject(gradleVersion: GradleVersion): TestProject {
             val shared = project("empty", gradleVersion) {
@@ -93,10 +93,6 @@ class ProjectIsolationWasmWasiIT : KGPBaseTest() {
                         project.plugins.apply("org.jetbrains.kotlin.multiplatform")
                         kotlinMultiplatform.apply {
                             wasmWasi {
-                                // Node.js is deprecated for WASI, but its npm-based subtarget is an additional
-                                // `jsToolingProject()` path that Wasmtime doesn't cover
-                                @Suppress("DEPRECATION")
-                                nodejs()
                                 wasmtime()
                             }
                             sourceSets.getByName("wasmWasiMain").dependencies {
@@ -113,8 +109,6 @@ class ProjectIsolationWasmWasiIT : KGPBaseTest() {
                         project.plugins.apply("org.jetbrains.kotlin.multiplatform")
                         kotlinMultiplatform.apply {
                             wasmWasi {
-                                @Suppress("DEPRECATION")
-                                nodejs()
                                 wasmtime()
                                 binaries.executable()
                             }

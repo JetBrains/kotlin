@@ -71,6 +71,7 @@ interface KotlinWasmWasiTargetDsl :
     @Deprecated(
         "Node.js does not support Wasm component model. Use wasmtime instead. Scheduled for removal in Kotlin 2.7.",
         ReplaceWith("wasmtime()"),
+        level = DeprecationLevel.ERROR,
     )
     override fun nodejs() {
         super.nodejs()
@@ -79,6 +80,7 @@ interface KotlinWasmWasiTargetDsl :
     @Deprecated(
         "Node.js does not support Wasm component model. Use wasmtime instead. Scheduled for removal in Kotlin 2.7.",
         ReplaceWith("wasmtime(body)"),
+        level = DeprecationLevel.ERROR,
     )
     override fun nodejs(body: KotlinJsNodeDsl.() -> Unit) {
         super.nodejs(body)
@@ -87,6 +89,7 @@ interface KotlinWasmWasiTargetDsl :
     @Deprecated(
         "Node.js does not support Wasm component model. Use wasmtime instead. Scheduled for removal in Kotlin 2.7.",
         ReplaceWith("wasmtime(fn)"),
+        level = DeprecationLevel.ERROR,
     )
     override fun nodejs(fn: Action<KotlinJsNodeDsl>) {
         super.nodejs(fn)
