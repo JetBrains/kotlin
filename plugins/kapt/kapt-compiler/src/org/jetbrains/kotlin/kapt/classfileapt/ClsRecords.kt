@@ -69,7 +69,13 @@ internal object ClsRecords {
             val accessor = members.firstOrNull {
                 it is ClsExecutableElement && it.simpleName.contentEquals(component.name) && it.method.desc == "()" + component.descriptor
             }
-            val annotations = componentAnnotations(field)
+            // A generated record has its header's annotations that apply to a record component on the component (javac's `TypeEnter`).
+            val annotations = if (record.env.isGenerated(record)) {
+                record.env.sourceAnnotations(
+                    record, 0, component.visibleAnnotations, component.invisibleAnnotations, override = false, emptyList(), emptyList(),
+                    emptyList(), isClass = false,
+                )
+            } else componentAnnotations(field)
             val delegate = ClsRecordComponent(record.env, record, component.name, field.asType(), annotations, accessor)
             // javac's record component is a `VarSymbol`, so a `VariableElement` too.
             Proxy.newProxyInstance(anInterface.classLoader, arrayOf(anInterface, VariableElement::class.java), delegate.handler) as Element

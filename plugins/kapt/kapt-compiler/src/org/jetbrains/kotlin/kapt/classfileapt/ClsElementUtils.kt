@@ -160,17 +160,26 @@ internal class ClsElementUtils(private val env: ClsEnv, private val types: ClsTy
 
     /**
      * `Elements.isCanonicalConstructor` of JDK 20, which the JDK 8 API the model is compiled against lacks: javac's `RECORD` flag of a
-     * method. A stub of a record declares its canonical constructor, which javac flags; javac's `ClassReader` flags no method.
+     * method. A stub of a record declares its canonical constructor, which javac flags; javac's `ClassReader` flags no method. A generated
+     * record carries the flags of its methods, its implicit `toString`, `hashCode` and `equals` included ([ClsGeneratedSources]).
      */
     @Suppress("unused")
     fun isCanonicalConstructor(e: ExecutableElement): Boolean {
         val method = e as? ClsExecutableElement ?: return false
         val owner = method.owner
         return when {
+            env.isGenerated(owner) -> method.method.access and Opcodes.ACC_RECORD != 0
             owner.isSource ->
                 owner.isRecord && method.kind == ElementKind.CONSTRUCTOR && method.method.desc == ClsRecords.canonicalDescriptor(owner)
             else -> false
         }
+    }
+
+    /** `Elements.isCompactConstructor` of JDK 20: javac's `COMPACT_RECORD_CONSTRUCTOR` flag, which only a generated record carries here. */
+    @Suppress("unused")
+    fun isCompactConstructor(e: ExecutableElement): Boolean {
+        val method = e as? ClsExecutableElement ?: return false
+        return env.isGenerated(method.owner) && method.method.access and Opcodes.ACC_MANDATED != 0
     }
 
     override fun isFunctionalInterface(type: TypeElement): Boolean {

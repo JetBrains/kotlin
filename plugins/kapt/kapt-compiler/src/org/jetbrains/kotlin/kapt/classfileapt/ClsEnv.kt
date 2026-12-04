@@ -62,6 +62,12 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     /** The types the stub converter corrects with `correctErrorTypes`, as javac resolves them in the stubs. */
     val correctedTypes = ClsCorrectedTypeResolver(this)
 
+    /** The classes of the sources generated in earlier rounds, by internal name, shown as module classes ([enterGenerated]). */
+    private val generated = LinkedHashMap<String, Pair<ClassNode, ClsClassOrigin>>()
+
+    /** The classfiles generated in earlier rounds, by internal name, shown as library classes ([enterGeneratedClassfiles]). */
+    private val generatedClassfiles = HashMap<String, ByteArray>()
+
     private val typeElements = HashMap<String, ClsTypeElement?>()
     private val packages = HashMap<String, ClsPackageElement>()
     private val missingClasses = HashMap<String, ClsTypeElement>()
@@ -91,6 +97,40 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         return element
     }
 
+    /**
+     * Makes [classes] of the sources generated in a round, by internal name, the classes of those names: javac finds a source class before
+     * one on the classpath.
+     */
+    fun enterGenerated(classes: Map<String, Pair<ClassNode, ClsClassOrigin>>) {
+        generated += classes
+        for ([name, entry] in classes) {
+            // javac's `Enter` keeps the class symbol of a source entered again.
+            val cached = typeElements[name]
+            if (cached != null && cached.isSource) cached.reenter(entry.first, entry.second) else typeElements -= name
+        }
+    }
+
+    /** Makes [classes], the classfiles generated in a round by internal name, library classes: javac enters them in the next round. */
+    fun enterGeneratedClassfiles(classes: Map<String, ByteArray>) {
+        generatedClassfiles += classes
+        classes.keys.forEach { typeElements -= it }
+    }
+
+    /**
+     * Starts a round as javac does (`JavacProcessingEnvironment.Round.newRound`): a class not found before may be found now, and the source
+     * classes resolve their declarations again ([ClsTypeElement.reset]). Once a class a classfile names was not found (javac's `ERR` class
+     * symbol), javac resets the classes it read from classfiles too.
+     */
+    fun newRound() {
+        typeElements.values.removeIf { it == null }
+        val foundError = missingClasses.isNotEmpty()
+        typeElements.values.forEach { if (it != null && (it.isSource || foundError)) it.reset() }
+        missingClasses.clear()
+    }
+
+    /** A class of a generated source: shown as written, without the stub converter's rules. */
+    fun isGenerated(element: ClsTypeElement): Boolean = element.isSource && generated[element.node.name]?.first === element.node
+
     private fun loadTypeElement(internalName: String): ClsTypeElement? {
         moduleNodes[internalName]?.let { node ->
             val origin = ClsClassOrigin.fileOf(options.stubsOutputDir, internalName).takeIf { it.isFile }?.let { ClsClassOrigin.read(it) }
@@ -98,10 +138,13 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
             if (!isVisibleSourceClass(node)) return null
             return ClsTypeElement(this, node, isSource = true, origin = origin, bytes = null, error = null)
         }
+        generated[internalName]?.let { [node, origin] ->
+            return ClsTypeElement(this, node, isSource = true, origin = origin, bytes = null, error = null)
+        }
         if (internalName == NON_EXISTENT_CLASS) {
             return ClsTypeElement(this, nonExistentClass, isSource = true, origin = null, bytes = null, error = null)
         }
-        val bytes = jdk?.read(internalName) ?: classpath.read(internalName) ?: return null
+        val bytes = generatedClassfiles[internalName] ?: jdk?.read(internalName) ?: classpath.read(internalName) ?: return null
         val node = ClassNode()
         ClassReader(bytes).accept(node, ClassReader.SKIP_CODE or ClassReader.SKIP_FRAMES)
         if (node.access and Opcodes.ACC_SYNTHETIC != 0) return null
@@ -147,18 +190,20 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
 
     fun packageExists(name: String): Boolean {
         val path = name.replace('.', '/')
-        return moduleNodes.keys.any { it.substringBeforeLast('/', "") == path } || classpath.hasPackage(path) ||
-                jdk?.hasPackage(path) == true
+        return (moduleNodes.keys + generated.keys + generatedClassfiles.keys).any { it.substringBeforeLast('/', "") == path } ||
+                classpath.hasPackage(path) || jdk?.hasPackage(path) == true
     }
 
     fun packageMembers(name: String): List<Element> {
         val path = name.replace('.', '/')
         // javac lists the classfiles of a package first, as its file manager lists them, then enters the sources: the stubs
-        // ([moduleOrder]).
+        // ([moduleOrder]), then the sources generated, in the order they were.
         val names = LinkedHashSet<String>()
         jdk?.classesIn(path)?.let { names += it }
         names += classpath.classesIn(path)
         moduleOrder.filterTo(names) { it.substringBeforeLast('/', "") == path }
+        generated.keys.filterTo(names) { it.substringBeforeLast('/', "") == path }
+        generatedClassfiles.keys.filterTo(names) { it.substringBeforeLast('/', "") == path }
         return names.filter { it.substringAfterLast('/') != PACKAGE_INFO }.mapNotNull { typeElement(it) }.filter { it.innerEntry == null }
     }
 
@@ -246,7 +291,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         if (!owner.isSource) return annotationMirror(node)
         if (node.desc == "L$NON_EXISTENT_CLASS;" && owner.origin?.correctErrorTypes == true) return null
         val fqName = Type.getType(node.desc).className
-        if (BLACKLISTED_ANNOTATIONS.any { fqName.startsWith(it) }) return null
+        if (!isGenerated(owner) && BLACKLISTED_ANNOTATIONS.any { fqName.startsWith(it) }) return null
         val mirror = annotationMirror(node)
         return if (mirror.annotationType is ClsErrorType && JAVAC_VERSION < 18) null else mirror
     }
@@ -261,6 +306,8 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     fun classFlags(element: ClsTypeElement): Int {
         val node = element.node
         if (element.error != null) return node.access and CLASS_MASK
+        // The flags of a generated class are javac's already.
+        if (isGenerated(element)) return node.access and (CLASS_MASK or ClsElement.SEALED_FLAG or ClsElement.NON_SEALED_FLAG)
         val nested = element.innerEntry?.outerName != null
         if (!element.isSource) {
             val access = element.innerEntry?.access ?: node.access
@@ -415,12 +462,15 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         val classPosition = if (origin?.hasPosition == true) KotlinPosition("", false, 0) else null
         fun position(offset: Int?) = offset?.takeIf { it != ClsClassOrigin.NO_OFFSET }?.let { KotlinPosition("", false, it) }
 
-        val enumConstants = node.fields.filter { it.access and Opcodes.ACC_ENUM != 0 }.mapNotNull { sourceField(element, it) }
+        // A generated enum declares its constants among its members; the stub converter writes them first.
+        val isGenerated = isGenerated(element)
+        val enumConstants = if (isGenerated) emptyList()
+        else node.fields.filter { it.access and Opcodes.ACC_ENUM != 0 }.mapNotNull { sourceField(element, it) }
 
         val members = ArrayList<ClsElement>()
         val data = IdentityHashMap<ClsElement, MemberData>()
         for (field in node.fields) {
-            if (field.access and Opcodes.ACC_ENUM != 0) continue
+            if (field.access and Opcodes.ACC_ENUM != 0 && !isGenerated) continue
             val converted = sourceField(element, field) ?: continue
             members += converted
             data[converted] = MemberData(field.name, field.desc, position(origin?.fields[field.name]?.offset))
@@ -619,6 +669,8 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     ): List<ClsAnnotationMirror> {
         val stripMetadata = owner.origin?.stripMetadata == true
         val correctErrorTypes = owner.origin?.correctErrorTypes == true
+        // A generated source has its annotations as written.
+        val asWritten = isGenerated(owner)
         var errorAnnotationIndex = 0
         var annotationIndex = 0
         val result = ArrayList<ClsAnnotationMirror>()
@@ -635,7 +687,9 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
                 seenOverride = true
             }
             val fqName = Type.getType(annotation.desc).className
-            if (BLACKLISTED_ANNOTATIONS.any { fqName.startsWith(it) } || stripMetadata && fqName == "kotlin.Metadata") return
+            if (!asWritten && (BLACKLISTED_ANNOTATIONS.any { fqName.startsWith(it) } || stripMetadata && fqName == "kotlin.Metadata")) {
+                return
+            }
             val mirror = withStubArguments(annotationMirror(annotation), literals, arguments, owner, isClass)
             // javac 18 and later keep an annotation whose class is not found, with no values (`Annotate.annotateNow`); earlier ones
             // drop it.
@@ -649,7 +703,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         visible?.forEach(::addNode)
         if (override) add(AnnotationNode("Ljava/lang/Override;"), null, null)
         invisible?.forEach(::addNode)
-        if (access and Opcodes.ACC_DEPRECATED != 0) result += annotationMirror(AnnotationNode("Ljava/lang/Deprecated;"))
+        if (!asWritten && access and Opcodes.ACC_DEPRECATED != 0) result += annotationMirror(AnnotationNode("Ljava/lang/Deprecated;"))
         return result
     }
 
@@ -790,15 +844,22 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
                                   { typeOfDescriptor(descriptor, null) }, null, null)
     }
 
-    /** The annotations of the package [name], those of its `package-info` class, as javac's `ClassReader` reads them. */
+    /**
+     * The annotations of the package [name], those of its `package-info` class: a generated `package-info.java`'s by the source rules, a
+     * classfile's as javac's `ClassReader` reads them.
+     */
     fun packageAnnotations(name: String): List<ClsAnnotationMirror> {
         val internalName = (if (name.isEmpty()) "" else name.replace('.', '/') + "/") + PACKAGE_INFO
+        generated[internalName]?.let { return typeElement(internalName)?.annotations.orEmpty() }
         val bytes = jdk?.read(internalName) ?: classpath.read(internalName) ?: return emptyList()
         val node = ClassNode().also { ClassReader(bytes).accept(it, ClassReader.SKIP_CODE or ClassReader.SKIP_FRAMES) }
         return rawAnnotations(node.visibleAnnotations, node.invisibleAnnotations)
     }
 
     fun docComment(element: Element): String? = when (element) {
+        is ClsPackageElement -> element.name.let { name ->
+            generated[(if (name.isEmpty()) "" else name.replace('.', '/') + "/") + PACKAGE_INFO]?.second?.kdoc
+        }
         is ClsTypeElement -> element.origin?.kdoc
         is ClsExecutableElement -> element.origin?.kdoc
         is ClsVariableElement -> element.field?.takeIf { element.kind == ElementKind.FIELD }?.let { field ->
