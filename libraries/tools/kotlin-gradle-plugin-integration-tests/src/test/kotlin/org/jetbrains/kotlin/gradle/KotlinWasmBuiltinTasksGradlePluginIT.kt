@@ -274,6 +274,59 @@ class KotlinWasmBuiltinTasksGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // KT-92336
+    @OptIn(ExperimentalWasmDsl::class)
+    @DisplayName("Check js target dist with npm dependency that has no js entry point")
+    @GradleTest
+    fun jsTargetDistWithTypesOnlyNpmDependency(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "wasm-browser-simple-project"
+            }
+
+            plugins {
+                kotlin("multiplatform")
+            }
+
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    @OptIn(ExperimentalWasmDsl::class)
+                    wasmJs {
+                        binaries.executable()
+                        browser(bundler = KotlinBrowserBundler.NONE)
+                    }
+
+                    sourceSets.wasmJsMain.get().compileSource(
+                        """
+                        fun main() {
+                            println("Hello, world")
+                        }
+                        """.trimIndent()
+                    )
+
+                    sourceSets.wasmJsMain.dependencies {
+                        // undici-types contains only type declarations: no `main`, no `module`, no index.js
+                        npm("undici-types", "6.21.0")
+                        npm("decamelize", "6.0.1")
+                    }
+                }
+            }
+
+            build("wasmJsBrowserDistribution") {
+                assertTasksExecuted(":wasmJsBrowserDistribution")
+
+                // sanity: the types-only package is really installed, so the assertions below are not vacuous
+                assertFileInProjectExists("build/wasm/node_modules/undici-types/package.json")
+                assertFileInProjectNotExists("build/wasm/node_modules/undici-types/index.js")
+
+                val imports = Json.decodeFromString<KotlinWebImportMap>(
+                    projectPath.resolve("build/kotlin/wasmJsGenerateImportMapDist/importmap.json").readText()
+                ).imports
+                assertEquals(mapOf("decamelize" to "./vendors/decamelize/index.js"), imports)
+            }
+        }
+    }
+
     @Serializable
     private data class KotlinWebImportMap(
         val imports: Map<String, String>,
