@@ -143,6 +143,22 @@ abstract class JvmDependenciesIndexBase(
         }
     }
 
+    override fun traverseFileNamesInPackage(
+        packageFqName: FqName,
+        acceptedExtensions: JavaFileExtensions,
+        continueSearch: (String) -> Boolean,
+    ) {
+        traverseEntriesInPackage(packageFqName, acceptedExtensions.rootTypes) { file, _ ->
+            val extension = file.extension ?: return@traverseEntriesInPackage true
+
+            if (extension in acceptedExtensions) {
+                continueSearch(file.nameWithoutExtension)
+            } else {
+                true
+            }
+        }
+    }
+
     /**
      * @param handleEntry A function that is given an index entry made up of the directory in the root ([JvmRootEntry]) and the [JavaRoot].
      *  It should handle this entry and return whether the traversal should be continued.
