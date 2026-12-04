@@ -28,7 +28,7 @@ object FirArrayOfNothingTypeChecker : FirResolvedTypeRefChecker(MppCheckerKind.C
         /** Ignore vararg, see varargOfNothing.kt test */
         val isVararg = (context.containingDeclarations.lastOrNull() as? FirValueParameterSymbol)?.isVararg ?: false
         if (!isVararg) {
-            val arrayOfNothingKind = fullyExpandedType.unsupportedArrayOfNothingKind(context.languageVersionSettings)
+            val arrayOfNothingKind = fullyExpandedType.unsupportedArrayOfNothingKind()
             if (arrayOfNothingKind != null) {
                 reporter.reportOn(typeRef.source, FirErrors.UNSUPPORTED, "'${arrayOfNothingKind.representation}' is an invalid array type.")
             }

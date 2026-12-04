@@ -50,8 +50,7 @@ object FirAnyTypeAliasChecker : FirTypeAliasChecker(MppCheckerKind.Common) {
         checkForbiddenExpansion(fullyExpandedType, expandedTypeRef.source, expandedTypeRef.coneType.toSymbol() is FirTypeAliasSymbol)
         checkTypeRefForUnderscore(expandedTypeRef)
 
-        val allowNullableNothing = LanguageFeature.NullableNothingInReifiedPosition.isEnabled()
-        if (fullyExpandedType.isMalformedExpandedType(allowNullableNothing)) {
+        if (fullyExpandedType.isMalformedExpandedType(allowNullableNothing = true)) {
             reporter.reportOn(
                 declaration.expandedTypeRef.source,
                 FirErrors.TYPEALIAS_EXPANDS_TO_ARRAY_OF_NOTHINGS,

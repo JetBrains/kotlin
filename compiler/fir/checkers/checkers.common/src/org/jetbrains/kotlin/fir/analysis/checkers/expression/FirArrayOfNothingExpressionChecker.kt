@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.analysis.checkers.expression
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.config.LanguageFeature
-import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1
 import org.jetbrains.kotlin.diagnostics.reportOn
@@ -44,21 +43,19 @@ object FirArrayOfNothingQualifiedChecker : FirQualifiedAccessExpressionChecker(M
 }
 
 context(context: CheckerContext)
-internal fun ConeKotlinType.unsupportedArrayOfNothingKind(languageVersionSettings: LanguageVersionSettings): ArrayOfNothingKind? {
+internal fun ConeKotlinType.unsupportedArrayOfNothingKind(): ArrayOfNothingKind? {
     if (!this.isArrayTypeOrNullableArrayType) return null
     val typeParameterType = typeArguments.firstOrNull()?.type?.fullyExpandedType() ?: return null
-    return typeParameterType.unsupportedKindOfNothingAsReifiedOrInArray(languageVersionSettings)
+    return typeParameterType.unsupportedKindOfNothingAsReifiedOrInArray()
 }
 
 internal enum class ArrayOfNothingKind(val representation: String) {
     ArrayOfNothing("Array<Nothing>"),
-    ArrayOfNullableNothing("Array<Nothing?>"),
 }
 
-internal fun ConeKotlinType.unsupportedKindOfNothingAsReifiedOrInArray(languageVersionSettings: LanguageVersionSettings): ArrayOfNothingKind? {
+internal fun ConeKotlinType.unsupportedKindOfNothingAsReifiedOrInArray(): ArrayOfNothingKind? {
     return when {
         isNothing -> ArrayOfNothingKind.ArrayOfNothing
-        isNullableNothing && !languageVersionSettings.supportsFeature(LanguageFeature.NullableNothingInReifiedPosition) -> ArrayOfNothingKind.ArrayOfNullableNothing
         else -> null
     }
 }
@@ -75,7 +72,7 @@ private fun checkTypeAndTypeArguments(
     deprecation: ArrayOfNothingDeprecation? = null,
 ) {
     val fullyExpandedType = type.fullyExpandedType()
-    val arrayOfNothingKind = fullyExpandedType.unsupportedArrayOfNothingKind(context.languageVersionSettings)
+    val arrayOfNothingKind = fullyExpandedType.unsupportedArrayOfNothingKind()
     if (arrayOfNothingKind != null) {
         val diagnosticFactory = deprecation?.takeIf { it.deprecatingFeature.isDisabled() }?.warningFactory ?: FirErrors.UNSUPPORTED
         reporter.reportOn(
