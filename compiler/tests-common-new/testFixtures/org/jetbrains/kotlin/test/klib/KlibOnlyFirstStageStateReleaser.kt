@@ -25,7 +25,6 @@ import org.jetbrains.kotlin.test.services.moduleStructure
  */
 class KlibOnlyFirstStageStateReleaser(testServices: TestServices) : AfterAnalysisChecker(testServices) {
     override fun check(thereWereFailures: Boolean) {
-        // A failed test is disposed right away anyway.
         if (thereWereFailures) return
         testServices.artifactsProvider.retainOnly(setOf(ArtifactKinds.KLib))
         testServices.firDiagnosticCollectorServiceIfRegistered?.clearCache()
