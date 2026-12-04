@@ -146,22 +146,29 @@ class ClasspathEntryData : Serializable {
     @Transient
     var classDependencies = mutableMapOf<String, ClassDependencies>()
 
+    /**
+     * Keeps snapshot bytes deterministic by visiting class names and their dependencies in sorted order.
+     *
+     * Only [classDependencies] is sorted: all of its keys are also keys of [classAbiHash],
+     * so its order fixes the order of the ABI hash section as well.
+     */
     private fun writeObject(output: ObjectOutputStream) {
-        // Sort only classDependencies, as all keys in this map are keys of classAbiHash map.
-        val sortedClassDependencies =
-            classDependencies.toSortedMap().mapValues { ClassDependencies(it.value.abiTypes.sorted(), it.value.privateTypes.sorted()) }
-
         val names = LinkedHashMap<String, Int>()
-        sortedClassDependencies.forEach {
-            if (it.key !in names) {
-                names[it.key] = names.size
-            }
-            it.value.abiTypes.forEach { type ->
-                if (type !in names) names[type] = names.size
-            }
-            it.value.privateTypes.forEach { type ->
-                if (type !in names) names[type] = names.size
-            }
+        fun indexName(name: String): Int = names.getOrPut(name) { names.size }
+        val emptyIds = IntArray(0)
+        fun indexTypes(types: Collection<String>): IntArray {
+            if (types.isEmpty()) return emptyIds
+            val sortedTypes = types.sorted()
+            return IntArray(sortedTypes.size) { indexName(sortedTypes[it]) }
+        }
+
+        val indexedDependencies = classDependencies.entries.sortedBy { it.key }.map { (name, dependencies) ->
+            IndexedDependencies(
+                indexName(name),
+                classAbiHash[name]!!,
+                indexTypes(dependencies.abiTypes),
+                indexTypes(dependencies.privateTypes),
+            )
         }
 
         output.writeInt(names.size)
@@ -171,34 +178,36 @@ class ClasspathEntryData : Serializable {
         }
 
         output.writeInt(classAbiHash.size)
-        sortedClassDependencies.forEach { (key, _) ->
-            output.writeInt(names[key]!!)
-            classAbiHash[key]!!.let {
-                output.writeInt(it.size)
-                output.write(it)
-            }
+        indexedDependencies.forEach { entry ->
+            output.writeInt(entry.classId)
+            output.writeInt(entry.abiHash.size)
+            output.write(entry.abiHash)
         }
 
-        output.writeInt(sortedClassDependencies.size)
-        sortedClassDependencies.forEach {
-            output.writeInt(names[it.key]!!)
-
-            output.writeInt(it.value.abiTypes.size)
-            it.value.abiTypes.forEach {
-                output.writeInt(names[it]!!)
-            }
-
-            output.writeInt(it.value.privateTypes.size)
-            it.value.privateTypes.forEach {
-                output.writeInt(names[it]!!)
-            }
+        output.writeInt(indexedDependencies.size)
+        indexedDependencies.forEach { entry ->
+            output.writeInt(entry.classId)
+            output.writeInt(entry.abiTypes.size)
+            entry.abiTypes.forEach { output.writeInt(it) }
+            output.writeInt(entry.privateTypes.size)
+            entry.privateTypes.forEach { output.writeInt(it) }
         }
     }
 
+    private class IndexedDependencies(
+        val classId: Int,
+        val abiHash: ByteArray,
+        val abiTypes: IntArray,
+        val privateTypes: IntArray,
+    )
+
+    /**
+     * Uses an array for the name table because [writeObject] assigns consecutive IDs starting at zero.
+     */
     @Suppress("UNCHECKED_CAST")
     private fun readObject(input: ObjectInputStream) {
         val namesSize = input.readInt()
-        val names = HashMap<Int, String>(namesSize)
+        val names = arrayOfNulls<String>(namesSize)
         repeat(namesSize) {
             val classId = input.readInt()
             val classInternalName = input.readUTF()
@@ -211,9 +220,7 @@ class ClasspathEntryData : Serializable {
             val internalName = names[input.readInt()]!!
             val byteArraySize = input.readInt()
             val hash = ByteArray(byteArraySize)
-            repeat(byteArraySize) {
-                hash[it] = input.readByte()
-            }
+            input.readFully(hash)
             classAbiHash[internalName] = hash
         }
 

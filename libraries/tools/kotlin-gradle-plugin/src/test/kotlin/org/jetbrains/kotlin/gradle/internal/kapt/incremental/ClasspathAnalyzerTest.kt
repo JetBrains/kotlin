@@ -137,6 +137,37 @@ class ClasspathAnalyzerTest : WithTemporaryFolder {
     }
 
     @Test
+    fun snapshotBytesKeepDependencyOrderDeterministic() {
+        val hash = ByteArray(2_048) { it.toByte() }
+        val forward = newTempFile("forward.bin").toFile()
+        val reverse = newTempFile("reverse.bin").toFile()
+        val classNames = listOf("test/A", "test/B")
+        val dependencyNames = listOf("external/A", "test/A")
+
+        fun save(file: File, classes: List<String>, dependencies: List<String>) {
+            val data = ClasspathEntryData()
+            for (name in classes) {
+                data.classAbiHash[name] = hash
+                data.classDependencies[name] = ClassDependencies(dependencies, dependencies)
+            }
+            data.saveTo(file)
+        }
+
+        save(forward, classNames, dependencyNames)
+        save(reverse, classNames.reversed(), dependencyNames.reversed())
+        assertContentEquals(forward.readBytes(), reverse.readBytes())
+
+        val restored = ClasspathEntryData.ClasspathEntrySerializer.loadFrom(forward)
+        assertEquals(classNames.toSet(), restored.classAbiHash.keys)
+        for (name in classNames) {
+            assertContentEquals(hash, restored.classAbiHash.getValue(name))
+            val dependencies = restored.classDependencies.getValue(name)
+            assertEquals(dependencyNames.toSet(), dependencies.abiTypes.toSet())
+            assertEquals(dependencyNames.toSet(), dependencies.privateTypes.toSet())
+        }
+    }
+
+    @Test
     fun testJarsWithDependenciesWithinClasses() {
         val inputJar = newTempFile("input.jar").toFile().also { jar ->
             ZipOutputStream(jar.outputStream()).use {
