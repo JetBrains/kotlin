@@ -91,16 +91,25 @@ private fun ClsTypeMirror.appendClassName(builder: StringBuilder, qualified: Str
     }
 }
 
-/** A type whose class is not found; javac's error type. */
-internal class ClsErrorType(val name: String, private val errorElement: ClsTypeElement?) : ClsTypeMirror(), ErrorType {
+/**
+ * A type whose class is not found; javac's error type. [name] is the qualified name of its class; [arguments] are the type arguments javac
+ * keeps ([ClsCorrectedTypeResolver]). For `<any>`, [written] is the type as the stub writes it, which KAPT's incremental cache records.
+ */
+internal class ClsErrorType(
+    val name: String,
+    private val errorElement: ClsTypeElement?,
+    private val arguments: List<TypeMirror>,
+    val written: TypeMirror?,
+) : ClsTypeMirror(), ErrorType {
     override fun getKind(): TypeKind = TypeKind.ERROR
     override fun asElement(): Element? = errorElement
     override fun getEnclosingType(): TypeMirror = ClsNoType.NONE
-    override fun getTypeArguments(): List<TypeMirror> = ClsList(emptyList())
+    override fun getTypeArguments(): List<TypeMirror> = ClsList(arguments)
     override fun <R, P> accept(v: TypeVisitor<R, P>, p: P): R = v.visitError(this, p)
-    override fun copy(): ClsTypeMirror = ClsErrorType(name, errorElement)
+    override fun copy(): ClsTypeMirror = ClsErrorType(name, errorElement, arguments, written)
     override fun toString(): String = buildString {
         appendClassName(this, name, errorElement?.simpleName?.toString() ?: name)
+        if (arguments.isNotEmpty()) arguments.joinTo(this, ",", "<", ">")
     }
 }
 

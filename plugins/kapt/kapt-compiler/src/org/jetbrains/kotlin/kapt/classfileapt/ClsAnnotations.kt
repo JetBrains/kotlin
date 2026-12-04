@@ -13,9 +13,14 @@ import javax.lang.model.type.MirroredTypeException
 import javax.lang.model.type.MirroredTypesException
 import javax.lang.model.type.TypeMirror
 
+/**
+ * An annotation. [droppedValues] are the stub's arguments javac drops, for an element whose type it does not find
+ * (`Annotate.attributeAnnotationValues`); KAPT's incremental cache still records their constants, from the stub's tree.
+ */
 internal class ClsAnnotationMirror(
     private val type: TypeMirror,
     private val values: Map<ClsExecutableElement, ClsAnnotationValue>,
+    val droppedValues: List<ClsAnnotationValue>,
 ) : AnnotationMirror {
     override fun getAnnotationType(): DeclaredType = type as DeclaredType
     override fun getElementValues(): Map<out ExecutableElement, AnnotationValue> = values
@@ -41,11 +46,27 @@ internal class ClsAnnotationMirror(
     }
 }
 
+/**
+ * javac's `Attribute.Error`, the value of an annotation argument it cannot attribute, such as `Attribute.UnresolvedClass` for a class
+ * literal of a class it does not find: shown as the string `<error>`. [constants] are the names the argument selects as
+ * `ConstantTreeVisitor` records them from the stub, by owner: `Imported.class` gives `Imported` and `class`.
+ */
+internal class ClsErrorValue(val constants: List<Pair<String, String>>) {
+    override fun toString(): String = "<error>"
+}
+
 internal class ClsAnnotationValue(private val value: Any) : AnnotationValue {
-    override fun getValue(): Any = if (value is List<*>) ClsList(value) else value
+    override fun getValue(): Any = when (value) {
+        is ClsErrorValue -> value.toString()
+        is List<*> -> ClsList(value)
+        else -> value
+    }
+
+    val errorValue: ClsErrorValue? get() = value as? ClsErrorValue
 
     @Suppress("UNCHECKED_CAST")
     override fun <R, P> accept(v: AnnotationValueVisitor<R, P>, p: P): R = when (value) {
+        is ClsErrorValue -> v.visitString(value.toString(), p)
         is Boolean -> v.visitBoolean(value, p)
         is Byte -> v.visitByte(value, p)
         is Char -> v.visitChar(value, p)

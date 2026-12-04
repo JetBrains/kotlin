@@ -6,12 +6,15 @@
 package org.jetbrains.kotlin.kapt.classfileapt
 
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.backend.FirAnnotationSourceElement
 import org.jetbrains.kotlin.fir.backend.FirMetadataSource
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.declarations.evaluateAs
 import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.FirGetClassCall
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toReference
@@ -19,12 +22,17 @@ import org.jetbrains.kotlin.fir.references.impl.FirPropertyFromParameterResolved
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.fir.resolve.transformers.body.resolve.FirArrayOfCallTransformer
+import org.jetbrains.kotlin.fir.types.ConeErrorType
+import org.jetbrains.kotlin.fir.types.contains
+import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.useArrayLiteralResolution
 import org.jetbrains.kotlin.fir.withSession
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrField
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.util.convertTo
 import org.jetbrains.kotlin.ir.util.isEnumClass
 import org.jetbrains.kotlin.ir.types.classOrNull
@@ -122,4 +130,26 @@ internal class ClsFirInitializers(private val kaptContext: KaptContextForStubGen
         val text = source.kdocText(syntax = session.syntaxComponent) ?: return null
         return extractComment(text)
     }
+}
+
+/**
+ * Whether an argument of [annotations] refers to an unresolved class, by a class literal or an enum entry: the classfile lacks such
+ * arguments, while the stub converter writes them from FIR (`convertAnnotationArgumentWithNameFir`).
+ */
+internal fun hasUnresolvedReference(annotations: List<IrAnnotation>): Boolean = annotations.any { annotation ->
+    val fir = (annotation.source as? FirAnnotationSourceElement)?.fir ?: return@any false
+    var found = false
+    fir.accept(object : FirVisitorVoid() {
+        override fun visitElement(element: FirElement) {
+            if (found) return
+            if ((element is FirGetClassCall || element is FirPropertyAccessExpression) &&
+                element.resolvedType.contains { it is ConeErrorType }
+            ) {
+                found = true
+            } else {
+                element.acceptChildren(this)
+            }
+        }
+    })
+    found
 }

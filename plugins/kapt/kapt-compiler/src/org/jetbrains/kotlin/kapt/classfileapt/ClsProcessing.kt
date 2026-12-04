@@ -56,8 +56,8 @@ internal class ClsRunner(
         while (true) {
             // javac's rounds before the last raise no error: an error ends them (`doProcessing`).
             val roundEnv = ClsRoundEnvironment(elements, roots, processingOver = false, errorRaised = false)
-            // `discoverAndRunProcs`: the annotations present by qualified name; without any, `*` processors still match. Once all are
-            // claimed, only the processors called in earlier rounds run (`runContributingProcs`).
+            // `discoverAndRunProcs`: the annotations present by qualified name, the last of the error classes of one name; without any,
+            // `*` processors still match. Once all are claimed, only the processors called in earlier rounds run (`runContributingProcs`).
             // A processor gets them in the order of javac's hash map of `module/name` keys, which some write their files in.
             val present = roundEnv.index.keys
             val unmatched = HashMap<String, TypeElement?>(present.size)
@@ -81,6 +81,9 @@ internal class ClsRunner(
         val lastRound = ClsRoundEnvironment(elements, emptySet(), processingOver = true, errorRaised = aptMessager.errorRaised)
         for (processor in called) processor.process(emptySet(), lastRound)
         aptFiler.takeGeneratedSources()
+        // The errors javac reports for what it could not resolve in the stubs it parsed, which fail KAPT3.
+        val parsed = rootElements.filterIsInstance<ClsTypeElement>().filter { it.isSource }
+        for (error in env.correctedTypes.javacErrors(parsed)) aptMessager.printMessage(Diagnostic.Kind.ERROR, error)
         return !aptMessager.errorRaised
     }
 
