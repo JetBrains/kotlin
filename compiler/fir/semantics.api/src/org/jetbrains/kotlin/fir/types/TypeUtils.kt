@@ -1043,6 +1043,13 @@ private fun ConeKotlinType.eraseAsUpperBound(
             original.eraseAsUpperBound(session, cache, mode)
                 .makeConeTypeDefinitelyNotNullOrNotNull(session.typeContext)
 
+        is ConeUnionType -> ConeTypeUnifier.unify(
+            primaryType.eraseAsUpperBound(session, cache, mode),
+            richErrorTypes.map { it.eraseAsUpperBound(session, cache, mode) },
+            attributes,
+            session.typeContext,
+        )
+
         else -> errorWithAttachment("unexpected Java type parameter upper bound kind: ${this::class}") {
             withConeTypeEntry("type", this@eraseAsUpperBound)
         }

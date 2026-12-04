@@ -1,0 +1,162 @@
+FILE: svSmartCasts.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <U> id(x: R|U|): R|U| {
+        ^id R|<local>/x|
+    }
+    public final fun <S> select(a: R|S|, b: R|S|): R|S| {
+        ^select R|<local>/a|
+    }
+    public final fun <T> foo(x: R|union(primary=T, errors=E1)|): R|T| {
+        ^foo Null(null)!!
+    }
+    public final fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|> split(x: R|union(primary=T, errors=E)|, t: R|(T) -> kotlin/Unit|, e: R|(E) -> kotlin/Unit|): R|kotlin/Unit| {
+    }
+    public final fun testAfterInference(c: R|kotlin/Boolean|, s: R|kotlin/String|, e1: R|E1|, e2: R|E2|, u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|): R|kotlin/Unit| {
+        lval a: R|union(primary=kotlin/String, errors=E1)| = R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/u1|)
+        when () {
+            (R|<local>/a| is R|E1|) ->  {
+                ^testAfterInference Unit
+            }
+        }
+
+        R|<local>/a|.R|kotlin/String.length<Inapplicable(UNSAFE_CALL): kotlin/String.length>#|
+        lval b: R|union(primary=kotlin/String, errors=E1)| = R|/select|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/s|, R|<local>/e1|)
+        when () {
+            (R|<local>/b| is R|E1|) ->  {
+                ^testAfterInference Unit
+            }
+        }
+
+        R|<local>/b|.R|kotlin/String.length<Inapplicable(UNSAFE_CALL): kotlin/String.length>#|
+        lval d: R|union(primary=kotlin/String, errors=E1)| = when () {
+            R|<local>/c| ->  {
+                R|<local>/s|
+            }
+            else ->  {
+                R|<local>/e1|
+            }
+        }
+
+        when () {
+            (R|<local>/d| is R|kotlin/NonError|) ->  {
+                R|<local>/d|.R|kotlin/String.length|
+            }
+        }
+
+        when () {
+            (R|<local>/d| !is R|kotlin/RichError|) ->  {
+                R|<local>/d|.R|kotlin/String.length|
+            }
+        }
+
+        lval f: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/select|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u1|, R|<local>/e2|)
+        when () {
+            (R|<local>/f| is R|E1|) ->  {
+                ^testAfterInference Unit
+            }
+        }
+
+        R|<local>/f|.R|kotlin/String.length<Inapplicable(UNSAFE_CALL): kotlin/String.length>#|
+        when () {
+            (R|<local>/f| is R|E2|) ->  {
+                ^testAfterInference Unit
+            }
+        }
+
+        R|<local>/f|.R|kotlin/String.length<Inapplicable(UNSAFE_CALL): kotlin/String.length>#|
+    }
+    public final fun testSmartCastedArguments(u1: R|union(primary=kotlin/String, errors=E1)|, u12: R|union(primary=kotlin/String, errors=E1 | E2)|, n: R|union(primary=kotlin/String?, errors=E1)|): R|kotlin/Unit| {
+        when () {
+            (R|<local>/u12| !is R|E1|) ->  {
+                lval a: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/id|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|)
+                lval b: R|union(primary=kotlin/String, errors=E2)| = R|/foo|<R|union(primary=kotlin/String, errors=E2)|>(R|<local>/u12|)
+                lval c: R|union(primary=kotlin/String, errors=E1 | E2)| = R|/select|<R|union(primary=kotlin/String, errors=E1 | E2)|>(R|<local>/u12|, R|<local>/u1|)
+            }
+        }
+
+        when () {
+            (R|<local>/u12| is R|E1|) ->  {
+                lval a: R|E1| = R|/id|<R|E1|>(R|<local>/u12|)
+                lval b: R|kotlin/Nothing| = R|/foo|<R|kotlin/Nothing|>(R|<local>/u12|)
+            }
+        }
+
+        when () {
+            (R|<local>/u12| is R|kotlin/RichError|) ->  {
+                lval a: R|kotlin/Nothing| = R|/id|<R|kotlin/Nothing|>(R|<local>/u12|)
+                lval b: R|kotlin/Nothing| = R|/foo|<R|kotlin/Nothing|>(R|<local>/u12|)
+            }
+        }
+
+        when () {
+            (R|<local>/u12| is R|kotlin/NonError|) ->  {
+                lval a: R|kotlin/String| = R|/id|<R|kotlin/String|>(R|<local>/u12|)
+                lval b: R|kotlin/String| = R|/foo|<R|kotlin/String|>(R|<local>/u12|)
+            }
+        }
+
+        when () {
+            !=(R|<local>/n|, Null(null)) ->  {
+                lval a: R|union(primary=kotlin/String, errors=E1)| = R|/id|<R|union(primary=kotlin/String, errors=E1)|>(R|<local>/n|)
+                lval b: R|kotlin/String| = R|/foo|<R|kotlin/String|>(R|<local>/n|)
+            }
+        }
+
+        when () {
+            (R|<local>/n| is R|kotlin/NonError?|) ->  {
+                lval a: R|kotlin/String?| = R|/id|<R|kotlin/String?|>(R|<local>/n|)
+                lval b: R|kotlin/String?| = R|/foo|<R|kotlin/String?|>(R|<local>/n|)
+            }
+        }
+
+        when () {
+            (R|<local>/u12| !is R|E1|) ->  {
+                R|/split|<R|kotlin/String|, R|kotlin/Nothing|>(R|<local>/u12|, split@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Unit| <inline=NoInline>  {
+                    R|<local>/it|.R|kotlin/String.length|
+                }
+                , split@fun <anonymous>(it: R|kotlin/Nothing|): R|kotlin/Unit| <inline=NoInline>  {
+                    lval x: R|E2| = R|<local>/it|
+                }
+                )
+            }
+        }
+
+    }
+    public final fun <G : R|union(primary=kotlin/CharSequence, errors=E1)|> testTypeParameter(g: R|G|, e2: R|E2|): R|kotlin/Unit| {
+        lval a: R|G| = R|/id|<R|G|>(R|<local>/g|)
+        lval b: R|G| = R|/foo|<R|G|>(R|<local>/g|)
+        lval c: R|union(primary=G, errors=E2)| = R|/select|<R|union(primary=G, errors=E2)|>(R|<local>/g|, R|<local>/e2|)
+        when () {
+            (R|<local>/g| is R|kotlin/NonError|) ->  {
+                lval d: R|it(kotlin/NonError & G)| = R|/id|<R|it(kotlin/NonError & G)|>(R|<local>/g|)
+                lval f: R|it(kotlin/NonError & G)| = R|/foo|<R|it(kotlin/NonError & G)|>(R|<local>/g|)
+                R|<local>/d|.R|kotlin/CharSequence.length|
+            }
+        }
+
+        when () {
+            (R|<local>/g| is R|E1|) ->  {
+                lval h: R|it(E1 & G)| = R|/id|<R|it(E1 & G)|>(R|<local>/g|)
+                lval i: R|kotlin/Nothing| = R|/foo|<R|kotlin/Nothing|>(R|<local>/g|)
+            }
+        }
+
+        R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|, split@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter T>): R|kotlin/Unit| <inline=Unknown>  {
+            R|<local>/it|.<Unresolved name: length>#
+        }
+        , split@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): R|kotlin/Unit| <inline=Unknown>  {
+            lval x: R|E1| = R|<local>/it|
+        }
+        )
+    }

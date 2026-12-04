@@ -11,11 +11,11 @@ fun <T : NonError?, E : RichError> split(x: T | E, t: (T) -> Unit, e: (E) -> Uni
 fun testAfterInference(c: Boolean, s: String, e1: E1, e2: E2, u1: String | E1, u12: String | E1 | E2) {
     val a = id(u1)
     if (a is E1) return
-    a.length
+    a<!UNSAFE_CALL!>.<!>length
 
     val b = select(s, e1)
     if (b is E1) return
-    b.length
+    b<!UNSAFE_CALL!>.<!>length
 
     val d = if (c) s else e1
     if (d is NonError) d.length
@@ -23,9 +23,9 @@ fun testAfterInference(c: Boolean, s: String, e1: E1, e2: E2, u1: String | E1, u
 
     val f = select(u1, e2)
     if (f is E1) return
-    f.length
+    f<!UNSAFE_CALL!>.<!>length
     if (f is E2) return
-    f.length
+    f<!UNSAFE_CALL!>.<!>length
 }
 
 fun testSmartCastedArguments(u1: String | E1, u12: String | E1 | E2, n: String? | E1) {
@@ -72,5 +72,9 @@ fun <G : CharSequence | E1> testTypeParameter(g: G, e2: E2) {
         val h = id(g)
         val i = foo(g)
     }
-    split(g, { it.length }, { val x: E1 = it })
+    <!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE!>split<!>(<!ARGUMENT_TYPE_MISMATCH!>g<!>, <!CANNOT_INFER_PARAMETER_TYPE!>{ it.<!UNRESOLVED_REFERENCE!>length<!> }<!>, <!CANNOT_INFER_PARAMETER_TYPE!>{ val x: E1 = it }<!>)
 }
+
+/* GENERATED_FIR_TAGS: checkNotNullCall, classDeclaration, equalityExpression, functionDeclaration, functionalType,
+ifExpression, intersectionType, isExpression, lambdaLiteral, localProperty, nullableType, propertyDeclaration, smartcast,
+typeConstraint, typeParameter */
