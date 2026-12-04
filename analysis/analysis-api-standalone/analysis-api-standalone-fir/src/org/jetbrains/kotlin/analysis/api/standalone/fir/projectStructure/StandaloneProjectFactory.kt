@@ -344,7 +344,10 @@ object StandaloneProjectFactory {
         return javaRoots.map { getBinaryPath(it.file) }
     }
 
-    private fun createJavaModuleFinder(jdkHome: Path?, javaFileManager: KotlinCliJavaFileManagerImpl) = CliJavaModuleFinder(
+    private fun createJavaModuleFinder(
+        jdkHome: Path?,
+        javaFileManager: KotlinCliJavaFileManagerImpl
+    ): CliJavaModuleFinder = CliJavaModuleFinder(
         jdkHome?.toFile(),
         createStubConfigurationForReporting(),
         javaFileManager,
