@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +ProhibitUseSiteGetTargetAnnotations
 
 @Target(AnnotationTarget.PROPERTY) annotation class Annotation
 

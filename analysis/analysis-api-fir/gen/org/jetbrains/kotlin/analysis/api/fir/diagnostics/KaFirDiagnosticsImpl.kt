@@ -1203,12 +1203,6 @@ internal class InapplicableTargetOnPropertyImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.InapplicableTargetOnProperty
 
-internal class InapplicableTargetOnPropertyWarningImpl(
-    override val useSiteDescription: String,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.InapplicableTargetOnPropertyWarning
-
 internal class InapplicableTargetPropertyImmutableImpl(
     override val useSiteDescription: String,
     firDiagnostic: KtDiagnosticWithSource,

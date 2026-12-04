@@ -6614,13 +6614,6 @@ private fun KaDiagnosticConverterBuilder.addConversions131() {
             token,
         )
     }
-    add(FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY_WARNING) { firDiagnostic ->
-        InapplicableTargetOnPropertyWarningImpl(
-            firDiagnostic.a,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.INCOMPATIBLE_MODIFIERS) { firDiagnostic ->
         IncompatibleModifiersImpl(
             firDiagnostic.a,

@@ -171,15 +171,7 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
         return when (target) {
             PROPERTY,
             PROPERTY_GETTER -> {
-                checkPropertyGetter(
-                    annotated,
-                    annotation,
-                    target,
-                    when (LanguageFeature.ProhibitUseSiteGetTargetAnnotations.isEnabled()) {
-                        true -> FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY
-                        false -> FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY_WARNING
-                    }
-                )
+                checkPropertyGetter(annotated, annotation, target, FirErrors.INAPPLICABLE_TARGET_ON_PROPERTY)
             }
             FIELD -> {
                 if (annotated is FirBackingField) {
