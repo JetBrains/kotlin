@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.internal
 
 import org.gradle.api.Project
 import org.gradle.api.artifacts.*
+import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.dsl.DependencyConstraintHandler
 import org.gradle.api.artifacts.dsl.DependencyHandler
 import org.gradle.api.provider.Provider
@@ -15,6 +16,7 @@ import org.jetbrains.kotlin.gradle.dsl.multiplatformExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinMetadataTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.legacyApiConfigurationName
@@ -114,3 +116,17 @@ internal fun DependencyHandler.kotlinDependency(moduleName: String, versionOrNul
 
 internal fun Configuration.allNonProjectDependencies() = allDependencies.matching { it !is ProjectDependency }
 internal fun DependencySet.allNonProjectDependencies() = matching { it !is ProjectDependency }
+
+internal fun Configuration.alignCompilerClasspathVersionsIfEnabled(project: Project, version: Provider<String>) {
+    if (!project.kotlinPropertiesProvider.alignCompilerClasspathVersions.get()) return
+    val configurationName = name
+    resolutionStrategy.dependencySubstitution.all { dependency ->
+        val requested = dependency.requested
+        if (requested is ModuleComponentSelector && requested.group == KOTLIN_MODULE_GROUP) {
+            dependency.useTarget(
+                "$KOTLIN_MODULE_GROUP:${requested.module}:${version.get()}",
+                "Kotlin artifacts in '$configurationName' are aligned to the Kotlin compiler version"
+            )
+        }
+    }
+}

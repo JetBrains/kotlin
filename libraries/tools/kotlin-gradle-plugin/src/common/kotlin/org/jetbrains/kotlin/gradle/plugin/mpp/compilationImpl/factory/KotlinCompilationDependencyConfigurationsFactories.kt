@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.factory
 
 import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
+import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
+import org.jetbrains.kotlin.gradle.internal.alignCompilerClasspathVersionsIfEnabled
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinWithJavaTarget
@@ -217,8 +219,11 @@ private fun KotlinCompilationDependencyConfigurationsContainer(
 
         if (target.platformType == KotlinPlatformType.native) {
             extendsFrom(target.project.configurations.getByName(NATIVE_COMPILER_PLUGIN_CLASSPATH_CONFIGURATION_NAME))
+            val pluginVersion = target.project.getKotlinPluginVersion()
+            alignCompilerClasspathVersionsIfEnabled(target.project, target.project.provider { pluginVersion })
         } else {
             extendsFrom(target.project.commonKotlinPluginClasspath)
+            alignCompilerClasspathVersionsIfEnabled(target.project, target.project.kotlinExtension.compilerVersion)
         }
         description = "Kotlin compiler plugins for $compilation"
     }
