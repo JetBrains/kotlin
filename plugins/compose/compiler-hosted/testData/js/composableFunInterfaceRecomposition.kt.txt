@@ -63,14 +63,14 @@ private class NodeApplier : AbstractApplier<Node> {
 
 private fun interface ItemRenderer {
   @Composable
-  @FunctionKeyMeta(key = 1267629401, startOffset = 1959, endOffset = 1983)
+  @FunctionKeyMeta(key = 1267629401, startOffset = 2101, endOffset = 2125)
   abstract operator fun invoke(text: String, /* var */ $composer: Composer?, $changed: Int)
 
 }
 
 private fun interface Label {
   @Composable
-  @FunctionKeyMeta(key = -2130836086, startOffset = 2362, endOffset = 2387)
+  @FunctionKeyMeta(key = -2130836086, startOffset = 2504, endOffset = 2529)
   abstract fun Content(text: String, /* var */ $composer: Composer?, $changed: Int)
 
 }
@@ -87,10 +87,10 @@ internal object ComposableSingletons$ComposableFunInterfaceRecompositionKt {
       when {
         EQEQ(arg0 = <this>.#lambda$114533128, arg1 = null) -> <this>.#lambda$114533128 = Function2<Composer, Int, Unit>(
           /* bound = */ [composableLambdaInstance(key = 114533128, tracked = false, block =           @Composable
-          @FunctionKeyMeta(key = 114533128, startOffset = 3220, endOffset = 3229)
+          @FunctionKeyMeta(key = 114533128, startOffset = 3362, endOffset = 3371)
 local fun <anonymous>(/* var */ $composer: Composer?, $changed: Int) {
             var $composer: Composer? = $composer
-            sourceInformation(composer = $composer, sourceInformation = "C101@3222L5:composableFunInterfaceRecomposition.kt")
+            sourceInformation(composer = $composer, sourceInformation = "C101@3364L5:composableFunInterfaceRecomposition.kt")
             when {
               $composer.shouldExecute(parametersChanged = EQEQ(arg0 = $changed.and(other = 3), arg1 = 2).not(), flags = $changed.and(other = 1)) -> { // BLOCK
                 when {
@@ -130,12 +130,12 @@ private object TestFrameClock : MonotonicFrameClock {
 }
 
 @Composable
-@FunctionKeyMeta(key = -187022559, startOffset = 2650, endOffset = 2821)
+@FunctionKeyMeta(key = -187022559, startOffset = 2792, endOffset = 2963)
 private fun App(/* var */ $composer: Composer?, $changed: Int) {
   var $composer: Composer? = $composer
   { // BLOCK
     $composer = $composer.startRestartGroup(key = -187022559)
-    sourceInformation(composer = $composer, sourceInformation = "C(App)87@2666L50,88@2721L43,89@2769L50:composableFunInterfaceRecomposition.kt")
+    sourceInformation(composer = $composer, sourceInformation = "C(App)87@2808L50,88@2863L43,89@2911L50:composableFunInterfaceRecomposition.kt")
   }
   when {
     $composer.shouldExecute(parametersChanged = EQEQ(arg0 = $changed, arg1 = 0).not(), flags = $changed.and(other = 1)) -> { // BLOCK
@@ -151,12 +151,12 @@ private fun App(/* var */ $composer: Composer?, $changed: Int) {
           }
 
           @Composable
-          @FunctionKeyMeta(key = 1511445988, startOffset = 2675, endOffset = 2716)
+          @FunctionKeyMeta(key = 420035636, startOffset = 2817, endOffset = 2858)
           override fun invoke(text: String, /* var */ $composer: Composer?, $changed: Int) {
             var $composer: Composer? = $composer
             { // BLOCK
-              $composer = $composer.startRestartGroup(key = 1511445988)
-              sourceInformation(composer = $composer, sourceInformation = "C(invoke)87@2685L29:composableFunInterfaceRecomposition.kt")
+              $composer = $composer.startRestartGroup(key = 420035636)
+              sourceInformation(composer = $composer, sourceInformation = "C(invoke)87@2827L29:composableFunInterfaceRecomposition.kt")
             }
             val $dirty: Int = $changed
             when {
@@ -168,7 +168,7 @@ private fun App(/* var */ $composer: Composer?, $changed: Int) {
             when {
               $composer.shouldExecute(parametersChanged = EQEQ(arg0 = $dirty.and(other = 19), arg1 = 18).not(), flags = $dirty.and(other = 1)) -> { // BLOCK
                 when {
-                  isTraceInProgress() -> traceEventStart(key = 1511445988, dirty1 = $dirty, dirty2 = -1, info = "App.<no name provided>.invoke (composableFunInterfaceRecomposition.kt:87)")
+                  isTraceInProgress() -> traceEventStart(key = 420035636, dirty1 = $dirty, dirty2 = -1, info = "App.<no name provided>.invoke (composableFunInterfaceRecomposition.kt:87)")
                 }
                 TextNode(text = text.plus(other = <get-suffix>().<get-value>()), $composer = $composer, $changed = 0)
                 when {
@@ -195,7 +195,7 @@ private fun App(/* var */ $composer: Composer?, $changed: Int) {
         }
 
         <no name provided>
-      }, $composer = $composer, $changed = 0)
+      }, $composer = $composer, $changed = 6)
       ItemList(itemRenderer = inlineRenderer(transform = local fun <anonymous>(it: String): String {
         return uppercase(/* <this> = it */)
       }
@@ -209,12 +209,12 @@ private fun App(/* var */ $composer: Composer?, $changed: Int) {
           }
 
           @Composable
-          @FunctionKeyMeta(key = 969844771, startOffset = 2778, endOffset = 2819)
+          @FunctionKeyMeta(key = 857552814, startOffset = 2920, endOffset = 2961)
           override fun Content(text: String, /* var */ $composer: Composer?, $changed: Int) {
             var $composer: Composer? = $composer
             { // BLOCK
-              $composer = $composer.startRestartGroup(key = 969844771)
-              sourceInformation(composer = $composer, sourceInformation = "C(Content)89@2788L29:composableFunInterfaceRecomposition.kt")
+              $composer = $composer.startRestartGroup(key = 857552814)
+              sourceInformation(composer = $composer, sourceInformation = "C(Content)89@2930L29:composableFunInterfaceRecomposition.kt")
             }
             val $dirty: Int = $changed
             when {
@@ -226,7 +226,7 @@ private fun App(/* var */ $composer: Composer?, $changed: Int) {
             when {
               $composer.shouldExecute(parametersChanged = EQEQ(arg0 = $dirty.and(other = 19), arg1 = 18).not(), flags = $dirty.and(other = 1)) -> { // BLOCK
                 when {
-                  isTraceInProgress() -> traceEventStart(key = 969844771, dirty1 = $dirty, dirty2 = -1, info = "App.<no name provided>.Content (composableFunInterfaceRecomposition.kt:89)")
+                  isTraceInProgress() -> traceEventStart(key = 857552814, dirty1 = $dirty, dirty2 = -1, info = "App.<no name provided>.Content (composableFunInterfaceRecomposition.kt:89)")
                 }
                 TextNode(text = text.plus(other = <get-suffix>().<get-value>()), $composer = $composer, $changed = 0)
                 when {
@@ -253,7 +253,7 @@ private fun App(/* var */ $composer: Composer?, $changed: Int) {
         }
 
         <no name provided>
-      }, $composer = $composer, $changed = 0)
+      }, $composer = $composer, $changed = 6)
       when {
         isTraceInProgress() -> traceEventEnd()
       }
@@ -276,12 +276,12 @@ private fun App(/* var */ $composer: Composer?, $changed: Int) {
 
 @Composable
 @ComposableInferredTarget(scheme = "[0[0]]")
-@FunctionKeyMeta(key = 1052562155, startOffset = 2085, endOffset = 2206)
+@FunctionKeyMeta(key = 1052562155, startOffset = 2227, endOffset = 2348)
 private fun ItemList(itemRenderer: ItemRenderer, /* var */ $composer: Composer?, $changed: Int) {
   var $composer: Composer? = $composer
   { // BLOCK
     $composer = $composer.startRestartGroup(key = 1052562155)
-    sourceInformation(composer = $composer, sourceInformation = "C(ItemList)*68@2186L16:composableFunInterfaceRecomposition.kt")
+    sourceInformation(composer = $composer, sourceInformation = "C(ItemList)*68@2328L16:composableFunInterfaceRecomposition.kt")
   }
   val $dirty: Int = $changed
   when {
@@ -332,12 +332,12 @@ private fun ItemList(itemRenderer: ItemRenderer, /* var */ $composer: Composer?,
 
 @Composable
 @ComposableInferredTarget(scheme = "[0[0]]")
-@FunctionKeyMeta(key = 671649405, startOffset = 2411, endOffset = 2464)
+@FunctionKeyMeta(key = 671649405, startOffset = 2553, endOffset = 2606)
 private fun Labelled(label: Label, /* var */ $composer: Composer?, $changed: Int) {
   var $composer: Composer? = $composer
   { // BLOCK
     $composer = $composer.startRestartGroup(key = 671649405)
-    sourceInformation(composer = $composer, sourceInformation = "C(Labelled)79@2450L12:composableFunInterfaceRecomposition.kt")
+    sourceInformation(composer = $composer, sourceInformation = "C(Labelled)79@2592L12:composableFunInterfaceRecomposition.kt")
   }
   val $dirty: Int = $changed
   when {
@@ -373,12 +373,12 @@ private fun Labelled(label: Label, /* var */ $composer: Composer?, $changed: Int
 }
 
 @Composable
-@FunctionKeyMeta(key = -54877432, startOffset = 1742, endOffset = 1891)
+@FunctionKeyMeta(key = -54877432, startOffset = 1884, endOffset = 2033)
 private fun TextNode(text: String, /* var */ $composer: Composer?, $changed: Int) {
   var $composer: Composer? = $composer
   { // BLOCK
     $composer = $composer.startRestartGroup(key = -54877432)
-    sourceInformation(composer = $composer, sourceInformation = "C(TextNode)52@1825L6,51@1775L114:composableFunInterfaceRecomposition.kt")
+    sourceInformation(composer = $composer, sourceInformation = "C(TextNode)52@1967L6,51@1917L114:composableFunInterfaceRecomposition.kt")
   }
   val $dirty: Int = $changed
   when {
@@ -479,12 +479,12 @@ private inline fun inlineRenderer(crossinline transform: Function1<String, Strin
       }
 
       @Composable
-      @FunctionKeyMeta(key = -92615565, startOffset = 2576, endOffset = 2628)
+      @FunctionKeyMeta(key = 1091166915, startOffset = 2718, endOffset = 2770)
       override fun invoke(text: String, /* var */ $composer: Composer?, $changed: Int) {
         var $composer: Composer? = $composer
         { // BLOCK
-          $composer = $composer.startRestartGroup(key = -92615565)
-          sourceInformation(composer = $composer, sourceInformation = "C(invoke)83@2586L40:composableFunInterfaceRecomposition.kt")
+          $composer = $composer.startRestartGroup(key = 1091166915)
+          sourceInformation(composer = $composer, sourceInformation = "C(invoke)83@2728L40:composableFunInterfaceRecomposition.kt")
         }
         val $dirty: Int = $changed
         when {
@@ -496,7 +496,7 @@ private inline fun inlineRenderer(crossinline transform: Function1<String, Strin
         when {
           $composer.shouldExecute(parametersChanged = EQEQ(arg0 = $dirty.and(other = 19), arg1 = 18).not(), flags = $dirty.and(other = 1)) -> { // BLOCK
             when {
-              isTraceInProgress() -> traceEventStart(key = -92615565, dirty1 = $dirty, dirty2 = -1, info = "inlineRenderer.<no name provided>.invoke (composableFunInterfaceRecomposition.kt:83)")
+              isTraceInProgress() -> traceEventStart(key = 1091166915, dirty1 = $dirty, dirty2 = -1, info = "inlineRenderer.<no name provided>.invoke (composableFunInterfaceRecomposition.kt:83)")
             }
             TextNode(text = transform.invoke(p1 = text).plus(other = <get-suffix>().<get-value>()), $composer = $composer, $changed = 0)
             when {
