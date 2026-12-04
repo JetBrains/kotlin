@@ -26,7 +26,6 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.services.KtPsiDocumentableSou
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getJavaDocDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKDocDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.hasGeneratedKDocDocumentation
-import org.jetbrains.dokka.analysis.kotlin.symbols.translators.AnnotationTranslator.Companion.getPresentableName
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.filterOutAny
 import org.jetbrains.dokka.analysis.kotlin.symbols.utils.typeConstructorsBeingExceptions
 import org.jetbrains.dokka.links.*
@@ -946,7 +945,6 @@ internal class DokkaSymbolVisitor(
             variantTypeParameter = TypeParameter(
                 dri = dri.copy(target = PointingToGenericParameters(index)),
                 name = typeParameterSymbol.name.asString(),
-                presentableName = typeParameterSymbol.getPresentableName()
             ).wrapWithVariance(typeParameterSymbol.variance),
             documentation = getDocumentation(typeParameterSymbol)?.toSourceSetDependent() ?: emptyMap(),
             expectPresentInSet = null,

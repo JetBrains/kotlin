@@ -103,10 +103,10 @@ null
 embeddedElements: fun toString(): String [kotlin/Enum/toString/#/PointingToDeclaration/].since:
 null
 
-embeddedElements: fun getDeclaringClass(): Class<E> [kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/].since:
+embeddedElements: fun getDeclaringClass(): Class<E!>! [kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/].since:
 null
 
-embeddedElements: fun describeConstable(): Optional<EnumDesc<E>> [kotlin/Enum/describeConstable/#/PointingToDeclaration/].since:
+embeddedElements: fun describeConstable(): Optional<EnumDesc<E!>!>! [kotlin/Enum/describeConstable/#/PointingToDeclaration/].since:
 null
 
 embeddedElements: fun finalize(): Unit [kotlin/Enum/finalize/#/PointingToDeclaration/].since:

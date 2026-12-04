@@ -225,14 +225,7 @@
                     }
                 },
                 "variance": {
-                    "oneOf": [
-                        {
-                            "type": "null"
-                        },
-                        {
-                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeVariance"
-                        }
-                    ]
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeVariance"
                 },
                 "annotations": {
                     "type": "array",
@@ -338,69 +331,12 @@
         "org.jetbrains.kotlin.documentation.KdTypeProjection": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.In"
-                },
-                {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.Invariant"
-                },
-                {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.Out"
-                },
-                {
                     "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.Star"
+                },
+                {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection.Type"
                 }
             ]
-        },
-        "org.jetbrains.kotlin.documentation.KdTypeProjection.In": {
-            "type": "object",
-            "properties": {
-                "kind": {
-                    "type": "string",
-                    "const": "in"
-                },
-                "type": {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
-                }
-            },
-            "required": [
-                "kind",
-                "type"
-            ],
-            "additionalProperties": false
-        },
-        "org.jetbrains.kotlin.documentation.KdTypeProjection.Invariant": {
-            "type": "object",
-            "properties": {
-                "kind": {
-                    "type": "string",
-                    "const": "invariant"
-                },
-                "type": {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
-                }
-            },
-            "required": [
-                "kind",
-                "type"
-            ],
-            "additionalProperties": false
-        },
-        "org.jetbrains.kotlin.documentation.KdTypeProjection.Out": {
-            "type": "object",
-            "properties": {
-                "kind": {
-                    "type": "string",
-                    "const": "out"
-                },
-                "type": {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
-                }
-            },
-            "required": [
-                "kind",
-                "type"
-            ],
-            "additionalProperties": false
         },
         "org.jetbrains.kotlin.documentation.KdTypeProjection.Star": {
             "type": "object",
@@ -414,6 +350,35 @@
                 "kind"
             ],
             "additionalProperties": false
+        },
+        "org.jetbrains.kotlin.documentation.KdTypeProjection.Type": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "type"
+                },
+                "type": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
+                },
+                "variance": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeVariance"
+                }
+            },
+            "required": [
+                "kind",
+                "type",
+                "variance"
+            ],
+            "additionalProperties": false
+        },
+        "org.jetbrains.kotlin.documentation.KdTypeVariance": {
+            "type": "string",
+            "enum": [
+                "INVARIANT",
+                "IN",
+                "OUT"
+            ]
         },
         "org.jetbrains.kotlin.documentation.KdAnnotation": {
             "type": "object",
@@ -966,7 +931,7 @@
                     "const": "functional"
                 },
                 "returnType": {
-                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                 },
                 "receiverType": {
                     "oneOf": [
@@ -974,20 +939,20 @@
                             "type": "null"
                         },
                         {
-                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                         }
                     ]
                 },
-                "valueParameterTypes": {
+                "valueParameters": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdFunctionalTypeValueParameter"
                     }
                 },
                 "contextParameterTypes": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdTypeProjection"
+                        "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
                     }
                 },
                 "isSuspend": {
@@ -1007,11 +972,30 @@
                 "kind",
                 "returnType",
                 "receiverType",
-                "valueParameterTypes",
+                "valueParameters",
                 "contextParameterTypes",
                 "isSuspend",
                 "isMarkedNullable",
                 "annotations"
+            ],
+            "additionalProperties": false
+        },
+        "org.jetbrains.kotlin.documentation.KdFunctionalTypeValueParameter": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "type": {
+                    "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdType"
+                }
+            },
+            "required": [
+                "name",
+                "type"
             ],
             "additionalProperties": false
         },
@@ -1046,13 +1030,6 @@
                 "annotations"
             ],
             "additionalProperties": false
-        },
-        "org.jetbrains.kotlin.documentation.KdTypeVariance": {
-            "type": "string",
-            "enum": [
-                "IN",
-                "OUT"
-            ]
         },
         "org.jetbrains.kotlin.documentation.KdDocumentation": {
             "type": "object",

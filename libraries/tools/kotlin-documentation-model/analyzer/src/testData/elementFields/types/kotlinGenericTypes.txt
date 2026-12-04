@@ -53,7 +53,7 @@ val nested: Map<String, List<T?>> [example/Types/nested/#/PointingToDeclaration/
       "name": "Map",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -65,10 +65,11 @@ val nested: Map<String, List<T?>> [example/Types/nested/#/PointingToDeclaration/
             "classLikeId": "kotlin/String///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         },
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -76,14 +77,15 @@ val nested: Map<String, List<T?>> [example/Types/nested/#/PointingToDeclaration/
                 "name": "List",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "typeParameter",
                       "name": "T",
                       "containerElementId": "example/Types///PointingToDeclaration/",
                       "isMarkedNullable": true,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -91,7 +93,8 @@ val nested: Map<String, List<T?>> [example/Types/nested/#/PointingToDeclaration/
             "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
@@ -109,7 +112,7 @@ val projections: Map<in String, out List<*>> [example/Types/projections/#/Pointi
       "name": "Map",
       "typeArguments": [
         {
-          "kind": "in",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -121,10 +124,11 @@ val projections: Map<in String, out List<*>> [example/Types/projections/#/Pointi
             "classLikeId": "kotlin/String///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "IN"
         },
         {
-          "kind": "out",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -140,7 +144,8 @@ val projections: Map<in String, out List<*>> [example/Types/projections/#/Pointi
             "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "OUT"
         }
       ]
     }
@@ -171,7 +176,7 @@ class Types [example/Types///PointingToDeclaration/].superTypes[0]:
       "name": "Base",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -179,14 +184,15 @@ class Types [example/Types///PointingToDeclaration/].superTypes[0]:
                 "name": "List",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "typeParameter",
                       "name": "T",
                       "containerElementId": "example/Types///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -194,7 +200,8 @@ class Types [example/Types///PointingToDeclaration/].superTypes[0]:
             "classLikeId": "kotlin.collections/List///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
@@ -225,14 +232,15 @@ fun transform(value: R): T [example/MultipleBounds/transform/#TypeParam(bounds=[
       "name": "Comparable",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "typeParameter",
             "name": "R",
             "containerElementId": "example/MultipleBounds/transform/#TypeParam(bounds=[kotlin.CharSequence, kotlin.Comparable[^]])/PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }
@@ -279,14 +287,15 @@ interface MultipleBounds [example/MultipleBounds///PointingToDeclaration/].typeP
       "name": "Comparable",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "typeParameter",
             "name": "T",
             "containerElementId": "example/MultipleBounds///PointingToDeclaration/",
             "isMarkedNullable": false,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }

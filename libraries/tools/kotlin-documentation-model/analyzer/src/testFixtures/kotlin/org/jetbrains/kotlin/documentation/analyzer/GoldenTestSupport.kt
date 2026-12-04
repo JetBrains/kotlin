@@ -224,12 +224,25 @@ internal fun KdType.render(): String = when (this) {
         }
         if (isSuspend) append("suspend ")
         receiverType?.let { append(it.render()).append('.') }
-        append("(${valueParameterTypes.joinToString(", ") { it.render() }}) -> ${returnType.render()}")
+        val valueParameters = valueParameters.joinToString(", ") { (name, type) ->
+            name?.let { "$it: " }.orEmpty() + type.render()
+        }
+        append("($valueParameters) -> ${returnType.render()}")
         if (isMarkedNullable) append(")?")
     }
     is KdTypeParameterType -> name + (if (isMarkedNullable) "?" else "")
     is KdDynamicType -> "dynamic"
-    is KdFlexibleType -> "${lowerBound.render()}..${upperBound.render()}"
+    is KdFlexibleType -> {
+        // Simplify rendering for case with nullability
+        val lower = lowerBound.render()
+        val upper = upperBound.render()
+
+        if ("$lower?" == upper) {
+            "$lower!"
+        } else {
+            "$lower..$upper"
+        }
+    }
     is KdDefinitelyNotNullType -> "${original.render()} & Any"
     is KdErrorUnionType -> primaryType.render()
 }
@@ -258,7 +271,7 @@ internal fun KdAnnotationArgumentValue.renderSource(): String = when (this) {
 
 private fun typeParameters(parameters: List<KdTypeParameter>): String =
     if (parameters.isEmpty()) "" else parameters.joinToString(", ", "<", ">") { parameter ->
-        val variance = parameter.variance?.name?.lowercase()?.plus(" ").orEmpty()
+        val variance = parameter.variance.render()
         val bounds = parameter.upperBounds.filterNot { it.render() == "Any?" }
         require(bounds.size <= 1) { "Multiple bounds need a where clause" }
         (if (parameter.isReified) "reified " else "") + variance + parameter.name +
@@ -388,9 +401,13 @@ internal fun StringBuilder.appendSignature(
     }
 }
 
+private fun KdTypeVariance.render(): String = when (this) {
+    KdTypeVariance.INVARIANT -> ""
+    KdTypeVariance.IN -> "in "
+    KdTypeVariance.OUT -> "out "
+}
+
 private fun KdTypeProjection.render(): String = when (this) {
-    is KdTypeProjection.Invariant -> type.render()
-    is KdTypeProjection.In -> "in ${type.render()}"
-    is KdTypeProjection.Out -> "out ${type.render()}"
+    is KdTypeProjection.Type -> variance.render() + type.render()
     KdTypeProjection.Star -> "*"
 }
