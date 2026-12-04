@@ -52,6 +52,10 @@ class BuiltInsLowering(val context: WasmBackendContext) : FileLoweringPass {
             irBuiltins.linkageErrorSymbol -> {
                 return irCall(call, context.wasmSymbols.throwLinkageError)
             }
+            // TODO(KT-90717): A temporary sentinel of an unassigned `lateinit val`: the `DefaultConstructorMarker` object.
+            symbols.getUninitializedSentinelObject -> {
+                return builder.irGetObject(symbols.defaultConstructorMarker)
+            }
             irBuiltins.ieee754equalsFunByOperandType[irBuiltins.floatClass] -> {
                 if (call.arguments[0]!!.type.isNullable() || call.arguments[1]!!.type.isNullable()) {
                     return irCall(call, symbols.nullableFloatIeee754Equals)

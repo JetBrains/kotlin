@@ -120,6 +120,11 @@ internal class PostInlineLowering(val context: NativeLoweringContext) : BodyLowe
                     }
                 }
 
+                // TODO(KT-90717): A temporary sentinel of an unassigned `lateinit val`: the `DefaultConstructorMarker` object.
+                if (expression.symbol == symbols.getUninitializedSentinelObject) {
+                    return data.at(expression).irGetObject(symbols.defaultConstructorMarker)
+                }
+
                 return expression
             }
 
