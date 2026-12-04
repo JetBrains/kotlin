@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.backend.jvm
 import org.jetbrains.kotlin.backend.jvm.ir.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.codegen.state.KotlinTypeMapper
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrBuiltIns
@@ -134,9 +133,6 @@ class MemoizedInlineClassReplacements(
 
     private fun IrSimpleFunction.overridesOnlyMethodsFromJava(): Boolean = allOverridden().all { it.isFromJava() }
 
-    private val mangleCallsToJavaMethodsWithValueClasses =
-        context.config.languageVersionSettings.supportsFeature(LanguageFeature.MangleCallsToJavaMethodsWithValueClasses)
-
     /**
      * Get a replacement for a function or a constructor.
      */
@@ -186,7 +182,7 @@ class MemoizedInlineClassReplacements(
     private val IrSimpleFunction.needsReplacement: Boolean
         get() = when {
             !(shouldBeExposedByAnnotationOrFlag(context) || hasMangledParameters() || hasMangledReturnType) -> false
-            isFromJava() -> mangleCallsToJavaMethodsWithValueClasses && !overridesOnlyMethodsFromJava()
+            isFromJava() -> !overridesOnlyMethodsFromJava()
             else -> true
         }
 
