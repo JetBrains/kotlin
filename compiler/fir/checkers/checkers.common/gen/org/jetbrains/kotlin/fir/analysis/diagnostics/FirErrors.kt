@@ -39,7 +39,6 @@ import org.jetbrains.kotlin.config.LanguageFeature.ProhibitInlineModifierOnPrima
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitIntersectionReifiedTypeParameter
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNullableTypeThroughTypealias
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitScriptTopLevelInnerClasses
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitTypealiasAsCallableQualifierInImport
 import org.jetbrains.kotlin.config.LanguageFeature.TurnTypeCheckWarningsIntoErrors
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.MavenComparableVersion
@@ -1082,7 +1081,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val FUNCTION_TYPE_OF_TOO_LARGE_ARITY: KtDiagnosticFactory2<ClassId, Int> = KtDiagnosticFactory2("FUNCTION_TYPE_OF_TOO_LARGE_ARITY", ERROR, PositioningStrategyKinds.IMPORT_LAST_NAME, getRendererFactory())
     val K_SUSPEND_FUNCTION_TYPE_OF_DANGEROUSLY_LARGE_ARITY: KtDiagnosticFactory2<ClassId, Int> = KtDiagnosticFactory2("K_SUSPEND_FUNCTION_TYPE_OF_DANGEROUSLY_LARGE_ARITY", WARNING, PositioningStrategyKinds.IMPORT_LAST_NAME, getRendererFactory())
     val OPERATOR_RENAMED_ON_IMPORT: KtDiagnosticFactory0 = KtDiagnosticFactory0("OPERATOR_RENAMED_ON_IMPORT", WARNING, PositioningStrategyKinds.IMPORT_LAST_NAME, getRendererFactory())
-    val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT: KtDiagnosticFactoryForDeprecation2<Name, Name> = KtDiagnosticFactoryForDeprecation2("TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT", ProhibitTypealiasAsCallableQualifierInImport, PositioningStrategyKinds.IMPORT_LAST_BUT_ONE_NAME, getRendererFactory())
+    val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR: KtDiagnosticFactory2<Name, Name> = KtDiagnosticFactory2("TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR", ERROR, PositioningStrategyKinds.IMPORT_LAST_BUT_ONE_NAME, getRendererFactory())
 
     // Suspend errors
     val ILLEGAL_SUSPEND_FUNCTION_CALL: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("ILLEGAL_SUSPEND_FUNCTION_CALL", ERROR, PositioningStrategyKinds.REFERENCED_NAME_BY_QUALIFIED, getRendererFactory())

@@ -1048,14 +1048,6 @@ private fun KaDiagnosticConverterBuilder.addConversions16() {
             token,
         )
     }
-    add(FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT.warningFactory) { firDiagnostic ->
-        TypealiasAsCallableQualifierInImportWarningImpl(
-            firDiagnostic.a,
-            firDiagnostic.b,
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirJvmErrors.SYNCHRONIZED_IN_ANNOTATION.errorFactory) { firDiagnostic ->
         SynchronizedInAnnotationErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -8175,7 +8167,7 @@ private fun KaDiagnosticConverterBuilder.addConversions164() {
             token,
         )
     }
-    add(FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT.errorFactory) { firDiagnostic ->
+    add(FirErrors.TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR) { firDiagnostic ->
         TypealiasAsCallableQualifierInImportErrorImpl(
             firDiagnostic.a,
             firDiagnostic.b,

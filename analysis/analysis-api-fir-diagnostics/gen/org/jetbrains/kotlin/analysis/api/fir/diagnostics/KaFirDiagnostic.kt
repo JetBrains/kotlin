@@ -8320,16 +8320,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface TypealiasAsCallableQualifierInImportWarning : KaFirDiagnostic<KtImportDirective> {
-        override val diagnosticClass: KClass<TypealiasAsCallableQualifierInImportWarning>
-            get() = TypealiasAsCallableQualifierInImportWarning::class
-
-        public val typealiasName: Name
-        public val originalClassName: Name
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface IllegalSuspendFunctionCall : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<IllegalSuspendFunctionCall>
             get() = IllegalSuspendFunctionCall::class

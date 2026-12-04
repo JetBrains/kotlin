@@ -2473,8 +2473,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
 
         val OPERATOR_RENAMED_ON_IMPORT by warning<KtImportDirective>(PositioningStrategyKind.IMPORT_LAST_NAME)
 
-        val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT by deprecationError<KtImportDirective>(
-            LanguageFeature.ProhibitTypealiasAsCallableQualifierInImport,
+        val TYPEALIAS_AS_CALLABLE_QUALIFIER_IN_IMPORT_ERROR by error<KtImportDirective>(
             PositioningStrategyKind.IMPORT_LAST_BUT_ONE_NAME,
         ) {
             parameter<Name>("typealiasName")

@@ -5873,13 +5873,6 @@ internal class TypealiasAsCallableQualifierInImportErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtImportDirective>(firDiagnostic, token), KaFirDiagnostic.TypealiasAsCallableQualifierInImportError
 
-internal class TypealiasAsCallableQualifierInImportWarningImpl(
-    override val typealiasName: Name,
-    override val originalClassName: Name,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtImportDirective>(firDiagnostic, token), KaFirDiagnostic.TypealiasAsCallableQualifierInImportWarning
-
 internal class IllegalSuspendFunctionCallImpl(
     override val suspendCallable: KaSymbol,
     firDiagnostic: KtDiagnosticWithSource,
