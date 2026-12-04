@@ -80,7 +80,6 @@ internal val SwiftImportSetupAction = KotlinProjectSetupAction {
             }
         }
     }
-    val hasLocalSwiftPMDependencies = transitiveLocalSwiftPMMetadataProvider.map { it.isNotEmpty() }
 
     val syntheticImportProjectGenerationTaskForEmbedAndSignLinkage = locateOrRegisterRegenerateLinkageImportProjectTask()
     syntheticImportProjectGenerationTaskForEmbedAndSignLinkage.configure {
@@ -127,19 +126,6 @@ internal val SwiftImportSetupAction = KotlinProjectSetupAction {
     }
 
 
-    val validateLocalSwiftPMDependencies = project.locateOrRegisterTask<ValidateLocalSwiftPMDependencies>(
-        ValidateLocalSwiftPMDependencies.TASK_NAME,
-    ) {
-        it.onlyIf("SwiftPM import is only supported on macOS hosts") { isMacOSHost }
-        it.setupKotlinToolingDiagnosticsParameters(project)
-        it.projectDir.set(project.projectDir)
-        it.localDependencies.addAll(transitiveLocalSwiftPMMetadataProvider)
-    }
-
-    computeLocalPackageDependencyInputFiles.configure {
-        it.dependsOn(validateLocalSwiftPMDependencies)
-    }
-
     val syntheticImportProjectGenerationTaskForCinteropsAndLdDump = project.locateOrRegisterTask<GenerateSyntheticLinkageImportProject>(
         GenerateSyntheticLinkageImportProject.syntheticImportProjectGenerationTaskName,
     ) { generateTask ->
@@ -164,9 +150,6 @@ internal val SwiftImportSetupAction = KotlinProjectSetupAction {
         it.testExecutionService.set(swiftPMImportExtension.testExecutionService)
         it.dependsOn(hasDirectOrTransitiveSwiftPMDependencies)
         it.dependsOn(syntheticImportProjectGenerationTaskForCinteropsAndLdDump)
-        it.dependsOn(hasLocalSwiftPMDependencies.map { hasLocal ->
-            if (hasLocal) listOf(validateLocalSwiftPMDependencies) else emptyList()
-        })
         it.localPackageManifests.from(
             transitiveLocalSwiftPMMetadataProvider.map { localPackageDependencyProvider ->
                 localPackageDependencyProvider.map { localPackageDependency ->
@@ -175,6 +158,27 @@ internal val SwiftImportSetupAction = KotlinProjectSetupAction {
             }
         )
         it.syntheticImportProjectRoot.set(syntheticImportProjectGenerationTaskForCinteropsAndLdDump.map { it.syntheticImportProjectRoot.get() })
+    }
+
+    // Register validation only for declared local packages, so projects without them don't run it (KT-92174)
+    swiftPMImportExtension.swiftPMDependencies.withType(SwiftPMDependency.Local::class.java).all { localDependency ->
+        val validateLocalSwiftPMDependencies = project.locateOrRegisterTask<ValidateLocalSwiftPMDependencies>(
+            ValidateLocalSwiftPMDependencies.TASK_NAME,
+        ) {
+            it.onlyIf("SwiftPM import is only supported on macOS hosts") { isMacOSHost }
+            it.setupKotlinToolingDiagnosticsParameters(project)
+            it.projectDir.set(project.projectDir)
+            it.localDependencies.addAll(transitiveLocalSwiftPMMetadataProvider)
+        }
+        validateLocalSwiftPMDependencies.configure {
+            it.localDependencies.add(localDependency)
+        }
+        computeLocalPackageDependencyInputFiles.configure {
+            it.dependsOn(validateLocalSwiftPMDependencies)
+        }
+        fetchSyntheticImportProjectPackages.configure {
+            it.dependsOn(validateLocalSwiftPMDependencies)
+        }
     }
 
     val fingerprintCoordinationService = SwiftImportFingerprintedCoordinationService.registerIfAbsent(
@@ -442,9 +446,6 @@ internal val SwiftImportSetupAction = KotlinProjectSetupAction {
 
             when (swiftPMDependency) {
                 is SwiftPMDependency.Local -> {
-                    validateLocalSwiftPMDependencies.configure {
-                        it.localDependencies.add(swiftPMDependency)
-                    }
                     computeLocalPackageDependencyInputFiles.configure {
                         it.localPackages.add(swiftPMDependency.absolutePath)
                     }

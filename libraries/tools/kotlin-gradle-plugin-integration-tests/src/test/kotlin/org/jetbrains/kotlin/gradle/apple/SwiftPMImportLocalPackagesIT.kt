@@ -117,6 +117,11 @@ class SwiftPMImportLocalPackagesIT : KGPBaseTest() {
                 """.trimIndent()
             )
 
+            // KT-92174: a source change keeps the manifest, so validation stays up-to-date
+            build(":validateLocalSwiftPMDependencies") {
+                assertTasksUpToDate(":validateLocalSwiftPMDependencies")
+            }
+
             assertEquals(
                 """
                     public open expect class swiftPMImport/emptyxcode/AddedClass : platform/darwin/NSObject
