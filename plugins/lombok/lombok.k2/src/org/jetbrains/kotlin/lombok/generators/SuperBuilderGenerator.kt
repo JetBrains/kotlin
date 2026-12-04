@@ -61,8 +61,6 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
     }
 
     override fun getBuilder(symbol: FirBasedSymbol<*>): SuperBuilder? {
-        // There is also a build impl class, but it's private, and it's used only for internal purposes. Not relevant for API.
-        if (lombokService.getBuilder(symbol) != null) return null
         return lombokService.getSuperBuilder(symbol)
     }
 
@@ -72,6 +70,10 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
 
     override fun getBuilderType(builderSymbol: FirClassSymbol<*>): ConeKotlinType? {
         return builderSymbol.typeParameterSymbols.elementAtOrNull(builderSymbol.typeParameterSymbols.size - BUILDER_TYPE_PARAMETER_INDEX_FROM_END)?.defaultType
+    }
+
+    override fun shouldSkipClass(classSymbol: FirClassSymbol<*>): Boolean {
+        return false
     }
 
     override fun MutableMap<Name, MutableList<FirNamedFunctionSymbol>>.addSpecialBuilderMethods(

@@ -69,6 +69,10 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
         return builderSymbol.defaultType()
     }
 
+    override fun shouldSkipClass(classSymbol: FirClassSymbol<*>): Boolean {
+        return lombokService.getSuperBuilder(classSymbol) != null
+    }
+
     override fun MutableMap<Name, MutableList<FirNamedFunctionSymbol>>.addSpecialBuilderMethods(
         builder: Builder,
         builderSymbol: FirClassSymbol<*>,
