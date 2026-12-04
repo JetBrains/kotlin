@@ -2261,7 +2261,7 @@ private fun KaDiagnosticConverterBuilder.addConversions42() {
             token,
         )
     }
-    add(FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS.errorFactory) { firDiagnostic ->
+    add(FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS_ERROR) { firDiagnostic ->
         SynchronizedOnValueClassErrorImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
@@ -3485,12 +3485,6 @@ private fun KaDiagnosticConverterBuilder.addConversions70() {
     }
     add(FirErrors.DECLARATION_CANT_BE_INLINED) { firDiagnostic ->
         DeclarationCantBeInlinedImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS.warningFactory) { firDiagnostic ->
-        SynchronizedOnValueClassWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -6695,7 +6689,7 @@ private fun KaDiagnosticConverterBuilder.addConversions131() {
             token,
         )
     }
-    add(FirJvmErrors.SYNCHRONIZED_BLOCK_ON_VALUE_CLASS_OR_PRIMITIVE.errorFactory) { firDiagnostic ->
+    add(FirJvmErrors.SYNCHRONIZED_BLOCK_ON_VALUE_CLASS_OR_PRIMITIVE_ERROR) { firDiagnostic ->
         SynchronizedBlockOnValueClassOrPrimitiveErrorImpl(
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
@@ -9433,13 +9427,6 @@ private fun KaDiagnosticConverterBuilder.addConversions191() {
     }
     add(FirJvmErrors.NON_SOURCE_REPEATED_ANNOTATION) { firDiagnostic ->
         NonSourceRepeatedAnnotationImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirJvmErrors.SYNCHRONIZED_BLOCK_ON_VALUE_CLASS_OR_PRIMITIVE.warningFactory) { firDiagnostic ->
-        SynchronizedBlockOnValueClassOrPrimitiveWarningImpl(
-            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

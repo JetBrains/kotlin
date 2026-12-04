@@ -9183,13 +9183,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface SynchronizedOnValueClassWarning : KaFirDiagnostic<KtAnnotationEntry> {
-        override val diagnosticClass: KClass<SynchronizedOnValueClassWarning>
-            get() = SynchronizedOnValueClassWarning::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface SynchronizedOnWillBecomeValueClass : KaFirDiagnostic<KtAnnotationEntry> {
         override val diagnosticClass: KClass<SynchronizedOnWillBecomeValueClass>
             get() = SynchronizedOnWillBecomeValueClass::class
@@ -9627,15 +9620,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
     public interface SynchronizedBlockOnValueClassOrPrimitiveError : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<SynchronizedBlockOnValueClassOrPrimitiveError>
             get() = SynchronizedBlockOnValueClassOrPrimitiveError::class
-
-        public val valueClassOrPrimitive: KaType
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface SynchronizedBlockOnValueClassOrPrimitiveWarning : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<SynchronizedBlockOnValueClassOrPrimitiveWarning>
-            get() = SynchronizedBlockOnValueClassOrPrimitiveWarning::class
 
         public val valueClassOrPrimitive: KaType
     }

@@ -2,7 +2,6 @@
 // TARGET_BACKEND: JVM
 // WITH_STDLIB
 // KT-49339
-// LANGUAGE: +ProhibitSynchronizationByValueClassesAndPrimitives
 
 @JvmInline
 value class A(val a: Int) {

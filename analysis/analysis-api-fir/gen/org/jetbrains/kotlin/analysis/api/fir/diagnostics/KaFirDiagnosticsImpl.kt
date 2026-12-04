@@ -6483,11 +6483,6 @@ internal class SynchronizedOnValueClassErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.SynchronizedOnValueClassError
 
-internal class SynchronizedOnValueClassWarningImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtAnnotationEntry>(firDiagnostic, token), KaFirDiagnostic.SynchronizedOnValueClassWarning
-
 internal class SynchronizedOnWillBecomeValueClassImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
@@ -6799,12 +6794,6 @@ internal class SynchronizedBlockOnValueClassOrPrimitiveErrorImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.SynchronizedBlockOnValueClassOrPrimitiveError
-
-internal class SynchronizedBlockOnValueClassOrPrimitiveWarningImpl(
-    override val valueClassOrPrimitive: KaType,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.SynchronizedBlockOnValueClassOrPrimitiveWarning
 
 internal class JvmSyntheticOnDelegateImpl(
     firDiagnostic: KtDiagnosticWithSource,

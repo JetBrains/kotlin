@@ -54,7 +54,7 @@ object FirSynchronizedAnnotationChecker : FirFunctionChecker(MppCheckerKind.Comm
             containingClass.classKind == ClassKind.ANNOTATION_CLASS ->
                 reporter.reportOn(annotation.source, FirJvmErrors.SYNCHRONIZED_IN_ANNOTATION)
             containingClass.isValue ->
-                reporter.reportOn(annotation.source, FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS)
+                reporter.reportOn(annotation.source, FirJvmErrors.SYNCHRONIZED_ON_VALUE_CLASS_ERROR)
             (containingClass as? FirRegularClassSymbol)?.hasWillBecomeValueAnnotation() == true ->
                 reporter.reportOn(annotation.source, FirJvmErrors.SYNCHRONIZED_ON_WILL_BECOME_VALUE_CLASS)
             declaration.isAbstract ->
