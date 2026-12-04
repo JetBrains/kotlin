@@ -5,16 +5,18 @@
 
 package org.jetbrains.kotlin.maven
 
+import org.apache.maven.shared.verifier.Verifier
 import org.jetbrains.kotlin.maven.test.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import java.io.File
+import kotlin.io.path.writeText
 
 @DisplayName("Compiler plugins")
 class CompilerPluginsIT : KotlinMavenTestBase() {
 
     @MavenTest
-    @DisplayName("KT-77036: No-arg plugin extension loading and options are logged in debug mode")
+    @DisplayName("KT-77036: No-arg plugin classpath and options are logged in debug mode")
     fun testNoArgDebugLogging(mavenVersion: TestVersions.Maven) {
         testProject("kotlin-no-arg", mavenVersion) {
             build("compile", "-X") {
@@ -22,10 +24,23 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                     "target/classes/org/jetbrains/example/NoArg.class",
                     "target/classes/org/jetbrains/example/SomeClass.class"
                 )
-                assertBuildLogContains(
-                    "Loaded Maven plugin org.jetbrains.kotlin.test.KotlinNoArgMavenPluginExtension",
-                    "Plugin options are: plugin:org.jetbrains.kotlin.noarg:annotation=com.my.Annotation"
-                )
+                assertPluginApplied("no-arg")
+                assertCompilerArgsContain("-Xplugin=", "kotlin-noarg-compiler-plugin-embeddable")
+                assertBuildLogContains("Plugin options are: plugin:org.jetbrains.kotlin.noarg:annotation=com.my.Annotation")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("A plugin option requires the plugin to be configured")
+    fun testPluginOptionWithoutCompilerPlugin(mavenVersion: TestVersions.Maven) {
+        testProject("kotlin-no-arg", mavenVersion) {
+            modifyPomXml {
+                val configuration = findKotlinPlugin().getOrCreateChild("configuration")
+                configuration.removeChild(configuration.getOrCreateChild("compilerPlugins"))
+            }
+            build("compile", expectedToFail = true) {
+                assertBuildLogContains("Plugin not found: no-arg")
             }
         }
     }
@@ -41,6 +56,76 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                 assertPluginApplied("all-open")
                 assertTestsPassed(1)
                 assertJarExistsAndNotEmpty("target/test-allopen-simple-1.0-SNAPSHOT.jar")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("Disabling compiler plugin dependency injection requires an explicit compiler plugin dependency")
+    fun testCompilerPluginDependencyInjectionDisabled(mavenVersion: TestVersions.Maven) {
+        testProject("test-allopen-simple", mavenVersion) {
+            workDir.resolve("src/main/kotlin/Derived.kt").writeText("package test\n\nclass Derived : OpenClass()\n")
+            modifyPomXml {
+                // We inject dependencies in the Mojo and in afterProjectRead, so make sure we are testing both can be disabled
+                findKotlinPlugin().getOrCreateChild("extensions").textContent = "true"
+            }
+
+            val disableInjection = "-Dkotlin.enable.compiler.plugin.dependency.injection=false"
+            build("compile", disableInjection, expectedToFail = true) {
+                assertBuildLogContains("This type is final, so it cannot be extended")
+            }
+
+            modifyPomXml {
+                findKotlinPlugin().getOrCreateChild("dependencies").appendXmlFragment(
+                    """
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-allopen-compiler-plugin-embeddable</artifactId>
+                        <version>${'$'}{kotlin.version}</version>
+                    </dependency>
+                    """.trimIndent()
+                )
+            }
+            build("compile", disableInjection) {
+                assertFileExists("target/classes/test/Derived.class")
+            }
+        }
+    }
+
+    // Make sure there is no leakage of compiler plugins between executions because of the logic that injects builtin compiler dependencies
+    @MavenTest
+    @DisplayName("Compiler plugins stay scoped to their execution with extensions enabled")
+    fun testCompilerPluginsAreScopedToExecution(mavenVersion: TestVersions.Maven) {
+        testProject("test-smart-defaults-source-roots", mavenVersion) {
+            modifyPomXml {
+                val executions = findKotlinPlugin().getOrCreateChild("executions")
+                for ((goal, compilerPlugin) in listOf("compile" to "all-open", "test-compile" to "no-arg")) {
+                    executions.appendXmlFragment(
+                        """
+                        <execution>
+                            <id>default-$goal</id>
+                            <phase>$goal</phase>
+                            <goals><goal>$goal</goal></goals>
+                            <configuration>
+                                <compilerPlugins><plugin>$compilerPlugin</plugin></compilerPlugins>
+                            </configuration>
+                        </execution>
+                        """.trimIndent()
+                    )
+                }
+            }
+
+            build("test-compile", "-X") {
+                val projectId = "org.jetbrains.kotlin:test-smart-defaults-source-roots:jar:1.0"
+                val expectedPlugins = mapOf(
+                    "compile" to "kotlin-allopen-compiler-plugin-embeddable",
+                    "test-compile" to "kotlin-noarg-compiler-plugin-embeddable",
+                )
+                for ((goal, artifactId) in expectedPlugins) {
+                    val pluginJars = compilerPluginJarNames(projectId, goal, "default-$goal")
+                        .filter { "-compiler-plugin-embeddable-" in it }
+                    assertEquals(listOf("$artifactId-${context.kotlinVersion}.jar"), pluginJars, "Compiler plugins for $goal")
+                }
             }
         }
     }
@@ -197,14 +282,9 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                 )
             }
             build("-f", "use-test-extension/pom.xml", "compile", "-X") {
-                val pluginClasspaths = mutableListOf<String>()
-                forEachBuildLogLine { line ->
-                    val prefix = "Plugin classpaths are:"
-                    if (prefix in line) {
-                        pluginClasspaths += line.substringAfter(prefix).split(',').map { File(it.trim()).name }
-                    }
-                }
-                assertEquals(listOf("test-extension-2.0.jar"), pluginClasspaths.filter { it.startsWith("test") })
+                val projectId = "org.jetbrains.kotlin:use-test-extension:jar:1.0-SNAPSHOT"
+                val pluginJars = compilerPluginJarNames(projectId, "compile", "compile")
+                assertEquals(listOf("test-extension-2.0.jar"), pluginJars.filter { it.startsWith("test") })
             }
         }
     }
@@ -248,6 +328,15 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                 assertPluginApplied("jpa")
                 assertPluginApplied("all-open")
                 assertTestsPassed(2)
+            }
+        }
+    }
+
+    private fun Verifier.compilerPluginJarNames(projectId: String, goal: String, executionId: String): List<String> = buildList {
+        val prefix = "[$projectId $goal ($executionId)] Plugin classpaths are:"
+        forEachBuildLogLine { line ->
+            if (prefix in line) {
+                addAll(line.substringAfter(prefix).split(',').map { File(it.trim()).name })
             }
         }
     }

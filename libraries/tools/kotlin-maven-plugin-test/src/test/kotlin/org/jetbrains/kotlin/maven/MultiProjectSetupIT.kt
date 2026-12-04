@@ -25,7 +25,7 @@ class MultiProjectSetupIT : KotlinMavenTestBase() {
     }
 
     @MavenTest
-    @DisplayName("In-process compilation reuses classloaders across modules")
+    @DisplayName("In-process compilation reuses classloaders for matching Maven plugin classpaths")
     fun testMultimoduleInProcess(mavenVersion: TestVersions.Maven) {
         testProject("test-multimodule-in-process", mavenVersion) {
             build(
