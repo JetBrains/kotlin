@@ -137,6 +137,15 @@ open class IrMangleComputer(
 
     final override fun mangleType(tBuilder: StringBuilder, type: IrType, declarationSiteSession: Nothing?) {
         when (type) {
+            is IrSimpleType if type.errorUnionElements.isNotEmpty() -> {
+                tBuilder.appendSignature('(')
+                type.errorUnionElements.forEachIndexed { i, element ->
+                    if (i != 0) tBuilder.appendSignature(';')
+                    mangleType(tBuilder, element, declarationSiteSession)
+                }
+                tBuilder.appendSignature(')')
+                mangleTypePlatformSpecific(type, tBuilder)
+            }
             is IrSimpleType -> {
                 when (val classifier = type.classifier) {
                     is IrClassSymbol -> {
