@@ -11,9 +11,8 @@ import org.gradle.api.model.ObjectFactory
 import org.gradle.api.problems.*
 import org.gradle.internal.cc.base.logger
 import org.jetbrains.kotlin.gradle.plugin.VariantImplementationFactories
-import org.jetbrains.kotlin.gradle.utils.decamelize
 import org.jetbrains.kotlin.gradle.utils.newInstance
-import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
+import java.util.Locale
 import javax.inject.Inject
 
 internal interface ProblemsReporter {
@@ -42,32 +41,31 @@ internal fun Collection<ToolingDiagnostic>.reportProblems(
 
 internal fun ProblemReporter.report(
     renderedDiagnostic: ReportedDiagnostic,
-    diagnostic: ToolingDiagnostic,
+    problemId: ProblemId,
     fillSpec: (ProblemSpec, KotlinDiagnosticsException?) -> Unit
 ) {
     try {
         when (renderedDiagnostic) {
-            is ReportedDiagnostic.Message -> report(
-                createProblemId(diagnostic.id.decamelize(), diagnostic.name, diagnostic.group.toProblemGroup())
-            ) { fillSpec(it, null) }
-            is ReportedDiagnostic.Throwable -> throwing(
-                renderedDiagnostic.throwable,
-                createProblemId(diagnostic.id.decamelize(), diagnostic.name, diagnostic.group.toProblemGroup())
-            ) { fillSpec(it, renderedDiagnostic.throwable) }
+            is ReportedDiagnostic.Message -> report(problemId) { fillSpec(it, null) }
+            is ReportedDiagnostic.Throwable -> throwing(renderedDiagnostic.throwable, problemId) {
+                fillSpec(it, renderedDiagnostic.throwable)
+            }
         }
     } catch (e: NoSuchMethodError) {
         logger.error("Can't invoke reporter method:", e)
     }
 }
 
-internal abstract class DefaultProblemsReporter @Inject constructor(
-    private val problems: Problems
+internal abstract class BaseProblemsReporter(
+    protected val problems: Problems
 ) : ProblemsReporter {
     private val logger: Logger by lazy { Logging.getLogger(this.javaClass) }
 
+    protected abstract fun ToolingDiagnostic.problemId(): ProblemId
+
     override fun reportProblemDiagnostic(diagnostic: ToolingDiagnostic, options: ToolingDiagnosticRenderingOptions) {
         val renderedDiagnostic = diagnostic.renderReportedDiagnostic(logger, options) ?: return
-        problems.reporter.report(renderedDiagnostic, diagnostic) { spec, throwable ->
+        problems.reporter.report(renderedDiagnostic, diagnostic.problemId()) { spec, throwable ->
             fillSpec(spec, diagnostic, renderedDiagnostic.severity, throwable)
         }
     }
@@ -85,11 +83,51 @@ internal abstract class DefaultProblemsReporter @Inject constructor(
                 throwable?.let { spec.withException(it) }
             }
     }
+}
+
+internal abstract class DefaultProblemsReporter @Inject constructor(
+    problems: Problems
+) : BaseProblemsReporter(problems) {
+
+    override fun ToolingDiagnostic.problemId(): ProblemId {
+        val name = predefinedProblemName
+        val groups = problems.groups
+        return when (identifier.problemGroup) {
+            PredefinedProblemGroup.BUILD_DEFINITION -> groups.gradle.buildDefinition.problemId(name)
+            PredefinedProblemGroup.BUILD_LOGIC -> groups.gradle.buildLogic.problemId(name)
+            PredefinedProblemGroup.INVOCATION -> groups.gradle.invocation.problemId(name)
+            PredefinedProblemGroup.COMPILATION_KOTLIN -> groups.compilation.kotlin.problemId(name)
+            PredefinedProblemGroup.DEPENDENCIES_DECLARATION -> groups.dependencies.declaration.problemId(name)
+            PredefinedProblemGroup.DEPENDENCIES_GRAPH_RESOLUTION -> groups.dependencies.graphResolution.problemId(name)
+            PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION -> groups.dependencies.artifactResolution.problemId(name)
+            PredefinedProblemGroup.DEPENDENCIES_LOCKING -> groups.dependencies.locking.problemId(name)
+            PredefinedProblemGroup.DELIVERY_PUBLISHING -> groups.delivery.publishing.problemId(name)
+            PredefinedProblemGroup.PACKAGING_SIGNING -> groups.packaging.signing.problemId(name)
+            PredefinedProblemGroup.PACKAGING_NATIVE_LINKING -> groups.packaging.nativeLinking.problemId(name)
+            PredefinedProblemGroup.PACKAGING_DISTRIBUTIONS -> groups.packaging.distributions.problemId(name)
+            PredefinedProblemGroup.VERIFICATION_TESTING -> groups.verification.testing.problemId(name)
+            PredefinedProblemGroup.VERIFICATION_CODE_QUALITY -> groups.verification.codeQuality.problemId(name)
+            PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS -> groups.provisioning.toolsAndToolchains.problemId(name)
+            PredefinedProblemGroup.OTHERS_XCODE -> groups.others.group(XCODE_GROUP_NAME).problemId(name)
+        }
+    }
 
     class Factory : ProblemsReporter.Factory {
         override fun getInstance(objects: ObjectFactory): ProblemsReporter = objects.newInstance<DefaultProblemsReporter>()
     }
+
+    private companion object {
+        const val XCODE_GROUP_NAME = "Xcode"
+    }
 }
+
+internal val ToolingDiagnostic.predefinedProblemName: String
+    get() = toPredefinedProblemName(name)
+
+private val whitespaceRegex = "\\s+".toRegex()
+
+internal fun toPredefinedProblemName(name: String): String =
+    "kotlin-${name.trim()}".lowercase(Locale.ROOT).replace(whitespaceRegex, "-")
 
 private fun ProblemSpec.defaultSpecConfiguration(
     diagnostic: ToolingDiagnostic,
@@ -109,16 +147,3 @@ private fun ProblemSpec.defaultSpecConfiguration(
             it.severity.value(severity).finalizeValue()
         }
 }
-
-// TODO: KT-91868
-@Suppress("DEPRECATION")
-internal fun createProblemId(name: String, displayName: String, group: ProblemGroup): ProblemId =
-    ProblemId.create(name, displayName, group)
-
-// TODO: KT-91868
-@Suppress("DEPRECATION")
-internal fun DiagnosticGroup.toProblemGroup(): ProblemGroup = ProblemGroup.create(
-    groupId.toLowerCaseAsciiOnly(),
-    displayName,
-    parent?.toProblemGroup()
-)

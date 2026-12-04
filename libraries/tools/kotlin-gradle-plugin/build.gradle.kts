@@ -46,6 +46,8 @@ kotlin {
     }
 }
 
+registerKotlinSourceForVersionRange(GradlePluginVariant.GRADLE_MIN, GradlePluginVariant.GRADLE_99)
+
 binaryCompatibilityValidator {
     targets.configureEach {
         ignoredPackages.addAll(

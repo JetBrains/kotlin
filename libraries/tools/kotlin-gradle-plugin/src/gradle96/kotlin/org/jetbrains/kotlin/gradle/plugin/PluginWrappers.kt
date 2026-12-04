@@ -6,6 +6,10 @@
 package org.jetbrains.kotlin.gradle.plugin
 
 import org.gradle.api.Project
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporterG96
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ProblemsReporter
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ProblemsReporterG96
 
 private const val PLUGIN_VARIANT_NAME = "gradle96"
 
@@ -46,7 +50,8 @@ open class KotlinApiPlugin : KotlinBaseApiPlugin() {
     }
 }
 
-@Suppress("UnusedReceiverParameter")
 private fun Project.registerVariantImplementations() {
-
+    val factories = VariantImplementationFactoriesConfigurator.get(gradle)
+    factories[CompilerDiagnosticsProblemsReporter.Factory::class] = CompilerDiagnosticsProblemsReporterG96.Factory()
+    factories[ProblemsReporter.Factory::class] = ProblemsReporterG96.Factory()
 }

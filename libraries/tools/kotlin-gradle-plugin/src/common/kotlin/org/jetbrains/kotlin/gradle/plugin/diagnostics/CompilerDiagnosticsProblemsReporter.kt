@@ -40,10 +40,12 @@ internal interface CompilerDiagnosticsProblemsReporter {
     }
 }
 
-internal abstract class DefaultCompilerDiagnosticsProblemsReporter @Inject constructor(
-    private val problems: Problems,
+internal abstract class BaseCompilerDiagnosticsProblemsReporter(
+    protected val problems: Problems,
 ) : CompilerDiagnosticsProblemsReporter {
     private val logger: Logger = Logging.getLogger(this.javaClass)
+
+    protected abstract fun CompilerDiagnostic.problemId(): ProblemId
 
     override fun reportCompilerMessages(diagnostics: Collection<CompilerDiagnostic>) {
         try {
@@ -68,18 +70,20 @@ internal abstract class DefaultCompilerDiagnosticsProblemsReporter @Inject const
     private fun ProblemReporter.createProblem(diagnostic: CompilerDiagnostic): Problem =
         create(diagnostic.problemId()) { it.populateSpec(diagnostic) }
 
-    private fun CompilerDiagnostic.problemId(): ProblemId = createProblemId(
-        severity.resolvedProblemId(diagnosticId),
-        severity.resolvedDisplayName(diagnosticId),
-        severity.toDiagnosticGroup().toProblemGroup(),
-    )
-
     private fun ProblemSpec.populateSpec(diagnostic: CompilerDiagnostic) = contextualLabel(diagnostic.severity.toDisplayName())
         .details(diagnostic.message)
         .applySourceLocation(diagnostic.location)
         .additionalData(KotlinCompilerDiagnosticAdditionalData::class.java) { data ->
             data.severity.value(diagnostic.severity).finalizeValue()
         }
+}
+
+internal abstract class DefaultCompilerDiagnosticsProblemsReporter @Inject constructor(
+    problems: Problems,
+) : BaseCompilerDiagnosticsProblemsReporter(problems) {
+    private val kotlinCompilationGroup by lazy { problems.groups.compilation.kotlin }
+
+    override fun CompilerDiagnostic.problemId(): ProblemId = kotlinCompilationGroup.problemId(predefinedProblemName)
 
     class Factory : CompilerDiagnosticsProblemsReporter.Factory {
         override fun getInstance(objects: ObjectFactory): CompilerDiagnosticsProblemsReporter {
@@ -87,6 +91,9 @@ internal abstract class DefaultCompilerDiagnosticsProblemsReporter @Inject const
         }
     }
 }
+
+internal val CompilerDiagnostic.predefinedProblemName: String
+    get() = toPredefinedProblemName(severity.resolvedProblemId(diagnosticId))
 
 internal fun compilationErrorMessage(errors: List<CompilerDiagnostic>): String =
     errors.singleOrNull()?.message

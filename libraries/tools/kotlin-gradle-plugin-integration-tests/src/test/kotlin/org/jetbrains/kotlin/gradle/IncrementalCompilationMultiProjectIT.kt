@@ -15,7 +15,6 @@ import org.junit.jupiter.api.DisplayName
 import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.*
-import kotlin.test.assertEquals
 
 @JsGradlePluginTests
 class IncrementalCompilationJsMultiProjectIT : BaseIncrementalCompilationMultiProjectIT() {
@@ -724,23 +723,12 @@ abstract class BaseIncrementalCompilationMultiProjectIT : IncrementalCompilation
                 """.trimIndent()
             }
 
-            buildAndFail("assemble", forwardBuildOutput = true) {
-                if (gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_9_3)) {
-                    // With '--warning-mode=all' KGP doesn't log compiler errors, Gradle renders them as problems instead
-                    assertEquals(
-                        "Unresolved reference 'bar'.",
-                        output.lines()
-                            .dropWhile {
-                                !it.endsWith("Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: kotlin:compiler:error:UNRESOLVED_IMPORT)") &&
-                                        !it.endsWith("Problem found: Kotlin compiler: UNRESOLVED_IMPORT (id: UNRESOLVED_IMPORT, in kotlin > compiler:error)")
-                            }
-                            .drop(2)
-                            .firstOrNull()
-                            ?.trim(),
-                    )
-                } else {
-                    assertOutputContains("AA.kt:3:8 Unresolved reference 'bar'.")
-                }
+            buildAndFail("assemble") {
+                assertProblemsReportContainsDiagnostic(
+                    compilerProblemName("UNRESOLVED_IMPORT", gradleVersion),
+                    "Unresolved reference 'bar'.",
+                    gradleVersion,
+                )
             }
         }
     }
