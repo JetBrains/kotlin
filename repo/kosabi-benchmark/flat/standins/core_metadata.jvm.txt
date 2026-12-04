@@ -1,0 +1,10 @@
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/ExtensionRegistryLite.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/BinaryVersion.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/MetadataVersion.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/NameResolver.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/NameResolverImpl.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/deserialization/TypeTable.kt
+kosabi-headers/core/metadata/src/main/kotlin/org/jetbrains/kotlin/metadata/serialization/StringTable.kt
+modules/core/metadata/src/main/java/org/jetbrains/kotlin/metadata/ProtoBuf.java
+modules/core/metadata/src/main/java/org/jetbrains/kotlin/metadata/SerializationPluginMetadataExtensions.java
+modules/core/metadata/src/main/java/org/jetbrains/kotlin/metadata/deserialization/Flags.java

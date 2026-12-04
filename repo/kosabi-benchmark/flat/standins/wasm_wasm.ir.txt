@@ -1,0 +1,2 @@
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/util/Leb128.kt
+kosabi-headers/core/util.runtime/src/main/kotlin/org/jetbrains/kotlin/utils/functions.kt

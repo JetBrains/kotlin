@@ -1,0 +1,7 @@
+kosabi-headers/compiler/config/src/main/kotlin/org/jetbrains/kotlin/config/CompilerConfiguration.kt
+kosabi-headers/compiler/config/src/main/kotlin/org/jetbrains/kotlin/config/CompilerConfigurationKey.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/types/model/TypeSystemContextContextual.kt
+kosabi-headers/core/language.targets/src/main/kotlin/org/jetbrains/kotlin/platform/JsPlatform.kt
+kosabi-headers/core/language.targets/src/main/kotlin/org/jetbrains/kotlin/platform/PotentiallyWebPlatform.kt
+kosabi-headers/core/language.targets/src/main/kotlin/org/jetbrains/kotlin/platform/TargetPlatform.kt
+kosabi-headers/core/names/src/main/kotlin/org/jetbrains/kotlin/name/FqName.kt

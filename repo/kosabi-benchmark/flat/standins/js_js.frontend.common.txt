@@ -1,0 +1,3 @@
+kosabi-headers/compiler/resolution.common/src/main/kotlin/org/jetbrains/kotlin/resolve/calls/results/TypeSpecificityComparator.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/types/model/TypeSystemContext.kt
+kosabi-headers/core/util.runtime/src/main/kotlin/org/jetbrains/kotlin/container/PlatformSpecificExtension.kt

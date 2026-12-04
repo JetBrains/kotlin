@@ -1,0 +1,10 @@
+kosabi-headers/compiler/config/src/main/kotlin/org/jetbrains/kotlin/config/CompilerConfiguration.kt
+kosabi-headers/compiler/config/src/main/kotlin/org/jetbrains/kotlin/config/CompilerConfigurationKey.kt
+kosabi-headers/compiler/container/src/main/kotlin/org/jetbrains/kotlin/container/Dsl.kt
+kosabi-headers/compiler/fir/entrypoint/src/main/kotlin/org/jetbrains/kotlin/fir/extensions/FirExtensionRegistrar.kt
+kosabi-headers/compiler/ir/ir.tree/src/main/kotlin/org/jetbrains/kotlin/ir/IrAttribute.kt
+kosabi-headers/compiler/plugin-api/src/main/kotlin/org/jetbrains/kotlin/compiler/plugin/CliOptions.kt
+kosabi-headers/compiler/plugin-api/src/main/kotlin/org/jetbrains/kotlin/compiler/plugin/CommandLineProcessor.kt
+kosabi-headers/compiler/plugin-api/src/main/kotlin/org/jetbrains/kotlin/compiler/plugin/CompilerPluginRegistrar.kt
+kosabi-headers/compiler/resolution/src/main/kotlin/org/jetbrains/kotlin/resolve/calls/util/isFromStdlibJre7Or8.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/types/model/TypeSystemContextContextual.kt

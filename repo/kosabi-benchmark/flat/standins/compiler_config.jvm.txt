@@ -1,0 +1,11 @@
+kosabi-headers/compiler/config/src/main/kotlin/org/jetbrains/kotlin/config/CompilerConfiguration.kt
+kosabi-headers/compiler/config/src/main/kotlin/org/jetbrains/kotlin/config/CompilerConfigurationKey.kt
+kosabi-headers/compiler/util/src/main/kotlin/org/jetbrains/kotlin/load/kotlin/incremental/components/IncrementalCompilationComponents.kt
+kosabi-headers/compiler/util/src/main/kotlin/org/jetbrains/kotlin/modules/Module.kt
+kosabi-headers/core/compiler.common.jvm/src/main/kotlin/org/jetbrains/kotlin/load/java/JavaTypeEnhancementState.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/types/model/TypeSystemContextContextual.kt
+kosabi-headers/core/language.model/src/main/kotlin/org/jetbrains/kotlin/utils/DescriptionAware.kt
+kosabi-headers/core/language.targets.jvm/src/main/kotlin/org/jetbrains/kotlin/config/JvmTarget.kt
+kosabi-headers/core/language.targets/src/main/kotlin/org/jetbrains/kotlin/platform/TargetPlatform.kt
+kosabi-headers/core/language.version-settings/src/main/kotlin/org/jetbrains/kotlin/config/AnalysisFlag.kt
+kosabi-headers/core/language.version-settings/src/main/kotlin/org/jetbrains/kotlin/config/LanguageVersionSettings.kt

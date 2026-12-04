@@ -1,0 +1,2 @@
+kosabi-headers/compiler/config/src/main/kotlin/org/jetbrains/kotlin/config/CompilerConfigurationKey.kt
+kosabi-headers/core/compiler.common/src/main/kotlin/org/jetbrains/kotlin/types/model/TypeSystemContextContextual.kt

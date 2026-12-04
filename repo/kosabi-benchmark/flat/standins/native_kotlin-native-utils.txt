@@ -1,0 +1,14 @@
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/io/PropertyFileUtils.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/io/ZipFileSystemAccessor.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/konan/file/File.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/konan/properties/Properties.kt
+kosabi-headers/compiler/util-io/src/main/kotlin/org/jetbrains/kotlin/util/WithLogger.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/Klib.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/KlibLayoutReader.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/KotlinLibrary.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/SearchPathResolver.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/UnresolvedLibrary.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/loader/KlibLibraryProvider.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/loader/KlibManifestTransformer.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/writer/KlibComponentWriter.kt
+kosabi-headers/compiler/util-klib/src/main/kotlin/org/jetbrains/kotlin/library/writer/KlibWriter.kt
