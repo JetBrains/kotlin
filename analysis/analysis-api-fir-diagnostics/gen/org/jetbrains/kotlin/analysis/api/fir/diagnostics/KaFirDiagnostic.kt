@@ -7968,16 +7968,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface NonPublicCallFromPublicInlineDeprecation : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<NonPublicCallFromPublicInlineDeprecation>
-            get() = NonPublicCallFromPublicInlineDeprecation::class
-
-        public val inlineDeclaration: KaSymbol
-        public val referencedDeclaration: KaSymbol
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface NonPublicDataCopyCallFromPublicInlineError : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<NonPublicDataCopyCallFromPublicInlineError>
             get() = NonPublicDataCopyCallFromPublicInlineError::class

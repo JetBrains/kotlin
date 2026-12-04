@@ -2,7 +2,6 @@
 // WITH_STDLIB
 // DIAGNOSTICS: -NOTHING_TO_INLINE
 // LANGUAGE: +NameBasedDestructuring +DeprecateNameMismatchInShortDestructuringWithParentheses +EnableNameBasedDestructuringShortForm
-// LANGUAGE_FEATURE_TOGGLED: ProhibitPrivateOperatorCallInInline
 
 import kotlin.reflect.KProperty
 import kotlin.properties.ReadOnlyProperty

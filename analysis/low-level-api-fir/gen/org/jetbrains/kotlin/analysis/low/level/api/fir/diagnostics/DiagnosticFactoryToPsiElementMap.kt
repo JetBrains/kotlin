@@ -975,7 +975,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.RECURSION_IN_INLINE to KtElement::class.java,
     FirErrors.NON_PUBLIC_CALL_FROM_PUBLIC_INLINE to KtElement::class.java,
     FirErrors.NON_PUBLIC_INLINE_CALL_FROM_PUBLIC_INLINE to KtElement::class.java,
-    FirErrors.NON_PUBLIC_CALL_FROM_PUBLIC_INLINE_DEPRECATION to KtElement::class.java,
     FirErrors.NON_PUBLIC_DATA_COPY_CALL_FROM_PUBLIC_INLINE.warningFactory to KtElement::class.java,
     FirErrors.NON_PUBLIC_DATA_COPY_CALL_FROM_PUBLIC_INLINE.errorFactory to KtElement::class.java,
     FirErrors.PROTECTED_CONSTRUCTOR_CALL_FROM_PUBLIC_INLINE to KtElement::class.java,

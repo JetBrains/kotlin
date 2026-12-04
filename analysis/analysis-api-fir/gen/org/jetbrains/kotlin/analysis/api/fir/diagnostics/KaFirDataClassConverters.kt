@@ -7497,14 +7497,6 @@ private fun KaDiagnosticConverterBuilder.addConversions148() {
             token,
         )
     }
-    add(FirErrors.NON_PUBLIC_CALL_FROM_PUBLIC_INLINE_DEPRECATION) { firDiagnostic ->
-        NonPublicCallFromPublicInlineDeprecationImpl(
-            firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firSymbolBuilder.buildSymbol(firDiagnostic.b),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.LESS_VISIBLE_TYPE_IN_INLINE_ACCESSED_SIGNATURE.errorFactory) { firDiagnostic ->
         LessVisibleTypeInInlineAccessedSignatureErrorImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),

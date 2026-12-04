@@ -5626,13 +5626,6 @@ internal class NonPublicInlineCallFromPublicInlineImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NonPublicInlineCallFromPublicInline
 
-internal class NonPublicCallFromPublicInlineDeprecationImpl(
-    override val inlineDeclaration: KaSymbol,
-    override val referencedDeclaration: KaSymbol,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NonPublicCallFromPublicInlineDeprecation
-
 internal class NonPublicDataCopyCallFromPublicInlineErrorImpl(
     override val inlineDeclaration: KaSymbol,
     firDiagnostic: KtDiagnosticWithSource,
