@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.ir.types.impl.buildSimpleType
 import org.jetbrains.kotlin.ir.types.impl.toBuilder
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 /**
  * @property typeArguments
@@ -97,9 +98,22 @@ internal class InlineFunctionBodyPreprocessor(
     private val typeParameterRemoverInLocalClasses: AbstractIrTypeSubstitutor = object : AbstractIrTypeSubstitutor() {
         private val cache: MutableMap<IrClassSymbol, List<IrTypeParameter>> = mutableMapOf()
 
+        private fun remapTypeArguments(arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
+            var anyChanged = false
+            val result = arguments.memoryOptimizedMap {
+                val remappedArgument = it.typeOrNull?.let(::substitute) ?: it
+                if (remappedArgument != it) anyChanged = true
+                remappedArgument
+            }
+            return if (anyChanged) result else null
+        }
+
         override fun substitute(type: IrType): IrType {
             if (type !is IrSimpleType) return type
-            if (symbolRemapper.getReferencedClassifier(type.classifier) == type.classifier) return type
+            if (symbolRemapper.getReferencedClassifier(type.classifier) == type.classifier) {
+                val newArgs = remapTypeArguments(type.arguments) ?: return type
+                return type.buildSimpleType { arguments = newArgs }
+            }
 
             val localClass = type.classifier as? IrClassSymbol ?: return type
 

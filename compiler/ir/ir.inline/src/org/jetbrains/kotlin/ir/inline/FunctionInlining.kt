@@ -156,7 +156,7 @@ private class CallInlining(
 
                 // Leave every other parameter as is, they are visible in the inlined scope.
             }
-            InlineFunctionBodyPreprocessor(typeArgumentsMap, typeArgumentsMap.keys)
+            InlineFunctionBodyPreprocessor(typeArguments = typeArgumentsMap, outerScopeParameters = typeArgumentsMap.keys)
                 .preprocess(callee)
         }
 
