@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.PsiSpecificApi
 import org.jetbrains.kotlin.diagnostics.PositioningStrategyKind
 import org.jetbrains.kotlin.diagnostics.KmpPositioningStrategies
 import org.jetbrains.kotlin.diagnostics.KmpPositioningStrategy
+import org.jetbrains.kotlin.fir.syntax.KmpSourceElement
 
 object KmpParseTreeKind : ParseTreeKind() {
     override val isPsi: Boolean = false
@@ -21,7 +22,12 @@ object KmpParseTreeKind : ParseTreeKind() {
 
     override fun createSourcesToPathsMapper(): KmpSourcesToPathsMapper = KmpSourcesToPathsMapper()
 
-    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean = TODO("KT-91322")
+    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean {
+        require(this is KmpSourceElement)
+        require(fileSource is KmpSourceElement)
+        // A tree is built for a single file, and all the nodes of the tree are inside the file node, which is the root
+        return tree === fileSource.tree && node != fileSource.node
+    }
 
     @PsiSpecificApi
     override val KtSourceElement.psiContainingFilePath: String?
