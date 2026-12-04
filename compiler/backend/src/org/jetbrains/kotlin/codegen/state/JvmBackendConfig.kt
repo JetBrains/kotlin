@@ -28,10 +28,7 @@ class JvmBackendConfig(configuration: CompilerConfiguration) {
         configuration.get(JVMConfigurationKeys.SAM_CONVERSIONS) ?: JvmClosureGenerationScheme.INDY
 
     val lambdasScheme: JvmClosureGenerationScheme =
-        configuration.get(JVMConfigurationKeys.LAMBDAS)
-            ?: if (languageVersionSettings.supportsFeature(LanguageFeature.LightweightLambdas))
-                JvmClosureGenerationScheme.INDY
-            else JvmClosureGenerationScheme.CLASS
+        configuration.get(JVMConfigurationKeys.LAMBDAS) ?: JvmClosureGenerationScheme.INDY
 
     val indyAllowAnnotatedLambdas: Boolean =
         languageVersionSettings.supportsFeature(LanguageFeature.JvmIndyAllowLambdasWithAnnotations)
