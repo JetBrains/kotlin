@@ -2,6 +2,10 @@
 // ^^^ KT-91402 K/Wasm: KClass.qualifiedName exposes synthetic names for lambdas and callable references
 
 // TARGET_BACKEND: WASM
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Wasm-JS:2.4,2.5
+// ^^^ Not a forward compatibility breach, but an effect of the regression test added for KT-91402:
+//     K/Wasm backends before 2.5.20 return non-null names for classes of lambdas and callable references.
+//     The test fails the same way when both stages are 2.5.0.
 
 fun topFun(x: Int) = x + 1
 

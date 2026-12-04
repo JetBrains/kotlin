@@ -1,8 +1,10 @@
 // ISSUE: KT-52223
 // IGNORE_BACKEND: JVM, NATIVE
 // ^EagerInitialization is not supported on JVM, Native has different behaviour
-// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: JS:2.4
-// KT-52223: Fixed in 2.5.20-Beta1
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: JS:2.4,2.5 Wasm-JS:2.5
+// ^^^ Not a forward compatibility breach, but an effect of the regression test added for KT-52223:
+//     K/JS backends before 2.5.20 and K/Wasm backend 2.5.0 run the file initializers from an eagerly invoked top-level lambda.
+//     The test fails the same way when both stages are 2.5.0.
 // PROPERTY_LAZY_INITIALIZATION
 
 // FILE: lib.kt

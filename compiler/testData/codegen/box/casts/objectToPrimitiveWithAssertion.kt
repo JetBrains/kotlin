@@ -2,7 +2,8 @@
 // IGNORE_NATIVE: optimizationMode=DEBUG
 // IGNORE_NATIVE: optimizationMode=NO
 // IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_FIRST_STAGE: Native:*
-// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Native:2.4
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Native:*
+// ^^^ Native Klib compatibility tests are executed in DEBUG mode, so this testcase should be muted.
 @Suppress("UNCHECKED_CAST")
 fun <T> f() = 1L as T
 
