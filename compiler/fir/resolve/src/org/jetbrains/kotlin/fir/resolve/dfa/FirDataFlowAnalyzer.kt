@@ -1656,9 +1656,6 @@ abstract class FirDataFlowAnalyzer(
     }
 
     private fun BooleanOperatorExitNode.mergeBooleanLogicOperatorFlow(): Unit = mergeIncomingFlow { path, flow ->
-        val inferMoreImplications =
-            LanguageFeature.InferMoreImplicationsFromBooleanExpressions.isEnabled()
-
         // The saturating value is one that, when returned by any argument, also has to be returned by the entire expression:
         // `true` for `||` and `false` for `&&`.
         val saturatingValue = fir.kind != LogicOperationKind.AND
@@ -1679,14 +1676,14 @@ abstract class FirDataFlowAnalyzer(
             }
 
             // Value of the expression = value of the right hand side.
-            inferMoreImplications && fir.leftOperand.booleanLiteralValue == !saturatingValue -> {
+            fir.leftOperand.booleanLiteralValue == !saturatingValue -> {
                 if (rightVariable != null) {
                     logicSystem.translateVariableFromConditionInStatements(flow, rightVariable, SyntheticVariable(fir))
                 }
             }
 
             // Value of the expression = value of the left hand side.
-            inferMoreImplications && fir.rightOperand.booleanLiteralValue == !saturatingValue -> {
+            fir.rightOperand.booleanLiteralValue == !saturatingValue -> {
                 if (leftVariable != null) {
                     logicSystem.translateVariableFromConditionInStatements(flow, leftVariable, SyntheticVariable(fir))
                 }
@@ -1707,20 +1704,14 @@ abstract class FirDataFlowAnalyzer(
                 val whenNotSaturating = getStatementsWhenRightArgumentIs(!saturatingValue)
                 // If the result is saturating, then either the left side is saturating and the right side did not execute,
                 // or both sides executed, the left side is not saturating, and the right side is saturating.
-                val whenSaturating = if (leftVariable != null && (rightVariable != null || inferMoreImplications)) {
+                val whenSaturating = if (leftVariable != null) {
                     logicSystem.orForTypeStatements(
                         logicSystem.approveOperationStatement(flowFromLeft, leftVariable eq saturatingValue),
-                        if (inferMoreImplications) {
-                            getStatementsWhenRightArgumentIs(saturatingValue)
-                        } else {
-                            logicSystem.approveOperationStatement(flowFromRight, rightVariable!! eq saturatingValue)
-                        }
+                        getStatementsWhenRightArgumentIs(saturatingValue),
                     )
                 } else emptyMap()
-                if (inferMoreImplications) {
-                    // The entire boolean expression has to be true or false, so the `or` of the two is always correct.
-                    flow.addAllStatements(logicSystem.orForTypeStatements(whenSaturating, whenNotSaturating))
-                }
+                // The entire boolean expression has to be true or false, so the `or` of the two is always correct.
+                flow.addAllStatements(logicSystem.orForTypeStatements(whenSaturating, whenNotSaturating))
                 val operatorVariable = SyntheticVariable(fir)
                 flow.addAllConditionally(operatorVariable eq saturatingValue, whenSaturating)
                 flow.addAllConditionally(operatorVariable eq !saturatingValue, whenNotSaturating)
