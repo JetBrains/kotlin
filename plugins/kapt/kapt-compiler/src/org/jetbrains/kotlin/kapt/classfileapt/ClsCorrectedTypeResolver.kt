@@ -112,8 +112,11 @@ internal class ClsCorrectedTypeResolver(private val env: ClsEnv) {
         val component = (expected as? ClsArrayType)?.componentType ?: expected
         val isEnum = component is ClsDeclaredType && component.element.kind == ElementKind.ENUM
         val values = elements.map { element ->
-            if (isEnum) report("an enum annotation value must be an enum constant")
-            ClsAnnotationValue(ClsErrorValue(listOfNotNull(selectedConstant(element, owner, isClass))))
+            // An enum javac finds now, e.g. generated in an earlier round, gives its constant.
+            (if (isEnum) ClsTypeAnnotations.value(env, element, component, owner) else null) ?: run {
+                if (isEnum) report("an enum annotation value must be an enum constant")
+                ClsAnnotationValue(ClsErrorValue(listOfNotNull(selectedConstant(element, owner, isClass))))
+            }
         }
         if (expected is ClsArrayType) return ClsAnnotationValue(values)
         return values.singleOrNull() ?: ClsAnnotationValue(ClsErrorValue(values.flatMap { it.errorValue?.constants.orEmpty() }))

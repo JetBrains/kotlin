@@ -94,7 +94,7 @@ internal object ClsTypeAnnotations {
     /**
      * The annotation value [text] of type [expected]: a literal, a class literal, an enum constant, a constant, an annotation, an array.
      */
-    private fun value(env: ClsEnv, text: String, expected: TypeMirror, owner: ClsTypeElement): ClsAnnotationValue? {
+    fun value(env: ClsEnv, text: String, expected: TypeMirror, owner: ClsTypeElement): ClsAnnotationValue? {
         if (expected is ClsArrayType) {
             val elements = if (text.startsWith("{")) split(text.removePrefix("{").removeSuffix("}")) else listOf(text)
             return ClsAnnotationValue(elements.mapNotNull { value(env, it.trim(), expected.componentType, owner) })

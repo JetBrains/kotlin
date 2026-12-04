@@ -77,12 +77,21 @@ internal abstract class ClsElement(val env: ClsEnv) : Element {
         if (flags and Opcodes.ACC_SYNCHRONIZED != 0) result += Modifier.SYNCHRONIZED
         if (flags and Opcodes.ACC_NATIVE != 0) result += Modifier.NATIVE
         if (flags and Opcodes.ACC_STRICT != 0) result += Modifier.STRICTFP
+        if (flags and SEALED_FLAG != 0) SEALED?.let { result += it }
+        if (flags and NON_SEALED_FLAG != 0) NON_SEALED?.let { result += it }
         return result
     }
 
     companion object {
         /** javac's `DEFAULT` flag, kept above the JVM access flags. */
         const val DEFAULT_FLAG = 1 shl 20
+
+        /** javac's `SEALED` and `NON_SEALED`, shown as modifiers by javac 17 and later, which the JDK 8 API lacks. */
+        const val SEALED_FLAG = 1 shl 21
+        const val NON_SEALED_FLAG = 1 shl 22
+
+        private val SEALED: Modifier? = Modifier.values().firstOrNull { it.name == "SEALED" }
+        private val NON_SEALED: Modifier? = Modifier.values().firstOrNull { it.name == "NON_SEALED" }
     }
 }
 
@@ -113,50 +122,86 @@ internal class ClsPackageElement(env: ClsEnv, val name: String, private val isRo
  */
 internal class ClsTypeElement(
     env: ClsEnv,
-    val node: ClassNode,
+    node: ClassNode,
     val isSource: Boolean,
-    val origin: ClsClassOrigin?,
+    origin: ClsClassOrigin?,
     val bytes: ByteArray?,
     val error: ClsErrorClass?,
 ) : ClsElement(env), TypeElement {
-    /** This class's own entry in its InnerClasses attribute, if it is not top-level. */
-    val innerEntry: InnerClassNode? = node.innerClasses.firstOrNull { it.name == node.name }
+    var node: ClassNode = node
+        private set
 
-    val enclosingClass: ClsTypeElement? by lazy {
-        if (error != null) error.owner as? ClsTypeElement else innerEntry?.outerName?.let { env.typeElement(it) }
+    var origin: ClsClassOrigin? = origin
+        private set
+
+    /** This class's own entry in its InnerClasses attribute, if it is not top-level. */
+    var innerEntry: InnerClassNode? = innerEntryOf(node)
+        private set
+
+    private fun innerEntryOf(node: ClassNode): InnerClassNode? = node.innerClasses.firstOrNull { it.name == node.name }
+
+    /**
+     * Replaces the class of a generated source entered again in a later round: javac's `Enter` keeps the class symbol and makes the rest
+     * anew from the new tree.
+     */
+    fun reenter(node: ClassNode, origin: ClsClassOrigin) {
+        this.node = node
+        this.origin = origin
+        innerEntry = innerEntryOf(node)
+        reset()
     }
+
+    val enclosingClass: ClsTypeElement? get() = resolved.enclosingClass
 
     /** A non-static nested class. */
-    val isInner: Boolean by lazy {
-        if (innerEntry?.outerName == null) return@lazy false
-        if (origin != null) return@lazy origin.isInner
-        val outer = enclosingClass
-        innerEntry.access and Opcodes.ACC_STATIC == 0 && outer != null && outer.node.access and Opcodes.ACC_INTERFACE == 0
-    }
+    val isInner: Boolean get() = resolved.isInner
 
-    private val simple: String = when {
-        error != null -> error.simpleName
-        innerEntry == null -> node.name.substringAfterLast('/')
-        else -> innerEntry.innerName ?: ""
-    }
-
-    private val qualified: String by lazy {
-        when {
-            error != null -> error.qualifiedName
-            innerEntry == null -> node.name.replace('/', '.')
-            innerEntry.outerName == null || innerEntry.innerName == null -> ""
-            else -> (enclosingClass?.qualified ?: innerEntry.outerName.replace('/', '.')) + "." + simple
+    private val simple: String
+        get() {
+            val entry = innerEntry
+            return when {
+                error != null -> error.simpleName
+                entry == null -> node.name.substringAfterLast('/')
+                else -> entry.innerName ?: ""
+            }
         }
-    }
 
-    override val flags: Int by lazy { env.classFlags(this) }
+    private val qualified: String get() = resolved.qualified
+
+    override val flags: Int get() = resolved.flags
 
     /** A record, as javac 16 and later shows it ([ClsRecords]). */
-    val isRecord: Boolean by lazy { ClsRecords.isRecord(this) }
+    val isRecord: Boolean get() = resolved.isRecord
 
     /** What the class resolves, lazily; [reset] drops it. */
     private inner class Resolved {
         private val element: ClsTypeElement get() = this@ClsTypeElement
+
+        val enclosingClass: ClsTypeElement? by lazy {
+            if (error != null) error.owner as? ClsTypeElement else innerEntry?.outerName?.let { env.typeElement(it) }
+        }
+
+        val isInner: Boolean by lazy {
+            val entry = innerEntry
+            if (entry?.outerName == null) return@lazy false
+            origin?.let { return@lazy it.isInner }
+            val outer = enclosingClass
+            entry.access and Opcodes.ACC_STATIC == 0 && outer != null && outer.node.access and Opcodes.ACC_INTERFACE == 0
+        }
+
+        val qualified: String by lazy {
+            val entry = innerEntry
+            when {
+                error != null -> error.qualifiedName
+                entry == null -> node.name.replace('/', '.')
+                entry.outerName == null || entry.innerName == null -> ""
+                else -> (enclosingClass?.qualified ?: entry.outerName.replace('/', '.')) + "." + simple
+            }
+        }
+
+        val flags: Int by lazy { env.classFlags(element) }
+
+        val isRecord: Boolean by lazy { ClsRecords.isRecord(element) }
 
         val annotations: List<ClsAnnotationMirror> by lazy {
             if (isSource) {
@@ -267,12 +312,15 @@ internal class ClsTypeElement(
     /** `TypeElement.getRecordComponents` of JDK 16, which the JDK 8 API the model is compiled against lacks. */
     @Suppress("unused")
     fun getRecordComponents(): List<Element> = ClsList(resolved.recordComponents)
-    override fun getNestingKind(): NestingKind = when {
-        error != null -> if (error.owner is PackageElement) NestingKind.TOP_LEVEL else NestingKind.MEMBER
-        innerEntry == null -> NestingKind.TOP_LEVEL
-        innerEntry.outerName != null -> NestingKind.MEMBER
-        innerEntry.innerName == null -> NestingKind.ANONYMOUS
-        else -> NestingKind.LOCAL
+    override fun getNestingKind(): NestingKind {
+        val entry = innerEntry
+        return when {
+            error != null -> if (error.owner is PackageElement) NestingKind.TOP_LEVEL else NestingKind.MEMBER
+            entry == null -> NestingKind.TOP_LEVEL
+            entry.outerName != null -> NestingKind.MEMBER
+            entry.innerName == null -> NestingKind.ANONYMOUS
+            else -> NestingKind.LOCAL
+        }
     }
 
     override fun getQualifiedName(): Name = ClsName(qualified)

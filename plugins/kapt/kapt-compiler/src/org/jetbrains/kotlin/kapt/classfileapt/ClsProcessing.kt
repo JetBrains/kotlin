@@ -29,8 +29,8 @@ import javax.tools.StandardLocation
 
 /**
  * Runs annotation processors over a model of the stub task's classfiles and of the classfiles of the dependencies, without stubs and
- * without javac. Copied from FIR KAPT2's `AptRunner`. Java sources of the module and the sources generated in a round are not modeled:
- * later rounds have no root elements.
+ * without javac. Copied from FIR KAPT2's `AptRunner`. Java sources of the module are not modeled. The sources generated in a round are
+ * entered into the model as javac enters them for the next round ([ClsGeneratedSources]): their classes are its root elements.
  */
 internal class ClsRunner(
     private val options: KaptOptions,
@@ -41,6 +41,7 @@ internal class ClsRunner(
     private val elements = ClsElementUtils(env, types)
     private val aptMessager = ClsMessager(logger)
     private val aptFiler = ClsFiler(options)
+    private val generatedSources = ClsGeneratedSources(env)
 
     private val processingEnv =
         ClsProcessingEnvironment(options.processingOptions, aptMessager, aptFiler, elements, types, sourceVersion(options))
@@ -71,18 +72,20 @@ internal class ClsRunner(
                 if (processor.process(matched.mapNotNullTo(LinkedHashSet()) { unmatched[it] }, roundEnv)) unmatched.keys -= matched
             }
             val sources = aptFiler.takeGeneratedSources()
-            logger.info { "Classfile annotation processing: round $round generated ${sources.size} sources" }
-            if (sources.isEmpty()) break
-            // An error makes the next round the last one, as javac's.
-            roots = emptySet()
+            val classes = aptFiler.takeGeneratedClasses()
+            logger.info { "Classfile annotation processing: round $round generated ${sources.size} sources, ${classes.size} classes" }
+            if (sources.isEmpty() && classes.isEmpty()) break
+            // javac enters them for the next round also after an error, which then is the last one.
+            roots = generatedSources.enter(sources, classes, aptMessager).toSet()
             if (aptMessager.errorRaised || ++round > MAX_ROUNDS) break
         }
 
         val lastRound = ClsRoundEnvironment(elements, emptySet(), processingOver = true, errorRaised = aptMessager.errorRaised)
         for (processor in called) processor.process(emptySet(), lastRound)
         aptFiler.takeGeneratedSources()
-        // The errors javac reports for what it could not resolve in the stubs it parsed, which fail KAPT3.
-        val parsed = rootElements.filterIsInstance<ClsTypeElement>().filter { it.isSource }
+        aptFiler.takeGeneratedClasses()
+        // The errors javac reports for what it could not resolve in the stubs it parsed and in the generated sources, which fail KAPT3.
+        val parsed = rootElements.filterIsInstance<ClsTypeElement>().filter { it.isSource } + generatedSources.topLevelClasses
         for (error in env.correctedTypes.javacErrors(parsed)) aptMessager.printMessage(Diagnostic.Kind.ERROR, error)
         return !aptMessager.errorRaised
     }
@@ -247,8 +250,11 @@ internal class ClsFiler(private val options: KaptOptions) : Filer {
     private val created = HashSet<String>()
     private val createdTypes = HashSet<String>()
     private val generatedSources = mutableListOf<File>()
+    private val generatedClasses = mutableListOf<File>()
 
     fun takeGeneratedSources(): List<File> = generatedSources.toList().also { generatedSources.clear() }
+
+    fun takeGeneratedClasses(): List<File> = generatedClasses.toList().also { generatedClasses.clear() }
 
     override fun createSourceFile(name: CharSequence, vararg originatingElements: Element?): JavaFileObject =
         typeFile(options.sourcesOutputDir, name, ".java", isSource = true)
@@ -256,7 +262,7 @@ internal class ClsFiler(private val options: KaptOptions) : Filer {
 
     override fun createClassFile(name: CharSequence, vararg originatingElements: Element?): JavaFileObject =
         typeFile(options.classesOutputDir, name, ".class", isSource = false)
-            .let { ClsFileObject(it, JavaFileObject.Kind.CLASS) {} }
+            .let { ClsFileObject(it, JavaFileObject.Kind.CLASS) { generatedClasses += it } }
 
     private fun typeFile(root: File, name: CharSequence, extension: String, isSource: Boolean): File {
         val typeName = name.toString().substringAfter('/')
