@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.*
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.expressions.FirTryExpression
-import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.fir.types.*
@@ -46,7 +45,7 @@ object FirCatchParameterChecker : FirTryExpressionChecker(MppCheckerKind.Common)
             }
 
             val session = context.session
-            if (!coneType.isSubtypeOfThrowable(session) || isProhibitedNothing(coneType)) {
+            if (!coneType.isSubtypeOfThrowable(session) || coneType.isNothing) {
                 reporter.reportOn(
                     source,
                     FirErrors.THROWABLE_TYPE_MISMATCH,
@@ -58,10 +57,5 @@ object FirCatchParameterChecker : FirTryExpressionChecker(MppCheckerKind.Common)
                 )
             }
         }
-    }
-
-    context(context: CheckerContext)
-    private fun isProhibitedNothing(coneType: ConeKotlinType): Boolean {
-        return LanguageFeature.ProhibitNothingAsCatchParameter.isEnabled() && coneType.isNothing
     }
 }
