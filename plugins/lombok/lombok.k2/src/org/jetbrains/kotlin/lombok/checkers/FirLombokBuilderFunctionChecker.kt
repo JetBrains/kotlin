@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.isPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
+import org.jetbrains.kotlin.fir.declarations.utils.isSuspend
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.scopes.processAllProperties
@@ -46,14 +47,24 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
         val functionBuilder = lombokService.getBuilder(functionSymbol)
         if (functionBuilder == null && classBuilder == null) return
 
-        if (functionBuilder != null && functionSymbol.hasReceiverOrContextParameters) {
+        if (functionBuilder != null) {
             // Nothing is generated for such a declaration, so the checks below have nothing to say about it.
-            reporter.reportOn(
-                functionBuilder.annotation.source,
-                LombokFirDiagnostics.BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS,
-                context,
-            )
-            return
+            if (functionSymbol.hasReceiverOrContextParameters) {
+                reporter.reportOn(
+                    functionBuilder.annotation.source,
+                    LombokFirDiagnostics.BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS,
+                    context,
+                )
+                return
+            }
+            if (functionSymbol.isSuspend) {
+                reporter.reportOn(
+                    functionBuilder.annotation.source,
+                    LombokFirDiagnostics.SUSPEND_BUILDER_METHOD,
+                    context,
+                )
+                return
+            }
         }
 
         // A constructor builder instantiates the very class the constructor belongs to, so a class that
