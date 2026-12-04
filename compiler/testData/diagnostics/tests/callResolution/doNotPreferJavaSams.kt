@@ -25,7 +25,7 @@ fun foo(x: MyProvider<String>) {
     val barRes = bar { x } // resolved to (2) both in K1 & K2
     boo(barRes)
 
-    val bazRes = baz { x } // resolved to (3) in K2 and to (4) in K1 with +DisableCompatibilityModeForNewInference
+    val bazRes = baz { x }
     boo(<!ARGUMENT_TYPE_MISMATCH!>bazRes<!>) // Error only in K2
 }
 
