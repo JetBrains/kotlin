@@ -76,6 +76,12 @@ private fun BuildResult.readProblemsReport(gradleVersion: GradleVersion): Proble
     return ProblemsApiTestUtils.parseProblemReportFromScript(reportContent, gradleVersion)
 }
 
+/**
+ * Returns the expected Problems API problem name for the Kotlin compiler diagnostic [diagnosticId].
+ */
+internal fun compilerProblemName(diagnosticId: String, gradleVersion: GradleVersion): String =
+    if (gradleVersion >= GradleVersion.version(TestVersions.Gradle.G_9_9)) "kotlin-${diagnosticId.lowercase()}" else diagnosticId
+
 private fun ProblemReport<*>.findDiagnostics(
     expectedProblemId: String,
     expectedMessageSubstring: String,

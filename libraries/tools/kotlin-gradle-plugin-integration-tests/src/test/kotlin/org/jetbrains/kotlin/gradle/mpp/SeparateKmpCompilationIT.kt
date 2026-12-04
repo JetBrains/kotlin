@@ -450,14 +450,14 @@ class SeparateKmpCompilationIT : KGPBaseTest() {
                 for (task in compileTasks) {
                     if (task in tasksReportingViaProblemsApi) {
                         assertProblemsReportDoesNotContainDiagnostic(
-                            "UNRESOLVED_REFERENCE",
+                            compilerProblemName("UNRESOLVED_REFERENCE", gradleVersion),
                             "Unresolved reference 'commonMain'",
                             gradleVersion,
                             taskPath = task,
                         )
                         for (sourceSet in specificSourceSets) {
                             assertProblemsReportContainsDiagnostic(
-                                "UNRESOLVED_REFERENCE",
+                                compilerProblemName("UNRESOLVED_REFERENCE", gradleVersion),
                                 "Unresolved reference '$sourceSet'",
                                 gradleVersion,
                                 taskPath = task,

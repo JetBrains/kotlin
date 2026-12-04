@@ -7,12 +7,15 @@ package org.jetbrains.kotlin.gradle.unitTests.diagnosticsTests
 
 import org.gradle.api.problems.ProblemSpec
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.DiagnosticGroup
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.applySourceLocation
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.locationLength
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.predefinedProblemName
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.problemId
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.toDiagnosticGroup
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.toDisplayName
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.toPredefinedProblemName
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
@@ -39,6 +42,29 @@ class CompilerDiagnosticsProblemsReporterHelpersTest {
         assertEquals("Kotlin compiler warning", CompilerMessageRenderer.Severity.WARNING.toDisplayName())
         assertEquals("Kotlin compiler info", CompilerMessageRenderer.Severity.INFO.toDisplayName())
         assertEquals("Kotlin compiler debug", CompilerMessageRenderer.Severity.DEBUG.toDisplayName())
+    }
+
+    @Test
+    fun `predefined problem name should use kotlin prefix with diagnostic id or severity fallback`() {
+        assertEquals(
+            "kotlin-unresolved_reference",
+            CompilerDiagnostic(CompilerMessageRenderer.Severity.ERROR, "message", null, "UNRESOLVED_REFERENCE").predefinedProblemName
+        )
+        assertEquals(
+            "kotlin-compiler-error",
+            CompilerDiagnostic(CompilerMessageRenderer.Severity.ERROR, "message", null, null).predefinedProblemName
+        )
+        assertEquals(
+            "kotlin-compiler-warning",
+            CompilerDiagnostic(CompilerMessageRenderer.Severity.WARNING, "message", null, null).predefinedProblemName
+        )
+    }
+
+    @Test
+    fun `predefined problem name should be lower-cased with whitespaces replaced by dashes`() {
+        assertEquals("kotlin-no-kotlin-targets-declared", toPredefinedProblemName("No Kotlin Targets Declared"))
+        assertEquals("kotlin-kotlin/native-cache-is-disabled", toPredefinedProblemName(" Kotlin/Native  cache is\tdisabled "))
+        assertEquals("kotlin-compiler-error", toPredefinedProblemName("compiler-error"))
     }
 
     @Test
