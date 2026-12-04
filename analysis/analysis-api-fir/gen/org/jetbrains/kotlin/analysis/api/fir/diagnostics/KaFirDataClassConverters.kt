@@ -375,7 +375,7 @@ private fun KaDiagnosticConverterBuilder.addConversions1() {
             token,
         )
     }
-    add(FirErrors.VAR_IMPLEMENTED_BY_INHERITED_VAL.errorFactory) { firDiagnostic ->
+    add(FirErrors.VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR) { firDiagnostic ->
         VarImplementedByInheritedValErrorImpl(
             firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),
             firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.b),
@@ -7715,15 +7715,6 @@ private fun KaDiagnosticConverterBuilder.addConversions155() {
     add(FirJsErrors.CALL_TO_JS_MODULE_WITHOUT_MODULE_SYSTEM) { firDiagnostic ->
         CallToJsModuleWithoutModuleSystemImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.VAR_IMPLEMENTED_BY_INHERITED_VAL.warningFactory) { firDiagnostic ->
-        VarImplementedByInheritedValWarningImpl(
-            firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),
-            firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.b),
-            firSymbolBuilder.callableBuilder.buildCallableSymbol(firDiagnostic.c),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

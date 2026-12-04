@@ -5149,17 +5149,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface VarImplementedByInheritedValWarning : KaFirDiagnostic<KtNamedDeclaration> {
-        override val diagnosticClass: KClass<VarImplementedByInheritedValWarning>
-            get() = VarImplementedByInheritedValWarning::class
-
-        public val classOrObject: KaClassLikeSymbol
-        public val overridingDeclaration: KaCallableSymbol
-        public val overriddenDeclaration: KaCallableSymbol
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface LateinitValOverriddenByVal : KaFirDiagnostic<KtNamedDeclaration> {
         override val diagnosticClass: KClass<LateinitValOverriddenByVal>
             get() = LateinitValOverriddenByVal::class

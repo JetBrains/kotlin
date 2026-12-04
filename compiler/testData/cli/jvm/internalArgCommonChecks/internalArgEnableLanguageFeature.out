@@ -1,4 +1,4 @@
-compiler/testData/cli/jvm/internalArgCommonChecks/internalArgEnableLanguageFeature.kt:9:1: error: class 'Impl' overrides 'var' property 'var a: String' defined in 'Interface' with inherited 'val' property 'val a: String' defined in 'Open'.
-class Impl : Open(), Interface
-^^^^^^^^^^
+compiler/testData/cli/jvm/internalArgCommonChecks/internalArgEnableLanguageFeature.kt:3:22: error: cannot access 'fun iterator(): Iterator<String>': it is private in 'P1'.
+fun s1() { for (x in P1()) println(x) }
+                     ^^
 COMPILATION_ERROR

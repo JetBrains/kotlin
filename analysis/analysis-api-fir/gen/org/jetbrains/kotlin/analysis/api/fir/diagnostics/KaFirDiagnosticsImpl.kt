@@ -3642,14 +3642,6 @@ internal class VarImplementedByInheritedValErrorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtNamedDeclaration>(firDiagnostic, token), KaFirDiagnostic.VarImplementedByInheritedValError
 
-internal class VarImplementedByInheritedValWarningImpl(
-    override val classOrObject: KaClassLikeSymbol,
-    override val overridingDeclaration: KaCallableSymbol,
-    override val overriddenDeclaration: KaCallableSymbol,
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtNamedDeclaration>(firDiagnostic, token), KaFirDiagnostic.VarImplementedByInheritedValWarning
-
 internal class LateinitValOverriddenByValImpl(
     override val overridingDeclaration: KaCallableSymbol,
     override val overriddenDeclaration: KaCallableSymbol,

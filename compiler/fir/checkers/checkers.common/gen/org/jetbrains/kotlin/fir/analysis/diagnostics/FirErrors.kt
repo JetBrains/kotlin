@@ -34,7 +34,6 @@ import org.jetbrains.kotlin.config.LanguageFeature.ProhibitCallableReferencesToS
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitConstructorAndSupertypeOnTypealiasWithTypeProjection
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitExtendingAnnotationClasses
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitGenericQualifiersOnConstructorCalls
-import org.jetbrains.kotlin.config.LanguageFeature.ProhibitImplementingVarByInheritedVal
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitInlineModifierOnPrimaryConstructorParameters
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitIntersectionReifiedTypeParameter
 import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNullableTypeThroughTypealias
@@ -676,7 +675,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val OVERRIDING_FINAL_MEMBER_BY_DELEGATION: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("OVERRIDING_FINAL_MEMBER_BY_DELEGATION", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE", WARNING, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val VAR_OVERRIDDEN_BY_VAL: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("VAR_OVERRIDDEN_BY_VAL", ERROR, PositioningStrategyKinds.VAL_OR_VAR_NODE, getRendererFactory())
-    val VAR_IMPLEMENTED_BY_INHERITED_VAL: KtDiagnosticFactoryForDeprecation3<FirClassSymbol<*>, FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactoryForDeprecation3("VAR_IMPLEMENTED_BY_INHERITED_VAL", ProhibitImplementingVarByInheritedVal, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
+    val VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR: KtDiagnosticFactory3<FirClassSymbol<*>, FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory3("VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
     val LATEINIT_VAL_OVERRIDDEN_BY_VAL: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("LATEINIT_VAL_OVERRIDDEN_BY_VAL", ERROR, PositioningStrategyKinds.VAL_OR_VAR_NODE, getRendererFactory())
     val NON_FINAL_MEMBER_IN_FINAL_CLASS: KtDiagnosticFactory0 = KtDiagnosticFactory0("NON_FINAL_MEMBER_IN_FINAL_CLASS", WARNING, PositioningStrategyKinds.OPEN_MODIFIER, getRendererFactory())
     val NON_FINAL_MEMBER_IN_OBJECT: KtDiagnosticFactory0 = KtDiagnosticFactory0("NON_FINAL_MEMBER_IN_OBJECT", WARNING, PositioningStrategyKinds.OPEN_MODIFIER, getRendererFactory())

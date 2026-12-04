@@ -1534,8 +1534,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
             parameter<FirCallableSymbol<*>>("overridingDeclaration")
             parameter<FirCallableSymbol<*>>("overriddenDeclaration")
         }
-        val VAR_IMPLEMENTED_BY_INHERITED_VAL by deprecationError<KtNamedDeclaration>(
-            LanguageFeature.ProhibitImplementingVarByInheritedVal,
+        val VAR_IMPLEMENTED_BY_INHERITED_VAL_ERROR by error<KtNamedDeclaration>(
             PositioningStrategyKind.DECLARATION_NAME,
         ) {
             parameter<FirClassSymbol<*>>("classOrObject")
