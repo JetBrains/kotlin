@@ -90,7 +90,6 @@ open class LateinitLowering(
     }
 
     private fun initializeWithSentinel(property: IrProperty, backingField: IrField) {
-        if (loweringContext.symbols.unassignedBackingFieldValueGetter != null) return
         val irClass = backingField.parent as? IrClass
         if (irClass == null || backingField.isStatic) {
             val builder = loweringContext.createIrBuilder(backingField.symbol, backingField.startOffset, backingField.endOffset)
@@ -161,14 +160,8 @@ open class LateinitLowering(
         }
     }
 
-    private fun IrBuilderWithScope.irLateinitValSentinel(): IrExpression {
-        val unassignedBackingFieldValueGetter = loweringContext.symbols.unassignedBackingFieldValueGetter
-        return if (unassignedBackingFieldValueGetter != null) {
-            irCall(unassignedBackingFieldValueGetter)
-        } else {
-            irGetObject(loweringContext.symbols.lateinitValSentinel)
-        }
-    }
+    private fun IrBuilderWithScope.irLateinitValSentinel(): IrExpression =
+        irCall(loweringContext.symbols.getUninitializedSentinelObject)
 
     override fun visitVariable(declaration: IrVariable): IrStatement {
         declaration.transformChildrenVoid()
