@@ -7,8 +7,9 @@ package org.jetbrains.kotlin.gradle.mpp
 
 import org.gradle.api.initialization.ConfigurableIncludedBuild
 import org.gradle.api.logging.configuration.WarningMode
-import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.internal.os.OperatingSystem
+import org.gradle.kotlin.dsl.`java-library`
+import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.KOTLIN_VERSION
 import org.jetbrains.kotlin.gradle.idea.tcs.IdeaKotlinSourceDependency
@@ -17,7 +18,6 @@ import org.jetbrains.kotlin.gradle.idea.testFixtures.tcs.*
 import org.jetbrains.kotlin.gradle.idea.testFixtures.utils.*
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions.ConfigurationCacheValue
-import org.jetbrains.kotlin.gradle.uklibs.applyJvm
 import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.gradle.uklibs.include
 import org.jetbrains.kotlin.gradle.uklibs.includeBuild
@@ -521,35 +521,55 @@ class MppCompositeBuildIT : KGPBaseTest() {
         }
 
         return project("empty", gradleVersion) {
-            addKgpToBuildScriptCompilationClasspath()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
             include(producer, "producer")
         }
     }
+
+    /** Tasks of [kmpProducerBuild] needed to produce its JVM jar: no native or metadata compilations. */
+    private fun kmpProducerJvmTasks(producerPath: String): List<String> = listOf(
+        "$producerPath:kmpPartiallyResolvedDependenciesChecker",
+        "$producerPath:checkKotlinGradlePluginConfigurationErrors",
+        "$producerPath:generateSourceIn_commonMain_0",
+        "$producerPath:generateSourceIn_jvmMain_1",
+        "$producerPath:compileKotlinJvm",
+        "$producerPath:jvmProcessResources",
+        "$producerPath:processJvmMainResources",
+        "$producerPath:compileJvmMainJava",
+        "$producerPath:jvmMainClasses",
+        "$producerPath:jvmJar",
+    )
 
     @GradleTest
     fun `test - KT-57355 - kotlin jvm project consumes included KMP build`(gradleVersion: GradleVersion) {
         val producerBuild = kmpProducerBuild(gradleVersion)
         project("empty", gradleVersion) {
-            addKgpToBuildScriptCompilationClasspath()
+            plugins {
+                kotlin("jvm")
+            }
             includeBuild(producerBuild)
             buildScriptInjection {
-                project.applyJvm {
-                    sourceSets.getByName("main").compileSource(
-                        """
-                        import producer.CommonApi
-                        import producer.JvmApi
+                kotlinJvm.sourceSets.getByName("main").compileSource(
+                    """
+                    import producer.CommonApi
+                    import producer.JvmApi
 
-                        fun consume(): String = CommonApi().common() + JvmApi().jvm()
-                        """.trimIndent()
-                    )
-                }
+                    fun consume(): String = CommonApi().common() + JvmApi().jvm()
+                    """.trimIndent()
+                )
                 project.dependencies.add("implementation", "org.jetbrains.sample:producer:1.0.0-SNAPSHOT")
             }
 
             build(":compileKotlin") {
-                val producerPath = ":${includedBuildName()}:producer"
-                assertTasksExecuted(":compileKotlin", "$producerPath:compileKotlinJvm")
-                assertTasksAreNotInTaskGraph("$producerPath:compileKotlinLinuxX64", "$producerPath:compileKotlinMetadata")
+                assertExactTasksInGraph(
+                    kmpProducerJvmTasks(":${includedBuildName()}:producer") + listOf(
+                        ":checkKotlinGradlePluginConfigurationErrors",
+                        ":generateSourceIn_main_0",
+                        ":compileKotlin",
+                    )
+                )
             }
         }
     }
@@ -558,10 +578,12 @@ class MppCompositeBuildIT : KGPBaseTest() {
     fun `test - KT-57355 - java project consumes included KMP build`(gradleVersion: GradleVersion) {
         val producerBuild = kmpProducerBuild(gradleVersion)
         project("empty", gradleVersion) {
+            plugins {
+                `java-library`
+            }
             includeBuild(producerBuild)
             buildScriptInjection {
-                project.plugins.apply("java-library")
-                project.extensions.getByType(JavaPluginExtension::class.java).sourceSets.getByName("main").compileJavaSource(
+                java.sourceSets.getByName("main").compileJavaSource(
                     project,
                     "JavaConsumer",
                     """
@@ -577,9 +599,12 @@ class MppCompositeBuildIT : KGPBaseTest() {
             }
 
             build(":compileJava") {
-                val producerPath = ":${includedBuildName()}:producer"
-                assertTasksExecuted(":compileJava", "$producerPath:compileKotlinJvm")
-                assertTasksAreNotInTaskGraph("$producerPath:compileKotlinLinuxX64", "$producerPath:compileKotlinMetadata")
+                assertExactTasksInGraph(
+                    kmpProducerJvmTasks(":${includedBuildName()}:producer") + listOf(
+                        ":generateJavaSourceIn_main_0",
+                        ":compileJava",
+                    )
+                )
             }
         }
     }
