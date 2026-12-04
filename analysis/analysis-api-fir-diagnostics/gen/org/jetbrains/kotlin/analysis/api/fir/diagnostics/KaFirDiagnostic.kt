@@ -8312,41 +8312,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface DeprecatedAccessToEnumEntryCompanionProperty : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<DeprecatedAccessToEnumEntryCompanionProperty>
-            get() = DeprecatedAccessToEnumEntryCompanionProperty::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface DeprecatedAccessToEntryPropertyFromEnum : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<DeprecatedAccessToEntryPropertyFromEnum>
-            get() = DeprecatedAccessToEntryPropertyFromEnum::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface DeprecatedAccessToEntriesProperty : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<DeprecatedAccessToEntriesProperty>
-            get() = DeprecatedAccessToEntriesProperty::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface DeprecatedAccessToEnumEntryPropertyAsReference : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<DeprecatedAccessToEnumEntryPropertyAsReference>
-            get() = DeprecatedAccessToEnumEntryPropertyAsReference::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface DeprecatedAccessToEntriesAsQualifier : KaFirDiagnostic<PsiElement> {
-        override val diagnosticClass: KClass<DeprecatedAccessToEntriesAsQualifier>
-            get() = DeprecatedAccessToEntriesAsQualifier::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface DeclarationOfEnumEntryEntriesError : KaFirDiagnostic<KtEnumEntry> {
         override val diagnosticClass: KClass<DeclarationOfEnumEntryEntriesError>
             get() = DeclarationOfEnumEntryEntriesError::class

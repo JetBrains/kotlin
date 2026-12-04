@@ -485,12 +485,6 @@ private fun KaDiagnosticConverterBuilder.addConversions3() {
             token,
         )
     }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENUM_ENTRY_PROPERTY_AS_REFERENCE) { firDiagnostic ->
-        DeprecatedAccessToEnumEntryPropertyAsReferenceImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions4() {
@@ -2802,12 +2796,6 @@ private fun KaDiagnosticConverterBuilder.addConversions56() {
             token,
         )
     }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENTRY_PROPERTY_FROM_ENUM) { firDiagnostic ->
-        DeprecatedAccessToEntryPropertyFromEnumImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirJvmErrors.OVERLOADS_INTERFACE) { firDiagnostic ->
         OverloadsInterfaceImpl(
             firDiagnostic as KtDiagnosticWithSource,
@@ -4852,12 +4840,6 @@ private fun KaDiagnosticConverterBuilder.addConversions98() {
             token,
         )
     }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENUM_ENTRY_COMPANION_PROPERTY) { firDiagnostic ->
-        DeprecatedAccessToEnumEntryCompanionPropertyImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions99() {
@@ -5812,12 +5794,6 @@ private fun KaDiagnosticConverterBuilder.addConversions117() {
     }
     add(FirErrors.EXPECT_REFINEMENT_ANNOTATION_WRONG_TARGET) { firDiagnostic ->
         ExpectRefinementAnnotationWrongTargetImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENTRIES_PROPERTY) { firDiagnostic ->
-        DeprecatedAccessToEntriesPropertyImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -8597,12 +8573,6 @@ private fun KaDiagnosticConverterBuilder.addConversions174() {
     add(FirErrors.UNUSED_ANONYMOUS_PARAMETER) { firDiagnostic ->
         UnusedAnonymousParameterImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
-    add(FirErrors.DEPRECATED_ACCESS_TO_ENTRIES_AS_QUALIFIER) { firDiagnostic ->
-        DeprecatedAccessToEntriesAsQualifierImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// LANGUAGE: +PrioritizedEnumEntries
 // WITH_STDLIB
 // FIR_DUMP
 // ISSUE: KT-56587

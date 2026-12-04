@@ -873,7 +873,7 @@ internal object EagerResolveOfCallableReferences : ResolutionStage() {
 
                     sink.yieldDiagnostic(UnsuccessfulCallableReferenceArgument)
                 } else @OptIn(OnlyForDefaultLanguageFeatureDisabled::class) when (applicability) {
-                    CandidateApplicability.RESOLVED_NEED_PRESERVE_COMPATIBILITY /* DisableCompatibilityModeForNewInference, PrioritizedEnumEntries */ ->
+                    CandidateApplicability.RESOLVED_NEED_PRESERVE_COMPATIBILITY /* EnumEntries */ ->
                         sink.reportDiagnostic(LowerPriorityToPreserveCompatibilityDiagnostic)
                     else -> {
                     }

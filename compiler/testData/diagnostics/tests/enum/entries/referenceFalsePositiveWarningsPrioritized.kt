@@ -1,6 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // WITH_REFLECT
-// LANGUAGE: +PrioritizedEnumEntries
 // ISSUE: KT-58922
 
 import kotlin.reflect.*

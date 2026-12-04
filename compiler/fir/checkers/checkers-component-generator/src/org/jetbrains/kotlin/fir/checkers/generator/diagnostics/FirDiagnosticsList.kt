@@ -2482,13 +2482,6 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
     }
 
     val ENUM_ENTRIES_DEPRECATIONS by object : DiagnosticGroup("Enum.entries resolve deprecations") {
-        val DEPRECATED_ACCESS_TO_ENUM_ENTRY_COMPANION_PROPERTY by warning<PsiElement>()
-        val DEPRECATED_ACCESS_TO_ENTRY_PROPERTY_FROM_ENUM by warning<PsiElement>()
-        val DEPRECATED_ACCESS_TO_ENTRIES_PROPERTY by warning<PsiElement>()
-        val DEPRECATED_ACCESS_TO_ENUM_ENTRY_PROPERTY_AS_REFERENCE by warning<PsiElement>(
-            PositioningStrategyKind.REFERENCED_NAME_BY_QUALIFIED
-        )
-        val DEPRECATED_ACCESS_TO_ENTRIES_AS_QUALIFIER by warning<PsiElement>()
         val DECLARATION_OF_ENUM_ENTRY_ENTRIES by deprecationError<KtEnumEntry>(
             LanguageFeature.ForbidEnumEntryNamedEntries, PositioningStrategyKind.DECLARATION_NAME
         )

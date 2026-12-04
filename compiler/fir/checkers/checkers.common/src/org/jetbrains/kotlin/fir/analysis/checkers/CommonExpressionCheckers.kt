@@ -90,7 +90,6 @@ object CommonExpressionCheckers : ExpressionCheckers() {
 
     override val propertyAccessExpressionCheckers: Set<FirPropertyAccessExpressionChecker> = setOf(
         FirPropertyAccessTypeArgumentsChecker,
-        FirCustomEnumEntriesMigrationAccessChecker,
     )
 
     override val tryExpressionCheckers: Set<FirTryExpressionChecker> = setOf(
@@ -174,7 +173,6 @@ object CommonExpressionCheckers : ExpressionCheckers() {
         FirDeprecatedQualifierChecker,
         FirVisibilityQualifierChecker,
         FirInlineBodyResolvedQualifierChecker,
-        FirCustomEnumEntriesMigrationQualifierChecker,
         FirQualifierWithTypeArgumentsChecker,
         FirRootIdePackageDeprecatedInCliQualifierChecker,
         FirTypeVariableSurvivesUntilDfaResolvedQualifierChecker,
@@ -200,7 +198,6 @@ object CommonExpressionCheckers : ExpressionCheckers() {
         FirCallableReferenceChecker,
         FirKotlinActualAnnotationHasNoEffectInKotlinExpressionChecker.CallableReference,
         FirTypeInLhsOfCallableReferenceChecker,
-        FirCustomEnumEntriesMigrationReferenceChecker,
     )
 
     override val stringConcatenationCallCheckers: Set<FirStringConcatenationCallChecker> = setOf(
