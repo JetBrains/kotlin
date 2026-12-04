@@ -1,5 +1,3 @@
-import TestCompilePaths.PARCELIZE_COMMON_RUNTIME_CLASSPATH
-import TestCompilePaths.PARCELIZE_COMPILER_PLUGIN_CLASSPATH
 import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
 import java.util.zip.ZipFile
 
@@ -135,8 +133,8 @@ projectTests {
             provideToThisTaskAsSystemProperty(ProvisioningType.PLATFORM_JAR)
         }
 
-        addClasspathProperty(parcelizeRuntimeForTests, PARCELIZE_COMPILER_PLUGIN_CLASSPATH)
-        addClasspathProperty(parcelizeCommonRuntimeForTests, PARCELIZE_COMMON_RUNTIME_CLASSPATH)
+        addClasspathProperty(parcelizeRuntimeForTests, "parcelizeRuntime.classpath")
+        addClasspathProperty(parcelizeCommonRuntimeForTests, "parcelizeCommonRuntime.classpath")
         addClasspathProperty(robolectricClasspath, "robolectric.classpath")
         addClasspathProperty(layoutLib, "layoutLib.path")
         addClasspathProperty(layoutLibApi, "layoutLibApi.path")

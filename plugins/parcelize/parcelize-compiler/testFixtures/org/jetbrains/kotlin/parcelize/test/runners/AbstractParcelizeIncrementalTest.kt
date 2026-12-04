@@ -6,15 +6,15 @@
 package org.jetbrains.kotlin.parcelize.test.runners
 
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
-import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.incremental.AbstractIncrementalJvmCompilerRunnerTest
+import org.jetbrains.kotlin.parcelize.test.services.parcelizeRuntimeForTests
 import org.jetbrains.kotlin.test.util.KtTestUtil
 import java.io.File
 
 abstract class AbstractParcelizeIncrementalTest : AbstractIncrementalJvmCompilerRunnerTest() {
     companion object {
         private fun getLibrariesPaths(): List<File> {
-            val runtimeLibraries = ForTestCompileRuntime.parcelizeRuntimeForTests()
+            val runtimeLibraries = parcelizeRuntimeForTests()
             val androidApiJar = KtTestUtil.findAndroidApiJar()
             return runtimeLibraries + androidApiJar
         }
