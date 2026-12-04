@@ -1,0 +1,99 @@
+Analysis attempt #0
+KT element: KtNameReferenceExpression
+KT element text:
+a
+FIR element: FirSmartCastExpressionImpl
+FIR source kind: SmartCastExpression
+
+FIR element rendered:
+R|<local>/a|
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] interruptedAfterLambdaWithAssignment.kt
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [PartialBodyAnalysisStateKey=4(4/8) #1] fun test([ResolvedTo(ANNOTATION_ARGUMENTS)] foo: R|broken/lib/Foo|): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?|
+        R|/later|(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> kotlin/Unit] later@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            R|<local>/a| = Int(1)
+        }
+        )
+        R|<local>/a| = Int(42)
+        R|<local>/a|
+        takeInt#(a#)
+        later#(<L> = [ResolvedTo(RAW_FIR)] later@fun [ResolvedTo(RAW_FIR)] <implicit>.<anonymous>(): <implicit> <inline=Unknown>  {
+            a# = String(str)
+        }
+        )
+        consume#(foo#.result#)
+        consume#(IntegerLiteral(1))
+    }
+    public? final? [ResolvedTo(RAW_FIR)] fun consume([ResolvedTo(RAW_FIR)] n: Int): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(RAW_FIR)] fun takeInt([ResolvedTo(RAW_FIR)] i: Int): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(STATUS)] fun later([ResolvedTo(STATUS)] f: R|() -> kotlin/Unit|): R|kotlin/Unit| { LAZY_BLOCK }
+
+=====
+
+Analysis attempt #1
+KT element: KtCallExpression
+KT element text:
+consume(foo.result)
+FIR element: null
+FIR source kind: null
+
+FIR element rendered:
+null
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] interruptedAfterLambdaWithAssignment.kt
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] [PartialBodyAnalysisStateKey=4(4/8) #1] fun test([ResolvedTo(ANNOTATION_ARGUMENTS)] foo: R|broken/lib/Foo|): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?|
+        R|/later|(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> kotlin/Unit] later@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            R|<local>/a| = Int(1)
+        }
+        )
+        R|<local>/a| = Int(42)
+        R|<local>/a|
+        takeInt#(a#)
+        later#(<L> = [ResolvedTo(RAW_FIR)] later@fun [ResolvedTo(RAW_FIR)] <implicit>.<anonymous>(): <implicit> <inline=Unknown>  {
+            a# = String(str)
+        }
+        )
+        consume#(foo#.result#)
+        consume#(IntegerLiteral(1))
+    }
+    public? final? [ResolvedTo(RAW_FIR)] fun consume([ResolvedTo(RAW_FIR)] n: Int): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(STATUS)] fun takeInt([ResolvedTo(STATUS)] i: R|kotlin/Int|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(STATUS)] fun later([ResolvedTo(STATUS)] f: R|() -> kotlin/Unit|): R|kotlin/Unit| { LAZY_BLOCK }
+
+=====
+
+Analysis attempt #2
+KT element: KtCallExpression
+KT element text:
+consume(1)
+FIR element: FirFunctionCallImpl
+FIR source kind: KtRealSourceElementKind
+
+FIR element rendered:
+R|/consume|(Int(1))
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] interruptedAfterLambdaWithAssignment.kt
+    public final [ResolvedTo(BODY_RESOLVE)] [PartialBodyAnalysisStateKey=8(8/8) #2] fun test([ResolvedTo(BODY_RESOLVE)] foo: R|broken/lib/Foo|): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?|
+        R|/later|(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> kotlin/Unit] later@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            R|<local>/a| = Int(1)
+        }
+        )
+        R|<local>/a| = Int(42)
+        R|<local>/a|
+        R|/takeInt|(R|<local>/a|)
+        R|/later|(<L> = [ResolvedTo(BODY_RESOLVE)] [MatchingParameterFunctionTypeKey=() -> kotlin/Unit] later@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            R|<local>/a| = String(str)
+        }
+        )
+        R|/consume<Inapplicable(INAPPLICABLE): /consume>#|(R|<local>/foo|.R|broken/lib/Foo.result|)
+        R|/consume|(Int(1))
+    }
+    public final [ResolvedTo(STATUS)] fun consume([ResolvedTo(STATUS)] n: R|kotlin/Int|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(STATUS)] fun takeInt([ResolvedTo(STATUS)] i: R|kotlin/Int|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(STATUS)] fun later([ResolvedTo(STATUS)] f: R|() -> kotlin/Unit|): R|kotlin/Unit| { LAZY_BLOCK }
