@@ -87,10 +87,13 @@ internal class StandaloneJavaModuleResolver(
         // still resolves them, so fail checks between named modules open project-wide instead of using an incomplete graph.
         if (ourModule != null && referencedModule != null && sourceJavaModules.conflictingModuleNames.isNotEmpty()) return null
 
-        if (ourModule != null && referencedModule == null && !isSystemModuleFile(referencedFile) && !isOwnedBySourceModule(referencedFile)) {
-            // TODO(KT-91827): Java modules are resolved only for source modules, so preserve Standalone's fail-open behavior
-            // otherwise.
-            return null
+        if (ourModule != null && referencedModule == null) {
+            if (isSystemModuleFile(referencedFile)) return null
+
+            if (!isOwnedBySourceModule(referencedFile)) {
+                // TODO(KT-91827): Preserve Standalone's fail-open behavior until Java modules are resolved for library dependencies.
+                return null
+            }
         }
 
         return checkAccessibility(
