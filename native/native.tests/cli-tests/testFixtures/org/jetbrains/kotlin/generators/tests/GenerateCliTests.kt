@@ -10,8 +10,8 @@ import org.jetbrains.kotlin.generators.util.TestGeneratorUtil
 import org.jetbrains.kotlin.incremental.ExcludePattern
 import org.jetbrains.kotlin.konan.test.cli.AbstractKlibToolCliTest
 import org.jetbrains.kotlin.konan.test.cli.AbstractNativeCliTest
-import org.jetbrains.kotlin.konan.test.klib.ic.AbstractIncrementalNativeKlibCompilerRunnerTest
-import org.jetbrains.kotlin.konan.test.klib.ic.AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest
+import org.jetbrains.kotlin.konan.test.ic.AbstractIncrementalNativeKlibCompilerRunnerTest
+import org.jetbrains.kotlin.konan.test.ic.AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest
 
 fun main(args: Array<String>) {
     System.setProperty("java.awt.headless", "true")

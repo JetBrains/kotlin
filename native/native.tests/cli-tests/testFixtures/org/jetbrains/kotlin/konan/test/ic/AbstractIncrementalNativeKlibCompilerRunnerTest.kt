@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.konan.test.klib.ic
+package org.jetbrains.kotlin.konan.test.ic
 
 import org.jetbrains.kotlin.build.report.BuildReporter
 import org.jetbrains.kotlin.build.report.metrics.DoNothingBuildMetricsReporter
@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.incremental.multiproject.EmptyModulesApiHistory
 import org.jetbrains.kotlin.incremental.testingUtils.BuildLogFinder
 import org.jetbrains.kotlin.incremental.utils.TestCompilationResult
 import org.jetbrains.kotlin.incremental.utils.TestICReporter
+import org.jetbrains.kotlin.incremental.withIC
 import org.jetbrains.kotlin.konan.test.blackbox.support.NativeTestSupport.createSimpleTestRunSettings
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeHome
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.NativeTestInstances
@@ -66,12 +67,14 @@ abstract class AbstractIncrementalNativeKlibCompilerRunnerTest : AbstractIncreme
             .filter { it.isFile && it.extension.equals("kt", ignoreCase = true) }.toList()
 
         val buildReporter = BuildReporter(icReporter = reporter, buildMetricsReporter = DoNothingBuildMetricsReporter)
-        val compiler = IncrementalNativeCompilerRunner(
-            cacheDir, buildReporter,
-            buildHistoryFile = buildHistoryFile(cacheDir),
-            modulesApiHistory = EmptyModulesApiHistory,
-        )
-        compiler.compile(allKotlinFiles, args, messageCollector, ChangedFiles.DeterminableFiles.ToBeComputed)
+        withIC(args) {
+            val compiler = IncrementalNativeCompilerRunner(
+                cacheDir, buildReporter,
+                buildHistoryFile = buildHistoryFile(cacheDir),
+                modulesApiHistory = EmptyModulesApiHistory,
+            )
+            compiler.compile(allKotlinFiles, args, messageCollector, ChangedFiles.DeterminableFiles.ToBeComputed)
+        }
         return TestCompilationResult(reporter, messageCollector)
     }
 

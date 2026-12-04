@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.konan.test.klib.ic
+package org.jetbrains.kotlin.konan.test.ic
 
 import org.jetbrains.kotlin.build.report.BuildReporter
 import org.jetbrains.kotlin.build.report.ICReporter
@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.incremental.AbstractIncrementalMultiModuleCompilerRu
 import org.jetbrains.kotlin.incremental.ChangedFiles
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.testingUtils.BuildLogFinder
+import org.jetbrains.kotlin.incremental.withIC
 import org.jetbrains.kotlin.konan.test.blackbox.support.NativeTestSupport.createSimpleTestRunSettings
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeHome
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.NativeTestInstances
@@ -69,12 +70,14 @@ abstract class AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest :
             .filter { it.isFile && it.extension.equals("kt", ignoreCase = true) }.toList()
 
         val buildReporter = BuildReporter(icReporter = reporter, buildMetricsReporter = DoNothingBuildMetricsReporter)
-        val compiler = IncrementalNativeCompilerRunner(
-            moduleCacheDir, buildReporter,
-            buildHistoryFile = buildHistoryFile(moduleCacheDir),
-            modulesApiHistory = modulesApiHistory,
-        )
-        compiler.compile(allKotlinFiles, args, messageCollector, providedChangedFiles ?: ChangedFiles.DeterminableFiles.ToBeComputed)
+        withIC(args) {
+            val compiler = IncrementalNativeCompilerRunner(
+                moduleCacheDir, buildReporter,
+                buildHistoryFile = buildHistoryFile(moduleCacheDir),
+                modulesApiHistory = modulesApiHistory,
+            )
+            compiler.compile(allKotlinFiles, args, messageCollector, providedChangedFiles ?: ChangedFiles.DeterminableFiles.ToBeComputed)
+        }
     }
 
     override val modulesApiHistory: ModulesApiHistoryJs by lazy {
