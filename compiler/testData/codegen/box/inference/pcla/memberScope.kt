@@ -1,5 +1,6 @@
-// "+PCLAEnhancementsIn21" part is only necessary for JvmAbiConsistencyTestBoxGenerated: as it runs FIR analysis with 1.9 LV
-// LANGUAGE: +PCLAEnhancementsIn21
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_FIRST_STAGE: ANY:1.9,2.0
+// ^^^ These compilers don't have the PCLA inference enhancements, so member-scope resolution
+//     may infer different result types at runtime.
 // DIAGNOSTICS: -DEPRECATION -OPT_IN_IS_NOT_ENABLED
 // WITH_STDLIB
 import kotlin.experimental.ExperimentalTypeInference

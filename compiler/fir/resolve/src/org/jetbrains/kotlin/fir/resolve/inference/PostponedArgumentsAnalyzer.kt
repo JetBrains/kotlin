@@ -263,7 +263,7 @@ class PostponedArgumentsAnalyzer(
             //
             // NB: It's explicitly put below the unit case
             // (see testData/diagnostics/tests/inference/pcla/lambdaBelongsToOuterCallUnitConstraint.kt)
-            withPCLASession && LanguageFeature.PCLAEnhancementsIn21.isEnabled() ->
+            withPCLASession ->
                 substitute(lambdaReturnType)
 
             else -> null

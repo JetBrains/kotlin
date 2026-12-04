@@ -109,7 +109,6 @@ abstract class VariableFixationFinder(
     fun typeVariableHasProperConstraint(typeVariable: TypeConstructorMarker): Boolean {
         val dependencyProvider = TypeVariableDependencyInformationProvider(
             c.notFixedTypeVariables, emptyList(), topLevelType = null, c,
-            languageVersionSettings,
         )
 
         return variableReadinessCalculator.typeVariableHasProperConstraint(typeVariable, dependencyProvider)
@@ -132,7 +131,6 @@ abstract class VariableFixationFinder(
                 else -> null
             },
             typeSystemContext = c,
-            languageVersionSettings,
         )
 
         val candidate = variableReadinessCalculator.chooseBestTypeVariableCandidateWithLogging(allTypeVariables, dependencyProvider)

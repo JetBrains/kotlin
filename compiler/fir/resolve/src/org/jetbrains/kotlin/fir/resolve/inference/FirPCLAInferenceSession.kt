@@ -187,24 +187,6 @@ class FirPCLAInferenceSession(
         val variableWithConstraints = myCs.notFixedTypeVariables[coneTypeVariableTypeConstructor] ?: return null
 
         with(myCs.getBuilder()) {
-            if (coneTypeVariableTypeConstructor in myCs.outerTypeVariables.orEmpty()
-                // Since 2.1 we do not differentiate outer variables in terms of semi-fixation
-                && !is21Mode()
-            ) {
-                // For outer TV, we don't allow semi-fixing them (adding the new equality constraints),
-                // but if there's already some proper EQ constraint, it's safe & sound to use it as a representative
-                prepareContextForTypeVariableForSemiFixation(coneTypeVariableTypeConstructor, allowFixationToOtherTypeVariables) {
-                    inferenceComponents.resultTypeResolver.findResultIfThereIsEqualsConstraint(
-                        variableWithConstraints,
-                        isStrictMode = true,
-                    )?.asCone()
-                }?.let { appropriateResultType ->
-                    return Pair(coneTypeVariableTypeConstructor, appropriateResultType)
-                }
-
-                return null
-            }
-
             val resultType = prepareContextForTypeVariableForSemiFixation(
                 coneTypeVariableTypeConstructor, allowFixationToOtherTypeVariables
             ) {
@@ -226,7 +208,7 @@ class FirPCLAInferenceSession(
         allowFixationToOtherTypeVariables: Boolean,
         resultTypeCallback: () -> ConeKotlinType?,
     ): ConeKotlinType? = withTypeVariablesThatAreCountedAsProperTypes(
-        if (is21Mode()) notFixedTypeVariables.keys else outerTypeVariables.orEmpty(),
+        notFixedTypeVariables.keys,
         allowSemiFixationToOtherTypeVariables = allowFixationToOtherTypeVariables
     ) {
         if (!inferenceComponents.variableFixationFinder.typeVariableHasProperConstraint(coneTypeVariableTypeConstructor)) {
@@ -235,9 +217,6 @@ class FirPCLAInferenceSession(
 
         resultTypeCallback()
     }
-
-    private fun is21Mode(): Boolean =
-        inferenceComponents.session.languageVersionSettings.supportsFeature(LanguageFeature.PCLAEnhancementsIn21)
 
     /**
      * This function returns true only when it's safe & sound to analyze and complete the candidate outside the PCLA context,

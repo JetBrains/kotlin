@@ -168,7 +168,6 @@ class ConstraintSystemCompleter(components: BodyResolveComponents) {
             val dependencyProvider =
                 TypeVariableDependencyInformationProvider(
                     notFixedTypeVariables, postponedArguments, topLevelType, this,
-                    languageVersionSettings,
                 )
 
             val firstStateForStaticReceiverAtom =
