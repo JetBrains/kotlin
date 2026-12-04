@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.commonizer
 
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.common.metadataDestinationDirectory
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
@@ -31,6 +30,7 @@ import org.jetbrains.kotlin.platform.wasm.WasmTarget
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.getTestName
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.lowercaseFirstLetter
 import org.jetbrains.kotlin.test.testFramework.runWithDisposable
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.TestInfo
@@ -331,7 +331,7 @@ private class AnalyzedModules(
                 firTransformationPhase = TestPatchingPipelinePhase.takeIf { !isDependencyModule },
             )
 
-            val compiledDependenciesRoot = FileUtil.createTempDirectory(moduleName, null)
+            val compiledDependenciesRoot = FileUtilKt.createTempDirectory(moduleName, suffix = null)
 
             configuration.metadataDestinationDirectory = File(compiledDependenciesRoot.path + File.pathSeparator + moduleName)
             val destination = MetadataKlibFileWriterPhase.executePhase(serializationArtifact).destination

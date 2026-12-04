@@ -6,8 +6,6 @@
 package org.jetbrains.kotlin.jps.build
 
 import com.intellij.openapi.util.Disposer
-import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.testFramework.RunAll
 import com.intellij.testFramework.TestLoggerFactory
 import org.apache.log4j.ConsoleAppender
@@ -50,8 +48,8 @@ import org.jetbrains.kotlin.platform.idePlatformKind
 import org.jetbrains.kotlin.platform.impl.isJavaScript
 import org.jetbrains.kotlin.platform.impl.isJvm
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
-import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.assertSameLinesWithFile
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.Printer
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -71,7 +69,7 @@ abstract class AbstractIncrementalJpsTest(
         private const val COMPILATION_FAILED = "COMPILATION FAILED"
 
         // change to "/tmp" or anything when default is too long (for easier debugging)
-        private val TEMP_DIRECTORY_TO_USE = File(FileUtilRt.getTempDirectory())
+        private val TEMP_DIRECTORY_TO_USE = File(FileUtilKt.getTempDirectory())
 
         private val DEBUG_LOGGING_ENABLED = System.getProperty("debug.logging.enabled") == "true"
 
@@ -148,7 +146,7 @@ abstract class AbstractIncrementalJpsTest(
         needUpdateArguments: Boolean,
         scope: CompileScopeTestBuilder = CompileScopeTestBuilder.make().allModules(),
     ): MakeResult {
-        val workDirPath = FileUtil.toSystemIndependentName(workDir.absolutePath)
+        val workDirPath = FileUtilKt.toSystemIndependentName(workDir.absolutePath)
 
         val logger = MyLogger(workDirPath)
         projectDescriptor = createProjectDescriptor(BuildLoggingManager(logger))
@@ -238,7 +236,7 @@ abstract class AbstractIncrementalJpsTest(
         val outAfterMake = File(getAbsolutePath("out-after-make"))
 
         if (outDir.exists()) {
-            FileUtil.copyDir(outDir, outAfterMake)
+            FileUtilKt.copyDir(outDir, outAfterMake)
         }
 
         val rebuildResult = rebuild()
@@ -261,12 +259,12 @@ abstract class AbstractIncrementalJpsTest(
             }
         }
 
-        FileUtil.delete(outAfterMake)
+        FileUtilKt.delete(outAfterMake)
     }
 
     private fun clearCachesRebuildAndCheckOutput(makeOverallResult: MakeResult) {
         @Suppress("UnstableApiUsage") // KT-81463
-        FileUtil.delete(
+        FileUtilKt.delete(
             BuildDataPathsImpl(myDataStorageRoot.toPath()).dataStorageDir.toFile()
         )
 
@@ -307,10 +305,10 @@ abstract class AbstractIncrementalJpsTest(
 
     private fun executeTest(testDataPath: String) {
         testDataDir = File(testDataPath)
-        workDir = FileUtilRt.createTempDirectory(TEMP_DIRECTORY_TO_USE, "aijt-jps-build", null)
+        workDir = FileUtilKt.createTempDirectory(TEMP_DIRECTORY_TO_USE, "aijt-jps-build", suffix = null)
         additionalCommandLineArguments = parseAdditionalArgs(File(testDataPath))
         val buildLogFile = buildLogFinder.findBuildLog(testDataDir)
-        Disposer.register(testRootDisposable) { FileUtilRt.delete(workDir) }
+        Disposer.register(testRootDisposable) { FileUtilKt.delete(workDir) }
 
         val modulesTxt = configureModules()
         if (modulesTxt?.muted == true) return
@@ -569,7 +567,7 @@ abstract class AbstractIncrementalJpsTest(
 
             logLine("$phase. Marked as dirty by Kotlin:")
             files.apply {
-                map { FileUtil.toSystemIndependentName(it.path) }
+                map { FileUtilKt.toSystemIndependentName(it.path) }
                     .sorted()
                     .forEach { logLine(it) }
 

@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.psi.psiUtil.plainContent
 import org.jetbrains.kotlin.resolve.ImportPath
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInfo
@@ -109,7 +110,7 @@ class KtPsiUtilTest(private val testInfo: TestInfo) : KotlinTestWithEnvironment(
 
     @Test
     fun testIsLocalClass() {
-        val text = FileUtil.loadFile(
+        val text = FileUtilKt.loadFile(
             /* file = */ ForTestCompileRuntime.transformTestDataPath("compiler/psi/psi-impl/testData/psiUtil/isLocalClass.kt"),
             /* convertLineSeparators = */ true
         )
@@ -132,7 +133,7 @@ class KtPsiUtilTest(private val testInfo: TestInfo) : KotlinTestWithEnvironment(
      */
     @Test
     fun testIsLocalInEnumEntry() {
-        val text = FileUtil.loadFile(
+        val text = FileUtilKt.loadFile(
             /* file = */ ForTestCompileRuntime.transformTestDataPath("compiler/psi/psi-impl/testData/psiUtil/isLocalEnumEntry.kt"),
             /* convertLineSeparators = */ true
         )

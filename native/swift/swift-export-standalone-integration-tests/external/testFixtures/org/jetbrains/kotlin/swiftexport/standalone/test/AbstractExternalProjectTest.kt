@@ -5,20 +5,16 @@
 
 package org.jetbrains.kotlin.swiftexport.standalone.test
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.konan.target.Family
+import org.jetbrains.kotlin.konan.test.*
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestModule
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.mapToSet
-import org.jetbrains.kotlin.konan.test.testLibraryAKlibFile
-import org.jetbrains.kotlin.konan.test.testLibraryAtomicFuCinteropInteropKlibFile
-import org.jetbrains.kotlin.konan.test.testLibraryAtomicFuKlibFile
-import org.jetbrains.kotlin.konan.test.testLibraryKotlinxCoroutinesKlibFile
-import org.jetbrains.kotlin.konan.test.testLibraryKotlinxSerializationCoreKlibFile
 import org.jetbrains.kotlin.swiftexport.standalone.SwiftExportModule
 import org.jetbrains.kotlin.swiftexport.standalone.config.SwiftModuleConfig
 import org.jetbrains.kotlin.swiftexport.standalone.config.SwiftModuleExportMode
 import org.jetbrains.kotlin.swiftexport.standalone.runSwiftExport
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -73,7 +69,7 @@ abstract class AbstractExternalProjectTest : AbstractSwiftExportTest() {
         runTest(coroutines, "kotlinx-coroutines-core")
     }
 
-    private val tmpdir = FileUtil.createTempDirectory("SwiftExportIntegrationTests", null, false)
+    private val tmpdir = FileUtilKt.createTempDirectory("SwiftExportIntegrationTests", suffix = null, deleteOnExit = false)
 
     private fun runTest(
         klib: KlibExportSettings,

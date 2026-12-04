@@ -16,8 +16,6 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler;
 
-import com.intellij.openapi.util.io.FileUtil;
-import com.intellij.openapi.util.io.FileUtilRt;
 import kotlin.io.FilesKt;
 import kotlin.text.StringsKt;
 import org.jetbrains.annotations.NotNull;
@@ -32,6 +30,7 @@ import org.jetbrains.kotlin.config.CompilerConfiguration;
 import org.jetbrains.kotlin.name.FqName;
 import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.PathUtil;
 
 import java.io.*;
@@ -155,8 +154,8 @@ public class CompileEnvironmentUtil {
                 if (e == null) break;
 
                 String name = e.getName();
-                if (!FileUtilRt.extensionEquals(name, "class") &&
-                    !FileUtilRt.extensionEquals(name, BuiltInSerializerProtocol.BUILTINS_FILE_EXTENSION) &&
+                if (!FileUtilKt.extensionEquals(name, "class") &&
+                    !FileUtilKt.extensionEquals(name, BuiltInSerializerProtocol.BUILTINS_FILE_EXTENSION) &&
                     !name.startsWith("META-INF/services/")) {
                     continue;
                 }
@@ -165,7 +164,7 @@ public class CompileEnvironmentUtil {
                     e.setTime(DOS_EPOCH);
                 }
                 stream.putNextEntry(e);
-                FileUtil.copy(jis, stream);
+                FileUtilKt.copy(jis, stream);
             }
         }
     }

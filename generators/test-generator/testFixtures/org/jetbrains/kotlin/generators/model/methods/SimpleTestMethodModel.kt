@@ -5,11 +5,11 @@
 
 package org.jetbrains.kotlin.generators.model.methods
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.generators.MethodGenerator
 import org.jetbrains.kotlin.generators.model.MethodModel
 import org.jetbrains.kotlin.generators.util.TestGeneratorUtil
 import org.jetbrains.kotlin.generators.util.getFilePath
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 import java.util.regex.Pattern
@@ -28,7 +28,7 @@ data class SimpleTestMethodModel(
 
     override val dataString: String
         get() {
-            val path = FileUtil.getRelativePath(rootDir, file)!!
+            val path = FileUtilKt.getRelativePath(rootDir, file)!!
             return File(path).getFilePath()
         }
 
@@ -46,7 +46,7 @@ data class SimpleTestMethodModel(
             val unescapedName = if (rootDir == file.parentFile) {
                 extractedName
             } else {
-                val relativePath = FileUtil.getRelativePath(rootDir, file.parentFile)
+                val relativePath = FileUtilKt.getRelativePath(rootDir, file.parentFile)
                 relativePath + "-" + extractedName.replaceFirstChar(Char::uppercaseChar)
             }
             val nameSuffix = TestGeneratorUtil.escapeForJavaIdentifier(unescapedName).replaceFirstChar(Char::uppercaseChar)

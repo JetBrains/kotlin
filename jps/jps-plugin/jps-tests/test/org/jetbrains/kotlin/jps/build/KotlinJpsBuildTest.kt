@@ -5,9 +5,6 @@
 
 package org.jetbrains.kotlin.jps.build
 
-import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.util.io.FileUtil.toSystemIndependentName
-import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.testFramework.LightVirtualFile
 import com.intellij.util.io.URLUtil
@@ -56,6 +53,8 @@ import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.assertSameElements
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.assertSameLinesWithFile
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
+import org.jetbrains.kotlin.utils.FileUtilKt.toSystemIndependentName
 import org.jetbrains.kotlin.utils.PathUtil
 import org.jetbrains.kotlin.utils.Printer
 import org.jetbrains.kotlin.utils.StringUtilsKt
@@ -86,7 +85,7 @@ open class KotlinJpsBuildTest : KotlinJpsBuildTestBase() {
 
         private fun getMethodsOfClass(classFile: File): Set<String> {
             val result = TreeSet<String>()
-            ClassReader(FileUtil.loadFileBytes(classFile)).accept(object : ClassVisitor(Opcodes.API_VERSION) {
+            ClassReader(classFile.readBytes()).accept(object : ClassVisitor(Opcodes.API_VERSION) {
                 override fun visitMethod(access: Int, name: String, desc: String, signature: String?, exceptions: Array<String>?): MethodVisitor? {
                     result.add(name)
                     return null
@@ -1204,7 +1203,7 @@ open class KotlinJpsBuildTest : KotlinJpsBuildTestBase() {
     }
 
     protected fun packagePartClass(moduleName: String, fileName: String, packageClassFqName: String): String {
-        val path = FileUtilRt.toSystemIndependentName(File(workDir, fileName).absolutePath)
+        val path = FileUtilKt.toSystemIndependentName(File(workDir, fileName).absolutePath)
         val fakeVirtualFile = object : LightVirtualFile(path.substringAfterLast('/')) {
             override fun getPath(): String {
                 // strip extra "/" from the beginning
@@ -1227,7 +1226,7 @@ open class KotlinJpsBuildTest : KotlinJpsBuildTestBase() {
         if (tests) {
             testsOut.walk().filterTo(outputFiles) { it.isFile }
         }
-        return outputFiles.map { FileUtilRt.toSystemIndependentName(it.relativeTo(workDir).path) }
+        return outputFiles.map { FileUtilKt.toSystemIndependentName(it.relativeTo(workDir).path) }
     }
 
     private val JpsModule.prodOut: File
