@@ -31,7 +31,6 @@ val featureToEnablingFlagMap: Map<LanguageFeature, String> = mapOf(
     LanguageFeature.DataFlowBasedExhaustiveness to "-Xdata-flow-based-exhaustiveness",
     LanguageFeature.DeprecateNameMismatchInShortDestructuringWithParentheses to "-Xname-based-destructuring={name-mismatch|complete}",
     LanguageFeature.DirectJavaActualization to "-Xdirect-java-actualization",
-    LanguageFeature.DisableCompatibilityModeForNewInference to "-Xnew-inference",
     LanguageFeature.EagerLambdaAnalysis to "-Xeager-lambda-analysis",
     LanguageFeature.EnableNameBasedDestructuringShortForm to "-Xname-based-destructuring=complete",
     LanguageFeature.ExplicitBackingFields to "-Xexplicit-backing-fields",

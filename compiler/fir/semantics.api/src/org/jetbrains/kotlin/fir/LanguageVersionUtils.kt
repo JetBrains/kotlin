@@ -20,13 +20,5 @@ context(c: SessionHolder)
 fun LanguageFeature.isDisabled(): Boolean = !isEnabled()
 
 context(c: SessionHolder)
-fun enableCompatibilityModeForNewInference(): Boolean =
-    LanguageFeature.DisableCompatibilityModeForNewInference.isDisabled()
-
-context(c: SessionHolder)
-fun disableCompatibilityModeForNewInference(): Boolean =
-    LanguageFeature.DisableCompatibilityModeForNewInference.isEnabled()
-
-context(c: SessionHolder)
 fun useArrayLiteralResolution(): Boolean =
     LanguageFeature.CollectionLiterals.isDisabled() && LanguageFeature.CollectionLiteralsBasedAnnotationResolution.isDisabled()
