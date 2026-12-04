@@ -15,9 +15,9 @@ import java.nio.file.StandardOpenOption
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.Inflater
 
-// The sizes of the FileAccessorCache that FastJar used before.
-private const val PROTECTED_OPEN_ARCHIVES = 20
-private const val PROBATIONAL_OPEN_ARCHIVES = 10
+// Twice the sizes of the FileAccessorCache that FastJar used before: a module of a large project reads from more archives.
+private const val PROTECTED_OPEN_ARCHIVES = 40
+private const val PROBATIONAL_OPEN_ARCHIVES = 20
 
 // Readers of a class often read the same file shortly after each other, e.g. the Kotlin header reader and the Java class reader.
 private const val RECENT_CONTENTS = 8
