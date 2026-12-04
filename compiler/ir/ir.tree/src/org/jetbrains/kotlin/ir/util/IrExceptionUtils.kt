@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.utils.exceptions.ExceptionAttachmentBuilder
 class IrExceptionBuilder(val message: String) {
     private val attachmentBuilder = ExceptionAttachmentBuilder()
 
-    fun withIrEntry(name: String, ir: IrElement, fullDump: Boolean = false) = attachmentBuilder.withEntry(name, ir) {
+    fun withIrEntry(name: String, ir: IrElement, fullDump: Boolean = false): Unit = attachmentBuilder.withEntry(name, ir) {
         if (fullDump) {
             it.dump()
         } else {

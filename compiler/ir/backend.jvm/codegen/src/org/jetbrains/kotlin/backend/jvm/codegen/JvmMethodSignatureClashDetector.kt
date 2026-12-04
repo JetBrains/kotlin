@@ -165,7 +165,7 @@ class JvmMethodSignatureClashDetector(
     }
 
     companion object {
-        val SPECIAL_BRIDGES_AND_OVERRIDES = setOf(
+        val SPECIAL_BRIDGES_AND_OVERRIDES: Set<IrDeclarationOrigin> = setOf(
             IrDeclarationOrigin.BRIDGE,
             IrDeclarationOrigin.BRIDGE_SPECIAL,
             IrDeclarationOrigin.IR_BUILTINS_STUB,

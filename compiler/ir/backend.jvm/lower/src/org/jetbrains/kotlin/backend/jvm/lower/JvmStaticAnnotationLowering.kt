@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.name.JvmStandardClassIds
  * Makes `@JvmStatic` functions in non-companion objects static and replaces all call sites in the module.
  */
 internal class JvmStaticInObjectLowering(val context: JvmBackendContext) : FileLoweringPass {
-    override fun lower(irFile: IrFile) =
+    override fun lower(irFile: IrFile): Unit =
         irFile.transformChildrenVoid(
             SingletonObjectJvmStaticTransformer(context.irBuiltIns, context.cachedDeclarations.fieldsForObjectInstances)
         )
@@ -41,7 +41,7 @@ internal class JvmStaticInObjectLowering(val context: JvmBackendContext) : FileL
  * Synthesizes static proxy functions for `@JvmStatic` functions in companion objects.
  */
 internal class JvmStaticInCompanionLowering(val context: JvmBackendContext) : FileLoweringPass {
-    override fun lower(irFile: IrFile) =
+    override fun lower(irFile: IrFile): Unit =
         irFile.transformChildrenVoid(CompanionObjectJvmStaticTransformer(context))
 }
 

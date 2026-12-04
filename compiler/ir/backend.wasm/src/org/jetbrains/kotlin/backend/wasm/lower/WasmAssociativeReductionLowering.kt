@@ -44,7 +44,7 @@ internal class WasmAssociativeReductionLowering(
     private val context: WasmBackendContext,
 ) : DeclarationTransformer {
     companion object {
-        val ACCUM_FUNCTION by IrDeclarationOriginImpl.Regular
+        val ACCUM_FUNCTION: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
     }
 
     override fun lower(irModule: IrModuleFragment) {

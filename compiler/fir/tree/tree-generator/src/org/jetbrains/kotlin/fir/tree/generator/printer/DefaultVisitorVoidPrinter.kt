@@ -23,7 +23,7 @@ internal class DefaultVisitorVoidPrinter(
     override val visitorDataType: TypeRef
         get() = StandardTypes.nothing.copy(nullable = true)
 
-    override fun visitMethodReturnType(element: Element) = StandardTypes.unit
+    override fun visitMethodReturnType(element: Element): org.jetbrains.kotlin.generators.tree.ClassRef<org.jetbrains.kotlin.generators.tree.PositionTypeParameterRef> = StandardTypes.unit
 
     override val visitorSuperTypes: List<ClassRef<PositionTypeParameterRef>>
         get() = listOf(firVisitorVoidType)

@@ -27,4 +27,4 @@ fun type(
     return org.jetbrains.kotlin.generators.tree.type(realPackage, type, kind)
 }
 
-inline fun <reified T : Any> type() = org.jetbrains.kotlin.generators.tree.type<T>()
+inline fun <reified T : Any> type(): ClassRef<PositionTypeParameterRef> = org.jetbrains.kotlin.generators.tree.type<T>()

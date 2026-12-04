@@ -161,9 +161,9 @@ internal class PrepareSuspendFunctionsForExportLowering(private val context: JsI
         private const val EXPORTED_SUSPEND_FUNCTION_BRIDGE_SUFFIX = "\$suspendBridge"
         private const val EXPORTED_VIRTUAL_SUSPEND_FUNCTION_BRIDGE_SUFFIX = "\$virtualSuspendBridge"
 
-        val PROMISIFIED_MEMBER_WRAPPER by IrDeclarationOriginImpl.Regular
-        val EXPORTED_SUSPEND_FUNCTION_BRIDGE by IrDeclarationOriginImpl.Regular
-        val EXPORTED_SUSPEND_FUNCTION_BRIDGE_PARAMETER_WITH_DEFAULT by IrDeclarationOriginImpl.Regular
+        val PROMISIFIED_MEMBER_WRAPPER: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+        val EXPORTED_SUSPEND_FUNCTION_BRIDGE: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+        val EXPORTED_SUSPEND_FUNCTION_BRIDGE_PARAMETER_WITH_DEFAULT: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
         var IrFunction.bridgeFunction: IrSimpleFunction? by irAttribute(copyByDefault = false)
         var IrFunction.virtualBridgeFunction: IrSimpleFunction? by irAttribute(copyByDefault = false)

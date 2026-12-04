@@ -27,23 +27,23 @@ import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualIncompatibility
 import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualMatchingCompatibility
 
 object IrActualizationErrors : KtDiagnosticsContainer() {
-    val NO_ACTUAL_FOR_EXPECT by error2<IrSymbolWithModule, ModuleInfoForDiagnostic>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
-    val AMBIGUOUS_ACTUALS by error2<IrSymbolWithModule, Set<ModuleInfoForDiagnostic>>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
-    val EXPECT_ACTUAL_IR_MISMATCH by error3<IrSymbolWithModule, IrSymbolWithModule, ExpectActualMatchingCompatibility.Mismatch>(
+    val NO_ACTUAL_FOR_EXPECT: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2<IrSymbolWithModule, ModuleInfoForDiagnostic> by error2<IrSymbolWithModule, ModuleInfoForDiagnostic>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
+    val AMBIGUOUS_ACTUALS: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory2<IrSymbolWithModule, Set<ModuleInfoForDiagnostic>> by error2<IrSymbolWithModule, Set<ModuleInfoForDiagnostic>>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
+    val EXPECT_ACTUAL_IR_MISMATCH: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory3<IrSymbolWithModule, IrSymbolWithModule, ExpectActualMatchingCompatibility.Mismatch> by error3<IrSymbolWithModule, IrSymbolWithModule, ExpectActualMatchingCompatibility.Mismatch>(
         PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER
     )
-    val EXPECT_ACTUAL_IR_INCOMPATIBILITY by error3<IrSymbolWithModule, IrSymbolWithModule, ExpectActualIncompatibility<*>>(
+    val EXPECT_ACTUAL_IR_INCOMPATIBILITY: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory3<IrSymbolWithModule, IrSymbolWithModule, ExpectActualIncompatibility<*>> by error3<IrSymbolWithModule, IrSymbolWithModule, ExpectActualIncompatibility<*>>(
         PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER
     )
-    val ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT by warning3<IrSymbol, IrSymbolWithModule, ExpectActualAnnotationsIncompatibilityType<IrAnnotation>>(
+    val ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory3<IrSymbol, IrSymbolWithModule, ExpectActualAnnotationsIncompatibilityType<IrAnnotation>> by warning3<IrSymbol, IrSymbolWithModule, ExpectActualAnnotationsIncompatibilityType<IrAnnotation>>(
         PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER
     )
-    val ACTUAL_ANNOTATION_CONFLICTING_DEFAULT_ARGUMENT_VALUE by error1<IrValueParameter>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
-    val JAVA_DIRECT_ACTUAL_WITHOUT_EXPECT by error1<IrSymbol>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
-    val KOTLIN_ACTUAL_ANNOTATION_MISSING by error1<IrSymbol>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
+    val ACTUAL_ANNOTATION_CONFLICTING_DEFAULT_ARGUMENT_VALUE: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<IrValueParameter> by error1<IrValueParameter>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
+    val JAVA_DIRECT_ACTUAL_WITHOUT_EXPECT: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<IrSymbol> by error1<IrSymbol>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
+    val KOTLIN_ACTUAL_ANNOTATION_MISSING: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<IrSymbol> by error1<IrSymbol>(PositioningStrategyKinds.EXPECT_ACTUAL_MODIFIER)
 
-    val JAVA_DIRECT_ACTUALIZATION_DEFAULT_PARAMETERS_IN_EXPECT_FUNCTION by error1<IrSymbol>()
-    val JAVA_DIRECT_ACTUALIZATION_DEFAULT_PARAMETERS_IN_ACTUAL_FUNCTION by error1<IrSymbol>()
+    val JAVA_DIRECT_ACTUALIZATION_DEFAULT_PARAMETERS_IN_EXPECT_FUNCTION: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<IrSymbol> by error1<IrSymbol>()
+    val JAVA_DIRECT_ACTUALIZATION_DEFAULT_PARAMETERS_IN_ACTUAL_FUNCTION: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<IrSymbol> by error1<IrSymbol>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory {
         return KtDefaultIrActualizationErrorMessages
@@ -51,7 +51,7 @@ object IrActualizationErrors : KtDiagnosticsContainer() {
 }
 
 internal object KtDefaultIrActualizationErrorMessages : BaseDiagnosticRendererFactory() {
-    override val MAP by KtDiagnosticFactoryToRendererMap("KT") { map ->
+    override val MAP: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("KT") { map ->
         map.put(
             IrActualizationErrors.AMBIGUOUS_ACTUALS,
             "The {0} has several compatible ''actual'' declarations in module(s): {1}.",
@@ -121,7 +121,7 @@ internal object IrActualizationDiagnosticRenderers {
     val INCOMPATIBILITY = Renderer<ExpectActualIncompatibility<*>> {
         it.reason
     }
-    val EXPECT_ACTUAL_ANNOTATION_INCOMPATIBILITY =
+    val EXPECT_ACTUAL_ANNOTATION_INCOMPATIBILITY: org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer<ExpectActualAnnotationsIncompatibilityType<IrAnnotation>> =
         Renderer { incompatibilityType: ExpectActualAnnotationsIncompatibilityType<IrAnnotation> ->
             val expectAnnotation = ANNOTATION.render(incompatibilityType.expectAnnotation)
             val reason = when (incompatibilityType) {

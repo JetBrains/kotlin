@@ -938,7 +938,7 @@ class ExpressionCodegen(
         }
     }
 
-    override fun visitExpressionBody(body: IrExpressionBody, data: BlockInfo) =
+    override fun visitExpressionBody(body: IrExpressionBody, data: BlockInfo): PromisedValue =
         body.expression.accept(this, data)
 
     override fun visitElement(element: IrElement, data: BlockInfo) =

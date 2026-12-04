@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.name.Name
 
 object JsIrBuilder {
-    val SYNTHESIZED_DECLARATION by IrDeclarationOriginImpl.Regular
+    val SYNTHESIZED_DECLARATION: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
 
     fun buildCall(
         target: IrSimpleFunctionSymbol,
@@ -336,10 +336,10 @@ object JsIrBuilder {
     fun buildReinterpretCast(value: IrExpression, toType: IrType) =
         buildTypeOperator(toType, IrTypeOperator.REINTERPRET_CAST, value, toType)
 
-    fun buildNull(type: IrType) = IrConstImpl.constNull(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type)
-    fun buildBoolean(type: IrType, v: Boolean) = IrConstImpl.boolean(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type, v)
-    fun buildInt(type: IrType, v: Int) = IrConstImpl.int(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type, v)
-    fun buildString(type: IrType, s: String) = IrConstImpl.string(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type, s)
+    fun buildNull(type: IrType): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = IrConstImpl.constNull(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type)
+    fun buildBoolean(type: IrType, v: Boolean): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = IrConstImpl.boolean(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type, v)
+    fun buildInt(type: IrType, v: Int): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = IrConstImpl.int(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type, v)
+    fun buildString(type: IrType, s: String): org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl = IrConstImpl.string(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type, s)
     fun buildTry(type: IrType) = IrTryImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, type)
     fun buildCatch(ex: IrVariable, block: IrBlockImpl) = IrCatchImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, ex, block)
 }

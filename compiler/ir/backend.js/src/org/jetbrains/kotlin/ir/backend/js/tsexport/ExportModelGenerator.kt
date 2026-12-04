@@ -1301,7 +1301,7 @@ private fun IrDeclaration.isExportedImplicitlyOrExplicitly(context: JsIrBackendC
     return shouldDeclarationBeExportedImplicitlyOrExplicitly(candidate, context, this)
 }
 
-fun DescriptorVisibility.toExportedVisibility() =
+fun DescriptorVisibility.toExportedVisibility(): ExportedVisibility =
     when (this) {
         DescriptorVisibilities.PROTECTED -> ExportedVisibility.PROTECTED
         else -> ExportedVisibility.DEFAULT

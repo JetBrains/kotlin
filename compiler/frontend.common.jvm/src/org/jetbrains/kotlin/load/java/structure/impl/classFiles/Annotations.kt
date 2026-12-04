@@ -389,5 +389,5 @@ class PlainJavaEnumValueAnnotationArgument(
     override val enumClassId: ClassId,
     entryName: String
 ) : PlainJavaAnnotationArgument(name), JavaEnumValueAnnotationArgument {
-    override val entryName = Name.identifier(entryName)
+    override val entryName: Name = Name.identifier(entryName)
 }

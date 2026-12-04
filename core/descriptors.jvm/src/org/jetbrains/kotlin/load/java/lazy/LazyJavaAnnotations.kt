@@ -34,11 +34,11 @@ class LazyJavaAnnotations(
         JavaAnnotationMapper.mapOrResolveJavaAnnotation(annotation, c, areAnnotationsFreshlySupported)
     }
 
-    override fun findAnnotation(fqName: FqName) =
+    override fun findAnnotation(fqName: FqName): org.jetbrains.kotlin.descriptors.annotations.AnnotationDescriptor? =
         annotationOwner.findAnnotation(fqName)?.let(annotationDescriptors)
             ?: JavaAnnotationMapper.findMappedJavaAnnotation(fqName, annotationOwner, c)
 
-    override fun iterator() =
+    override fun iterator(): Iterator<org.jetbrains.kotlin.descriptors.annotations.AnnotationDescriptor> =
         (annotationOwner.annotations.asSequence().map(annotationDescriptors) +
                 JavaAnnotationMapper.findMappedJavaAnnotation(
                     StandardNames.FqNames.deprecated,

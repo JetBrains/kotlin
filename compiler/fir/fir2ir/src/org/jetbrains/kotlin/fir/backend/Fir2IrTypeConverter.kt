@@ -37,7 +37,7 @@ class Fir2IrTypeConverter(
     private val conversionScope: Fir2IrConversionScope,
 ) : Fir2IrComponents by c {
 
-    internal val classIdToSymbolMap by lazy {
+    internal val classIdToSymbolMap: Map<ClassId, IrClassSymbol> by lazy {
         // Note: this map must include all base classes, and they should be before derived classes!
         mapOf(
             StandardClassIds.Nothing to builtins.nothingClass,
@@ -59,7 +59,7 @@ class Fir2IrTypeConverter(
         )
     }
 
-    internal val classIdToTypeMap by lazy {
+    internal val classIdToTypeMap: Map<ClassId, org.jetbrains.kotlin.ir.types.IrType> by lazy {
         mapOf(
             StandardClassIds.Nothing to builtins.nothingType,
             StandardClassIds.Unit to builtins.unitType,

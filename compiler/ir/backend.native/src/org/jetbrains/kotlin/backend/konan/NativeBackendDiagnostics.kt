@@ -12,13 +12,13 @@ object NativeBackendDiagnostics : KtDiagnosticsContainer() {
     val NATIVE_BACKEND_ERROR by errorWithoutSource()
     val OBJC_EXPORT_WARNING by warningWithoutSource()
     val NATIVE_ESCAPE_ANALYSIS_WARNING by strongWarningWithoutSource()
-    val NATIVE_TEST_PROCESSOR_WARNING by warning1<String>()
+    val NATIVE_TEST_PROCESSOR_WARNING: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1<String> by warning1<String>()
     val LLVM_WARNING by warningWithoutSource()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = Messages
 
     object Messages : BaseSourcelessDiagnosticRendererFactory() {
-        override val MAP by KtDiagnosticFactoryToRendererMap("NativeBackendDiagnostics") { map ->
+        override val MAP: org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap by KtDiagnosticFactoryToRendererMap("NativeBackendDiagnostics") { map ->
             map.put(NATIVE_BACKEND_ERROR, MESSAGE_PLACEHOLDER)
             map.put(OBJC_EXPORT_WARNING, MESSAGE_PLACEHOLDER)
             map.put(NATIVE_ESCAPE_ANALYSIS_WARNING, MESSAGE_PLACEHOLDER)

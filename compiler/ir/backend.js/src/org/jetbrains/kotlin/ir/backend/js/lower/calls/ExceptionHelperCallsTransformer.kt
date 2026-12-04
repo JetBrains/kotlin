@@ -19,6 +19,6 @@ class ExceptionHelperCallsTransformer(context: JsIrBackendContext) : CallsTransf
         context.irBuiltIns.linkageErrorSymbol to context.symbols.linkageErrorSymbol,
     )
 
-    override fun transformFunctionAccess(call: IrFunctionAccessExpression, doNotIntrinsify: Boolean) =
+    override fun transformFunctionAccess(call: IrFunctionAccessExpression, doNotIntrinsify: Boolean): IrFunctionAccessExpression =
         helperMapping[call.symbol]?.let { irCall(call, it) } ?: call
 }

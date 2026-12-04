@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.ir.util.nonDispatchParameters
  */
 object IrObjCOverridabilityCondition : IrExternalOverridabilityCondition {
 
-    override val contract = IrExternalOverridabilityCondition.Contract.BOTH
+    override val contract: IrExternalOverridabilityCondition.Contract = IrExternalOverridabilityCondition.Contract.BOTH
 
     override fun isOverridable(
         superMember: MemberWithOriginal,

@@ -8,14 +8,14 @@ package org.jetbrains.kotlin.backend.jvm
 import org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl
 
 object JvmLoweredStatementOrigin {
-    val DEFAULT_STUB_CALL_TO_IMPLEMENTATION by IrStatementOriginImpl
-    val DO_WHILE_COUNTER_LOOP by IrStatementOriginImpl
-    val FAKE_CONTINUATION by IrStatementOriginImpl
+    val DEFAULT_STUB_CALL_TO_IMPLEMENTATION: IrStatementOriginImpl by IrStatementOriginImpl
+    val DO_WHILE_COUNTER_LOOP: IrStatementOriginImpl by IrStatementOriginImpl
+    val FAKE_CONTINUATION: IrStatementOriginImpl by IrStatementOriginImpl
 
-    val FOLDED_SAFE_CALL by IrStatementOriginImpl
-    val FOLDED_ELVIS by IrStatementOriginImpl
+    val FOLDED_SAFE_CALL: IrStatementOriginImpl by IrStatementOriginImpl
+    val FOLDED_ELVIS: IrStatementOriginImpl by IrStatementOriginImpl
 
-    val WHEN_AS_TYPE_SWITCH by IrStatementOriginImpl
+    val WHEN_AS_TYPE_SWITCH: IrStatementOriginImpl by IrStatementOriginImpl
 
-    val INLINE_SUSPEND_PARAM_DEFAULT_VALUE by IrStatementOriginImpl
+    val INLINE_SUSPEND_PARAM_DEFAULT_VALUE: IrStatementOriginImpl by IrStatementOriginImpl
 }

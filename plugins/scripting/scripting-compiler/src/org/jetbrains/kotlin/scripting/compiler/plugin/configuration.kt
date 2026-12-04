@@ -40,4 +40,4 @@ fun configureScriptDefinitions(
     configuration.addAll(ScriptingConfigurationKeys.SCRIPT_DEFINITIONS, templatesFromClasspath.toList())
 }
 
-val ScriptingHostConfigurationKeys.configureFirSession by PropertiesCollection.key<FirSession.() -> Unit>(isTransient = true)
+val ScriptingHostConfigurationKeys.configureFirSession: PropertiesCollection.Key<@ExtensionFunctionType Function1<FirSession, Unit>> by PropertiesCollection.key<FirSession.() -> Unit>(isTransient = true)

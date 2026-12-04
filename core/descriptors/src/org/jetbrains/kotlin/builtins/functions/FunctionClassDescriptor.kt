@@ -74,8 +74,8 @@ class FunctionClassDescriptor(
 
     override fun getCompanionObjectDescriptor() = null
     override fun getConstructors() = emptyList<ClassConstructorDescriptor>()
-    override fun getKind() = ClassKind.INTERFACE
-    override fun getModality() = Modality.ABSTRACT
+    override fun getKind(): org.jetbrains.kotlin.descriptors.ClassKind = ClassKind.INTERFACE
+    override fun getModality(): org.jetbrains.kotlin.descriptors.Modality = Modality.ABSTRACT
     override fun getUnsubstitutedPrimaryConstructor() = null
     override fun getVisibility() = DescriptorVisibilities.PUBLIC
     override fun isCompanionObject() = false
@@ -133,7 +133,7 @@ class FunctionClassDescriptor(
             get() = SupertypeLoopChecker.EMPTY
     }
 
-    override fun toString() = name.asString()
+    override fun toString(): String = name.asString()
 
     companion object {
         private val functionClassId = ClassId(BUILT_INS_PACKAGE_FQ_NAME, Name.identifier("Function"))

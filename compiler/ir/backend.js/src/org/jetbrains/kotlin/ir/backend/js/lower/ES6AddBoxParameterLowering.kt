@@ -30,8 +30,8 @@ import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.utils.memoryOptimizedPlus
 
-val ES6_BOX_PARAMETER by IrDeclarationOriginImpl.Regular
-val ES6_BOX_PARAMETER_DEFAULT_RESOLUTION by IrStatementOriginImpl
+val ES6_BOX_PARAMETER: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
+val ES6_BOX_PARAMETER_DEFAULT_RESOLUTION: org.jetbrains.kotlin.ir.expressions.IrStatementOriginImpl by IrStatementOriginImpl
 
 val IrValueParameter.isBoxParameter: Boolean
     get() = origin == ES6_BOX_PARAMETER

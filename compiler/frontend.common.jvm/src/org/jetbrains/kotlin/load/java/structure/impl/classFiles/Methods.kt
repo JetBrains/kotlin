@@ -36,7 +36,7 @@ abstract class BinaryJavaMethodBase(
     override val name: Name
 ) : JavaMember, BinaryJavaModifierListOwner, MutableJavaAnnotationOwner {
     override val annotations: MutableCollection<JavaAnnotation> = SmartList()
-    override val annotationsByFqName by buildLazyValueForMap()
+    override val annotationsByFqName: Map<org.jetbrains.kotlin.name.FqName?, org.jetbrains.kotlin.load.java.structure.JavaAnnotation> by buildLazyValueForMap()
     override val isFromSource: Boolean get() = false
 
     companion object {

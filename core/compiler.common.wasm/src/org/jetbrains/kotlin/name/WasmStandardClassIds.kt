@@ -10,8 +10,8 @@ import org.jetbrains.kotlin.name.WebCommonStandardClassIds.Annotations.JsModule
 import org.jetbrains.kotlin.name.WebCommonStandardClassIds.Annotations.JsQualifier
 
 object WasmStandardClassIds {
-    val BASE_WASM_PACKAGE = BASE_KOTLIN_PACKAGE.child(Name.identifier("wasm"))
-    val BASE_WASM_INTERNAL_PACKAGE = BASE_WASM_PACKAGE.child(Name.identifier("internal"))
+    val BASE_WASM_PACKAGE: FqName = BASE_KOTLIN_PACKAGE.child(Name.identifier("wasm"))
+    val BASE_WASM_INTERNAL_PACKAGE: FqName = BASE_WASM_PACKAGE.child(Name.identifier("internal"))
 
     object Annotations {
         @JvmField
@@ -27,7 +27,7 @@ object WasmStandardClassIds {
         val EagerInitialization = "EagerInitialization".baseId()
 
         @JvmField
-        val annotationsRequiringExternal = setOf(JsModule, JsQualifier)
+        val annotationsRequiringExternal: Set<ClassId> = setOf(JsModule, JsQualifier)
     }
 }
 

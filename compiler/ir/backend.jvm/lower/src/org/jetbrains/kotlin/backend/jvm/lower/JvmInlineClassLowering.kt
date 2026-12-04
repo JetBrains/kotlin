@@ -878,7 +878,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         statements.addAll(firstAssignmentIndex, temporaries)
     }
 
-    override fun lower(irFile: IrFile) = withinScope(irFile) {
+    override fun lower(irFile: IrFile): Unit = withinScope(irFile) {
         irFile.transformChildrenVoid()
     }
 

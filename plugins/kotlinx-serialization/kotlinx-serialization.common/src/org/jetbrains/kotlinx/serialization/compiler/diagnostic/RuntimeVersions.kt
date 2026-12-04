@@ -16,7 +16,7 @@ import java.util.jar.JarFile
 
 data class RuntimeVersions(val implementationVersion: ApiVersion?, val requireKotlinVersion: ApiVersion?) {
     companion object {
-        val MINIMAL_SUPPORTED_VERSION = ApiVersion.parse("1.3.0")!!
+        val MINIMAL_SUPPORTED_VERSION: ApiVersion = ApiVersion.parse("1.3.0")!!
     }
 
     fun currentCompilerMatchRequired(): Boolean {

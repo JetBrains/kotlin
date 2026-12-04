@@ -38,10 +38,10 @@ enum class NativeForwardDeclarationKind(val packageFqName: FqName, val superClas
     )
     ;
 
-    val superClassFqName = NativeStandardInteropNames.cInteropPackage.child(superClassName)
-    val matchSuperClassFqName = NativeStandardInteropNames.cInteropPackage.child(matchSuperClassName)
-    val superClassId = ClassId.topLevel(superClassFqName)
-    val matchSuperClassId = ClassId.topLevel(matchSuperClassFqName)
+    val superClassFqName: FqName = NativeStandardInteropNames.cInteropPackage.child(superClassName)
+    val matchSuperClassFqName: FqName = NativeStandardInteropNames.cInteropPackage.child(matchSuperClassName)
+    val superClassId: ClassId = ClassId.topLevel(superClassFqName)
+    val matchSuperClassId: ClassId = ClassId.topLevel(matchSuperClassFqName)
 
     companion object {
         val packageFqNameToKind: Map<FqName, NativeForwardDeclarationKind> = NativeForwardDeclarationKind.entries.associateBy { it.packageFqName }

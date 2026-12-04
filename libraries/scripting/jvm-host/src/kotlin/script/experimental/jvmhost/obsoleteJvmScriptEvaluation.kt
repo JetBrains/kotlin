@@ -25,7 +25,7 @@ open class JvmScriptEvaluationConfigurationBuilder
 
 @Suppress("DEPRECATION")
 @Deprecated("use the same definitions from kotlin.script.experimental.jvm package", level = DeprecationLevel.ERROR)
-val JvmScriptEvaluationConfigurationKeys.baseClassLoader get() = ScriptEvaluationConfiguration.jvm.baseClassLoader
+val JvmScriptEvaluationConfigurationKeys.baseClassLoader: kotlin.script.experimental.util.PropertiesCollection.Key<ClassLoader?> get() = ScriptEvaluationConfiguration.jvm.baseClassLoader
 
 @Suppress("DEPRECATION")
 @Deprecated("use the same definitions from kotlin.script.experimental.jvm package", level = DeprecationLevel.ERROR)

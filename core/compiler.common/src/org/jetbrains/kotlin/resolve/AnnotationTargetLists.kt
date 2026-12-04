@@ -165,13 +165,13 @@ class AnnotationTargetList(
 }
 
 object UseSiteTargetsList {
-    val T_CONSTRUCTOR_PARAMETER = listOf(
+    val T_CONSTRUCTOR_PARAMETER: List<AnnotationUseSiteTarget> = listOf(
         AnnotationUseSiteTarget.CONSTRUCTOR_PARAMETER,
         AnnotationUseSiteTarget.PROPERTY,
         AnnotationUseSiteTarget.FIELD
     )
 
-    val T_PROPERTY = listOf(
+    val T_PROPERTY: List<AnnotationUseSiteTarget> = listOf(
         AnnotationUseSiteTarget.PROPERTY,
         AnnotationUseSiteTarget.FIELD
     )

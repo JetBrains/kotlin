@@ -73,7 +73,7 @@ fun LoweringContext.createIrBuilder(
     irBuiltIns.createIrBuilder(symbol, startOffset, endOffset)
 
 
-fun <T : IrBuilder> T.at(element: IrElement) = this.at(element.startOffset, element.endOffset)
+fun <T : IrBuilder> T.at(element: IrElement): T = this.at(element.startOffset, element.endOffset)
 
 /**
  * Builds [IrBlock] to be used instead of given expression.
@@ -84,17 +84,17 @@ inline fun IrGeneratorWithScope.irBlock(
     startOffset: Int = expression.startOffset,
     endOffset: Int = expression.endOffset,
     body: IrBlockBuilder.() -> Unit
-) =
+): org.jetbrains.kotlin.ir.expressions.IrExpression =
     this.irBlock(startOffset, endOffset, origin, resultType, body)
 
 inline fun IrGeneratorWithScope.irComposite(
     expression: IrExpression, origin: IrStatementOrigin? = null,
     resultType: IrType? = expression.type,
     body: IrBlockBuilder.() -> Unit
-) =
+): org.jetbrains.kotlin.ir.expressions.IrExpression =
     this.irComposite(expression.startOffset, expression.endOffset, origin, resultType, body)
 
-inline fun IrGeneratorWithScope.irBlockBody(irElement: IrElement, body: IrBlockBodyBuilder.() -> Unit) =
+inline fun IrGeneratorWithScope.irBlockBody(irElement: IrElement, body: IrBlockBodyBuilder.() -> Unit): org.jetbrains.kotlin.ir.expressions.IrBlockBody =
     this.irBlockBody(irElement.startOffset, irElement.endOffset, body)
 
 fun IrBuilderWithScope.irIfThen(condition: IrExpression, thenPart: IrExpression) =
@@ -102,7 +102,7 @@ fun IrBuilderWithScope.irIfThen(condition: IrExpression, thenPart: IrExpression)
         branches += IrBranchImpl(condition, thenPart)
     }
 
-fun IrBuilderWithScope.irNot(arg: IrExpression) =
+fun IrBuilderWithScope.irNot(arg: IrExpression): org.jetbrains.kotlin.ir.expressions.IrExpression =
     primitiveOp1(startOffset, endOffset, context.irBuiltIns.booleanNotSymbol, context.irBuiltIns.booleanType, IrStatementOrigin.EXCL, arg)
 
 fun IrBuilderWithScope.irThrow(arg: IrExpression) =

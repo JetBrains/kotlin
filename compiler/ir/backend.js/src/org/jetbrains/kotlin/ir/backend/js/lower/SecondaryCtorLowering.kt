@@ -44,7 +44,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 @PhasePrerequisites(InnerClassesLowering::class)
 class SecondaryConstructorLowering(val context: JsIrBackendContext) : DeclarationTransformer {
     companion object {
-        val SECONDARY_CONSTRUCTOR_INIT_ORIGIN by IrDeclarationOriginImpl.Regular
+        val SECONDARY_CONSTRUCTOR_INIT_ORIGIN: org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin by IrDeclarationOriginImpl.Regular
     }
 
     override fun transformFlat(declaration: IrDeclaration): List<IrDeclaration>? {

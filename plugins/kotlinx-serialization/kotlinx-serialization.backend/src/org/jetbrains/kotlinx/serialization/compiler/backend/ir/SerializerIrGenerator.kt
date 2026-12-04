@@ -58,7 +58,7 @@ open class SerializerIrGenerator(
     protected val serialName: String = serializableIrClass.serialName()
     protected val properties = serializablePropertiesForIrBackend(serializableIrClass)
     protected val serializableProperties = properties.serializableProperties
-    protected val isGeneratedSerializer = irClass.superTypes.any(IrType::isGeneratedKSerializer)
+    protected val isGeneratedSerializer: Boolean = irClass.superTypes.any(IrType::isGeneratedKSerializer)
 
     protected val generatedSerialDescPropertyDescriptor = getProperty(
         SerialEntityNames.SERIAL_DESC_FIELD

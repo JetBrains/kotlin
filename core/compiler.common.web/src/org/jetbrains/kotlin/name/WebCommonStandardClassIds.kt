@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.name
 import org.jetbrains.kotlin.name.StandardClassIds.BASE_KOTLIN_PACKAGE
 
 object WebCommonStandardClassIds {
-    val BASE_JS_PACKAGE = BASE_KOTLIN_PACKAGE.child(Name.identifier("js"))
+    val BASE_JS_PACKAGE: FqName = BASE_KOTLIN_PACKAGE.child(Name.identifier("js"))
 
     object Annotations {
         @JvmField
@@ -32,10 +32,10 @@ object WebCommonStandardClassIds {
 
     object Callables {
         @JvmField
-        val JsDefinedExternally = "definedExternally".callableId(BASE_JS_PACKAGE)
+        val JsDefinedExternally: CallableId = "definedExternally".callableId(BASE_JS_PACKAGE)
 
         @JvmField
-        val Js = "js".callableId(BASE_JS_PACKAGE)
+        val Js: CallableId = "js".callableId(BASE_JS_PACKAGE)
     }
 }
 

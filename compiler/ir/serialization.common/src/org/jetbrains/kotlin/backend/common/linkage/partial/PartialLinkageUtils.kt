@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageSources.File as PLFile
 
 internal object PartialLinkageUtils {
-    val UNKNOWN_NAME = Name.identifier("<unknown name>")
+    val UNKNOWN_NAME: Name = Name.identifier("<unknown name>")
 
     fun IdSignature.guessName(nameSegmentsToPickUp: Int): String? = when (this) {
         is IdSignature.CommonSignature -> if (nameSegmentsToPickUp == 1)
@@ -110,7 +110,7 @@ internal abstract class FileAwareIrElementTransformerVoid(startingFile: PLFile) 
         }
     }
 
-    final override fun visitFile(declaration: IrFile) = runInFile(PLFile.IrBased(declaration)) {
+    final override fun visitFile(declaration: IrFile): IrFile = runInFile(PLFile.IrBased(declaration)) {
         super.visitFile(declaration)
     }
 }

@@ -20,7 +20,7 @@ class FirNoArgPredicateMatcher(
         }
     }
 
-    override val predicate = DeclarationPredicate.create {
+    override val predicate: DeclarationPredicate = DeclarationPredicate.create {
         val annotationFqNames = noArgAnnotationFqNames.map { FqName(it) }
         annotated(annotationFqNames) or metaAnnotated(annotationFqNames, includeItself = true)
     }

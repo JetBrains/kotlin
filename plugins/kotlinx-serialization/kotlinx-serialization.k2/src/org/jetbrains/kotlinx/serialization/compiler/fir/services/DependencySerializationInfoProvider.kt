@@ -20,7 +20,7 @@ import org.jetbrains.kotlinx.serialization.compiler.resolve.SerialEntityNames.EN
 import org.jetbrains.kotlinx.serialization.compiler.resolve.SerializationPackages
 
 class DependencySerializationInfoProvider(session: FirSession) : FirExtensionSessionComponent(session) {
-    val useGeneratedEnumSerializer by session.firCachesFactory.createLazyValue {
+    val useGeneratedEnumSerializer: Boolean by session.firCachesFactory.createLazyValue {
         val enumSerializerFactory = session.symbolProvider
             .getTopLevelFunctionSymbols(SerializationPackages.internalPackageFqName, ENUM_SERIALIZER_FACTORY_FUNC_NAME)
 

@@ -39,14 +39,14 @@ fun IrClass.isUnit() = this.isClassTypeWithSignature(IdSignatureValues.unit)
 
 fun IrClass.isKotlinArray() = this.isClassTypeWithSignature(IdSignatureValues.array)
 
-val IrClass.superClasses get() = this.superTypes.map { it.classifierOrFail as IrClassSymbol }
+val IrClass.superClasses: List<IrClassSymbol> get() = this.superTypes.map { it.classifierOrFail as IrClassSymbol }
 @OptIn(UnsafeDuringIrConstructionAPI::class)
-fun IrClass.getSuperClassNotAny() = this.superClasses.map { it.owner }.atMostOne { !it.isInterface && !it.isAny() }
+fun IrClass.getSuperClassNotAny(): IrClass? = this.superClasses.map { it.owner }.atMostOne { !it.isInterface && !it.isAny() }
 
 fun IrClass.isNothing() = this.isClassTypeWithSignature(IdSignatureValues.nothing)
 
 @OptIn(UnsafeDuringIrConstructionAPI::class)
-fun IrClass.getSuperInterfaces() = this.superClasses.map { it.owner }.filter { it.isInterface }
+fun IrClass.getSuperInterfaces(): List<IrClass> = this.superClasses.map { it.owner }.filter { it.isInterface }
 
 fun IrClass.isSpecialClassWithNoSupertypes() = this.isAny() || this.isNothing()
 
