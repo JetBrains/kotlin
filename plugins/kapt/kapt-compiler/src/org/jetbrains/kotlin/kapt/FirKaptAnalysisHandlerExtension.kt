@@ -26,6 +26,8 @@ import org.jetbrains.kotlin.kapt.base.util.KaptBaseError
 import org.jetbrains.kotlin.kapt.base.util.KaptLogger
 import org.jetbrains.kotlin.kapt.base.util.info
 import org.jetbrains.kotlin.kapt.base.util.runMemoryLeakDetection
+import org.jetbrains.kotlin.kapt.classfileapt.ClsKapt
+import org.jetbrains.kotlin.kapt.classfileapt.ClsOriginWriter
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter
 import org.jetbrains.kotlin.kapt.stubs.KaptStubConverter.KaptStub
 import org.jetbrains.kotlin.kapt.util.CompilerConfigurationBackedKaptLogger
@@ -72,6 +74,15 @@ open class FirKaptAnalysisHandlerExtension(
             logger.info(options.logString())
         }
 
+        val overClassfiles = options[KaptFlag.CLASSFILE_APT]
+        if (overClassfiles && options.incrementalDataOutputDir == null) {
+            logger.error("Annotation processing over classfiles needs the incremental data directory (the 'incrementalData' option)")
+            return false
+        }
+
+        // Whether the stubs mode produced classes. Without them (it reported errors, e.g. a syntax error), the processing over classfiles
+        // is skipped, as javac finds no stubs to process.
+        var stubsProduced = true
         if (options.mode.generateStubs) {
             val updatedConfiguration = configuration.copy().apply {
                 skipBodies = true
@@ -85,7 +96,11 @@ open class FirKaptAnalysisHandlerExtension(
             }
             val disposable = Disposer.newDisposable("K2KaptSession.project")
             try {
-                contextForStubGeneration(disposable, updatedConfiguration)?.use(::generateKotlinSourceStubs)
+                val kaptContext = contextForStubGeneration(disposable, updatedConfiguration)
+                stubsProduced = kaptContext != null
+                kaptContext?.use {
+                    if (overClassfiles) writeClassfilesAndOrigins(it) else generateKotlinSourceStubs(it)
+                }
             } finally {
                 disposeRootInWriteAction(disposable)
             }
@@ -96,6 +111,8 @@ open class FirKaptAnalysisHandlerExtension(
         createProcessorLoader().use { processorLoader ->
             val processors = processorLoader.loadProcessors()
             if (processors.processors.isEmpty()) return true
+
+            if (overClassfiles) return if (stubsProduced) runClassfileAnnotationProcessing(configuration, processors) else true
 
             val kaptContext = KaptContext(options, false, logger)
 
@@ -145,6 +162,30 @@ open class FirKaptAnalysisHandlerExtension(
         logger.info { "Annotation processing took $annotationProcessingTime ms" }
 
         runMemoryLeakDetection(options, processors, logger)
+    }
+
+    /**
+     * The stub task with annotation processing over classfiles: instead of Java stubs, the classfiles (kept for the incremental
+     * compilation as for stubs) and, next to where the stubs would be, the origin files with what the model needs that classfiles lack.
+     */
+    private fun writeClassfilesAndOrigins(kaptContext: KaptContextForStubGeneration) {
+        val [originsTime, count] = measureTimeMillis { ClsOriginWriter(kaptContext, logger).write() }
+        logger.info { "Classfile annotation processing: origins of $count classes written in $originsTime ms" }
+
+        val [saveIncrementalDataTime] = measureTimeMillis { saveIncrementalData(kaptContext) }
+        logger.info { "Incremental data saving took $saveIncrementalDataTime ms" }
+    }
+
+    /** Annotation processing over the classfiles and origin files of the stubs mode, without javac. */
+    private fun runClassfileAnnotationProcessing(configuration: CompilerConfiguration, processors: LoadedProcessors): Boolean {
+        try {
+            ClsKapt.process(options, logger, processors.processors, configuration.get(JVMConfigurationKeys.JDK_HOME))
+        } catch (thr: Throwable) {
+            (if (thr is KaptBaseError) thr.cause else thr)?.let { logger.exception(it) }
+            return false
+        }
+        runMemoryLeakDetection(options, processors, logger)
+        return true
     }
 
     private fun contextForStubGeneration(disposable: Disposable, configuration: CompilerConfiguration): KaptContextForStubGeneration? {
