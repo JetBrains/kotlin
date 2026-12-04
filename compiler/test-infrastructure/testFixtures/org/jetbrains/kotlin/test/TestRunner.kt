@@ -142,9 +142,12 @@ sealed class TestRunner<Step : TestStep<*, *>, Configuration : TestConfiguration
         val hasFailures: Boolean get() = allFailedExceptions.isNotEmpty()
 
         /**
-         * @return true if there were any failures from any steps, even if they were suppressed by [FailuresInterceptor]s
+         * Whether a two-stage test must stop after this stage. A failed comparison of diagnostics does not stop it, as
+         * the artifacts of the stage are intact: if suppressed, it would otherwise let the test pass without its next stage.
          */
-        fun reportFailures(checkForUnmuting: Boolean): Boolean {
+        val hasFailuresStoppingNextStage: Boolean get() = allFailedExceptions.any { it !is WrappedException.FromMetaInfoHandler }
+
+        fun reportFailures(checkForUnmuting: Boolean) {
             val filteredFailedAssertions = when {
                 hasFailures -> filterFailedExceptions(allFailedExceptions)
                 checkForUnmuting -> {
@@ -161,7 +164,6 @@ sealed class TestRunner<Step : TestStep<*, *>, Configuration : TestConfiguration
                 throw it
             }
             testConfiguration.testServices.assertions.failAll(filteredFailedAssertions)
-            return hasFailures
         }
 
         /*
