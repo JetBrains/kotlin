@@ -1,0 +1,90 @@
+FILE: conflictingCompanionEnum.kt
+    public abstract interface Base : R|kotlin/Any| {
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Base|)) [evaluated = vararg(<getClass>(Q|Base|))]) public final class Implicit : R|kotlin/Any| {
+        public constructor(): R|Implicit| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final enum class Companion : R|kotlin/Enum<Implicit.Companion>| {
+            private constructor(): R|Implicit.Companion| {
+                super<R|kotlin/Enum<Implicit.Companion>|>()
+            }
+
+            public final static fun values(): R|kotlin/Array<Implicit.Companion>| {
+            }
+
+            public final static fun valueOf(value: R|kotlin/String|): R|Implicit.Companion| {
+            }
+
+            public final static val entries: R|kotlin/enums/EnumEntries<Implicit.Companion>|
+                public static get(): R|kotlin/enums/EnumEntries<Implicit.Companion>|
+
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|Base| {
+            private constructor(): R|Implicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Base|)) [evaluated = vararg(<getClass>(Q|Base|))]) public final class Explicit : R|kotlin/Any| {
+        public constructor(): R|Explicit| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final enum class Companion : R|kotlin/Enum<Explicit.Companion>| {
+            private constructor(): R|Explicit.Companion| {
+                super<R|kotlin/Enum<Explicit.Companion>|>()
+            }
+
+            public final static fun values(): R|kotlin/Array<Explicit.Companion>| {
+            }
+
+            public final static fun valueOf(value: R|kotlin/String|): R|Explicit.Companion| {
+            }
+
+            public final static val entries: R|kotlin/enums/EnumEntries<Explicit.Companion>|
+                public static get(): R|kotlin/enums/EnumEntries<Explicit.Companion>|
+
+        }
+
+        public final companion object Companion : R|kotlin/Any|, R|Base| {
+            private constructor(): R|Explicit.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|(supertypes = vararg(<getClass>(Q|Base|)) [evaluated = vararg(<getClass>(Q|Base|))]) public final class Named : R|kotlin/Any| {
+        public constructor(): R|Named| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final enum class Companion : R|kotlin/Enum<Named.Companion>| {
+            private constructor(): R|Named.Companion| {
+                super<R|kotlin/Enum<Named.Companion>|>()
+            }
+
+            public final static fun values(): R|kotlin/Array<Named.Companion>| {
+            }
+
+            public final static fun valueOf(value: R|kotlin/String|): R|Named.Companion| {
+            }
+
+            public final static val entries: R|kotlin/enums/EnumEntries<Named.Companion>|
+                public static get(): R|kotlin/enums/EnumEntries<Named.Companion>|
+
+        }
+
+        public final companion object Static : R|kotlin/Any|, R|Base| {
+            private constructor(): R|Named.Static| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }

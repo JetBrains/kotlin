@@ -1,0 +1,8 @@
+java.lang.IllegalStateException:
+Some plugins requested a companion object for '/Conflicts' with 'needsCompanionObject()':
+- org.jetbrains.kotlin.plugin.sandbox.withcompanion.WithCompanionDeclarationGenerator
+
+While other plugins generated one with 'generateNestedClassLikeDeclaration()':
+- org.jetbrains.kotlin.plugin.sandbox.withcompanion.ForceCompanionDeclarationGenerator
+
+These strategies conflict and cannot be used together on the same class.
