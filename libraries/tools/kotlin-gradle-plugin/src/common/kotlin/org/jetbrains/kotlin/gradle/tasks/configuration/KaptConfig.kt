@@ -11,7 +11,6 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.type.ArtifactTypeDefinition
 import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
-import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.dsl.KaptExtensionConfig
 import org.jetbrains.kotlin.gradle.dsl.topLevelExtension
@@ -236,9 +235,7 @@ internal class KaptWithoutKotlincConfig : KaptConfig<KaptWithoutKotlincTask> {
                 // the switch.
                 val origins = kaptGenerateStubsTask.flatMap { it.stubsDir }
                     .map { dir -> dir.asFileTree.matching { it.include("**/*.kapt_origin") } }
-                task.inputs.files(classfiles, origins)
-                    .withPropertyName("classfileAptStubs")
-                    .withPathSensitivity(PathSensitivity.RELATIVE)
+                task.classfileAptStubs.from(classfiles, origins)
             }
         }
 

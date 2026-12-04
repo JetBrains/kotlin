@@ -57,6 +57,9 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     }
 
     private val classpath = ClasspathIndex(options.compileClasspath)
+
+    /** What an incremental run adds to the classpath ([addClasspath]). */
+    private var addedClasspath: ClasspathIndex? = null
     private val jdk: JdkImage? = JdkImage.open(jdkHome)
 
     /** The types the stub converter corrects with `correctErrorTypes`, as javac resolves them in the stubs. */
@@ -117,6 +120,22 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     }
 
     /**
+     * Adds [roots] to the classpath, after the compile classpath, as an incremental KAPT3 run gives javac the classes compiled from the
+     * generated sources and the module's classes (`KaptContext`). As `KaptJavaFileManager` does, a class file in a directory whose
+     * package [filteredRoots] has is hidden if its name is in [hiddenTypes], the types of the sources to process again.
+     */
+    fun addClasspath(roots: List<File>, filteredRoots: List<File>, hiddenTypes: Set<String>) {
+        val hidden = { internalName: String ->
+            val packagePath = internalName.substringBeforeLast('/', "")
+            hiddenTypes.isNotEmpty() && filteredRoots.any { File(it, packagePath).isDirectory } &&
+                    packagePath.replace('/', '.') + "." + internalName.substringAfterLast('/') in hiddenTypes
+        }
+        classpath.hiddenInDirectories = hidden
+        addedClasspath = ClasspathIndex(roots).also { it.hiddenInDirectories = hidden }
+        typeElements.values.removeIf { it == null || !it.isSource }
+    }
+
+    /**
      * Starts a round as javac does (`JavacProcessingEnvironment.Round.newRound`): a class not found before may be found now, and the source
      * classes resolve their declarations again ([ClsTypeElement.reset]). Once a class a classfile names was not found (javac's `ERR` class
      * symbol), javac resets the classes it read from classfiles too.
@@ -144,7 +163,8 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         if (internalName == NON_EXISTENT_CLASS) {
             return ClsTypeElement(this, nonExistentClass, isSource = true, origin = null, bytes = null, error = null)
         }
-        val bytes = generatedClassfiles[internalName] ?: jdk?.read(internalName) ?: classpath.read(internalName) ?: return null
+        val bytes = generatedClassfiles[internalName] ?: jdk?.read(internalName) ?: classpath.read(internalName)
+            ?: addedClasspath?.read(internalName) ?: return null
         val node = ClassNode()
         ClassReader(bytes).accept(node, ClassReader.SKIP_CODE or ClassReader.SKIP_FRAMES)
         if (node.access and Opcodes.ACC_SYNTHETIC != 0) return null
@@ -191,7 +211,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     fun packageExists(name: String): Boolean {
         val path = name.replace('.', '/')
         return (moduleNodes.keys + generated.keys + generatedClassfiles.keys).any { it.substringBeforeLast('/', "") == path } ||
-                classpath.hasPackage(path) || jdk?.hasPackage(path) == true
+                classpath.hasPackage(path) || addedClasspath?.hasPackage(path) == true || jdk?.hasPackage(path) == true
     }
 
     fun packageMembers(name: String): List<Element> {
@@ -201,6 +221,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
         val names = LinkedHashSet<String>()
         jdk?.classesIn(path)?.let { names += it }
         names += classpath.classesIn(path)
+        addedClasspath?.classesIn(path)?.let { names += it }
         moduleOrder.filterTo(names) { it.substringBeforeLast('/', "") == path }
         generated.keys.filterTo(names) { it.substringBeforeLast('/', "") == path }
         generatedClassfiles.keys.filterTo(names) { it.substringBeforeLast('/', "") == path }
@@ -851,7 +872,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
     fun packageAnnotations(name: String): List<ClsAnnotationMirror> {
         val internalName = (if (name.isEmpty()) "" else name.replace('.', '/') + "/") + PACKAGE_INFO
         generated[internalName]?.let { return typeElement(internalName)?.annotations.orEmpty() }
-        val bytes = jdk?.read(internalName) ?: classpath.read(internalName) ?: return emptyList()
+        val bytes = jdk?.read(internalName) ?: classpath.read(internalName) ?: addedClasspath?.read(internalName) ?: return emptyList()
         val node = ClassNode().also { ClassReader(bytes).accept(it, ClassReader.SKIP_CODE or ClassReader.SKIP_FRAMES) }
         return rawAnnotations(node.visibleAnnotations, node.invisibleAnnotations)
     }
@@ -870,6 +891,7 @@ internal class ClsEnv(val options: KaptOptions, jdkHome: File?) : Closeable {
 
     override fun close() {
         classpath.close()
+        addedClasspath?.close()
         jdk?.close()
     }
 
@@ -947,12 +969,16 @@ private class ClasspathIndex(roots: List<File>) : Closeable {
         }
     }
 
+    /** Class files in directories that javac does not list, by internal name ([ClsEnv.addClasspath]). */
+    var hiddenInDirectories: (String) -> Boolean = { false }
+
     fun read(internalName: String): ByteArray? {
         for (root in roots) {
             if (root is Jar) {
                 if (internalName !in root.classes) continue
                 return root.file.getInputStream(root.file.getEntry("$internalName.class")).use { it.readBytes() }
             }
+            if (hiddenInDirectories(internalName)) continue
             val file = File(root as File, "$internalName.class")
             if (file.isFile) return file.readBytes()
         }
@@ -969,7 +995,8 @@ private class ClasspathIndex(roots: List<File>) : Closeable {
                 continue
             }
             File(root as File, path).listFiles()?.filter { it.isFile && it.name.endsWith(".class") }
-                ?.mapTo(result) { (if (path.isEmpty()) "" else "$path/") + it.name.removeSuffix(".class") }
+                ?.map { (if (path.isEmpty()) "" else "$path/") + it.name.removeSuffix(".class") }
+                ?.filterNotTo(result, hiddenInDirectories)
         }
         return result
     }

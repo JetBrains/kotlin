@@ -15,9 +15,13 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.CommandLineArgumentProvider
+import org.gradle.work.Incremental
 import org.gradle.work.InputChanges
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
@@ -30,6 +34,7 @@ import org.jetbrains.kotlin.gradle.dsl.KaptStubGenerationScheme
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.tasks.Kapt
+import org.jetbrains.kotlin.gradle.tasks.cleanOutputsAndLocalState
 import org.jetbrains.kotlin.gradle.tasks.toSingleCompilerPluginOptions
 import org.jetbrains.kotlin.gradle.utils.getJdkClassesRoots
 import org.jetbrains.kotlin.gradle.utils.listPropertyWithConvention
@@ -88,10 +93,20 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
     /**
      * Set with `kapt.classfile.apt`: the stub task's classfiles, its incremental data directory. The processors then run over them and
      * the origin files instead of javac over stubs, unless the stub task wrote Java stubs because the module has Java sources or a
-     * processor needs javac. The configuration then registers the switch and the stub task's classfiles and origin files as inputs.
+     * processor needs javac. The configuration then registers the switch as an input and sets [classfileAptStubs].
      */
     @get:Internal
     internal abstract val classfileAptClasses: DirectoryProperty
+
+    /**
+     * With `kapt.classfile.apt`: the stub task's classfiles and origin files, whose changes drive KAPT's incremental annotation processing
+     * over classfiles as the changed stubs drive it over stubs. Empty with the switch off. Declared, not registered at runtime: Gradle
+     * reports the changes of declared incremental inputs only, and a change of any other input makes the run non-incremental.
+     */
+    @get:Incremental
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    internal abstract val classfileAptStubs: ConfigurableFileCollection
 
     init {
         // Skip annotation processing if no annotation processors were provided.
@@ -144,10 +159,21 @@ abstract class KaptWithoutKotlincTask @Inject constructor(
             val reason = if (hasJavaSources) "the module has Java sources" else "a processor needs javac"
             logger.info("Annotation processing over classfiles: the stub task wrote Java stubs ($reason); running javac")
         }
+        // KAPT's caches over classfiles and over stubs must not be mixed: the local state records the mode, and a change of the mode
+        // rebuilds from scratch. Not with the switch off, nor without incremental annotation processing (no local state, every run
+        // rebuilds).
+        val classfileAptMarker = incAptCache.orNull?.asFile?.resolve("classfile-apt")?.takeIf { classfileApt }
+        if (classfileAptMarker != null && classfileAptMarker.exists() != overClassfiles) cleanOutputsAndLocalState()
         val incrementalChanges = getIncrementalChanges(inputChanges)
+        if (overClassfiles) classfileAptMarker?.apply { parentFile.mkdirs() }?.createNewFile()
         val (changedFiles, classpathChanges) = when (incrementalChanges) {
             is KaptIncrementalChanges.Unknown -> Pair(emptyList<File>(), emptyList<String>())
-            is KaptIncrementalChanges.Known -> Pair(incrementalChanges.changedSources.toList(), incrementalChanges.changedClasspathJvmNames)
+            // Over classfiles, the changed classfiles and origin files stand for the changed stubs.
+            is KaptIncrementalChanges.Known -> Pair(
+                incrementalChanges.changedSources.toList() +
+                        if (overClassfiles) inputChanges.getFileChanges(classfileAptStubs).map { it.file } else emptyList(),
+                incrementalChanges.changedClasspathJvmNames
+            )
         }
 
         val compileClasspath = classpath.files.toMutableList()
