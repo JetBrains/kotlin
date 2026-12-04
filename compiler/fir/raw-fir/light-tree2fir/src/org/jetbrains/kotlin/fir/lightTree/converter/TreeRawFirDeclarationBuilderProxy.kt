@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.lightTree.converter
 
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.builtins.StandardNames
-import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
@@ -62,9 +61,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     val headerMode: Boolean,
     val baseScopeProvider: FirScopeProvider,
 ) : AbstractTreeRawFirBuilder<Node, Type>(session, context) {
-    private val keepPropertyBodiesInHeaderMode =
-        session.languageVersionSettings.getFlag(AnalysisFlags.headerModeKeepPropertyBodies)
-
     /**
      * [org.jetbrains.kotlin.parsing.KotlinParsing.parseFile]
      * [org.jetbrains.kotlin.parsing.KotlinParsing.parsePreamble]
@@ -1511,8 +1507,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     KotlinSyntaxNodeTypeIds.BACKING_FIELD -> fieldDeclaration = it
                     else -> if (it.isExpression()) {
                         context.calleeNamesForLambda += null
-                        val keepBodyInHeaderMode =
-                            !isReturnType || modifiers?.isConst() == true || keepPropertyBodiesInHeaderMode
+                        val keepBodyInHeaderMode = !isReturnType || modifiers?.isConst() == true
                         propertyInitializer = runIf(isLocal || !headerMode || keepBodyInHeaderMode) {
                             context.withForcedLocalContext(keepBodyInHeaderMode) {
                                 expressionConverter.getAsFirExpression(it, "Should have initializer")
@@ -1879,7 +1874,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             }
             val allowLegacyContractDescription = outerContractDescription == null
             val bodyWithContractDescription = context.withForcedLocalContext(
-                forceKeepingTheBodyInHeaderMode = propertyTypeRef is FirImplicitTypeRef || status.isInline || keepPropertyBodiesInHeaderMode
+                forceKeepingTheBodyInHeaderMode = propertyTypeRef is FirImplicitTypeRef || status.isInline
             ) {
                 convertFunctionBody(block, expression, allowLegacyContractDescription)
             }
