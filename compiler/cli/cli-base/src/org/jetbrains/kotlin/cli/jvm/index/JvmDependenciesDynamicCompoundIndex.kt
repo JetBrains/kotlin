@@ -91,6 +91,20 @@ class JvmDependenciesDynamicCompoundIndex(private val shouldOnlyFindFirstClass: 
         }
     }
 
+    override fun traverseFileNamesInPackage(
+        packageFqName: FqName,
+        acceptedExtensions: JavaFileExtensions,
+        continueSearch: (String) -> Boolean
+    ) = lock.read {
+        var stopped = false
+        for (index in indices) {
+            index.traverseFileNamesInPackage(packageFqName, acceptedExtensions) { name ->
+                continueSearch(name).also { stopped = !it }
+            }
+            if (stopped) break
+        }
+    }
+
     override fun hasPackage(packageFqName: FqName, acceptedRootTypes: Set<JavaRoot.RootType>): Boolean = lock.read {
         indices.any { it.hasPackage(packageFqName, acceptedRootTypes) }
     }

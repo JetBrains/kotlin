@@ -78,8 +78,8 @@ class JvmIndexKotlinClassFinder internal constructor(
     /** Not restricted by the classpath: this lookup covers all indexed roots. */
     override fun findMetadataTopLevelClassesInPackage(packageFqName: FqName): Set<String> {
         val result = ObjectOpenHashSet<String>()
-        index.traverseFilesInPackage(packageFqName, KOTLIN_METADATA_EXTENSIONS) { file ->
-            result.add(file.nameWithoutExtension)
+        index.traverseFileNamesInPackage(packageFqName, KOTLIN_METADATA_EXTENSIONS) { name ->
+            result.add(name)
             true
         }
         return result
