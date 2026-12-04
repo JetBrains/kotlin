@@ -14,13 +14,13 @@ fun unionToPrimary(x: I<String> | E1) {
 }
 
 fun simpleToUnion(x: I<String>) {
-    if (x is (<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>J<!> | E1)) {
+    if (<!USELESS_IS_CHECK!>x is (<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>J<!> | E1)<!>) {
         x<!UNNECESSARY_SAFE_CALL!>|.<!><!UNRESOLVED_REFERENCE!>foo<!>()
     }
 }
 
 fun unionToUnion(x: I<String> | E1) {
-    if (x is (<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>J<!> | E1)) {
+    if (<!USELESS_IS_CHECK!>x is (<!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>J<!> | E1)<!>) {
         x|.<!UNRESOLVED_REFERENCE!>foo<!>()
     }
 }

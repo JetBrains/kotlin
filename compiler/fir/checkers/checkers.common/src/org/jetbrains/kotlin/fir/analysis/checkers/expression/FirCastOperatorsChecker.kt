@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.analysis.diagnostics.createOn
 import org.jetbrains.kotlin.fir.expressions.*
-import org.jetbrains.kotlin.fir.analysis.checkers.firPlatformSpecificCastChecker
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.isPrimitiveNumberOrUnsignedNumberType
@@ -37,11 +36,6 @@ object FirCastOperatorsChecker : FirTypeOperatorCallChecker(MppCheckerKind.Commo
         }
 
         val rUserType = expression.conversionTypeRef.coneType.finalApproximationOrSelf()
-
-        // TODO(KT-91989) implement proper checks for union types
-        if (l.originalType is ConeUnionType || r is ConeUnionType) {
-            return
-        }
 
         when (val it = context.session.firPlatformSpecificCastChecker.runApplicabilityCheck(expression, l.originalType, r, this)) {
             Applicability.APPLICABLE -> {}
@@ -108,13 +102,28 @@ object FirCastOperatorsChecker : FirTypeOperatorCallChecker(MppCheckerKind.Commo
     }
 
     context(context: CheckerContext)
-    private fun checkCastErased(l: TypeInfo, r: TypeInfo): Applicability = when {
-        !(context.isContractBody
-                && LanguageFeature.AllowCheckForErasedTypesInContracts.isEnabled()
-                ) && isCastErased(l.directType, r.directType) -> {
-            Applicability.CAST_ERASED
+    private fun checkCastErased(l: TypeInfo, r: TypeInfo): Applicability {
+        if (context.isContractBody && LanguageFeature.AllowCheckForErasedTypesInContracts.isEnabled()) return Applicability.APPLICABLE
+
+        fun checkErasure(type: ConeKotlinType) = when {
+            l.directType.normalizesToNothing() -> isCastErased(l.directType, type)
+            else -> l.directType.checkStructurally { isCastErased(it, type) }
         }
-        else -> Applicability.APPLICABLE
+
+        // NB: `x is T & Any` is always cast erased, regardless the `reified`-ness.
+        // We basically report CAST_ERASED for anything complex on the RHS, including intersections.
+        // This branching, though, enables limited support for simple cases with unions on the RHS
+        // as opposed to rejection them right away.
+        @Suppress("SuspiciousWhenOverConeKotlinType")
+        val isCastErased = when (val type = r.directType) {
+            is ConeUnionType -> checkErasure(type.primaryType) || type.richErrorTypes.any { checkErasure(it) }
+            else -> checkErasure(type)
+        }
+
+        return when {
+            isCastErased -> Applicability.CAST_ERASED
+            else -> Applicability.APPLICABLE
+        }
     }
 
     context(context: CheckerContext)

@@ -243,12 +243,12 @@ private fun TypeInfo.checkStructurally(check: (ConeKotlinType) -> Boolean): Bool
  * 1. `(A | C) & (C | B) isEnum == true`
  */
 context(sessionHolder: SessionHolder)
-private inline fun ConeKotlinType.checkStructurally(crossinline check: (ConeKotlinType) -> Boolean): Boolean =
+inline fun ConeKotlinType.checkStructurally(crossinline check: (ConeKotlinType) -> Boolean): Boolean =
     // Ensure Nothing appeared precisely because of the replacement, and it hadn't been there before.
     !normalizesToNothing() && fmap { if (check(it)) StandardTypes.Nothing else it }.normalizesToNothing()
 
 context(_: SessionHolder)
-private fun ConeKotlinType.normalizesToNothing(): Boolean = normalizeByRules1().isNothingOrNullableNothing
+fun ConeKotlinType.normalizesToNothing(): Boolean = normalizeByRules1().isNothingOrNullableNothing
 
 /**
  * Deeply replaces the components of a structural type.
@@ -263,7 +263,7 @@ private fun ConeKotlinType.normalizesToNothing(): Boolean = normalizeByRules1().
  */
 @Suppress("SuspiciousWhenOverConeKotlinType")
 context(sessionHolder: SessionHolder)
-private fun ConeKotlinType.fmap(transform: (ConeKotlinType) -> ConeKotlinType): ConeKotlinType = when (this) {
+fun ConeKotlinType.fmap(transform: (ConeKotlinType) -> ConeKotlinType): ConeKotlinType = when (this) {
     is ConeIntersectionType -> ConeTypeIntersector.intersectTypes(
         context = sessionHolder.session.typeContext,
         types = intersectedTypes.map { it.fmap(transform) },
