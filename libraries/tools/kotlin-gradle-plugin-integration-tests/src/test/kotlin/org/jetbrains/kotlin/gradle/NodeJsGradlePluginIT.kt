@@ -33,6 +33,7 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @DisplayName("Set different Node.js versions in different subprojects")
     @GradleTest
     @TestMetadata("subprojects-nodejs-setup")
@@ -51,6 +52,7 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @DisplayName("Check that changing granularity doesn't break incremental compilation")
     @GradleTest
     @TestMetadata("subprojects-nodejs-setup")
@@ -81,6 +83,7 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @DisplayName("Set different Node.js versions in root project and subprojects")
     @GradleTest
     @TestMetadata("subprojects-nodejs-setup")

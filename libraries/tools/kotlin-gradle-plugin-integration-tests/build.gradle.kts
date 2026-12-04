@@ -130,6 +130,7 @@ dependencies {
     testImplementation(testFixtures(project(":kotlin-gradle-plugin"))) {
         (this as ModuleDependency).isTransitive = false
     }
+    testImplementation(project(":build-tools:utils:mock-npm-registry"))
     testImplementation(project(":compiler:cli-base"))
     testImplementation(project(":kotlin-gradle-plugin"))
     testImplementation(project(":kotlin-allopen"))
