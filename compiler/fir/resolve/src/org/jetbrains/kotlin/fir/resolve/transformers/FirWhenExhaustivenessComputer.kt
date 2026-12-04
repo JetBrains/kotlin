@@ -83,10 +83,8 @@ object FirWhenExhaustivenessComputer {
     context(_: SessionHolder)
     private fun ConeKotlinType.minimumBoundIfFlexible(): ConeRigidType {
         return when (this) {
-            is ConeDynamicType -> when (LanguageFeature.ImprovedExhaustivenessChecksIn21.isEnabled()) {
-                true -> upperBound // `dynamic` types must be exhaustive based on the upper bound (`Any?`).
-                false -> lowerBound
-            }
+            // `dynamic` types must be exhaustive based on the upper bound (`Any?`).
+            is ConeDynamicType -> upperBound
             is ConeFlexibleType -> lowerBound // All other flexible types may be exhaustive based on the lower bound.
             is ConeRigidType -> this
         }
@@ -97,15 +95,13 @@ object FirWhenExhaustivenessComputer {
         @Suppress("SuspiciousWhenOverConeKotlinType")
         return when (this) {
             is ConeIntersectionType -> intersectedTypes
-            is ConeTypeParameterType if LanguageFeature.ImprovedExhaustivenessChecksIn21.isEnabled()
-                -> buildList {
+            is ConeTypeParameterType -> buildList {
                 lookupTag.typeParameterSymbol.resolvedBounds.flatMapTo(this) {
                     it.coneType.unwrapTypeParameterAndIntersectionTypes()
                 }
                 add(this@unwrapTypeParameterAndIntersectionTypes)
             }
-            is ConeDefinitelyNotNullType if LanguageFeature.ImprovedExhaustivenessChecksIn21.isEnabled()
-                -> original.unwrapTypeParameterAndIntersectionTypes()
+            is ConeDefinitelyNotNullType -> original.unwrapTypeParameterAndIntersectionTypes()
                 .map { it.makeConeTypeDefinitelyNotNullOrNotNull(c.session.typeContext) }
             else -> listOf(this)
         }
@@ -394,9 +390,7 @@ private object WhenOnBooleanExhaustivenessChecker : WhenExhaustivenessChecker() 
         subjectType: ConeKotlinType,
         destination: MutableCollection<WhenMissingCase>,
     ) {
-        if (LanguageFeature.ImprovedExhaustivenessChecksIn21.isEnabled() &&
-            WhenSelfTypeExhaustivenessChecker.isExhaustiveThroughSelfTypeCheck(whenExpression, subjectType)
-        ) {
+        if (WhenSelfTypeExhaustivenessChecker.isExhaustiveThroughSelfTypeCheck(whenExpression, subjectType)) {
             return
         }
 
