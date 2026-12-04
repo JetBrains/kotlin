@@ -50,9 +50,7 @@ object FirJvmProtectedInSuperClassCompanionCallChecker : FirBasicExpressionCheck
         val calleeReference = expression.toReference(context.session)
         val resolvedSymbol = calleeReference?.toResolvedCallableSymbol() ?: return
 
-        if (resolvedSymbol is FirPropertySymbol &&
-            LanguageFeature.AllowAccessToProtectedFieldFromSuperCompanion.isEnabled()
-        ) {
+        if (resolvedSymbol is FirPropertySymbol) {
             if (resolvedSymbol.isConst) return
 
             val backingField = resolvedSymbol.backingFieldSymbol

@@ -1,5 +1,4 @@
 // TARGET_BACKEND: JVM
-// LANGUAGE: +AllowAccessToProtectedFieldFromSuperCompanion
 // WITH_STDLIB
 // FILE: A.kt
 package a
