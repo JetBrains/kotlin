@@ -90,7 +90,7 @@ projectTests {
         maxHeapSize = testMaxHeapSizeLarge,
     ) {
         useJUnitPlatform {
-            excludeTags("FirPsiCodegenTest")
+            excludeTags("FirPsiCodegenTest", "FirKmpTreeCodegenTest")
         }
 
         testFederation {
@@ -104,7 +104,7 @@ projectTests {
         skipInLocalBuild = true,
     ) {
         useJUnitPlatform {
-            includeTags("FirPsiCodegenTest")
+            includeTags("FirPsiCodegenTest", "FirKmpTreeCodegenTest")
         }
     }
 
