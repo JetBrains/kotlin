@@ -4,6 +4,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.Project
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.FileCollection
+import org.gradle.api.logging.Logger
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -120,7 +121,7 @@ abstract class KaptTask @Inject constructor(
         // reports entries missing from it, and `hasAnnotationProcessors` opens every jar it is given.
         val processorsAbsentInKaptClasspath = classpath.files
             .filterTo(LinkedHashSet()) { it !in kaptClasspath }
-            .filter { hasAnnotationProcessors(it) }
+            .filter { hasAnnotationProcessors(it, logger) }
         if (processorsAbsentInKaptClasspath.isNotEmpty()) {
             if (logger.isInfoEnabled) {
                 logger.warn(
@@ -244,28 +245,28 @@ abstract class KaptTask @Inject constructor(
         }
     }
 
-    private fun hasAnnotationProcessors(file: File): Boolean {
-        val processorEntryPath = "META-INF/services/javax.annotation.processing.Processor"
-
-        try {
-            when {
-                file.isDirectory -> {
-                    return file.resolve(processorEntryPath).exists()
-                }
-                file.isFile && file.extension.equals("jar", ignoreCase = true) -> {
-                    return JarFile(file).use { jar ->
-                        jar.getJarEntry(processorEntryPath) != null
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            logger.debug("Could not check annotation processors existence in $file: $e")
-        }
-        return false
-    }
-
     companion object {
         private const val KAPT_VERBOSE_OPTION_NAME = "kapt.verbose"
+
+        internal fun hasAnnotationProcessors(file: File, logger: Logger): Boolean {
+            val processorEntryPath = "META-INF/services/javax.annotation.processing.Processor"
+
+            try {
+                when {
+                    file.isDirectory -> {
+                        return file.resolve(processorEntryPath).exists()
+                    }
+                    file.isFile && file.extension.equals("jar", ignoreCase = true) -> {
+                        return JarFile(file).use { jar ->
+                            jar.getJarEntry(processorEntryPath) != null
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                logger.debug("Could not check annotation processors existence in $file: $e")
+            }
+            return false
+        }
 
         internal fun queryKaptVerboseProperty(
             project: Project

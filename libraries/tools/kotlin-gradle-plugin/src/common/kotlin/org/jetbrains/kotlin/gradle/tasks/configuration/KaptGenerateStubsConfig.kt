@@ -6,8 +6,16 @@
 package org.jetbrains.kotlin.gradle.tasks.configuration
 
 import org.gradle.api.Project
+import org.gradle.api.artifacts.transform.InputArtifact
+import org.gradle.api.artifacts.transform.TransformAction
+import org.gradle.api.artifacts.transform.TransformOutputs
+import org.gradle.api.artifacts.transform.TransformParameters
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.file.FileSystemLocation
+import org.gradle.api.logging.Logging
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.ClasspathNormalizer
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.compile.AbstractCompile
@@ -25,6 +33,8 @@ import org.jetbrains.kotlin.gradle.tasks.BaseKapt
 import org.jetbrains.kotlin.gradle.tasks.CompilerPluginOptions
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.gradle.tasks.withType
+import org.jetbrains.kotlin.gradle.utils.detachedResolvable
+import org.jetbrains.kotlin.gradle.utils.registerTransformForArtifactType
 import org.jetbrains.kotlin.gradle.utils.whenKaptEnabled
 
 internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStubsTask> {
@@ -50,6 +60,32 @@ internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStu
     }
 
     private fun configureFromExtension(kaptExtension: KaptExtensionConfig) {
+        // With kapt.classfile.apt and the compile classpath included, its entries with processors are inputs too: changing them runs the
+        // task non-incrementally, so the javac check decides anew. A transform finds them, so that builds do not open every jar.
+        if (KaptProperties.isClassfileApt(project).get()) {
+            if (!project.extensions.extraProperties.has(PROCESSOR_ENTRY_TRANSFORM_ADDED)) {
+                project.extensions.extraProperties[PROCESSOR_ENTRY_TRANSFORM_ADDED] = true
+                for (from in listOf(ArtifactTypeDefinition.JAR_TYPE, ArtifactTypeDefinition.DIRECTORY_TYPE)) {
+                    project.dependencies.registerTransformForArtifactType(
+                        ProcessorEntryTransform::class.java, from, PROCESSOR_ENTRY_ARTIFACT_TYPE
+                    )
+                }
+            }
+            configureTaskProvider { taskProvider ->
+                val processorEntries = project.configurations.detachedResolvable(
+                    project.dependencies.create(objectFactory.fileCollection().from(project.provider { taskProvider.get().libraries }))
+                ).incoming.artifactView {
+                    it.attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, PROCESSOR_ENTRY_ARTIFACT_TYPE)
+                }.files
+                taskProvider.configure { task ->
+                    if (isIncludeCompileClasspath(kaptExtension)) {
+                        task.inputs.files(processorEntries)
+                            .withPropertyName("classfileAptCompileClasspathProcessors")
+                            .withNormalizer(ClasspathNormalizer::class.java)
+                    }
+                }
+            }
+        }
         configureTask { task ->
             task.verbose.set(KaptTask.queryKaptVerboseProperty(project))
             // With kapt.classfile.apt, the task checks whether a processor needs javac and then writes Java stubs instead of origin
@@ -164,5 +200,21 @@ internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStu
             kaptGenerateStubsTask.compilerOptions.freeCompilerArgs.value(null as Iterable<String>?)
             kaptGenerateStubsTask.compilerOptions.freeCompilerArgs.convention(taskCompilerOptions.freeCompilerArgs)
         }
+    }
+}
+
+private const val PROCESSOR_ENTRY_ARTIFACT_TYPE = "kapt-processor-entry"
+private const val PROCESSOR_ENTRY_TRANSFORM_ADDED = "KaptProcessorEntryTransformAdded"
+
+/** With kapt.classfile.apt: passes a classpath entry through if it has annotation processors, drops it otherwise. */
+internal abstract class ProcessorEntryTransform : TransformAction<TransformParameters.None> {
+    @get:InputArtifact
+    @get:Classpath
+    abstract val inputArtifact: Provider<FileSystemLocation>
+
+    override fun transform(outputs: TransformOutputs) {
+        val entry = inputArtifact.get().asFile
+        if (!KaptTask.hasAnnotationProcessors(entry, Logging.getLogger(ProcessorEntryTransform::class.java))) return
+        if (entry.isDirectory) outputs.dir(entry) else outputs.file(entry)
     }
 }
