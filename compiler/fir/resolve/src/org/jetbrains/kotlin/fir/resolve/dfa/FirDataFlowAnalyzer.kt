@@ -1611,9 +1611,8 @@ abstract class FirDataFlowAnalyzer(
                 // Case 3:
                 //   val b = x?.foo // if `foo` is mutable, then initializer is real, but unstable
                 //   if (b != null) { /* x != null, but re-reading x.foo could produce null */ }
-                val translateAll = LanguageFeature.DfaBooleanVariables.isEnabled()
                 logicSystem.translateVariableFromConditionInStatements(flow, initializerVariable, propertyVariable) {
-                    it.takeIf { translateAll || it.condition.operation == Operation.EqNull || it.condition.operation == Operation.NotEqNull }
+                    it
                 }
             } else {
                 needToAddInitializerStatement = needToAddInitializerStatement ||
