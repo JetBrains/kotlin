@@ -9,6 +9,7 @@
 
 package org.jetbrains.kotlin.gradle.js
 
+import com.google.gson.JsonParser
 import org.gradle.api.attributes.Attribute
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
@@ -32,7 +33,9 @@ import org.junit.jupiter.api.DisplayName
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -54,6 +57,8 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
     private val mochaTools = mapOf(
         versions.mocha.name to versions.mocha.version,
     )
+
+    private val nodeJsToolchainDownload = "-Pkotlin.js.nodeJsToolchainMode=download"
 
     @DisplayName("Shared npm projects contain a package.json per compilation of the declared JS and WasmJS projects")
     @GradleTest
@@ -605,6 +610,181 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("Shared npm projects install the npm dependencies of the declared JS and WasmJS projects")
+    @GradleTest
+    fun testSharedNpmProjectInstall(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            val installTasks = arrayOf(":kotlinJsInstallSharedNpmProject", ":kotlinWasmJsInstallSharedNpmProject")
+
+            build(*installTasks, nodeJsToolchainDownload) {
+                assertTasksExecuted(*installTasks)
+                for (platform in listOf("js", "wasmJs")) {
+                    val install = projectPath.resolve("build/$platform/shared-npm-install")
+                    assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
+                    assertEquals("emptyKts-lib-a", readPackageJson(install.resolve("node_modules/emptyKts-lib-a/package.json")).name)
+                    assertFileExists(install.resolve("package-lock.json"))
+                    assertFileNotExists(install.resolve("node_modules/left-pad"))
+                }
+            }
+
+            build(*installTasks, nodeJsToolchainDownload) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(*installTasks)
+            }
+
+            build(*installTasks, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(*installTasks)
+                for (platform in listOf("js", "wasmJs")) {
+                    val install = projectPath.resolve("build/$platform/shared-npm-install")
+                    assertEquals("1.3.0", readPackageJson(install.resolve("node_modules/left-pad/package.json")).version)
+                }
+            }
+        }
+    }
+
+    @DisplayName("Shared npm projects install the npm dependencies from the stored lock file")
+    @GradleTest
+    fun testSharedNpmProjectInstallFromLockFile(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            val installTasks = arrayOf(":kotlinJsInstallSharedNpmProject", ":kotlinWasmJsInstallSharedNpmProject")
+            // The locations of the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin.
+            val storedLockFiles = mapOf(
+                "js" to projectPath.resolve("kotlin-js-store/package-lock.json"),
+                "wasmJs" to projectPath.resolve("kotlin-js-store/wasm/package-lock.json"),
+            )
+
+            build(*installTasks, nodeJsToolchainDownload) {
+                assertTasksExecuted(*installTasks)
+            }
+
+            for ((platform, storedLockFile) in storedLockFiles) {
+                val install = projectPath.resolve("build/$platform/shared-npm-install")
+                storedLockFile.parent.createDirectories()
+                install.resolve("package-lock.json").copyTo(storedLockFile)
+                install.toFile().deleteRecursively()
+            }
+
+            build(*installTasks, nodeJsToolchainDownload) {
+                assertTasksExecuted(*installTasks)
+                for ((platform, storedLockFile) in storedLockFiles) {
+                    val install = projectPath.resolve("build/$platform/shared-npm-install")
+                    assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
+                    assertEquals(storedLockFile.readText(), install.resolve("package-lock.json").readText())
+                }
+            }
+        }
+    }
+
+    @DisplayName("Shared npm projects install new npm dependencies on top of the stored lock file")
+    @GradleTest
+    fun testSharedNpmProjectInstallAddsDependencyToStoredLockFile(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            val installTask = ":kotlinJsInstallSharedNpmProject"
+            val install = projectPath.resolve("build/js/shared-npm-install")
+
+            build(installTask, nodeJsToolchainDownload) {
+                assertTasksExecuted(installTask)
+            }
+
+            val storedLockFile = projectPath.resolve("kotlin-js-store/package-lock.json")
+            storedLockFile.parent.createDirectories()
+            install.resolve("package-lock.json").copyTo(storedLockFile)
+
+            build(installTask, nodeJsToolchainDownload, "-PaddLeftPad=true") {
+                assertTasksExecuted(installTask)
+                assertEquals("1.3.0", readPackageJson(install.resolve("node_modules/left-pad/package.json")).version)
+                val installedLockFile = install.resolve("package-lock.json")
+                assertEquals("1.3.0", lockedVersion(installedLockFile, "node_modules/left-pad"))
+                assertEquals("1.0.0", lockedVersion(installedLockFile, "node_modules/is-even"))
+            }
+        }
+    }
+
+    @DisplayName("Shared npm projects are installed again when node_modules is deleted")
+    @GradleTest
+    fun testSharedNpmProjectReinstallsDeletedNodeModules(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            val installTask = ":kotlinJsInstallSharedNpmProject"
+            val install = projectPath.resolve("build/js/shared-npm-install")
+
+            build(installTask, nodeJsToolchainDownload) {
+                assertTasksExecuted(installTask)
+            }
+
+            install.resolve("node_modules").toFile().deleteRecursively()
+
+            build(installTask, nodeJsToolchainDownload) {
+                assertTasksExecuted(installTask)
+                assertEquals("1.0.0", readPackageJson(install.resolve("node_modules/is-even/package.json")).version)
+            }
+        }
+    }
+
+    @DisplayName("Installing a shared npm project with an unknown npm package fails")
+    @GradleTest
+    fun testSharedNpmProjectInstallFailsForUnknownPackage(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            buildAndFail(":kotlinJsInstallSharedNpmProject", nodeJsToolchainDownload, "-PaddUnknownPackage=true") {
+                assertTasksFailed(":kotlinJsInstallSharedNpmProject")
+            }
+        }
+    }
+
+    @DisplayName("Installing a shared npm project requires the Node.js toolchain")
+    @GradleTest
+    fun testSharedNpmProjectInstallRequiresNodeJsToolchain(gradleVersion: GradleVersion) {
+        project("emptyKts", gradleVersion) {
+            setupSharedNpmProjectForInstall()
+
+            buildAndFail(":kotlinJsInstallSharedNpmProject") {
+                assertHasDiagnostic(KotlinToolingDiagnostics.SharedNpmProjectNodeJsToolchainDisabled)
+            }
+        }
+    }
+
+    /**
+     * Adds `:lib-a`, with the JS and WasmJS targets depending on `is-even`.
+     * The settings plugin applies the shared npm project to the root project, and `:lib-a` registers itself with it.
+     *
+     * `left-pad` is added with the `addLeftPad` Gradle property, and an npm package that does not exist with `addUnknownPackage`.
+     */
+    private fun TestProject.setupSharedNpmProjectForInstall() {
+        enableWebIsolatedProjectsSupportPreview()
+        applyKotlinEcosystemSettingsPlugin()
+        plugins {
+            kotlin("multiplatform").apply(false)
+        }
+
+        includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib-a") {
+            buildScriptInjection {
+                project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                kotlinMultiplatform.apply {
+                    js { nodejs() }
+                    wasmJs { nodejs() }
+                    sourceSets.getByName("commonMain").dependencies {
+                        implementation(npm("is-even", "1.0.0"))
+                        if (project.hasProperty("addLeftPad")) {
+                            implementation(npm("left-pad", "1.3.0"))
+                        }
+                        if (project.hasProperty("addUnknownPackage")) {
+                            implementation(npm("kotlin-shared-npm-project-unknown-package-kt-91655", "1.0.0"))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @DisplayName("An unparsable npm dependency report fails the shared npm project setup")
     @GradleTest
     fun testUnparsableNpmDependencyReportFailsSetup(gradleVersion: GradleVersion) {
@@ -693,6 +873,15 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
                 )
             }
         }
+    }
+
+    /** The version that the `packages` section of [lockFile] records for the package installed at [packagePath]. */
+    private fun lockedVersion(lockFile: Path, packagePath: String): String? {
+        assertFileExists(lockFile)
+        return JsonParser.parseString(lockFile.readText()).asJsonObject
+            .getAsJsonObject("packages")
+            ?.getAsJsonObject(packagePath)
+            ?.get("version")?.asString
     }
 
     private fun readPackageJson(file: Path): PackageJson {

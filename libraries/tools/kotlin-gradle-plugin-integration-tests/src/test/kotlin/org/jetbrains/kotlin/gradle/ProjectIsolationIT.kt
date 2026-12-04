@@ -261,6 +261,21 @@ class ProjectIsolationIT : KGPBaseTest() {
                     )
                 }
             }
+
+            val installTasks = arrayOf("kotlinJsInstallSharedNpmProject", "kotlinWasmJsInstallSharedNpmProject")
+            val nodeJsToolchainDownload = "-Pkotlin.js.nodeJsToolchainMode=download"
+
+            build(*installTasks, nodeJsToolchainDownload) {
+                assertTasksExecuted(":kotlinJsInstallSharedNpmProject", ":kotlinWasmJsInstallSharedNpmProject")
+                // Only JS targets are declared, so the WasmJS shared npm project has nothing to install.
+                val isEven = projectPath.resolve("build/js/shared-npm-install/node_modules/is-even/package.json").toFile()
+                assertEquals("1.0.0", fromSrcPackageJson(isEven)?.version, "installed is-even in $isEven")
+            }
+
+            build(*installTasks, nodeJsToolchainDownload) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(":kotlinJsInstallSharedNpmProject", ":kotlinWasmJsInstallSharedNpmProject")
+            }
         }
     }
 }

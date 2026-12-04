@@ -13,10 +13,19 @@ import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApiKind.REQUIRES_KNOWLEDGE
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.registerIfAbsent
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinInstallSharedNpmProjectTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.addSharedNpmProjectsFromRegistry
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.createNpmDependenciesReportResolver
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.npmSharedDependenciesConfigurationName
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
 import javax.inject.Inject
@@ -48,6 +57,7 @@ internal constructor(
     /**
      * Sets up the consumer side of the shared-npm-project flow on the root project for [platform].
      */
+    @OptIn(ExperimentalNodeJsToolchainDsl::class)
     private fun setupSharedNpmProject(
         project: Project,
         platform: KotlinWebPlatformType,
@@ -62,7 +72,7 @@ internal constructor(
         val rootDirectoryName = platform.platformName
         val setupSharedNpmProjectTaskName = lowerCamelCaseName("kotlin", platform.platformName, "setupSharedNpmProject")
 
-        project.registerTask<KotlinSetupSharedNpmProjectTask>(setupSharedNpmProjectTaskName) { task ->
+        val setupSharedNpmProjectTask = project.registerTask<KotlinSetupSharedNpmProjectTask>(setupSharedNpmProjectTaskName) { task ->
             task.description =
                 "Assembles the '$rootDirectoryName' shared npm project from the projects declared on '${platform.npmSharedDependenciesConfigurationName}'"
             task.reportFiles.from(
@@ -71,6 +81,38 @@ internal constructor(
             task.rootPackageName.convention(project.name)
             task.rootPackageVersion.convention(providers.provider { project.version.toString() })
             task.outputDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-project"))
+            task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
+            task.setupKotlinToolingDiagnosticsParameters(project)
+        }
+
+        val nodeJsRequest = project.requestDefaultNodeJs()
+        // The same locations as the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin,
+        // so the lock files users have committed keep working.
+        val storedLockFilePath = when (platform) {
+            KotlinWebPlatformType.JS -> "${LockCopyTask.KOTLIN_JS_STORE}/${LockCopyTask.PACKAGE_LOCK}"
+            KotlinWebPlatformType.WasmJS -> "${LockCopyTask.KOTLIN_JS_STORE}/wasm/${LockCopyTask.PACKAGE_LOCK}"
+        }
+        val installSharedNpmProjectTaskName = lowerCamelCaseName("kotlin", platform.platformName, "installSharedNpmProject")
+
+        project.registerTask<KotlinInstallSharedNpmProjectTask>(installSharedNpmProjectTaskName) { task ->
+            // When the Kotlin plugin is applied to this project too, it has already set the toolchain service
+            // of every UsesNodeJsToolchainService task, and disallowed changing it.
+            if (!task.nodeJsToolchainService.isPresent) {
+                // The toolchain service is selected lazily: selecting it may report diagnostics,
+                // which require the Kotlin plugin variant, applied by the subprojects, not by this plugin.
+                val nodeJsToolchainService = registerIfAbsent(project)
+                task.nodeJsToolchainService.convention(nodeJsToolchainService)
+                task.usesService(nodeJsToolchainService)
+            }
+            task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
+            task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.outputDirectory })
+            task.lockFile.convention(layout.projectDirectory.file(storedLockFilePath))
+            task.args.convention(emptyList())
+            task.ignoreScripts.convention(true)
+            task.nodeJsRequest.convention(nodeJsRequest)
+            task.kotlinPluginVersion.convention(project.getKotlinPluginVersion())
+            task.offline.convention(project.gradle.startParameter.isOffline)
+            task.installDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-install"))
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
         }
