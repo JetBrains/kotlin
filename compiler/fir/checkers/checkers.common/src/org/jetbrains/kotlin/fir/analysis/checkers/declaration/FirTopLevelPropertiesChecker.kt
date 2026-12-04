@@ -215,26 +215,15 @@ internal fun checkPropertyInitializer(
                     reporter.reportOn(propertySource, FirErrors.EXTENSION_PROPERTY_MUST_HAVE_ACCESSORS_OR_BE_ABSTRACT)
                     initializationError = true
                 } else if (!isCorrectlyInitialized && reachable) {
-                    val isOpenValDeferredInitDeprecationWarning =
-                        LanguageFeature.ProhibitOpenValDeferredInitialization.isDisabled() &&
-                                propertySymbol.getEffectiveModality(containingClass) == Modality.OPEN &&
-                                propertySymbol.isVal &&
-                                isDefinitelyAssigned
-                    // KT-61228
-                    val isFalsePositiveDeferredInitDeprecationWarning = isOpenValDeferredInitDeprecationWarning &&
-                            propertySymbol.getEffectiveModality(containingClass) == Modality.FINAL
-                    if (!isFalsePositiveDeferredInitDeprecationWarning) {
-                        val source = propertySymbol.backingFieldSymbol.takeIf { propertySymbol.hasExplicitBackingField }?.source
-                            ?: propertySource
-                        reportMustBeInitialized(
-                            propertySymbol,
-                            isDefinitelyAssigned,
-                            containingClass,
-                            source,
-                            isOpenValDeferredInitDeprecationWarning
-                        )
-                        initializationError = true
-                    }
+                    val source = propertySymbol.backingFieldSymbol.takeIf { propertySymbol.hasExplicitBackingField }?.source
+                        ?: propertySource
+                    reportMustBeInitialized(
+                        propertySymbol,
+                        isDefinitelyAssigned,
+                        containingClass,
+                        source,
+                    )
+                    initializationError = true
                 }
             }
 
@@ -277,7 +266,6 @@ private fun reportMustBeInitialized(
     isDefinitelyAssigned: Boolean,
     containingClass: FirClass?,
     propertySource: KtSourceElement,
-    isOpenValDeferredInitDeprecationWarning: Boolean,
 ) {
     check(!propertySymbol.isAbstract) { "reportMustBeInitialized isn't called for abstract properties" }
     val suggestMakingItFinal = containingClass != null &&
@@ -286,9 +274,6 @@ private fun reportMustBeInitialized(
             isDefinitelyAssigned
     val suggestMakingItAbstract = containingClass != null && !propertySymbol.isStatic && !propertySymbol.hasAnyAccessorImplementation
             && !propertySymbol.hasExplicitBackingField
-    if (isOpenValDeferredInitDeprecationWarning && !suggestMakingItFinal && suggestMakingItAbstract) {
-        error("Not reachable case. Every \"open val + deferred init\" case that could be made `abstract`, also could be made `final`")
-    }
     val isMissedMustBeInitializedDeprecationWarning =
         LanguageFeature.ProhibitMissedMustBeInitializedWhenThereIsNoPrimaryConstructor.isDisabled() &&
                 containingClass != null &&
@@ -303,7 +288,7 @@ private fun reportMustBeInitialized(
     }
     reporter.reportOn(
         propertySource,
-        when (isMissedMustBeInitializedDeprecationWarning || isOpenValDeferredInitDeprecationWarning) {
+        when (isMissedMustBeInitializedDeprecationWarning) {
             true -> factory.deprecationWarning
             false -> factory
         }
