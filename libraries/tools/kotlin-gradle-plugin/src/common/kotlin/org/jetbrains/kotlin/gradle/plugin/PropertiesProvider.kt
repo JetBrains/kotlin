@@ -35,7 +35,6 @@ import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLI
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_YARN
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JVM_ADD_CLASSES_VARIANT
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_ALLOW_MATCHING_BY_REQUESTED_COORDINATES_IN_GMDT
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_ENABLE_UKLIBS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_PUBLICATION_STRATEGY
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_RESOLUTION_STRATEGY
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_KMP_SEPARATE_COMPILATION
@@ -249,19 +248,12 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val kmpPublicationStrategy: KmpPublicationStrategy
         get() = this.get(KOTLIN_KMP_PUBLICATION_STRATEGY)?.let {
             KmpPublicationStrategy.fromProperty(it)
-        } ?: if (enableUKlibs)
-            KmpPublicationStrategy.UklibPublicationInASingleComponentWithKMPPublication
-        else KmpPublicationStrategy.StandardKMPPublication
+        } ?: KmpPublicationStrategy.StandardKMPPublication
 
     val kmpResolutionStrategy: KmpResolutionStrategy
         get() = this.get(KOTLIN_KMP_RESOLUTION_STRATEGY)?.let {
             KmpResolutionStrategy.fromProperty(it)
-        } ?: if (enableUKlibs)
-            KmpResolutionStrategy.InterlibraryUklibAndPSMResolution_PreferUklibs
-        else KmpResolutionStrategy.StandardKMPResolution
-
-    private val enableUKlibs: Boolean
-        get() = booleanProperty(KOTLIN_KMP_ENABLE_UKLIBS) ?: false
+        } ?: KmpResolutionStrategy.StandardKMPResolution
 
     /**
      * By default, the Source Set Visibility algorithm considers only end-resolved artifact coordinates.
@@ -1053,7 +1045,6 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_ARCHIVES_TASK_OUTPUT_AS_FRIEND_ENABLED = property("kotlin.build.archivesTaskOutputAsFriendModule")
         val KOTLIN_KMP_PUBLICATION_STRATEGY = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.kmpPublicationStrategy")
         val KOTLIN_KMP_RESOLUTION_STRATEGY = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.kmpResolutionStrategy")
-        val KOTLIN_KMP_ENABLE_UKLIBS = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.enableUKlibs")
         val KOTLIN_KMP_STRICT_RESOLVE_IDE_DEPENDENCIES = property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.strictResolveIdeDependencies")
         val KOTLIN_KMP_ALLOW_MATCHING_BY_REQUESTED_COORDINATES_IN_GMDT =
             property("${KOTLIN_INTERNAL_NAMESPACE}.kmp.allowMatchingByRequestedCoordinatesInMetadataTransformations")
