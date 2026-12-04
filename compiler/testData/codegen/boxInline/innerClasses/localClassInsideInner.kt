@@ -1,3 +1,4 @@
+// WITH_STDLIB
 // DUMP_IR_AFTER_INLINE
 // FILE: 1.kt
 class Outer<O>(val x: O) {
@@ -9,6 +10,9 @@ class Outer<O>(val x: O) {
                     fun bar(): I = y
                     fun baz(): O = x
                 }
+
+                val list: List<LocalClass<O, String>> = listOf()
+
                 return LocalClass<O, String>().foo()
             }
         }
