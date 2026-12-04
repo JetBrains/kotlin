@@ -63,6 +63,15 @@ class ParcelizeRuntimeClasspathProvider(testServices: TestServices) : RuntimeCla
                     visitEnd()
                 }
 
+                // Robolectric defaults to the native SQLite mode, which makes every Robolectric JVM load the native runtime:
+                // ~200 MB of fonts, ICU data and native libraries are extracted to a temporary directory, and the system fonts
+                // are loaded. Box tests start a separate JVM per test, so this cost is paid per test and roughly doubles
+                // the run time of each test. Parcelize tests use neither SQLite nor native graphics, so use the legacy mode.
+                with(visitAnnotation("Lorg/robolectric/annotation/SQLiteMode;", true)) {
+                    visitEnum("value", "Lorg/robolectric/annotation/SQLiteMode\$Mode;", "LEGACY")
+                    visitEnd()
+                }
+
                 with(visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null)) {
                     visitVarInsn(Opcodes.ALOAD, 0)
                     visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false)
