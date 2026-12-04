@@ -110,9 +110,6 @@ class ResultTypeResolver(
         return typeApproximator.approximateToSubType(this, TypeApproximatorConfiguration.InternalTypesApproximation) ?: this
     }
 
-    private val useImprovedCapturedTypeApproximation: Boolean =
-        languageVersionSettings.supportsFeature(LanguageFeature.ImprovedCapturedTypeApproximationInInference)
-
     private val discriminateNothingAsNullabilityConstraintInInference: Boolean =
         languageVersionSettings.supportsFeature(LanguageFeature.DiscriminateNothingAsNullabilityConstraintInInference)
 
@@ -127,7 +124,7 @@ class ResultTypeResolver(
         val subType = variableWithConstraints.findSubType()
         val superType = variableWithConstraints.findSuperType()
 
-        val [preparedSubType, preparedSuperType] = if (c.isK2 && useImprovedCapturedTypeApproximation) {
+        val [preparedSubType, preparedSuperType] = if (c.isK2) {
             variableWithConstraints.prepareSubAndSuperTypes(subType, superType)
         } else {
             variableWithConstraints.prepareSubAndSuperTypesLegacy(subType, superType)
@@ -216,7 +213,7 @@ class ResultTypeResolver(
      * If [resultType] and [approximatedResultType] are referentially equal, it means there is nothing to approximate in the first place.
      * Therefore `false` is returned.
      *
-     * Only used when [LanguageFeature.ImprovedCapturedTypeApproximationInInference] is enabled.
+     * Only used for K2.
      */
     context(c: Context)
     private fun shouldBeUsedWithoutApproximation(
@@ -260,7 +257,7 @@ class ResultTypeResolver(
     /**
      * Old heuristic used to determine when result types from lower/upper constraints should be approximated or not.
      *
-     * Becomes obsolete after [LanguageFeature.ImprovedCapturedTypeApproximationInInference] is enabled.
+     * Only used for non-K2 type systems.
      */
     context(c: Context)
     private fun similarOrCloselyBoundCapturedTypes(subType: KotlinTypeMarker?, superType: KotlinTypeMarker?): Boolean {
