@@ -1257,4 +1257,76 @@ class Strings {
         assertPrints(emptyString.indexOfLast { it == 'z' }, "-1")
     }
 
+    @Sample
+    fun maxWith() {
+        // 'a' < 'b' < 'c'  =>  'c'
+        assertEquals("abc".maxWith(compareBy { it }), 'c')
+
+        // 'a' < 'b' < 'c' < 'd'  =>  'd'
+        assertEquals("abdc".maxWith(compareBy { it }), 'd')
+
+        // 'c' < 'b' < 'a'  =>  'a'
+        assertEquals("abc".maxWith(compareByDescending { it }), 'a')
+
+        // 'd' < 'c' < 'b' < 'a'  =>  'a'
+        assertEquals("abdc".maxWith(compareByDescending { it }), 'a')
+
+        // throw NoSuchElementException if the char sequence is empty
+        assertFailsWith<NoSuchElementException> { "".maxWith(compareBy { it }) }
+    }
+
+    @Sample
+    fun maxWithOrNull() {
+        // 'a' < 'b' < 'c'  =>  'c'
+        assertEquals("abc".maxWithOrNull(compareBy { it }), 'c')
+
+        // 'a' < 'b' < 'c' < 'd'  =>  'd'
+        assertEquals("abdc".maxWithOrNull(compareBy { it }), 'd')
+
+        // 'c' < 'b' < 'a'  =>  'a'
+        assertEquals("abc".maxWithOrNull(compareByDescending { it }), 'a')
+
+        // 'd' < 'c' < 'b' < 'a'  =>  'a'
+        assertEquals("abdc".maxWithOrNull(compareByDescending { it }), 'a')
+
+        // return null if the char sequence is empty
+        assertEquals("".maxWithOrNull(compareBy { it }), null)
+    }
+
+    @Sample
+    fun minWith() {
+        // 'a' < 'b' < 'c'  =>  'a'
+        assertEquals("abc".minWith(compareBy { it }), 'a')
+
+        // 'a' < 'b' < 'c' < 'd'  =>  'a'
+        assertEquals("abdc".minWith(compareBy { it }), 'a')
+
+        // 'c' < 'b' < 'a'  =>  'c'
+        assertEquals("abc".minWith(compareByDescending { it }), 'c')
+
+        // 'd' < 'c' < 'b' < 'a'  =>  'd'
+        assertEquals("abdc".minWith(compareByDescending { it }), 'd')
+
+        // throw NoSuchElementException if the char sequence is empty
+        assertFailsWith<NoSuchElementException> { "".minWith(compareBy { it }) }
+    }
+
+    @Sample
+    fun minWithOrNull() {
+        // 'a' < 'b' < 'c'  =>  'a'
+        assertEquals("abc".minWithOrNull(compareBy { it }), 'a')
+
+        // 'a' < 'b' < 'c' < 'd'  =>  'a'
+        assertEquals("abdc".minWithOrNull(compareBy { it }), 'a')
+
+        // 'c' < 'b' < 'a'  =>  'c'
+        assertEquals("abc".minWithOrNull(compareByDescending { it }), 'c')
+
+        // 'd' < 'c' < 'b' < 'a'  =>  'd'
+        assertEquals("abdc".minWithOrNull(compareByDescending { it }), 'd')
+
+        // return null if the char sequence is empty
+        assertEquals("".minWithOrNull(compareBy { it }), null)
+    }
+
 }
