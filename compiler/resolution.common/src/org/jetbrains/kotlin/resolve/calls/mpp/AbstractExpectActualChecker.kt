@@ -467,7 +467,7 @@ object AbstractExpectActualChecker {
 
         getTypeParametersVarianceOrReifiedIncompatibility(expectedTypeParameters, actualTypeParameters)?.let { add(it) }
 
-        if (languageVersionSettings.supportsFeature(LanguageFeature.ProhibitDefaultArgumentsInExpectActualizedByFakeOverride) &&
+        if (
             // If expect declaration is a fake-override then default params came from common
             // supertypes of actual class and expect class. It's a valid code.
             !expectDeclaration.isFakeOverride(expectContainingClass) &&
