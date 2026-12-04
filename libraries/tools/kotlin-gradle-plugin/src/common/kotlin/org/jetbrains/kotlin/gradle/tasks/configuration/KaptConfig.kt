@@ -11,6 +11,7 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.type.ArtifactTypeDefinition
 import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.dsl.KaptExtensionConfig
 import org.jetbrains.kotlin.gradle.dsl.topLevelExtension
@@ -222,6 +223,23 @@ internal class KaptWithoutKotlincConfig : KaptConfig<KaptWithoutKotlincTask> {
                     })
                 })
             }
+
+        // With kapt.classfile.apt, the processors run over the stub task's classfiles and origin files, without javac.
+        if (KaptProperties.isClassfileApt(project).get()) {
+            configureTask { task ->
+                val classes = kaptGenerateStubsTask.flatMap { it.destinationDirectory }
+                task.classfileAptClasses.set(classes)
+                task.inputs.property("kapt.classfile.apt", true)
+                // The classfiles as the model reads them, without META-INF (the worker still gets the whole directory).
+                val classfiles = classes.map { dir -> dir.asFileTree.matching { it.include("**/*.class").exclude("META-INF/**") } }
+                // The origin files.
+                val origins = kaptGenerateStubsTask.flatMap { it.stubsDir }
+                    .map { dir -> dir.asFileTree.matching { it.include("**/*.kapt_origin") } }
+                task.inputs.files(classfiles, origins)
+                    .withPropertyName("classfileAptStubs")
+                    .withPathSensitivity(PathSensitivity.RELATIVE)
+            }
+        }
 
         configureTask { task ->
             task.addJdkClassesToClasspath.set(

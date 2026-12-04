@@ -336,6 +336,12 @@ class Kapt3GradleSubplugin @Inject internal constructor() :
             it.stubsDir.set(getKaptStubsDir())
             it.destinationDirectory.set(getKaptIncrementalDataDir())
             it.kaptClasspath.from(kaptClasspathConfigurations)
+            // With kapt.classfile.apt, the task gets the `classfileApt` option.
+            if (KaptProperties.isClassfileApt(project).get()) {
+                it.pluginOptions.add(CompilerPluginOptions().apply {
+                    addPluginArgument(KAPT_SUBPLUGIN_ID, SubpluginOption("classfileApt", "true"))
+                })
+            }
         }
 
         taskConfig.execute(kaptTaskProvider)
