@@ -59,7 +59,6 @@ object WEB_COMMON_DIAGNOSTICS_LIST : DiagnosticList("FirWebCommonErrors") {
         val COMPANION_OBJECT_IN_EXTERNAL_INTERFACE by error<KtExpression>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
         val INLINE_EXTERNAL_DECLARATION by error<KtDeclaration>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
         val NON_ABSTRACT_MEMBER_OF_EXTERNAL_INTERFACE by error<KtExpression>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
-        val EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER by error<KtParameter>()
         val EXTERNAL_ANONYMOUS_INITIALIZER by error<KtAnonymousInitializer>()
         val EXTERNAL_DELEGATION by error<KtElement>()
         val EXTERNAL_DELEGATED_CONSTRUCTOR_CALL by error<KtElement>()

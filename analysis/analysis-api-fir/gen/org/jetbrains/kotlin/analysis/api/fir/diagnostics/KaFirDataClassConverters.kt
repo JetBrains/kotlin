@@ -6533,12 +6533,6 @@ private fun KaDiagnosticConverterBuilder.addConversions129() {
             token,
         )
     }
-    add(FirWebCommonErrors.EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER) { firDiagnostic ->
-        ExternalClassConstructorPropertyParameterImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirWasmErrors.WRONG_JS_INTEROP_TYPE) { firDiagnostic ->
         WrongJsInteropTypeImpl(
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),

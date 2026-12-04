@@ -7087,11 +7087,6 @@ internal class NonAbstractMemberOfExternalInterfaceImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtExpression>(firDiagnostic, token), KaFirDiagnostic.NonAbstractMemberOfExternalInterface
 
-internal class ExternalClassConstructorPropertyParameterImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtParameter>(firDiagnostic, token), KaFirDiagnostic.ExternalClassConstructorPropertyParameter
-
 internal class ExternalAnonymousInitializerImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,

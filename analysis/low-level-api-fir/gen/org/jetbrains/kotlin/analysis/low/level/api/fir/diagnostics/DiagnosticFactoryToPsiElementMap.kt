@@ -1274,7 +1274,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirWebCommonErrors.COMPANION_OBJECT_IN_EXTERNAL_INTERFACE to KtExpression::class.java,
     FirWebCommonErrors.INLINE_EXTERNAL_DECLARATION to KtDeclaration::class.java,
     FirWebCommonErrors.NON_ABSTRACT_MEMBER_OF_EXTERNAL_INTERFACE to KtExpression::class.java,
-    FirWebCommonErrors.EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER to KtParameter::class.java,
     FirWebCommonErrors.EXTERNAL_ANONYMOUS_INITIALIZER to KtAnonymousInitializer::class.java,
     FirWebCommonErrors.EXTERNAL_DELEGATION to KtElement::class.java,
     FirWebCommonErrors.EXTERNAL_DELEGATED_CONSTRUCTOR_CALL to KtElement::class.java,

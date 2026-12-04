@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtRealSourceElementKind
-import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
@@ -132,10 +131,6 @@ abstract class FirWebCommonExternalChecker(
         declaration.checkDelegation()
         declaration.checkAnonymousInitializer()
 
-        if (LanguageFeature.JsExternalPropertyParameters.isDisabled()) {
-            declaration.checkConstructorPropertyParam()
-        }
-
         additionalCheck(declaration)
     }
 
@@ -221,14 +216,6 @@ abstract class FirWebCommonExternalChecker(
         for (anonymousInitializer in anonymousInitializers) {
             reporter.reportOn(anonymousInitializer.source, FirWebCommonErrors.EXTERNAL_ANONYMOUS_INITIALIZER)
         }
-    }
-
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun FirDeclaration.checkConstructorPropertyParam() {
-        if (this !is FirProperty || source?.kind != KtFakeSourceElementKind.PropertyFromParameter) return
-        val containingClass = getContainingClassSymbol() as? FirClassSymbol<*> ?: return
-        if (containingClass.isData || containingClass.classKind == ClassKind.ANNOTATION_CLASS) return
-        reporter.reportOn(source, FirWebCommonErrors.EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER)
     }
 
     context(context: CheckerContext)

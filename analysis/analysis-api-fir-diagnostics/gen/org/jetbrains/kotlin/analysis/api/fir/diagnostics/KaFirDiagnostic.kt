@@ -10044,13 +10044,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface ExternalClassConstructorPropertyParameter : KaFirDiagnostic<KtParameter> {
-        override val diagnosticClass: KClass<ExternalClassConstructorPropertyParameter>
-            get() = ExternalClassConstructorPropertyParameter::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface ExternalAnonymousInitializer : KaFirDiagnostic<KtAnonymousInitializer> {
         override val diagnosticClass: KClass<ExternalAnonymousInitializer>
             get() = ExternalAnonymousInitializer::class

@@ -47,7 +47,6 @@ object FirWebCommonErrors : KtDiagnosticsContainer() {
     val COMPANION_OBJECT_IN_EXTERNAL_INTERFACE: KtDiagnosticFactory0 = KtDiagnosticFactory0("COMPANION_OBJECT_IN_EXTERNAL_INTERFACE", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val INLINE_EXTERNAL_DECLARATION: KtDiagnosticFactory0 = KtDiagnosticFactory0("INLINE_EXTERNAL_DECLARATION", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val NON_ABSTRACT_MEMBER_OF_EXTERNAL_INTERFACE: KtDiagnosticFactory0 = KtDiagnosticFactory0("NON_ABSTRACT_MEMBER_OF_EXTERNAL_INTERFACE", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
-    val EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER: KtDiagnosticFactory0 = KtDiagnosticFactory0("EXTERNAL_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val EXTERNAL_ANONYMOUS_INITIALIZER: KtDiagnosticFactory0 = KtDiagnosticFactory0("EXTERNAL_ANONYMOUS_INITIALIZER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val EXTERNAL_DELEGATION: KtDiagnosticFactory0 = KtDiagnosticFactory0("EXTERNAL_DELEGATION", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val EXTERNAL_DELEGATED_CONSTRUCTOR_CALL: KtDiagnosticFactory0 = KtDiagnosticFactory0("EXTERNAL_DELEGATED_CONSTRUCTOR_CALL", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
