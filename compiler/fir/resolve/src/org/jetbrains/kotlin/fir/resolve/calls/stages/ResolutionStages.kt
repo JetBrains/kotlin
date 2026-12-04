@@ -1181,25 +1181,6 @@ internal object LowerPriorityIfDynamic : ResolutionStage() {
     }
 }
 
-internal object ConstraintSystemForks : ResolutionStage() {
-    context(sink: CheckerSink, context: ResolutionContext)
-    override suspend fun check(candidate: Candidate) {
-        if (candidate.system.hasContradiction) return
-
-        if (candidate.system.areThereContradictionsInForks()) {
-            check(!LanguageFeature.ConsiderForkPointsWhenCheckingContradictions.isEnabled()) {
-                "This part should only work for obsolete language-version settings"
-            }
-            // resolving constraints would lead to regular errors reported
-            candidate.system.resolveForkPointsConstraints()
-
-            for (error in candidate.system.errors) {
-                sink.reportDiagnostic(InferenceError(error))
-            }
-        }
-    }
-}
-
 internal object TypeParameterAsCallable : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
     override suspend fun check(candidate: Candidate) {

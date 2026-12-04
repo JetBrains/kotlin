@@ -32,7 +32,6 @@ sealed class CallKind(
         CheckLowPriorityInOverloadResolution,
         ProcessDynamicExtensionAnnotation,
         LowerPriorityIfDynamic,
-        ConstraintSystemForks,
         CheckIncompatibleTypeVariableUpperBounds,
         TypeParameterAsCallable,
         TypeVariablesInExplicitReceivers,
@@ -45,7 +44,6 @@ sealed class CallKind(
         CollectTypeVariableUsagesInfo,
         CheckArguments,
         EagerResolveOfCallableReferences,
-        ConstraintSystemForks,
         CheckIncompatibleTypeVariableUpperBounds,
     )
 
@@ -69,7 +67,6 @@ sealed class CallKind(
         CheckLowPriorityInOverloadResolution,
         ProcessDynamicExtensionAnnotation,
         LowerPriorityIfDynamic,
-        ConstraintSystemForks,
         CheckIncompatibleTypeVariableUpperBounds,
         TypeParameterAsCallable,
         TypeVariablesInExplicitReceivers,
@@ -128,7 +125,6 @@ sealed class CallKind(
         EagerResolveOfCallableReferences,
         EagerResolveOfCollectionLiteral,
         EagerResolveOfContextSensitiveSimpleName,
-        ConstraintSystemForks,
         CheckIncompatibleTypeVariableUpperBounds,
         CheckLambdaAgainstTypeVariableContradiction,
     )
@@ -160,7 +156,6 @@ sealed class CallKind(
         CollectTypeVariableUsagesInfo,
         CheckArguments,
         EagerResolveOfCallableReferences,
-        ConstraintSystemForks,
         CheckIncompatibleTypeVariableUpperBounds,
     )
 
