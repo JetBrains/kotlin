@@ -16,8 +16,8 @@ import java.util.Arrays;
 
 
 /**
- * An implementation of the {@link Metadata} annotation on a JVM class file, containing the metadata of Kotlin declarations declared in the class file.
- * This class is intended to be used by Java clients to be able to pass a {@link Metadata} instance to various methods in the library if it cannot be obtained via reflection.
+ * An implementation of the {@code Metadata} annotation on a JVM class file, containing the metadata of Kotlin declarations declared in the class file.
+ * This class is intended to be used by Java clients to be able to pass a {@code Metadata} instance to various methods in the library if it cannot be obtained via reflection.
  * Kotlin clients should be able to instantiate annotation directly and therefore should not use this class.
  */
 @SuppressWarnings("ClassExplicitlyAnnotation")
@@ -36,13 +36,13 @@ public final class KotlinClassHeader implements Metadata {
     private final int xi;
 
     /**
-     * @param kind            see {@link Metadata#k()}
-     * @param metadataVersion see {@link Metadata#mv()}
-     * @param data1           see {@link Metadata#d1()}
-     * @param data2           see {@link Metadata#d2()}
-     * @param extraString     see {@link Metadata#xs()}
-     * @param packageName     see {@link Metadata#pn()}
-     * @param extraInt        see {@link Metadata#xi()}
+     * @param kind            see {@code Metadata#k()}
+     * @param metadataVersion see {@code Metadata#mv()}
+     * @param data1           see {@code Metadata#d1()}
+     * @param data2           see {@code Metadata#d2()}
+     * @param extraString     see {@code Metadata#xs()}
+     * @param packageName     see {@code Metadata#pn()}
+     * @param extraInt        see {@code Metadata#xi()}
      */
     @SuppressWarnings("SSBasedInspection")
     @kotlin.Deprecated(
