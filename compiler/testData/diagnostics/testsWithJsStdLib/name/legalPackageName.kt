@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 
 // FILE: slashes.kt
 package a.`//`.b.`/`.c

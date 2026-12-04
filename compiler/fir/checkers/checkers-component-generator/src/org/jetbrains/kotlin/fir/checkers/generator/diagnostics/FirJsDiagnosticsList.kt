@@ -49,7 +49,6 @@ object JS_DIAGNOSTICS_LIST : DiagnosticList("FirJsErrors") {
         val JS_BUILTIN_NAME_CLASH by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT) {
             parameter<String>("name")
         }
-        val NAME_CONTAINS_ILLEGAL_CHARS by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
         val JS_NAME_CLASH by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT) {
             parameter<String>("name")
             parameter<Collection<FirBasedSymbol<*>>>("existing")

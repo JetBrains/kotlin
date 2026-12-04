@@ -47,7 +47,6 @@ object FirJsErrors : KtDiagnosticsContainer() {
     val JS_NAME_ON_ACCESSOR_AND_PROPERTY: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_ON_ACCESSOR_AND_PROPERTY", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JS_NAME_PROHIBITED_FOR_EXTENSION_PROPERTY: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_NAME_PROHIBITED_FOR_EXTENSION_PROPERTY", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JS_BUILTIN_NAME_CLASH: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("JS_BUILTIN_NAME_CLASH", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
-    val NAME_CONTAINS_ILLEGAL_CHARS: KtDiagnosticFactory0 = KtDiagnosticFactory0("NAME_CONTAINS_ILLEGAL_CHARS", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val JS_NAME_CLASH: KtDiagnosticFactory2<String, Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory2("JS_NAME_CLASH", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val JS_FAKE_NAME_CLASH: KtDiagnosticFactory3<String, FirBasedSymbol<*>, Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory3("JS_FAKE_NAME_CLASH", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val JS_SYMBOL_ON_TOP_LEVEL_DECLARATION: KtDiagnosticFactory0 = KtDiagnosticFactory0("JS_SYMBOL_ON_TOP_LEVEL_DECLARATION", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())

@@ -1198,7 +1198,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJsErrors.JS_NAME_ON_ACCESSOR_AND_PROPERTY to KtElement::class.java,
     FirJsErrors.JS_NAME_PROHIBITED_FOR_EXTENSION_PROPERTY to KtElement::class.java,
     FirJsErrors.JS_BUILTIN_NAME_CLASH to KtElement::class.java,
-    FirJsErrors.NAME_CONTAINS_ILLEGAL_CHARS to KtElement::class.java,
     FirJsErrors.JS_NAME_CLASH to KtElement::class.java,
     FirJsErrors.JS_FAKE_NAME_CLASH to KtElement::class.java,
     FirJsErrors.JS_SYMBOL_ON_TOP_LEVEL_DECLARATION to KtElement::class.java,

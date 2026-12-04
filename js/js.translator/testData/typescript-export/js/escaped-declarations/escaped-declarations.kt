@@ -1,7 +1,6 @@
 // CHECK_TYPESCRIPT_DECLARATIONS
 // RUN_PLAIN_BOX_FUNCTION
 // SKIP_NODE_JS
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 // INFER_MAIN_MODULE
 // MODULE: JS_TESTS
 // FILE: escaped-interfaces.kt

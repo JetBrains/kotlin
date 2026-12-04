@@ -1,4 +1,3 @@
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 
 // Names with whitespaces are not allowed prior to DEX version 040
 // IGNORE_DEXING

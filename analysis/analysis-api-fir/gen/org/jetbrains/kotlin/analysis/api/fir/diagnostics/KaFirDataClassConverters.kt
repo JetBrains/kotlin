@@ -9698,12 +9698,6 @@ private fun KaDiagnosticConverterBuilder.addConversions198() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions199() {
-    add(FirJsErrors.NAME_CONTAINS_ILLEGAL_CHARS) { firDiagnostic ->
-        NameContainsIllegalCharsImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.ABSTRACT_MEMBER_INCORRECTLY_DELEGATED.errorFactory) { firDiagnostic ->
         AbstractMemberIncorrectlyDelegatedErrorImpl(
             firSymbolBuilder.classifierBuilder.buildClassLikeSymbol(firDiagnostic.a),

@@ -1,5 +1,4 @@
 // ES_MODULES
-// LANGUAGE: +JsAllowInvalidCharsIdentifiersEscaping
 
 // MODULE: lib
 // FILE: lib.kt

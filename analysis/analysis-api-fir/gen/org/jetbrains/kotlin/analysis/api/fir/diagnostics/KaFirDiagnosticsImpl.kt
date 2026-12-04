@@ -1439,11 +1439,6 @@ internal class JsBuiltinNameClashImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.JsBuiltinNameClash
 
-internal class NameContainsIllegalCharsImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NameContainsIllegalChars
-
 internal class JsNameClashImpl(
     override val name: String,
     override val existing: List<KaSymbol>,

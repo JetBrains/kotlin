@@ -2015,13 +2015,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface NameContainsIllegalChars : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<NameContainsIllegalChars>
-            get() = NameContainsIllegalChars::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface JsNameClash : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<JsNameClash>
             get() = JsNameClash::class

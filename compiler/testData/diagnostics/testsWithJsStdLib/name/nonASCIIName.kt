@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// Note: JsAllowInvalidCharsIdentifiersEscaping
 
 interface I𝔹
 
