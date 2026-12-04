@@ -505,34 +505,7 @@ class ResultTypeResolver(
 
     context(c: Context)
     private fun computeUpperType(upperConstraints: List<Constraint>): KotlinTypeMarker {
-        return if (languageVersionSettings.supportsFeature(LanguageFeature.AllowEmptyIntersectionsInResultTypeResolver)) {
-            c.intersectTypes(upperConstraints.map { it.type })
-        } else {
-            val intersectionUpperType = c.intersectTypes(upperConstraints.map { it.type })
-            val resultIsActuallyIntersection = intersectionUpperType.typeConstructor().isIntersection()
-
-            val isThereUnwantedIntersectedTypes = if (resultIsActuallyIntersection) {
-                val intersectionSupertypes = intersectionUpperType.typeConstructor().supertypes()
-                val intersectionClasses = intersectionSupertypes.count {
-                    it.typeConstructor().isClassTypeConstructor() && !it.typeConstructor().isInterface()
-                }
-                val areThereIntersectionFinalClasses = intersectionSupertypes.any { it.typeConstructor().isCommonFinalClassConstructor() }
-                intersectionClasses > 1 || areThereIntersectionFinalClasses
-            } else false
-
-            val upperType = if (isThereUnwantedIntersectedTypes) {
-                /*
-                 * We shouldn't infer a type variable into the intersection type if there is an explicit expected type,
-                 * otherwise it can lead to something like this:
-                 *
-                 * fun <T : String> materialize(): T = null as T
-                 * val bar: Int = materialize() // no errors, T is inferred into String & Int
-                 */
-                val filteredUpperConstraints = upperConstraints.filterNot { it.isExpectedTypePosition() }.map { it.type }
-                if (filteredUpperConstraints.isNotEmpty()) c.intersectTypes(filteredUpperConstraints) else intersectionUpperType
-            } else intersectionUpperType
-            upperType
-        }
+        return c.intersectTypes(upperConstraints.map { it.type })
     }
 
     context(c: Context)
