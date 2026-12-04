@@ -6,7 +6,9 @@
 package org.jetbrains.kotlin.maven
 
 import org.jetbrains.kotlin.maven.test.*
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
+import java.io.File
 
 @DisplayName("Compiler plugins")
 class CompilerPluginsIT : KotlinMavenTestBase() {
@@ -150,6 +152,59 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
                     "[INFO] Plugin applied",
                     "[INFO] Option value: my-special-value",
                 )
+            }
+        }
+    }
+
+    @MavenTest
+    /**
+     * Same as in [org.jetbrains.kotlin.maven.CompilerPluginsIT.testCustomPlugin]
+     */
+    @MavenVersions(additional = [])
+    @DisplayName("The compiler plugin classpath uses Maven's mediated plugin version")
+    fun testCustomPluginVersionConflict(mavenVersion: TestVersions.Maven) {
+        testProject("test-plugins", mavenVersion) {
+            val extensionPom = "test-extension/pom.xml"
+            modifyPomXml(extensionPom) {
+                documentElement.getOrCreateChild("version").textContent = "1.0"
+            }
+            build("--projects", "test-extension", "--also-make", "install")
+            modifyPomXml(extensionPom) {
+                documentElement.getOrCreateChild("version").textContent = "2.0"
+            }
+            build("--projects", "test-extension", "--also-make", "install")
+            modifyPomXml(extensionPom) {
+                // Move version one more time to avoid "test-extension/target/classes"
+                documentElement.getOrCreateChild("version").textContent = "3.0"
+            }
+
+            modifyPomXml("use-test-extension/pom.xml") {
+                val plugin = findKotlinPlugin()
+                plugin.removeChild(plugin.getOrCreateChild("dependencies"))
+                plugin.getOrCreateChild("dependencies").appendXmlFragment(
+                    """
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>test-extension</artifactId>
+                        <version>2.0</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>test-extension</artifactId>
+                        <version>1.0</version>
+                    </dependency>
+                    """.trimIndent()
+                )
+            }
+            build("-f", "use-test-extension/pom.xml", "compile", "-X") {
+                val pluginClasspaths = mutableListOf<String>()
+                forEachBuildLogLine { line ->
+                    val prefix = "Plugin classpaths are:"
+                    if (prefix in line) {
+                        pluginClasspaths += line.substringAfter(prefix).split(',').map { File(it.trim()).name }
+                    }
+                }
+                assertEquals(listOf("test-extension-2.0.jar", "test-extension-1.0.jar"), pluginClasspaths.filter { it.startsWith("test") })
             }
         }
     }
